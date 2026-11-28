@@ -38526,3 +38526,11 @@ msgstr "Num formulário que exige registro de saída, o cadastro é o check-in: 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "On an event that requires a check-out, an on-site sign-up is the check-in: the account is made, the person is enrolled and the day waits on the check-out, and the linked form issues no certificate at the sign-up; the post-event form follows the day as it does for everyone else."
 msgstr "Num evento que exige registro de saída, o cadastro no local é o check-in: a conta é criada, a pessoa é inscrita e o dia espera a saída, e o formulário vinculado não emite certificado no cadastro; o formulário pós-evento segue o dia como para todos os outros."
+
+#: includes/privacy/class-ffc-privacy-exporters.php
+msgid "FFC Terminal Readings"
+msgstr "FFC Leituras do terminal"
+
+#: includes/privacy/class-ffc-privacy-exporters.php
+msgid "Read at"
+msgstr "Lido em"

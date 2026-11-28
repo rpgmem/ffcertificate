@@ -1416,6 +1416,7 @@ class AudienceTerminalPairingTest extends TestCase {
 			21 => 'Maria da Silva',
 			22 => 'João Souza',
 		);
+		$primed = \FreeFormCertificate\Tests\Support\CallLog::record( 'cache_users', null );
 		Functions\when( 'get_userdata' )->alias(
 			static function ( $id ) use ( $names ) {
 				if ( ! isset( $names[ $id ] ) ) {
@@ -1441,6 +1442,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertSame( array( 5 ), array_column( $demo->asked, 0 ) );
 		$this->assertSame( $demo->windows[5]['opens'], $demo->asked[0][1]['opens'], 'the target is asked about the window that is open' );
 		$this->assertSame( 'no-store', $response->get_headers()['Cache-Control'] );
+		$this->assertSame( array( array( array( 21, 99 ) ), array( array( 22 ) ) ), $primed->calls(), 'the accounts of each list in one query' );
 
 		$may     = false;
 		$refused = $controller->self_checkouts( $request );

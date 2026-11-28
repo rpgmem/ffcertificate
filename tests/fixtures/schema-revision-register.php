@@ -10,8 +10,8 @@
 return array(
 	'includes/audience/class-ffc-audience-activator.php' => array(
 		'class'       => 'FreeFormCertificate\\Audience\\AudienceActivator',
-		'revision'    => '28',
-		'fingerprint' => '56249d3e0fb309f46c5cc6eea3e176e37ed72977',
+		'revision'    => '29',
+		'fingerprint' => '40b2a4798c31420ab063b773c7c0b3298ddc39c7',
 	),
 	'includes/class-ffc-activator.php' => array(
 		'class'       => 'FreeFormCertificate\\Activator',
@@ -30,8 +30,8 @@ return array(
 	),
 	'includes/frontend/class-ffc-certificate-terminal-activator.php' => array(
 		'class'       => 'FreeFormCertificate\\Frontend\\CertificateTerminalActivator',
-		'revision'    => '3',
-		'fingerprint' => 'ac6c90b43bb5903622641e4a917dcd1d5e00a1ad',
+		'revision'    => '4',
+		'fingerprint' => '43011ef7365ef178cdc59261619d1d480106a371',
 	),
 	'includes/recruitment/class-ffc-recruitment-activator.php' => array(
 		'class'       => 'FreeFormCertificate\\Recruitment\\RecruitmentActivator',

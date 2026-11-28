@@ -398,7 +398,8 @@ class AudienceActivatorTest extends TestCase {
 		// The bookings lock and invitation scan read their new indexes (#2243),
 		// added before the ones they replace are dropped.
 		// A weekly series is found by its first booking (#2243).
-		$this->assertSame( array( 'idx_env_status_date', 'idx_end_booking_date', 'idx_series' ), $indexes );
+		// The attendance report reads its day-and-method index (#2981).
+		$this->assertSame( array( 'idx_env_status_date', 'idx_end_booking_date', 'idx_series', 'idx_date_method' ), $indexes );
 		$this->assertStringContainsString( "ADD COLUMN 'series_id'", $alters );
 		$this->assertStringContainsString( "ADD INDEX 'idx_series' (series_id)", $alters, 'the series index carries its parentheses' );
 		$this->assertLessThan(

@@ -329,6 +329,37 @@ class AudienceTerminalReadingTest extends TestCase {
 		$this->assertSame( 1, $this->db->refused_after_revocation, 'counted on the terminal' );
 	}
 
+	// A sync batch reads the revocations once (#2981), and still judges each
+	// reading against those of its own moment: a reading taken before the
+	// phone was revoked stands, one taken after is refused.
+	public function test_a_batch_reads_the_revocations_once_and_judges_each_reading_at_its_moment(): void {
+		$this->db->window = $this->window( self::NOW - 600, self::NOW + 600 );
+		$before           = $this->code( self::BOOKING, '', self::NOW - 200 );
+		$after            = $this->code( self::BOOKING, '', self::NOW - 20 );
+		$this->db->revoked = array( AudiencePresenceAttestation::key_id( $this->device['public'] ) => self::NOW - 100 );
+
+		$results = AudienceTerminalReading::sync(
+			$this->terminal(),
+			array(
+				array(
+					'id'   => 'before',
+					'code' => $before,
+					'at'   => self::NOW - 200,
+				),
+				array(
+					'id'   => 'after',
+					'code' => $after,
+					'at'   => self::NOW - 20,
+				),
+			),
+			self::NOW
+		);
+
+		$this->assertSame( AudienceTerminalReading::RECORDED, $results['before']['status'], $results['before']['message'] );
+		$this->assertSame( 'ffc_presence_code_revoked', $results['after']['code'] );
+		$this->assertSame( 1, $this->db->revocation_reads, 'one read for the whole batch' );
+	}
+
 	public function test_the_queue_route_keeps_well_formed_readings_only(): void {
 		$queue = AudienceTerminalRestController::sanitize_queue(
 			array(
@@ -622,6 +653,8 @@ class AudienceTerminalReadingTest extends TestCase {
 
 			/** @var array<string, int> Revoked key ids and when. */
 			public array $revoked = array();
+			/** How many times a sync read the batch's revocations (#2981). */
+			public int $revocation_reads = 0;
 
 			/** @var array<int, list<int>> */
 			public array $members = array();
@@ -718,6 +751,19 @@ class AudienceTerminalReadingTest extends TestCase {
 				}
 				if ( false !== strpos( $query, 'SELECT id, booking_id, user_id, attendance_date, checked_at' ) ) {
 					return $this->attendance;
+				}
+				if ( false !== strpos( $query, 'SELECT key_id, revoked_at FROM %i WHERE revoked_at IS NOT NULL' ) ) {
+					++$this->revocation_reads;
+					$out = array();
+					foreach ( $this->revoked as $key => $at ) {
+						if ( $at >= (int) $args[1] && $at <= (int) $args[2] ) {
+							$out[] = array(
+								'key_id'     => $key,
+								'revoked_at' => $at,
+							);
+						}
+					}
+					return $out;
 				}
 				throw new \LogicException( 'Unknown query: ' . $query );
 			}

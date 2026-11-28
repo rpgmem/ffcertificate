@@ -179,11 +179,24 @@ class AudienceTerminalReader {
 	 * @return list<TerminalRow>
 	 */
 	public static function active_for_target( $key, int $now ): array {
+		return self::holding( self::active_terminals( $now ), $key );
+	}
+
+	/**
+	 * The terminals of a list that hold a target, for a caller that read the
+	 * active terminals once and counts several targets against them (#2981).
+	 *
+	 * @param array $terminals Terminal rows, from {@see self::active_terminals()}.
+	 * @param mixed $key       A {@see TerminalTargetKey} or a booking id.
+	 * @phpstan-param list<TerminalRow> $terminals
+	 * @return list<TerminalRow>
+	 */
+	public static function holding( array $terminals, $key ): array {
 		$key = TerminalTargetKey::normalize( $key );
-		return array_values(
+		return null === $key ? array() : array_values(
 			array_filter(
-				self::active_terminals( $now ),
-				static fn( array $terminal ): bool => null !== $key && in_array( $key, $terminal['targets'], true )
+				$terminals,
+				static fn( array $terminal ): bool => in_array( $key, $terminal['targets'], true )
 			)
 		);
 	}

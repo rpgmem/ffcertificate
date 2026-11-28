@@ -94,18 +94,20 @@ final class AudienceTerminalReading {
 	 * before the terminal was paired, not after the site's now plus the
 	 * clock tolerance, and not older than an attestation lives.
 	 *
-	 * @param array  $terminal Terminal row.
-	 * @param string $code     The text the reader typed.
-	 * @param int    $at       When the terminal read it.
-	 * @param int    $now      The site's Unix time.
+	 * @param array      $terminal Terminal row.
+	 * @param string     $code     The text the reader typed.
+	 * @param int        $at       When the terminal read it.
+	 * @param int        $now      The site's Unix time.
+	 * @param array|null $revocations Revocation moment by key id for the batch, from {@see AudiencePresenceReader::revocations_between()}; null reads them for this reading.
 	 * @phpstan-param TerminalRow $terminal
+	 * @phpstan-param array<string, int>|null $revocations
 	 * @return ReadingResult
 	 */
-	public static function read_queued( array $terminal, string $code, int $at, int $now ): array {
+	public static function read_queued( array $terminal, string $code, int $at, int $now, ?array $revocations = null ): array {
 		if ( $at > $now + AudiencePresenceCode::SKEW || $at < $terminal['paired_at'] - AudiencePresenceCode::SKEW || $at < $now - AudiencePresenceAttestation::TTL ) {
 			return self::refused( 'ffc_terminal_reading_time', __( 'This reading was taken at a time this terminal cannot vouch for, and was not recorded.', 'ffcertificate' ) );
 		}
-		return self::evaluate( $terminal, $code, $at, true );
+		return self::evaluate( $terminal, $code, $at, true, '', $revocations );
 	}
 
 	/**
@@ -131,12 +133,17 @@ final class AudienceTerminalReading {
 		$results = array();
 		$refused = array();
 		$late    = 0;
-		foreach ( array_slice( $readings, 0, self::SYNC_BATCH ) as $reading ) {
+		$batch   = array_slice( $readings, 0, self::SYNC_BATCH );
+		// The revocations of the whole batch, read once (#2981); each
+		// reading is still judged against those of its own moment.
+		$moments     = array_column( $batch, 'at' );
+		$revocations = array() === $moments ? array() : AudiencePresenceReader::revocations_between( min( $moments ) - AudiencePresenceAttestation::TTL, max( $moments ) );
+		foreach ( $batch as $reading ) {
 			if ( null !== $terminal['revoked_at'] && $reading['at'] >= $terminal['revoked_at'] ) {
 				$result = self::refused( self::AFTER_REVOCATION, __( 'This terminal was revoked before this reading, so it was not recorded.', 'ffcertificate' ) );
 				++$late;
 			} else {
-				$result = self::read_queued( $terminal, $reading['code'], $reading['at'], $now );
+				$result = self::read_queued( $terminal, $reading['code'], $reading['at'], $now, $revocations );
 			}
 			$results[ $reading['id'] ] = $result;
 			if ( self::REFUSED === $result['status'] ) {
@@ -160,16 +167,23 @@ final class AudienceTerminalReading {
 	/**
 	 * Read a code as of a moment.
 	 *
-	 * @param array  $terminal    Terminal row.
-	 * @param string $code        The text the reader typed.
-	 * @param int    $at          The moment of the reading.
-	 * @param bool   $queued      Whether the terminal kept it offline and sent it later.
-	 * @param string $ticket_code A code the person typed at the terminal for the target, or ''.
+	 * @param array      $terminal    Terminal row.
+	 * @param string     $code        The text the reader typed.
+	 * @param int        $at          The moment of the reading.
+	 * @param bool       $queued      Whether the terminal kept it offline and sent it later.
+	 * @param string     $ticket_code A code the person typed at the terminal for the target, or ''.
+	 * @param array|null $revocations Revocation moment by key id, or null to read them.
 	 * @phpstan-param TerminalRow $terminal
+	 * @phpstan-param array<string, int>|null $revocations
 	 * @return ReadingResult
 	 */
-	private static function evaluate( array $terminal, string $code, int $at, bool $queued, string $ticket_code = '' ): array {
-		$revoked = AudiencePresenceReader::revoked_key_ids_between( $at - AudiencePresenceAttestation::TTL, $at );
+	private static function evaluate( array $terminal, string $code, int $at, bool $queued, string $ticket_code = '', ?array $revocations = null ): array {
+		$revoked = null === $revocations
+			? AudiencePresenceReader::revoked_key_ids_between( $at - AudiencePresenceAttestation::TTL, $at )
+			: array_map(
+				'strval',
+				array_keys( array_filter( $revocations, static fn( int $when ): bool => $when >= $at - AudiencePresenceAttestation::TTL && $when <= $at ) )
+			);
 		$reading = AudiencePresenceCode::verify( $code, $at, $revoked );
 		if ( is_wp_error( $reading ) ) {
 			return self::refused( (string) $reading->get_error_code(), $reading->get_error_message() );
