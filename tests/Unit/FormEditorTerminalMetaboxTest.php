@@ -192,4 +192,22 @@ class FormEditorTerminalMetaboxTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/id="ffc_terminal_join"[^>]*checked/', $html );
 		$this->assertMatchesRegularExpression( '/id="ffc_terminal_only"[^>]*checked/', $html );
 	}
+
+	// The check-out (#2974): off by default, the stay rule recommended, and
+	// every minute field required and shown.
+	public function test_the_check_out_fields_show_off_by_default_with_the_stay_rule(): void {
+		$html = $this->render();
+
+		$this->assertMatchesRegularExpression( '/id="ffc_terminal_checkout"/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/id="ffc_terminal_checkout"[^>]*checked/', $html, 'off by default' );
+		$this->assertStringContainsString( 'Recommended: counted from each person', $html );
+		foreach ( array( 'checkout_min_stay', 'checkout_opens_before', 'checkout_closes_after' ) as $name ) {
+			$this->assertMatchesRegularExpression( '/<input type="number" id="ffc_terminal_' . $name . '"[^>]*required/', $html, $name );
+		}
+
+		$this->meta['_ffc_form_config'] = array( CertificateFormTarget::CONFIG_KEY => array( 'enabled' => '1', 'checkout' => '1', 'checkout_min_stay' => '45' ) );
+		$html                           = $this->render();
+		$this->assertMatchesRegularExpression( '/id="ffc_terminal_checkout"[^>]*checked/', $html );
+		$this->assertMatchesRegularExpression( '/id="ffc_terminal_checkout_min_stay"[^>]*value="45"/', $html );
+	}
 }

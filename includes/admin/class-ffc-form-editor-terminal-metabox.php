@@ -125,6 +125,7 @@ final class FormEditorTerminalMetabox {
 				'description' => __( 'Without the terminal\'s code, the form says it is filled in at the event.', 'ffcertificate' ),
 			)
 		);
+		self::render_checkout( $settings['checkout'] );
 		?>
 
 		<?php
@@ -217,5 +218,61 @@ final class FormEditorTerminalMetabox {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Whether the form requires a check-out and when it takes one (#2974).
+	 * Every field shows whatever the switch, so a required number is never
+	 * hidden from the browser's validation.
+	 *
+	 * @param array<string, mixed> $rule The form's check-out rule.
+	 * @return void
+	 */
+	private static function render_checkout( array $rule ): void {
+		$key = 'ffc_config[' . CertificateFormTarget::CONFIG_KEY . ']';
+		echo '<h4>' . esc_html__( 'Check-out', 'ffcertificate' ) . '</h4>';
+		AdminUI::render_toggle(
+			array(
+				'name'        => $key . '[checkout]',
+				'id'          => 'ffc_terminal_checkout',
+				'checked'     => ! empty( $rule['required'] ),
+				'label'       => __( 'Requires check-out', 'ffcertificate' ),
+				'description' => __( 'The first reading checks the person in and makes every check; the certificate is issued only at the check-out, the second reading of their presence code.', 'ffcertificate' ),
+			)
+		);
+		AdminUI::render_segmented(
+			array(
+				'name'         => $key . '[checkout_rule]',
+				'id'           => 'ffc_terminal_checkout_rule',
+				'legend'       => __( 'When the check-out is accepted', 'ffcertificate' ),
+				'value'        => (string) ( $rule['rule'] ?? \FreeFormCertificate\Core\CheckoutRule::STAY ),
+				'options'      => array(
+					\FreeFormCertificate\Core\CheckoutRule::STAY   => __( 'Minimum stay', 'ffcertificate' ),
+					\FreeFormCertificate\Core\CheckoutRule::WINDOW => __( 'Window at the end', 'ffcertificate' ),
+				),
+				'descriptions' => array(
+					\FreeFormCertificate\Core\CheckoutRule::STAY   => __( 'Recommended: counted from each person\'s own check-in, so it holds when the event runs late or ends early.', 'ffcertificate' ),
+					\FreeFormCertificate\Core\CheckoutRule::WINDOW => __( 'The same for everyone: from some minutes before the form closes until some minutes after.', 'ffcertificate' ),
+				),
+			)
+		);
+		$fields = array(
+			'checkout_min_stay'     => __( 'Minimum stay after the check-in', 'ffcertificate' ),
+			'checkout_opens_before' => __( 'Window opens before the form closes', 'ffcertificate' ),
+			'checkout_closes_after' => __( 'and closes after it closes', 'ffcertificate' ),
+		);
+		$values = array(
+			'checkout_min_stay'     => (int) ( $rule['min_stay'] ?? 0 ),
+			'checkout_opens_before' => (int) ( $rule['opens_before'] ?? 0 ),
+			'checkout_closes_after' => (int) ( $rule['closes_after'] ?? 0 ),
+		);
+		echo '<p class="ffc-checkout-fields">';
+		foreach ( $fields as $name => $label ) {
+			$id = 'ffc_terminal_' . $name;
+			echo '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . ' ';
+			echo '<input type="number" id="' . esc_attr( $id ) . '" name="' . esc_attr( $key . '[' . $name . ']' ) . '" min="0" max="' . esc_attr( (string) \FreeFormCertificate\Core\CheckoutRule::MINUTES_MAX ) . '" step="1" required class="small-text" value="' . esc_attr( (string) $values[ $name ] ) . '"> ';
+			echo esc_html__( 'minutes', 'ffcertificate' ) . '</label> ';
+		}
+		echo '</p>';
 	}
 }

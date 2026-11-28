@@ -27,8 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * not hidden, marked as not enrolled. Such a person meets no attendance rule,
  * the same answer the post-event form gives them.
  *
- * @phpstan-type RosterRow array{user_id: int, name: string, present_at: int|null, method: string|null, days: list<string>, met: bool, enrolled: bool}
- * @phpstan-type Roster array{rows: list<RosterRow>, present: int, total: int, required: int, days: list<string>}
+ * @phpstan-type RosterRow array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}
+ * @phpstan-type Roster array{rows: list<RosterRow>, present: int, pending: int, total: int, required: int, days: list<string>}
  *
  * @since 6.42.0
  */
@@ -61,6 +61,7 @@ final class AudienceAttendanceRoster {
 
 		$rows    = array();
 		$present = 0;
+		$pending = 0;
 		foreach ( $ids as $user_id ) {
 			$line   = $today[ $user_id ] ?? null;
 			$mine   = array_values( array_intersect( $by_user[ $user_id ] ?? array(), $days ) );
@@ -70,12 +71,18 @@ final class AudienceAttendanceRoster {
 				'name'       => $names[ $user_id ] ?? '#' . $user_id,
 				'present_at' => null === $line ? null : $line['checked_at'],
 				'method'     => null === $line ? null : $line['method'],
+				// The day's check-out (#2974): due, and when it was recorded.
+				'checkout'   => null !== $line && $line['checkout_due'],
+				'out_at'     => null === $line ? null : $line['checked_out_at'],
 				'days'       => $mine,
 				'met'        => $on && AudienceAttendanceRule::satisfied_by( $booking, $mine ),
 				'enrolled'   => $on,
 			);
 			if ( null !== $line ) {
 				++$present;
+				if ( $line['checkout_due'] && null === $line['checked_out_at'] ) {
+					++$pending;
+				}
 			}
 		}
 
@@ -91,6 +98,7 @@ final class AudienceAttendanceRoster {
 		return array(
 			'rows'     => $rows,
 			'present'  => $present,
+			'pending'  => $pending,
 			'total'    => count( $rows ),
 			'required' => AudienceAttendanceRule::required_days( $booking ),
 			'days'     => $days,

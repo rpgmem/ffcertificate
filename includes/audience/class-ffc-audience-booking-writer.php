@@ -537,6 +537,40 @@ class AudienceBookingWriter {
 	}
 
 	/**
+	 * Store a booking's check-out rule (#2974), bounded as it is read.
+	 *
+	 * @param int                  $id       Booking ID.
+	 * @param array<string, mixed> $settings `required`, `rule`, `min_stay`, `opens_before`, `closes_after`.
+	 * @return bool Whether the row was written.
+	 */
+	public static function set_checkout_settings( int $id, array $settings ): bool {
+		$rule    = \FreeFormCertificate\Core\CheckoutRule::normalize(
+			$settings['required'] ?? 0,
+			$settings['rule'] ?? null,
+			$settings['min_stay'] ?? null,
+			$settings['opens_before'] ?? null,
+			$settings['closes_after'] ?? null
+		);
+		$written = self::db()->update(
+			self::get_table_name(),
+			array(
+				'checkout_required'     => $rule['required'] ? 1 : 0,
+				'checkout_rule'         => $rule['rule'],
+				'checkout_min_stay'     => $rule['min_stay'],
+				'checkout_opens_before' => $rule['opens_before'],
+				'checkout_closes_after' => $rule['closes_after'],
+			),
+			array( 'id' => $id ),
+			array( '%d', '%s', '%d', '%d', '%d' ),
+			array( '%d' )
+		);
+
+		static::cache_delete( "id_{$id}" );
+
+		return false !== $written;
+	}
+
+	/**
 	 * Store a booking's own post-event form settings (#1948).
 	 *
 	 * With `$custom` off the booking follows its calendar again, and its three

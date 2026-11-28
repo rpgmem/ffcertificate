@@ -80,6 +80,54 @@ final class AudienceCheckoutPolicy {
 	}
 
 	/**
+	 * Record the check-out of everyone still pending on one day, at one
+	 * moment, on behalf of an operator (#2974). On the minimum-stay rule, a
+	 * person whose stay that moment does not complete stays pending.
+	 *
+	 * @param object $booking  Booking row.
+	 * @param string $date     Day (Y-m-d).
+	 * @param int    $at       The check-out moment.
+	 * @param int    $operator The operator.
+	 * @return array{recorded: int, pending: int}
+	 */
+	public static function check_out_pending( object $booking, string $date, int $at, int $operator ): array {
+		$booking_id = (int) ( $booking->id ?? 0 );
+		$recorded   = 0;
+		$pending    = 0;
+		foreach ( AudienceAttendanceReader::for_day( $booking_id, $date ) as $row ) {
+			if ( null === $row['user_id'] || ! $row['checkout_due'] || null !== $row['checked_out_at'] ) {
+				continue;
+			}
+			$stay_short = CheckoutRule::STAY === self::settings( $booking )['rule'] && $at < self::opens_at( $booking, $date, $row['checked_at'] );
+			if ( $stay_short || AudienceAttendanceWriter::RECORDED !== AudienceAttendanceWriter::check_out( $booking_id, $row['user_id'], $date, AudienceAttendanceWriter::METHOD_MANUAL, $operator, $at ) ) {
+				++$pending;
+				continue;
+			}
+			++$recorded;
+		}
+		return array(
+			'recorded' => $recorded,
+			'pending'  => $pending,
+		);
+	}
+
+	/**
+	 * A time of day an operator typed, as a moment on one day in the site's
+	 * timezone, or null when it is not a time.
+	 *
+	 * @param string $date Day (Y-m-d).
+	 * @param string $time `H:i`.
+	 * @return int|null
+	 */
+	public static function moment( string $date, string $time ): ?int {
+		if ( 1 !== preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $time ) || 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+			return null;
+		}
+		$moment = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i', $date . ' ' . $time, wp_timezone() );
+		return false === $moment ? null : $moment->getTimestamp();
+	}
+
+	/**
 	 * When the check-out opens for a person on one day.
 	 *
 	 * @param object $booking       Booking row.

@@ -509,6 +509,35 @@ class FormEditorSaveHandlerTest extends TestCase {
 		$this->assertSame( 'A form with a quiz cannot issue at the terminal: the certificate needs the answers.', $writes['transients']['ffc_save_terminal_off_7'] );
 	}
 
+	// The form's check-out rule (#2974): bounded as it is read, and an
+	// emptied minute reads as its default.
+	public function test_the_check_out_rule_is_saved_bounded(): void {
+		$method = new \ReflectionMethod( \FreeFormCertificate\Admin\FormEditorSaveHandler::class, 'checkout_config' );
+		$method->setAccessible( true );
+
+		$this->assertSame(
+			array(
+				'checkout'              => '1',
+				'checkout_rule'         => 'window',
+				'checkout_min_stay'     => '60',
+				'checkout_opens_before' => '1440',
+				'checkout_closes_after' => '0',
+			),
+			$method->invoke(
+				null,
+				array(
+					'checkout'              => '1',
+					'checkout_rule'         => 'window',
+					'checkout_min_stay'     => '',
+					'checkout_opens_before' => '99999',
+					'checkout_closes_after' => '-3',
+				)
+			)
+		);
+		$this->assertSame( '', $method->invoke( null, array() )['checkout'], 'off unless set' );
+		$this->assertSame( 'stay', $method->invoke( null, array( 'checkout_rule' => 'x' ) )['checkout_rule'] );
+	}
+
 	public function test_a_terminal_that_is_off_is_left_alone_after_saving(): void {
 		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key ) => '_ffc_form_config' === $key ? array( 'quiz_enabled' => '1' ) : '' );
 
