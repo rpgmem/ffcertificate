@@ -354,6 +354,22 @@ class SubmissionHandlerTest extends TestCase {
 		$this->assertNull( $this->handler->join_account() );
 	}
 
+	// A sign-up taken as a check-in (#2974) makes the account and writes no
+	// row: the certificate is issued at the check-out.
+	public function test_an_account_only_sign_up_makes_the_account_and_inserts_nothing(): void {
+		$this->mockRepo->shouldNotReceive( 'insert' );
+		$this->mockRepo->shouldIgnoreMissing();
+		$passwords = \FreeFormCertificate\Tests\Support\CallLog::record( 'wp_set_password', null );
+
+		$data    = array( 'name' => 'Carol', 'email' => 'carol@test.com', 'cpf_rf' => Identifiers::CPF_A );
+		$account = $this->handler->join_account_only( $data, 'carol@test.com', 'fake-chosen-password' );
+
+		$this->assertIsArray( $account );
+		$this->assertTrue( $account['created'] );
+		$this->assertSame( array( array( 'fake-chosen-password', $account['user_id'] ) ), $passwords->calls() );
+		$this->assertNull( $this->handler->join_account_only( array( 'name' => 'Carol' ), 'carol@test.com', 'fake-chosen-password' ), 'no identifier, no account' );
+	}
+
 	public function test_a_sign_up_never_changes_the_password_of_an_existing_account(): void {
 		$this->mockRepo->shouldReceive( 'insert' )->once()->andReturn( 42 );
 		$this->mockRepo->shouldIgnoreMissing();

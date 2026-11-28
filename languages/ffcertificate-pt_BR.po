@@ -38482,3 +38482,47 @@ msgstr "No terminal, o menu do operador lista quem ainda deve registrar a saída
 #: includes/settings/views/documentation/forms-terminal.php
 msgid "Requires check-out, on the Terminal tab, issues the certificate only at the check-out. The first reading checks the person in and makes every check, a ticket included; the second, once the check-out opens, issues the certificate dated by the check-in, or waits on profile data as any reading does. The rule is the one an event's Check-in tab offers: Minimum stay, recommended, counted from each person's own check-in, or Window at the end, around the form's closing time. The readings screen shows a check-in still waiting as Awaiting check-out, and the terminal's operator menu lists who owes one."
 msgstr "Exige registro de saída, na aba Terminal, emite o certificado só na saída. A primeira leitura faz o check-in da pessoa e todas as verificações, ingresso incluído; a segunda, quando a saída abre, emite o certificado com a data do check-in, ou espera dados do perfil como qualquer leitura. A regra é a que a aba Check-in de um evento oferece: Tempo mínimo, recomendada, contada a partir do check-in de cada pessoa, ou Janela no fim, em torno do horário de encerramento do formulário. A tela de leituras mostra um check-in ainda esperando como Aguardando saída, e o menu do operador do terminal lista quem deve registrá-la."
+
+#: includes/admin/class-ffc-certificate-readings-page.php
+msgid "Check-out recorded and the certificate issued."
+msgstr "Saída registrada e certificado emitido."
+
+#: includes/admin/class-ffc-certificate-readings-page.php
+msgid "Check-out recorded. The certificate waits on data the profile lacks; the person receives the link to complete it."
+msgstr "Saída registrada. O certificado espera dados que faltam no perfil; a pessoa recebe o link para completá-lo."
+
+#: includes/admin/class-ffc-certificate-readings-page.php
+msgid "The check-out was not recorded: this person has no check-out pending, or the time comes before the check-in."
+msgstr "A saída não foi registrada: esta pessoa não tem saída pendente, ou o horário vem antes do check-in."
+
+#: includes/frontend/class-ffc-certificate-form-target.php
+msgid "This person has no check-out pending on this form."
+msgstr "Esta pessoa não tem saída pendente neste formulário."
+
+#: includes/frontend/class-ffc-certificate-form-target.php
+msgid "The check-out cannot come before the check-in."
+msgstr "A saída não pode vir antes do check-in."
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "Your account was created and you are signed in."
+msgstr "Sua conta foi criada e você está conectado."
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "Your check-in is linked to your account."
+msgstr "Seu check-in está vinculado à sua conta."
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "The certificate is issued at the check-out: before you leave, show your presence code from the app to the terminal, or ask the team at the event."
+msgstr "O certificado é emitido na saída: antes de ir embora, mostre ao terminal o código de presença do app, ou procure a equipe do evento."
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "Your attendance counts once you check out: before you leave, show your presence code from the app to the terminal, or ask the team at the event."
+msgstr "Sua presença conta depois que você registrar a saída: antes de ir embora, mostre ao terminal o código de presença do app, ou procure a equipe do evento."
+
+#: includes/settings/views/documentation/forms-terminal.php
+msgid "On a form that requires a check-out, the sign-up is the check-in: submitting the form creates or reaches the account and issues no certificate, and the result says the check-out is still owed. What the person typed is kept, encrypted, until the check-out, which they make by showing the app's presence code to the terminal, or which an operator records by hand with Register check-out, beside a reading Awaiting check-out on the readings screen, at the time typed. The certificate is then issued, dated by the check-in, as at the terminal."
+msgstr "Num formulário que exige registro de saída, o cadastro é o check-in: enviar o formulário cria a conta ou a encontra e não emite certificado, e o resultado diz que a saída ainda é devida. O que a pessoa digitou fica guardado, criptografado, até a saída, que ela registra mostrando ao terminal o código de presença do app, ou que um operador registra à mão com Registrar saída, ao lado de uma leitura Aguardando saída na tela de leituras, no horário digitado. O certificado é então emitido, com a data do check-in, como no terminal."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "On an event that requires a check-out, an on-site sign-up is the check-in: the account is made, the person is enrolled and the day waits on the check-out, and the linked form issues no certificate at the sign-up; the post-event form follows the day as it does for everyone else."
+msgstr "Num evento que exige registro de saída, o cadastro no local é o check-in: a conta é criada, a pessoa é inscrita e o dia espera a saída, e o formulário vinculado não emite certificado no cadastro; o formulário pós-evento segue o dia como para todos os outros."

@@ -50,7 +50,7 @@ class PdfStage {
 		// An attempt awaiting grading is not a certificate yet (#1732).
 		// Nor is a reprint whose link was sent by e-mail (#2241).
 		// Nor a sign-up at the event, whose certificate is in the app (#2968).
-		if ( $ctx->awaiting_grading || null !== $ctx->reprint_notice || null !== $ctx->join_account ) {
+		if ( $ctx->awaiting_grading || null !== $ctx->reprint_notice || null !== $ctx->join_account || $ctx->join_checkin ) {
 			return;
 		}
 		$pdf_generator = new \FreeFormCertificate\Generators\PdfGenerator();

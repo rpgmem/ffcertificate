@@ -151,6 +151,94 @@ class SubmissionHandler {
 	}
 
 	/**
+	 * The account a submission belongs to, made when none exists: the
+	 * dual lookup over the identifier hashes and the e-mail (#1313).
+	 *
+	 * A sign-up at the event (#2968) passes the password the person chose:
+	 * an account this call makes takes it and is announced by no e-mail,
+	 * and {@see self::join_account()} says which account it was.
+	 *
+	 * @param string|null          $cpf_hash        CPF hash, or null.
+	 * @param string|null          $rf_hash         RF hash, or null.
+	 * @param string               $user_email      E-mail.
+	 * @param array<string, mixed> $submission_data Submission data, for the name.
+	 * @param string               $join_password   Password a sign-up chose, or ''.
+	 * @return int|null Account id, or null when none was reached.
+	 */
+	private function link_user( ?string $cpf_hash, ?string $rf_hash, string $user_email, array $submission_data, string $join_password ): ?int {
+		$user_id            = null;
+		$this->join_account = null;
+		if ( ( ! empty( $cpf_hash ) || ! empty( $rf_hash ) ) && ! empty( $user_email ) ) {
+			// Load User Manager if not already loaded.
+			if ( ! class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
+				$user_manager_file = FFC_PLUGIN_DIR . 'includes/user-dashboard/class-ffc-user-manager.php';
+				if ( file_exists( $user_manager_file ) ) {
+					require_once $user_manager_file;
+				}
+			}
+
+			if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
+				// A sign-up at the event (#2968) is told apart from an
+				// account that already exists before anything is written.
+				$existing_user = '' !== $join_password
+					? \FreeFormCertificate\UserDashboard\UserManager::resolve_existing_user( $cpf_hash, $rf_hash, $user_email )
+					: 0;
+				$user_result   = \FreeFormCertificate\UserDashboard\UserManager::get_or_create_user_dual(
+					$cpf_hash,
+					$rf_hash,
+					$user_email,
+					$submission_data,
+					\FreeFormCertificate\UserDashboard\CapabilityManager::CONTEXT_CERTIFICATE,
+					// The person chose a password on the form, so the
+					// "set your password" e-mail would only confuse.
+					'' === $join_password,
+					// An anonymous form proves no identifier, so it claims no
+					// one else's unlinked records (#2244); a logged-in person,
+					// or Identity Resolution, does.
+					is_user_logged_in()
+				);
+
+				if ( ! is_wp_error( $user_result ) ) {
+					$user_id = $user_result;
+					if ( '' !== $join_password && $user_result > 0 ) {
+						// Only an account this submission made takes the
+						// password: an existing one is never changed here.
+						$created = 0 === $existing_user;
+						if ( $created ) {
+							wp_set_password( $join_password, (int) $user_result );
+						}
+						$this->join_account = array(
+							'user_id' => (int) $user_result,
+							'created' => $created,
+						);
+					}
+				}
+			}
+		}
+		return $user_id;
+	}
+
+	/**
+	 * Make or reach the account of a sign-up at the event, and save no
+	 * certificate (#2974): the form's target counts the person only once
+	 * they check out, so the certificate is issued then.
+	 *
+	 * @param array<string, mixed> $submission_data Sanitized submission data.
+	 * @param string               $user_email      E-mail.
+	 * @param string               $join_password   Password the person chose.
+	 * @return array{user_id: int, created: bool}|null Null when no account was reached.
+	 */
+	public function join_account_only( array $submission_data, string $user_email, string $join_password ): ?array {
+		$digits = isset( $submission_data['cpf_rf'] ) && '' !== (string) $submission_data['cpf_rf']
+			? \FreeFormCertificate\Core\DataSanitizer::normalize_cpf_rf( (string) $submission_data['cpf_rf'] )
+			: '';
+		$kind   = '' === $digits ? '' : \FreeFormCertificate\Core\DataSanitizer::classify_cpf_rf( $digits );
+		$hash   = '' === $digits ? null : \FreeFormCertificate\Core\SensitiveFieldRegistry::hash_identifier( 'rf' === $kind ? 'rf' : 'cpf', $digits );
+		$this->link_user( 'rf' === $kind ? null : $hash, 'rf' === $kind ? $hash : null, $user_email, $submission_data, $join_password );
+		return $this->join_account;
+	}
+
+	/**
 	 * Process submission (main method)
 	 *
 	 * @uses Repository::insert()
@@ -263,56 +351,7 @@ class SubmissionHandler {
 		// legacy entry point the invariant #1313 exists to create -- whenever a
 		// record gains a link to a user, that user's identity index receives
 		// the identifiers -- was false for most of the rows in the database.
-		$user_id            = null;
-		$join_password      = (string) ( $options['join_password'] ?? '' );
-		$this->join_account = null;
-		if ( ( ! empty( $cpf_hash_val ) || ! empty( $rf_hash_val ) ) && ! empty( $user_email ) ) {
-			// Load User Manager if not already loaded.
-			if ( ! class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-				$user_manager_file = FFC_PLUGIN_DIR . 'includes/user-dashboard/class-ffc-user-manager.php';
-				if ( file_exists( $user_manager_file ) ) {
-					require_once $user_manager_file;
-				}
-			}
-
-			if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-				// A sign-up at the event (#2968) is told apart from an
-				// account that already exists before anything is written.
-				$existing_user = '' !== $join_password
-					? \FreeFormCertificate\UserDashboard\UserManager::resolve_existing_user( $cpf_hash_val, $rf_hash_val, $user_email )
-					: 0;
-				$user_result   = \FreeFormCertificate\UserDashboard\UserManager::get_or_create_user_dual(
-					$cpf_hash_val,
-					$rf_hash_val,
-					$user_email,
-					$submission_data,
-					\FreeFormCertificate\UserDashboard\CapabilityManager::CONTEXT_CERTIFICATE,
-					// The person chose a password on the form, so the
-					// "set your password" e-mail would only confuse.
-					'' === $join_password,
-					// An anonymous form proves no identifier, so it claims no
-					// one else's unlinked records (#2244); a logged-in person,
-					// or Identity Resolution, does.
-					is_user_logged_in()
-				);
-
-				if ( ! is_wp_error( $user_result ) ) {
-					$user_id = $user_result;
-					if ( '' !== $join_password && $user_result > 0 ) {
-						// Only an account this submission made takes the
-						// password: an existing one is never changed here.
-						$created = 0 === $existing_user;
-						if ( $created ) {
-							wp_set_password( $join_password, (int) $user_result );
-						}
-						$this->join_account = array(
-							'user_id' => (int) $user_result,
-							'created' => $created,
-						);
-					}
-				}
-			}
-		}
+		$user_id = $this->link_user( $cpf_hash_val, $rf_hash_val, $user_email, $submission_data, (string) ( $options['join_password'] ?? '' ) );
 
 		$issued_at  = isset( $options['submission_date'] ) ? (int) $options['submission_date'] : time();
 		$send_email = $options['send_email'] ?? true;

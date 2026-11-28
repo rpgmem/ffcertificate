@@ -920,6 +920,9 @@ class AudienceTerminalPairingTest extends TestCase {
 			public function terminal_join_form( int $target_id ): int {
 				return 0;
 			}
+			public function terminal_requires_checkout( int $target_id ): bool {
+				return false;
+			}
 			public function terminal_checkouts( int $target_id, array $window ): array {
 				return array( 'required' => false, 'pending' => array(), 'done' => array() );
 			}
@@ -1354,6 +1357,9 @@ class AudienceTerminalPairingTest extends TestCase {
 			}
 			public function terminal_join_form( int $target_id ): int {
 				return 0;
+			}
+			public function terminal_requires_checkout( int $target_id ): bool {
+				return false;
 			}
 			public function terminal_checkouts( int $target_id, array $window ): array {
 				$this->asked[] = array( $target_id, $window );

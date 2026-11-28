@@ -71,7 +71,31 @@ class TerminalJoinAccount {
 	 */
 	public function apply( SubmissionContext $ctx ): void {
 		$user_id = $this->account( $ctx );
-		if ( null === $ctx->join_target || $ctx->is_reprint || $ctx->submission_id <= 0 || $user_id <= 0 ) {
+		if ( null === $ctx->join_target || $ctx->is_reprint || $user_id <= 0 ) {
+			return;
+		}
+
+		// A sign-up taken as a check-in (#2974) saved no certificate: its
+		// target records the check-in, and the certificate waits for the
+		// check-out.
+		if ( $ctx->join_checkin ) {
+			\FreeFormCertificate\Core\ActivityLog::log(
+				'terminal_join_signup',
+				\FreeFormCertificate\Core\ActivityLog::LEVEL_INFO,
+				array(
+					'form_id'     => $ctx->form_id,
+					'terminal_id' => $ctx->join_terminal,
+					'target'      => $ctx->join_target['target_type'] . ':' . $ctx->join_target['target_id'],
+					'new_account' => null !== $ctx->join_account && $ctx->join_account['created'],
+					'checkin'     => true,
+				),
+				$user_id
+			);
+			do_action( 'ffc_terminal_join_submitted', $ctx->join_target['target_type'], $ctx->join_target['target_id'], $user_id, $ctx->join_terminal, 0 );
+			return;
+		}
+
+		if ( $ctx->submission_id <= 0 ) {
 			return;
 		}
 
