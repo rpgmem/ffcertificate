@@ -273,6 +273,7 @@ final class ActivityLogItems {
 		'certificate_emailed'                     => 'cert_submissions',
 		'data_accessed'                           => 'cert_submissions',
 		'terminal_certificate_issued'             => 'cert_submissions',
+		'terminal_join_signup'                    => 'cert_submissions',
 		'terminal_certificate_awaiting_data'      => 'cert_submissions',
 
 		'submission_updated'                      => 'cert_changes',

@@ -934,6 +934,27 @@ class SubmissionsListTest extends TestCase {
 		$this->assertMatchesRegularExpression( '#<div class="ffc-list-filters__actions">\s*<button type="submit"[^>]*>Filter</button>#', $out );
 	}
 
+	// The Origin filter (#2968): Any by default, Terminal kept when chosen,
+	// and a chosen origin offers Clear.
+	public function test_filters_offer_the_terminal_origin(): void {
+		Functions\when( 'get_posts' )->justReturn( array() );
+		Functions\when( 'remove_query_arg' )->justReturn( 'admin.php?page=ffc-submissions' );
+
+		ob_start();
+		$this->makeList()->render_filters();
+		$out = (string) ob_get_clean();
+		$this->assertStringContainsString( '<select id="ffc-submissions-origin" name="filter_origin">', $out );
+		$this->assertDoesNotMatchRegularExpression( '#value="terminal" selected#', $out );
+		$this->assertStringNotContainsString( '>Clear<', $out );
+
+		$_GET['filter_origin'] = 'terminal';
+		ob_start();
+		$this->makeList()->render_filters();
+		$out = (string) ob_get_clean();
+		$this->assertMatchesRegularExpression( '#value="terminal" selected#', $out );
+		$this->assertStringContainsString( '>Clear<', $out );
+	}
+
 	public function test_filters_with_a_picked_form_show_the_count_clear_and_checked(): void {
 		Functions\when( '_n' )->alias( static fn( $one, $many, $n ) => 1 === $n ? $one : $many );
 		$form1 = (object) array( 'ID' => 10, 'post_title' => 'Form Ten' );

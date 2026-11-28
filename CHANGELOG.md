@@ -62,6 +62,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The terminal offers an on-site sign-up code to a person without the app.** "I don't have the app" shows a QR the terminal signs with its own key, offline, rotating every 30 s; the site checks it against the key the terminal registered when it paired. The phone page that follows it lands next (#2968).
 - **A certificate form takes on-site sign-up from the terminal's code.** Two switches on the form's Terminal tab, off by default: "Accepts on-site sign-up" sends the phone to the form's page with a 15-minute pass, where the form asks for a password that creates and signs in the account; an existing account keeps its password and gets a reset link, once a day. "Opens only from the terminal" hides the form without the code (#2968).
 - **An audience booking takes on-site sign-up through its linked certificate form.** A new "Accepts on-site sign-up" switch on the booking's Check-in tab, off by default and locked without a linked form, sends the phone to that form; the submission then records presence and enrols a person the booking did not expect. The terminal's operator menu says when no form is linked (#2968).
+- **Certificates a terminal issued are marked "Terminal".** The submissions list gains an Origin filter and a Terminal mark for certificates issued by a reading or a sign-up at the event; the readings screen shows a sign-up as "Signed up at the event", the activity log records it, and the documentation covers the sign-up (#2968).
 
 ### Changed
 

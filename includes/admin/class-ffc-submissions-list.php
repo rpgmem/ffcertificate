@@ -70,6 +70,18 @@ class SubmissionsList extends \WP_List_Table {
 	);
 
 	/**
+	 * The "Origin" filter's one value (#2968): certificates a terminal issued.
+	 */
+	public const ORIGIN_TERMINAL = 'terminal';
+
+	/**
+	 * The ids, on this page, of the certificates a terminal issued.
+	 *
+	 * @var list<int>
+	 */
+	private array $terminal_ids = array();
+
+	/**
 	 * Constructor.
 	 *
 	 * @param \FreeFormCertificate\Submissions\SubmissionHandler $handler Handler.
@@ -141,7 +153,7 @@ class SubmissionsList extends \WP_List_Table {
 				return $this->format_data_preview( $item['data'] );
 
 			case 'status':
-				return $this->render_status_badge( $item );
+				return $this->render_status_badge( $item ) . $this->render_origin_badge( (array) $item );
 
 			case 'submission_date':
 				return \FreeFormCertificate\Core\DateFormatter::format_datetime( $item['submission_date'] );
@@ -386,6 +398,20 @@ class SubmissionsList extends \WP_List_Table {
 	}
 
 	/**
+	 * The "Terminal" mark of a certificate a terminal issued (#2968): read at
+	 * it, or signed up for through its code.
+	 *
+	 * @param array<string, mixed> $item Item.
+	 * @return string
+	 */
+	private function render_origin_badge( array $item ): string {
+		if ( ! in_array( (int) ( $item['id'] ?? 0 ), $this->terminal_ids, true ) ) {
+			return '';
+		}
+		return ' <span class="ffc-badge ffc-badge-info">' . esc_html__( 'Terminal', 'ffcertificate' ) . '</span>';
+	}
+
+	/**
 	 * Format data preview.
 	 *
 	 * @param string|null $data_json Data json.
@@ -528,6 +554,8 @@ class SubmissionsList extends \WP_List_Table {
 		}
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
+		$terminal_only = self::ORIGIN_TERMINAL === RequestInput::get_get_key( 'filter_origin' );
+
 		$this->query_state = array(
 			'status'   => $status,
 			'search'   => $search,
@@ -536,13 +564,14 @@ class SubmissionsList extends \WP_List_Table {
 
 		$result = $this->repository->findPaginated(
 			array(
-				'status'   => $status,
-				'search'   => $search,
-				'per_page' => $per_page,
-				'page'     => $current_page,
-				'orderby'  => $orderby,
-				'order'    => $order,
-				'form_ids' => $filter_form_ids,
+				'status'         => $status,
+				'search'         => $search,
+				'per_page'       => $per_page,
+				'page'           => $current_page,
+				'orderby'        => $orderby,
+				'order'          => $order,
+				'form_ids'       => $filter_form_ids,
+				'issued_through' => $terminal_only ? \FreeFormCertificate\Frontend\CertificateTerminalActivator::table() : '',
 			)
 		);
 
@@ -555,6 +584,9 @@ class SubmissionsList extends \WP_List_Table {
 
 		// Batch load form titles to avoid N+1 queries in column_default().
 		$this->preload_form_titles();
+		// Which rows a terminal issued, in one query (#2968).
+		$page_ids           = array_values( array_map( static fn( array $item ): int => (int) ( $item['id'] ?? 0 ), $this->items ) );
+		$this->terminal_ids = $terminal_only ? $page_ids : \FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::issued_among( $page_ids );
 
 		$this->set_pagination_args(
 			array(
@@ -766,6 +798,7 @@ class SubmissionsList extends \WP_List_Table {
 		}
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 		$search  = \FreeFormCertificate\Core\RequestInput::get_get_string( 's' );
+		$origin  = self::ORIGIN_TERMINAL === RequestInput::get_get_key( 'filter_origin' ) ? self::ORIGIN_TERMINAL : '';
 		$status  = \FreeFormCertificate\Core\RequestInput::get_get_key( 'status' );
 		$orderby = \FreeFormCertificate\Core\RequestInput::get_get_key( 'orderby' );
 		$order   = \FreeFormCertificate\Core\RequestInput::get_get_key( 'order' );
@@ -800,6 +833,13 @@ class SubmissionsList extends \WP_List_Table {
 			</div>
 			<?php endif; ?>
 			<div class="ffc-list-filters__field">
+				<label class="ffc-list-filters__label" for="ffc-submissions-origin"><?php esc_html_e( 'Origin', 'ffcertificate' ); ?></label>
+				<select id="ffc-submissions-origin" name="filter_origin">
+					<option value=""><?php esc_html_e( 'Any', 'ffcertificate' ); ?></option>
+					<option value="<?php echo esc_attr( self::ORIGIN_TERMINAL ); ?>"<?php echo self::ORIGIN_TERMINAL === $origin ? ' selected' : ''; ?>><?php esc_html_e( 'Terminal', 'ffcertificate' ); ?></option>
+				</select>
+			</div>
+			<div class="ffc-list-filters__field">
 				<label class="ffc-list-filters__label" for="ffc-submissions-search"><?php esc_html_e( 'Search', 'ffcertificate' ); ?></label>
 				<input type="search" id="ffc-submissions-search" name="s" class="regular-text" value="<?php echo esc_attr( $search ); ?>">
 			</div>
@@ -812,12 +852,12 @@ class SubmissionsList extends \WP_List_Table {
 						'type'  => 'submit',
 					)
 				);
-				if ( $filter_count > 0 || '' !== $search ) {
+				if ( $filter_count > 0 || '' !== $search || '' !== $origin ) {
 					AdminUI::render_button(
 						array(
 							'label' => __( 'Clear', 'ffcertificate' ),
 							'icon'  => 'eraser',
-							'href'  => remove_query_arg( array( 'filter_form_id', 's', 'paged' ) ),
+							'href'  => remove_query_arg( array( 'filter_form_id', 's', 'filter_origin', 'paged' ) ),
 						)
 					);
 				}

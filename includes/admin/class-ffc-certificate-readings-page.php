@@ -458,6 +458,10 @@ final class CertificateReadingsPage {
 			/* translators: %s: comma-separated field names */
 			return array() === $missing ? __( 'Waiting on profile data', 'ffcertificate' ) : sprintf( __( 'Missing: %s', 'ffcertificate' ), implode( ', ', $missing ) );
 		}
+		if ( Readings::ISSUED === ( $row['result'] ?? '' ) ) {
+			// Issued through the terminal's sign-up code, not a reading (#2968).
+			return \FreeFormCertificate\Frontend\Submission\TerminalJoinAccount::JOIN_REASON === ( $row['reason'] ?? '' ) ? __( 'Signed up at the event', 'ffcertificate' ) : '';
+		}
 		if ( Readings::REFUSED !== ( $row['result'] ?? '' ) ) {
 			return '';
 		}

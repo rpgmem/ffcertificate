@@ -408,13 +408,16 @@ class SubmissionReader extends AbstractRepository {
 	 */
 	public function findPaginated( array $args = array() ): array {
 		$defaults = array(
-			'status'   => 'publish',
-			'search'   => '',
-			'per_page' => 20,
-			'page'     => 1,
-			'orderby'  => 'id',
-			'order'    => 'DESC',
-			'form_ids' => array(),
+			'status'         => 'publish',
+			'search'         => '',
+			'per_page'       => 20,
+			'page'           => 1,
+			'orderby'        => 'id',
+			'order'          => 'DESC',
+			'form_ids'       => array(),
+			// A table whose `submission_id` column lists the submissions
+			// to keep (#2968): the terminal readings, for "Origin: Terminal".
+			'issued_through' => '',
 		);
 
 		$args = wp_parse_args( $args, $defaults );
@@ -443,6 +446,10 @@ class SubmissionReader extends AbstractRepository {
 				...$form_ids_int
 			);
             // phpcs:enable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		}
+
+		if ( is_string( $args['issued_through'] ) && '' !== $args['issued_through'] ) {
+			$where[] = $this->wpdb->prepare( 'id IN (SELECT submission_id FROM %i WHERE submission_id IS NOT NULL)', $args['issued_through'] );
 		}
 
 		if ( ! empty( $args['search'] ) ) {

@@ -267,6 +267,33 @@ final class CertificateTerminalReadingRepository {
 	}
 
 	/**
+	 * Which of some submissions a terminal issued (#2968): read at it, or
+	 * signed up for through its code.
+	 *
+	 * @param int[] $submission_ids Submission ids.
+	 * @return list<int>
+	 */
+	public static function issued_among( array $submission_ids ): array {
+		global $wpdb;
+
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $submission_ids ), static fn( int $id ): bool => $id > 0 ) ) );
+		if ( array() === $ids ) {
+			return array();
+		}
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $placeholders is %d repeated to match count($ids).
+		$found = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT submission_id FROM %i WHERE submission_id IN ({$placeholders})",
+				CertificateTerminalActivator::table(),
+				...$ids
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+		return array_values( array_map( 'intval', is_array( $found ) ? $found : array() ) );
+	}
+
+	/**
 	 * Record what a reading gave a person.
 	 *
 	 * A first reading inserts the row. A later one replaces it only when its
