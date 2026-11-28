@@ -38307,3 +38307,126 @@ msgstr "Entrada no Terminal"
 #: includes/admin/class-ffc-admin-activity-log-page.php
 msgid "Check-out at the Terminal"
 msgstr "Saída no Terminal"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "%d person has the check-out pending."
+msgid_plural "%d people have the check-out pending."
+msgstr[0] "%d pessoa está com a saída pendente."
+msgstr[1] "%d pessoas estão com a saída pendente."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "A day counts, and the certificate is released, only after the person checks out: the second reading of their presence code at the terminal. A day without a check-out stays pending."
+msgstr "O dia conta, e o certificado é liberado, só depois que a pessoa registra a saída: a segunda leitura do código de presença no terminal. Um dia sem saída fica pendente."
+
+#: includes/admin/class-ffc-certificate-readings-page.php includes/admin/class-ffc-certificate-readings-page.php
+msgid "Awaiting check-out"
+msgstr "Aguardando saída"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in is closed and every pending check-out was recorded."
+msgstr "O check-in foi encerrado e todas as saídas pendentes foram registradas."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in is closed. Some check-outs stay pending: their minimum stay had not passed at that time."
+msgstr "O check-in foi encerrado. Algumas saídas continuam pendentes: o tempo mínimo de permanência ainda não tinha passado nesse horário."
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out"
+msgstr "Saída"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out pending"
+msgstr "Saída pendente"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out recorded."
+msgstr "Saída registrada."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out time"
+msgstr "Horário da saída"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out time for the check-outs you record"
+msgstr "Horário das saídas que você registrar"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Each check-out is logged with your name. On the minimum-stay rule, anyone who has not completed the stay by that time stays pending."
+msgstr "Cada saída fica no registro de atividades com o seu nome. Na regra de tempo mínimo, quem não completou a permanência até esse horário continua pendente."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Each day of a multi-day event needs its own check-in and check-out. The check-out never closes later than the day's check-in window."
+msgstr "Cada dia de um evento de vários dias precisa da sua entrada e da sua saída. A saída nunca encerra depois da janela de check-in do dia."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Leave pending"
+msgstr "Deixar pendentes"
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Minimum stay"
+msgstr "Tempo mínimo"
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Minimum stay after the check-in"
+msgstr "Tempo mínimo depois da entrada"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "On closing"
+msgstr "Ao encerrar"
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Recommended: counted from each person's own check-in, so it holds when the event runs late or ends early."
+msgstr "Recomendado: contado a partir da entrada de cada pessoa, por isso vale quando o evento atrasa ou termina antes."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Register check-out"
+msgstr "Registrar saída"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Register check-out for everyone"
+msgstr "Registrar a saída de todos"
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Requires check-out"
+msgstr "Exige registro de saída"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The check-out was not recorded: type its time as hours and minutes."
+msgstr "A saída não foi registrada: digite o horário em horas e minutos."
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "The first reading checks the person in and makes every check; the certificate is issued only at the check-out, the second reading of their presence code."
+msgstr "A primeira leitura registra a entrada e faz todas as verificações; o certificado só é emitido na saída, a segunda leitura do código de presença."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The same for everyone: from some minutes before each day ends until some minutes after."
+msgstr "Igual para todos: de alguns minutos antes do fim de cada dia até alguns minutos depois."
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "The same for everyone: from some minutes before the form closes until some minutes after."
+msgstr "Igual para todos: de alguns minutos antes do encerramento do formulário até alguns minutos depois."
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "When the check-out is accepted"
+msgstr "Quando a saída é aceita"
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Window at the end"
+msgstr "Janela no fim"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Window opens before the day ends"
+msgstr "A janela abre antes do fim do dia"
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Window opens before the form closes"
+msgstr "A janela abre antes do encerramento do formulário"
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "and closes after it closes"
+msgstr "e fecha depois do encerramento"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "and closes after it ends"
+msgstr "e fecha depois do fim"

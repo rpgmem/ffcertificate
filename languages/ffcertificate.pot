@@ -38229,3 +38229,126 @@ msgstr ""
 #: includes/admin/class-ffc-admin-activity-log-page.php
 msgid "Check-out at the Terminal"
 msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "%d person has the check-out pending."
+msgid_plural "%d people have the check-out pending."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "A day counts, and the certificate is released, only after the person checks out: the second reading of their presence code at the terminal. A day without a check-out stays pending."
+msgstr ""
+
+#: includes/admin/class-ffc-certificate-readings-page.php includes/admin/class-ffc-certificate-readings-page.php
+msgid "Awaiting check-out"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in is closed and every pending check-out was recorded."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in is closed. Some check-outs stay pending: their minimum stay had not passed at that time."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out pending"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out recorded."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out time"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-out time for the check-outs you record"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Each check-out is logged with your name. On the minimum-stay rule, anyone who has not completed the stay by that time stays pending."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Each day of a multi-day event needs its own check-in and check-out. The check-out never closes later than the day's check-in window."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Leave pending"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Minimum stay"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Minimum stay after the check-in"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "On closing"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Recommended: counted from each person's own check-in, so it holds when the event runs late or ends early."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Register check-out"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Register check-out for everyone"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Requires check-out"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The check-out was not recorded: type its time as hours and minutes."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "The first reading checks the person in and makes every check; the certificate is issued only at the check-out, the second reading of their presence code."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The same for everyone: from some minutes before each day ends until some minutes after."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "The same for everyone: from some minutes before the form closes until some minutes after."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "When the check-out is accepted"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Window at the end"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Window opens before the day ends"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Window opens before the form closes"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "and closes after it closes"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "and closes after it ends"
+msgstr ""

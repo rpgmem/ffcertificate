@@ -346,6 +346,10 @@ class AudienceAdminAttendanceTest extends TestCase {
 					}
 					return 0;
 				}
+				if ( 0 === strpos( $q, 'UPDATE wp_ffc_audience_attendance SET checked_out_at = ' ) ) {
+					$this->writes[] = array( 'query', 'wp_ffc_audience_attendance', $q );
+					return 1;
+				}
 				if ( 0 === strpos( $q, 'INSERT IGNORE INTO wp_ffc_audience_attendance ' ) || 0 === strpos( $q, 'INSERT INTO wp_ffc_audience_form_invites ' ) ) {
 					$this->writes[] = array( 'query', strtok( substr( $q, strpos( $q, 'INTO ' ) + 5 ), ' ' ), $q );
 					return 1;
@@ -504,6 +508,118 @@ class AudienceAdminAttendanceTest extends TestCase {
 
 		$this->assertCount( 1, $this->writes );
 		$this->assertStringEndsWith( 'VALUES (5, 7, ' . self::TODAY . ', ' . self::NOW . ', manual, 3)', $this->writes[0][2] );
+	}
+
+	// An event that requires a check-out (#2974).
+	private function requiring_check_out( array $more = array() ): object {
+		return $this->booking(
+			$more + array(
+				'checkout_required' => '1',
+				'checkout_rule'     => 'stay',
+				'checkout_min_stay' => '60',
+			)
+		);
+	}
+
+	public function test_a_check_in_by_hand_waits_on_its_check_out(): void {
+		$_POST = array( 'mark_user' => '7' );
+
+		$this->assertSame( 'marked', $this->page()->perform( 'mark', $this->requiring_check_out(), self::TODAY, self::NOW ) );
+
+		$this->assertStringEndsWith( 'VALUES (5, 7, ' . self::TODAY . ', ' . self::NOW . ', manual, 3, 1)', $this->writes[0][2] );
+	}
+
+	public function test_a_check_out_by_hand_is_recorded_at_the_time_given_by_the_operator(): void {
+		$_POST = array(
+			'checkout_user' => '7',
+			'checkout_time' => '11:30',
+		);
+
+		$this->assertSame( 'checked_out', $this->page()->perform( 'checkout', $this->requiring_check_out(), self::TODAY, self::NOW ) );
+		$this->assertCount( 1, $this->writes );
+		$this->assertStringContainsString( 'SET checked_out_at = ' . self::utc( self::TODAY . ' 11:30' ) . ', checkout_method = manual, checkout_by = NULLIF(3, 0)', $this->writes[0][2] );
+
+		$_POST['checkout_time'] = '25:00';
+		$this->assertSame( 'checkout_time_invalid', $this->page()->perform( 'checkout', $this->requiring_check_out(), self::TODAY, self::NOW ) );
+		$this->assertCount( 1, $this->writes, 'a time that is not a time records nothing' );
+		$this->assertSame( 'error', AudienceAdminAttendance::messages()['checkout_time_invalid'][1] );
+	}
+
+	public function test_closing_records_the_pending_check_outs_that_meet_the_stay(): void {
+		$this->windows    = array(
+			array(
+				'id'               => '11',
+				'booking_id'       => '5',
+				'window_date'      => self::TODAY,
+				'rotation_seconds' => '60',
+				'opened_at'        => (string) ( self::NOW - 7200 ),
+				'opened_by'        => '3',
+				'closes_at'        => (string) ( self::NOW + 3600 ),
+				'closed_at'        => null,
+				'closed_by'        => null,
+			),
+		);
+		$at               = self::utc( self::TODAY . ' 11:00' );
+		$this->attendance = array(
+			// In for two hours: the stay is met at 11:00.
+			array( 'user_id' => 7, 'attendance_date' => self::TODAY, 'checked_at' => $at - 7200, 'method' => 'terminal', 'checkout_due' => '1', 'checked_out_at' => null ),
+			// In ten minutes before: still short.
+			array( 'user_id' => 8, 'attendance_date' => self::TODAY, 'checked_at' => $at - 600, 'method' => 'terminal', 'checkout_due' => '1', 'checked_out_at' => null ),
+		);
+		$_POST = array(
+			'checkout_pending' => '1',
+			'checkout_time'    => '11:00',
+		);
+
+		$this->assertSame( 'closed_checkout_partial', $this->page()->perform( 'close', $this->requiring_check_out(), self::TODAY, self::NOW ) );
+
+		$checkouts = array_values( array_filter( $this->writes, static fn( $w ) => 'wp_ffc_audience_attendance' === $w[1] ) );
+		$this->assertCount( 1, $checkouts, 'only the stay that was met' );
+		$this->assertStringContainsString( 'user_id = 7', $checkouts[0][2] );
+		$this->assertSame( 'warning', AudienceAdminAttendance::messages()['closed_checkout_partial'][1] );
+	}
+
+	public function test_the_list_shows_a_pending_check_out_and_offers_to_record_it(): void {
+		$this->booking_row = $this->requiring_check_out();
+		$this->attendance  = array(
+			array( 'user_id' => 7, 'attendance_date' => self::TODAY, 'checked_at' => self::NOW, 'method' => 'terminal', 'checkout_due' => '1', 'checked_out_at' => null ),
+		);
+		$_GET = array( 'booking_id' => '5' );
+
+		ob_start();
+		$this->page()->render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'Check-out pending', $html );
+		$this->assertContains( 'Register check-out', self::button_labels( $html ) );
+		$this->assertMatchesRegularExpression( '/<input type="time" id="ffc-checkout-time" name="checkout_time"/', $html );
+	}
+
+	public function test_saving_the_check_in_tab_stores_the_check_out_rule(): void {
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		$_POST      = array(
+			'checkin_opens'         => '09:00',
+			'checkin_closes'        => '12:30',
+			'checkout_required'     => '1',
+			'checkout_rule'         => 'window',
+			'checkout_min_stay'     => '',
+			'checkout_opens_before' => '15',
+			'checkout_closes_after' => '9999',
+		);
+
+		$this->assertSame( 'checkin_saved', $this->page()->perform( 'checkin', $this->booking(), self::TODAY, self::NOW ) );
+
+		$this->assertSame(
+			array(
+				'checkout_required'     => 1,
+				'checkout_rule'         => 'window',
+				'checkout_min_stay'     => 60,
+				'checkout_opens_before' => 15,
+				'checkout_closes_after' => 1440,
+			),
+			$this->writes_to( 'wp_ffc_audience_bookings' )[1][2],
+			'an emptied number keeps the stored one; a wild one is bounded'
+		);
 	}
 
 	public function test_mark_refuses_a_stranger_and_a_future_day(): void {
@@ -1150,7 +1266,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertSame( 'checkin_saved', $this->page()->perform( 'checkin', $this->booking(), self::TODAY, self::NOW ) );
 
 		$update = $this->writes_to( 'wp_ffc_audience_bookings' );
-		$this->assertCount( 1, $update );
+		$this->assertCount( 2, $update, 'the paths, then the check-out rule (#2974)' );
 		$this->assertSame(
 			array(
 				'checkin_open'         => 1,
@@ -1162,6 +1278,17 @@ class AudienceAdminAttendanceTest extends TestCase {
 				'checkin_closes_after' => 60,
 			),
 			$update[0][2]
+		);
+		$this->assertSame(
+			array(
+				'checkout_required'     => 0,
+				'checkout_rule'         => 'stay',
+				'checkout_min_stay'     => 60,
+				'checkout_opens_before' => 30,
+				'checkout_closes_after' => 60,
+			),
+			$update[1][2],
+			'no check-out posted: off, with the stored (default) minutes'
 		);
 		$this->assertSame( AudienceAdminAttendance::TAB_CHECKIN, AudienceAdminAttendance::tab_for( 'checkin' ) );
 	}

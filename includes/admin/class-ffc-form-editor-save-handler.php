@@ -468,7 +468,8 @@ class FormEditorSaveHandler {
 				'enabled' => isset( $terminal['enabled'] ) ? '1' : '',
 				'join'    => isset( $terminal['join'] ) ? '1' : '',
 				'only'    => isset( $terminal['only'] ) ? '1' : '',
-				'who'     => \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ALLOWLIST === ArrayValue::string( $terminal, 'who' )
+			) + self::checkout_config( $terminal ) + array(
+				'who' => \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ALLOWLIST === ArrayValue::string( $terminal, 'who' )
 					? \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ALLOWLIST
 					: \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ANY,
 			);
@@ -1145,5 +1146,29 @@ class FormEditorSaveHandler {
 				array( 'paragraph_wrap' => false )
 			);
 		}
+	}
+
+	/**
+	 * The form's check-out rule from the Terminal tab (#2974), bounded as it
+	 * is read. An emptied number reads as its default.
+	 *
+	 * @param array<array-key, mixed> $terminal The posted terminal settings.
+	 * @return array<string, string>
+	 */
+	private static function checkout_config( array $terminal ): array {
+		$rule = \FreeFormCertificate\Core\CheckoutRule::normalize(
+			isset( $terminal['checkout'] ) ? 1 : 0,
+			ArrayValue::string( $terminal, 'checkout_rule' ),
+			ArrayValue::string( $terminal, 'checkout_min_stay' ),
+			ArrayValue::string( $terminal, 'checkout_opens_before' ),
+			ArrayValue::string( $terminal, 'checkout_closes_after' )
+		);
+		return array(
+			'checkout'              => $rule['required'] ? '1' : '',
+			'checkout_rule'         => $rule['rule'],
+			'checkout_min_stay'     => (string) $rule['min_stay'],
+			'checkout_opens_before' => (string) $rule['opens_before'],
+			'checkout_closes_after' => (string) $rule['closes_after'],
+		);
 	}
 }

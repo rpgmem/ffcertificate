@@ -177,7 +177,7 @@ final class CertificateReadingsPage {
 		$now       = time();
 		$terminals = AudienceTerminalReader::active_for_target( TerminalTargetKey::of( CertificateFormTarget::TYPE, $form_id ), $now );
 		$result    = RequestInput::get_get_key( 'result' );
-		$result    = in_array( $result, array( Readings::ISSUED, Readings::AWAITING_DATA, Readings::REFUSED ), true ) ? $result : '';
+		$result    = in_array( $result, array( Readings::ISSUED, Readings::AWAITING_DATA, Readings::AWAITING_CHECKOUT, Readings::REFUSED ), true ) ? $result : '';
 		$search    = trim( RequestInput::get_get_string( 's' ) );
 
 		$this->result = $result;
@@ -320,10 +320,12 @@ final class CertificateReadingsPage {
 	 */
 	private function render_filters( int $form_id, string $search, string $result ): void {
 		$options = array(
-			''                      => __( 'All results', 'ffcertificate' ),
-			Readings::ISSUED        => __( 'Issued', 'ffcertificate' ),
-			Readings::AWAITING_DATA => __( 'Awaiting data', 'ffcertificate' ),
-			Readings::REFUSED       => __( 'Refused', 'ffcertificate' ),
+			''                          => __( 'All results', 'ffcertificate' ),
+			Readings::ISSUED            => __( 'Issued', 'ffcertificate' ),
+			Readings::AWAITING_DATA     => __( 'Awaiting data', 'ffcertificate' ),
+			// Checked in, waiting on the check-out (#2974).
+			Readings::AWAITING_CHECKOUT => __( 'Awaiting check-out', 'ffcertificate' ),
+			Readings::REFUSED           => __( 'Refused', 'ffcertificate' ),
 		);
 		echo '<form method="get" class="ffc-list">';
 		echo '<input type="hidden" name="page" value="' . esc_attr( self::MENU_SLUG ) . '">';
@@ -439,9 +441,11 @@ final class CertificateReadingsPage {
 	 */
 	public static function result_label( string $result ): string {
 		$labels = array(
-			Readings::ISSUED        => __( 'Issued', 'ffcertificate' ),
-			Readings::AWAITING_DATA => __( 'Awaiting data', 'ffcertificate' ),
-			Readings::REFUSED       => __( 'Refused', 'ffcertificate' ),
+			Readings::ISSUED            => __( 'Issued', 'ffcertificate' ),
+			Readings::AWAITING_DATA     => __( 'Awaiting data', 'ffcertificate' ),
+			// Checked in, waiting on the check-out (#2974).
+			Readings::AWAITING_CHECKOUT => __( 'Awaiting check-out', 'ffcertificate' ),
+			Readings::REFUSED           => __( 'Refused', 'ffcertificate' ),
 		);
 		return $labels[ $result ] ?? $result;
 	}

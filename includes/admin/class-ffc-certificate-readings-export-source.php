@@ -123,7 +123,7 @@ class CertificateReadingsExportSource implements BatchedExportSourceInterface {
 		$search = trim( RequestInput::get_post_string( 's' ) );
 		return array(
 			'form_id' => RequestInput::get_post_int( 'form_id' ),
-			'result'  => in_array( $result, array( Readings::ISSUED, Readings::AWAITING_DATA, Readings::REFUSED ), true ) ? $result : '',
+			'result'  => in_array( $result, array( Readings::ISSUED, Readings::AWAITING_DATA, Readings::AWAITING_CHECKOUT, Readings::REFUSED ), true ) ? $result : '',
 			'people'  => '' === $search ? null : CertificateReadingsPage::matching_accounts( $search ),
 		);
 	}

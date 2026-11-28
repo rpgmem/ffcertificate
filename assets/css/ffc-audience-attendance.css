@@ -159,6 +159,18 @@
     color: var(--ffc-success-text);
 }
 
+/* A day waiting on its check-out (#2974). */
+.ffc-page-scheduling-attendance .ffc-attendance-badge-pending {
+    background: var(--ffc-warning-bg);
+    color: var(--ffc-warning-text);
+}
+
+.ffc-page-scheduling-attendance .ffc-checkout-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ffc-spacing-sm) var(--ffc-spacing-md);
+}
+
 .ffc-page-scheduling-attendance .ffc-attendance-method,
 .ffc-page-scheduling-attendance .ffc-attendance-absent {
     color: var(--ffc-text-muted);
@@ -167,7 +179,8 @@
 
 @media (forced-colors: active) {
     /* The badge's time still says it; the border gives it its shape back. */
-    .ffc-page-scheduling-attendance .ffc-attendance-badge-open {
+    .ffc-page-scheduling-attendance .ffc-attendance-badge-open,
+    .ffc-page-scheduling-attendance .ffc-attendance-badge-pending {
         border: 1px solid CanvasText;
     }
 }

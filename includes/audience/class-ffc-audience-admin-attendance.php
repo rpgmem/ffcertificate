@@ -178,6 +178,9 @@ class AudienceAdminAttendance {
 		if ( 'mark' === $action && RequestInput::has_post( 'unmark_user' ) ) {
 			$action = 'unmark';
 		}
+		if ( 'mark' === $action && RequestInput::has_post( 'checkout_user' ) ) {
+			$action = 'checkout';
+		}
 		if ( 'invite' === $action && RequestInput::has_post( 'invite_all' ) ) {
 			$action = 'invite_all';
 		}
@@ -294,7 +297,20 @@ class AudienceAdminAttendance {
 				if ( null === $window ) {
 					return 'not_open';
 				}
-				return AudienceCheckinWindowWriter::close( $window['id'], $user, $now ) ? 'closed' : 'failed';
+				if ( ! AudienceCheckinWindowWriter::close( $window['id'], $user, $now ) ) {
+					return 'failed';
+				}
+				// The operator may record the check-out of everyone still
+				// pending, at a time they choose (#2974).
+				if ( AudienceCheckoutPolicy::required( $booking ) && '1' === RequestInput::get_post_string( 'checkout_pending' ) ) {
+					$at = AudienceCheckoutPolicy::moment( $date, RequestInput::get_post_string( 'checkout_time' ) );
+					if ( null === $at ) {
+						return 'checkout_time_invalid';
+					}
+					$done = AudienceCheckoutPolicy::check_out_pending( $booking, $date, $at, $user );
+					return $done['pending'] > 0 ? 'closed_checkout_partial' : 'closed_checkout';
+				}
+				return 'closed';
 
 			case 'mark':
 				if ( $date > $today ) {
@@ -305,8 +321,22 @@ class AudienceAdminAttendance {
 				if ( ! in_array( RequestInput::get_post_int( 'mark_user' ), array_map( 'intval', AudienceBookingReader::get_all_affected_users( $booking_id ) ), true ) ) {
 					return 'failed';
 				}
-				$status = AudienceAttendanceWriter::record( $booking_id, RequestInput::get_post_int( 'mark_user' ), $date, AudienceAttendanceWriter::METHOD_MANUAL, $user, $now );
+				// A check-in by hand waits on its check-out like any other (#2974).
+				$status = AudienceAttendanceWriter::record( $booking_id, RequestInput::get_post_int( 'mark_user' ), $date, AudienceAttendanceWriter::METHOD_MANUAL, $user, $now, AudienceCheckoutPolicy::required( $booking ) );
 				return AudienceAttendanceWriter::FAILED === $status ? 'failed' : 'marked';
+
+			case 'checkout':
+				if ( $date > $today ) {
+					return 'future';
+				}
+				// The operator's judgment stands in for the rule: a check-out
+				// by hand is recorded at the time they give.
+				$at = AudienceCheckoutPolicy::moment( $date, RequestInput::get_post_string( 'checkout_time' ) );
+				if ( null === $at ) {
+					return 'checkout_time_invalid';
+				}
+				$status = AudienceAttendanceWriter::check_out( $booking_id, RequestInput::get_post_int( 'checkout_user' ), $date, AudienceAttendanceWriter::METHOD_MANUAL, $user, $at );
+				return AudienceAttendanceWriter::RECORDED === $status ? 'checked_out' : 'failed';
 
 			case 'unmark':
 				return AudienceAttendanceWriter::remove( $booking_id, RequestInput::get_post_int( 'unmark_user' ), $date ) ? 'unmarked' : 'failed';
@@ -319,7 +349,7 @@ class AudienceAdminAttendance {
 				if ( null === $offsets ) {
 					return 'window_invalid';
 				}
-				return AudienceBookingWriter::set_checkin_settings(
+				$saved = AudienceBookingWriter::set_checkin_settings(
 					$booking_id,
 					array(
 						'checkin_open'     => '1' === RequestInput::get_post_string( 'checkin_open' ),
@@ -329,7 +359,25 @@ class AudienceAdminAttendance {
 					),
 					$offsets['opens_before'],
 					$offsets['closes_after']
-				) ? 'checkin_saved' : 'failed';
+				);
+				// The check-out rule rides the same form (#2974). An emptied
+				// number keeps the stored one, as every bounded setting does.
+				$stored = AudienceCheckoutPolicy::settings( $booking );
+				$number = static function ( string $key, int $fallback ): int {
+					$raw = RequestInput::get_post_string( $key );
+					return '' === $raw ? $fallback : RequestInput::get_post_int( $key, $fallback );
+				};
+				$saved  = AudienceBookingWriter::set_checkout_settings(
+					$booking_id,
+					array(
+						'required'     => isset( $_POST['checkout_required'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
+						'rule'         => RequestInput::get_post_string( 'checkout_rule' ),
+						'min_stay'     => $number( 'checkout_min_stay', $stored['min_stay'] ),
+						'opens_before' => $number( 'checkout_opens_before', $stored['opens_before'] ),
+						'closes_after' => $number( 'checkout_closes_after', $stored['closes_after'] ),
+					)
+				) && $saved;
+				return $saved ? 'checkin_saved' : 'failed';
 
 			case 'rule':
 				if ( ! Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
@@ -391,29 +439,33 @@ class AudienceAdminAttendance {
 	 */
 	public static function messages(): array {
 		return array(
-			'opened'              => array( __( 'Check-in is open. Project the QR code where participants can scan it.', 'ffcertificate' ), 'success' ),
-			'opened_terminal'     => array( __( 'Check-in is open. The terminals that hold this event now record readings.', 'ffcertificate' ), 'success' ),
-			'closed'              => array( __( 'Check-in is closed.', 'ffcertificate' ), 'success' ),
-			'no_path'             => array( __( 'This event takes no check-in: turn on the projected QR code or the terminal first.', 'ffcertificate' ), 'error' ),
-			'marked'              => array( __( 'Attendance marked.', 'ffcertificate' ), 'success' ),
-			'unmarked'            => array( __( 'Attendance removed.', 'ffcertificate' ), 'success' ),
-			'rule_saved'          => array( __( 'Attendance rule saved.', 'ffcertificate' ), 'success' ),
-			'checkin_saved'       => array( __( 'Check-in settings saved.', 'ffcertificate' ), 'success' ),
-			'window_invalid'      => array( __( 'The check-in window was not saved: each time must lie within 12 hours of the event\'s hours.', 'ffcertificate' ), 'error' ),
-			'too_early'           => array( __( 'Check-in cannot be opened yet: its window starts later today.', 'ffcertificate' ), 'warning' ),
-			'post_event_saved'    => array( __( 'Post-event form saved.', 'ffcertificate' ), 'success' ),
-			'invite_sent'         => array( __( 'Invitation sent.', 'ffcertificate' ), 'success' ),
-			'invite_queued'       => array( __( 'Invitations are being sent to everyone eligible who has not answered. A large booking takes a few minutes.', 'ffcertificate' ), 'success' ),
-			'invite_none'         => array( __( 'Nobody can be invited: the form is not open.', 'ffcertificate' ), 'warning' ),
-			'invite_not_eligible' => array( __( 'This person cannot be invited now: the form is not open, or they are not eligible.', 'ffcertificate' ), 'warning' ),
-			'invite_no_page'      => array( __( 'No published page embeds the post-event form. Add the form to a page, then send again.', 'ffcertificate' ), 'error' ),
-			'invite_failed'       => array( __( 'The invitation could not be sent.', 'ffcertificate' ), 'error' ),
-			'ended'               => array( __( 'Check-in can no longer be opened today: the booking has ended. Mark attendance by hand below.', 'ffcertificate' ), 'warning' ),
-			'not_today'           => array( __( 'Check-in opens only on the day itself, for an active booking.', 'ffcertificate' ), 'warning' ),
-			'not_open'            => array( __( 'Check-in was not open.', 'ffcertificate' ), 'warning' ),
-			'future'              => array( __( 'Attendance cannot be marked for a day that has not come yet.', 'ffcertificate' ), 'warning' ),
-			'denied'              => array( __( 'You do not have permission to do that.', 'ffcertificate' ), 'error' ),
-			'failed'              => array( __( 'The change could not be saved.', 'ffcertificate' ), 'error' ),
+			'opened'                  => array( __( 'Check-in is open. Project the QR code where participants can scan it.', 'ffcertificate' ), 'success' ),
+			'opened_terminal'         => array( __( 'Check-in is open. The terminals that hold this event now record readings.', 'ffcertificate' ), 'success' ),
+			'closed'                  => array( __( 'Check-in is closed.', 'ffcertificate' ), 'success' ),
+			'closed_checkout'         => array( __( 'Check-in is closed and every pending check-out was recorded.', 'ffcertificate' ), 'success' ),
+			'closed_checkout_partial' => array( __( 'Check-in is closed. Some check-outs stay pending: their minimum stay had not passed at that time.', 'ffcertificate' ), 'warning' ),
+			'checked_out'             => array( __( 'Check-out recorded.', 'ffcertificate' ), 'success' ),
+			'checkout_time_invalid'   => array( __( 'The check-out was not recorded: type its time as hours and minutes.', 'ffcertificate' ), 'error' ),
+			'no_path'                 => array( __( 'This event takes no check-in: turn on the projected QR code or the terminal first.', 'ffcertificate' ), 'error' ),
+			'marked'                  => array( __( 'Attendance marked.', 'ffcertificate' ), 'success' ),
+			'unmarked'                => array( __( 'Attendance removed.', 'ffcertificate' ), 'success' ),
+			'rule_saved'              => array( __( 'Attendance rule saved.', 'ffcertificate' ), 'success' ),
+			'checkin_saved'           => array( __( 'Check-in settings saved.', 'ffcertificate' ), 'success' ),
+			'window_invalid'          => array( __( 'The check-in window was not saved: each time must lie within 12 hours of the event\'s hours.', 'ffcertificate' ), 'error' ),
+			'too_early'               => array( __( 'Check-in cannot be opened yet: its window starts later today.', 'ffcertificate' ), 'warning' ),
+			'post_event_saved'        => array( __( 'Post-event form saved.', 'ffcertificate' ), 'success' ),
+			'invite_sent'             => array( __( 'Invitation sent.', 'ffcertificate' ), 'success' ),
+			'invite_queued'           => array( __( 'Invitations are being sent to everyone eligible who has not answered. A large booking takes a few minutes.', 'ffcertificate' ), 'success' ),
+			'invite_none'             => array( __( 'Nobody can be invited: the form is not open.', 'ffcertificate' ), 'warning' ),
+			'invite_not_eligible'     => array( __( 'This person cannot be invited now: the form is not open, or they are not eligible.', 'ffcertificate' ), 'warning' ),
+			'invite_no_page'          => array( __( 'No published page embeds the post-event form. Add the form to a page, then send again.', 'ffcertificate' ), 'error' ),
+			'invite_failed'           => array( __( 'The invitation could not be sent.', 'ffcertificate' ), 'error' ),
+			'ended'                   => array( __( 'Check-in can no longer be opened today: the booking has ended. Mark attendance by hand below.', 'ffcertificate' ), 'warning' ),
+			'not_today'               => array( __( 'Check-in opens only on the day itself, for an active booking.', 'ffcertificate' ), 'warning' ),
+			'not_open'                => array( __( 'Check-in was not open.', 'ffcertificate' ), 'warning' ),
+			'future'                  => array( __( 'Attendance cannot be marked for a day that has not come yet.', 'ffcertificate' ), 'warning' ),
+			'denied'                  => array( __( 'You do not have permission to do that.', 'ffcertificate' ), 'error' ),
+			'failed'                  => array( __( 'The change could not be saved.', 'ffcertificate' ), 'error' ),
 		);
 	}
 
@@ -586,7 +638,7 @@ class AudienceAdminAttendance {
 	 * @param array<string, mixed>      $roster  Roster.
 	 * @param array<string, mixed>|null $window  The window open now, if any.
 	 * @param int                       $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, days: list<string>, met: bool, enrolled: bool}>, present: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_summary_card( object $booking, string $date, string $today, array $roster, ?array $window, int $now ): void {
@@ -787,6 +839,62 @@ class AudienceAdminAttendance {
 		}
 		$this->render_join_switch( $booking, $can_edit );
 		echo '</div>';
+
+		$this->render_checkout_rule( $booking, $can_edit );
+	}
+
+	/**
+	 * Whether the event requires a check-out, and when it takes one (#2974).
+	 * Every field shows whatever the switch, so a required number is never
+	 * hidden from the browser's validation.
+	 *
+	 * @param object $booking  Booking row.
+	 * @param bool   $can_edit Whether the fields can be changed.
+	 * @return void
+	 */
+	private function render_checkout_rule( object $booking, bool $can_edit ): void {
+		$rule = AudienceCheckoutPolicy::settings( $booking );
+		echo '<div class="ffc-checkin-path ffc-checkout-rule">';
+		AdminUI::render_toggle(
+			array(
+				'name'        => 'checkout_required',
+				'id'          => 'ffc-checkout-required',
+				'checked'     => $rule['required'],
+				'disabled'    => ! $can_edit,
+				'label'       => __( 'Requires check-out', 'ffcertificate' ),
+				'description' => __( 'A day counts, and the certificate is released, only after the person checks out: the second reading of their presence code at the terminal. A day without a check-out stays pending.', 'ffcertificate' ),
+			)
+		);
+		AdminUI::render_segmented(
+			array(
+				'name'         => 'checkout_rule',
+				'id'           => 'ffc-checkout-rule',
+				'legend'       => __( 'When the check-out is accepted', 'ffcertificate' ),
+				'value'        => $rule['rule'],
+				'disabled'     => ! $can_edit,
+				'options'      => array(
+					\FreeFormCertificate\Core\CheckoutRule::STAY   => __( 'Minimum stay', 'ffcertificate' ),
+					\FreeFormCertificate\Core\CheckoutRule::WINDOW => __( 'Window at the end', 'ffcertificate' ),
+				),
+				'descriptions' => array(
+					\FreeFormCertificate\Core\CheckoutRule::STAY   => __( 'Recommended: counted from each person\'s own check-in, so it holds when the event runs late or ends early.', 'ffcertificate' ),
+					\FreeFormCertificate\Core\CheckoutRule::WINDOW => __( 'The same for everyone: from some minutes before each day ends until some minutes after.', 'ffcertificate' ),
+				),
+			)
+		);
+		$field = static function ( string $name, string $label, int $value, bool $can_edit ): void {
+			echo '<label class="ffc-checkout-minutes" for="ffc-' . esc_attr( str_replace( '_', '-', $name ) ) . '">' . esc_html( $label ) . ' ';
+			echo '<input type="number" id="ffc-' . esc_attr( str_replace( '_', '-', $name ) ) . '" name="' . esc_attr( $name ) . '" min="0" max="' . esc_attr( (string) \FreeFormCertificate\Core\CheckoutRule::MINUTES_MAX ) . '" step="1" required class="small-text" value="' . esc_attr( (string) $value ) . '"' . disabled( ! $can_edit, true, false ) . '> ';
+			echo esc_html__( 'minutes', 'ffcertificate' ) . '</label>';
+		};
+		echo '<p class="ffc-checkout-fields">';
+		$field( 'checkout_min_stay', __( 'Minimum stay after the check-in', 'ffcertificate' ), $rule['min_stay'], $can_edit );
+		echo '</p><p class="ffc-checkout-fields">';
+		$field( 'checkout_opens_before', __( 'Window opens before the day ends', 'ffcertificate' ), $rule['opens_before'], $can_edit );
+		$field( 'checkout_closes_after', __( 'and closes after it ends', 'ffcertificate' ), $rule['closes_after'], $can_edit );
+		echo '</p>';
+		echo '<p class="description">' . esc_html__( 'Each day of a multi-day event needs its own check-in and check-out. The check-out never closes later than the day\'s check-in window.', 'ffcertificate' ) . '</p>';
+		echo '</div>';
 	}
 
 	/**
@@ -878,7 +986,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param array<string, mixed> $roster  Roster.
 	 * @param int                  $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, days: list<string>, met: bool, enrolled: bool}>, present: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_checkin_side( object $booking, string $date, array $roster, int $now ): void {
@@ -1002,6 +1110,7 @@ class AudienceAdminAttendance {
 				echo '<p class="ffc-icon-map-pin">' . esc_html__( 'Participants must be inside one of the selected areas.', 'ffcertificate' ) . '</p>';
 			}
 			echo '<form method="post" class="ffc-attendance-actions">' . $this->form_fields( $booking_id, 'close', $date ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by form_fields().
+			$this->render_close_checkout( $booking, $date, $now );
 			if ( $qr ) {
 				AdminUI::render_button(
 					array(
@@ -1147,7 +1256,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param array<string, mixed> $roster  Roster, for the names and the rule.
 	 * @param int                  $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, days: list<string>, met: bool, enrolled: bool}>, present: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_post_event_card( object $booking, string $date, array $roster, int $now ): void {
@@ -1212,7 +1321,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param array<string, mixed> $roster  Roster.
 	 * @param int                  $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, days: list<string>, met: bool, enrolled: bool}>, present: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_invite_tracking( object $booking, string $date, array $roster, int $now ): void {
@@ -1385,7 +1494,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param string               $today   Today.
 	 * @param array<string, mixed> $roster  Roster.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, days: list<string>, met: bool, enrolled: bool}>, present: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_participants_card( object $booking, string $date, string $today, array $roster ): void {
@@ -1414,10 +1523,19 @@ class AudienceAdminAttendance {
 			return;
 		}
 
+		$checkout = AudienceCheckoutPolicy::required( $booking );
 		echo '<form method="post">' . $this->form_fields( $booking_id, 'mark', $date ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by form_fields().
+		if ( $checkout && $can_mark && $roster['pending'] > 0 ) {
+			// One time for the check-outs recorded by hand from this list (#2974).
+			echo '<p class="ffc-checkout-manual"><label for="ffc-checkout-time">' . esc_html__( 'Check-out time for the check-outs you record', 'ffcertificate' ) . '</label> ';
+			echo '<input type="time" id="ffc-checkout-time" name="checkout_time" value="' . esc_attr( (string) wp_date( 'H:i', time() ) ) . '"></p>';
+		}
 		echo '<table class="widefat striped ffc-attendance-table"><thead><tr>';
 		echo '<th scope="col">' . esc_html__( 'Name', 'ffcertificate' ) . '</th>';
 		echo '<th scope="col">' . esc_html__( 'This day', 'ffcertificate' ) . '</th>';
+		if ( $checkout ) {
+			echo '<th scope="col">' . esc_html__( 'Check-out', 'ffcertificate' ) . '</th>';
+		}
 		if ( $multi ) {
 			echo '<th scope="col">' . esc_html__( 'Days present', 'ffcertificate' ) . '</th>';
 			echo '<th scope="col">' . esc_html__( 'Rule', 'ffcertificate' ) . '</th>';
@@ -1430,11 +1548,27 @@ class AudienceAdminAttendance {
 			echo '<tr data-user-id="' . esc_attr( (string) $row['user_id'] ) . '">';
 			echo '<td>' . esc_html( $row['name'] ) . ( $row['enrolled'] ? '' : ' <span class="description">' . esc_html__( '(not enrolled)', 'ffcertificate' ) . '</span>' ) . '</td>';
 			echo '<td class="ffc-attendance-cell">' . self::status_html( $row['present_at'], $row['method'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by status_html().
+			if ( $checkout ) {
+				echo '<td class="ffc-attendance-checkout">' . self::checkout_html( $row ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by checkout_html().
+			}
 			if ( $multi ) {
 				echo '<td class="ffc-attendance-days">' . esc_html( count( $row['days'] ) . ' / ' . $roster['required'] ) . '</td>';
 				echo '<td class="ffc-attendance-met">' . ( $row['met'] ? '<span class="ffc-attendance-badge ffc-attendance-badge-open">' . esc_html__( 'Met', 'ffcertificate' ) . '</span>' : '—' ) . '</td>';
 			}
 			echo '<td class="ffc-attendance-row-actions">';
+			if ( $can_mark && $row['checkout'] && null === $row['out_at'] ) {
+				AdminUI::render_button(
+					array(
+						'label'    => __( 'Register check-out', 'ffcertificate' ),
+						'category' => 'caution',
+						'icon'     => 'logout',
+						'type'     => 'submit',
+						'name'     => 'checkout_user',
+						'value'    => (string) $row['user_id'],
+						'class'    => 'ffc-attendance-checkout-button',
+					)
+				);
+			}
 			if ( $can_mark ) {
 				AdminUI::render_button(
 					$present
@@ -1462,6 +1596,65 @@ class AudienceAdminAttendance {
 		}
 
 		echo '</tbody></table></form></div>';
+	}
+
+	/**
+	 * On closing a day that waits on check-outs (#2974): whether to record
+	 * every pending one, and at what time.
+	 *
+	 * @param object $booking Booking row.
+	 * @param string $date    Day.
+	 * @param int    $now     Unix time.
+	 * @return void
+	 */
+	private function render_close_checkout( object $booking, string $date, int $now ): void {
+		if ( ! AudienceCheckoutPolicy::required( $booking ) ) {
+			return;
+		}
+		$pending = 0;
+		foreach ( AudienceAttendanceReader::for_day( (int) ( $booking->id ?? 0 ), $date ) as $row ) {
+			if ( $row['checkout_due'] && null === $row['checked_out_at'] ) {
+				++$pending;
+			}
+		}
+		if ( 0 === $pending ) {
+			return;
+		}
+		echo '<div class="ffc-checkout-close">';
+		/* translators: %d: people whose check-out is pending */
+		echo '<p>' . esc_html( sprintf( _n( '%d person has the check-out pending.', '%d people have the check-out pending.', $pending, 'ffcertificate' ), $pending ) ) . '</p>';
+		AdminUI::render_segmented(
+			array(
+				'name'    => 'checkout_pending',
+				'id'      => 'ffc-checkout-pending',
+				'legend'  => __( 'On closing', 'ffcertificate' ),
+				'value'   => '1',
+				'options' => array(
+					'1' => __( 'Register check-out for everyone', 'ffcertificate' ),
+					'0' => __( 'Leave pending', 'ffcertificate' ),
+				),
+			)
+		);
+		echo '<p><label for="ffc-checkout-close-time">' . esc_html__( 'Check-out time', 'ffcertificate' ) . '</label> ';
+		echo '<input type="time" id="ffc-checkout-close-time" name="checkout_time" required value="' . esc_attr( (string) wp_date( 'H:i', $now ) ) . '"></p>';
+		echo '<p class="description">' . esc_html__( 'Each check-out is logged with your name. On the minimum-stay rule, anyone who has not completed the stay by that time stays pending.', 'ffcertificate' ) . '</p>';
+		echo '</div>';
+	}
+
+	/**
+	 * A day's check-out cell (#2974): its time, pending, or nothing due.
+	 *
+	 * @param array<string, mixed> $row Roster row.
+	 * @return string
+	 */
+	public static function checkout_html( array $row ): string {
+		if ( empty( $row['checkout'] ) ) {
+			return '<span class="ffc-attendance-absent">—</span>';
+		}
+		if ( null === ( $row['out_at'] ?? null ) ) {
+			return '<span class="ffc-attendance-badge ffc-attendance-badge-pending">' . esc_html__( 'Check-out pending', 'ffcertificate' ) . '</span>';
+		}
+		return '<span class="ffc-attendance-badge ffc-attendance-badge-open">' . esc_html( DateFormatter::format_time( (int) $row['out_at'] ) ) . '</span>';
 	}
 
 	/**
