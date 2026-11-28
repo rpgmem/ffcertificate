@@ -38249,3 +38249,7 @@ msgstr "Cadastro no Evento Recusado"
 #: includes/settings/views/documentation/forms-terminal.php
 msgid "A sign-up the site refuses, such as an expired code, an expired sign-up link or a booking that does not take it, is logged as Sign-up at the Event Refused; repeats of the same refusal fold into one entry every ten minutes. Trashing or restoring a submission a terminal issued says so in its log entry."
 msgstr "Um cadastro que o site recusa, como um código vencido, um link de cadastro vencido ou um agendamento que não o aceita, fica no registro de atividades como Cadastro no Evento Recusado; repetições da mesma recusa se juntam em uma entrada a cada dez minutos. Mandar para a lixeira ou restaurar uma submissão emitida por um terminal fica indicado na entrada do registro."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Check-out Recorded"
+msgstr "Saída Registrada"

@@ -184,7 +184,7 @@ class AudienceAttendanceRuleTest extends TestCase {
 				if ( 'SELECT user_id FROM %i WHERE booking_id = %d' === $sql ) {
 					return array();
 				}
-				$this->assertSame( 'SELECT attendance_date FROM %i WHERE booking_id = %d AND user_id = %d ORDER BY attendance_date ASC', $sql, 'Unexpected get_col() query.' );
+				$this->assertSame( 'SELECT attendance_date FROM %i WHERE booking_id = %d AND user_id = %d AND (checkout_due = 0 OR checked_out_at IS NOT NULL) ORDER BY attendance_date ASC', $sql, 'Unexpected get_col() query.' );
 				$this->assertSame( 'wp_ffc_audience_attendance', $args[0] );
 				$this->attendance_reads[] = array( $args[1], $args[2] );
 				return $days[ $args[1] . ':' . $args[2] ] ?? array();

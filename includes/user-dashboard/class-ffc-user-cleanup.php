@@ -228,7 +228,7 @@ class UserCleanup {
 			// Audience attendance (#1947): a check-in line is a record, so it
 			// stays and loses the person, and the operator who marked it or
 			// ran the window.
-			'ffc_audience_attendance'           => array( 'user_id', 'marked_by' ),
+			'ffc_audience_attendance'           => array( 'user_id', 'marked_by', 'checkout_by' ),
 			'ffc_audience_checkin_windows'      => array( 'opened_by', 'closed_by' ),
 			'ffc_audience_presence_devices'     => array( 'revoked_by', 'released_by' ),
 			'ffc_audience_presence_requests'    => array( 'decided_by' ),

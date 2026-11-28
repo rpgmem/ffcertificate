@@ -23,12 +23,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Read operations for attendance records.
  *
- * @phpstan-type AttendanceRow array{id: int, booking_id: int, user_id: int|null, attendance_date: string, checked_at: int, method: string, marked_by: int|null}
+ * @phpstan-type AttendanceRow array{id: int, booking_id: int, user_id: int|null, attendance_date: string, checked_at: int, method: string, marked_by: int|null, checkout_due: bool, checked_out_at: int|null, checkout_method: string, checkout_by: int|null}
  *
  * @since 6.42.0
  */
 class AudienceAttendanceReader {
 	use \FreeFormCertificate\Core\StaticRepositoryTrait;
+
+	// A row's day counts (#2974) when the event did not require a check-out
+	// when the person checked in, or the check-out was recorded:
+	// `(checkout_due = 0 OR checked_out_at IS NOT NULL)` in every query that
+	// counts days. A day waiting on its check-out is shown, never counted.
 
 	/**
 	 * Attendance table name.
@@ -51,7 +56,7 @@ class AudienceAttendanceReader {
 
 		$days = $wpdb->get_col(
 			$wpdb->prepare(
-				'SELECT attendance_date FROM %i WHERE booking_id = %d AND user_id = %d ORDER BY attendance_date ASC',
+				'SELECT attendance_date FROM %i WHERE booking_id = %d AND user_id = %d AND (checkout_due = 0 OR checked_out_at IS NOT NULL) ORDER BY attendance_date ASC',
 				self::get_table_name(),
 				$booking_id,
 				$user_id
@@ -75,7 +80,7 @@ class AudienceAttendanceReader {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT user_id, attendance_date FROM %i WHERE booking_id = %d AND user_id IS NOT NULL ORDER BY attendance_date ASC',
+				'SELECT user_id, attendance_date FROM %i WHERE booking_id = %d AND user_id IS NOT NULL AND (checkout_due = 0 OR checked_out_at IS NOT NULL) ORDER BY attendance_date ASC',
 				self::get_table_name(),
 				$booking_id
 			),
@@ -95,7 +100,7 @@ class AudienceAttendanceReader {
 	 *
 	 * @param int        $user_id     User.
 	 * @param array<int> $booking_ids Booking IDs.
-	 * @return array<int, list<array{date: string, checked_at: int, method: string}>> Booking ID => rows, oldest first.
+	 * @return array<int, list<array{date: string, checked_at: int, method: string, complete: bool}>> Booking ID => rows, oldest first.
 	 */
 	public static function for_user( int $user_id, array $booking_ids ): array {
 		$ids = array_values( array_unique( array_filter( array_map( 'intval', $booking_ids ) ) ) );
@@ -107,7 +112,7 @@ class AudienceAttendanceReader {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				// The IN list is one %d per id, built here; the table is bound with %i.
-				'SELECT booking_id, attendance_date, checked_at, method FROM %i WHERE user_id = %d AND booking_id IN (' . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY attendance_date ASC, checked_at ASC',
+				'SELECT booking_id, attendance_date, checked_at, method, checkout_due, checked_out_at FROM %i WHERE user_id = %d AND booking_id IN (' . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ') ORDER BY attendance_date ASC, checked_at ASC',
 				array_merge( array( self::get_table_name(), $user_id ), $ids )
 			),
 			ARRAY_A
@@ -119,6 +124,7 @@ class AudienceAttendanceReader {
 				'date'       => ArrayValue::string( $row, 'attendance_date' ),
 				'checked_at' => ArrayValue::int( $row, 'checked_at' ),
 				'method'     => ArrayValue::string( $row, 'method' ),
+				'complete'   => 0 === ArrayValue::int( $row, 'checkout_due' ) || ArrayValue::int( $row, 'checked_out_at' ) > 0,
 			);
 		}
 		return $by_booking;
@@ -141,7 +147,7 @@ class AudienceAttendanceReader {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				// The IN list is one %d per id, built here; the table is bound with %i.
-				'SELECT booking_id, COUNT(DISTINCT user_id) AS present FROM %i WHERE user_id IS NOT NULL AND booking_id IN (' . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ') GROUP BY booking_id',
+				'SELECT booking_id, COUNT(DISTINCT user_id) AS present FROM %i WHERE user_id IS NOT NULL AND (checkout_due = 0 OR checked_out_at IS NOT NULL) AND booking_id IN (' . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ') GROUP BY booking_id',
 				array_merge( array( self::get_table_name() ), $ids )
 			),
 			ARRAY_A
@@ -166,7 +172,7 @@ class AudienceAttendanceReader {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by FROM %i WHERE booking_id = %d AND attendance_date = %s ORDER BY checked_at ASC, id ASC',
+				'SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by FROM %i WHERE booking_id = %d AND attendance_date = %s ORDER BY checked_at ASC, id ASC',
 				self::get_table_name(),
 				$booking_id,
 				$date
@@ -211,6 +217,10 @@ class AudienceAttendanceReader {
 			'checked_at'      => ArrayValue::int( $row, 'checked_at' ),
 			'method'          => ArrayValue::string( $row, 'method' ),
 			'marked_by'       => null === ( $row['marked_by'] ?? null ) ? null : ArrayValue::int( $row, 'marked_by' ),
+			'checkout_due'    => 1 === ArrayValue::int( $row, 'checkout_due' ),
+			'checked_out_at'  => null === ( $row['checked_out_at'] ?? null ) ? null : ArrayValue::int( $row, 'checked_out_at' ),
+			'checkout_method' => ArrayValue::string( $row, 'checkout_method' ),
+			'checkout_by'     => null === ( $row['checkout_by'] ?? null ) ? null : ArrayValue::int( $row, 'checkout_by' ),
 		);
 	}
 }

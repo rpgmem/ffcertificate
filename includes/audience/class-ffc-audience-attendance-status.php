@@ -71,11 +71,14 @@ final class AudienceAttendanceStatus {
 	/**
 	 * One booking's status from the person's rows on it.
 	 *
-	 * @param object                                                     $booking Booking row.
-	 * @param list<array{date: string, checked_at: int, method: string}> $rows    The person's rows, oldest first.
-	 * @return AttendanceStatusShape|null Null when the person has no row.
+	 * @param object                                                                      $booking Booking row.
+	 *                  A day still waiting on its check-out (#2974) is not counted here.
+	 *
+	 * @param list<array{date: string, checked_at: int, method: string, complete?: bool}> $rows    The person's rows, oldest first.
+	 * @return AttendanceStatusShape|null Null when the person has no counted row.
 	 */
 	public static function of( object $booking, array $rows ): ?array {
+		$rows = array_values( array_filter( $rows, static fn( array $row ): bool => $row['complete'] ?? true ) );
 		if ( array() === $rows ) {
 			return null;
 		}
@@ -133,7 +136,8 @@ final class AudienceAttendanceStatus {
 			}
 			$title = self::title( $by_id[ $booking_id ] );
 			foreach ( $lines as $line ) {
-				if ( $line['checked_at'] < $since ) {
+				// A day waiting on its check-out is not confirmed yet (#2974).
+				if ( $line['checked_at'] < $since || ! $line['complete'] ) {
 					continue;
 				}
 				$items[] = array(

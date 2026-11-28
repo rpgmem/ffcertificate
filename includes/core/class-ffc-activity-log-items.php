@@ -316,6 +316,7 @@ final class ActivityLogItems {
 
 		'attendance_recorded'                     => 'sched_attendance',
 		'attendance_removed'                      => 'sched_attendance',
+		'attendance_checked_out'                  => 'sched_attendance',
 		'checkin_window_opened'                   => 'sched_attendance',
 		'checkin_window_closed'                   => 'sched_attendance',
 		'presence_device_activated'               => 'sched_attendance',

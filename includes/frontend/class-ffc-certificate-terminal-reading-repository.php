@@ -38,14 +38,18 @@ final class CertificateTerminalReadingRepository {
 	/** The reading was refused. */
 	public const REFUSED = 'refused';
 
+	/** The person checked in; the certificate waits on the check-out (#2974). */
+	public const AWAITING_CHECKOUT = 'awaiting_checkout';
+
 	/**
 	 * How strong a result is: a stronger one replaces a weaker one, never the
 	 * other way round, so the row keeps the best a person got.
 	 */
 	private const RANK = array(
-		self::REFUSED       => 0,
-		self::AWAITING_DATA => 1,
-		self::ISSUED        => 2,
+		self::REFUSED           => 0,
+		self::AWAITING_CHECKOUT => 1,
+		self::AWAITING_DATA     => 2,
+		self::ISSUED            => 3,
 	);
 
 	/**
