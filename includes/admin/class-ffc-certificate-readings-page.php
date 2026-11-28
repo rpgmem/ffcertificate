@@ -16,6 +16,7 @@ namespace FreeFormCertificate\Admin;
 
 use FreeFormCertificate\Audience\AudienceAdminTerminals;
 use FreeFormCertificate\Audience\AudienceTerminalReader;
+use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\DocumentFormatter;
@@ -49,6 +50,9 @@ final class CertificateReadingsPage {
 	/** The reveal type of a reader's RF ({@see AdminAjax}). */
 	public const REVEAL_TYPE = 'certificate_reading';
 
+	/** The action that records a check-out by hand (#2974). */
+	public const CHECKOUT_ACTION = 'ffc_certificate_reading_checkout';
+
 	/** Rows per page. */
 	private const PER_PAGE = 50;
 
@@ -75,6 +79,8 @@ final class CertificateReadingsPage {
 	public function init(): void {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+		// A check-out recorded by hand (#2974), for a person without the app.
+		add_action( 'admin_post_' . self::CHECKOUT_ACTION, array( $this, 'handle_checkout' ) );
 		// Here, not on `admin_menu`, which never fires on admin-ajax, where the
 		// export runs (CLAUDE.md "CSV export architecture").
 		\FreeFormCertificate\Core\SourceRegistry::register(
@@ -191,6 +197,7 @@ final class CertificateReadingsPage {
 
 		echo '<div class="wrap ffc-admin-page ffc-page-certificate-readings ffc-boxed">';
 		$this->render_head( $form, count( $terminals ) );
+		$this->render_checkout_notice();
 		$this->render_stats( Readings::counts( $form_id ) );
 		$this->render_offline( $terminals, $now );
 		$this->render_filters( $form_id, $search, $result );
@@ -430,7 +437,98 @@ final class CertificateReadingsPage {
 			echo '<br><span class="description">' . esc_html( $why ) . '</span>';
 		}
 		echo '</td>';
-		echo '<td>' . ( '' !== $code ? '<code>' . esc_html( DocumentFormatter::format_auth_code( $code, DocumentFormatter::PREFIX_CERTIFICATE ) ) . '</code>' : '—' ) . '</td></tr>';
+		echo '<td>' . ( '' !== $code ? '<code>' . esc_html( DocumentFormatter::format_auth_code( $code, DocumentFormatter::PREFIX_CERTIFICATE ) ) . '</code>' : '—' );
+		if ( Readings::AWAITING_CHECKOUT === $result && null === ( $row['checked_out_at'] ?? null ) && $user_id > 0 ) {
+			$this->render_checkout_form( is_int( $row['form_id'] ?? null ) ? $row['form_id'] : 0, $user_id );
+		}
+		echo '</td></tr>';
+	}
+
+	/**
+	 * Register check-out, with its time, for a reading that waits on one
+	 * (#2974): the certificate is issued as at the terminal.
+	 *
+	 * @param int $form_id Form id.
+	 * @param int $user_id The person.
+	 */
+	private function render_checkout_form( int $form_id, int $user_id ): void {
+		$field = 'ffc-checkout-time-' . $user_id;
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="ffc-reading-checkout">';
+		echo '<input type="hidden" name="action" value="' . esc_attr( self::CHECKOUT_ACTION ) . '">';
+		echo '<input type="hidden" name="form_id" value="' . esc_attr( (string) $form_id ) . '">';
+		echo '<input type="hidden" name="user_id" value="' . esc_attr( (string) $user_id ) . '">';
+		wp_nonce_field( self::CHECKOUT_ACTION . '_' . $form_id . '_' . $user_id );
+		echo '<label for="' . esc_attr( $field ) . '">' . esc_html__( 'Check-out time', 'ffcertificate' ) . '</label> ';
+		echo '<input type="time" id="' . esc_attr( $field ) . '" name="checkout_time" required value="' . esc_attr( (string) wp_date( 'H:i', time() ) ) . '"> ';
+		Button::render(
+			array(
+				'label'    => __( 'Register check-out', 'ffcertificate' ),
+				'category' => 'neutral',
+				'icon'     => 'logout',
+				'type'     => 'submit',
+			)
+		);
+		echo '</form>';
+	}
+
+	/**
+	 * Record a check-out by hand and go back to the list (#2974). The
+	 * operator's time stands in for the rule, as on an event's list.
+	 */
+	public function handle_checkout(): void {
+		if ( ! self::can_view() ) {
+			wp_die( esc_html__( 'You do not have permission to see the terminal readings.', 'ffcertificate' ), '', array( 'response' => 403 ) );
+		}
+		$form_id = RequestInput::get_post_int( 'form_id' );
+		$user_id = RequestInput::get_post_int( 'user_id' );
+		check_admin_referer( self::CHECKOUT_ACTION . '_' . $form_id . '_' . $user_id );
+		$form = $form_id > 0 ? get_post( $form_id ) : null;
+		if ( ! $form instanceof \WP_Post || 'ffc_form' !== $form->post_type ) {
+			wp_die( esc_html__( 'This form does not exist.', 'ffcertificate' ), '', array( 'response' => 404 ) );
+		}
+		$reading = Readings::for_person( $form_id, $user_id );
+		$at      = null === $reading ? null : self::checkout_moment( $reading['read_at'], RequestInput::get_post_string( 'checkout_time' ) );
+		if ( null === $at ) {
+			$status = 'invalid';
+		} else {
+			$verdict = ( new CertificateFormTarget() )->check_out_by_hand( $form_id, $user_id, $at, get_current_user_id() );
+			$status  = \FreeFormCertificate\Core\TerminalVerdict::RECORDED === $verdict['status'] ? 'issued' : ( \FreeFormCertificate\Core\TerminalVerdict::PENDING === $verdict['status'] ? 'pending' : 'refused' );
+		}
+		wp_safe_redirect( add_query_arg( 'checkout', $status, self::url( $form_id ) ) );
+		exit;
+	}
+
+	/**
+	 * A time of day typed for a check-out, on the day of the check-in, in
+	 * the site's timezone; null when it is not a time.
+	 *
+	 * @param int    $checked_in_at The check-in.
+	 * @param string $time          `H:i`.
+	 * @return int|null
+	 */
+	public static function checkout_moment( int $checked_in_at, string $time ): ?int {
+		if ( 1 !== preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $time ) ) {
+			return null;
+		}
+		$moment = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i', wp_date( 'Y-m-d', $checked_in_at ) . ' ' . $time, wp_timezone() );
+		return false === $moment ? null : $moment->getTimestamp();
+	}
+
+	/**
+	 * The outcome of a check-out recorded by hand, after the redirect.
+	 */
+	private function render_checkout_notice(): void {
+		$messages = array(
+			'issued'  => array( 'success', __( 'Check-out recorded and the certificate issued.', 'ffcertificate' ) ),
+			'pending' => array( 'warning', __( 'Check-out recorded. The certificate waits on data the profile lacks; the person receives the link to complete it.', 'ffcertificate' ) ),
+			'refused' => array( 'error', __( 'The check-out was not recorded: this person has no check-out pending, or the time comes before the check-in.', 'ffcertificate' ) ),
+			'invalid' => array( 'error', __( 'The check-out was not recorded: type its time as hours and minutes.', 'ffcertificate' ) ),
+		);
+		$status   = RequestInput::get_get_key( 'checkout' );
+		if ( ! isset( $messages[ $status ] ) ) {
+			return;
+		}
+		echo \FreeFormCertificate\Core\Notice::render( $messages[ $status ][0], 'logout', $messages[ $status ][1], '', array( 'role' => 'error' === $messages[ $status ][0] ? 'alert' : 'status' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes its text.
 	}
 
 	/**

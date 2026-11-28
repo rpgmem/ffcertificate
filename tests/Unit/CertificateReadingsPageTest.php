@@ -240,6 +240,43 @@ class CertificateReadingsPageTest extends TestCase {
 		$this->assertStringContainsString( 'The form was closed', $html, 'a refusal says why' );
 	}
 
+	// A reading that waits on its check-out (#2974) offers the check-out by
+	// hand, with its time, for a person without the app.
+	public function test_a_reading_awaiting_its_check_out_offers_it_by_hand(): void {
+		Functions\when( 'wp_nonce_field' )->alias(
+			static function ( $action ) {
+				echo '<input type="hidden" name="_wpnonce" value="' . $action . '">';
+			}
+		);
+		$this->caps     = array( CertificateReadingsPage::CAP );
+		$this->readings = array(
+			$this->reading(
+				array(
+					'id'             => 3,
+					'result'         => 'awaiting_checkout',
+					'submission_id'  => null,
+					'auth_code'      => null,
+					'checked_out_at' => null,
+				)
+			),
+			$this->reading( array( 'id' => 4 ) ),
+		);
+		$html = $this->render();
+
+		$this->assertSame( 1, substr_count( $html, 'name="action" value="' . CertificateReadingsPage::CHECKOUT_ACTION . '"' ), 'only the reading that waits offers it' );
+		$this->assertStringContainsString( 'name="user_id" value="7"', $html );
+		$this->assertStringContainsString( 'value="' . CertificateReadingsPage::CHECKOUT_ACTION . '_12_7"', $html, 'the nonce names the form and the person' );
+		$this->assertMatchesRegularExpression( '/type="time"[^>]*name="checkout_time" required/', $html );
+		$this->assertStringContainsString( 'Register check-out', $html );
+	}
+
+	public function test_a_typed_check_out_time_lands_on_the_day_of_the_check_in(): void {
+		$in = gmmktime( 9, 15, 0, 1, 15, 2027 );
+		$this->assertSame( gmmktime( 11, 40, 0, 1, 15, 2027 ), CertificateReadingsPage::checkout_moment( $in, '11:40' ) );
+		$this->assertNull( CertificateReadingsPage::checkout_moment( $in, '25:00' ) );
+		$this->assertNull( CertificateReadingsPage::checkout_moment( $in, '' ) );
+	}
+
 	public function test_the_pii_cap_adds_the_audited_reveal(): void {
 		$this->caps     = array( CertificateReadingsPage::CAP, CertificateReadingsPage::PII_CAP );
 		$this->readings = array( $this->reading( array( 'id' => 6 ) ) );

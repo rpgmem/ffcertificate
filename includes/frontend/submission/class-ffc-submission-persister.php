@@ -355,6 +355,17 @@ class SubmissionPersister {
 			$reprint_result = \FreeFormCertificate\Frontend\ReprintDetector::for_context( $ctx );
 			$is_reprint     = $reprint_result['is_reprint'];
 
+			// A sign-up for a target that counts a person only once they
+			// check out is a check-in (#2974): the account is made or
+			// reached, and the certificate waits for the check-out.
+			if ( ! $is_reprint && self::join_needs_checkout( $ctx ) ) {
+				$this->join_check_in( $ctx, $submission_data );
+				$ctx->submission_data = $submission_data;
+				$ctx->submission_id   = 0;
+				$ctx->is_quiz         = false;
+				return;
+			}
+
 			if ( $is_reprint ) {
 				// Reprint - use existing submission ID (convert to int from wpdb string).
 				$submission_id        = (int) $reprint_result['id'];
@@ -461,6 +472,55 @@ class SubmissionPersister {
 		$ctx->is_quiz              = $is_quiz;
 		$ctx->quiz_score           = $quiz_score;
 		$ctx->awaiting_grading     = $awaiting && ! $is_reprint;
+	}
+
+	/**
+	 * Whether the submission is a sign-up at the event for a target that
+	 * counts a person only once they check out (#2974).
+	 *
+	 * @param SubmissionContext $ctx Submission context.
+	 * @return bool
+	 */
+	private static function join_needs_checkout( SubmissionContext $ctx ): bool {
+		if ( null === $ctx->join_target ) {
+			return false;
+		}
+		$found = \FreeFormCertificate\Core\AttendanceTargetRegistry::terminal(
+			\FreeFormCertificate\Core\TerminalTargetKey::of( $ctx->join_target['target_type'], $ctx->join_target['target_id'] )
+		);
+		return null !== $found && $found['target']->terminal_requires_checkout( $found['id'] );
+	}
+
+	/**
+	 * Take a sign-up at the event as a check-in (#2974): make or reach the
+	 * account and save no certificate. For a stand-alone form the reading
+	 * waits on the check-out and keeps what the person typed, and the
+	 * ticket, for the certificate; for a booking the attendance is the
+	 * booking's to record, and its post-event form follows the day.
+	 *
+	 * @param SubmissionContext    $ctx             Submission context.
+	 * @param array<string, mixed> $submission_data Sanitized submission data.
+	 * @throws SubmissionRejected When no account could be made or reached.
+	 */
+	private function join_check_in( SubmissionContext $ctx, array $submission_data ): void {
+		$account = '' !== $ctx->join_password
+			? $this->submission_handler->join_account_only( $submission_data, $ctx->user_email, $ctx->join_password )
+			: null;
+		$user_id = null !== $account ? $account['user_id'] : ( is_user_logged_in() ? get_current_user_id() : 0 );
+		if ( $user_id <= 0 ) {
+			throw new SubmissionRejected(
+				array(
+					'code'    => 'join_account_failed',
+					'message' => __( "We couldn't save your submission. Try again — if the problem persists, contact the organizer.", 'ffcertificate' ),
+				)
+			);
+		}
+		$ctx->join_account = $account;
+		$ctx->join_checkin = true;
+		$ctx->join_user_id = $user_id;
+		if ( null !== $ctx->join_target && \FreeFormCertificate\Frontend\CertificateFormTarget::TYPE === $ctx->join_target['target_type'] ) {
+			\FreeFormCertificate\Frontend\CertificateFormTarget::hold_join( $ctx->form_id, $user_id, $ctx->join_terminal, time(), $submission_data, $ctx->ticket_claim_open ? $ctx->val_ticket : '' );
+		}
 	}
 
 	/**

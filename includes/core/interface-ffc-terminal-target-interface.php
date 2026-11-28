@@ -94,6 +94,17 @@ interface TerminalTargetInterface extends AttendanceTargetInterface {
 	public function terminal_join_form( int $target_id ): int;
 
 	/**
+	 * Whether the target counts a person only once they check out (#2974).
+	 *
+	 * An on-site sign-up for such a target is a check-in: the submission
+	 * makes or reaches the account and issues no certificate.
+	 *
+	 * @param int $target_id Id within the type.
+	 * @return bool
+	 */
+	public function terminal_requires_checkout( int $target_id ): bool;
+
+	/**
 	 * Who still owes a check-out in one of the target's windows, and who
 	 * already checked out (#2974), for the terminal's operator menu.
 	 *

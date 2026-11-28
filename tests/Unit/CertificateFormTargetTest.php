@@ -671,6 +671,77 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertSame( array(), $this->target()->terminal_checkouts( self::FORM, $elsewhere )['done'], 'a reading outside the window is not listed' );
 	}
 
+	public function test_a_sign_up_taken_as_a_check_in_issues_at_the_check_out_with_what_was_typed(): void {
+		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
+			'enabled'           => '1',
+			'checkout'          => '1',
+			'checkout_rule'     => 'stay',
+			'checkout_min_stay' => '30',
+		);
+		$this->meta[ self::FORM ]['_ffc_form_fields'][] = array( 'name' => 'unidade', 'type' => 'text', 'required' => '1' );
+		$this->user_meta[ self::USER ]                  = array();
+		$transients                                     = $this->stub_transients();
+		$this->assertTrue( $this->target()->terminal_requires_checkout( self::FORM ) );
+
+		CertificateFormTarget::hold_join(
+			self::FORM,
+			self::USER,
+			3,
+			self::NOW,
+			array(
+				'nome_completo' => 'Maria da Silva',
+				'cpf_rf'        => self::CPF,
+				'unidade'       => 'EMEF Norte',
+				'auth_code'     => 'NOT-KEPT',
+			),
+			''
+		);
+
+		$row = CertificateTerminalReadingRepository::for_person( self::FORM, self::USER );
+		$this->assertSame( CertificateTerminalReadingRepository::AWAITING_CHECKOUT, $row['result'] );
+		$this->assertSame( 'join', $row['reason'], 'the reading says it came from a sign-up' );
+		$this->assertSame( array(), $this->saved, 'nothing is issued at the sign-up' );
+		$sealed = $transients->values[ 'ffc_checkout_join_' . self::FORM . '_' . self::USER ] ?? '';
+		$this->assertNotSame( '', $sealed );
+		$this->assertStringNotContainsString( self::CPF, $sealed, 'what was typed is kept encrypted' );
+		$this->assertStringNotContainsString( 'EMEF', $sealed );
+		$this->assertTrue( $this->logged( 'terminal_checked_in' )[0]['context']['signup'] ?? false );
+
+		$out = $this->target()->terminal_read( self::FORM, array( 'at' => self::NOW + 1800 ) + $this->reading() );
+		$this->assertSame( TerminalVerdict::RECORDED, $out['status'], $out['message'] );
+		$this->assertSame( 'ffc_terminal_issued', $out['code'] );
+		$this->assertCount( 1, $this->saved );
+		$this->assertSame( 'EMEF Norte', $this->saved[0]['data']['unidade'], 'a field the profile cannot fill comes from the sign-up' );
+		$this->assertSame( self::CPF, $this->saved[0]['data']['cpf_rf'], 'so does the CPF of an account with no certificate yet' );
+		$this->assertArrayNotHasKey( 'auth_code', $this->saved[0]['data'] );
+		$this->assertSame( self::NOW, $this->saved[0]['options']['submission_date'], 'dated by the check-in' );
+		$this->assertArrayNotHasKey( 'ffc_checkout_join_' . self::FORM . '_' . self::USER, $transients->values, 'the typed data leaves once the certificate is issued' );
+	}
+
+	public function test_an_operator_records_a_check_out_by_hand_and_the_certificate_follows(): void {
+		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
+			'enabled'           => '1',
+			'checkout'          => '1',
+			'checkout_rule'     => 'stay',
+			'checkout_min_stay' => '60',
+		);
+		$this->assertSame( 'ffc_checkout_not_pending', $this->target()->check_out_by_hand( self::FORM, self::USER, self::NOW, 9 )['code'], 'nothing to check out before a check-in' );
+
+		$this->target()->terminal_read( self::FORM, $this->reading() );
+		$this->assertSame( 'ffc_checkout_before_checkin', $this->target()->check_out_by_hand( self::FORM, self::USER, self::NOW - 60, 9 )['code'] );
+		$this->assertSame( array(), $this->saved );
+
+		$out = $this->target()->check_out_by_hand( self::FORM, self::USER, self::NOW + 600, 9 );
+		$this->assertSame( TerminalVerdict::RECORDED, $out['status'], 'the operator\'s time stands in for the minimum stay' );
+		$this->assertCount( 1, $this->saved );
+		$this->assertSame( self::NOW + 600, CertificateTerminalReadingRepository::for_person( self::FORM, self::USER )['checked_out_at'] );
+		$log = $this->logged( 'terminal_checked_out' );
+		$this->assertTrue( $log[0]['context']['by_hand'] );
+		$this->assertSame( 9, $log[0]['context']['marked_by'] );
+
+		$this->assertSame( 'ffc_checkout_not_pending', $this->target()->check_out_by_hand( self::FORM, self::USER, self::NOW + 700, 9 )['code'], 'once' );
+	}
+
 	public function test_a_check_out_after_the_form_closes_is_refused(): void {
 		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
 			'enabled'               => '1',
@@ -1053,6 +1124,30 @@ class CertificateFormTargetTest extends TestCase {
 	 *
 	 * @return array{user_id: int, name: string, ticket: bool, at: int, terminal_id: int, queued: bool, ticket_code: string}
 	 */
+	/**
+	 * Transients in memory, for the tests that keep data between readings.
+	 *
+	 * @return object{values: array<string, mixed>}
+	 */
+	private function stub_transients(): object {
+		$store         = new \stdClass();
+		$store->values = array();
+		Functions\when( 'set_transient' )->alias(
+			static function ( $key, $value ) use ( $store ) {
+				$store->values[ $key ] = $value;
+				return true;
+			}
+		);
+		Functions\when( 'get_transient' )->alias( static fn( $key ) => $store->values[ $key ] ?? false );
+		Functions\when( 'delete_transient' )->alias(
+			static function ( $key ) use ( $store ) {
+				unset( $store->values[ $key ] );
+				return true;
+			}
+		);
+		return $store;
+	}
+
 	private function reading(): array {
 		return array(
 			'user_id'     => self::USER,

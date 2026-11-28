@@ -479,6 +479,16 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	}
 
 	/**
+	 * Whether the form issues its certificate only at the check-out.
+	 *
+	 * @param int $target_id Form id.
+	 * @return bool
+	 */
+	public function terminal_requires_checkout( int $target_id ): bool {
+		return self::settings( $target_id )['checkout']['required'];
+	}
+
+	/**
 	 * Who owes a check-out on the form, and who checked out (#2974), among
 	 * the readings taken in the window.
 	 *
@@ -988,10 +998,24 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	 * @return Verdict
 	 */
 	private function complete( int $form_id, array $reading, array $previous, array $form_config, array $person, string $ticket ): array {
-		$fields  = get_post_meta( $form_id, '_ffc_form_fields', true );
-		$fields  = is_array( $fields ) ? array_values( array_filter( $fields, 'is_array' ) ) : array();
-		$built   = self::submission_data( $fields, $person, CertificateProfileSource::values( $reading['user_id'], $fields ) );
-		$missing = self::missing_with_identifier( $fields, $person, $built['missing'] );
+		$fields = get_post_meta( $form_id, '_ffc_form_fields', true );
+		$fields = is_array( $fields ) ? array_values( array_filter( $fields, 'is_array' ) ) : array();
+		// What a sign-up at the event typed (#2974) fills what the profile
+		// cannot: the CPF/RF of an account with no certificate yet, and the
+		// form's own answers.
+		$joined = Submission\TerminalJoinAccount::JOIN_REASON === $previous['reason'];
+		$typed  = $joined ? self::held_join_data( $form_id, $reading['user_id'] ) : array();
+		if ( '' === $person['cpf_rf'] && isset( $typed['cpf_rf'] ) && is_scalar( $typed['cpf_rf'] ) ) {
+			$person['cpf_rf'] = DataSanitizer::normalize_cpf_rf( (string) $typed['cpf_rf'] );
+		}
+		$built = self::submission_data( $fields, $person, CertificateProfileSource::values( $reading['user_id'], $fields ) );
+		foreach ( $built['missing'] as $i => $name ) {
+			if ( isset( $typed[ $name ] ) && is_scalar( $typed[ $name ] ) && '' !== (string) $typed[ $name ] ) {
+				$built['data'][ $name ] = (string) $typed[ $name ];
+				unset( $built['missing'][ $i ] );
+			}
+		}
+		$missing = self::missing_with_identifier( $fields, $person, array_values( $built['missing'] ) );
 		if ( array() !== $missing ) {
 			return $this->await_data( $form_id, $reading, $previous, $fields, $missing );
 		}
@@ -1002,6 +1026,9 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		$verdict = $this->issue( $form_id, array( 'at' => $previous['read_at'] ) + $reading, $form_config, $fields, $data, $person, '' );
 		if ( '' !== $ticket && TerminalVerdict::RECORDED === $verdict['status'] ) {
 			delete_transient( self::ticket_key( $form_id, $reading['user_id'] ) );
+		}
+		if ( $joined && TerminalVerdict::RECORDED === $verdict['status'] ) {
+			delete_transient( self::join_data_key( $form_id, $reading['user_id'] ) );
 		}
 		return $verdict;
 	}
@@ -1027,6 +1054,123 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	 */
 	private static function ticket_key( int $form_id, int $user_id ): string {
 		return 'ffc_checkout_ticket_' . $form_id . '_' . $user_id;
+	}
+
+	/**
+	 * Take a sign-up at the event as a check-in (#2974): the reading waits
+	 * on the check-out, and what the person typed, encrypted, and the
+	 * ticket they used wait with it for the certificate.
+	 *
+	 * Without encryption keys nothing typed is kept: the profile fills what
+	 * it can at the check-out, and the rest is asked on the phone as for
+	 * any reading.
+	 *
+	 * @param int                  $form_id     Form id.
+	 * @param int                  $user_id     Account id.
+	 * @param int                  $terminal_id The terminal whose code opened the form.
+	 * @param int                  $at          Unix time of the sign-up.
+	 * @param array<string, mixed> $data        What the person typed.
+	 * @param string               $ticket      The ticket the submission spent, or ''.
+	 * @return void
+	 */
+	public static function hold_join( int $form_id, int $user_id, int $terminal_id, int $at, array $data, string $ticket ): void {
+		$previous = CertificateTerminalReadingRepository::for_person( $form_id, $user_id );
+		if ( null === $previous || CertificateTerminalReadingRepository::AWAITING_CHECKOUT !== $previous['result'] ) {
+			CertificateTerminalReadingRepository::record( $form_id, $user_id, $terminal_id, $at, CertificateTerminalReadingRepository::AWAITING_CHECKOUT, Submission\TerminalJoinAccount::JOIN_REASON, array(), null, $at );
+		}
+		if ( '' !== $ticket ) {
+			set_transient( self::ticket_key( $form_id, $user_id ), $ticket, DAY_IN_SECONDS );
+		}
+		unset( $data['auth_code'], $data['ticket'] );
+		$json   = wp_json_encode( $data );
+		$sealed = is_string( $json ) ? Encryption::encrypt( $json ) : null;
+		if ( null !== $sealed ) {
+			set_transient( self::join_data_key( $form_id, $user_id ), $sealed, 2 * DAY_IN_SECONDS );
+		}
+		ActivityLog::log(
+			'terminal_checked_in',
+			ActivityLog::LEVEL_INFO,
+			array(
+				'form_id'     => $form_id,
+				'terminal_id' => $terminal_id,
+				'signup'      => true,
+			),
+			$user_id
+		);
+	}
+
+	/**
+	 * What a sign-up at the event typed, kept for the check-out (#2974).
+	 *
+	 * @param int $form_id Form id.
+	 * @param int $user_id Account id.
+	 * @return array<string, mixed>
+	 */
+	private static function held_join_data( int $form_id, int $user_id ): array {
+		$sealed = get_transient( self::join_data_key( $form_id, $user_id ) );
+		$plain  = is_string( $sealed ) && '' !== $sealed ? Encryption::decrypt( $sealed ) : null;
+		$data   = is_string( $plain ) ? json_decode( $plain, true ) : null;
+		return is_array( $data ) ? $data : array();
+	}
+
+	/**
+	 * Where a sign-up's typed data waits for the check-out.
+	 *
+	 * @param int $form_id Form id.
+	 * @param int $user_id Account id.
+	 * @return string Transient key.
+	 */
+	private static function join_data_key( int $form_id, int $user_id ): string {
+		return 'ffc_checkout_join_' . $form_id . '_' . $user_id;
+	}
+
+	/**
+	 * Record by hand the check-out of a person whose reading waits on one
+	 * (#2974), at a time the operator gives, and issue the certificate as
+	 * the terminal would. The operator's judgment stands in for the rule,
+	 * as on an event's participant list.
+	 *
+	 * @param int $form_id  Form id.
+	 * @param int $user_id  Account id.
+	 * @param int $at       Unix time of the check-out.
+	 * @param int $operator Who recorded it.
+	 * @return Verdict
+	 */
+	public function check_out_by_hand( int $form_id, int $user_id, int $at, int $operator ): array {
+		$previous = CertificateTerminalReadingRepository::for_person( $form_id, $user_id );
+		if ( null === $previous || CertificateTerminalReadingRepository::AWAITING_CHECKOUT !== $previous['result'] || null !== $previous['checked_out_at'] ) {
+			return TerminalVerdict::refused( 'ffc_checkout_not_pending', __( 'This person has no check-out pending on this form.', 'ffcertificate' ) );
+		}
+		if ( $at < $previous['read_at'] ) {
+			return TerminalVerdict::refused( 'ffc_checkout_before_checkin', __( 'The check-out cannot come before the check-in.', 'ffcertificate' ) );
+		}
+		CertificateTerminalReadingRepository::check_out( $previous['id'], $at );
+		ActivityLog::log(
+			'terminal_checked_out',
+			ActivityLog::LEVEL_INFO,
+			array(
+				'form_id'     => $form_id,
+				'terminal_id' => $previous['terminal_id'],
+				'by_hand'     => true,
+				'marked_by'   => $operator,
+			),
+			$user_id
+		);
+		$user         = get_userdata( $user_id );
+		$reading      = array(
+			'user_id'     => $user_id,
+			'name'        => $user instanceof \WP_User ? (string) $user->display_name : '',
+			'ticket'      => false,
+			'at'          => $at,
+			'terminal_id' => $previous['terminal_id'],
+			'queued'      => false,
+			'ticket_code' => '',
+		);
+		$form_config  = get_post_meta( $form_id, '_ffc_form_config', true );
+		$form_config  = is_array( $form_config ) ? $form_config : array();
+		$restrictions = isset( $form_config['restrictions'] ) && is_array( $form_config['restrictions'] ) ? $form_config['restrictions'] : array();
+		$ticket       = self::takes_ticket( $restrictions ) ? self::held_ticket( $form_id, $user_id ) : '';
+		return $this->complete( $form_id, $reading, $previous, $form_config, self::person( $user_id ), $ticket );
 	}
 
 	/**

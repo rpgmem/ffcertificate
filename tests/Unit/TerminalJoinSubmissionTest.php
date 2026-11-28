@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Frontend\Submission\TerminalJoinGuard
  * @covers \FreeFormCertificate\Frontend\Submission\TerminalJoinAccount
  * @covers \FreeFormCertificate\Frontend\Submission\SuccessResponder::join_response
+ * @covers \FreeFormCertificate\Frontend\Submission\SuccessResponder::join_checkin_response
  */
 class TerminalJoinSubmissionTest extends TestCase {
 
@@ -331,6 +332,61 @@ class TerminalJoinSubmissionTest extends TestCase {
 			),
 			$logged[0]['context']
 		);
+	}
+
+	// A sign-up for a target that requires a check-out (#2974) saved no
+	// certificate: the stage writes no reading of its own and links
+	// nothing, tells the target with no submission, and logs a check-in.
+	public function test_a_sign_up_taken_as_a_check_in_tells_the_target_with_no_certificate(): void {
+		Functions\when( 'wp_set_current_user' )->justReturn( null );
+		$signed_in  = CallLog::record( 'wp_set_auth_cookie', null );
+		$repository = Mockery::mock( \FreeFormCertificate\Repositories\SubmissionRepository::class );
+		$repository->shouldNotReceive( 'update' );
+
+		$ctx                = new SubmissionContext();
+		$ctx->form_id       = self::FORM;
+		$ctx->join_terminal = 3;
+		$ctx->join_target   = array(
+			'target_type' => 'audience_booking',
+			'target_id'   => 77,
+		);
+		$ctx->join_checkin  = true;
+		$ctx->join_user_id  = 42;
+		$ctx->join_account  = array(
+			'user_id' => 42,
+			'created' => true,
+		);
+		Actions\expectDone( TerminalJoinAccount::SUBMITTED_ACTION )->once()->with( 'audience_booking', 77, 42, 3, 0 );
+		$db = $this->readings();
+
+		( new TerminalJoinAccount( $repository ) )->apply( $ctx );
+
+		$this->assertSame( 1, $signed_in->count(), 'the new account is still signed in' );
+		$this->assertSame( array(), $db->rows, 'no reading is written as issued' );
+		$logged = array_values( array_filter( ActivityLogBuffer::contexts(), static fn( array $row ) => 'terminal_join_signup' === $row['action'] ) );
+		$this->assertCount( 1, $logged );
+		$this->assertTrue( $logged[0]['context']['checkin'] );
+	}
+
+	public function test_a_check_in_result_says_the_check_out_is_still_owed(): void {
+		Functions\when( 'esc_html' )->returnArg();
+		Functions\when( 'esc_attr' )->returnArg();
+		Functions\when( 'esc_url' )->returnArg();
+		Functions\when( 'wp_kses_post' )->returnArg();
+		Functions\when( 'is_email' )->justReturn( true );
+
+		$form = SuccessResponder::join_checkin_response( true, '', true, 'https://example.com/app/s/certificates/' );
+		$this->assertNull( $form['pdf_data'], 'no certificate before the check-out' );
+		$this->assertTrue( $form['notice'] );
+		$this->assertSame( 'Check-in recorded', $form['message'] );
+		$this->assertStringContainsString( 'The certificate is issued at the check-out', $form['html'] );
+		$this->assertStringContainsString( 'Your account was created', $form['html'] );
+		$this->assertStringContainsString( 'href="https://example.com/app/s/certificates/"', $form['html'] );
+
+		$booking = SuccessResponder::join_checkin_response( false, 'maria@example.test', false, 'https://example.com/app/s/certificates/' );
+		$this->assertStringContainsString( 'Your attendance counts once you check out', $booking['html'] );
+		$this->assertStringContainsString( 'm***@example.test', $booking['html'] );
+		$this->assertStringNotContainsString( 'maria@example.test', $booking['html'] );
 	}
 
 	public function test_a_reprint_or_a_form_sign_up_links_no_booking(): void {

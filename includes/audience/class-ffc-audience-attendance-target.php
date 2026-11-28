@@ -128,6 +128,17 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 	}
 
 	/**
+	 * Whether the booking counts a day only once the person checks out.
+	 *
+	 * @param int $target_id Booking id.
+	 * @return bool
+	 */
+	public function terminal_requires_checkout( int $target_id ): bool {
+		$booking = AudienceBookingReader::get_by_id( $target_id );
+		return null !== $booking && AudienceCheckoutPolicy::required( $booking );
+	}
+
+	/**
 	 * Who owes a check-out on one day of the booking, and who checked out
 	 * (#2974). Readings that never needed one, from a day the booking did
 	 * not yet require it, are in neither list.

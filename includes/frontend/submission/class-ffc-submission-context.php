@@ -249,6 +249,23 @@ class SubmissionContext {
 	public ?array $join_account = null;
 
 	/**
+	 * Whether a sign-up at the event was taken as a check-in (#2974): its
+	 * target counts the person only once they check out, so no certificate
+	 * was saved and the certificate is issued at the check-out.
+	 *
+	 * @var bool
+	 */
+	public bool $join_checkin = false;
+
+	/**
+	 * The account a sign-up taken as a check-in belongs to (#2974): the one
+	 * it made or reached, or the signed-in person's; 0 otherwise.
+	 *
+	 * @var int
+	 */
+	public int $join_user_id = 0;
+
+	/**
 	 * Generated PDF payload handed back to the client.
 	 *
 	 * @var mixed
