@@ -61,7 +61,9 @@ final class AudienceTerminalJoinPresence {
 		if ( self::TYPE !== $target_type ) {
 			return;
 		}
-		self::record( (int) $target_id, (int) $user_id, time() );
+		if ( 'refused' === self::record( (int) $target_id, (int) $user_id, time() ) ) {
+			\FreeFormCertificate\Core\TerminalJoinRefusals::record( 'booking_refused', array( 'booking_id' => (int) $target_id ) );
+		}
 	}
 
 	/**

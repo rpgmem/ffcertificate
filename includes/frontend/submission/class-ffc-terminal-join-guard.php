@@ -44,6 +44,7 @@ class TerminalJoinGuard {
 
 		if ( null === $read ) {
 			if ( '' !== $pass ) {
+				\FreeFormCertificate\Core\TerminalJoinRefusals::record( 'pass_expired', array( 'form_id' => $ctx->form_id ), $now );
 				throw new SubmissionRejected( array( 'message' => __( 'This sign-up link expired. Read the code on the event\'s terminal again.', 'ffcertificate' ) ) );
 			}
 			if ( null === $ctx->invite && CertificateFormTarget::opens_only_from_terminal( $ctx->form_id ) ) {

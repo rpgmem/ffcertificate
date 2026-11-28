@@ -105,25 +105,25 @@ final class AudienceTerminalJoinCode {
 			return new \WP_Error( 'ffc_join_signature', __( 'This code was not made by the terminal it names.', 'ffcertificate' ) );
 		}
 		if ( null !== $terminal['revoked_at'] || $terminal['expires_at'] <= $now ) {
-			return new \WP_Error( 'ffc_join_ended', __( 'The terminal that showed this code was ended. Ask the event operator.', 'ffcertificate' ) );
+			return new \WP_Error( 'ffc_join_ended', __( 'The terminal that showed this code was ended. Ask the event operator.', 'ffcertificate' ), array( 'terminal_id' => $parts['terminal_id'] ) );
 		}
 		if ( $parts['issued_at'] > $now + self::SKEW ) {
-			return new \WP_Error( 'ffc_join_future', __( 'This code is dated in the future. Read the code on the terminal again.', 'ffcertificate' ) );
+			return new \WP_Error( 'ffc_join_future', __( 'This code is dated in the future. Read the code on the terminal again.', 'ffcertificate' ), array( 'terminal_id' => $parts['terminal_id'] ) );
 		}
 		if ( $parts['issued_at'] < $now - self::ROTATION - self::SKEW ) {
-			return new \WP_Error( 'ffc_join_stale', __( 'This code expired. Read the code on the terminal again.', 'ffcertificate' ) );
+			return new \WP_Error( 'ffc_join_stale', __( 'This code expired. Read the code on the terminal again.', 'ffcertificate' ), array( 'terminal_id' => $parts['terminal_id'] ) );
 		}
 
 		$target_key = TerminalTargetKey::of( $parts['target_type'], $parts['target_id'] );
 		if ( ! AudienceTerminalPairing::held_at( $terminal, $target_key, $parts['issued_at'] ) ) {
-			return new \WP_Error( 'ffc_join_other_event', __( 'This code is for an event the terminal does not serve.', 'ffcertificate' ) );
+			return new \WP_Error( 'ffc_join_other_event', __( 'This code is for an event the terminal does not serve.', 'ffcertificate' ), array( 'terminal_id' => $parts['terminal_id'] ) );
 		}
 		$resolved = AttendanceTargetRegistry::terminal( $target_key );
 		if ( null === $resolved || null === self::join_page( $resolved['target'], $resolved['id'] ) ) {
-			return new \WP_Error( 'ffc_join_not_accepted', __( 'This event does not take sign-up on site. Ask the event operator.', 'ffcertificate' ) );
+			return new \WP_Error( 'ffc_join_not_accepted', __( 'This event does not take sign-up on site. Ask the event operator.', 'ffcertificate' ), array( 'terminal_id' => $parts['terminal_id'] ) );
 		}
 		if ( ! self::open( $resolved['target'], $resolved['id'], $now ) ) {
-			return new \WP_Error( 'ffc_join_closed', __( 'Check-in for this event is not open now. Ask the event operator.', 'ffcertificate' ) );
+			return new \WP_Error( 'ffc_join_closed', __( 'Check-in for this event is not open now. Ask the event operator.', 'ffcertificate' ), array( 'terminal_id' => $parts['terminal_id'] ) );
 		}
 
 		return array(

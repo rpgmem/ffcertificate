@@ -267,6 +267,24 @@ final class CertificateTerminalReadingRepository {
 	}
 
 	/**
+	 * Add to a submission's lifecycle log entry that a terminal issued it
+	 * (#2973), on `ffc_submission_log_context`.
+	 *
+	 * @param mixed $context       The entry's context.
+	 * @param mixed $submission_id The submission.
+	 * @return mixed
+	 */
+	public static function log_context( $context, $submission_id ) {
+		if ( ! is_array( $context ) || ! is_numeric( $submission_id ) ) {
+			return $context;
+		}
+		if ( array() !== self::issued_among( array( (int) $submission_id ) ) ) {
+			$context['terminal'] = true;
+		}
+		return $context;
+	}
+
+	/**
 	 * Which of some submissions a terminal issued (#2968): read at it, or
 	 * signed up for through its code.
 	 *
