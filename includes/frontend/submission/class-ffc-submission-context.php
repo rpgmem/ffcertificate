@@ -217,6 +217,30 @@ class SubmissionContext {
 	public $existing_row = false;
 
 	/**
+	 * The terminal whose sign-up pass the submission carried (#2968); 0
+	 * when it carried none.
+	 *
+	 * @var int
+	 */
+	public int $join_terminal = 0;
+
+	/**
+	 * The password a person signing up at the event chose (#2968). Empty
+	 * when the submission is no sign-up, or the person is signed in.
+	 *
+	 * @var string
+	 */
+	public string $join_password = '';
+
+	/**
+	 * The account a sign-up landed on (#2968): its id, and whether this
+	 * submission made it. Null when no sign-up reached an account.
+	 *
+	 * @var array{user_id: int, created: bool}|null
+	 */
+	public ?array $join_account = null;
+
+	/**
 	 * Generated PDF payload handed back to the client.
 	 *
 	 * @var mixed

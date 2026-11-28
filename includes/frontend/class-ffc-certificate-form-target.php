@@ -20,6 +20,8 @@ use FreeFormCertificate\Core\DataSanitizer;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\Encryption;
 use FreeFormCertificate\Core\SubmitterName;
+use FreeFormCertificate\Core\ShortcodePage;
+use FreeFormCertificate\Core\TerminalJoinPass;
 use FreeFormCertificate\Core\TerminalTargetInterface;
 use FreeFormCertificate\Core\TerminalVerdict;
 use FreeFormCertificate\Frontend\Submission\SubmissionContext;
@@ -99,7 +101,8 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 
 	/**
 	 * The key of `_ffc_form_config` that holds the terminal settings:
-	 * `enabled` ('1' or '') and `who` (`any` or `allowlist`).
+	 * `enabled` ('1' or ''), `who` (`any` or `allowlist`), and the two
+	 * on-site sign-up switches (#2968), `join` and `only` ('1' or '').
 	 */
 	public const CONFIG_KEY = 'terminal';
 
@@ -214,7 +217,7 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	 * The terminal settings of a form.
 	 *
 	 * @param int $form_id Form id.
-	 * @return array{enabled: bool, who: string}
+	 * @return array{enabled: bool, who: string, join: bool, only: bool}
 	 */
 	public static function settings( int $form_id ): array {
 		$config   = get_post_meta( $form_id, '_ffc_form_config', true );
@@ -225,6 +228,10 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 			// the terminal whenever it can; only an explicit off keeps it out.
 			'enabled' => ! isset( $terminal['enabled'] ) || '1' === (string) $terminal['enabled'],
 			'who'     => $who,
+			// Off unless set (#2968): on-site sign-up admits people with no
+			// account, and opening only from the terminal hides the form.
+			'join'    => isset( $terminal['join'] ) && '1' === (string) $terminal['join'],
+			'only'    => isset( $terminal['only'] ) && '1' === (string) $terminal['only'],
 		);
 	}
 
@@ -460,15 +467,72 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	}
 
 	/**
-	 * Whether a person without an account may sign up from the terminal
-	 * (#2968). Every target accepts until the switch that governs it lands
-	 * with the sign-up page.
+	 * The page a person without the app signs up on (#2968): the page that
+	 * carries the form, when the form takes the terminal and on-site
+	 * sign-up and asks for what an account is made from.
 	 *
-	 * @param int $target_id Id within the type.
+	 * A form on no page has nowhere to send the phone, and one without a
+	 * CPF/RF and an e-mail field makes no account.
+	 *
+	 * @param int $target_id Form id.
+	 * @return string
+	 */
+	public function terminal_join_url( int $target_id ): string {
+		if ( null !== self::unavailable( $target_id ) || ! self::settings( $target_id )['join'] || ! self::makes_account( $target_id ) ) {
+			return '';
+		}
+		return ShortcodePage::url( 'ffc_form', $target_id );
+	}
+
+	/**
+	 * The terminal a sign-up pass for a form names (#2968), while the form
+	 * still takes on-site sign-up; 0 otherwise.
+	 *
+	 * @param int    $form_id Form id.
+	 * @param string $pass    The pass the page or the submission carried.
+	 * @param int    $now     Unix time.
+	 * @return int
+	 */
+	public static function join_terminal( int $form_id, string $pass, int $now ): int {
+		$settings = self::settings( $form_id );
+		if ( ! $settings['enabled'] || ! $settings['join'] ) {
+			return 0;
+		}
+		return TerminalJoinPass::terminal( $pass, self::TYPE, $form_id, $now );
+	}
+
+	/**
+	 * Whether a form opens only from the terminal (#2968): its switch is
+	 * on while the form takes the terminal. A form the terminal does not
+	 * serve stays open on the site, whatever the switch says.
+	 *
+	 * @param int $form_id Form id.
 	 * @return bool
 	 */
-	public function terminal_accepts_join( int $target_id ): bool {
-		return $target_id > 0;
+	public static function opens_only_from_terminal( int $form_id ): bool {
+		$settings = self::settings( $form_id );
+		return $settings['enabled'] && $settings['only'];
+	}
+
+	/**
+	 * Whether a form asks for a CPF/RF and an e-mail, which is what a
+	 * submission makes an account from.
+	 *
+	 * @param int $form_id Form id.
+	 * @return bool
+	 */
+	public static function makes_account( int $form_id ): bool {
+		$fields = get_post_meta( $form_id, '_ffc_form_fields', true );
+		$cpf    = false;
+		$email  = false;
+		foreach ( is_array( $fields ) ? $fields : array() as $field ) {
+			if ( ! is_array( $field ) ) {
+				continue;
+			}
+			$cpf   = $cpf || 'cpf_rf' === ( $field['name'] ?? '' );
+			$email = $email || FormInvite::is_email_field( $field );
+		}
+		return $cpf && $email;
 	}
 
 	/**

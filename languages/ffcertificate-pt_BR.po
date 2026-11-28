@@ -38049,10 +38049,6 @@ msgid "The code changes every 30 s. Back to reading in %s."
 msgstr "O código muda a cada 30 s. Volta à leitura em %s."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
-msgid "The code is valid. Signing up on this page is not available yet: ask the event operator."
-msgstr "O código é válido. O cadastro por esta página ainda não está disponível: procure o operador do evento."
-
-#: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "The terminal that showed this code was ended. Ask the event operator."
 msgstr "O totem que mostrou este código foi encerrado. Procure o operador do evento."
 
@@ -38095,3 +38091,105 @@ msgstr "Esta não é uma chave que o site possa usar. Recarregue o totem e tente
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This is not a sign-up code. Read the code on the terminal again."
 msgstr "Este não é um código de cadastro. Leia o código do totem de novo."
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Accepts on-site sign-up"
+msgstr "Aceita cadastro no local"
+
+#. translators: %d: minimum number of characters
+#: includes/frontend/class-ffc-shortcodes.php
+#, php-format
+msgid "At least %d characters."
+msgstr "Pelo menos %d caracteres."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Choose a password"
+msgstr "Escolha uma senha"
+
+#. translators: %d: minimum number of characters
+#: includes/frontend/submission/class-ffc-terminal-join-guard.php
+#, php-format
+msgid "Choose a password of at least %d characters."
+msgstr "Escolha uma senha de pelo menos %d caracteres."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Fill in the form and choose a password: submitting it creates your account and issues your certificate, which you then find in the app."
+msgstr "Preencha o formulário e escolha uma senha: ao enviar, sua conta é criada e seu certificado é emitido, e você o encontra no app."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "If you already have an account, it is used instead and the password is not changed: we send you a link to set a new one."
+msgstr "Se você já tem uma conta, ela é usada e a senha não é alterada: enviamos um link para você definir uma nova."
+
+#. translators: %s: the account's e-mail address, masked
+#: includes/frontend/submission/class-ffc-success-responder.php
+#, php-format
+msgid "If you do not remember the password, use the link we sent to %s to set a new one."
+msgstr "Se não lembra a senha, use o link que enviamos para %s para definir uma nova."
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "If you do not remember the password, use the link we sent to the account's e-mail to set a new one."
+msgstr "Se não lembra a senha, use o link que enviamos para o e-mail da conta para definir uma nova."
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "Open the app"
+msgstr "Abrir o app"
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Opens only from the terminal"
+msgstr "Abre somente pelo totem"
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Place the form on a published page: it is where the phone is sent."
+msgstr "Coloque o formulário em uma página publicada: é para ela que o celular é enviado."
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Sign-up at the event"
+msgstr "Cadastro no evento"
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Sign-up at the event:"
+msgstr "Cadastro no evento:"
+
+#: templates/public/terminal/join.php
+msgid "The code is valid, but the event's sign-up page cannot be found. Ask the event operator."
+msgstr "O código é válido, mas a página de cadastro do evento não foi encontrada. Procure o operador do evento."
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "The form needs a CPF/RF field and an e-mail field: they are what the account is made from."
+msgstr "O formulário precisa de um campo de CPF/RF e de um campo de e-mail: é deles que a conta é criada."
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "The terminal also shows a code for people without the app: their phone opens this form, and submitting it creates their account with the password they choose. Someone who already has an account receives a link to set a new password instead."
+msgstr "O totem também mostra um código para quem não tem o app: o celular abre este formulário, e o envio cria a conta com a senha escolhida. Quem já tem conta recebe, em vez disso, um link para definir uma nova senha."
+
+#: includes/frontend/submission/class-ffc-terminal-join-guard.php
+msgid "The two passwords are not the same."
+msgstr "As duas senhas não são iguais."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "This form is filled in at the event: read the code on the event's terminal with your phone."
+msgstr "Este formulário é preenchido no evento: leia o código do totem do evento com seu celular."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "This sign-up link expired. Read the code on the event's terminal again."
+msgstr "Este link de cadastro expirou. Leia o código do totem do evento de novo."
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Without the terminal's code, the form says it is filled in at the event."
+msgstr "Sem o código do totem, o formulário avisa que é preenchido no evento."
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "You already have an account"
+msgstr "Você já tem uma conta"
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "You are signed in, and your certificate was issued. Open the app to see it."
+msgstr "Você está conectado e seu certificado foi emitido. Abra o app para vê-lo."
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "Your account was created"
+msgstr "Sua conta foi criada"
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "Your certificate was issued and linked to it. Sign in to the app to see it."
+msgstr "Seu certificado foi emitido e vinculado a ela. Entre no app para vê-lo."

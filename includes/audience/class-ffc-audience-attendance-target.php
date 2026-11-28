@@ -110,15 +110,16 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 	}
 
 	/**
-	 * Whether a person without an account may sign up from the terminal
-	 * (#2968). Every target accepts until the switch that governs it lands
-	 * with the sign-up page.
+	 * Where a person without the app signs up from the terminal (#2968):
+	 * nowhere yet. A booking takes sign-up through the certificate form
+	 * linked to it, which arrives with its own switch.
 	 *
 	 * @param int $target_id Id within the type.
-	 * @return bool
+	 * @return string
 	 */
-	public function terminal_accepts_join( int $target_id ): bool {
-		return $target_id > 0;
+	public function terminal_join_url( int $target_id ): string {
+		unset( $target_id );
+		return '';
 	}
 
 	/**

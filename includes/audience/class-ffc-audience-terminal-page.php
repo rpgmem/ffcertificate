@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Audience;
 
 use FreeFormCertificate\Core\AssetHelper;
+use FreeFormCertificate\Core\AttendanceTargetRegistry;
+use FreeFormCertificate\Core\TerminalJoinPass;
 use FreeFormCertificate\Settings\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -255,8 +257,18 @@ final class AudienceTerminalPage {
 		$join = get_query_var( AudienceTerminalJoinCode::QUERY_VAR );
 		$join = is_scalar( $join ) ? (string) $join : '';
 		if ( '' !== $join && SettingsReader::module_enabled( 'audiences' ) ) {
+			$now      = time();
+			$verified = AudienceTerminalJoinCode::verify( $join, $now );
+			$target   = is_array( $verified ) ? self::join_target( $verified, $now ) : '';
+			if ( '' !== $target ) {
+				// The code lives a rotation; the page takes it from here
+				// with a pass that lives long enough to fill in a form.
+				nocache_headers();
+				wp_safe_redirect( $target, 303 );
+				exit;
+			}
 			self::send_headers( 'text/html; charset=utf-8' );
-			echo self::join_document( $join, time() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- join_document() escapes every value it prints.
+			echo self::join_document( $verified ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- join_document() escapes every value it prints.
 			exit;
 		}
 		$value = get_query_var( self::QUERY_VAR );
@@ -506,16 +518,14 @@ final class AudienceTerminalPage {
 	 * (#2968), in the install page's look: the event the code is for, or why
 	 * the code was refused.
 	 *
-	 * @param string $code The code, as the query argument carried it.
-	 * @param int    $now  Unix time.
+	 * @param array{terminal_id: int, target_type: string, target_id: int, key: int|string, issued_at: int, title: string}|\WP_Error $ffc_join_result What the code verified to.
 	 * @return string
 	 */
-	public static function join_document( string $code, int $now ): string {
+	public static function join_document( $ffc_join_result ): string {
 		AssetHelper::enqueue_common_style();
 		AssetHelper::enqueue_dark_mode();
 		self::enqueue_sheet();
 
-		$ffc_join_result = AudienceTerminalJoinCode::verify( $code, $now );
 		ob_start();
 		echo '<!DOCTYPE html><html ' . get_language_attributes() . self::root_class() . '><head>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_language_attributes() returns a safe attribute string; root_class() returns one literal.
 		echo '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
@@ -528,6 +538,27 @@ final class AudienceTerminalPage {
 		include FFC_PLUGIN_DIR . 'templates/public/terminal/join.php';
 		echo '</body></html>';
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Where a verified code sends the phone: the target's sign-up page with
+	 * a pass for the terminal and the target, or '' when it has none.
+	 *
+	 * @param array{terminal_id: int, target_type: string, target_id: int, key: int|string, issued_at: int, title: string} $verified What the code verified to.
+	 * @param int                                                                                                          $now      Unix time.
+	 * @return string
+	 */
+	public static function join_target( array $verified, int $now ): string {
+		$resolved = AttendanceTargetRegistry::terminal( $verified['key'] );
+		$page     = null === $resolved ? '' : $resolved['target']->terminal_join_url( $resolved['id'] );
+		if ( '' === $page ) {
+			return '';
+		}
+		return add_query_arg(
+			TerminalJoinPass::QUERY_VAR,
+			rawurlencode( TerminalJoinPass::issue( $verified['terminal_id'], $verified['target_type'], $verified['target_id'], $now ) ),
+			$page
+		);
 	}
 
 	/**

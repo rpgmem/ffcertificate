@@ -55,6 +55,15 @@ class SuccessResponder {
 			$ctx->response = self::reprint_notice_response( $ctx->reprint_notice );
 			return;
 		}
+		if ( null !== $ctx->join_account ) {
+			$user          = get_userdata( $ctx->join_account['user_id'] );
+			$ctx->response = self::join_response(
+				$ctx->join_account['created'],
+				$user instanceof \WP_User ? (string) $user->user_email : '',
+				\FreeFormCertificate\Frontend\CertificateCompletionLink::app_screen_url()
+			);
+			return;
+		}
 
 		$form_config = $ctx->form_config;
 		$is_reprint  = $ctx->is_reprint;
@@ -135,6 +144,55 @@ class SuccessResponder {
 				array(
 					'role' => 'status',
 					'hook' => 'reprint-link',
+				)
+			),
+			'notice'   => true,
+		);
+	}
+
+	/**
+	 * The response to a sign-up at the event (#2968): a notice in place of
+	 * the form, with no PDF, leading to the certificate in the app.
+	 *
+	 * @param bool   $created Whether the submission made the account.
+	 * @param string $email   The address the account keeps, shown masked.
+	 * @param string $app     The app's Certificates screen, or '' without the app.
+	 * @return array{message: string, pdf_data: null, html: string, notice: true}
+	 */
+	public static function join_response( bool $created, string $email, string $app ): array {
+		if ( $created ) {
+			$title = __( 'Your account was created', 'ffcertificate' );
+			$text  = array( __( 'You are signed in, and your certificate was issued. Open the app to see it.', 'ffcertificate' ) );
+		} else {
+			$title = __( 'You already have an account', 'ffcertificate' );
+			$text  = array(
+				__( 'Your certificate was issued and linked to it. Sign in to the app to see it.', 'ffcertificate' ),
+				'' !== $email
+					/* translators: %s: the account's e-mail address, masked */
+					? sprintf( __( 'If you do not remember the password, use the link we sent to %s to set a new one.', 'ffcertificate' ), \FreeFormCertificate\Core\DocumentFormatter::mask( \FreeFormCertificate\Core\DocumentFormatter::MASK_EMAIL, $email ) )
+					: __( 'If you do not remember the password, use the link we sent to the account\'s e-mail to set a new one.', 'ffcertificate' ),
+			);
+		}
+		$open = \FreeFormCertificate\Core\Button::html(
+			array(
+				'label'    => __( 'Open the app', 'ffcertificate' ),
+				'category' => 'primary',
+				'icon'     => 'award',
+				'href'     => '' !== $app ? $app : \FreeFormCertificate\Core\PasswordInvite::dashboard_url(),
+			)
+		);
+		return array(
+			'message'  => $title,
+			'pdf_data' => null,
+			'html'     => \FreeFormCertificate\Core\Notice::render(
+				'success',
+				$created ? 'success' : 'user',
+				$text,
+				$title,
+				array(
+					'role'    => 'status',
+					'hook'    => 'terminal-join',
+					'actions' => $open,
 				)
 			),
 			'notice'   => true,

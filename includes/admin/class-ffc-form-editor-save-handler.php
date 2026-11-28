@@ -466,6 +466,8 @@ class FormEditorSaveHandler {
 			$terminal = ArrayValue::array( $config, \FreeFormCertificate\Frontend\CertificateFormTarget::CONFIG_KEY );
 			$clean_config[ \FreeFormCertificate\Frontend\CertificateFormTarget::CONFIG_KEY ] = array(
 				'enabled' => isset( $terminal['enabled'] ) ? '1' : '',
+				'join'    => isset( $terminal['join'] ) ? '1' : '',
+				'only'    => isset( $terminal['only'] ) ? '1' : '',
 				'who'     => \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ALLOWLIST === ArrayValue::string( $terminal, 'who' )
 					? \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ALLOWLIST
 					: \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ANY,
