@@ -783,6 +783,10 @@ final class AudienceTerminalPage {
 					'ticketFirst'       => __( 'This form asks for a ticket. Type its code first, then show your QR.', 'ffcertificate' ),
 					'titles'            => array(
 						'ffc_terminal_issued'              => __( 'Certificate issued', 'ffcertificate' ),
+						'ffc_terminal_checked_in'          => __( 'Check-in recorded', 'ffcertificate' ),
+						'ffc_terminal_checked_out'         => __( 'Check-out recorded', 'ffcertificate' ),
+						'ffc_terminal_checkout_early'      => __( 'Not time for the check-out yet', 'ffcertificate' ),
+						'ffc_terminal_checkout_closed'     => __( 'Check-out closed', 'ffcertificate' ),
 						'ffc_terminal_already_issued'      => __( 'Certificate already issued', 'ffcertificate' ),
 						'ffc_terminal_awaiting_data'       => __( 'Attendance recorded', 'ffcertificate' ),
 						'ffc_terminal_ticket_required'     => __( 'Ticket needed', 'ffcertificate' ),

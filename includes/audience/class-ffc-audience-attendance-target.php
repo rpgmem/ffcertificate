@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
+use FreeFormCertificate\Core\CheckoutRule;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\TerminalTargetInterface;
 use FreeFormCertificate\Core\TerminalVerdict;
@@ -219,16 +220,42 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 			return TerminalVerdict::refused( 'ffc_terminal_not_enrolled', __( 'This person is not enrolled in this event. Speak to the organiser.', 'ffcertificate' ) );
 		}
 
+		$checkout = AudienceCheckoutPolicy::required( $booking );
 		foreach ( AudienceAttendanceReader::for_day( $target_id, $day ) as $row ) {
-			if ( $row['user_id'] === $user_id ) {
-				return array(
-					'status'  => TerminalVerdict::ALREADY,
-					'code'    => 'ffc_terminal_already',
-					/* translators: %s: the time attendance was recorded */
-					'message' => sprintf( __( 'Attendance already recorded at %s.', 'ffcertificate' ), DateFormatter::format_time( (int) $row['checked_at'] ) ),
-					'name'    => $name,
-				);
+			if ( $row['user_id'] !== $user_id ) {
+				continue;
 			}
+			// The second reading of a day that waits on its check-out is the
+			// check-out (#2974): the QR is all it needs.
+			if ( $checkout && $row['checkout_due'] && null === $row['checked_out_at'] ) {
+				return self::check_out( $booking, $day, $row['checked_at'], $user_id, $name, $at );
+			}
+			return array(
+				'status'  => TerminalVerdict::ALREADY,
+				'code'    => 'ffc_terminal_already',
+				'message' => $checkout
+					/* translators: %s: the time the check-out was recorded */
+					? sprintf( __( 'Attendance for the day is already complete, with the check-out at %s.', 'ffcertificate' ), DateFormatter::format_time( (int) ( $row['checked_out_at'] ?? $row['checked_at'] ) ) )
+					/* translators: %s: the time attendance was recorded */
+					: sprintf( __( 'Attendance already recorded at %s.', 'ffcertificate' ), DateFormatter::format_time( (int) $row['checked_at'] ) ),
+				'name'    => $name,
+			);
+		}
+
+		if ( $checkout ) {
+			$status = AudienceAttendanceWriter::record( $target_id, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $at, true );
+			if ( AudienceAttendanceWriter::FAILED === $status ) {
+				return TerminalVerdict::refused( 'ffc_terminal_failed', __( 'The attendance could not be saved. Show the code again.', 'ffcertificate' ) );
+			}
+			return array(
+				'status'  => TerminalVerdict::RECORDED,
+				'code'    => 'ffc_terminal_checked_in',
+				/* translators: %s: the time the check-out opens */
+				'message' => sprintf( __( 'Come back to the terminal for the check-out, from %s.', 'ffcertificate' ), DateFormatter::format_time( max( $at, AudienceCheckoutPolicy::opens_at( $booking, $day, $at ) ) ) ),
+				'name'    => $name,
+				'open'    => AudienceCheckinPolicy::is_open( $booking ) && ! in_array( $user_id, AudiencePostEventForm::participants( $target_id ), true ),
+				'time'    => DateFormatter::format_time( $at ),
+			);
 		}
 
 		$status = AudienceAttendanceWriter::record( $target_id, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $at );
@@ -245,6 +272,49 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 			// Recorded only because the event is open to everyone (#2748):
 			// the terminal says so, as the organiser's list does (#2780).
 			'open'    => AudienceCheckinPolicy::is_open( $booking ) && ! in_array( $user_id, AudiencePostEventForm::participants( $target_id ), true ),
+			'time'    => DateFormatter::format_time( $at ),
+		);
+	}
+
+	/**
+	 * A reading that checks a person out of one day of a booking (#2974).
+	 *
+	 * @param object $booking       Booking row.
+	 * @param string $day           Day (Y-m-d).
+	 * @param int    $checked_in_at When the person checked in.
+	 * @param int    $user_id       The person.
+	 * @param string $name          The person's name, as the terminal shows it.
+	 * @param int    $at            Unix time of the reading.
+	 * @return Verdict
+	 */
+	private static function check_out( object $booking, string $day, int $checked_in_at, int $user_id, string $name, int $at ): array {
+		$state = AudienceCheckoutPolicy::verdict( $booking, $day, $checked_in_at, $at );
+		if ( CheckoutRule::EARLY === $state ) {
+			return array(
+				'status'  => TerminalVerdict::PENDING,
+				'code'    => 'ffc_terminal_checkout_early',
+				'message' => sprintf(
+					/* translators: 1: the time the person checked in, 2: the time the check-out opens */
+					__( 'Checked in at %1$s. The check-out opens at %2$s.', 'ffcertificate' ),
+					DateFormatter::format_time( $checked_in_at ),
+					DateFormatter::format_time( AudienceCheckoutPolicy::opens_at( $booking, $day, $checked_in_at ) )
+				),
+				'name'    => $name,
+			);
+		}
+		if ( CheckoutRule::LATE === $state ) {
+			return TerminalVerdict::refused( 'ffc_terminal_checkout_closed', __( 'The check-out for today has closed. Speak to the organiser.', 'ffcertificate' ) );
+		}
+
+		$status = AudienceAttendanceWriter::check_out( (int) ( $booking->id ?? 0 ), $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $at );
+		if ( AudienceAttendanceWriter::FAILED === $status ) {
+			return TerminalVerdict::refused( 'ffc_terminal_failed', __( 'The attendance could not be saved. Show the code again.', 'ffcertificate' ) );
+		}
+		return array(
+			'status'  => AudienceAttendanceWriter::ALREADY === $status ? TerminalVerdict::ALREADY : TerminalVerdict::RECORDED,
+			'code'    => AudienceAttendanceWriter::ALREADY === $status ? 'ffc_terminal_already' : 'ffc_terminal_checked_out',
+			'message' => __( 'Attendance for the day is complete.', 'ffcertificate' ),
+			'name'    => $name,
 			'time'    => DateFormatter::format_time( $at ),
 		);
 	}

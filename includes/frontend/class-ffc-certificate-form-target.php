@@ -16,6 +16,7 @@ namespace FreeFormCertificate\Frontend;
 
 use FreeFormCertificate\Core\ActivityLog;
 use FreeFormCertificate\Core\Attendance;
+use FreeFormCertificate\Core\CheckoutRule;
 use FreeFormCertificate\Core\DataSanitizer;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\Encryption;
@@ -62,6 +63,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-import-type TerminalEntry from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-import-type TerminalReading from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-import-type CheckoutSettings from \FreeFormCertificate\Core\CheckoutRule
+ * @phpstan-import-type ReadingRow from CertificateTerminalReadingRepository
  */
 final class CertificateFormTarget implements TerminalTargetInterface {
 
@@ -650,12 +652,18 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 			/* translators: %s: the time the form opens */
 			return TerminalVerdict::refused( 'ffc_terminal_window_not_open', sprintf( __( 'This form opens at %s.', 'ffcertificate' ), null === $window ? '' : DateFormatter::format_time( $window['opens'] ) ) );
 		}
+		$previous = CertificateTerminalReadingRepository::for_person( $form_id, $user_id );
+		$checkout = self::settings( $form_id )['checkout'];
+		// A person who checked in reads again to check out (#2974), which
+		// only the QR does: everything else was checked at the check-in.
+		if ( $checkout['required'] && null !== $previous && CertificateTerminalReadingRepository::AWAITING_CHECKOUT === $previous['result'] ) {
+			return $this->check_out( $form_id, $reading, $previous, $window, $checkout );
+		}
 		if ( $at >= $window['closes'] ) {
 			/* translators: %s: the time the form closed */
 			return $this->refuse( $form_id, $reading, 'ffc_terminal_window_closed', sprintf( __( 'This form closed at %s.', 'ffcertificate' ), DateFormatter::format_time( $window['closes'] ) ) );
 		}
 
-		$previous = CertificateTerminalReadingRepository::for_person( $form_id, $user_id );
 		if ( null !== $previous && CertificateTerminalReadingRepository::ISSUED === $previous['result'] ) {
 			return $this->already( $reading['name'] );
 		}
@@ -684,40 +692,109 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 			return TerminalVerdict::refused( 'ffc_terminal_ticket_required', __( 'Type the code of your ticket.', 'ffcertificate' ) );
 		}
 
+		// A form that requires a check-out admits the person now and issues
+		// at the check-out (#2974). One who already checked out and still
+		// owes profile data was admitted then: only the data is asked again.
+		$checked_out = $checkout['required'] && null !== $previous && null !== $previous['checked_out_at'];
+		if ( $checkout['required'] && ! $checked_out ) {
+			return $this->check_in( $form_id, $reading, $form_config, $person, $has_ticket, $window, $checkout );
+		}
+		if ( $checked_out ) {
+			return $this->complete( $form_id, $reading, $previous, $form_config, $person, $has_ticket ? self::held_ticket( $form_id, $user_id ) : '' );
+		}
+
 		$fields  = get_post_meta( $form_id, '_ffc_form_fields', true );
 		$fields  = is_array( $fields ) ? array_values( array_filter( $fields, 'is_array' ) ) : array();
 		$built   = self::submission_data( $fields, $person, CertificateProfileSource::values( $user_id, $fields ) );
-		$missing = $built['missing'];
+		$missing = self::missing_with_identifier( $fields, $person, $built['missing'] );
+		if ( array() !== $missing ) {
+			return $this->await_data( $form_id, $reading, $previous, $fields, $missing );
+		}
+
+		$admission = $this->admission( $form_id, $reading, $form_config, $person, $has_ticket );
+		if ( null !== $admission['refused'] ) {
+			return $admission['refused'];
+		}
+
+		return $this->issue( $form_id, $reading, $form_config, $fields, $built['data'], $person, $admission['ticket'] );
+	}
+
+	/**
+	 * The required fields a profile cannot fill, with the identifier when the
+	 * form asks for one the profile lacks.
+	 *
+	 * @param list<array<string, mixed>>                         $fields  Form fields.
+	 * @param array{name: string, email: string, cpf_rf: string} $person  Profile data.
+	 * @param string[]                                           $missing What {@see self::submission_data()} found missing.
+	 * @return list<string>
+	 * @phpstan-param list<string> $missing
+	 */
+	private static function missing_with_identifier( array $fields, array $person, array $missing ): array {
 		if ( '' === $person['cpf_rf'] && self::has_identifier_field( $fields ) && ! in_array( 'cpf_rf', $missing, true ) ) {
 			$missing[] = 'cpf_rf';
 		}
-		if ( array() !== $missing ) {
-			CertificateTerminalReadingRepository::record( $form_id, $user_id, $reading['terminal_id'], $at, CertificateTerminalReadingRepository::AWAITING_DATA, '', $missing, null, time() );
-			// The certificate's code is fixed now, at the event (#2938).
-			CertificateTerminalReadingRepository::reserve_code( $form_id, $user_id );
-			// The link goes out once per wait: a second reading of the same
-			// person reopens the link for seven days without a second e-mail.
-			if ( null === $previous || CertificateTerminalReadingRepository::AWAITING_DATA !== $previous['result'] ) {
-				( $this->notify )( $form_id, $user_id, self::missing_labels( $fields, $missing ), $at );
-				ActivityLog::log(
-					'terminal_certificate_awaiting_data',
-					ActivityLog::LEVEL_INFO,
-					array(
-						'form_id'     => $form_id,
-						'terminal_id' => $reading['terminal_id'],
-						'missing'     => $missing,
-					),
-					$user_id
-				);
-			}
-			return array(
-				'status'  => TerminalVerdict::PENDING,
-				'code'    => 'ffc_terminal_awaiting_data',
-				'message' => __( 'Attendance recorded. Finish your certificate on your phone: the terminal is free for the next person.', 'ffcertificate' ),
-				'name'    => $reading['name'],
+		return $missing;
+	}
+
+	/**
+	 * Record the attendance and wait on the data the profile lacks: the
+	 * certificate's code is fixed now, and the link to finish it goes out
+	 * once per wait.
+	 *
+	 * @param int         $form_id  Form id.
+	 * @param array       $reading  The reading.
+	 * @param array|null  $previous The person's reading before this one.
+	 * @param list<array> $fields   Form fields.
+	 * @param string[]    $missing  Field names the profile could not fill.
+	 * @phpstan-param TerminalReading $reading
+	 * @phpstan-param list<string> $missing
+	 * @phpstan-param ReadingRow|null $previous
+	 * @phpstan-param list<array<string, mixed>> $fields
+	 * @return Verdict
+	 */
+	private function await_data( int $form_id, array $reading, ?array $previous, array $fields, array $missing ): array {
+		$user_id = $reading['user_id'];
+		$at      = $reading['at'];
+		CertificateTerminalReadingRepository::record( $form_id, $user_id, $reading['terminal_id'], $at, CertificateTerminalReadingRepository::AWAITING_DATA, '', $missing, null, time() );
+		// The certificate's code is fixed now, at the event (#2938).
+		CertificateTerminalReadingRepository::reserve_code( $form_id, $user_id );
+		// The link goes out once per wait: a second reading of the same
+		// person reopens the link for seven days without a second e-mail.
+		if ( null === $previous || CertificateTerminalReadingRepository::AWAITING_DATA !== $previous['result'] ) {
+			( $this->notify )( $form_id, $user_id, self::missing_labels( $fields, $missing ), $at );
+			ActivityLog::log(
+				'terminal_certificate_awaiting_data',
+				ActivityLog::LEVEL_INFO,
+				array(
+					'form_id'     => $form_id,
+					'terminal_id' => $reading['terminal_id'],
+					'missing'     => $missing,
+				),
+				$user_id
 			);
 		}
+		return array(
+			'status'  => TerminalVerdict::PENDING,
+			'code'    => 'ffc_terminal_awaiting_data',
+			'message' => __( 'Attendance recorded. Finish your certificate on your phone: the terminal is free for the next person.', 'ffcertificate' ),
+			'name'    => $reading['name'],
+		);
+	}
 
+	/**
+	 * Whether the form's restrictions and limits admit the person, and the
+	 * ticket they claimed.
+	 *
+	 * @param int                  $form_id     Form id.
+	 * @param array                $reading     The reading.
+	 * @param array<string, mixed> $form_config Form configuration.
+	 * @param array                $person      Profile data.
+	 * @param bool                 $has_ticket  Whether the form takes a ticket.
+	 * @phpstan-param TerminalReading $reading
+	 * @phpstan-param array{name: string, email: string, cpf_rf: string} $person
+	 * @return array{refused: Verdict|null, ticket: string}
+	 */
+	private function admission( int $form_id, array $reading, array $form_config, array $person, bool $has_ticket ): array {
 		$checked = $form_config;
 		// The terminal stands at the entrance, which is what a password proves.
 		unset( $checked['restrictions']['password'] );
@@ -726,7 +803,10 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		}
 		$allowed = ( $this->restrict )( $checked, $person['cpf_rf'], $reading['ticket_code'], $form_id, '', static fn(): bool => false );
 		if ( empty( $allowed['allowed'] ) ) {
-			return $this->refuse( $form_id, $reading, $has_ticket ? 'ffc_terminal_ticket_refused' : 'ffc_terminal_restricted', is_string( $allowed['message'] ?? null ) ? $allowed['message'] : '' );
+			return array(
+				'refused' => $this->refuse( $form_id, $reading, $has_ticket ? 'ffc_terminal_ticket_refused' : 'ffc_terminal_restricted', is_string( $allowed['message'] ?? null ) ? $allowed['message'] : '' ),
+				'ticket'  => '',
+			);
 		}
 		$claimed = ! empty( $allowed['is_ticket'] );
 		$ticket  = $claimed ? DataSanitizer::normalize_ticket( $reading['ticket_code'] ) : '';
@@ -736,10 +816,178 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 			if ( $claimed ) {
 				AccessRestrictionChecker::release_ticket( $form_id, $ticket );
 			}
-			return $this->refuse( $form_id, $reading, 'ffc_terminal_limit', $limit );
+			return array(
+				'refused' => $this->refuse( $form_id, $reading, 'ffc_terminal_limit', $limit ),
+				'ticket'  => '',
+			);
+		}
+		return array(
+			'refused' => null,
+			'ticket'  => $ticket,
+		);
+	}
+
+	/**
+	 * Check a person in on a form that requires a check-out (#2974): every
+	 * check the issue would make is made now, the ticket is spent and kept
+	 * for the certificate, and the reading waits on the check-out.
+	 *
+	 * @param int                  $form_id     Form id.
+	 * @param array                $reading     The reading.
+	 * @param array<string, mixed> $form_config Form configuration.
+	 * @param array                $person      Profile data.
+	 * @param bool                 $has_ticket  Whether the form takes a ticket.
+	 * @param array                $window      The form's window.
+	 * @param array                $checkout    The form's check-out rule.
+	 * @phpstan-param TerminalReading $reading
+	 * @phpstan-param array{name: string, email: string, cpf_rf: string} $person
+	 * @phpstan-param TerminalWindow $window
+	 * @phpstan-param CheckoutSettings $checkout
+	 * @return Verdict
+	 */
+	private function check_in( int $form_id, array $reading, array $form_config, array $person, bool $has_ticket, array $window, array $checkout ): array {
+		$admission = $this->admission( $form_id, $reading, $form_config, $person, $has_ticket );
+		if ( null !== $admission['refused'] ) {
+			return $admission['refused'];
+		}
+		if ( '' !== $admission['ticket'] ) {
+			AccessRestrictionChecker::consume_ticket( $form_id, $admission['ticket'] );
+			set_transient( self::ticket_key( $form_id, $reading['user_id'] ), $admission['ticket'], DAY_IN_SECONDS );
+		}
+		CertificateTerminalReadingRepository::record( $form_id, $reading['user_id'], $reading['terminal_id'], $reading['at'], CertificateTerminalReadingRepository::AWAITING_CHECKOUT, '', array(), null, time() );
+		ActivityLog::log(
+			'terminal_checked_in',
+			ActivityLog::LEVEL_INFO,
+			array(
+				'form_id'     => $form_id,
+				'terminal_id' => $reading['terminal_id'],
+			),
+			$reading['user_id']
+		);
+		$opens = CheckoutRule::opens_at( $checkout, $reading['at'], $window['closes'] );
+		return array(
+			'status'  => TerminalVerdict::RECORDED,
+			'code'    => 'ffc_terminal_checked_in',
+			/* translators: %s: the time the check-out opens */
+			'message' => sprintf( __( 'Come back to the terminal for the check-out, from %s.', 'ffcertificate' ), DateFormatter::format_time( max( $opens, $reading['at'] ) ) ),
+			'name'    => $reading['name'],
+			'time'    => DateFormatter::format_time( $reading['at'] ),
+		);
+	}
+
+	/**
+	 * Check a person out of a form (#2974) and issue the certificate, or
+	 * say when the check-out opens.
+	 *
+	 * The check-out closes when the form closes, or, on the window rule,
+	 * the minutes after it the rule names.
+	 *
+	 * @param int   $form_id  Form id.
+	 * @param array $reading  The reading.
+	 * @param array $previous The person's check-in.
+	 * @param array $window   The form's window.
+	 * @param array $checkout The form's check-out rule.
+	 * @phpstan-param TerminalReading $reading
+	 * @phpstan-param ReadingRow $previous
+	 * @phpstan-param TerminalWindow $window
+	 * @phpstan-param CheckoutSettings $checkout
+	 * @return Verdict
+	 */
+	private function check_out( int $form_id, array $reading, array $previous, array $window, array $checkout ): array {
+		$at    = $reading['at'];
+		$last  = $window['closes'] + ( CheckoutRule::WINDOW === $checkout['rule'] ? $checkout['closes_after'] * MINUTE_IN_SECONDS : 0 );
+		$state = CheckoutRule::verdict( $checkout, $previous['read_at'], $window['closes'], $last, $at );
+		if ( CheckoutRule::EARLY === $state ) {
+			return array(
+				'status'  => TerminalVerdict::PENDING,
+				'code'    => 'ffc_terminal_checkout_early',
+				'message' => sprintf(
+					/* translators: 1: the time the person checked in, 2: the time the check-out opens */
+					__( 'Checked in at %1$s. The check-out opens at %2$s.', 'ffcertificate' ),
+					DateFormatter::format_time( $previous['read_at'] ),
+					DateFormatter::format_time( CheckoutRule::opens_at( $checkout, $previous['read_at'], $window['closes'] ) )
+				),
+				'name'    => $reading['name'],
+			);
+		}
+		if ( CheckoutRule::LATE === $state ) {
+			return TerminalVerdict::refused( 'ffc_terminal_checkout_closed', __( 'The check-out for this form has closed. Speak to the organiser.', 'ffcertificate' ) );
 		}
 
-		return $this->issue( $form_id, $reading, $form_config, $fields, $built['data'], $person, $ticket );
+		CertificateTerminalReadingRepository::check_out( $previous['id'], $at );
+		ActivityLog::log(
+			'terminal_checked_out',
+			ActivityLog::LEVEL_INFO,
+			array(
+				'form_id'     => $form_id,
+				'terminal_id' => $reading['terminal_id'],
+			),
+			$reading['user_id']
+		);
+		$form_config     = get_post_meta( $form_id, '_ffc_form_config', true );
+		$form_config     = is_array( $form_config ) ? $form_config : array();
+		$restrictions    = isset( $form_config['restrictions'] ) && is_array( $form_config['restrictions'] ) ? $form_config['restrictions'] : array();
+		$ticket          = self::takes_ticket( $restrictions ) ? self::held_ticket( $form_id, $reading['user_id'] ) : '';
+		$verdict         = $this->complete( $form_id, $reading, $previous, $form_config, self::person( $reading['user_id'] ), $ticket );
+		$verdict['time'] = DateFormatter::format_time( $at );
+		return $verdict;
+	}
+
+	/**
+	 * Issue the certificate of an admitted person, or wait on the data
+	 * their profile lacks. The certificate is dated by the check-in.
+	 *
+	 * @param int                  $form_id     Form id.
+	 * @param array                $reading     The reading.
+	 * @param array                $previous    The person's check-in.
+	 * @param array<string, mixed> $form_config Form configuration.
+	 * @param array                $person      Profile data.
+	 * @param string               $ticket      The ticket spent at the check-in, or ''.
+	 * @phpstan-param TerminalReading $reading
+	 * @phpstan-param ReadingRow $previous
+	 * @phpstan-param array{name: string, email: string, cpf_rf: string} $person
+	 * @return Verdict
+	 */
+	private function complete( int $form_id, array $reading, array $previous, array $form_config, array $person, string $ticket ): array {
+		$fields  = get_post_meta( $form_id, '_ffc_form_fields', true );
+		$fields  = is_array( $fields ) ? array_values( array_filter( $fields, 'is_array' ) ) : array();
+		$built   = self::submission_data( $fields, $person, CertificateProfileSource::values( $reading['user_id'], $fields ) );
+		$missing = self::missing_with_identifier( $fields, $person, $built['missing'] );
+		if ( array() !== $missing ) {
+			return $this->await_data( $form_id, $reading, $previous, $fields, $missing );
+		}
+		$data = $built['data'];
+		if ( '' !== $ticket ) {
+			$data['ticket'] = $ticket;
+		}
+		$verdict = $this->issue( $form_id, array( 'at' => $previous['read_at'] ) + $reading, $form_config, $fields, $data, $person, '' );
+		if ( '' !== $ticket && TerminalVerdict::RECORDED === $verdict['status'] ) {
+			delete_transient( self::ticket_key( $form_id, $reading['user_id'] ) );
+		}
+		return $verdict;
+	}
+
+	/**
+	 * The ticket a person spent at the check-in, kept for the certificate.
+	 *
+	 * @param int $form_id Form id.
+	 * @param int $user_id Account id.
+	 * @return string
+	 */
+	private static function held_ticket( int $form_id, int $user_id ): string {
+		$ticket = get_transient( self::ticket_key( $form_id, $user_id ) );
+		return is_string( $ticket ) ? $ticket : '';
+	}
+
+	/**
+	 * Where the ticket spent at a check-in waits for the check-out.
+	 *
+	 * @param int $form_id Form id.
+	 * @param int $user_id Account id.
+	 * @return string Transient key.
+	 */
+	private static function ticket_key( int $form_id, int $user_id ): string {
+		return 'ffc_checkout_ticket_' . $form_id . '_' . $user_id;
 	}
 
 	/**

@@ -379,6 +379,13 @@ final class CertificateCompletionLink {
 					'status' => 'awaiting',
 					'url'    => self::link( $form_id, $user_id ),
 				);
+			case CertificateTerminalReadingRepository::AWAITING_CHECKOUT:
+				// Checked in (#2974): the app keeps the code, which is what
+				// the person shows at the check-out.
+				return array(
+					'status' => 'none',
+					'url'    => '',
+				);
 			default:
 				return array(
 					'status' => 'refused',

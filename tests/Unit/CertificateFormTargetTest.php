@@ -588,6 +588,119 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertSame( 'TK-47', $this->meta[ self::FORM ]['_ffc_form_config']['generated_codes_list'], 'the spent ticket leaves the list' );
 	}
 
+	// A form that requires a check-out (#2974): the first reading checks the
+	// person in, an early second one says when the check-out opens, and one
+	// after the stay issues the certificate, dated by the check-in.
+	public function test_a_form_that_requires_a_check_out_issues_at_the_check_out(): void {
+		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
+			'enabled'           => '1',
+			'checkout'          => '1',
+			'checkout_rule'     => 'stay',
+			'checkout_min_stay' => '30',
+		);
+		$at = static fn( int $offset ): array => array( 'at' => self::NOW + $offset );
+
+		$in = $this->target()->terminal_read( self::FORM, $this->reading() );
+		$this->assertSame( TerminalVerdict::RECORDED, $in['status'], $in['message'] );
+		$this->assertSame( 'ffc_terminal_checked_in', $in['code'] );
+		$this->assertSame( 'Come back to the terminal for the check-out, from 10:30.', $in['message'] );
+		$this->assertSame( array(), $this->saved, 'nothing is issued at the check-in' );
+		$this->assertSame( CertificateTerminalReadingRepository::AWAITING_CHECKOUT, CertificateTerminalReadingRepository::for_person( self::FORM, self::USER )['result'] );
+		$this->assertCount( 1, $this->logged( 'terminal_checked_in' ) );
+
+		$early = $this->target()->terminal_read( self::FORM, $at( 600 ) + $this->reading() );
+		$this->assertSame( TerminalVerdict::PENDING, $early['status'] );
+		$this->assertSame( 'ffc_terminal_checkout_early', $early['code'] );
+		$this->assertSame( 'Checked in at 10:00. The check-out opens at 10:30.', $early['message'] );
+		$this->assertSame( array(), $this->saved );
+
+		$out = $this->target()->terminal_read( self::FORM, $at( 1800 ) + $this->reading() );
+		$this->assertSame( TerminalVerdict::RECORDED, $out['status'], $out['message'] );
+		$this->assertSame( 'ffc_terminal_issued', $out['code'] );
+		$this->assertSame( '10:30', $out['time'], 'the result shows the check-out' );
+		$this->assertCount( 1, $this->saved );
+		$this->assertSame( self::NOW, $this->saved[0]['options']['submission_date'], 'the certificate is dated by the check-in' );
+		$row = CertificateTerminalReadingRepository::for_person( self::FORM, self::USER );
+		$this->assertSame( CertificateTerminalReadingRepository::ISSUED, $row['result'] );
+		$this->assertSame( self::NOW + 1800, $row['checked_out_at'] );
+		$this->assertSame( self::NOW, $row['read_at'], 'the reading keeps the check-in' );
+		$this->assertCount( 1, $this->logged( 'terminal_checked_out' ) );
+
+		$again = $this->target()->terminal_read( self::FORM, $at( 1900 ) + $this->reading() );
+		$this->assertSame( TerminalVerdict::ALREADY, $again['status'] );
+		$this->assertCount( 1, $this->saved );
+	}
+
+	public function test_a_check_out_after_the_form_closes_is_refused(): void {
+		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
+			'enabled'               => '1',
+			'checkout'              => '1',
+			'checkout_rule'         => 'window',
+			'checkout_opens_before' => '30',
+			'checkout_closes_after' => '10',
+		);
+
+		$this->target()->terminal_read( self::FORM, $this->reading() );
+		$late = $this->target()->terminal_read( self::FORM, array( 'at' => self::NOW + 3 * 3600 ) + $this->reading() );
+
+		$this->assertSame( TerminalVerdict::REFUSED, $late['status'] );
+		$this->assertSame( 'ffc_terminal_checkout_closed', $late['code'] );
+		$this->assertSame( array(), $this->saved );
+	}
+
+	public function test_a_ticket_spent_at_the_check_in_reaches_the_certificate(): void {
+		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
+			'enabled'           => '1',
+			'checkout'          => '1',
+			'checkout_min_stay' => '0',
+		);
+		$this->meta[ self::FORM ]['_ffc_form_config']['restrictions']         = array( 'ticket' => '1' );
+		$this->meta[ self::FORM ]['_ffc_form_config']['generated_codes_list'] = "TK-47\nTK-48";
+		$transients = array();
+		Functions\when( 'wp_cache_delete' )->justReturn( true );
+		Functions\when( 'update_post_meta' )->alias(
+			function ( $id, $key, $value ) {
+				$this->meta[ (int) $id ][ $key ] = $value;
+				return true;
+			}
+		);
+		Functions\when( 'set_transient' )->alias(
+			static function ( $key, $value ) use ( &$transients ) {
+				$transients[ $key ] = $value;
+				return true;
+			}
+		);
+		Functions\when( 'get_transient' )->alias(
+			static function ( $key ) use ( &$transients ) {
+				return $transients[ $key ] ?? false;
+			}
+		);
+		Functions\when( 'delete_transient' )->alias(
+			static function ( $key ) use ( &$transients ) {
+				unset( $transients[ $key ] );
+				return true;
+			}
+		);
+		$target = $this->target(
+			array(
+				'restrict' => static fn() => array(
+					'allowed'   => true,
+					'message'   => '',
+					'is_ticket' => true,
+				),
+			)
+		);
+
+		$in = $target->terminal_read( self::FORM, array( 'ticket_code' => 'tk-48' ) + $this->reading() );
+		$this->assertSame( 'ffc_terminal_checked_in', $in['code'] );
+		$this->assertSame( 'TK-47', $this->meta[ self::FORM ]['_ffc_form_config']['generated_codes_list'], 'the ticket is spent at the check-in' );
+
+		$out = $target->terminal_read( self::FORM, array( 'at' => self::NOW + 60 ) + $this->reading() );
+		$this->assertSame( 'ffc_terminal_issued', $out['code'], $out['message'] );
+		$this->assertSame( 'TK-48', $this->saved[0]['data']['ticket'] );
+		$this->assertSame( array(), $transients, 'the kept ticket leaves once the certificate is issued' );
+	}
+
 	public function test_an_offline_reading_of_a_ticket_form_is_refused(): void {
 		$this->meta[ self::FORM ]['_ffc_form_config']['restrictions'] = array( 'ticket' => '1' );
 
@@ -827,6 +940,9 @@ class CertificateFormTargetTest extends TestCase {
 		$this->db->rows[0]['result'] = CertificateTerminalReadingRepository::ISSUED;
 		$this->assertSame( 'issued', CertificateCompletionLink::reading_outcome( self::FORM, self::USER, 0 )['status'] );
 
+		$this->db->rows[0]['result'] = CertificateTerminalReadingRepository::AWAITING_CHECKOUT;
+		$this->assertSame( $none, CertificateCompletionLink::reading_outcome( self::FORM, self::USER, 0 ), 'checked in: the app keeps the code for the check-out (#2974)' );
+
 		$this->db->rows[0]['result'] = CertificateTerminalReadingRepository::REFUSED;
 		$this->assertSame(
 			array(
@@ -935,6 +1051,16 @@ class CertificateFormTargetTest extends TestCase {
 			}
 
 			public function query( string $sql ) {
+				// A check-out on a reading (#2974).
+				if ( 1 === preg_match( '/SET checked_out_at = (\d+), updated_at = \d+ WHERE id = (\d+) AND checked_out_at IS NULL/', $sql, $m ) ) {
+					foreach ( $this->rows as $i => $row ) {
+						if ( (int) $row['id'] === (int) $m[2] && null === ( $row['checked_out_at'] ?? null ) ) {
+							$this->rows[ $i ]['checked_out_at'] = (int) $m[1];
+							return 1;
+						}
+					}
+					return 0;
+				}
 				return 1;
 			}
 

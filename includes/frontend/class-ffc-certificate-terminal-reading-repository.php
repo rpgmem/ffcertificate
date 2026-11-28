@@ -24,8 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The terminal readings of certificate forms.
  *
- * @phpstan-type ReadingRow array{id: int, form_id: int, user_id: int|null, terminal_id: int, read_at: int, result: string, reason: string, missing: list<string>, submission_id: int|null, reserved_code: string, updated_at: int}
- * @phpstan-type ReadingPageRow array{id: int, form_id: int, user_id: int|null, terminal_id: int, read_at: int, result: string, reason: string, missing: list<string>, submission_id: int|null, reserved_code: string, updated_at: int, auth_code: string}
+ * @phpstan-type ReadingRow array{id: int, form_id: int, user_id: int|null, terminal_id: int, read_at: int, result: string, reason: string, missing: list<string>, submission_id: int|null, reserved_code: string, checked_out_at: int|null, updated_at: int}
+ * @phpstan-type ReadingPageRow array{id: int, form_id: int, user_id: int|null, terminal_id: int, read_at: int, result: string, reason: string, missing: list<string>, submission_id: int|null, reserved_code: string, checked_out_at: int|null, updated_at: int, auth_code: string}
  */
 final class CertificateTerminalReadingRepository {
 
@@ -369,6 +369,28 @@ final class CertificateTerminalReadingRepository {
 	}
 
 	/**
+	 * Record a person's check-out on their reading of a form (#2974), once.
+	 *
+	 * @param int $reading_id Reading id.
+	 * @param int $at         Unix time of the check-out.
+	 * @return bool Whether this call recorded it.
+	 */
+	public static function check_out( int $reading_id, int $at ): bool {
+		global $wpdb;
+
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET checked_out_at = %d, updated_at = %d WHERE id = %d AND checked_out_at IS NULL',
+				CertificateTerminalActivator::table(),
+				$at,
+				$at,
+				$reading_id
+			)
+		);
+		return is_int( $updated ) && $updated > 0;
+	}
+
+	/**
 	 * The certificate code a person's reading holds while it waits on
 	 * profile data (#2938), reserved the first time and kept after.
 	 *
@@ -405,17 +427,18 @@ final class CertificateTerminalReadingRepository {
 	private static function shape( array $row ): array {
 		$missing = json_decode( is_string( $row['missing'] ?? null ) ? $row['missing'] : '', true );
 		return array(
-			'id'            => \FreeFormCertificate\Core\ArrayValue::int( $row, 'id' ),
-			'form_id'       => \FreeFormCertificate\Core\ArrayValue::int( $row, 'form_id' ),
-			'user_id'       => null === ( $row['user_id'] ?? null ) ? null : \FreeFormCertificate\Core\ArrayValue::int( $row, 'user_id' ),
-			'terminal_id'   => \FreeFormCertificate\Core\ArrayValue::int( $row, 'terminal_id' ),
-			'read_at'       => \FreeFormCertificate\Core\ArrayValue::int( $row, 'read_at' ),
-			'result'        => \FreeFormCertificate\Core\ArrayValue::string( $row, 'result' ),
-			'reason'        => \FreeFormCertificate\Core\ArrayValue::string( $row, 'reason' ),
-			'missing'       => is_array( $missing ) ? array_values( array_filter( $missing, 'is_string' ) ) : array(),
-			'submission_id' => null === ( $row['submission_id'] ?? null ) ? null : \FreeFormCertificate\Core\ArrayValue::int( $row, 'submission_id' ),
-			'reserved_code' => \FreeFormCertificate\Core\ArrayValue::string( $row, 'reserved_code' ),
-			'updated_at'    => \FreeFormCertificate\Core\ArrayValue::int( $row, 'updated_at' ),
+			'id'             => \FreeFormCertificate\Core\ArrayValue::int( $row, 'id' ),
+			'form_id'        => \FreeFormCertificate\Core\ArrayValue::int( $row, 'form_id' ),
+			'user_id'        => null === ( $row['user_id'] ?? null ) ? null : \FreeFormCertificate\Core\ArrayValue::int( $row, 'user_id' ),
+			'terminal_id'    => \FreeFormCertificate\Core\ArrayValue::int( $row, 'terminal_id' ),
+			'read_at'        => \FreeFormCertificate\Core\ArrayValue::int( $row, 'read_at' ),
+			'result'         => \FreeFormCertificate\Core\ArrayValue::string( $row, 'result' ),
+			'reason'         => \FreeFormCertificate\Core\ArrayValue::string( $row, 'reason' ),
+			'missing'        => is_array( $missing ) ? array_values( array_filter( $missing, 'is_string' ) ) : array(),
+			'submission_id'  => null === ( $row['submission_id'] ?? null ) ? null : \FreeFormCertificate\Core\ArrayValue::int( $row, 'submission_id' ),
+			'reserved_code'  => \FreeFormCertificate\Core\ArrayValue::string( $row, 'reserved_code' ),
+			'checked_out_at' => null === ( $row['checked_out_at'] ?? null ) ? null : \FreeFormCertificate\Core\ArrayValue::int( $row, 'checked_out_at' ),
+			'updated_at'     => \FreeFormCertificate\Core\ArrayValue::int( $row, 'updated_at' ),
 		);
 	}
 }

@@ -394,6 +394,8 @@ class AdminActivityLogPage {
 			'terminal_join_signup'                         => __( 'Sign-up at the Event', 'ffcertificate' ),
 			'terminal_join_refused'                        => __( 'Sign-up at the Event Refused', 'ffcertificate' ),
 			'terminal_certificate_awaiting_data'           => __( 'Terminal Certificate Awaiting Data', 'ffcertificate' ),
+			'terminal_checked_in'                          => __( 'Check-in at the Terminal', 'ffcertificate' ),
+			'terminal_checked_out'                         => __( 'Check-out at the Terminal', 'ffcertificate' ),
 			'scheduled_task_failed'                        => __( 'Scheduled Task Failed', 'ffcertificate' ),
 
 			// Migrations.

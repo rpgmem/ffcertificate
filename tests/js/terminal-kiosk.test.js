@@ -85,6 +85,7 @@ const CONFIG = {
 		titles: {
 			ffc_terminal_other_event: 'Other event', ffc_presence_code_revoked: 'Phone replaced',
 			ffc_terminal_issued: 'Certificate issued', ffc_terminal_already_issued: 'Certificate already issued',
+			ffc_terminal_checked_in: 'Check-in recorded', ffc_terminal_checkout_early: 'Not time for the check-out yet',
 			ffc_terminal_awaiting_data: 'Attendance recorded', ffc_terminal_ticket_refused: 'Ticket not accepted',
 			ffc_terminal_ticket_required: 'Ticket first',
 			ffc_terminal_ticket_offline: 'Ticket needs the connection', ffc_terminal_certificate_queued: 'Attendance recorded',
@@ -2117,6 +2118,22 @@ describe('certificate forms (#2893)', () => {
 		await submit('reading', 'FFP1ABC');
 		expect(lines('result-ok')).toEqual(['Certificate issued', 'Maria S.', '10:02 · Certificate issued. It is in the app.']);
 		expect(el.getAttribute('data-ffc-terminal-tone')).toBe('ok');
+	});
+
+	// A check-in that waits on its check-out says when to come back, and an
+	// early check-out says when it opens, in the warm tone (#2974).
+	it('says when to come back for the check-out, and an early one waits in the warm tone', async () => {
+		paired([FORM], { status: 'recorded', code: 'ffc_terminal_checked_in', message: 'Come back from 10:30.', name: 'Maria S.', time: '10:00' });
+		await submit('reading', 'FFP1ABC');
+		expect(lines('result-ok')).toEqual(['Check-in recorded', 'Maria S.', '10:00 · Come back from 10:30.']);
+		expect(el.getAttribute('data-ffc-terminal-tone')).toBe('ok');
+	});
+
+	it('shows an early check-out as a wait, never as a refusal', async () => {
+		paired([FORM], { status: 'pending', code: 'ffc_terminal_checkout_early', message: 'The check-out opens at 10:30.', name: 'Maria S.' });
+		await submit('reading', 'FFP1ABC');
+		expect(lines('result-ok')[0]).toBe('Not time for the check-out yet');
+		expect(el.getAttribute('data-ffc-terminal-tone')).toBe('warning');
 	});
 
 	it('shows a certificate already issued in blue, and missing data in the warm tone, never as a refusal', async () => {

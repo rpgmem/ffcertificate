@@ -175,7 +175,9 @@ class AudienceCheckin {
 			$context['date'],
 			AudienceAttendanceWriter::METHOD_QR,
 			null,
-			$now
+			$now,
+			// The day then waits on its check-out at a terminal (#2974).
+			AudienceCheckoutPolicy::required( $context['booking'] )
 		);
 		if ( AudienceAttendanceWriter::FAILED === $status ) {
 			return self::error( self::ERROR_FAILED );
