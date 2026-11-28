@@ -920,6 +920,9 @@ class AudienceTerminalPairingTest extends TestCase {
 			public function terminal_join_form( int $target_id ): int {
 				return 0;
 			}
+			public function terminal_checkouts( int $target_id, array $window ): array {
+				return array( 'required' => false, 'pending' => array(), 'done' => array() );
+			}
 			public function terminal_entry( int $target_id, array $window, int $now ): array {
 				return array(
 					'title'    => 'Form ' . $target_id,
@@ -1323,6 +1326,125 @@ class AudienceTerminalPairingTest extends TestCase {
 	 * @param string $day    Day.
 	 * @param string $status Status.
 	 */
+	public function test_the_operator_menu_lists_who_still_owes_a_check_out_by_short_name(): void {
+		// The route reads the real clock: one window open now and still
+		// open at the pairing moment, one that opens later (#2974).
+		$demo = new class() implements \FreeFormCertificate\Core\TerminalTargetInterface {
+			/** @var array<int, array{opens: int, closes: int}> */
+			public array $windows = array();
+			/** @var list<array{int, array<string, mixed>}> */
+			public array $asked = array();
+			public function type(): string {
+				return 'demo_form';
+			}
+			public function record( int $target_id, int $user_id, int $checked_at, string $method, ?int $marked_by ): string {
+				return 'recorded';
+			}
+			public function terminal_windows( int $target_id ): array {
+				return isset( $this->windows[ $target_id ] ) ? array( array( 'date' => '2027-01-15' ) + $this->windows[ $target_id ] ) : array();
+			}
+			public function terminal_ends_at( int $target_id ): ?int {
+				return isset( $this->windows[ $target_id ] ) ? $this->windows[ $target_id ]['closes'] : null;
+			}
+			public function terminal_queue_error( int $target_id ): ?\WP_Error {
+				return null;
+			}
+			public function terminal_title( int $target_id ): string {
+				return 'Form ' . $target_id;
+			}
+			public function terminal_join_form( int $target_id ): int {
+				return 0;
+			}
+			public function terminal_checkouts( int $target_id, array $window ): array {
+				$this->asked[] = array( $target_id, $window );
+				if ( 6 === $target_id ) {
+					return array( 'required' => false, 'pending' => array(), 'done' => array() );
+				}
+				return array(
+					'required' => true,
+					'pending'  => array( array( 'user_id' => 21, 'since' => 1700000000 ), array( 'user_id' => 99, 'since' => 1700000000 ) ),
+					'done'     => array( array( 'user_id' => 22, 'since' => 1700000000, 'at' => 1700003600 ) ),
+				);
+			}
+			public function terminal_entry( int $target_id, array $window, int $now ): array {
+				return array(
+					'title'    => 'Form ' . $target_id,
+					'place'    => '',
+					'hours'    => '',
+					'open'     => true,
+					'closes'   => $window['closes'],
+					'present'  => 0,
+					'enrolled' => 0,
+				);
+			}
+			public function terminal_read( int $target_id, array $reading ): array {
+				return \FreeFormCertificate\Core\TerminalVerdict::refused( 'demo', 'demo' );
+			}
+		};
+		$demo->windows[5] = array(
+			'opens'  => time() - HOUR_IN_SECONDS,
+			'closes' => self::NOW + 3 * HOUR_IN_SECONDS,
+		);
+		$demo->windows[7] = array(
+			'opens'  => self::NOW + 4 * HOUR_IN_SECONDS,
+			'closes' => self::NOW + 5 * HOUR_IN_SECONDS,
+		);
+		\FreeFormCertificate\Core\AttendanceTargetRegistry::register( 'demo_form', static fn() => $demo );
+
+		$paired  = $this->paired( array( 'demo_form:5', 'demo_form:7' ), self::DEVICE );
+		$token   = $paired['token'];
+		$params  = array( 'code' => AudienceOperatorCode::issue( 9, time() )['code'] );
+		$request = \Mockery::mock( 'WP_REST_Request' );
+		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
+		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturnUsing( static function () use ( &$token ) {
+			return $token;
+		} );
+		$request->shouldReceive( 'get_param' )->andReturnUsing( static function ( $name ) use ( &$params ) {
+			return $params[ $name ] ?? null;
+		} );
+		$may = true;
+		Functions\when( 'user_can' )->alias( static function ( $user, $cap ) use ( &$may ) {
+			return $may && 'ffc_checkin_audiences' === $cap;
+		} );
+		$names = array(
+			21 => 'Maria da Silva',
+			22 => 'João Souza',
+		);
+		Functions\when( 'get_userdata' )->alias(
+			static function ( $id ) use ( $names ) {
+				if ( ! isset( $names[ $id ] ) ) {
+					return false;
+				}
+				$user               = new \WP_User();
+				$user->display_name = $names[ $id ];
+				return $user;
+			}
+		);
+		$controller = new AudienceTerminalRestController();
+
+		$response = $controller->self_checkouts( $request );
+		$this->assertInstanceOf( \WP_REST_Response::class, $response, is_wp_error( $response ) ? $response->get_error_code() : '' );
+		$events = $response->get_data()['events'];
+		$this->assertCount( 1, $events, 'an event not yet open is not asked' );
+		$this->assertSame( 'demo_form:5', $events[0]['target'] );
+		$this->assertSame( 'Form 5', $events[0]['title'] );
+		$this->assertSame( array( 'Maria S.' ), array_column( $events[0]['pending'], 'name' ), 'a short name, and an account that is gone is left out' );
+		$this->assertSame( '', $events[0]['pending'][0]['at'] );
+		$this->assertSame( array( 'João S.' ), array_column( $events[0]['done'], 'name' ) );
+		$this->assertNotSame( '', $events[0]['done'][0]['at'] );
+		$this->assertSame( array( 5 ), array_column( $demo->asked, 0 ) );
+		$this->assertSame( $demo->windows[5]['opens'], $demo->asked[0][1]['opens'], 'the target is asked about the window that is open' );
+		$this->assertSame( 'no-store', $response->get_headers()['Cache-Control'] );
+
+		$may     = false;
+		$refused = $controller->self_checkouts( $request );
+		$this->assertInstanceOf( \WP_Error::class, $refused, 'only an operator who may run check-ins sees the names' );
+		$this->assertSame( 403, $refused->get_error_data()['status'] );
+
+		$token = 'not-a-token';
+		$this->assertSame( 'ffc_terminal_unpaired', $controller->self_checkouts( $request )->get_error_code() );
+	}
+
 	private function booking( int $id, string $day, string $status = 'active', string $start = '', string $end = '17:00:00' ): void {
 		$this->bookings[ $id ] = (object) array(
 			'id'           => $id,

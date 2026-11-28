@@ -62,6 +62,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-import-type TerminalWindow from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-import-type TerminalEntry from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-import-type TerminalReading from \FreeFormCertificate\Core\TerminalTargetInterface
+ * @phpstan-import-type TerminalCheckouts from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-import-type CheckoutSettings from \FreeFormCertificate\Core\CheckoutRule
  * @phpstan-import-type ReadingRow from CertificateTerminalReadingRepository
  */
@@ -475,6 +476,44 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	public function terminal_ends_at( int $target_id ): ?int {
 		$windows = $this->terminal_windows( $target_id );
 		return array() === $windows ? null : $windows[0]['closes'];
+	}
+
+	/**
+	 * Who owes a check-out on the form, and who checked out (#2974), among
+	 * the readings taken in the window.
+	 *
+	 * @param int   $target_id Form id.
+	 * @param array $window    The form's window.
+	 * @phpstan-param TerminalWindow $window
+	 * @return TerminalCheckouts
+	 */
+	public function terminal_checkouts( int $target_id, array $window ): array {
+		$out = array(
+			'required' => self::settings( $target_id )['checkout']['required'],
+			'pending'  => array(),
+			'done'     => array(),
+		);
+		if ( ! $out['required'] ) {
+			return $out;
+		}
+		foreach ( CertificateTerminalReadingRepository::checkouts_between( $target_id, $window['opens'], $window['closes'] ) as $row ) {
+			if ( null === $row['user_id'] ) {
+				continue;
+			}
+			if ( null === $row['checked_out_at'] ) {
+				$out['pending'][] = array(
+					'user_id' => $row['user_id'],
+					'since'   => $row['read_at'],
+				);
+				continue;
+			}
+			$out['done'][] = array(
+				'user_id' => $row['user_id'],
+				'since'   => $row['read_at'],
+				'at'      => $row['checked_out_at'],
+			);
+		}
+		return $out;
 	}
 
 	/**

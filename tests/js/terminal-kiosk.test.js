@@ -72,6 +72,7 @@ const CONFIG = {
 		help: 'ask the team',
 		nextPerson: 'next in %d s',
 		unlockWait: 'back in %d s',
+		checkouts: { pending: 'to check out: %d', none: 'nobody owes one', done: 'checked out: %d', since: 'in %s', inOut: 'in %1$s, out %2$s' },
 		connIdle: 'online',
 		connQueue: 'online, %d to send',
 		connOffline: 'offline, %d kept',
@@ -226,6 +227,7 @@ function markup() {
 				<p data-ffc-terminal-part="queue-summary"></p>
 				<p data-ffc-terminal-part="boot">Starting</p>
 				<ul data-ffc-terminal-part="queue-list"></ul>
+				<section data-ffc-terminal-part="checkouts" hidden><div data-ffc-terminal-part="checkout-list"></div></section>
 				<p data-ffc-terminal-part="queue-error" hidden></p>
 				<p data-ffc-terminal-part="queue-follows" hidden></p>
 				<p data-ffc-terminal-part="queue-locked" hidden></p>
@@ -739,6 +741,50 @@ describe('reading', () => {
 		expect(ms).toBe(120000);
 		lock();
 		expect(visible(el)).toEqual(['ready']);
+	});
+
+	it('lists who still owes a check-out, folds who checked out, and forgets the names when the menu locks', async () => {
+		const events = [
+			{ target: 11, title: 'Workshop', pending: [{ name: 'Maria S.', since: '09:02', at: '' }], done: [{ name: 'João S.', since: '09:00', at: '10:05' }] },
+			{ target: 'certificate_form:4', title: 'Lecture', pending: [], done: [] },
+		];
+		const { e, calls } = paired({
+			'POST unlock': [200, { name: 'Ana L.' }],
+			'POST self/checkouts': [200, { events }],
+		});
+		await submit('FFO1OPERATOR');
+
+		const sent = calls.find((c) => c[1] === 'self/checkouts');
+		expect(JSON.parse(sent[2].body)).toEqual({ code: 'FFO1OPERATOR' });
+		const card = el.querySelector('[data-ffc-terminal-part="checkouts"]');
+		expect(card.hidden).toBe(false);
+		const groups = card.querySelectorAll('.ffc-terminal-checkout-event');
+		expect(groups).toHaveLength(2);
+		expect(groups[0].querySelector('h4').textContent).toBe('Workshop');
+		expect(groups[0].querySelector('.ffc-terminal-note').textContent).toBe('to check out: 1');
+		expect(groups[0].querySelector(':scope > ul').textContent).toContain('Maria S.');
+		expect(groups[0].querySelector(':scope > ul').textContent).toContain('in 09:02');
+		const fold = groups[0].querySelector('details');
+		expect(fold.open).toBe(false);
+		expect(fold.querySelector('summary').textContent).toBe('checked out: 1');
+		expect(fold.textContent).toContain('in 09:00, out 10:05');
+		expect(groups[1].querySelector('.ffc-terminal-note').textContent).toBe('nobody owes one');
+		expect(groups[1].querySelector('details')).toBeNull();
+
+		const [lock] = e.timeouts[e.timeouts.length - 1];
+		lock();
+		expect(card.hidden).toBe(true);
+		expect(card.textContent).not.toContain('Maria');
+	});
+
+	it('keeps the check-out card hidden when no open event asks for one or the site refuses', async () => {
+		paired({ 'POST unlock': [200, { name: 'Ana L.' }], 'POST self/checkouts': [200, { events: [] }] });
+		await submit('FFO1OPERATOR');
+		expect(el.querySelector('[data-ffc-terminal-part="checkouts"]').hidden).toBe(true);
+
+		paired({ 'POST unlock': [200, { name: 'Ana L.' }], 'POST self/checkouts': [403, { code: 'ffc_operator_not_allowed', message: 'no' }] });
+		await submit('FFO1OPERATOR');
+		expect(el.querySelector('[data-ffc-terminal-part="checkouts"]').hidden).toBe(true);
 	});
 
 	it('lists the terminal\'s events in the menu and lets only an operator who may pair change them', async () => {

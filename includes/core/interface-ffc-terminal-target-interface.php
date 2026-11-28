@@ -26,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-type TerminalWindow array{date: string, opens: int, closes: int}
  * @phpstan-type TerminalEntry array{title: string, place: string, hours: string, open: bool, closes: int, present: int, enrolled: int, ticket?: bool}
  * @phpstan-type TerminalReading array{user_id: int, name: string, ticket: bool, at: int, terminal_id: int, queued: bool, ticket_code: string}
+ * @phpstan-type TerminalCheckouts array{required: bool, pending: list<array{user_id: int, since: int}>, done: list<array{user_id: int, since: int, at: int}>}
  */
 interface TerminalTargetInterface extends AttendanceTargetInterface {
 
@@ -91,6 +92,21 @@ interface TerminalTargetInterface extends AttendanceTargetInterface {
 	 * @return int
 	 */
 	public function terminal_join_form( int $target_id ): int;
+
+	/**
+	 * Who still owes a check-out in one of the target's windows, and who
+	 * already checked out (#2974), for the terminal's operator menu.
+	 *
+	 * `required` is false when the target counts a day on the check-in
+	 * alone; both lists are then empty. `since` is the check-in, `at` the
+	 * check-out. A person whose account is gone is left out.
+	 *
+	 * @param int   $target_id Id within the type.
+	 * @param array $window    One of {@see self::terminal_windows()}.
+	 * @phpstan-param TerminalWindow $window
+	 * @return TerminalCheckouts
+	 */
+	public function terminal_checkouts( int $target_id, array $window ): array;
 
 	/**
 	 * What one verified reading means for the target, recorded or refused.

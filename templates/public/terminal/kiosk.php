@@ -517,6 +517,11 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 				?>
 			</div>
 		</section>
+		<section class="ffc-terminal-queue" aria-labelledby="ffc-terminal-checkouts-title" data-ffc-terminal-part="checkouts" hidden>
+			<h3 id="ffc-terminal-checkouts-title" class="ffc-icon-logout"><?php esc_html_e( 'Check-outs', 'ffcertificate' ); ?></h3>
+			<p class="ffc-terminal-note"><?php esc_html_e( 'Who checked in at an open event that asks for a check-out and has not checked out yet. Those who did are folded under each event.', 'ffcertificate' ); ?></p>
+			<div class="ffc-terminal-checkouts" data-ffc-terminal-part="checkout-list"></div>
+		</section>
 		<section class="ffc-terminal-check" aria-labelledby="ffc-terminal-check-title">
 			<h3 id="ffc-terminal-check-title" class="ffc-icon-monitor"><?php esc_html_e( 'Device check', 'ffcertificate' ); ?></h3>
 			<p class="ffc-terminal-note"><?php esc_html_e( 'What this browser offers the terminal. Note it, or take a picture of it, when trying a new tablet.', 'ffcertificate' ); ?></p>

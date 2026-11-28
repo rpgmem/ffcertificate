@@ -1291,6 +1291,89 @@
             part('queue-add').hidden = true;
         }
 
+        // Who still owes a check-out at the open events (#2974), asked
+        // each time the operator menu opens and dropped when it closes, so
+        // no name stays on the terminal. Those who checked out fold into a
+        // closed <details> under each event.
+        var checkoutStrings = strings.checkouts || {};
+
+        function clearCheckouts() {
+            part('checkout-list').textContent = '';
+            part('checkouts').hidden = true;
+        }
+
+        function checkoutPerson(person, done) {
+            var doc = el.ownerDocument;
+            var item = doc.createElement('li');
+            item.className = 'ffc-terminal-queue-item';
+            var text = doc.createElement('span');
+            text.className = 'ffc-terminal-queue-text';
+            var name = doc.createElement('strong');
+            name.textContent = person.name || '';
+            var meta = doc.createElement('span');
+            meta.className = 'ffc-terminal-queue-meta';
+            meta.textContent = done
+                ? fill(checkoutStrings.inOut || '%1$s · %2$s', [person.since || '', person.at || ''])
+                : fill(checkoutStrings.since || '%s', [person.since || '']);
+            text.appendChild(name);
+            text.appendChild(meta);
+            item.appendChild(text);
+            return item;
+        }
+
+        function renderCheckouts(events) {
+            var doc = el.ownerDocument;
+            var box = part('checkout-list');
+            box.textContent = '';
+            events.forEach(function (event) {
+                var pending = event.pending || [];
+                var done = event.done || [];
+                var group = doc.createElement('div');
+                group.className = 'ffc-terminal-checkout-event';
+                var title = doc.createElement('h4');
+                title.textContent = event.title || '';
+                group.appendChild(title);
+                var count = doc.createElement('p');
+                count.className = 'ffc-terminal-note';
+                count.textContent = pending.length ? fill(checkoutStrings.pending || '%d', [pending.length]) : (checkoutStrings.none || '');
+                group.appendChild(count);
+                if (pending.length) {
+                    var list = doc.createElement('ul');
+                    list.className = 'ffc-terminal-queue-list';
+                    pending.forEach(function (person) { list.appendChild(checkoutPerson(person, false)); });
+                    group.appendChild(list);
+                }
+                if (done.length) {
+                    var fold = doc.createElement('details');
+                    fold.className = 'ffc-terminal-checkout-done';
+                    var summary = doc.createElement('summary');
+                    summary.textContent = fill(checkoutStrings.done || '%d', [done.length]);
+                    fold.appendChild(summary);
+                    var doneList = doc.createElement('ul');
+                    doneList.className = 'ffc-terminal-queue-list';
+                    done.forEach(function (person) { doneList.appendChild(checkoutPerson(person, true)); });
+                    fold.appendChild(doneList);
+                    group.appendChild(fold);
+                }
+                box.appendChild(group);
+            });
+            part('checkouts').hidden = !events.length;
+        }
+
+        function loadCheckouts() {
+            clearCheckouts();
+            var code = menuCode;
+            return terminalRequest('POST', 'self/checkouts', { code: code }).then(function (result) {
+                // The menu may have closed, or another operator opened it,
+                // while the answer travelled.
+                if (!result || 200 !== result.status || code !== menuCode || !menuCode) {
+                    return null;
+                }
+                renderCheckouts(result.body.events || []);
+                return result.body;
+            });
+        }
+
         function saveEvents(bookings) {
             queueError('');
             return terminalRequest('PUT', 'self', { code: menuCode, bookings: bookings }).then(function (result) {
@@ -1435,6 +1518,7 @@
             }
             menuCode = '';
             menuMayEdit = false;
+            clearCheckouts();
             part('menu-confirm').hidden = true;
             part('menu-ask').hidden = false;
             var state = current();
@@ -1569,6 +1653,7 @@
                 deviceCheck();
                 clockCheck();
                 show('menu');
+                loadCheckouts();
                 var empty = !(current().bookings || []).length;
                 part(empty && menuMayEdit && !current().location ? 'queue-open-add' : 'menu-close').focus();
                 armMenu();

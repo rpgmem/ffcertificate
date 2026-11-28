@@ -67,6 +67,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Attendance can wait on a check-out** (#2974). Bookings and certificate forms store a check-out rule (a minimum stay after the check-in, or a window around the day's end), and a day that waits on its check-out is shown but not counted until the check-out is recorded. The terminal and admin screens follow.
 - **The terminal takes the check-out** (#2974). On an event or form that requires one, the first reading checks the person in and says when to come back, an early second reading says when the check-out opens, and a reading inside the rule checks out; a stand-alone form issues its certificate at the check-out, dated by the check-in.
 - **Operators set and record the check-out** (#2974). The Check-in tab of an event and the Terminal tab of a form switch on "Requires check-out" with a minimum stay (recommended) or a window at the end; the participant list shows pending check-outs and records one by hand, and closing check-in can record every pending check-out at a chosen time.
+- **The terminal's operator menu lists pending check-outs** (#2974). It names, by short name and check-in time, who still owes a check-out at each open event that requires one, with those who checked out folded under each event; the list is fetched on opening and dropped when the menu locks.
 
 ### Changed
 
