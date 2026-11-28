@@ -241,7 +241,7 @@ class AudiencePresenceReader {
 		);
 		$out  = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-			$out[ (string) $row['key_id'] ] = (int) $row['revoked_at'];
+			$out[ ArrayValue::string( $row, 'key_id' ) ] = ArrayValue::int( $row, 'revoked_at' );
 		}
 		return $out;
 	}

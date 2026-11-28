@@ -30,13 +30,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 6.50.0
  */
 class AudienceTerminalReader {
-
-	/**
-	 * The active terminals read in this request (#2981).
-	 *
-	 * @var array<string, list<TerminalRow>>
-	 */
-	private static array $active_memo = array();
 	use \FreeFormCertificate\Core\StaticRepositoryTrait;
 
 	/**
@@ -111,13 +104,6 @@ class AudienceTerminalReader {
 	 */
 	public static function active_terminals( int $now, ?int $paired_by = null ): array {
 		$wpdb = self::db();
-		// One read per request (#2981): the offered list asks once per event
-		// and per form. The key names the database handle, so a test that
-		// swaps it never reads another's terminals, and every write forgets.
-		$memo = spl_object_id( $wpdb ) . '|' . $now . '|' . ( null === $paired_by ? '' : (string) $paired_by );
-		if ( isset( self::$active_memo[ $memo ] ) ) {
-			return self::$active_memo[ $memo ];
-		}
 		$rows = null === $paired_by
 			? $wpdb->get_results(
 				$wpdb->prepare( 'SELECT * FROM %i WHERE revoked_at IS NULL AND expires_at > %d ORDER BY paired_at DESC, id DESC', self::terminals_table(), $now ),
@@ -131,17 +117,7 @@ class AudienceTerminalReader {
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 			$out[] = self::shape_terminal( $row );
 		}
-		self::$active_memo[ $memo ] = $out;
 		return $out;
-	}
-
-	/**
-	 * Forget the active terminals read in this request, after a write.
-	 *
-	 * @return void
-	 */
-	public static function forget(): void {
-		self::$active_memo = array();
 	}
 
 	/**
@@ -203,11 +179,24 @@ class AudienceTerminalReader {
 	 * @return list<TerminalRow>
 	 */
 	public static function active_for_target( $key, int $now ): array {
+		return self::holding( self::active_terminals( $now ), $key );
+	}
+
+	/**
+	 * The terminals of a list that hold a target, for a caller that read the
+	 * active terminals once and counts several targets against them (#2981).
+	 *
+	 * @param array $terminals Terminal rows, from {@see self::active_terminals()}.
+	 * @param mixed $key       A {@see TerminalTargetKey} or a booking id.
+	 * @phpstan-param list<TerminalRow> $terminals
+	 * @return list<TerminalRow>
+	 */
+	public static function holding( array $terminals, $key ): array {
 		$key = TerminalTargetKey::normalize( $key );
-		return array_values(
+		return null === $key ? array() : array_values(
 			array_filter(
-				self::active_terminals( $now ),
-				static fn( array $terminal ): bool => null !== $key && in_array( $key, $terminal['targets'], true )
+				$terminals,
+				static fn( array $terminal ): bool => in_array( $key, $terminal['targets'], true )
 			)
 		);
 	}

@@ -609,7 +609,7 @@ class PrivacyExporters {
 					),
 					array(
 						'name'  => __( 'Form', 'ffcertificate' ),
-						'value' => get_the_title( (int) $row['form_id'] ),
+						'value' => get_the_title( ArrayValue::int( $row, 'form_id' ) ),
 					),
 					array(
 						'name'  => __( 'Last sent', 'ffcertificate' ),
@@ -888,23 +888,24 @@ class PrivacyExporters {
 
 		$export_items = array();
 		foreach ( $rows as $row ) {
-			$checked_out    = (int) ( $row['checked_out_at'] ?? 0 );
+			$row            = is_array( $row ) ? $row : array();
+			$checked_out    = ArrayValue::int( $row, 'checked_out_at' );
 			$export_items[] = array(
 				'group_id'    => 'ffc-terminal-readings',
 				'group_label' => __( 'FFC Terminal Readings', 'ffcertificate' ),
-				'item_id'     => 'ffc-terminal-reading-' . $row['id'],
+				'item_id'     => 'ffc-terminal-reading-' . ArrayValue::int( $row, 'id' ),
 				'data'        => array(
 					array(
 						'name'  => __( 'Form', 'ffcertificate' ),
-						'value' => get_the_title( (int) $row['form_id'] ),
+						'value' => get_the_title( ArrayValue::int( $row, 'form_id' ) ),
 					),
 					array(
 						'name'  => __( 'Read at', 'ffcertificate' ),
-						'value' => \FreeFormCertificate\Core\DateFormatter::format_datetime( (int) $row['read_at'] ),
+						'value' => \FreeFormCertificate\Core\DateFormatter::format_datetime( ArrayValue::int( $row, 'read_at' ) ),
 					),
 					array(
 						'name'  => __( 'Result', 'ffcertificate' ),
-						'value' => \FreeFormCertificate\Admin\CertificateReadingsPage::result_label( (string) $row['result'] ),
+						'value' => \FreeFormCertificate\Admin\CertificateReadingsPage::result_label( ArrayValue::string( $row, 'result' ) ),
 					),
 					array(
 						'name'  => __( 'Check-out', 'ffcertificate' ),

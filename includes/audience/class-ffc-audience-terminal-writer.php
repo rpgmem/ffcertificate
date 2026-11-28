@@ -88,7 +88,6 @@ class AudienceTerminalWriter {
 	 * @return bool
 	 */
 	public static function link_pairing( int $id, int $terminal_id ): bool {
-		AudienceTerminalReader::forget();
 		$wpdb = self::db();
 		return self::run(
 			$wpdb->prepare( 'UPDATE %i SET terminal_id = %d WHERE id = %d', AudienceTerminalReader::pairings_table(), $terminal_id, $id )
@@ -111,7 +110,6 @@ class AudienceTerminalWriter {
 	 * @return int The new row's id, or 0 on failure.
 	 */
 	public static function create_terminal( string $token_hash, string $device_hash, string $label, array $bookings, ?int $by, int $now, int $expires, ?int $auto_end_hours = null, string $location_id = '' ): int {
-		AudienceTerminalReader::forget();
 		$wpdb = self::db();
 		$ok   = $wpdb->insert(
 			AudienceTerminalReader::terminals_table(),
@@ -140,7 +138,6 @@ class AudienceTerminalWriter {
 	 * @return bool Whether a terminal was ended.
 	 */
 	public static function revoke( int $id, int $by, int $now ): bool {
-		AudienceTerminalReader::forget();
 		$wpdb = self::db();
 		return self::run(
 			$wpdb->prepare(
@@ -164,7 +161,6 @@ class AudienceTerminalWriter {
 	 * @return bool Whether an active terminal was changed.
 	 */
 	public static function set_bookings( int $id, array $bookings, array $removed, int $expires ): bool {
-		AudienceTerminalReader::forget();
 		$wpdb = self::db();
 		return self::run(
 			$wpdb->prepare(
@@ -191,7 +187,6 @@ class AudienceTerminalWriter {
 	 * @return bool Whether an active terminal was changed.
 	 */
 	public static function set_location( int $id, string $location_id, array $bookings, array $removed, int $expires ): bool {
-		AudienceTerminalReader::forget();
 		$wpdb = self::db();
 		return self::run(
 			$wpdb->prepare(
@@ -216,7 +211,6 @@ class AudienceTerminalWriter {
 	 * @return bool
 	 */
 	public static function touch( int $id, int $now, int $queued = 0 ): bool {
-		AudienceTerminalReader::forget();
 		$wpdb = self::db();
 		return self::run(
 			$wpdb->prepare( 'UPDATE %i SET last_seen_at = %d, queued = %d WHERE id = %d', AudienceTerminalReader::terminals_table(), $now, max( 0, $queued ), $id )
@@ -234,7 +228,6 @@ class AudienceTerminalWriter {
 	 * @return bool
 	 */
 	public static function set_join_key( int $id, string $key, int $now ): bool {
-		AudienceTerminalReader::forget();
 		$wpdb = self::db();
 		return self::run(
 			$wpdb->prepare( 'UPDATE %i SET join_public_key = %s, join_key_at = %d WHERE id = %d AND revoked_at IS NULL', AudienceTerminalReader::terminals_table(), $key, $now, $id )
@@ -248,7 +241,6 @@ class AudienceTerminalWriter {
 	 * @return bool
 	 */
 	public static function count_reading( int $id ): bool {
-		AudienceTerminalReader::forget();
 		$wpdb = self::db();
 		return self::run(
 			$wpdb->prepare( 'UPDATE %i SET readings = readings + 1 WHERE id = %d', AudienceTerminalReader::terminals_table(), $id )
@@ -264,7 +256,6 @@ class AudienceTerminalWriter {
 	 * @return bool
 	 */
 	public static function count_refused_after_revocation( int $id, int $count ): bool {
-		AudienceTerminalReader::forget();
 		if ( $count <= 0 ) {
 			return false;
 		}

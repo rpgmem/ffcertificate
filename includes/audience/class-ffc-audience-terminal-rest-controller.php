@@ -535,6 +535,8 @@ class AudienceTerminalRestController {
 		);
 		$limit  = AudienceTerminalPairing::limits()['booking'];
 		$events = array();
+		// The active terminals, read once for every event and form (#2981).
+		$active = AudienceTerminalReader::active_terminals( $now );
 		foreach ( $rows as $booking ) {
 			if ( ! AudienceCheckinPolicy::terminal_allowed( $booking ) ) {
 				continue;
@@ -544,7 +546,7 @@ class AudienceTerminalRestController {
 			if ( null === $end || $end < $now ) {
 				continue;
 			}
-			$held     = AudienceTerminalReader::count_active_for_target( $id, $now );
+			$held     = count( AudienceTerminalReader::holding( $active, $id ) );
 			$events[] = array(
 				'id'           => $id,
 				'kind'         => 'event',
@@ -562,7 +564,7 @@ class AudienceTerminalRestController {
 		}
 		foreach ( CertificateFormTarget::offered( $now, AudienceTerminalPairing::DAYS_AHEAD ) as $form ) {
 			$key      = TerminalTargetKey::of( CertificateFormTarget::TYPE, $form['id'] );
-			$held     = AudienceTerminalReader::count_active_for_target( $key, $now );
+			$held     = count( AudienceTerminalReader::holding( $active, $key ) );
 			$names    = array_map( static fn( array $location ): string => (string) ( $location['name'] ?? '' ), GeofenceLocationRegistry::get_by_ids( $form['location_ids'] ) );
 			$events[] = array(
 				'id'           => $key,
