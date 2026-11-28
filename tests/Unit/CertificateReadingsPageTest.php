@@ -276,11 +276,26 @@ class CertificateReadingsPageTest extends TestCase {
 		$this->assertSame( 'SELECT COUNT(*) FROM wp_ffc_certificate_terminal_readings r WHERE r.form_id = 12 AND r.user_id IN (7, 8)', end( $this->queries ), 'an unknown result filters nothing' );
 	}
 
+	// Which certificates on a list page a terminal issued, in one query (#2968).
+	public function test_the_terminal_issued_certificates_are_found_among_a_page(): void {
+		$GLOBALS['wpdb']->shouldReceive( 'get_col' )->once()->andReturnUsing(
+			static function ( $sql ) {
+				return false !== strpos( (string) $sql, 'submission_id IN (9, 12)' ) ? array( '12' ) : array();
+			}
+		);
+
+		$this->assertSame( array( 12 ), \FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::issued_among( array( 9, 12, 9, 0 ) ) );
+		$this->assertSame( array(), \FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::issued_among( array() ), 'no query for an empty page' );
+	}
+
 	public function test_what_a_result_waits_on_or_why_it_was_refused(): void {
 		$this->assertSame( 'Missing: phone, rf', CertificateReadingsPage::why( array( 'result' => 'awaiting_data', 'missing' => array( 'phone', 'rf' ) ) ) );
 		$this->assertSame( 'Waiting on profile data', CertificateReadingsPage::why( array( 'result' => 'awaiting_data' ) ) );
 		$this->assertSame( 'Submission limit reached', CertificateReadingsPage::why( array( 'result' => 'refused', 'reason' => 'ffc_terminal_limit' ) ) );
 		$this->assertSame( '', CertificateReadingsPage::why( array( 'result' => 'refused', 'reason' => 'unknown' ) ) );
+		// A sign-up at the event, not a reading (#2968).
+		$this->assertSame( 'Signed up at the event', CertificateReadingsPage::why( array( 'result' => 'issued', 'reason' => 'join' ) ) );
+		$this->assertSame( '', CertificateReadingsPage::why( array( 'result' => 'issued', 'reason' => '' ) ) );
 		$this->assertSame( '', CertificateReadingsPage::why( array( 'result' => 'issued' ) ) );
 		$this->assertSame( 'Awaiting data', CertificateReadingsPage::result_label( 'awaiting_data' ) );
 	}

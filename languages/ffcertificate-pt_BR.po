@@ -25223,8 +25223,8 @@ msgid "The automatically scored questions earned %1$d of %2$d points. The passin
 msgstr "As questões corrigidas automaticamente somaram %1$d de %2$d pontos. A nota de aprovação é %3$d%%."
 
 #: includes/settings/views/documentation/submissions-list.php:23
-msgid "The table shows the id, form, email, a short preview of non-sensitive fields, status and date. You can filter by one or more forms and switch between Published, Trash, and the quiz states (Retry, Failed, Awaiting Grading). The search box matches a submission id, an auth code, an exact email, CPF or RF, or part of the name of the account a submission is linked to; a submission sent without an account is not found by name, because its name is stored only encrypted. Personal columns are decrypted only for the row display; the preview never includes email, CPF/RF or the auth code."
-msgstr "A tabela exibe o ID, o formulário, o e-mail, uma breve prévia de campos não sensíveis, o status e a data. É possível filtrar por um ou mais formulários e alternar entre Publicado, Lixeira e os estados do quiz (Tentando, Reprovado, Aguardando correção). A caixa de busca encontra um ID de submissão, um código de autenticação, um e-mail, CPF ou RF exato, ou parte do nome da conta à qual a submissão está vinculada; uma submissão enviada sem conta não é encontrada pelo nome, porque o nome fica guardado apenas criptografado. Colunas com dados pessoais são descriptografadas apenas para a exibição na linha; a prévia nunca inclui e-mail, CPF/RF ou código de autenticação."
+msgid "The table shows the id, form, email, a short preview of non-sensitive fields, status and date. You can filter by one or more forms and by origin, and switch between Published, Trash, and the quiz states (Retry, Failed, Awaiting Grading). Origin Terminal keeps the certificates a terminal issued, by reading the app's code or through a sign-up at the event; the status column marks them Terminal. The search box matches a submission id, an auth code, an exact email, CPF or RF, or part of the name of the account a submission is linked to; a submission sent without an account is not found by name, because its name is stored only encrypted. Personal columns are decrypted only for the row display; the preview never includes email, CPF/RF or the auth code."
+msgstr "A tabela exibe o ID, o formulário, o e-mail, uma breve prévia de campos não sensíveis, o status e a data. É possível filtrar por um ou mais formulários e por origem, e alternar entre Publicado, Lixeira e os estados do quiz (Tentando, Reprovado, Aguardando correção). A origem Terminal mantém os certificados emitidos por um totem, pela leitura do código do app ou por um cadastro no evento; a coluna de status os marca como Terminal. A caixa de busca encontra um ID de submissão, um código de autenticação, um e-mail, CPF ou RF exato, ou parte do nome da conta à qual a submissão está vinculada; uma submissão enviada sem conta não é encontrada pelo nome, porque o nome fica guardado apenas criptografado. Colunas com dados pessoais são descriptografadas apenas para a exibição na linha; a prévia nunca inclui e-mail, CPF/RF ou código de autenticação."
 
 #: includes/admin/class-ffc-quiz-grading-handler.php:291
 msgid "You can submit the form again to try once more."
@@ -38213,3 +38213,31 @@ msgstr "O formulário de certificado vinculado precisa de um campo de CPF/RF e d
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "The terminal also shows a code for people without the app: their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled."
 msgstr "O totem também mostra um código para quem não tem o app: o celular abre o formulário de certificado vinculado, e o envio cria a conta, registra a presença e inscreve a pessoa no evento se ela não estava inscrita."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Accepts on-site sign-up, under the terminal path and off by default, lets a person without the app sign up from the terminal's code: their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking. The switch stays locked, with the reason, until that form exists, asks for a CPF/RF and an e-mail and sits on a published page; the terminal's operator menu also says when an event has no linked form."
+msgstr "Aceita cadastro no local, sob o caminho do totem e desligado por padrão, permite que quem não tem o app se cadastre pelo código do totem: o celular abre o formulário de certificado vinculado na aba Formulário pós-evento, e o envio cria a conta, registra a presença e inscreve a pessoa se ela não estava no agendamento. A chave fica travada, com o motivo, até que esse formulário exista, peça CPF/RF e e-mail e esteja em uma página publicada; o menu do operador do totem também avisa quando um evento não tem formulário vinculado."
+
+#: includes/admin/class-ffc-submissions-list.php
+msgid "Any"
+msgstr "Qualquer"
+
+#: includes/admin/class-ffc-submissions-list.php
+msgid "Origin"
+msgstr "Origem"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Sign-up at the Event"
+msgstr "Cadastro no Evento"
+
+#: includes/admin/class-ffc-certificate-readings-page.php
+msgid "Signed up at the event"
+msgstr "Cadastrou-se no evento"
+
+#: includes/settings/views/documentation/forms-terminal.php
+msgid "The form must ask for a CPF/RF and an e-mail and sit on a published page; the tab says what is missing. Opens only from the terminal hides the form from anyone who arrives without the code. A certificate issued this way is marked Terminal in the submissions list, the readings screen shows it as Signed up at the event, and the activity log records it; to undo one, move the submission to the trash."
+msgstr "O formulário precisa pedir CPF/RF e e-mail e estar em uma página publicada; a aba diz o que falta. Abre somente pelo totem esconde o formulário de quem chega sem o código. Um certificado emitido assim aparece marcado como Terminal na lista de submissões, a tela de leituras o mostra como Cadastrou-se no evento e ele fica no registro de atividades; para desfazer, mova a submissão para a lixeira."
+
+#: includes/settings/views/documentation/forms-terminal.php
+msgid "With Accepts on-site sign-up on, the terminal also offers a code to people without the app, under \"I don't have the app\". Their phone reads it and opens this form on its page, with a pass that lasts 15 minutes. The form adds a password and its confirmation, and submitting it issues the certificate as usual: the form's own limits, area and hours still apply. A new account takes the chosen password and is signed in, with no \"set your password\" e-mail; an account that already exists for the CPF/RF or the e-mail keeps its password, and its owner receives a link to set a new one, at most once a day. The result leads to the certificate in the app; the certificate e-mail follows the form's own setting."
+msgstr "Com Aceita cadastro no local ligado, o totem também oferece um código a quem não tem o app, em \"Não tenho o app\". O celular o lê e abre este formulário em sua página, com um passe que dura 15 minutos. O formulário acrescenta uma senha e sua confirmação, e o envio emite o certificado como sempre: os limites, a área e os horários do próprio formulário continuam valendo. Uma conta nova recebe a senha escolhida e entra conectada, sem o e-mail \"defina sua senha\"; uma conta que já existe para o CPF/RF ou o e-mail mantém a senha, e o titular recebe um link para definir uma nova, no máximo uma vez por dia. O resultado leva ao certificado no app; o e-mail do certificado segue a configuração do próprio formulário."

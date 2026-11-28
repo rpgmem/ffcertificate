@@ -25144,7 +25144,7 @@ msgid "The automatically scored questions earned %1$d of %2$d points. The passin
 msgstr ""
 
 #: includes/settings/views/documentation/submissions-list.php:23
-msgid "The table shows the id, form, email, a short preview of non-sensitive fields, status and date. You can filter by one or more forms and switch between Published, Trash, and the quiz states (Retry, Failed, Awaiting Grading). The search box matches a submission id, an auth code, an exact email, CPF or RF, or part of the name of the account a submission is linked to; a submission sent without an account is not found by name, because its name is stored only encrypted. Personal columns are decrypted only for the row display; the preview never includes email, CPF/RF or the auth code."
+msgid "The table shows the id, form, email, a short preview of non-sensitive fields, status and date. You can filter by one or more forms and by origin, and switch between Published, Trash, and the quiz states (Retry, Failed, Awaiting Grading). Origin Terminal keeps the certificates a terminal issued, by reading the app's code or through a sign-up at the event; the status column marks them Terminal. The search box matches a submission id, an auth code, an exact email, CPF or RF, or part of the name of the account a submission is linked to; a submission sent without an account is not found by name, because its name is stored only encrypted. Personal columns are decrypted only for the row display; the preview never includes email, CPF/RF or the auth code."
 msgstr ""
 
 #: includes/admin/class-ffc-quiz-grading-handler.php:291
@@ -38134,4 +38134,32 @@ msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "The terminal also shows a code for people without the app: their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Accepts on-site sign-up, under the terminal path and off by default, lets a person without the app sign up from the terminal's code: their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking. The switch stays locked, with the reason, until that form exists, asks for a CPF/RF and an e-mail and sits on a published page; the terminal's operator menu also says when an event has no linked form."
+msgstr ""
+
+#: includes/admin/class-ffc-submissions-list.php
+msgid "Any"
+msgstr ""
+
+#: includes/admin/class-ffc-submissions-list.php
+msgid "Origin"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Sign-up at the Event"
+msgstr ""
+
+#: includes/admin/class-ffc-certificate-readings-page.php
+msgid "Signed up at the event"
+msgstr ""
+
+#: includes/settings/views/documentation/forms-terminal.php
+msgid "The form must ask for a CPF/RF and an e-mail and sit on a published page; the tab says what is missing. Opens only from the terminal hides the form from anyone who arrives without the code. A certificate issued this way is marked Terminal in the submissions list, the readings screen shows it as Signed up at the event, and the activity log records it; to undo one, move the submission to the trash."
+msgstr ""
+
+#: includes/settings/views/documentation/forms-terminal.php
+msgid "With Accepts on-site sign-up on, the terminal also offers a code to people without the app, under \"I don't have the app\". Their phone reads it and opens this form on its page, with a pass that lasts 15 minutes. The form adds a password and its confirmation, and submitting it issues the certificate as usual: the form's own limits, area and hours still apply. A new account takes the chosen password and is signed in, with no \"set your password\" e-mail; an account that already exists for the CPF/RF or the e-mail keeps its password, and its owner receives a link to set a new one, at most once a day. The result leads to the certificate in the app; the certificate e-mail follows the form's own setting."
 msgstr ""

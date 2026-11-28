@@ -13,6 +13,7 @@ use FreeFormCertificate\Frontend\Submission\SubmissionRejected;
 use FreeFormCertificate\Frontend\Submission\SuccessResponder;
 use FreeFormCertificate\Frontend\Submission\TerminalJoinAccount;
 use FreeFormCertificate\Frontend\Submission\TerminalJoinGuard;
+use FreeFormCertificate\Tests\Support\ActivityLogBuffer;
 use FreeFormCertificate\Tests\Support\CallLog;
 use FreeFormCertificate\Tests\Support\FakeCredentials;
 use Mockery;
@@ -70,8 +71,49 @@ class TerminalJoinSubmissionTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		if ( $this->had_wpdb ) {
+			$GLOBALS['wpdb'] = $this->wpdb_backup;
+		} else {
+			unset( $GLOBALS['wpdb'] );
+		}
 		Monkey\tearDown();
 		parent::tearDown();
+	}
+
+	/** @var mixed */
+	private $wpdb_backup;
+
+	private bool $had_wpdb = false;
+
+	/**
+	 * A terminal-readings table and an activity log that record what the
+	 * account stage writes (#2968).
+	 *
+	 * @return object The table double; its `rows` are the readings written.
+	 */
+	private function readings(): object {
+		ActivityLogBuffer::stub_functions();
+		ActivityLogBuffer::reset();
+		Functions\when( 'get_option' )->alias( static fn( $key, $default = false ) => 'ffc_settings' === $key ? ActivityLogBuffer::ENABLED_SETTINGS : $default );
+		$db             = new class() {
+			public string $prefix = 'wp_';
+			/** @var list<array<string, mixed>> */
+			public array $rows = array();
+			public function prepare( $query, ...$args ) {
+				return $query;
+			}
+			public function get_row( $query = null, $output = OBJECT, $y = 0 ) {
+				return null;
+			}
+			public function insert( $table, $data, $format = null ) {
+				$this->rows[] = array( 'table' => $table ) + $data;
+				return 1;
+			}
+		};
+		$this->had_wpdb    = array_key_exists( 'wpdb', $GLOBALS );
+		$this->wpdb_backup = $GLOBALS['wpdb'] ?? null;
+		$GLOBALS['wpdb']   = $db;
+		return $db;
 	}
 
 	/**
@@ -249,8 +291,31 @@ class TerminalJoinSubmissionTest extends TestCase {
 		$repository = Mockery::mock( \FreeFormCertificate\Repositories\SubmissionRepository::class );
 		$repository->shouldReceive( 'update' )->once()->with( 9, array( 'audience_booking_id' => 77 ) )->andReturn( true );
 		Actions\expectDone( TerminalJoinAccount::SUBMITTED_ACTION )->once()->with( 'audience_booking', 77, 42, 3, 9 );
+		$db = $this->readings();
 
 		( new TerminalJoinAccount( $repository ) )->apply( $ctx );
+
+		// The reading row is what marks the certificate "Terminal" (#2968).
+		$this->assertCount( 1, $db->rows );
+		$this->assertSame( 'wp_ffc_certificate_terminal_readings', $db->rows[0]['table'] );
+		$this->assertSame( self::FORM, $db->rows[0]['form_id'] );
+		$this->assertSame( 42, $db->rows[0]['user_id'] );
+		$this->assertSame( 3, $db->rows[0]['terminal_id'] );
+		$this->assertSame( 'issued', $db->rows[0]['result'] );
+		$this->assertSame( TerminalJoinAccount::JOIN_REASON, $db->rows[0]['reason'] );
+		$this->assertSame( 9, $db->rows[0]['submission_id'] );
+
+		$logged = array_values( array_filter( ActivityLogBuffer::contexts(), static fn( array $row ) => 'terminal_join_signup' === $row['action'] ) );
+		$this->assertCount( 1, $logged );
+		$this->assertSame(
+			array(
+				'form_id'     => self::FORM,
+				'terminal_id' => 3,
+				'target'      => 'audience_booking:77',
+				'new_account' => true,
+			),
+			$logged[0]['context']
+		);
 	}
 
 	public function test_a_reprint_or_a_form_sign_up_links_no_booking(): void {
@@ -260,6 +325,7 @@ class TerminalJoinSubmissionTest extends TestCase {
 		$repository->shouldNotReceive( 'update' );
 
 		$ctx                = new SubmissionContext();
+		$ctx->form_id       = self::FORM;
 		$ctx->join_terminal = 3;
 		$ctx->join_target   = array(
 			'target_type' => CertificateFormTarget::TYPE,
@@ -271,7 +337,9 @@ class TerminalJoinSubmissionTest extends TestCase {
 			'created' => true,
 		);
 		Actions\expectDone( TerminalJoinAccount::SUBMITTED_ACTION )->once()->with( CertificateFormTarget::TYPE, self::FORM, 42, 3, 9 );
+		$db = $this->readings();
 		( new TerminalJoinAccount( $repository ) )->apply( $ctx );
+		$this->assertCount( 1, $db->rows );
 
 		$ctx->join_target = array(
 			'target_type' => 'audience_booking',
@@ -279,5 +347,6 @@ class TerminalJoinSubmissionTest extends TestCase {
 		);
 		$ctx->is_reprint  = true;
 		( new TerminalJoinAccount( $repository ) )->apply( $ctx );
+		$this->assertCount( 1, $db->rows, 'a reprint writes no reading' );
 	}
 }

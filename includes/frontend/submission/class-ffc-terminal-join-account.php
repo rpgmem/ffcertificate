@@ -45,6 +45,12 @@ class TerminalJoinAccount {
 	public const SUBMITTED_ACTION = 'ffc_terminal_join_submitted';
 
 	/**
+	 * The reason a reading row carries when the certificate came from a
+	 * sign-up at the event rather than a reading of the app's code.
+	 */
+	public const JOIN_REASON = 'join';
+
+	/**
 	 * The target type of an audience booking, as the pass names it.
 	 */
 	private const BOOKING_TYPE = 'audience_booking';
@@ -74,6 +80,23 @@ class TerminalJoinAccount {
 		if ( self::BOOKING_TYPE === $ctx->join_target['target_type'] && null !== $this->repository ) {
 			$this->repository->update( $ctx->submission_id, array( 'audience_booking_id' => $ctx->join_target['target_id'] ) );
 		}
+
+		// The terminal issued this certificate (#2968): its reading row is
+		// what marks the submission "Terminal" in the list and its filter.
+		$now = time();
+		\FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::record( $ctx->form_id, $user_id, $ctx->join_terminal, $now, \FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::ISSUED, self::JOIN_REASON, array(), $ctx->submission_id, $now );
+		\FreeFormCertificate\Core\ActivityLog::log(
+			'terminal_join_signup',
+			\FreeFormCertificate\Core\ActivityLog::LEVEL_INFO,
+			array(
+				'form_id'     => $ctx->form_id,
+				'terminal_id' => $ctx->join_terminal,
+				'target'      => $ctx->join_target['target_type'] . ':' . $ctx->join_target['target_id'],
+				'new_account' => null !== $ctx->join_account && $ctx->join_account['created'],
+			),
+			$user_id,
+			$ctx->submission_id
+		);
 
 		do_action( 'ffc_terminal_join_submitted', $ctx->join_target['target_type'], $ctx->join_target['target_id'], $user_id, $ctx->join_terminal, $ctx->submission_id );
 	}

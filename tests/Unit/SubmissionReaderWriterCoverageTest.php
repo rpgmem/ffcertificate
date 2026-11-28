@@ -534,6 +534,31 @@ class SubmissionReaderWriterCoverageTest extends TestCase {
 		$this->assertSame( 1, $result['total'] );
 	}
 
+	// "Origin: Terminal" keeps the submissions a table's submission_id lists (#2968).
+	public function test_find_paginated_keeps_only_what_a_table_issued(): void {
+		$queries = array();
+		$this->wpdb->shouldReceive( 'prepare' )->andReturnUsing(
+			function ( $sql, ...$args ) use ( &$queries ) {
+				$queries[] = array( (string) $sql, $args );
+				return (string) $sql;
+			}
+		);
+		$this->wpdb->shouldReceive( 'get_results' )->once()->andReturn( array() );
+		$this->wpdb->shouldReceive( 'get_var' )->once()->andReturn( '0' );
+
+		$this->repo()->findPaginated( array( 'issued_through' => 'wp_ffc_certificate_terminal_readings' ) );
+
+		$filter = array_values( array_filter( $queries, static fn( array $q ) => 0 === strpos( $q[0], 'id IN (SELECT submission_id FROM %i' ) ) );
+		$this->assertCount( 1, $filter );
+		$this->assertSame( array( 'wp_ffc_certificate_terminal_readings' ), $filter[0][1] );
+
+		$queries = array();
+		$this->wpdb->shouldReceive( 'get_results' )->once()->andReturn( array() );
+		$this->wpdb->shouldReceive( 'get_var' )->once()->andReturn( '0' );
+		$this->repo()->findPaginated();
+		$this->assertSame( array(), array_filter( $queries, static fn( array $q ) => false !== strpos( $q[0], 'SELECT submission_id' ) ), 'no origin, no filter' );
+	}
+
 	public function test_find_paginated_with_long_text_search(): void {
 		// A >=4 char non-numeric term exercises the LIKE data-column branch
 		// and the magic_token prefix branch.
