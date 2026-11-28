@@ -81,13 +81,16 @@ interface TerminalTargetInterface extends AttendanceTargetInterface {
 	public function terminal_entry( int $target_id, array $window, int $now ): array;
 
 	/**
-	 * The page a person without the app signs up on from the terminal's
-	 * sign-up code (#2968), or '' when the target takes no sign-up there.
+	 * The certificate form a person without the app signs up on from the
+	 * terminal's sign-up code (#2968), or 0 when the target takes no sign-up.
+	 *
+	 * The page the phone is sent to is the page that carries that form,
+	 * {@see \FreeFormCertificate\Audience\AudienceTerminalJoinCode::join_page()}.
 	 *
 	 * @param int $target_id Id within the type.
-	 * @return string
+	 * @return int
 	 */
-	public function terminal_join_url( int $target_id ): string;
+	public function terminal_join_form( int $target_id ): int;
 
 	/**
 	 * What one verified reading means for the target, recorded or refused.

@@ -467,26 +467,22 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	}
 
 	/**
-	 * The page a person without the app signs up on (#2968): the page that
-	 * carries the form, when the form takes the terminal and on-site
-	 * sign-up and asks for what an account is made from.
-	 *
-	 * A form on no page has nowhere to send the phone, and one without a
-	 * CPF/RF and an e-mail field makes no account.
+	 * The form a person without the app signs up on (#2968): the form
+	 * itself, while it takes the terminal and on-site sign-up.
 	 *
 	 * @param int $target_id Form id.
-	 * @return string
+	 * @return int
 	 */
-	public function terminal_join_url( int $target_id ): string {
-		if ( null !== self::unavailable( $target_id ) || ! self::settings( $target_id )['join'] || ! self::makes_account( $target_id ) ) {
-			return '';
+	public function terminal_join_form( int $target_id ): int {
+		if ( null !== self::unavailable( $target_id ) || ! self::settings( $target_id )['join'] ) {
+			return 0;
 		}
-		return ShortcodePage::url( 'ffc_form', $target_id );
+		return $target_id;
 	}
 
 	/**
-	 * The terminal a sign-up pass for a form names (#2968), while the form
-	 * still takes on-site sign-up; 0 otherwise.
+	 * The terminal a sign-up pass names for a form (#2968); 0 when the pass
+	 * is not one for this form.
 	 *
 	 * @param int    $form_id Form id.
 	 * @param string $pass    The pass the page or the submission carried.
@@ -494,11 +490,35 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	 * @return int
 	 */
 	public static function join_terminal( int $form_id, string $pass, int $now ): int {
-		$settings = self::settings( $form_id );
-		if ( ! $settings['enabled'] || ! $settings['join'] ) {
-			return 0;
+		$read = self::join_pass( $form_id, $pass, $now );
+		return null === $read ? 0 : $read['terminal_id'];
+	}
+
+	/**
+	 * What a sign-up pass for a form names (#2968), or null.
+	 *
+	 * A pass for the form itself holds while the form takes on-site
+	 * sign-up. A pass for another target, an audience booking, names this
+	 * form as the one its sign-up is made on: the booking's own switch
+	 * decided that when the site issued it.
+	 *
+	 * @param int    $form_id Form id.
+	 * @param string $pass    The pass.
+	 * @param int    $now     Unix time.
+	 * @return array{terminal_id: int, target_type: string, target_id: int}|null
+	 */
+	public static function join_pass( int $form_id, string $pass, int $now ): ?array {
+		$read = TerminalJoinPass::read( $pass, $form_id, $now );
+		if ( null === $read ) {
+			return null;
 		}
-		return TerminalJoinPass::terminal( $pass, self::TYPE, $form_id, $now );
+		if ( self::TYPE === $read['target_type'] ) {
+			$settings = self::settings( $form_id );
+			if ( $read['target_id'] !== $form_id || ! $settings['enabled'] || ! $settings['join'] ) {
+				return null;
+			}
+		}
+		return $read;
 	}
 
 	/**

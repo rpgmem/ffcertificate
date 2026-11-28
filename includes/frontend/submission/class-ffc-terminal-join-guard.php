@@ -39,9 +39,10 @@ class TerminalJoinGuard {
 	 */
 	public function apply( SubmissionContext $ctx, ?int $now = null ): void {
 		$pass     = trim( SubmissionInput::string( $ctx, TerminalJoinPass::QUERY_VAR ) );
-		$terminal = '' !== $pass ? CertificateFormTarget::join_terminal( $ctx->form_id, $pass, $now ?? time() ) : 0;
+		$read     = '' !== $pass ? CertificateFormTarget::join_pass( $ctx->form_id, $pass, $now ?? time() ) : null;
+		$terminal = null === $read ? 0 : $read['terminal_id'];
 
-		if ( 0 === $terminal ) {
+		if ( null === $read ) {
 			if ( '' !== $pass ) {
 				throw new SubmissionRejected( array( 'message' => __( 'This sign-up link expired. Read the code on the event\'s terminal again.', 'ffcertificate' ) ) );
 			}
@@ -52,6 +53,10 @@ class TerminalJoinGuard {
 		}
 
 		$ctx->join_terminal = $terminal;
+		$ctx->join_target   = array(
+			'target_type' => $read['target_type'],
+			'target_id'   => $read['target_id'],
+		);
 		// A signed-in person already has the account the certificate links to.
 		if ( is_user_logged_in() ) {
 			return;

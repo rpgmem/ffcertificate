@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
+use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Core\TerminalJoinPass;
 use FreeFormCertificate\Frontend\CertificateFormTarget;
@@ -14,6 +15,8 @@ use FreeFormCertificate\Frontend\Submission\TerminalJoinAccount;
 use FreeFormCertificate\Frontend\Submission\TerminalJoinGuard;
 use FreeFormCertificate\Tests\Support\CallLog;
 use FreeFormCertificate\Tests\Support\FakeCredentials;
+use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Frontend\Submission\SuccessResponder::join_response
  */
 class TerminalJoinSubmissionTest extends TestCase {
+
+	use MockeryPHPUnitIntegration;
 
 	private const NOW = 1800000000;
 
@@ -80,7 +85,7 @@ class TerminalJoinSubmissionTest extends TestCase {
 	}
 
 	private function pass( int $form = self::FORM ): string {
-		return TerminalJoinPass::issue( 3, CertificateFormTarget::TYPE, $form, self::NOW );
+		return TerminalJoinPass::issue( 3, CertificateFormTarget::TYPE, $form, $form, self::NOW );
 	}
 
 	private function refusal( SubmissionContext $ctx ): string {
@@ -210,5 +215,69 @@ class TerminalJoinSubmissionTest extends TestCase {
 		$this->assertStringContainsString( 'You already have an account', $old['html'] );
 		$this->assertStringContainsString( 'm***@example.test', $old['html'] );
 		$this->assertStringNotContainsString( 'maria@example.test', $old['html'], 'the address is never shown in clear' );
+	}
+
+	// A booking's sign-up names the booking and the form (#2968): the pass
+	// opens the form even with the form's own switch off, and once the
+	// certificate is issued the stage links it to the booking and tells the
+	// Audience module, which records the presence.
+	public function test_a_bookings_sign_up_links_the_certificate_and_tells_the_booking(): void {
+		$this->terminal['join'] = '';
+		$ctx                    = $this->ctx(
+			array(
+				TerminalJoinPass::QUERY_VAR => TerminalJoinPass::issue( 3, 'audience_booking', 77, self::FORM, self::NOW ),
+				'ffc_join_password'         => self::PASSWORD,
+				'ffc_join_password_confirm' => self::PASSWORD,
+			)
+		);
+		$this->assertSame( '', $this->refusal( $ctx ) );
+		$this->assertSame(
+			array(
+				'target_type' => 'audience_booking',
+				'target_id'   => 77,
+			),
+			$ctx->join_target
+		);
+
+		Functions\when( 'wp_set_current_user' )->justReturn( null );
+		Functions\when( 'wp_set_auth_cookie' )->justReturn( null );
+		$ctx->submission_id = 9;
+		$ctx->join_account  = array(
+			'user_id' => 42,
+			'created' => true,
+		);
+		$repository = Mockery::mock( \FreeFormCertificate\Repositories\SubmissionRepository::class );
+		$repository->shouldReceive( 'update' )->once()->with( 9, array( 'audience_booking_id' => 77 ) )->andReturn( true );
+		Actions\expectDone( TerminalJoinAccount::SUBMITTED_ACTION )->once()->with( 'audience_booking', 77, 42, 3, 9 );
+
+		( new TerminalJoinAccount( $repository ) )->apply( $ctx );
+	}
+
+	public function test_a_reprint_or_a_form_sign_up_links_no_booking(): void {
+		Functions\when( 'wp_set_current_user' )->justReturn( null );
+		Functions\when( 'wp_set_auth_cookie' )->justReturn( null );
+		$repository = Mockery::mock( \FreeFormCertificate\Repositories\SubmissionRepository::class );
+		$repository->shouldNotReceive( 'update' );
+
+		$ctx                = new SubmissionContext();
+		$ctx->join_terminal = 3;
+		$ctx->join_target   = array(
+			'target_type' => CertificateFormTarget::TYPE,
+			'target_id'   => self::FORM,
+		);
+		$ctx->submission_id = 9;
+		$ctx->join_account  = array(
+			'user_id' => 42,
+			'created' => true,
+		);
+		Actions\expectDone( TerminalJoinAccount::SUBMITTED_ACTION )->once()->with( CertificateFormTarget::TYPE, self::FORM, 42, 3, 9 );
+		( new TerminalJoinAccount( $repository ) )->apply( $ctx );
+
+		$ctx->join_target = array(
+			'target_type' => 'audience_booking',
+			'target_id'   => 77,
+		);
+		$ctx->is_reprint  = true;
+		( new TerminalJoinAccount( $repository ) )->apply( $ctx );
 	}
 }

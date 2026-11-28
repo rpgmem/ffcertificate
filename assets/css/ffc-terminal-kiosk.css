@@ -875,6 +875,12 @@
 	font-size: var(--ffc-font-size-sm);
 }
 
+/* Why an event offers no sign-up for people without the app (#2968). */
+.ffc-terminal-queue-note {
+	color: var(--ffc-warning-text);
+	font-size: var(--ffc-font-size-sm);
+}
+
 .ffc-terminal-queue-add {
 	display: flex;
 	flex-direction: column;

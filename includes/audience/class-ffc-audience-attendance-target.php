@@ -110,16 +110,19 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 	}
 
 	/**
-	 * Where a person without the app signs up from the terminal (#2968):
-	 * nowhere yet. A booking takes sign-up through the certificate form
-	 * linked to it, which arrives with its own switch.
+	 * The form a person without the app signs up on from the terminal
+	 * (#2968): the certificate form linked to the booking, while its
+	 * "Accepts on-site sign-up" switch is on.
 	 *
-	 * @param int $target_id Id within the type.
-	 * @return string
+	 * @param int $target_id Booking id.
+	 * @return int
 	 */
-	public function terminal_join_url( int $target_id ): string {
-		unset( $target_id );
-		return '';
+	public function terminal_join_form( int $target_id ): int {
+		$booking = AudienceBookingReader::get_by_id( $target_id );
+		if ( null === $booking || ! AudienceCheckinPolicy::join_allowed( $booking ) ) {
+			return 0;
+		}
+		return AudienceCheckinPolicy::join_form( $booking );
 	}
 
 	/**

@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '26';
+	public const SCHEMA_REVISION = '27';
 
 	/**
 	 * Option holding the revision last applied.
@@ -386,6 +386,7 @@ class AudienceActivator {
             checkin_open tinyint(1) NOT NULL DEFAULT 0,
             checkin_qr tinyint(1) NOT NULL DEFAULT 1,
             checkin_terminal tinyint(1) NOT NULL DEFAULT 1,
+            checkin_join tinyint(1) NOT NULL DEFAULT 0,
             checkin_opens_before smallint(6) DEFAULT NULL COMMENT 'Minutes the check-in window opens before each day starts',
             checkin_closes_after smallint(6) DEFAULT NULL COMMENT 'Minutes the check-in window closes after each day ends',
             PRIMARY KEY (id),
@@ -1516,8 +1517,10 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'checkin_open', 'tinyint(1) NOT NULL DEFAULT 0', 'series_id' );
 		self::add_column_if_missing( $table_name, 'checkin_qr', 'tinyint(1) NOT NULL DEFAULT 1', 'checkin_open' );
 		self::add_column_if_missing( $table_name, 'checkin_terminal', 'tinyint(1) NOT NULL DEFAULT 1', 'checkin_qr' );
+		// On-site sign-up from the terminal's code (#2968), off by default.
+		self::add_column_if_missing( $table_name, 'checkin_join', 'tinyint(1) NOT NULL DEFAULT 0', 'checkin_terminal' );
 
-		return self::has_columns( $table_name, array( 'checkin_open', 'checkin_qr', 'checkin_terminal' ) );
+		return self::has_columns( $table_name, array( 'checkin_open', 'checkin_qr', 'checkin_terminal', 'checkin_join' ) );
 	}
 
 	/**

@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * test generates, so the reading goes through the one real verifier.
  *
  * @covers \FreeFormCertificate\Audience\AudienceCheckinPolicy
+ * @covers \FreeFormCertificate\Audience\AudienceTerminalJoinPresence
  * @covers \FreeFormCertificate\Audience\AudienceTerminalReading
  * @covers \FreeFormCertificate\Audience\AudienceTerminalRestController::sanitize_reading
  * @covers \FreeFormCertificate\Audience\AudienceTerminalRestController::sanitize_queue
@@ -434,6 +435,50 @@ class AudienceTerminalReadingTest extends TestCase {
 	 * @param int $closes_at Closes at.
 	 * @return array<string, mixed>
 	 */
+	/**
+	 * A booking that takes on-site sign-up through form 12 (#2968).
+	 */
+	private function taking_sign_up(): void {
+		$this->bookings[ self::BOOKING ]->checkin_join       = 1;
+		$this->bookings[ self::BOOKING ]->post_event_custom  = 1;
+		$this->bookings[ self::BOOKING ]->post_event_form_id = 12;
+	}
+
+	// A sign-up at the event records presence like a terminal reading, and
+	// enrols a person the booking did not expect (#2968).
+	public function test_a_sign_up_records_presence_and_admits_a_newcomer(): void {
+		$this->taking_sign_up();
+
+		$this->assertSame( 'recorded', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, self::USER, self::NOW ) );
+		$this->assertSame( 'terminal', $this->db->attendance[0]['method'] );
+
+		$this->assertSame( 'admitted', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 42, self::NOW ) );
+		$this->assertContains( 42, $this->db->members[ self::BOOKING ] );
+		$this->assertSame( 42, $this->db->attendance[1]['user_id'] );
+
+		$this->assertSame( 'already', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 42, self::NOW + 60 ) );
+	}
+
+	public function test_a_sign_up_records_nothing_the_booking_does_not_take(): void {
+		$this->assertSame( 'refused', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 42, self::NOW ), 'the switch is off' );
+
+		$this->taking_sign_up();
+		$this->bookings[ self::BOOKING ]->post_event_form_id = 0;
+		$this->assertSame( 'refused', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 42, self::NOW ), 'no linked form' );
+
+		$this->bookings[ self::BOOKING ]->post_event_form_id = 12;
+		$this->db->window = null;
+		$this->assertSame( 'refused', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 42, self::NOW ), 'check-in is not open' );
+
+		$this->assertSame( array( self::USER ), $this->db->members[ self::BOOKING ], 'nobody admitted' );
+		$this->assertSame( array(), $this->db->attendance );
+
+		// The action names a form's sign-up too; only a booking's records presence.
+		$this->db->window = $this->window( self::NOW - 600, self::NOW + 3600 );
+		\FreeFormCertificate\Audience\AudienceTerminalJoinPresence::on_submitted( 'certificate_form', self::BOOKING, 42, 3, 9 );
+		$this->assertSame( array(), $this->db->attendance );
+	}
+
 	private function window( int $opened_at, int $closes_at ): array {
 		return array(
 			'id'                 => 3,
@@ -559,6 +604,22 @@ class AudienceTerminalReadingTest extends TestCase {
 					return $this->attendance;
 				}
 				throw new \LogicException( 'Unknown query: ' . $query );
+			}
+
+			/**
+			 * A person admitted to a booking (#2968).
+			 *
+			 * @param string               $table  Table.
+			 * @param array<string, mixed> $data   Row.
+			 * @param mixed                $format Unused.
+			 * @return int|false
+			 */
+			public function insert( $table, $data, $format = null ) {
+				if ( 'wp_ffc_audience_booking_users' !== $table ) {
+					throw new \LogicException( 'Unknown insert into ' . $table );
+				}
+				$this->members[ (int) $data['booking_id'] ][] = (int) $data['user_id'];
+				return 1;
 			}
 
 			/**

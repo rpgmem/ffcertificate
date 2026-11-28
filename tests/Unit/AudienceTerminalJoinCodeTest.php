@@ -47,6 +47,18 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 		parent::setUp();
 		Monkey\setUp();
 		Functions\when( '__' )->returnArg();
+		// The form the sign-up is made on asks for a CPF/RF and an e-mail and
+		// sits on a published page (#2968).
+		Functions\when( 'get_post_meta' )->justReturn(
+			array(
+				array( 'name' => 'email', 'type' => 'email' ),
+				array( 'name' => 'cpf_rf', 'type' => 'text' ),
+			)
+		);
+		Functions\when( 'get_transient' )->justReturn( array( 'ffc_form:12' => 90 ) );
+		Functions\when( 'get_post_status' )->justReturn( 'publish' );
+		Functions\when( 'get_post_field' )->justReturn( '[ffc_form id="12"]' );
+		Functions\when( 'get_permalink' )->justReturn( 'https://example.com/event/' );
 		if ( ! EcdsaP256::available() ) {
 			$this->markTestSkipped( 'openssl has no P-256 here.' );
 		}
@@ -63,7 +75,7 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 		$this->key = $key;
 
 		$this->form = new class() implements TerminalTargetInterface {
-			public string $join_url = 'https://example.com/event/';
+			public int $join_form = 12;
 			public bool $open    = true;
 			public int $opens    = 0;
 			public int $closes   = 0;
@@ -85,8 +97,8 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 			public function terminal_title( int $target_id ): string {
 				return 'Workshop ' . $target_id;
 			}
-			public function terminal_join_url( int $target_id ): string {
-				return $this->join_url;
+			public function terminal_join_form( int $target_id ): int {
+				return $this->join_form;
 			}
 			public function terminal_entry( int $target_id, array $window, int $now ): array {
 				return array(
@@ -233,10 +245,10 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 	}
 
 	public function test_an_event_that_takes_no_sign_up_or_is_not_open_refuses(): void {
-		$this->form->join_url = '';
+		$this->form->join_form = 0;
 		$this->assertSame( 'ffc_join_not_accepted', $this->refusal( $this->code() ) );
 
-		$this->form->join_url = 'https://example.com/event/';
+		$this->form->join_form = 12;
 		$this->form->open    = false;
 		$this->assertSame( 'ffc_join_closed', $this->refusal( $this->code() ), 'check-in not opened' );
 
@@ -257,11 +269,18 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 		$this->assertStringStartsWith( 'https://example.com/event/?' . TerminalJoinPass::QUERY_VAR . '=', $target );
 
 		$pass = rawurldecode( substr( $target, strlen( 'https://example.com/event/?' . TerminalJoinPass::QUERY_VAR . '=' ) ) );
-		$this->assertSame( self::TERMINAL, TerminalJoinPass::terminal( $pass, 'certificate_form', 12, self::NOW + TerminalJoinPass::TTL - 1 ) );
-		$this->assertSame( 0, TerminalJoinPass::terminal( $pass, 'certificate_form', 12, self::NOW + TerminalJoinPass::TTL ), 'the pass expires' );
+		$this->assertSame(
+			array(
+				'terminal_id' => self::TERMINAL,
+				'target_type' => 'certificate_form',
+				'target_id'   => 12,
+			),
+			TerminalJoinPass::read( $pass, 12, self::NOW + TerminalJoinPass::TTL - 1 )
+		);
+		$this->assertNull( TerminalJoinPass::read( $pass, 12, self::NOW + TerminalJoinPass::TTL ), 'the pass expires' );
 
-		// The page went away between the check and the redirect.
-		$this->form->join_url = '';
+		// The sign-up went away between the check and the redirect.
+		$this->form->join_form = 0;
 		$this->assertSame( '', AudienceTerminalPage::join_target( $verified, self::NOW ) );
 	}
 

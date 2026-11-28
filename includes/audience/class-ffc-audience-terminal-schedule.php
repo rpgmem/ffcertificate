@@ -40,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-import-type TerminalRow from AudienceTerminalReader
  * @phpstan-import-type TerminalWindow from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-type PlannedWindow array{target: int|string, date: string, opens: int, closes: int}
- * @phpstan-type PlanEntry array{target: int|string, booking_id: int|string, title: string, place: string, date: string, opens: int, closes: int, opens_label: string, opens_time: string, closes_label: string, hours: string, open: bool, present: int, enrolled: int, ticket: bool, join: bool}
+ * @phpstan-type PlanEntry array{target: int|string, booking_id: int|string, title: string, place: string, date: string, opens: int, closes: int, opens_label: string, opens_time: string, closes_label: string, hours: string, open: bool, present: int, enrolled: int, ticket: bool, join: bool, join_note: string}
  */
 final class AudienceTerminalSchedule {
 
@@ -163,6 +163,7 @@ final class AudienceTerminalSchedule {
 					continue;
 				}
 				$entry = $found['target']->terminal_entry( $found['id'], $window, $now );
+				$join  = null !== AudienceTerminalJoinCode::join_page( $found['target'], $found['id'] );
 				$out[] = array(
 					'target'       => $key,
 					// The name the kiosk script read before #2890; a script
@@ -185,12 +186,36 @@ final class AudienceTerminalSchedule {
 					'ticket'       => ! empty( $entry['ticket'] ),
 					// Whether the terminal offers its on-site sign-up code
 					// while this entry is open (#2968).
-					'join'         => '' !== $found['target']->terminal_join_url( $found['id'] ),
+					'join'         => $join,
+					// Why an event offers no sign-up, for the operator
+					// menu (#2968); '' when it offers one or chose not to.
+					'join_note'    => $join ? '' : self::join_note( $found['target'], $found['id'] ),
 				);
 			}
 		}
 		usort( $out, static fn( array $a, array $b ): int => array( $a['opens'], is_int( $a['target'] ) ? 0 : 1, $a['target'] ) <=> array( $b['opens'], is_int( $b['target'] ) ? 0 : 1, $b['target'] ) );
 		return self::one_at_a_time( $out, $now );
+	}
+
+	/**
+	 * Why a booking offers no on-site sign-up (#2968): no certificate form
+	 * is linked to it, which is what the sign-up is. A form, whose own
+	 * switch says whether it takes sign-up, and a booking whose switch is
+	 * off by choice, need no note.
+	 *
+	 * @param \FreeFormCertificate\Core\TerminalTargetInterface $target    The target.
+	 * @param int                                               $target_id Id within the type.
+	 * @return string
+	 */
+	private static function join_note( $target, int $target_id ): string {
+		if ( ! $target instanceof AudienceAttendanceTarget ) {
+			return '';
+		}
+		$booking = AudienceBookingReader::get_by_id( $target_id );
+		if ( null === $booking || AudienceCheckinPolicy::join_form( $booking ) > 0 ) {
+			return '';
+		}
+		return __( 'No certificate form is linked to this event, so the terminal offers no sign-up for people without the app.', 'ffcertificate' );
 	}
 
 	/**

@@ -1249,6 +1249,14 @@
             plan.forEach(function (entry) {
                 var meta = [entry.place, entry.hours || entry.opens_label].filter(Boolean).join(' · ');
                 var item = queueItem(entry.title || '', meta);
+                // Why the event offers no sign-up for people without the
+                // app (#2968): the operator fixes it on the booking.
+                if (entry.join_note) {
+                    var note = el.ownerDocument.createElement('span');
+                    note.className = 'ffc-terminal-queue-note';
+                    note.textContent = entry.join_note;
+                    item.firstChild.appendChild(note);
+                }
                 if (entry.open) {
                     var now = el.ownerDocument.createElement('span');
                     now.className = 'ffc-terminal-chip';

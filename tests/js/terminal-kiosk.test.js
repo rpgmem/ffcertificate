@@ -6,7 +6,7 @@
  * device camera through BarcodeDetector (#2747); keeping the screen on
  * while it has an event (#2775).
  */
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import { loadScript } from './helpers.js';
 import { memoryIndexedDB } from './memory-indexeddb.js';
@@ -798,6 +798,22 @@ describe('reading', () => {
 		expect(el.querySelector('[data-ffc-terminal-part="queue-locked"]').hidden).toBe(true);
 		expect(el.querySelectorAll('[data-ffc-terminal-remove]')).toHaveLength(0, 'no Remove');
 		expect(document.activeElement).toBe(el.querySelector('[data-ffc-terminal-part="menu-close"]'));
+	});
+
+	it('tells the operator why an event offers no sign-up without the app (#2968)', async () => {
+		const c = paired({
+			'POST unlock': [200, { name: 'Ana L.', may_edit: false }],
+			'GET self': [200, { label: 'Gate', bookings: [11, 12], schedule: [
+				{ booking_id: 11, title: 'Workshop', hours: '09:00–11:00', open: true, join: false, join_note: 'No certificate form is linked.' },
+				{ booking_id: 12, title: 'Seminar', hours: '11:00–12:00', open: false, join: true, join_note: '' },
+			], expires_at: NOW + 7200, expires_label: 'later' }],
+		});
+		await c.controls.refreshSchedule();
+		await submit('FFO1OPERATOR');
+		const notes = el.querySelectorAll('[data-ffc-terminal-part="queue-list"] .ffc-terminal-queue-note');
+		expect(notes).toHaveLength(1);
+		expect(notes[0].textContent).toBe('No certificate form is linked.');
+		expect(notes[0].closest('.ffc-terminal-queue-item').textContent).toContain('Workshop');
 	});
 
 	it('turns an event terminal into one that follows a place, from Add event (#2900)', async () => {
@@ -2298,25 +2314,24 @@ describe('on-site sign-up code (#2968)', () => {
 		return run;
 	}
 
+	// The key, the fingerprint and the signature come from real WebCrypto,
+	// which settles outside the microtask flushes settle() waits for: wait
+	// for what the step produces instead of a number of flushes.
 	it('registers its key when the site holds another, then offers the code', async () => {
 		const { calls } = await registeredKey();
 		expect(node('join-open').hidden).toBe(true);
-		await settle();
+		await vi.waitFor(() => expect(calls.find((c) => 'POST' === c[0] && 'self/join-key' === c[1])).toBeTruthy());
 		const posted = calls.find((c) => 'POST' === c[0] && 'self/join-key' === c[1]);
-		expect(posted).toBeTruthy();
 		expect(posted[2].key).toMatch(/^[A-Za-z0-9_-]{87}$/);
-		await settle();
-		expect(node('join-open').hidden).toBe(false);
+		await vi.waitFor(() => expect(node('join-open').hidden).toBe(false));
 	});
 
 	it('shows a signed code the phone opens, and goes back to reading', async () => {
 		const { e } = await registeredKey();
-		await settle();
-		await settle();
+		await vi.waitFor(() => expect(node('join-open').hidden).toBe(false));
 		node('join-open').click();
-		await settle();
+		await vi.waitFor(() => expect(node('join-qr').innerHTML).toContain('<svg'));
 		expect(visible(el)).toEqual(['join']);
-		expect(node('join-qr').innerHTML).toContain('<svg');
 		expect(node('join-left').textContent).toBe('back in 1:00');
 		const close = e.timeouts.find((t) => 60000 === t[1]);
 		expect(close).toBeTruthy();
@@ -2327,9 +2342,9 @@ describe('on-site sign-up code (#2968)', () => {
 
 	it('offers no code for an event that does not take sign-up, or one not open', async () => {
 		const run = joinEnv({ schedule: [{ ...ENTRY, join: false }] }, { 'GET self': [200, { label: 'Gate', bookings: ['certificate_form:12'], schedule: [{ ...ENTRY, join: false }], expires_at: NOW + 86400, expires_label: 'later', join_key: 'whatever' }], 'POST self/join-key': [200, { join_key: 'other' }] });
+		await vi.waitFor(() => expect(run.calls.some((c) => 'self/join-key' === c[1])).toBe(true));
 		await settle();
 		expect(node('join-open').hidden).toBe(true);
-		expect(run.calls.some((c) => 'self/join-key' === c[1])).toBe(true);
 		node('join-open').click();
 		await settle();
 		expect(visible(el)).toEqual(['ready']);

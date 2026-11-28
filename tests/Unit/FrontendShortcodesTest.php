@@ -776,7 +776,7 @@ class FrontendShortcodesTest extends TestCase {
 	}
 
 	public function test_a_terminal_pass_adds_the_password_and_carries_the_pass(): void {
-		$_GET['ffc_join_pass'] = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'certificate_form', 5, time() );
+		$_GET['ffc_join_pass'] = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'certificate_form', 5, 5, time() );
 		$html                  = $this->render_join_form( array( 'enabled' => '1', 'join' => '1' ) );
 
 		$this->assertStringContainsString( 'name="ffc_join_pass" value="' . $_GET['ffc_join_pass'] . '"', $html );
@@ -803,7 +803,7 @@ class FrontendShortcodesTest extends TestCase {
 		$_GET['ffc_join_pass'] = 'fake-expired-pass';
 		$this->assertStringContainsString( 'sign-up link expired', $this->render_join_form( array( 'enabled' => '1', 'join' => '1', 'only' => '1' ) ) );
 
-		$_GET['ffc_join_pass'] = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'certificate_form', 5, time() );
+		$_GET['ffc_join_pass'] = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'certificate_form', 5, 5, time() );
 		$this->assertStringContainsString( '<form', $this->render_join_form( array( 'enabled' => '1', 'join' => '1', 'only' => '1' ) ) );
 	}
 
