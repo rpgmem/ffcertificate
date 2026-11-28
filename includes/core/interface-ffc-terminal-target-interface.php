@@ -26,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-type TerminalWindow array{date: string, opens: int, closes: int}
  * @phpstan-type TerminalEntry array{title: string, place: string, hours: string, open: bool, closes: int, present: int, enrolled: int, ticket?: bool}
  * @phpstan-type TerminalReading array{user_id: int, name: string, ticket: bool, at: int, terminal_id: int, queued: bool, ticket_code: string}
+ * @phpstan-type TerminalOffer array{id: int, title: string, location_ids: list<string>, opens: int, closes: int}
  * @phpstan-type TerminalCheckouts array{required: bool, pending: list<array{user_id: int, since: int}>, done: list<array{user_id: int, since: int, at: int}>}
  */
 interface TerminalTargetInterface extends AttendanceTargetInterface {
@@ -92,6 +93,29 @@ interface TerminalTargetInterface extends AttendanceTargetInterface {
 	 * @return int
 	 */
 	public function terminal_join_form( int $target_id ): int;
+
+	/**
+	 * Why a target offers no on-site sign-up, for the operator's plan
+	 * (#2981), or '' when there is nothing to explain: the target takes
+	 * sign-up, or its own switch is off by choice.
+	 *
+	 * @param int $target_id Id within the type.
+	 * @return string
+	 */
+	public function terminal_join_note( int $target_id ): string;
+
+	/**
+	 * The targets of this type a terminal paired to a place may hold, open
+	 * now or within the next days, soonest first (#2981): the list the
+	 * pairing and queue screens offer by GPS location.
+	 *
+	 * A type the terminal module lists another way returns none.
+	 *
+	 * @param int $now  Unix time.
+	 * @param int $days How many days ahead.
+	 * @return list<TerminalOffer>
+	 */
+	public function terminal_offered( int $now, int $days ): array;
 
 	/**
 	 * Whether the target counts a person only once they check out (#2974).

@@ -34,6 +34,15 @@ class AttendanceTargetRegistry {
 	private static array $factories = array();
 
 	/**
+	 * Targets already built, by type (#2981). A target holds no state of its
+	 * own, so one instance serves the whole request: a sync of a hundred
+	 * readings builds it once, not a hundred times.
+	 *
+	 * @var array<string, AttendanceTargetInterface|null>
+	 */
+	private static array $instances = array();
+
+	/**
 	 * Register (or replace) the factory for a target type.
 	 *
 	 * @param string   $type    Stable type id (matches the target's `type()`).
@@ -42,6 +51,7 @@ class AttendanceTargetRegistry {
 	 */
 	public static function register( string $type, callable $factory ): void {
 		self::$factories[ $type ] = $factory;
+		unset( self::$instances[ $type ] );
 	}
 
 	/**
@@ -65,8 +75,11 @@ class AttendanceTargetRegistry {
 		if ( ! isset( self::$factories[ $type ] ) ) {
 			return null;
 		}
-		$target = ( self::$factories[ $type ] )();
-		return $target instanceof AttendanceTargetInterface && $target->type() === $type ? $target : null;
+		if ( ! array_key_exists( $type, self::$instances ) ) {
+			$target                   = ( self::$factories[ $type ] )();
+			self::$instances[ $type ] = $target instanceof AttendanceTargetInterface && $target->type() === $type ? $target : null;
+		}
+		return self::$instances[ $type ];
 	}
 
 	/**
@@ -89,6 +102,22 @@ class AttendanceTargetRegistry {
 	}
 
 	/**
+	 * Every registered target a terminal can read (#2981).
+	 *
+	 * @return list<TerminalTargetInterface>
+	 */
+	public static function terminals(): array {
+		$out = array();
+		foreach ( array_keys( self::$factories ) as $type ) {
+			$target = self::get( $type );
+			if ( $target instanceof TerminalTargetInterface ) {
+				$out[] = $target;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Registered type ids.
 	 *
 	 * @return list<string>
@@ -104,5 +133,6 @@ class AttendanceTargetRegistry {
 	 */
 	public static function reset(): void {
 		self::$factories = array();
+		self::$instances = array();
 	}
 }

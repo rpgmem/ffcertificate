@@ -541,6 +541,27 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	}
 
 	/**
+	 * None: a form's own switch says whether it takes sign-up.
+	 *
+	 * @param int $target_id Form id.
+	 * @return string
+	 */
+	public function terminal_join_note( int $target_id ): string {
+		return '';
+	}
+
+	/**
+	 * The forms a terminal at a place may take, {@see self::offered()}.
+	 *
+	 * @param int $now  Unix time.
+	 * @param int $days How many days ahead.
+	 * @return list<array{id: int, title: string, location_ids: list<string>, opens: int, closes: int}>
+	 */
+	public function terminal_offered( int $now, int $days ): array {
+		return self::offered( $now, $days );
+	}
+
+	/**
 	 * The terminal a sign-up pass names for a form (#2968); 0 when the pass
 	 * is not one for this form.
 	 *
