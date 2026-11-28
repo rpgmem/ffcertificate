@@ -290,7 +290,7 @@ final class CertificateTerminalReadingRepository {
 			)
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-		return array_values( array_map( 'intval', is_array( $found ) ? $found : array() ) );
+		return array_values( array_map( static fn( $id ): int => is_numeric( $id ) ? (int) $id : 0, is_array( $found ) ? $found : array() ) );
 	}
 
 	/**
