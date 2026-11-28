@@ -260,6 +260,17 @@ final class AudienceTerminalPage {
 			$now      = time();
 			$verified = AudienceTerminalJoinCode::verify( $join, $now );
 			$target   = is_array( $verified ) ? self::join_target( $verified, $now ) : '';
+			if ( is_wp_error( $verified ) ) {
+				// The page is public, so the log folds repeats, and a code
+				// whose signature did not verify names no terminal: its id
+				// is whatever the sender wrote (#2973).
+				$data = $verified->get_error_data();
+				\FreeFormCertificate\Core\TerminalJoinRefusals::record(
+					(string) $verified->get_error_code(),
+					array( 'terminal_id' => is_array( $data ) && isset( $data['terminal_id'] ) ? (int) $data['terminal_id'] : 0 ),
+					$now
+				);
+			}
 			if ( '' !== $target ) {
 				// The code lives a rotation; the page takes it from here
 				// with a pass that lives long enough to fill in a form.

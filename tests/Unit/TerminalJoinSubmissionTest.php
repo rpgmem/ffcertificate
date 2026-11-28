@@ -184,10 +184,25 @@ class TerminalJoinSubmissionTest extends TestCase {
 	}
 
 	public function test_an_expired_or_foreign_pass_is_refused(): void {
+		ActivityLogBuffer::stub_functions();
+		ActivityLogBuffer::reset();
+		Functions\when( 'get_option' )->alias( static fn( $key, $default = false ) => 'ffc_settings' === $key ? ActivityLogBuffer::ENABLED_SETTINGS : $default );
+
 		$this->assertStringContainsString( 'sign-up link expired', $this->refusal( $this->ctx( array( TerminalJoinPass::QUERY_VAR => $this->pass( self::FORM + 1 ) ) ) ) );
 
 		$this->terminal['join'] = '';
 		$this->assertStringContainsString( 'sign-up link expired', $this->refusal( $this->ctx( array( TerminalJoinPass::QUERY_VAR => $this->pass() ) ) ), 'the form stopped taking sign-up' );
+
+		$refused = array_values( array_filter( ActivityLogBuffer::contexts(), static fn( array $row ) => 'terminal_join_refused' === $row['action'] ) );
+		$this->assertSame(
+			array(
+				'reason'  => 'pass_expired',
+				'form_id' => self::FORM,
+			),
+			$refused[0]['context'] ?? null,
+			'the refusal is logged once; the second folds into the window'
+		);
+		$this->assertCount( 1, $refused );
 	}
 
 	public function test_a_form_that_opens_only_from_the_terminal_needs_a_pass_or_an_invitation(): void {

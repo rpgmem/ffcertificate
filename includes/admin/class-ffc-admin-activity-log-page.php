@@ -391,6 +391,7 @@ class AdminActivityLogPage {
 			'terminal_events_changed'                      => __( 'Terminal Events Changed', 'ffcertificate' ),
 			'terminal_certificate_issued'                  => __( 'Certificate Issued at the Terminal', 'ffcertificate' ),
 			'terminal_join_signup'                         => __( 'Sign-up at the Event', 'ffcertificate' ),
+			'terminal_join_refused'                        => __( 'Sign-up at the Event Refused', 'ffcertificate' ),
 			'terminal_certificate_awaiting_data'           => __( 'Terminal Certificate Awaiting Data', 'ffcertificate' ),
 			'scheduled_task_failed'                        => __( 'Scheduled Task Failed', 'ffcertificate' ),
 

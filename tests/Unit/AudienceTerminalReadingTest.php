@@ -479,6 +479,31 @@ class AudienceTerminalReadingTest extends TestCase {
 		$this->assertSame( array(), $this->db->attendance );
 	}
 
+	// A refused admission is logged, so the operator sees it (#2973).
+	public function test_a_refused_admission_is_logged(): void {
+		\FreeFormCertificate\Tests\Support\ActivityLogBuffer::stub_functions();
+		\FreeFormCertificate\Tests\Support\ActivityLogBuffer::reset();
+		$this->options['ffc_settings'] = \FreeFormCertificate\Tests\Support\ActivityLogBuffer::ENABLED_SETTINGS;
+		// ActivityLogBuffer answers the sensitive-key cache; the booking stays cached as in setUp().
+		Functions\when( 'wp_cache_get' )->alias(
+			fn( $key ) => 'ffc_sensitive_field_keys_dynamic' === $key ? array() : ( 1 === preg_match( '/^id_(\d+)$/', (string) $key, $m ) && isset( $this->bookings[ (int) $m[1] ] ) ? $this->bookings[ (int) $m[1] ] : false )
+		);
+		Functions\when( 'get_transient' )->justReturn( false );
+		Functions\when( 'set_transient' )->justReturn( true );
+
+		\FreeFormCertificate\Audience\AudienceTerminalJoinPresence::on_submitted( 'audience_booking', self::BOOKING, 42, 3, 9 );
+
+		$logged = \FreeFormCertificate\Tests\Support\ActivityLogBuffer::contexts();
+		$this->assertSame( 'terminal_join_refused', $logged[0]['action'] ?? null );
+		$this->assertSame(
+			array(
+				'reason'     => 'booking_refused',
+				'booking_id' => self::BOOKING,
+			),
+			$logged[0]['context']
+		);
+	}
+
 	private function window( int $opened_at, int $closes_at ): array {
 		return array(
 			'id'                 => 3,

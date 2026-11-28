@@ -162,6 +162,10 @@ class Loader {
 		);
 		// The link that completes a certificate a terminal could not issue.
 		\FreeFormCertificate\Frontend\CertificateCompletionLink::register();
+		// Says on a trashed or restored submission's log entry that a
+		// terminal issued it, which is how an on-site sign-up is undone
+		// (#2973). Default priority: nothing else adds to that context.
+		add_filter( 'ffc_submission_log_context', array( \FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::class, 'log_context' ), 10, 2 );
 
 		// Ensure activity_log schema is healed. Installs created in a
 		// pre-`action`-column plugin version skipped dbDelta on every
