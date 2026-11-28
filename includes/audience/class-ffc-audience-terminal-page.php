@@ -761,6 +761,17 @@ final class AudienceTerminalPage {
 						'overlap'        => __( 'Crosses %1$s: it starts when that one closes, at %2$s.', 'ffcertificate' ),
 						'chooseLocation' => __( 'Choose a place.', 'ffcertificate' ),
 					),
+					'checkouts'         => array(
+						/* translators: %d: people who still owe a check-out */
+						'pending' => __( 'Still to check out: %d', 'ffcertificate' ),
+						'none'    => __( 'Nobody owes a check-out.', 'ffcertificate' ),
+						/* translators: %d: people who checked out */
+						'done'    => __( 'Checked out: %d', 'ffcertificate' ),
+						/* translators: %s: time of the check-in */
+						'since'   => __( 'In at %s', 'ffcertificate' ),
+						/* translators: 1: time of the check-in, 2: time of the check-out */
+						'inOut'   => __( 'In at %1$s · out at %2$s', 'ffcertificate' ),
+					),
 					'queueEdit'         => array(
 						'now'           => __( 'Now', 'ffcertificate' ),
 						'remove'        => __( 'Remove', 'ffcertificate' ),

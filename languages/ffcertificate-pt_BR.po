@@ -38430,3 +38430,55 @@ msgstr "e fecha depois do encerramento"
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "and closes after it ends"
 msgstr "e fecha depois do fim"
+
+#: templates/public/terminal/kiosk.php
+msgid "Check-outs"
+msgstr "Saídas"
+
+#: templates/public/terminal/kiosk.php
+msgid "Who checked in at an open event that asks for a check-out and has not checked out yet. Those who did are folded under each event."
+msgstr "Quem fez check-in num evento aberto que pede saída e ainda não registrou a saída. Quem já registrou fica recolhido sob cada evento."
+
+#. translators: %d: people who still owe a check-out
+#: includes/audience/class-ffc-audience-terminal-page.php
+#, php-format
+msgid "Still to check out: %d"
+msgstr "Ainda sem saída: %d"
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "Nobody owes a check-out."
+msgstr "Ninguém deve registrar saída."
+
+#. translators: %d: people who checked out
+#: includes/audience/class-ffc-audience-terminal-page.php
+#, php-format
+msgid "Checked out: %d"
+msgstr "Saída registrada: %d"
+
+#. translators: %s: time of the check-in
+#: includes/audience/class-ffc-audience-terminal-page.php
+#, php-format
+msgid "In at %s"
+msgstr "Entrada às %s"
+
+#. translators: 1: time of the check-in, 2: time of the check-out
+#: includes/audience/class-ffc-audience-terminal-page.php
+#, php-format
+msgid "In at %1$s · out at %2$s"
+msgstr "Entrada às %1$s · saída às %2$s"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Requires check-out, on the Check-in tab, makes a day count only once the person checks in and checks out. Choose when the check-out is accepted: Minimum stay, the recommended rule, opens it a number of minutes after each person's own check-in, so it holds when the event runs late or ends early; Window at the end opens it some minutes before each day ends and closes it some minutes after. The check-out never stays open past the day's check-in window, and each day of an event over several days needs its own check-in and check-out."
+msgstr "Exige registro de saída, na aba Check-in, faz um dia contar só depois que a pessoa faz o check-in e registra a saída. Escolha quando a saída é aceita: Tempo mínimo, a regra recomendada, abre a saída alguns minutos depois do check-in de cada pessoa, por isso vale quando o evento atrasa ou termina antes; Janela no fim abre a saída alguns minutos antes do fim de cada dia e a fecha alguns minutos depois. A saída nunca fica aberta além da janela de check-in do dia, e cada dia de um evento de vários dias pede seu próprio check-in e sua própria saída."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The person checks out by showing the app's presence code to the terminal again; nothing else is asked. A reading too early says when the check-out opens, and one after it closed is refused. On the Participants tab a day still waiting shows Check-out pending; Register check-out records it by hand at the check-out time typed above the list, and Close check-in can register the check-out of everyone still pending at one time, or leave them pending. On the minimum-stay rule, anyone whose stay that time does not complete stays pending. A day without its check-out counts toward no attendance rule and earns no post-event invitation. Every check-out is in the activity log, with who recorded it."
+msgstr "A pessoa registra a saída mostrando de novo o código de presença do app ao terminal; nada mais é pedido. Uma leitura cedo demais diz quando a saída abre, e uma depois que ela fechou é recusada. Na aba Participantes, um dia ainda esperando mostra Saída pendente; Registrar saída a registra à mão no horário da saída digitado acima da lista, e Encerrar check-in pode registrar a saída de todos os pendentes num mesmo horário, ou deixá-los pendentes. Na regra de tempo mínimo, quem não completa o tempo naquele horário continua pendente. Um dia sem saída não conta para nenhuma regra de presença nem gera convite pós-evento. Toda saída fica no log de atividades, com quem a registrou."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "At the terminal, the operator menu lists who still owes a check-out at each open event that requires one, by short name and check-in time, with those who already checked out folded under each event. The list is fetched when the menu opens, needs an operator who may run check-ins, and leaves the terminal when the menu locks."
+msgstr "No terminal, o menu do operador lista quem ainda deve registrar a saída em cada evento aberto que a exige, pelo nome curto e pelo horário do check-in, com quem já registrou recolhido sob cada evento. A lista é buscada quando o menu abre, pede um operador que possa fazer check-in e sai do terminal quando o menu se fecha."
+
+#: includes/settings/views/documentation/forms-terminal.php
+msgid "Requires check-out, on the Terminal tab, issues the certificate only at the check-out. The first reading checks the person in and makes every check, a ticket included; the second, once the check-out opens, issues the certificate dated by the check-in, or waits on profile data as any reading does. The rule is the one an event's Check-in tab offers: Minimum stay, recommended, counted from each person's own check-in, or Window at the end, around the form's closing time. The readings screen shows a check-in still waiting as Awaiting check-out, and the terminal's operator menu lists who owes one."
+msgstr "Exige registro de saída, na aba Terminal, emite o certificado só na saída. A primeira leitura faz o check-in da pessoa e todas as verificações, ingresso incluído; a segunda, quando a saída abre, emite o certificado com a data do check-in, ou espera dados do perfil como qualquer leitura. A regra é a que a aba Check-in de um evento oferece: Tempo mínimo, recomendada, contada a partir do check-in de cada pessoa, ou Janela no fim, em torno do horário de encerramento do formulário. A tela de leituras mostra um check-in ainda esperando como Aguardando saída, e o menu do operador do terminal lista quem deve registrá-la."

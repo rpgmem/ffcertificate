@@ -369,6 +369,38 @@ final class CertificateTerminalReadingRepository {
 	}
 
 	/**
+	 * The readings of a form taken in one stretch that still owe a check-out
+	 * or already have one (#2974), in the order they were read, at most 500.
+	 *
+	 * @param int $form_id Form id.
+	 * @param int $from    First moment, inclusive.
+	 * @param int $to      Last moment, inclusive.
+	 * @return list<ReadingRow>
+	 */
+	public static function checkouts_between( int $form_id, int $from, int $to ): array {
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE form_id = %d AND read_at BETWEEN %d AND %d AND ( result = %s OR checked_out_at IS NOT NULL ) ORDER BY read_at ASC, id ASC LIMIT 500',
+				CertificateTerminalActivator::table(),
+				$form_id,
+				$from,
+				$to,
+				self::AWAITING_CHECKOUT
+			),
+			ARRAY_A
+		);
+		$out  = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			if ( is_array( $row ) ) {
+				$out[] = self::shape( $row );
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Record a person's check-out on their reading of a form (#2974), once.
 	 *
 	 * @param int $reading_id Reading id.

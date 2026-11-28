@@ -100,6 +100,9 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 			public function terminal_join_form( int $target_id ): int {
 				return $this->join_form;
 			}
+			public function terminal_checkouts( int $target_id, array $window ): array {
+				return array( 'required' => false, 'pending' => array(), 'done' => array() );
+			}
 			public function terminal_entry( int $target_id, array $window, int $now ): array {
 				return array(
 					'title'    => 'Workshop ' . $target_id,

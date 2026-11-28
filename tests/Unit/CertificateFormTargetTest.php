@@ -631,6 +631,46 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertCount( 1, $this->saved );
 	}
 
+	public function test_the_operator_menu_learns_who_owes_the_check_out_and_who_checked_out(): void {
+		$window = array(
+			'date'   => '2027-01-15',
+			'opens'  => self::NOW - 3600,
+			'closes' => self::NOW + 7200,
+		);
+		$none = $this->target()->terminal_checkouts( self::FORM, $window );
+		$this->assertFalse( $none['required'], 'a form that issues at the check-in owes no check-out' );
+		$this->assertSame( array(), $none['pending'] );
+
+		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
+			'enabled'           => '1',
+			'checkout'          => '1',
+			'checkout_rule'     => 'stay',
+			'checkout_min_stay' => '30',
+		);
+		$this->target()->terminal_read( self::FORM, $this->reading() );
+		$list = $this->target()->terminal_checkouts( self::FORM, $window );
+		$this->assertTrue( $list['required'] );
+		$this->assertSame( array( array( 'user_id' => self::USER, 'since' => self::NOW ) ), $list['pending'] );
+		$this->assertSame( array(), $list['done'] );
+
+		$this->target()->terminal_read( self::FORM, array( 'at' => self::NOW + 1800 ) + $this->reading() );
+		$list = $this->target()->terminal_checkouts( self::FORM, $window );
+		$this->assertSame( array(), $list['pending'] );
+		$this->assertSame(
+			array(
+				array(
+					'user_id' => self::USER,
+					'since'   => self::NOW,
+					'at'      => self::NOW + 1800,
+				),
+			),
+			$list['done']
+		);
+
+		$elsewhere = array( 'opens' => self::NOW + 3600 ) + $window;
+		$this->assertSame( array(), $this->target()->terminal_checkouts( self::FORM, $elsewhere )['done'], 'a reading outside the window is not listed' );
+	}
+
 	public function test_a_check_out_after_the_form_closes_is_refused(): void {
 		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
 			'enabled'               => '1',
@@ -1084,6 +1124,16 @@ class CertificateFormTargetTest extends TestCase {
 
 			public function get_results( string $sql, $output = null ) {
 				$out = array();
+				// The readings of a stretch that owe or have a check-out (#2974).
+				if ( 1 === preg_match( '/form_id = (\d+) AND read_at BETWEEN (\d+) AND (\d+) AND \( result = \'(\w+)\' OR checked_out_at IS NOT NULL \)/', $sql, $m ) ) {
+					foreach ( $this->rows as $row ) {
+						if ( (int) $row['form_id'] === (int) $m[1] && (int) $row['read_at'] >= (int) $m[2] && (int) $row['read_at'] <= (int) $m[3]
+							&& ( $row['result'] === $m[4] || null !== ( $row['checked_out_at'] ?? null ) ) ) {
+							$out[] = $row;
+						}
+					}
+					return $out;
+				}
 				if ( 1 === preg_match( '/user_id = (\d+) AND result = \'(\w+)\' AND read_at >= (\d+)/', $sql, $m ) ) {
 					foreach ( $this->rows as $row ) {
 						if ( (int) $row['user_id'] === (int) $m[1] && $row['result'] === $m[2] && (int) $row['read_at'] >= (int) $m[3] ) {

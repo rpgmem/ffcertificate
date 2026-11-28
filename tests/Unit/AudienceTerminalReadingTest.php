@@ -538,6 +538,46 @@ class AudienceTerminalReadingTest extends TestCase {
 		$this->assertSame( 'Attendance for the day is already complete, with the check-out at 08:00.', $again['message'] );
 	}
 
+	public function test_the_operator_menu_learns_who_owes_the_check_out_on_the_day(): void {
+		$target = new \FreeFormCertificate\Audience\AudienceAttendanceTarget();
+		$this->db->window = $this->window( self::NOW - 3600, self::NOW + 4 * 3600 );
+		$this->read( $this->code( self::BOOKING ) );
+		$day = (string) $this->db->attendance[0]['attendance_date'];
+		$win = array(
+			'date'   => $day,
+			'opens'  => self::NOW - 3600,
+			'closes' => self::NOW + 4 * 3600,
+		);
+		$this->assertFalse( $target->terminal_checkouts( self::BOOKING, $win )['required'], 'an event that counts the check-in alone owes nothing' );
+
+		$this->bookings[ self::BOOKING ]->checkout_required = 1;
+		$this->bookings[ self::BOOKING ]->checkout_rule     = 'stay';
+		$this->bookings[ self::BOOKING ]->checkout_min_stay = 0;
+		$list = $target->terminal_checkouts( self::BOOKING, $win );
+		$this->assertTrue( $list['required'] );
+		$this->assertSame( array(), $list['pending'], 'a check-in taken before the event required a check-out owes none' );
+
+		$this->db->attendance = array();
+		$in_at                = self::NOW - 1800;
+		$this->queued( $this->code( self::BOOKING, '', $in_at ), $in_at );
+		$list = $target->terminal_checkouts( self::BOOKING, $win );
+		$this->assertSame( array( array( 'user_id' => self::USER, 'since' => $in_at ) ), $list['pending'] );
+
+		$this->read( $this->code( self::BOOKING ) );
+		$list = $target->terminal_checkouts( self::BOOKING, $win );
+		$this->assertSame( array(), $list['pending'] );
+		$this->assertSame(
+			array(
+				array(
+					'user_id' => self::USER,
+					'since'   => $in_at,
+					'at'      => self::NOW,
+				),
+			),
+			$list['done']
+		);
+	}
+
 	public function test_a_check_out_after_its_window_is_refused(): void {
 		$this->bookings[ self::BOOKING ]->checkout_required     = 1;
 		$this->bookings[ self::BOOKING ]->checkout_rule         = 'window';

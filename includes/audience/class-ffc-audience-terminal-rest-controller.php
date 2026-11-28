@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
+use FreeFormCertificate\Core\AttendanceTargetRegistry;
 use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\ClientIpResolver;
 use FreeFormCertificate\Core\DateFormatter;
@@ -324,6 +325,25 @@ class AudienceTerminalRestController {
 						'type'              => 'string',
 						'required'          => true,
 						'sanitize_callback' => array( AudiencePresenceRestController::class, 'sanitize_b64' ),
+					),
+				),
+			)
+		);
+
+		// Who still owes a check-out at the terminal's open events (#2974),
+		// for its operator menu, on an operator's code.
+		register_rest_route(
+			self::NAMESPACE,
+			'/' . self::REST_BASE . '/self/checkouts',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'self_checkouts' ),
+				'permission_callback' => array( $this, 'check_terminal_permission' ),
+				'args'                => array(
+					'code' => array(
+						'type'              => 'string',
+						'required'          => true,
+						'sanitize_callback' => array( self::class, 'sanitize_reading' ),
 					),
 				),
 			)
@@ -881,6 +901,79 @@ class AudienceTerminalRestController {
 			200,
 			array( 'Cache-Control' => 'no-store' )
 		);
+	}
+
+	/**
+	 * Who still owes a check-out at the calling terminal's events that have
+	 * opened and not closed, and who already checked out (#2974), for its
+	 * operator menu, on the code of an operator who may run check-ins.
+	 *
+	 * Only events that require a check-out are listed. A person is named as
+	 * the terminal names them on a reading, by their short name; nothing of
+	 * it is kept on the terminal.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function self_checkouts( \WP_REST_Request $request ) {
+		$terminal = self::terminal_of( $request );
+		if ( null === $terminal ) {
+			return self::not_paired();
+		}
+		$operator = self::operator_of( $request );
+		if ( is_wp_error( $operator ) ) {
+			return $operator;
+		}
+		$now      = time();
+		$terminal = AudienceTerminalLocation::follow( $terminal, $now );
+		$events   = array();
+		foreach ( AudienceTerminalSchedule::plan( $terminal, $now ) as $entry ) {
+			$found = $entry['opens'] <= $now ? AttendanceTargetRegistry::terminal( $entry['target'] ) : null;
+			if ( null === $found ) {
+				continue;
+			}
+			$list = $found['target']->terminal_checkouts(
+				$found['id'],
+				array(
+					'date'   => $entry['date'],
+					'opens'  => $entry['opens'],
+					'closes' => $entry['closes'],
+				)
+			);
+			if ( ! $list['required'] ) {
+				continue;
+			}
+			$events[] = array(
+				'target'  => $entry['target'],
+				'title'   => $entry['title'],
+				'pending' => self::checkout_people( $list['pending'] ),
+				'done'    => self::checkout_people( $list['done'] ),
+			);
+		}
+		return new \WP_REST_Response( array( 'events' => $events ), 200, array( 'Cache-Control' => 'no-store' ) );
+	}
+
+	/**
+	 * People of a check-out list by their short name, with their check-in
+	 * and, once they have one, their check-out as times of day.
+	 *
+	 * @param list<array{user_id: int, since: int, at?: int}> $people People.
+	 * @return list<array{name: string, since: string, at: string}>
+	 */
+	private static function checkout_people( array $people ): array {
+		$out = array();
+		foreach ( $people as $person ) {
+			$user = get_userdata( $person['user_id'] );
+			if ( ! $user instanceof \WP_User ) {
+				continue;
+			}
+			$out[] = array(
+				'name'  => AudiencePresenceAttestation::display_name( $user ),
+				'since' => DateFormatter::format_time( $person['since'] ),
+				'at'    => isset( $person['at'] ) ? DateFormatter::format_time( $person['at'] ) : '',
+			);
+		}
+		return $out;
 	}
 
 	/**

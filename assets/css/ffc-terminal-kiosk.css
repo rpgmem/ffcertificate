@@ -1016,6 +1016,33 @@ label.ffc-terminal-setup-choice {
 	font-size: var(--ffc-font-size-sm);
 }
 
+/* The check-outs card of the operator menu (#2974): who still owes one,
+   and, folded under each event, who checked out. */
+.ffc-terminal-checkouts {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-md);
+}
+
+.ffc-terminal-checkout-event {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-xs);
+}
+
+.ffc-terminal-checkout-event h4 {
+	margin: 0;
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal-checkout-done summary {
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	font-weight: 600;
+}
+
 @media (max-width: 900px) {
 	.ffc-terminal-setup-form {
 		grid-template-columns: minmax(0, 1fr);

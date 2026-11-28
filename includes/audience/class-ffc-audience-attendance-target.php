@@ -36,6 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-import-type TerminalWindow from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-import-type TerminalEntry from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-import-type TerminalReading from \FreeFormCertificate\Core\TerminalTargetInterface
+ * @phpstan-import-type TerminalCheckouts from \FreeFormCertificate\Core\TerminalTargetInterface
  */
 final class AudienceAttendanceTarget implements TerminalTargetInterface {
 
@@ -124,6 +125,47 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 			return 0;
 		}
 		return AudienceCheckinPolicy::join_form( $booking );
+	}
+
+	/**
+	 * Who owes a check-out on one day of the booking, and who checked out
+	 * (#2974). Readings that never needed one, from a day the booking did
+	 * not yet require it, are in neither list.
+	 *
+	 * @param int   $target_id Booking id.
+	 * @param array $window    One of the booking's windows.
+	 * @phpstan-param TerminalWindow $window
+	 * @return TerminalCheckouts
+	 */
+	public function terminal_checkouts( int $target_id, array $window ): array {
+		$out     = array(
+			'required' => false,
+			'pending'  => array(),
+			'done'     => array(),
+		);
+		$booking = AudienceBookingReader::get_by_id( $target_id );
+		if ( null === $booking || ! AudienceCheckoutPolicy::required( $booking ) ) {
+			return $out;
+		}
+		$out['required'] = true;
+		foreach ( AudienceAttendanceReader::for_day( $target_id, $window['date'] ) as $row ) {
+			if ( null === $row['user_id'] || ! $row['checkout_due'] ) {
+				continue;
+			}
+			if ( null === $row['checked_out_at'] ) {
+				$out['pending'][] = array(
+					'user_id' => $row['user_id'],
+					'since'   => $row['checked_at'],
+				);
+				continue;
+			}
+			$out['done'][] = array(
+				'user_id' => $row['user_id'],
+				'since'   => $row['checked_at'],
+				'at'      => $row['checked_out_at'],
+			);
+		}
+		return $out;
 	}
 
 	/**
