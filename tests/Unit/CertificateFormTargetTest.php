@@ -485,6 +485,16 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertSame( array( 'school' ), $this->notified[0]['missing'] );
 	}
 
+	public function test_a_reading_that_waits_on_data_reads_the_persons_row_no_more_than_it_needs(): void {
+		$this->user_meta[ self::USER ] = array();
+
+		$this->target()->terminal_read( self::FORM, $this->reading() );
+
+		// Once to decide, once to reserve the code; the write reuses the
+		// first read instead of reading the row again (#2981).
+		$this->assertSame( 2, $this->db->person_reads );
+	}
+
 	public function test_a_second_reading_that_still_waits_sends_no_second_email(): void {
 		$this->meta[ self::FORM ]['_ffc_form_fields'][] = array(
 			'name'     => 'school',
@@ -705,6 +715,8 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertNotSame( '', $sealed );
 		$this->assertStringNotContainsString( self::CPF, $sealed, 'what was typed is kept encrypted' );
 		$this->assertStringNotContainsString( 'EMEF', $sealed );
+		$closes = gmmktime( 12, 0, 0, 1, 15, 2027 );
+		$this->assertGreaterThanOrEqual( $closes - time() + DAY_IN_SECONDS - 5, $transients->ttl[ 'ffc_checkout_join_' . self::FORM . '_' . self::USER ], 'kept until the check-out can no longer be taken, plus a day for one by hand (#2981)' );
 		$this->assertTrue( $this->logged( 'terminal_checked_in' )[0]['context']['signup'] ?? false );
 
 		$out = $this->target()->terminal_read( self::FORM, array( 'at' => self::NOW + 1800 ) + $this->reading() );
@@ -716,6 +728,27 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertArrayNotHasKey( 'auth_code', $this->saved[0]['data'] );
 		$this->assertSame( self::NOW, $this->saved[0]['options']['submission_date'], 'dated by the check-in' );
 		$this->assertArrayNotHasKey( 'ffc_checkout_join_' . self::FORM . '_' . self::USER, $transients->values, 'the typed data leaves once the certificate is issued' );
+	}
+
+	// Two terminals read the same person in the same instant (#2981): only
+	// the request whose UPDATE changed the row checks out, logs and issues.
+	public function test_a_check_out_another_request_took_first_logs_and_issues_nothing(): void {
+		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
+			'enabled'           => '1',
+			'checkout'          => '1',
+			'checkout_rule'     => 'stay',
+			'checkout_min_stay' => '0',
+		);
+		$this->target()->terminal_read( self::FORM, $this->reading() );
+		$this->db->lose_checkout = true;
+
+		$out = $this->target()->terminal_read( self::FORM, array( 'at' => self::NOW + 60 ) + $this->reading() );
+		$this->assertSame( TerminalVerdict::ALREADY, $out['status'] );
+		$this->assertSame( array(), $this->logged( 'terminal_checked_out' ) );
+		$this->assertSame( array(), $this->saved );
+
+		$this->assertSame( 'ffc_checkout_not_pending', $this->target()->check_out_by_hand( self::FORM, self::USER, self::NOW + 60, 9 )['code'], 'nor by hand' );
+		$this->assertSame( array(), $this->logged( 'terminal_checked_out' ) );
 	}
 
 	public function test_an_operator_records_a_check_out_by_hand_and_the_certificate_follows(): void {
@@ -1127,14 +1160,16 @@ class CertificateFormTargetTest extends TestCase {
 	/**
 	 * Transients in memory, for the tests that keep data between readings.
 	 *
-	 * @return object{values: array<string, mixed>}
+	 * @return object{values: array<string, mixed>, ttl: array<string, int>}
 	 */
 	private function stub_transients(): object {
 		$store         = new \stdClass();
 		$store->values = array();
+		$store->ttl    = array();
 		Functions\when( 'set_transient' )->alias(
-			static function ( $key, $value ) use ( $store ) {
+			static function ( $key, $value, $ttl = 0 ) use ( $store ) {
 				$store->values[ $key ] = $value;
+				$store->ttl[ $key ]    = (int) $ttl;
 				return true;
 			}
 		);
@@ -1175,6 +1210,10 @@ class CertificateFormTargetTest extends TestCase {
 			/** @var list<array{0: int, 1: int}> */
 			public array $links = array();
 			public string $latest_cpf = '';
+			/** How many times a person's reading was read (#2981). */
+			public int $person_reads = 0;
+			/** Another request checked the person out first (#2981). */
+			public bool $lose_checkout = false;
 
 			public function prepare( string $sql, ...$args ): string {
 				$args = isset( $args[0] ) && is_array( $args[0] ) ? $args[0] : $args;
@@ -1188,6 +1227,9 @@ class CertificateFormTargetTest extends TestCase {
 			public function query( string $sql ) {
 				// A check-out on a reading (#2974).
 				if ( 1 === preg_match( '/SET checked_out_at = (\d+), updated_at = \d+ WHERE id = (\d+) AND checked_out_at IS NULL/', $sql, $m ) ) {
+					if ( $this->lose_checkout ) {
+						return 0;
+					}
 					foreach ( $this->rows as $i => $row ) {
 						if ( (int) $row['id'] === (int) $m[2] && null === ( $row['checked_out_at'] ?? null ) ) {
 							$this->rows[ $i ]['checked_out_at'] = (int) $m[1];
@@ -1201,6 +1243,7 @@ class CertificateFormTargetTest extends TestCase {
 
 			public function get_row( string $sql, $output = null ) {
 				if ( false !== strpos( $sql, 'ffc_certificate_terminal_readings' ) && 1 === preg_match( '/form_id = (\d+) AND user_id = (\d+)/', $sql, $m ) ) {
+					++$this->person_reads;
 					foreach ( $this->rows as $row ) {
 						if ( (int) $row['form_id'] === (int) $m[1] && (int) $row['user_id'] === (int) $m[2] ) {
 							return $row;

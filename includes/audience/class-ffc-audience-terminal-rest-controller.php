@@ -961,6 +961,8 @@ class AudienceTerminalRestController {
 	 * @return list<array{name: string, since: string, at: string}>
 	 */
 	private static function checkout_people( array $people ): array {
+		// One query for the accounts of the whole list (#2981).
+		cache_users( array_column( $people, 'user_id' ) );
 		$out = array();
 		foreach ( $people as $person ) {
 			$user = get_userdata( $person['user_id'] );

@@ -301,6 +301,20 @@ class PrivacyErasers {
 			}
 		}
 
+		// 4b'. Terminal readings of certificate forms (#2981): records, like
+		// the attendance above, so the line stays and loses the person, as
+		// account deletion does in UserCleanup.
+		$readings_table = $wpdb->prefix . 'ffc_certificate_terminal_readings';
+		if ( self::table_exists( $readings_table ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Write to one of the plugin's own ffc_* tables, which WordPress has no API for; reads of it are cached by the matching *Reader and invalidated by the *Writer.
+			$rows = $wpdb->query(
+				$wpdb->prepare( 'UPDATE %i SET user_id = NULL WHERE user_id = %d', $readings_table, $user_id )
+			);
+			if ( $rows > 0 ) {
+				$items_removed += (int) $rows;
+			}
+		}
+
 		// 4c. Post-event form invitations (#2024): a relationship, deleted
 		// with the person as on account deletion.
 		$invites_table = $wpdb->prefix . 'ffc_audience_form_invites';

@@ -220,6 +220,33 @@ class AudiencePresenceReader {
 	}
 
 	/**
+	 * The keys revoked in a stretch, each with the moment it was revoked
+	 * (#2981): what a sync batch reads once for all its readings, each
+	 * judged against the revocations of its own moment.
+	 *
+	 * @param int $since First moment, inclusive.
+	 * @param int $until Last moment, inclusive.
+	 * @return array<string, int> Revocation moment by key id.
+	 */
+	public static function revocations_between( int $since, int $until ): array {
+		$wpdb = self::db();
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT key_id, revoked_at FROM %i WHERE revoked_at IS NOT NULL AND revoked_at >= %d AND revoked_at <= %d',
+				self::devices_table(),
+				$since,
+				$until
+			),
+			ARRAY_A
+		);
+		$out  = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$out[ (string) $row['key_id'] ] = (int) $row['revoked_at'];
+		}
+		return $out;
+	}
+
+	/**
 	 * A request in a given state, if any.
 	 *
 	 * @param int    $user_id   User.
