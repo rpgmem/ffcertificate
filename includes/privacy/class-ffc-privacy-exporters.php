@@ -609,7 +609,7 @@ class PrivacyExporters {
 					),
 					array(
 						'name'  => __( 'Form', 'ffcertificate' ),
-						'value' => get_the_title( (int) $row['form_id'] ),
+						'value' => get_the_title( ArrayValue::int( $row, 'form_id' ) ),
 					),
 					array(
 						'name'  => __( 'Last sent', 'ffcertificate' ),
@@ -842,6 +842,74 @@ class PrivacyExporters {
 					array(
 						'name'  => __( 'Method', 'ffcertificate' ),
 						'value' => \FreeFormCertificate\Core\Attendance::label( (string) $row['method'] ),
+					),
+				),
+			);
+		}
+
+		return array(
+			'data' => $export_items,
+			'done' => count( $rows ) < self::ITEMS_PER_PAGE,
+		);
+	}
+
+	/**
+	 * Export what the terminals read of a user for certificate forms (#2981):
+	 * the form, when it was read, the result and the check-out.
+	 *
+	 * @param string $email_address User email.
+	 * @param int    $page          Page number.
+	 * @return array<string, mixed>
+	 */
+	public static function export_terminal_readings( string $email_address, int $page = 1 ): array {
+		global $wpdb;
+		$user = get_user_by( 'email', $email_address );
+
+		$readings_table = $wpdb->prefix . 'ffc_certificate_terminal_readings';
+		if ( ! $user || ! self::table_exists( $readings_table ) ) {
+			return array(
+				'data' => array(),
+				'done' => true,
+			);
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-shot maintenance pass: it must read the live state of the table, so caching it would be wrong rather than merely useless.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT id, form_id, read_at, result, checked_out_at FROM %i WHERE user_id = %d ORDER BY read_at DESC, id DESC LIMIT %d OFFSET %d',
+				$readings_table,
+				$user->ID,
+				self::ITEMS_PER_PAGE,
+				( $page - 1 ) * self::ITEMS_PER_PAGE
+			),
+			ARRAY_A
+		);
+		$rows = is_array( $rows ) ? $rows : array();
+
+		$export_items = array();
+		foreach ( $rows as $row ) {
+			$row            = is_array( $row ) ? $row : array();
+			$checked_out    = ArrayValue::int( $row, 'checked_out_at' );
+			$export_items[] = array(
+				'group_id'    => 'ffc-terminal-readings',
+				'group_label' => __( 'FFC Terminal Readings', 'ffcertificate' ),
+				'item_id'     => 'ffc-terminal-reading-' . ArrayValue::int( $row, 'id' ),
+				'data'        => array(
+					array(
+						'name'  => __( 'Form', 'ffcertificate' ),
+						'value' => get_the_title( ArrayValue::int( $row, 'form_id' ) ),
+					),
+					array(
+						'name'  => __( 'Read at', 'ffcertificate' ),
+						'value' => \FreeFormCertificate\Core\DateFormatter::format_datetime( ArrayValue::int( $row, 'read_at' ) ),
+					),
+					array(
+						'name'  => __( 'Result', 'ffcertificate' ),
+						'value' => \FreeFormCertificate\Admin\CertificateReadingsPage::result_label( ArrayValue::string( $row, 'result' ) ),
+					),
+					array(
+						'name'  => __( 'Check-out', 'ffcertificate' ),
+						'value' => $checked_out > 0 ? \FreeFormCertificate\Core\DateFormatter::format_datetime( $checked_out ) : '',
 					),
 				),
 			);

@@ -282,7 +282,9 @@ class PrivacyHandlerTest extends TestCase {
 	public function test_register_exporters_adds_every_entry(): void {
 		$result = PrivacyHandler::register_exporters(array());
 
-		$this->assertCount(12, $result);
+		$this->assertCount(13, $result);
+		// The terminal readings of certificate forms joined in #2981.
+		$this->assertArrayHasKey('ffcertificate-terminal-readings', $result);
 		// The activity log and the date-message log joined in #2246.
 		$this->assertArrayHasKey('ffcertificate-activity-log', $result);
 		$this->assertArrayHasKey('ffcertificate-date-messages', $result);
@@ -309,7 +311,7 @@ class PrivacyHandlerTest extends TestCase {
 
 		$result = PrivacyHandler::register_exporters($existing);
 
-		$this->assertCount(13, $result);
+		$this->assertCount(14, $result);
 		$this->assertArrayHasKey('other-plugin', $result);
 	}
 

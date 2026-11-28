@@ -745,7 +745,7 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		if ( '' !== $person['cpf_rf'] ) {
 			$existing = ( $this->existing )( $form_id, $person['cpf_rf'], '' );
 			if ( $existing['is_reprint'] ) {
-				CertificateTerminalReadingRepository::record( $form_id, $user_id, $reading['terminal_id'], $at, CertificateTerminalReadingRepository::ISSUED, '', array(), (int) $existing['id'], time() );
+				CertificateTerminalReadingRepository::record( $form_id, $user_id, $reading['terminal_id'], $at, CertificateTerminalReadingRepository::ISSUED, '', array(), (int) $existing['id'], time(), $previous );
 				return $this->already( $reading['name'] );
 			}
 		}
@@ -825,7 +825,7 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	private function await_data( int $form_id, array $reading, ?array $previous, array $fields, array $missing ): array {
 		$user_id = $reading['user_id'];
 		$at      = $reading['at'];
-		CertificateTerminalReadingRepository::record( $form_id, $user_id, $reading['terminal_id'], $at, CertificateTerminalReadingRepository::AWAITING_DATA, '', $missing, null, time() );
+		CertificateTerminalReadingRepository::record( $form_id, $user_id, $reading['terminal_id'], $at, CertificateTerminalReadingRepository::AWAITING_DATA, '', $missing, null, time(), $previous );
 		// The certificate's code is fixed now, at the event (#2938).
 		CertificateTerminalReadingRepository::reserve_code( $form_id, $user_id );
 		// The link goes out once per wait: a second reading of the same
@@ -922,7 +922,7 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		}
 		if ( '' !== $admission['ticket'] ) {
 			AccessRestrictionChecker::consume_ticket( $form_id, $admission['ticket'] );
-			set_transient( self::ticket_key( $form_id, $reading['user_id'] ), $admission['ticket'], DAY_IN_SECONDS );
+			set_transient( self::ticket_key( $form_id, $reading['user_id'] ), $admission['ticket'], self::hold_seconds( $form_id, $reading['at'] ) );
 		}
 		CertificateTerminalReadingRepository::record( $form_id, $reading['user_id'], $reading['terminal_id'], $reading['at'], CertificateTerminalReadingRepository::AWAITING_CHECKOUT, '', array(), null, time() );
 		ActivityLog::log(
@@ -984,7 +984,11 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 			return TerminalVerdict::refused( 'ffc_terminal_checkout_closed', __( 'The check-out for this form has closed. Speak to the organiser.', 'ffcertificate' ) );
 		}
 
-		CertificateTerminalReadingRepository::check_out( $previous['id'], $at );
+		// A second terminal can read the same person in the same instant:
+		// only the request whose UPDATE changed the row checks out (#2981).
+		if ( ! CertificateTerminalReadingRepository::check_out( $previous['id'], $at ) ) {
+			return $this->already( $reading['name'] );
+		}
 		ActivityLog::log(
 			'terminal_checked_out',
 			ActivityLog::LEVEL_INFO,
@@ -1097,16 +1101,16 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	public static function hold_join( int $form_id, int $user_id, int $terminal_id, int $at, array $data, string $ticket ): void {
 		$previous = CertificateTerminalReadingRepository::for_person( $form_id, $user_id );
 		if ( null === $previous || CertificateTerminalReadingRepository::AWAITING_CHECKOUT !== $previous['result'] ) {
-			CertificateTerminalReadingRepository::record( $form_id, $user_id, $terminal_id, $at, CertificateTerminalReadingRepository::AWAITING_CHECKOUT, Submission\TerminalJoinAccount::JOIN_REASON, array(), null, $at );
+			CertificateTerminalReadingRepository::record( $form_id, $user_id, $terminal_id, $at, CertificateTerminalReadingRepository::AWAITING_CHECKOUT, Submission\TerminalJoinAccount::JOIN_REASON, array(), null, $at, $previous );
 		}
 		if ( '' !== $ticket ) {
-			set_transient( self::ticket_key( $form_id, $user_id ), $ticket, DAY_IN_SECONDS );
+			set_transient( self::ticket_key( $form_id, $user_id ), $ticket, self::hold_seconds( $form_id, $at ) );
 		}
 		unset( $data['auth_code'], $data['ticket'] );
 		$json   = wp_json_encode( $data );
 		$sealed = is_string( $json ) ? Encryption::encrypt( $json ) : null;
 		if ( null !== $sealed ) {
-			set_transient( self::join_data_key( $form_id, $user_id ), $sealed, 2 * DAY_IN_SECONDS );
+			set_transient( self::join_data_key( $form_id, $user_id ), $sealed, self::hold_seconds( $form_id, $at ) );
 		}
 		ActivityLog::log(
 			'terminal_checked_in',
@@ -1118,6 +1122,23 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 			),
 			$user_id
 		);
+	}
+
+	/**
+	 * How long what a check-in keeps for the check-out lives (#2981): until
+	 * the check-out can no longer be taken, the window rule's minutes after
+	 * the close included, plus a day for an operator who records it by hand
+	 * afterwards; never less than a day.
+	 *
+	 * @param int $form_id Form id.
+	 * @param int $at      Moment of the check-in.
+	 * @return int Seconds.
+	 */
+	private static function hold_seconds( int $form_id, int $at ): int {
+		$window   = self::window( $form_id );
+		$checkout = self::settings( $form_id )['checkout'];
+		$last     = null === $window ? $at : $window['closes'] + ( CheckoutRule::WINDOW === $checkout['rule'] ? $checkout['closes_after'] * MINUTE_IN_SECONDS : 0 );
+		return max( DAY_IN_SECONDS, $last - time() + DAY_IN_SECONDS );
 	}
 
 	/**
@@ -1165,7 +1186,9 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		if ( $at < $previous['read_at'] ) {
 			return TerminalVerdict::refused( 'ffc_checkout_before_checkin', __( 'The check-out cannot come before the check-in.', 'ffcertificate' ) );
 		}
-		CertificateTerminalReadingRepository::check_out( $previous['id'], $at );
+		if ( ! CertificateTerminalReadingRepository::check_out( $previous['id'], $at ) ) {
+			return TerminalVerdict::refused( 'ffc_checkout_not_pending', __( 'This person has no check-out pending on this form.', 'ffcertificate' ) );
+		}
 		ActivityLog::log(
 			'terminal_checked_out',
 			ActivityLog::LEVEL_INFO,

@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '28';
+	public const SCHEMA_REVISION = '29';
 
 	/**
 	 * Option holding the revision last applied.
@@ -441,7 +441,8 @@ class AudienceActivator {
             PRIMARY KEY (id),
             UNIQUE KEY uq_booking_user_date (booking_id,user_id,attendance_date),
             KEY idx_user (user_id),
-            KEY idx_booking_date (booking_id,attendance_date)
+            KEY idx_booking_date (booking_id,attendance_date),
+            KEY idx_date_method (attendance_date,method)
         ) {$charset_collate};";
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -1158,6 +1159,7 @@ class AudienceActivator {
 		self::create_terminal_pairings_table();
 		$healed = self::migrate_attendance_method_terminal() && $healed;
 		$healed = self::migrate_attendance_checkout_columns() && $healed;
+		$healed = self::migrate_attendance_indexes() && $healed;
 		$healed = self::migrate_presence_admin_columns() && $healed;
 		$healed = self::migrate_terminal_removed_column() && $healed;
 		$healed = $healed
@@ -1382,6 +1384,25 @@ class AudienceActivator {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Index the attendance by day and method (#2981): the terminal's daily
+	 * count by method reads `attendance_date` with no booking, which no
+	 * existing key leads with.
+	 *
+	 * @return bool Whether the index is in place.
+	 */
+	private static function migrate_attendance_indexes(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_attendance';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_index_if_missing( $table_name, 'idx_date_method', '(attendance_date, method)' );
+		return self::index_exists( $table_name, 'idx_date_method' );
 	}
 
 	/**

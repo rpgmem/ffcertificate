@@ -534,6 +534,8 @@ class AudienceTerminalRestController {
 		);
 		$limit  = AudienceTerminalPairing::limits()['booking'];
 		$events = array();
+		// The active terminals, read once for every event and form (#2981).
+		$active = AudienceTerminalReader::active_terminals( $now );
 		foreach ( $rows as $booking ) {
 			if ( ! AudienceCheckinPolicy::terminal_allowed( $booking ) ) {
 				continue;
@@ -543,7 +545,7 @@ class AudienceTerminalRestController {
 			if ( null === $end || $end < $now ) {
 				continue;
 			}
-			$held     = AudienceTerminalReader::count_active_for_target( $id, $now );
+			$held     = count( AudienceTerminalReader::holding( $active, $id ) );
 			$events[] = array(
 				'id'           => $id,
 				'kind'         => 'event',
@@ -564,7 +566,7 @@ class AudienceTerminalRestController {
 		foreach ( AttendanceTargetRegistry::terminals() as $target ) {
 			foreach ( $target->terminal_offered( $now, AudienceTerminalPairing::DAYS_AHEAD ) as $offer ) {
 				$key      = TerminalTargetKey::of( $target->type(), $offer['id'] );
-				$held     = AudienceTerminalReader::count_active_for_target( $key, $now );
+				$held     = count( AudienceTerminalReader::holding( $active, $key ) );
 				$names    = array_map( static fn( array $location ): string => (string) ( $location['name'] ?? '' ), GeofenceLocationRegistry::get_by_ids( $offer['location_ids'] ) );
 				$events[] = array(
 					'id'           => $key,
@@ -964,6 +966,8 @@ class AudienceTerminalRestController {
 	 * @return list<array{name: string, since: string, at: string}>
 	 */
 	private static function checkout_people( array $people ): array {
+		// One query for the accounts of the whole list (#2981).
+		cache_users( array_column( $people, 'user_id' ) );
 		$out = array();
 		foreach ( $people as $person ) {
 			$user = get_userdata( $person['user_id'] );

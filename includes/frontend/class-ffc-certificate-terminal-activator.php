@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class CertificateTerminalActivator {
 
 	/** Schema revision of the table. Bump it when a column changes (#2430). */
-	public const SCHEMA_REVISION = '3';
+	public const SCHEMA_REVISION = '4';
 
 	/** Option holding the schema revision that was last created. */
 	public const SCHEMA_REVISION_OPTION = 'ffc_certificate_terminal_db_version';
@@ -66,7 +66,9 @@ class CertificateTerminalActivator {
 	 * certificate code a reading waiting on profile data holds until the
 	 * person completes it (#2938); `checked_out_at` is when the person checked
 	 * out of a form that requires it (#2974). dbDelta adds both to an
-	 * existing table.
+	 * existing table, and the two keys of #2981: `submission_id`, which the
+	 * activity log reads on every submission entry, and `(form_id, read_at)`,
+	 * which the check-out list and the readings screen sort by.
 	 *
 	 * @return void
 	 */
@@ -95,7 +97,9 @@ class CertificateTerminalActivator {
 			UNIQUE KEY uq_form_user (form_id, user_id),
 			KEY idx_form_result (form_id, result),
 			KEY idx_user (user_id),
-			KEY idx_reserved_code (reserved_code)
+			KEY idx_reserved_code (reserved_code),
+			KEY idx_submission (submission_id),
+			KEY idx_form_read (form_id, read_at)
 		) $charset_collate";
 
 		dbDelta( $sql );

@@ -170,6 +170,37 @@ class PrivacyErasureScopeTest extends TestCase {
 		$this->assertStringContainsString( 'DELETE FROM wp_ffc_device_signals WHERE submission_id IN (7,9)', $signals[0] );
 	}
 
+	public function test_terminal_readings_lose_the_person_and_are_exported(): void {
+		$this->account( 42 );
+
+		PrivacyErasers::erase_personal_data( 'ana@example.com' );
+
+		$readings = array_values( array_filter( $this->queries, static fn( $q ) => false !== strpos( $q, 'wp_ffc_certificate_terminal_readings' ) ) );
+		$this->assertSame( array( 'UPDATE wp_ffc_certificate_terminal_readings SET user_id = NULL WHERE user_id = 42' ), $readings, 'a reading is a record: it stays and loses the person' );
+
+		Functions\when( 'get_the_title' )->justReturn( 'Inclusive Education Seminar' );
+		Functions\when( 'get_option' )->alias( static fn( $name, $fallback = false ) => 'ffc_settings' === $name ? array( 'date_format' => 'Y-m-d', 'time_format' => 'H:i' ) : $fallback );
+		$this->wpdb->shouldReceive( 'get_results' )->andReturn(
+			array(
+				array(
+					'id'             => '3',
+					'form_id'        => '12',
+					'read_at'        => '1800000000',
+					'result'         => 'issued',
+					'checked_out_at' => '1800003600',
+				),
+			)
+		);
+		$export = PrivacyExporters::export_terminal_readings( 'ana@example.com' );
+		$this->assertTrue( $export['done'] );
+		$this->assertCount( 1, $export['data'] );
+		$this->assertSame( 'ffc-terminal-readings', $export['data'][0]['group_id'] );
+		$values = array_column( $export['data'][0]['data'], 'value', 'name' );
+		$this->assertSame( 'Inclusive Education Seminar', $values['Form'] );
+		$this->assertSame( 'Issued', $values['Result'] );
+		$this->assertNotSame( '', $values['Check-out'] );
+	}
+
 	public function test_date_message_deliveries_lose_the_person(): void {
 		$this->account( 42 );
 

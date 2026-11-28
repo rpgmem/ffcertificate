@@ -65,6 +65,7 @@ class CertificateReadingsPageTest extends TestCase {
 		Functions\when( 'get_user_meta' )->alias( static fn( $id, $key ) => 7 === $id && CertificateSigners::RF_META_KEY === $key ? Encryption::encrypt( '5181780' ) : '' );
 		$user = (object) array( 'ID' => 7, 'display_name' => 'Maria Souza' );
 		Functions\when( 'get_userdata' )->alias( static fn( $id ) => 7 === $id ? $user : false );
+		Functions\when( 'cache_users' )->justReturn( null );
 		$form            = new \WP_Post();
 		$form->ID        = 12;
 		$form->post_type = 'ffc_form';

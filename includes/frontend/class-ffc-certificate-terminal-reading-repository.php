@@ -322,22 +322,24 @@ final class CertificateTerminalReadingRepository {
 	 * result is at least as strong, so a refusal never overwrites an issued
 	 * certificate.
 	 *
-	 * @param int      $form_id       Form id.
-	 * @param int      $user_id       Account id.
-	 * @param int      $terminal_id   Terminal that read it.
-	 * @param int      $read_at       Moment of the reading.
-	 * @param string   $result        One of the result constants.
-	 * @param string   $reason        Reason code of a refusal, or ''.
-	 * @param array    $missing       Field names the profile could not fill.
-	 * @param int|null $submission_id Certificate it issued, or null.
-	 * @param int      $now           Unix time.
+	 * @param int              $form_id       Form id.
+	 * @param int              $user_id       Account id.
+	 * @param int              $terminal_id   Terminal that read it.
+	 * @param int              $read_at       Moment of the reading.
+	 * @param string           $result        One of the result constants.
+	 * @param string           $reason        Reason code of a refusal, or ''.
+	 * @param array            $missing       Field names the profile could not fill.
+	 * @param int|null         $submission_id Certificate it issued, or null.
+	 * @param int              $now           Unix time.
+	 * @param array|false|null $known The person's row the caller already read, null when it read none, false to read it here (#2981).
 	 * @phpstan-param list<string> $missing
+	 * @phpstan-param ReadingRow|false|null $known
 	 * @return bool Whether a row was written.
 	 */
-	public static function record( int $form_id, int $user_id, int $terminal_id, int $read_at, string $result, string $reason, array $missing, ?int $submission_id, int $now ): bool {
+	public static function record( int $form_id, int $user_id, int $terminal_id, int $read_at, string $result, string $reason, array $missing, ?int $submission_id, int $now, $known = false ): bool {
 		global $wpdb;
 
-		$existing = self::for_person( $form_id, $user_id );
+		$existing = false === $known ? self::for_person( $form_id, $user_id ) : $known;
 		$fields   = array(
 			'terminal_id'   => $terminal_id,
 			'read_at'       => $read_at,

@@ -384,6 +384,8 @@ final class CertificateReadingsPage {
 			echo '<th scope="col">' . esc_html( $heading ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
+		// One query for the accounts of the page (#2981).
+		cache_users( array_values( array_filter( array_map( static fn( array $row ): int => is_int( $row['user_id'] ?? null ) ? $row['user_id'] : 0, $rows ) ) ) );
 		$labels = array();
 		foreach ( $rows as $row ) {
 			$terminal_id = is_int( $row['terminal_id'] ?? null ) ? $row['terminal_id'] : 0;
