@@ -301,7 +301,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 						$this->attendance
 					);
 				}
-				if ( preg_match( '/^SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND attendance_date = (\S+) ORDER BY/', $q, $m ) ) {
+				if ( preg_match( '/^SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND attendance_date = (\S+) ORDER BY/', $q, $m ) ) {
 					return array_values( array_filter( $this->attendance, static fn( $l ) => $l['attendance_date'] === $m[1] ) );
 				}
 				if ( 0 === strpos( $q, 'SELECT * FROM wp_ffc_audience_terminals WHERE revoked_at IS NULL' ) ) {
@@ -321,7 +321,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 				if ( 'SELECT user_id FROM wp_ffc_audience_booking_users WHERE booking_id = 5' === $q ) {
 					return array_map( 'strval', $this->participants );
 				}
-				if ( preg_match( '/^SELECT attendance_date FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND user_id = (\d+) ORDER BY/', $q, $m ) ) {
+				if ( preg_match( '/^SELECT attendance_date FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND user_id = (\d+) AND \(checkout_due = 0 OR checked_out_at IS NOT NULL\) ORDER BY/', $q, $m ) ) {
 					$days = array();
 					foreach ( $this->attendance as $line ) {
 						if ( (int) $line['user_id'] === (int) $m[1] ) {

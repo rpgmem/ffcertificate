@@ -61,6 +61,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-import-type TerminalWindow from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-import-type TerminalEntry from \FreeFormCertificate\Core\TerminalTargetInterface
  * @phpstan-import-type TerminalReading from \FreeFormCertificate\Core\TerminalTargetInterface
+ * @phpstan-import-type CheckoutSettings from \FreeFormCertificate\Core\CheckoutRule
  */
 final class CertificateFormTarget implements TerminalTargetInterface {
 
@@ -217,7 +218,7 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	 * The terminal settings of a form.
 	 *
 	 * @param int $form_id Form id.
-	 * @return array{enabled: bool, who: string, join: bool, only: bool}
+	 * @return array{enabled: bool, who: string, join: bool, only: bool, checkout: CheckoutSettings}
 	 */
 	public static function settings( int $form_id ): array {
 		$config   = get_post_meta( $form_id, '_ffc_form_config', true );
@@ -226,12 +227,20 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		return array(
 			// On by default (#2900): a form that never set the switch takes
 			// the terminal whenever it can; only an explicit off keeps it out.
-			'enabled' => ! isset( $terminal['enabled'] ) || '1' === (string) $terminal['enabled'],
-			'who'     => $who,
+			'enabled'  => ! isset( $terminal['enabled'] ) || '1' === (string) $terminal['enabled'],
+			'who'      => $who,
 			// Off unless set (#2968): on-site sign-up admits people with no
 			// account, and opening only from the terminal hides the form.
-			'join'    => isset( $terminal['join'] ) && '1' === (string) $terminal['join'],
-			'only'    => isset( $terminal['only'] ) && '1' === (string) $terminal['only'],
+			'join'     => isset( $terminal['join'] ) && '1' === (string) $terminal['join'],
+			'only'     => isset( $terminal['only'] ) && '1' === (string) $terminal['only'],
+			// Off unless set (#2974): the certificate waits on a check-out.
+			'checkout' => \FreeFormCertificate\Core\CheckoutRule::normalize(
+				$terminal['checkout'] ?? 0,
+				$terminal['checkout_rule'] ?? null,
+				$terminal['checkout_min_stay'] ?? null,
+				$terminal['checkout_opens_before'] ?? null,
+				$terminal['checkout_closes_after'] ?? null
+			),
 		);
 	}
 

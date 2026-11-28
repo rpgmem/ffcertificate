@@ -124,6 +124,51 @@ class AudienceAttendanceRepositoryTest extends TestCase {
 		$this->assertSame( 'terminal', $seen[1][1][5] );
 	}
 
+	// A day that waits on its check-out says so; any other row writes the
+	// statement it always did (#2974).
+	public function test_a_day_that_waits_on_its_check_out_is_written_as_due(): void {
+		$seen = array();
+		$this->wpdb->shouldReceive( 'prepare' )->once()->andReturnUsing(
+			static function ( $sql, ...$args ) use ( &$seen ) {
+				$seen = array( $sql, $args );
+				return 'SQL';
+			}
+		);
+		$this->wpdb->shouldReceive( 'query' )->once()->andReturn( 1 );
+
+		AudienceAttendanceWriter::record( 123, 42, '2027-01-15', 'terminal', null, self::NOW, true );
+
+		$this->assertSame( 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method, checkout_due) VALUES (%d, %d, %s, %d, %s, %d)', $seen[0] );
+		$this->assertSame( 1, $seen[1][6] );
+	}
+
+	public function test_a_check_out_updates_only_a_row_that_waits_on_one(): void {
+		$seen = array();
+		$this->wpdb->shouldReceive( 'prepare' )->twice()->andReturnUsing(
+			static function ( $sql, ...$args ) use ( &$seen ) {
+				$seen[] = array( $sql, $args );
+				return 'SQL';
+			}
+		);
+		$this->wpdb->shouldReceive( 'query' )->twice()->andReturn( 1, 0 );
+
+		$this->assertSame( AudienceAttendanceWriter::RECORDED, AudienceAttendanceWriter::check_out( 123, 42, '2027-01-15', 'terminal', null, self::NOW ) );
+		$this->assertSame( AudienceAttendanceWriter::ALREADY, AudienceAttendanceWriter::check_out( 123, 42, '2027-01-15', 'manual', 9, self::NOW ), 'Already out, or no check-out due.' );
+
+		$this->assertStringContainsString( 'checkout_due = 1 AND checked_out_at IS NULL', $seen[0][0] );
+		$this->assertSame( array( 'wp_ffc_audience_attendance', self::NOW, 'terminal', 0, 123, 42, '2027-01-15' ), $seen[0][1], 'No operator for a check-out the person made.' );
+		$this->assertSame( 9, $seen[1][1][3] );
+	}
+
+	public function test_a_check_out_refuses_bad_input_and_reports_a_failed_write(): void {
+		$this->assertSame( AudienceAttendanceWriter::FAILED, AudienceAttendanceWriter::check_out( 123, 42, '2027-01-15', 'whatever', null, self::NOW ) );
+		$this->assertSame( AudienceAttendanceWriter::FAILED, AudienceAttendanceWriter::check_out( 123, 0, '2027-01-15', 'qr', null, self::NOW ) );
+
+		$this->wpdb->shouldReceive( 'prepare' )->once()->andReturn( 'SQL' );
+		$this->wpdb->shouldReceive( 'query' )->once()->andReturn( false );
+		$this->assertSame( AudienceAttendanceWriter::FAILED, AudienceAttendanceWriter::check_out( 123, 42, '2027-01-15', 'qr', null, self::NOW ) );
+	}
+
 	/**
 	 * Before a third method existed an unknown one was stored as a QR
 	 * check-in; now it writes nothing (#2740).

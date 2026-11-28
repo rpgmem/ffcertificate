@@ -372,6 +372,7 @@ class AdminActivityLogPage {
 			'public_panel_access_failed'                   => __( 'Public CSV Panel Refused', 'ffcertificate' ),
 			'attendance_recorded'                          => __( 'Attendance Recorded', 'ffcertificate' ),
 			'attendance_removed'                           => __( 'Attendance Removed', 'ffcertificate' ),
+			'attendance_checked_out'                       => __( 'Check-out Recorded', 'ffcertificate' ),
 			'checkin_window_opened'                        => __( 'Check-in Opened', 'ffcertificate' ),
 			'checkin_window_closed'                        => __( 'Check-in Closed', 'ffcertificate' ),
 			'presence_device_activated'                    => __( 'Presence Device Activated', 'ffcertificate' ),

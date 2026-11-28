@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '27';
+	public const SCHEMA_REVISION = '28';
 
 	/**
 	 * Option holding the revision last applied.
@@ -389,6 +389,11 @@ class AudienceActivator {
             checkin_join tinyint(1) NOT NULL DEFAULT 0,
             checkin_opens_before smallint(6) DEFAULT NULL COMMENT 'Minutes the check-in window opens before each day starts',
             checkin_closes_after smallint(6) DEFAULT NULL COMMENT 'Minutes the check-in window closes after each day ends',
+            checkout_required tinyint(1) NOT NULL DEFAULT 0,
+            checkout_rule enum('stay','window') DEFAULT NULL,
+            checkout_min_stay smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes of stay before the check-out',
+            checkout_opens_before smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes before each day ends the check-out opens',
+            checkout_closes_after smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes after each day ends the check-out closes',
             PRIMARY KEY (id),
             KEY idx_date (booking_date),
             KEY idx_status (status),
@@ -429,6 +434,10 @@ class AudienceActivator {
             checked_at bigint(20) unsigned NOT NULL,
             method enum('qr','manual','terminal') NOT NULL DEFAULT 'qr',
             marked_by bigint(20) unsigned DEFAULT NULL,
+            checkout_due tinyint(1) NOT NULL DEFAULT 0,
+            checked_out_at bigint(20) unsigned DEFAULT NULL,
+            checkout_method enum('qr','manual','terminal') DEFAULT NULL,
+            checkout_by bigint(20) unsigned DEFAULT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY uq_booking_user_date (booking_id,user_id,attendance_date),
             KEY idx_user (user_id),
@@ -1128,6 +1137,7 @@ class AudienceActivator {
 		$healed = self::migrate_booking_attendance_columns() && $healed;
 		$healed = self::migrate_booking_checkin_columns() && $healed;
 		$healed = self::migrate_booking_checkin_window_columns() && $healed;
+		$healed = self::migrate_booking_checkout_columns() && $healed;
 		$healed = self::migrate_post_event_form_columns() && $healed;
 		$healed = self::migrate_holiday_kind_column() && $healed;
 		$healed = self::migrate_schedule_appearance_names_column() && $healed;
@@ -1147,6 +1157,7 @@ class AudienceActivator {
 		self::create_terminals_table();
 		self::create_terminal_pairings_table();
 		$healed = self::migrate_attendance_method_terminal() && $healed;
+		$healed = self::migrate_attendance_checkout_columns() && $healed;
 		$healed = self::migrate_presence_admin_columns() && $healed;
 		$healed = self::migrate_terminal_removed_column() && $healed;
 		$healed = $healed
@@ -1521,6 +1532,52 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'checkin_join', 'tinyint(1) NOT NULL DEFAULT 0', 'checkin_terminal' );
 
 		return self::has_columns( $table_name, array( 'checkin_open', 'checkin_qr', 'checkin_terminal', 'checkin_join' ) );
+	}
+
+	/**
+	 * Whether an event requires a check-out and when it accepts one (#2974).
+	 * Existing bookings read as before: no check-out.
+	 *
+	 * @return bool Whether the table now has the columns, or does not exist yet.
+	 */
+	private static function migrate_booking_checkout_columns(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_bookings';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'checkout_required', 'tinyint(1) NOT NULL DEFAULT 0', 'checkin_closes_after' );
+		self::add_column_if_missing( $table_name, 'checkout_rule', "enum('stay','window') DEFAULT NULL", 'checkout_required' );
+		self::add_column_if_missing( $table_name, 'checkout_min_stay', 'smallint(5) unsigned DEFAULT NULL', 'checkout_rule' );
+		self::add_column_if_missing( $table_name, 'checkout_opens_before', 'smallint(5) unsigned DEFAULT NULL', 'checkout_min_stay' );
+		self::add_column_if_missing( $table_name, 'checkout_closes_after', 'smallint(5) unsigned DEFAULT NULL', 'checkout_opens_before' );
+
+		return self::has_columns( $table_name, array( 'checkout_required', 'checkout_rule', 'checkout_min_stay', 'checkout_opens_before', 'checkout_closes_after' ) );
+	}
+
+	/**
+	 * The check-out of an attendance row (#2974): whether its day waits on
+	 * one, and when, how and by whom it was recorded. Existing rows count as
+	 * they did: no check-out due.
+	 *
+	 * @return bool Whether the table now has the columns, or does not exist yet.
+	 */
+	private static function migrate_attendance_checkout_columns(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_attendance';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'checkout_due', 'tinyint(1) NOT NULL DEFAULT 0', 'marked_by' );
+		self::add_column_if_missing( $table_name, 'checked_out_at', 'bigint(20) unsigned DEFAULT NULL', 'checkout_due' );
+		self::add_column_if_missing( $table_name, 'checkout_method', "enum('qr','manual','terminal') DEFAULT NULL", 'checked_out_at' );
+		self::add_column_if_missing( $table_name, 'checkout_by', 'bigint(20) unsigned DEFAULT NULL', 'checkout_method' );
+
+		return self::has_columns( $table_name, array( 'checkout_due', 'checked_out_at', 'checkout_method', 'checkout_by' ) );
 	}
 
 	/**

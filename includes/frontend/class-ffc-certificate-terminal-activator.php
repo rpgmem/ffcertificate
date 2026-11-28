@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class CertificateTerminalActivator {
 
 	/** Schema revision of the table. Bump it when a column changes (#2430). */
-	public const SCHEMA_REVISION = '2';
+	public const SCHEMA_REVISION = '3';
 
 	/** Option holding the schema revision that was last created. */
 	public const SCHEMA_REVISION_OPTION = 'ffc_certificate_terminal_db_version';
@@ -64,7 +64,9 @@ class CertificateTerminalActivator {
 	 * a record, so deleting the account keeps the row and drops `user_id`
 	 * (CLAUDE.md "Security & PII conventions"). `reserved_code` is the
 	 * certificate code a reading waiting on profile data holds until the
-	 * person completes it (#2938); dbDelta adds it to an existing table.
+	 * person completes it (#2938); `checked_out_at` is when the person checked
+	 * out of a form that requires it (#2974). dbDelta adds both to an
+	 * existing table.
 	 *
 	 * @return void
 	 */
@@ -87,6 +89,7 @@ class CertificateTerminalActivator {
 			missing text DEFAULT NULL,
 			submission_id bigint(20) unsigned DEFAULT NULL,
 			reserved_code varchar(20) DEFAULT NULL,
+			checked_out_at bigint(20) unsigned DEFAULT NULL,
 			updated_at bigint(20) unsigned NOT NULL,
 			PRIMARY KEY  (id),
 			UNIQUE KEY uq_form_user (form_id, user_id),

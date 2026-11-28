@@ -233,6 +233,20 @@ class AudienceAttendanceStatusTest extends TestCase {
 		$this->assertNull( AudienceAttendanceStatus::of( $booking, array() ) );
 	}
 
+	// A day waiting on its check-out is shown elsewhere, never counted (#2974).
+	public function test_a_day_waiting_on_its_check_out_is_not_counted(): void {
+		$booking = (object) $this->booking( 5 );
+		$pending = array(
+			'date'       => '2027-01-15',
+			'checked_at' => self::NOW,
+			'method'     => 'terminal',
+			'complete'   => false,
+		);
+
+		$this->assertNull( AudienceAttendanceStatus::of( $booking, array( $pending ) ) );
+		$this->assertTrue( AudienceAttendanceStatus::of( $booking, array( array( 'complete' => true ) + $pending ) )['met'] );
+	}
+
 	public function test_without_a_user_or_a_booking_nothing_is_read(): void {
 		$this->assertSame( array(), AudienceAttendanceStatus::for_bookings( 0, array( $this->booking( 5 ) ) ) );
 		$this->assertSame( array(), AudienceAttendanceStatus::for_bookings( self::USER, array() ) );
@@ -244,6 +258,11 @@ class AudienceAttendanceStatusTest extends TestCase {
 			$this->line( 5, '2027-01-07', self::NOW - 8 * 86400 ),
 			$this->line( 5, '2027-01-14', self::NOW - 86400, 'qr' ),
 			$this->line( 6, '2027-01-15', self::NOW - 60 ),
+			// Waiting on its check-out: not confirmed yet (#2974).
+			array(
+				'checkout_due'   => '1',
+				'checked_out_at' => null,
+			) + $this->line( 6, '2027-01-16', self::NOW - 30 ),
 		);
 		$bookings         = array( $this->booking( 5 ), $this->booking( 6, array( 'description' => '', 'schedule_name' => 'Lab' ) ), $this->booking( 7, array( 'status' => 'cancelled' ) ) );
 

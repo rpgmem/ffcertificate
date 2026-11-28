@@ -235,14 +235,17 @@ final class AudiencePresenceEvents {
 	 * The days a person was recorded on, each once, with the time of the
 	 * first reading that day in the site's format.
 	 *
-	 * @param list<array{date: string, checked_at: int, method: string}> $lines The person's rows, oldest first.
+	 * A day waiting on its check-out (#2974) is not recorded yet, so the app
+	 * keeps its code for the check-out.
+	 *
+	 * @param list<array{date: string, checked_at: int, method: string, complete?: bool}> $lines The person's rows, oldest first.
 	 * @return list<PresenceRecorded>
 	 */
 	private static function recorded( array $lines ): array {
 		$days = array();
 		foreach ( $lines as $line ) {
 			$date = (string) $line['date'];
-			if ( '' === $date || isset( $days[ $date ] ) ) {
+			if ( '' === $date || isset( $days[ $date ] ) || ! ( $line['complete'] ?? true ) ) {
 				continue;
 			}
 			$days[ $date ] = array(
