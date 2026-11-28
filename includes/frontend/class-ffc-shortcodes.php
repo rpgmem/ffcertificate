@@ -185,6 +185,47 @@ class Shortcodes {
 	}
 
 	/**
+	 * What a form that opens only from the terminal says instead of itself
+	 * (#2968).
+	 *
+	 * @param bool $expired Whether the visitor came with a pass that no longer works.
+	 * @return string
+	 */
+	private static function terminal_only_message( bool $expired ): string {
+		return $expired
+			? __( 'This sign-up link expired. Read the code on the event\'s terminal again.', 'ffcertificate' )
+			: __( 'This form is filled in at the event: read the code on the event\'s terminal with your phone.', 'ffcertificate' );
+	}
+
+	/**
+	 * The password a person signing up at the event chooses (#2968).
+	 *
+	 * @return string
+	 */
+	private static function join_password_fields(): string {
+		$min  = \FreeFormCertificate\Core\PasswordInvite::MIN_PASSWORD_LENGTH;
+		$html = '';
+		foreach (
+			array(
+				'ffc_join_password'         => __( 'Choose a password', 'ffcertificate' ),
+				'ffc_join_password_confirm' => __( 'Repeat the password', 'ffcertificate' ),
+			) as $name => $label
+		) {
+			$describe = 'ffc_join_password' === $name;
+			$html    .= '<div class="ffc-form-field ffc-join-field">'
+				. '<label for="' . esc_attr( $name ) . '">' . esc_html( $label ) . ' <span class="ffc-required" aria-hidden="true">*</span></label>'
+				. '<input type="password" class="ffc-input" name="' . esc_attr( $name ) . '" id="' . esc_attr( $name ) . '" required aria-required="true" autocomplete="new-password" minlength="' . esc_attr( (string) $min ) . '" maxlength="128"'
+				. ( $describe ? ' aria-describedby="ffc_join_password_desc"' : '' ) . '>'
+				. ( $describe
+					/* translators: %d: minimum number of characters */
+					? '<p class="description" id="ffc_join_password_desc">' . esc_html( sprintf( __( 'At least %d characters.', 'ffcertificate' ), $min ) ) . '</p>'
+					: '' )
+				. '</div>';
+		}
+		return $html;
+	}
+
+	/**
 	 * Shortcode: [ffc_form id="123"]
 	 * Displays certificate issuance form
 	 *
@@ -308,6 +349,18 @@ class Shortcodes {
 			return $this->invite_refusal( $form_id, __( 'This form is open by invitation only. Use the link in the e-mail you received.', 'ffcertificate' ) );
 		}
 
+		// A phone sent here by a terminal's sign-up code carries a pass for
+		// this form (#2968); a form that opens only from the terminal shows
+		// nothing else to whoever arrives without one.
+		$join_pass     = \FreeFormCertificate\Core\RequestInput::get_get_string( \FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR );
+		$join_terminal = '' !== $join_pass ? CertificateFormTarget::join_terminal( $form_id, $join_pass, time() ) : 0;
+		if ( 0 === $join_terminal && null === $invite && CertificateFormTarget::opens_only_from_terminal( $form_id ) ) {
+			return '<div class="ffc-shortcode ffc-form-wrapper" id="ffc-form-' . esc_attr( (string) $form_id ) . '">'
+				. \FreeFormCertificate\Core\Notice::render( 'info', 'qr', self::terminal_only_message( '' !== $join_pass ), '', array( 'hook' => 'terminal-join' ) )
+				. '</div>';
+		}
+		$join_signup = $join_terminal > 0 && ! is_user_logged_in();
+
 		$quiz_leave  = $this->quiz_leave_questions( is_array( $form_config ) ? $form_config : array(), $fields );
 		$leave_level = \FreeFormCertificate\Core\QuizLeaveLevel::of( is_array( $form_config ) ? $form_config : array() );
 
@@ -349,6 +402,19 @@ class Shortcodes {
 				);
 				echo $stale_notice; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every value.
 			}
+			if ( $join_signup ) {
+				$join_notice = \FreeFormCertificate\Core\Notice::render(
+					'info',
+					'qr',
+					array(
+						__( 'Fill in the form and choose a password: submitting it creates your account and issues your certificate, which you then find in the app.', 'ffcertificate' ),
+						__( 'If you already have an account, it is used instead and the password is not changed: we send you a link to set a new one.', 'ffcertificate' ),
+					),
+					__( 'Sign-up at the event:', 'ffcertificate' ),
+					array( 'hook' => 'terminal-join' )
+				);
+				echo $join_notice; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every value.
+			}
 			if ( null !== $invite ) {
 				$invite_notice = \FreeFormCertificate\Core\Notice::render(
 					'info',
@@ -376,6 +442,9 @@ class Shortcodes {
 				<?php if ( null !== $invite ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( FormInvite::QUERY_VAR ); ?>" value="<?php echo esc_attr( $invite_code ); ?>">
 				<?php endif; ?>
+				<?php if ( $join_terminal > 0 ) : ?>
+					<input type="hidden" name="<?php echo esc_attr( \FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR ); ?>" value="<?php echo esc_attr( $join_pass ); ?>">
+				<?php endif; ?>
 				<?php if ( null !== $quiz_leave ) : ?>
 					<?php $this->render_quiz_leave_dialog( $form_id ); ?>
 				<?php endif; ?>
@@ -388,6 +457,12 @@ class Shortcodes {
                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_field() escapes all output internally
 					echo $this->render_field( $field );
 				endforeach;
+				?>
+
+				<?php
+				if ( $join_signup ) {
+					echo self::join_password_fields(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- join_password_fields() escapes every value.
+				}
 				?>
 
 				<?php

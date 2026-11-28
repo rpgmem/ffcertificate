@@ -243,7 +243,7 @@ class AudienceTerminalPageTest extends TestCase {
 		Functions\when( 'wp_print_styles' )->justReturn( null );
 		Functions\when( 'esc_url' )->returnArg();
 
-		$html = AudienceTerminalPage::join_document( 'not a code!', 1800000000 );
+		$html = AudienceTerminalPage::join_document( new \WP_Error( 'ffc_join_malformed', 'This is not a sign-up code. Read the code on the terminal again.' ) );
 
 		$this->assertStringStartsWith( '<!DOCTYPE html><html lang="pt-BR" class="ffc-dark-mode"><head>', $html );
 		$this->assertStringContainsString( '<meta name="robots" content="noindex,nofollow,noarchive">', $html );

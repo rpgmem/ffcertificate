@@ -62,6 +62,9 @@ class FormEditorMetaboxRendererTest extends TestCase {
 		Functions\when( 'esc_attr_e' )->alias( function ( $text ) { echo $text; } );
 		Functions\when( 'wp_kses_post' )->returnArg();
 		Functions\when( 'get_post_meta' )->justReturn( '' );
+		// The Terminal tab names the page the form is on (#2968): the
+		// shortcode-page lookup has already answered that it is on none.
+		Functions\when( 'get_transient' )->justReturn( array( 'ffc_form:10' => 0, 'ffc_form:42' => 0 ) );
 		// The layout metabox's "Load" dropdown now lists the DB template pool
 		// (#865) via CertTemplateReader::list_for_editor() → get_posts(); an
 		// empty pool keeps the rendered <select> absent for these tests.

@@ -398,8 +398,14 @@ class SubmissionPersister {
 					$user_email,
 					$fields_config,
 					$form_config,
-					null !== $reserved ? array( 'submission_date' => $reserved['read_at'] ) : array()
+					array_merge(
+						null !== $reserved ? array( 'submission_date' => $reserved['read_at'] ) : array(),
+						'' !== $ctx->join_password ? array( 'join_password' => $ctx->join_password ) : array()
+					)
 				);
+				if ( '' !== $ctx->join_password ) {
+					$ctx->join_account = $this->submission_handler->join_account();
+				}
 
 				if ( is_wp_error( $submission_id ) ) {
 					// 6.6.4 Sprint 7 — see the quiz branch above for the

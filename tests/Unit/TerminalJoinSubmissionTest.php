@@ -1,0 +1,214 @@
+<?php
+declare(strict_types=1);
+
+namespace FreeFormCertificate\Tests\Unit;
+
+use Brain\Monkey;
+use Brain\Monkey\Functions;
+use FreeFormCertificate\Core\TerminalJoinPass;
+use FreeFormCertificate\Frontend\CertificateFormTarget;
+use FreeFormCertificate\Frontend\Submission\SubmissionContext;
+use FreeFormCertificate\Frontend\Submission\SubmissionRejected;
+use FreeFormCertificate\Frontend\Submission\SuccessResponder;
+use FreeFormCertificate\Frontend\Submission\TerminalJoinAccount;
+use FreeFormCertificate\Frontend\Submission\TerminalJoinGuard;
+use FreeFormCertificate\Tests\Support\CallLog;
+use FreeFormCertificate\Tests\Support\FakeCredentials;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A submission from a phone a terminal's sign-up code sent (#2968): the
+ * pass and the password the guard reads, what the account stage does to a
+ * new and to an existing account, and the notice that replaces the form.
+ *
+ * @covers \FreeFormCertificate\Frontend\Submission\TerminalJoinGuard
+ * @covers \FreeFormCertificate\Frontend\Submission\TerminalJoinAccount
+ * @covers \FreeFormCertificate\Frontend\Submission\SuccessResponder::join_response
+ */
+class TerminalJoinSubmissionTest extends TestCase {
+
+	private const NOW = 1800000000;
+
+	private const FORM = 40;
+
+	private const PASSWORD = 'fake-chosen-password';
+
+	/** @var array<string, mixed> */
+	private array $terminal = array(
+		'enabled' => '1',
+		'join'    => '1',
+		'only'    => '',
+	);
+
+	/** @var array<string, mixed> */
+	private array $transients = array();
+
+	private bool $logged_in = false;
+
+	protected function setUp(): void {
+		parent::setUp();
+		Monkey\setUp();
+		Functions\when( '__' )->returnArg();
+		Functions\when( 'sanitize_text_field' )->alias( static fn( $v ) => trim( (string) $v ) );
+		Functions\when( 'wp_salt' )->justReturn( FakeCredentials::WP_SALT );
+		Functions\when( 'get_post_meta' )->alias(
+			fn( $id, $key = '' ) => '_ffc_form_config' === $key ? array( CertificateFormTarget::CONFIG_KEY => $this->terminal ) : ''
+		);
+		Functions\when( 'is_user_logged_in' )->alias( fn() => $this->logged_in );
+		Functions\when( 'get_transient' )->alias( fn( $key ) => $this->transients[ $key ] ?? false );
+		Functions\when( 'set_transient' )->alias(
+			function ( $key, $value ) {
+				$this->transients[ $key ] = $value;
+				return true;
+			}
+		);
+	}
+
+	protected function tearDown(): void {
+		Monkey\tearDown();
+		parent::tearDown();
+	}
+
+	/**
+	 * @param array<string, mixed> $input Posted fields.
+	 */
+	private function ctx( array $input ): SubmissionContext {
+		$ctx          = new SubmissionContext();
+		$ctx->input   = $input;
+		$ctx->form_id = self::FORM;
+		return $ctx;
+	}
+
+	private function pass( int $form = self::FORM ): string {
+		return TerminalJoinPass::issue( 3, CertificateFormTarget::TYPE, $form, self::NOW );
+	}
+
+	private function refusal( SubmissionContext $ctx ): string {
+		try {
+			( new TerminalJoinGuard() )->apply( $ctx, self::NOW );
+		} catch ( SubmissionRejected $rejected ) {
+			return (string) $rejected->get_payload()['message'];
+		}
+		return '';
+	}
+
+	public function test_a_pass_with_a_matching_password_is_a_sign_up(): void {
+		$ctx = $this->ctx(
+			array(
+				TerminalJoinPass::QUERY_VAR => $this->pass(),
+				'ffc_join_password'         => self::PASSWORD,
+				'ffc_join_password_confirm' => self::PASSWORD,
+			)
+		);
+
+		$this->assertSame( '', $this->refusal( $ctx ) );
+		$this->assertSame( 3, $ctx->join_terminal );
+		$this->assertSame( self::PASSWORD, $ctx->join_password, 'kept as typed, not sanitised' );
+	}
+
+	public function test_the_password_must_be_long_enough_and_repeated(): void {
+		$short = $this->ctx(
+			array(
+				TerminalJoinPass::QUERY_VAR => $this->pass(),
+				'ffc_join_password'         => 'fake-7',
+				'ffc_join_password_confirm' => 'fake-7',
+			)
+		);
+		$this->assertStringContainsString( 'at least 8 characters', $this->refusal( $short ) );
+
+		$other = $this->ctx(
+			array(
+				TerminalJoinPass::QUERY_VAR => $this->pass(),
+				'ffc_join_password'         => self::PASSWORD,
+				'ffc_join_password_confirm' => self::PASSWORD . 'x',
+			)
+		);
+		$this->assertSame( 'The two passwords are not the same.', $this->refusal( $other ) );
+		$this->assertSame( '', $other->join_password );
+	}
+
+	public function test_a_signed_in_person_signs_up_with_no_password(): void {
+		$this->logged_in = true;
+		$ctx             = $this->ctx( array( TerminalJoinPass::QUERY_VAR => $this->pass() ) );
+
+		$this->assertSame( '', $this->refusal( $ctx ) );
+		$this->assertSame( 3, $ctx->join_terminal );
+		$this->assertSame( '', $ctx->join_password, 'the account already exists' );
+	}
+
+	public function test_an_expired_or_foreign_pass_is_refused(): void {
+		$this->assertStringContainsString( 'sign-up link expired', $this->refusal( $this->ctx( array( TerminalJoinPass::QUERY_VAR => $this->pass( self::FORM + 1 ) ) ) ) );
+
+		$this->terminal['join'] = '';
+		$this->assertStringContainsString( 'sign-up link expired', $this->refusal( $this->ctx( array( TerminalJoinPass::QUERY_VAR => $this->pass() ) ) ), 'the form stopped taking sign-up' );
+	}
+
+	public function test_a_form_that_opens_only_from_the_terminal_needs_a_pass_or_an_invitation(): void {
+		$this->assertSame( '', $this->refusal( $this->ctx( array() ) ), 'an ordinary form takes anyone' );
+
+		$this->terminal['only'] = '1';
+		$this->assertStringContainsString( 'filled in at the event', $this->refusal( $this->ctx( array() ) ) );
+
+		$invited         = $this->ctx( array() );
+		$invited->invite = array(
+			'booking_id' => 0,
+			'user_id'    => 7,
+			'name'       => 'Maria',
+			'email'      => 'maria@example.test',
+			'event'      => '',
+			'completion' => true,
+		);
+		$this->assertSame( '', $this->refusal( $invited ), 'a terminal completion link opens it' );
+
+		$this->terminal['enabled'] = '';
+		$this->assertSame( '', $this->refusal( $this->ctx( array() ) ), 'a form the terminal does not serve stays open' );
+	}
+
+	public function test_a_new_account_is_signed_in_and_an_existing_one_gets_one_reset_a_day(): void {
+		$signed_in = CallLog::record( 'wp_set_auth_cookie', null );
+		Functions\when( 'wp_set_current_user' )->justReturn( null );
+		$user             = new \WP_User( 9 );
+		$user->user_login = 'maria';
+		Functions\when( 'get_userdata' )->justReturn( $user );
+		$resets = CallLog::record( 'retrieve_password', true );
+
+		$ctx               = new SubmissionContext();
+		$ctx->join_account = array(
+			'user_id' => 9,
+			'created' => true,
+		);
+		( new TerminalJoinAccount() )->apply( $ctx );
+		$this->assertSame( 1, $signed_in->count() );
+		$this->assertSame( 0, $resets->count(), 'a new account needs no reset' );
+
+		$ctx->join_account['created'] = false;
+		( new TerminalJoinAccount() )->apply( $ctx );
+		( new TerminalJoinAccount() )->apply( $ctx );
+		$this->assertSame( 1, $signed_in->count(), 'an existing account is never signed in' );
+		$this->assertSame( 1, $resets->count(), 'once a day' );
+		$this->assertSame( array( array( 'maria' ) ), $resets->calls() );
+
+		$ctx->join_account = null;
+		( new TerminalJoinAccount() )->apply( $ctx );
+		$this->assertSame( 1, $resets->count() );
+	}
+
+	public function test_the_result_leads_to_the_app_and_masks_the_address(): void {
+		Functions\when( 'esc_html' )->returnArg();
+		Functions\when( 'esc_attr' )->returnArg();
+		Functions\when( 'esc_url' )->returnArg();
+		Functions\when( 'wp_kses_post' )->returnArg();
+		Functions\when( 'is_email' )->justReturn( true );
+
+		$new = SuccessResponder::join_response( true, 'maria@example.test', 'https://example.com/app/s/certificates/' );
+		$this->assertNull( $new['pdf_data'] );
+		$this->assertTrue( $new['notice'] );
+		$this->assertStringContainsString( 'Your account was created', $new['html'] );
+		$this->assertStringContainsString( 'href="https://example.com/app/s/certificates/"', $new['html'] );
+
+		$old = SuccessResponder::join_response( false, 'maria@example.test', 'https://example.com/app/s/certificates/' );
+		$this->assertStringContainsString( 'You already have an account', $old['html'] );
+		$this->assertStringContainsString( 'm***@example.test', $old['html'] );
+		$this->assertStringNotContainsString( 'maria@example.test', $old['html'], 'the address is never shown in clear' );
+	}
+}

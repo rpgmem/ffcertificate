@@ -104,7 +104,7 @@ class FrontendShortcodesTest extends TestCase {
 
 	protected function tearDown(): void {
 		$GLOBALS['wpdb'] = $this->previous_wpdb;
-		unset( $_GET['token'], $_GET['ffc_invite'] );
+		unset( $_GET['token'], $_GET['ffc_invite'], $_GET['ffc_join_pass'] );
 		$_COOKIE = array();
 		$this->reset_rate_limit_cache();
 		Monkey\tearDown();
@@ -746,6 +746,65 @@ class FrontendShortcodesTest extends TestCase {
 		$this->assertStringNotContainsString( 'name="ffc_invite"', $html, 'The dead code is not posted.' );
 		$this->assertStringNotContainsString( 'readonly', $html, 'Nothing is filled in or locked.' );
 		$this->assertStringNotContainsString( 'not valid', $html );
+	}
+
+	/**
+	 * A certificate form that takes on-site sign-up (#2968).
+	 *
+	 * @param array<string, string> $terminal The form's terminal settings.
+	 */
+	private function render_join_form( array $terminal, bool $logged_in = false ): string {
+		Functions\when( 'shortcode_atts' )->alias( static fn( $defaults, $atts ) => array_merge( $defaults, $atts ) );
+		Functions\when( 'get_post_type' )->justReturn( 'ffc_form' );
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'Workshop' ) );
+		Functions\when( 'wp_rand' )->justReturn( 1 );
+		Functions\when( 'wp_hash' )->justReturn( 'h' );
+		Functions\when( 'is_user_logged_in' )->justReturn( $logged_in );
+		Functions\when( 'get_post_meta' )->alias(
+			static function ( $id, $key ) use ( $terminal ) {
+				if ( '_ffc_form_fields' === $key ) {
+					return array(
+						array( 'type' => 'text', 'name' => 'name', 'label' => 'Name', 'required' => true ),
+						array( 'type' => 'email', 'name' => 'email', 'label' => 'E-mail', 'required' => true ),
+						array( 'type' => 'text', 'name' => 'cpf_rf', 'label' => 'CPF/RF', 'required' => true ),
+					);
+				}
+				return '_ffc_form_config' === $key ? array( 'terminal' => $terminal ) : '';
+			}
+		);
+		return $this->shortcodes->render_form( array( 'id' => 5 ) );
+	}
+
+	public function test_a_terminal_pass_adds_the_password_and_carries_the_pass(): void {
+		$_GET['ffc_join_pass'] = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'certificate_form', 5, time() );
+		$html                  = $this->render_join_form( array( 'enabled' => '1', 'join' => '1' ) );
+
+		$this->assertStringContainsString( 'name="ffc_join_pass" value="' . $_GET['ffc_join_pass'] . '"', $html );
+		$this->assertStringContainsString( 'name="ffc_join_password"', $html );
+		$this->assertStringContainsString( 'name="ffc_join_password_confirm"', $html );
+		$this->assertStringContainsString( 'autocomplete="new-password"', $html );
+		$this->assertStringContainsString( 'Sign-up at the event:', $html );
+
+		$signed_in = $this->render_join_form( array( 'enabled' => '1', 'join' => '1' ), true );
+		$this->assertStringContainsString( 'name="ffc_join_pass"', $signed_in );
+		$this->assertStringNotContainsString( 'name="ffc_join_password"', $signed_in, 'a signed-in person has an account' );
+
+		$_GET['ffc_join_pass'] = 'fake-forged-pass';
+		$forged                = $this->render_join_form( array( 'enabled' => '1', 'join' => '1' ) );
+		$this->assertStringNotContainsString( 'ffc_join_password', $forged );
+		$this->assertStringContainsString( '<form', $forged, 'an open form still shows' );
+	}
+
+	public function test_a_form_that_opens_only_from_the_terminal_needs_its_pass(): void {
+		$closed = $this->render_join_form( array( 'enabled' => '1', 'join' => '1', 'only' => '1' ) );
+		$this->assertStringNotContainsString( '<form', $closed );
+		$this->assertStringContainsString( 'filled in at the event', $closed );
+
+		$_GET['ffc_join_pass'] = 'fake-expired-pass';
+		$this->assertStringContainsString( 'sign-up link expired', $this->render_join_form( array( 'enabled' => '1', 'join' => '1', 'only' => '1' ) ) );
+
+		$_GET['ffc_join_pass'] = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'certificate_form', 5, time() );
+		$this->assertStringContainsString( '<form', $this->render_join_form( array( 'enabled' => '1', 'join' => '1', 'only' => '1' ) ) );
 	}
 
 	public function test_an_invite_only_form_shows_nothing_without_an_invitation(): void {

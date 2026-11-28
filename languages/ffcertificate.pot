@@ -37971,10 +37971,6 @@ msgid "The code changes every 30 s. Back to reading in %s."
 msgstr ""
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
-msgid "The code is valid. Signing up on this page is not available yet: ask the event operator."
-msgstr ""
-
-#: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "The terminal that showed this code was ended. Ask the event operator."
 msgstr ""
 
@@ -38016,4 +38012,106 @@ msgstr ""
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This is not a sign-up code. Read the code on the terminal again."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Accepts on-site sign-up"
+msgstr ""
+
+#. translators: %d: minimum number of characters
+#: includes/frontend/class-ffc-shortcodes.php
+#, php-format
+msgid "At least %d characters."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Choose a password"
+msgstr ""
+
+#. translators: %d: minimum number of characters
+#: includes/frontend/submission/class-ffc-terminal-join-guard.php
+#, php-format
+msgid "Choose a password of at least %d characters."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Fill in the form and choose a password: submitting it creates your account and issues your certificate, which you then find in the app."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "If you already have an account, it is used instead and the password is not changed: we send you a link to set a new one."
+msgstr ""
+
+#. translators: %s: the account's e-mail address, masked
+#: includes/frontend/submission/class-ffc-success-responder.php
+#, php-format
+msgid "If you do not remember the password, use the link we sent to %s to set a new one."
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "If you do not remember the password, use the link we sent to the account's e-mail to set a new one."
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "Open the app"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Opens only from the terminal"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Place the form on a published page: it is where the phone is sent."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Sign-up at the event"
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Sign-up at the event:"
+msgstr ""
+
+#: templates/public/terminal/join.php
+msgid "The code is valid, but the event's sign-up page cannot be found. Ask the event operator."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "The form needs a CPF/RF field and an e-mail field: they are what the account is made from."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "The terminal also shows a code for people without the app: their phone opens this form, and submitting it creates their account with the password they choose. Someone who already has an account receives a link to set a new password instead."
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-terminal-join-guard.php
+msgid "The two passwords are not the same."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "This form is filled in at the event: read the code on the event's terminal with your phone."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "This sign-up link expired. Read the code on the event's terminal again."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-terminal-metabox.php
+msgid "Without the terminal's code, the form says it is filled in at the event."
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "You already have an account"
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "You are signed in, and your certificate was issued. Open the app to see it."
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "Your account was created"
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "Your certificate was issued and linked to it. Sign in to the app to see it."
 msgstr ""

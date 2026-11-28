@@ -2,9 +2,10 @@
 /**
  * What a phone sees when it opens a terminal's on-site sign-up code (#2968).
  *
- * Public, in the install page's look. A valid code names the event it is
- * for; a refused one says why and what to do. The sign-up form itself joins
- * this page with the switch that lets an event take on-site sign-up.
+ * Public, in the install page's look. A refused code says why and what to
+ * do. A valid one normally never reaches this page: the phone is sent on to
+ * the event's sign-up page; it lands here only when that page went away in
+ * between.
  *
  * @package FreeFormCertificate\Audience
  *
@@ -47,7 +48,7 @@ $ffc_join_refused  = ! isset( $ffc_join_result ) || is_wp_error( $ffc_join_resul
 		<?php else : ?>
 			<section class="ffc-terminal-install-card">
 				<p class="ffc-terminal-install-done"><?php echo Icons::svg( 'check', 24 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() prints the registry's fixed markup. ?><span><?php echo esc_html( $ffc_join_result['title'] ); ?></span></p>
-				<p><?php esc_html_e( 'The code is valid. Signing up on this page is not available yet: ask the event operator.', 'ffcertificate' ); ?></p>
+				<p><?php esc_html_e( 'The code is valid, but the event\'s sign-up page cannot be found. Ask the event operator.', 'ffcertificate' ); ?></p>
 			</section>
 		<?php endif; ?>
 	</div>

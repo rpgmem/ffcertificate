@@ -81,13 +81,13 @@ interface TerminalTargetInterface extends AttendanceTargetInterface {
 	public function terminal_entry( int $target_id, array $window, int $now ): array;
 
 	/**
-	 * Whether a person without an account may sign up for the target from
-	 * the terminal's sign-up code (#2968).
+	 * The page a person without the app signs up on from the terminal's
+	 * sign-up code (#2968), or '' when the target takes no sign-up there.
 	 *
 	 * @param int $target_id Id within the type.
-	 * @return bool
+	 * @return string
 	 */
-	public function terminal_accepts_join( int $target_id ): bool;
+	public function terminal_join_url( int $target_id ): string;
 
 	/**
 	 * What one verified reading means for the target, recorded or refused.

@@ -60,11 +60,29 @@ class SubmissionHandler {
 	public const PIPELINE_HOOK = 'ffcertificate_process_submission_hook';
 
 	/**
+	 * The account the last sign-up at the event landed on (#2968).
+	 *
+	 * @var array{user_id: int, created: bool}|null
+	 */
+	private $join_account = null;
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
 		$this->repository = new SubmissionRepository();
 		$this->lifecycle  = new SubmissionLifecycleService( $this );
+	}
+
+	/**
+	 * The account the last {@see self::process_submission()} call with a
+	 * `join_password` linked its submission to, and whether that call made
+	 * it (#2968). Null when the call made no sign-up or reached no account.
+	 *
+	 * @return array{user_id: int, created: bool}|null
+	 */
+	public function join_account(): ?array {
+		return $this->join_account;
 	}
 
 	/**
@@ -137,13 +155,13 @@ class SubmissionHandler {
 	 *
 	 * @uses Repository::insert()
 	 *
-	 * @param int                                                               $form_id         Form ID.
-	 * @param string                                                            $form_title      Form title.
-	 * @param array<string, mixed>                                              $submission_data Submission data (passed by reference).
-	 * @param string                                                            $user_email      User email.
-	 * @param array<int, array<string, mixed>>                                  $fields_config   Fields configuration (list of field definitions).
-	 * @param array<string, mixed>                                              $form_config     Form configuration.
-	 * @param array{submission_date?: int, send_email?: bool, record_ip?: bool} $options Optional. `submission_date` overrides the issue time (unix UTC, default now); `send_email` set to false skips the async e-mail pipeline (default true); `record_ip` set to false stores no IP (default true), since an operator's request is not the participant's — the bulk issue uses all three (#1945).
+	 * @param int                                                                                       $form_id         Form ID.
+	 * @param string                                                                                    $form_title      Form title.
+	 * @param array<string, mixed>                                                                      $submission_data Submission data (passed by reference).
+	 * @param string                                                                                    $user_email      User email.
+	 * @param array<int, array<string, mixed>>                                                          $fields_config   Fields configuration (list of field definitions).
+	 * @param array<string, mixed>                                                                      $form_config     Form configuration.
+	 * @param array{submission_date?: int, send_email?: bool, record_ip?: bool, join_password?: string} $options Optional. `submission_date` overrides the issue time (unix UTC, default now); `send_email` set to false skips the async e-mail pipeline (default true); `record_ip` set to false stores no IP (default true), since an operator's request is not the participant's — the bulk issue uses all three (#1945). `join_password` is what a person signing up at the event chose (#2968): an account this submission makes takes it and is announced by no e-mail, and {@see self::join_account()} says which account it was.
 	 * @return int|\WP_Error
 	 */
 	public function process_submission( int $form_id, string $form_title, array &$submission_data, string $user_email, array $fields_config, array $form_config, array $options = array() ) {
@@ -245,7 +263,9 @@ class SubmissionHandler {
 		// legacy entry point the invariant #1313 exists to create -- whenever a
 		// record gains a link to a user, that user's identity index receives
 		// the identifiers -- was false for most of the rows in the database.
-		$user_id = null;
+		$user_id            = null;
+		$join_password      = (string) ( $options['join_password'] ?? '' );
+		$this->join_account = null;
 		if ( ( ! empty( $cpf_hash_val ) || ! empty( $rf_hash_val ) ) && ! empty( $user_email ) ) {
 			// Load User Manager if not already loaded.
 			if ( ! class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
@@ -256,13 +276,20 @@ class SubmissionHandler {
 			}
 
 			if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-				$user_result = \FreeFormCertificate\UserDashboard\UserManager::get_or_create_user_dual(
+				// A sign-up at the event (#2968) is told apart from an
+				// account that already exists before anything is written.
+				$existing_user = '' !== $join_password
+					? \FreeFormCertificate\UserDashboard\UserManager::resolve_existing_user( $cpf_hash_val, $rf_hash_val, $user_email )
+					: 0;
+				$user_result   = \FreeFormCertificate\UserDashboard\UserManager::get_or_create_user_dual(
 					$cpf_hash_val,
 					$rf_hash_val,
 					$user_email,
 					$submission_data,
 					\FreeFormCertificate\UserDashboard\CapabilityManager::CONTEXT_CERTIFICATE,
-					true,
+					// The person chose a password on the form, so the
+					// "set your password" e-mail would only confuse.
+					'' === $join_password,
 					// An anonymous form proves no identifier, so it claims no
 					// one else's unlinked records (#2244); a logged-in person,
 					// or Identity Resolution, does.
@@ -271,6 +298,18 @@ class SubmissionHandler {
 
 				if ( ! is_wp_error( $user_result ) ) {
 					$user_id = $user_result;
+					if ( '' !== $join_password && $user_result > 0 ) {
+						// Only an account this submission made takes the
+						// password: an existing one is never changed here.
+						$created = 0 === $existing_user;
+						if ( $created ) {
+							wp_set_password( $join_password, (int) $user_result );
+						}
+						$this->join_account = array(
+							'user_id' => (int) $user_result,
+							'created' => $created,
+						);
+					}
 				}
 			}
 		}

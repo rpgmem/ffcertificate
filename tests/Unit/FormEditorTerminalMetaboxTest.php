@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Admin\FormEditorTerminalMetabox
  * @covers \FreeFormCertificate\Frontend\CertificateFormTarget::cannot_enable
  * @covers \FreeFormCertificate\Frontend\CertificateFormTarget::unfilled_required
+ * @covers \FreeFormCertificate\Frontend\CertificateFormTarget::makes_account
  */
 class FormEditorTerminalMetaboxTest extends TestCase {
 
@@ -46,6 +47,8 @@ class FormEditorTerminalMetaboxTest extends TestCase {
 		Functions\when( 'wp_date' )->alias( static fn( string $format, ?int $ts = null ) => gmdate( $format, $ts ?? time() ) );
 		Functions\when( 'date_i18n' )->alias( static fn( string $format, $ts = null ) => gmdate( $format, (int) ( $ts ?? time() ) ) );
 		Functions\when( 'get_post_meta' )->alias( fn( $id, $key = '' ) => $this->meta[ $key ] ?? '' );
+		// The shortcode-page lookup has already answered: the form is on no page.
+		Functions\when( 'get_transient' )->justReturn( array( 'ffc_form:44' => 0 ) );
 
 		$this->meta = array(
 			'_ffc_form_config'     => array(),
@@ -168,5 +171,25 @@ class FormEditorTerminalMetaboxTest extends TestCase {
 		$this->assertStringContainsString( 'page=ffc-certificate-readings&form_id=44', $html );
 
 		$this->assertStringNotContainsString( 'View readings', $this->render_side( array( 'ffc_edit_certificates' ) ) );
+	}
+
+	// The two on-site sign-up switches (#2968): off by default, kept when
+	// stored, and the text says what the form lacks to take sign-up.
+	public function test_the_sign_up_switches_say_what_the_form_lacks(): void {
+		$html = $this->render();
+
+		$this->assertMatchesRegularExpression( '/id="ffc_terminal_join"/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/id="ffc_terminal_join"[^>]*checked/', $html, 'off by default' );
+		$this->assertDoesNotMatchRegularExpression( '/id="ffc_terminal_only"[^>]*checked/', $html, 'off by default' );
+		$this->assertStringContainsString( 'Place the form on a published page', $html );
+		$this->assertStringNotContainsString( 'The form needs a CPF/RF field', $html );
+
+		$this->meta['_ffc_form_fields'] = array_slice( $this->meta['_ffc_form_fields'], 0, 2 );
+		$this->meta['_ffc_form_config'] = array( CertificateFormTarget::CONFIG_KEY => array( 'enabled' => '1', 'join' => '1', 'only' => '1' ) );
+		$html                           = $this->render();
+
+		$this->assertStringContainsString( 'The form needs a CPF/RF field and an e-mail field', $html );
+		$this->assertMatchesRegularExpression( '/id="ffc_terminal_join"[^>]*checked/', $html );
+		$this->assertMatchesRegularExpression( '/id="ffc_terminal_only"[^>]*checked/', $html );
 	}
 }

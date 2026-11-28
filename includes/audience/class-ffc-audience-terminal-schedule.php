@@ -185,7 +185,7 @@ final class AudienceTerminalSchedule {
 					'ticket'       => ! empty( $entry['ticket'] ),
 					// Whether the terminal offers its on-site sign-up code
 					// while this entry is open (#2968).
-					'join'         => $found['target']->terminal_accepts_join( $found['id'] ),
+					'join'         => '' !== $found['target']->terminal_join_url( $found['id'] ),
 				);
 			}
 		}

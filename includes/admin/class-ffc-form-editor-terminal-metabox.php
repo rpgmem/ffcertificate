@@ -95,6 +95,38 @@ final class FormEditorTerminalMetabox {
 
 		<p class="description ffc-mt-md"><?php esc_html_e( 'From the Security tab, the deny list, the submission limits and the ticket apply to a reading: with the ticket on, the terminal asks for the code after the QR, each code once, and pauses reading while it is offline. The password and the GPS area do not apply: standing at the terminal proves both.', 'ffcertificate' ); ?></p>
 
+		<h4><?php esc_html_e( 'Sign-up at the event', 'ffcertificate' ); ?></h4>
+		<?php
+		$join_missing = array();
+		if ( ! CertificateFormTarget::makes_account( $form_id ) ) {
+			$join_missing[] = __( 'The form needs a CPF/RF field and an e-mail field: they are what the account is made from.', 'ffcertificate' );
+		}
+		if ( '' === \FreeFormCertificate\Core\ShortcodePage::url( 'ffc_form', $form_id ) ) {
+			$join_missing[] = __( 'Place the form on a published page: it is where the phone is sent.', 'ffcertificate' );
+		}
+		AdminUI::render_toggle(
+			array(
+				'name'        => 'ffc_config[' . CertificateFormTarget::CONFIG_KEY . '][join]',
+				'id'          => 'ffc_terminal_join',
+				'checked'     => $settings['join'],
+				'label'       => __( 'Accepts on-site sign-up', 'ffcertificate' ),
+				'description' => trim(
+					__( 'The terminal also shows a code for people without the app: their phone opens this form, and submitting it creates their account with the password they choose. Someone who already has an account receives a link to set a new password instead.', 'ffcertificate' )
+					. ' ' . implode( ' ', $join_missing )
+				),
+			)
+		);
+		AdminUI::render_toggle(
+			array(
+				'name'        => 'ffc_config[' . CertificateFormTarget::CONFIG_KEY . '][only]',
+				'id'          => 'ffc_terminal_only',
+				'checked'     => $settings['only'],
+				'label'       => __( 'Opens only from the terminal', 'ffcertificate' ),
+				'description' => __( 'Without the terminal\'s code, the form says it is filled in at the event.', 'ffcertificate' ),
+			)
+		);
+		?>
+
 		<?php
 		if ( array() !== $unfilled ) {
 			\FreeFormCertificate\Core\AdminNotice::callout(

@@ -6,9 +6,11 @@ namespace FreeFormCertificate\Tests\Unit;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Audience\AudienceTerminalJoinCode;
+use FreeFormCertificate\Audience\AudienceTerminalPage;
 use FreeFormCertificate\Audience\AudienceTerminalPairing;
 use FreeFormCertificate\Core\AttendanceTargetRegistry;
 use FreeFormCertificate\Core\EcdsaP256;
+use FreeFormCertificate\Core\TerminalJoinPass;
 use FreeFormCertificate\Core\TerminalTargetInterface;
 use FreeFormCertificate\Tests\Support\FakeTerminalTables;
 use PHPUnit\Framework\TestCase;
@@ -20,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Audience\AudienceTerminalJoinCode
  * @covers \FreeFormCertificate\Audience\AudienceTerminalPairing::register_join_key
  * @covers \FreeFormCertificate\Audience\AudienceTerminalPairing::join_key_id
+ * @covers \FreeFormCertificate\Audience\AudienceTerminalPage::join_target
  */
 class AudienceTerminalJoinCodeTest extends TestCase {
 
@@ -60,7 +63,7 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 		$this->key = $key;
 
 		$this->form = new class() implements TerminalTargetInterface {
-			public bool $accepts = true;
+			public string $join_url = 'https://example.com/event/';
 			public bool $open    = true;
 			public int $opens    = 0;
 			public int $closes   = 0;
@@ -82,8 +85,8 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 			public function terminal_title( int $target_id ): string {
 				return 'Workshop ' . $target_id;
 			}
-			public function terminal_accepts_join( int $target_id ): bool {
-				return $this->accepts;
+			public function terminal_join_url( int $target_id ): string {
+				return $this->join_url;
 			}
 			public function terminal_entry( int $target_id, array $window, int $now ): array {
 				return array(
@@ -230,16 +233,36 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 	}
 
 	public function test_an_event_that_takes_no_sign_up_or_is_not_open_refuses(): void {
-		$this->form->accepts = false;
+		$this->form->join_url = '';
 		$this->assertSame( 'ffc_join_not_accepted', $this->refusal( $this->code() ) );
 
-		$this->form->accepts = true;
+		$this->form->join_url = 'https://example.com/event/';
 		$this->form->open    = false;
 		$this->assertSame( 'ffc_join_closed', $this->refusal( $this->code() ), 'check-in not opened' );
 
 		$this->form->open   = true;
 		$this->form->closes = self::NOW;
 		$this->assertSame( 'ffc_join_closed', $this->refusal( $this->code() ), 'the window closed' );
+	}
+
+	// A valid code sends the phone to the event's sign-up page with a pass
+	// for that terminal and event, which outlives the code (#2968).
+	public function test_a_valid_code_leads_to_the_sign_up_page_with_a_pass(): void {
+		Functions\when( 'wp_salt' )->justReturn( 'fake-salt-for-the-join-pass' );
+		Functions\when( 'add_query_arg' )->alias( static fn( $key, $value, $url ) => $url . '?' . $key . '=' . $value );
+
+		$verified = AudienceTerminalJoinCode::verify( $this->code(), self::NOW );
+		$this->assertIsArray( $verified );
+		$target = AudienceTerminalPage::join_target( $verified, self::NOW );
+		$this->assertStringStartsWith( 'https://example.com/event/?' . TerminalJoinPass::QUERY_VAR . '=', $target );
+
+		$pass = rawurldecode( substr( $target, strlen( 'https://example.com/event/?' . TerminalJoinPass::QUERY_VAR . '=' ) ) );
+		$this->assertSame( self::TERMINAL, TerminalJoinPass::terminal( $pass, 'certificate_form', 12, self::NOW + TerminalJoinPass::TTL - 1 ) );
+		$this->assertSame( 0, TerminalJoinPass::terminal( $pass, 'certificate_form', 12, self::NOW + TerminalJoinPass::TTL ), 'the pass expires' );
+
+		// The page went away between the check and the redirect.
+		$this->form->join_url = '';
+		$this->assertSame( '', AudienceTerminalPage::join_target( $verified, self::NOW ) );
 	}
 
 	public function test_the_terminal_registers_its_key_and_is_told_its_fingerprint(): void {

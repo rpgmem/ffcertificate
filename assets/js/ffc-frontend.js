@@ -615,8 +615,9 @@
                     }
                     // The quiz's "stay on this page" notice sits above the
                     // title, outside the form the response replaces; it is
-                    // done once the attempt is in (#1842).
-                    $form.closest('.ffc-form-wrapper').find('[data-ffc-notice="quiz-leave"]').remove();
+                    // done once the attempt is in (#1842), as is the
+                    // sign-up note above an on-site sign-up (#2968).
+                    $form.closest('.ffc-form-wrapper').find('[data-ffc-notice="quiz-leave"], [data-ffc-notice="terminal-join"]').remove();
                     if (data.html && (data.notice || (data.quiz && data.quiz.pending))) {
                         // An attempt a person has still to grade (#1732), or
                         // a reprint whose link went by e-mail (#2241), is

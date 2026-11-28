@@ -70,6 +70,7 @@ class FormProcessor {
 			( new Submission\RequiredPresenceGuard() )->apply( $ctx );
 			( new Submission\FieldSanitizer() )->apply( $ctx );
 			( new Submission\InviteGuard() )->apply( $ctx );
+			( new Submission\TerminalJoinGuard() )->apply( $ctx );
 			( new Submission\FieldRulesGuard() )->apply( $ctx );
 			( new Submission\DeviceSignalsResolver() )->apply( $ctx );
 			( new Submission\GeofenceGuard() )->apply( $ctx );
@@ -80,6 +81,7 @@ class FormProcessor {
 			( new Submission\AccessRestrictionGuard() )->apply( $ctx );
 
 			( new Submission\SubmissionPersister( $this->submission_handler ) )->apply( $ctx );
+			( new Submission\TerminalJoinAccount() )->apply( $ctx );
 			( new Submission\PdfStage( $this->submission_handler ) )->apply( $ctx );
 			( new Submission\SuccessResponder( $this->submission_handler ) )->apply( $ctx );
 		} catch ( Submission\SubmissionRejected $rejected ) {

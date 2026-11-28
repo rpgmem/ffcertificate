@@ -329,6 +329,55 @@ class SubmissionHandlerTest extends TestCase {
 		$this->assertSame( 64, strlen( $captured['email_hash'] ) );
 	}
 
+	// A sign-up at the event (#2968): an account the submission makes takes
+	// the chosen password and no "set your password" e-mail; the handler
+	// reports which account it was.
+	public function test_a_sign_up_sets_the_chosen_password_on_the_account_it_makes(): void {
+		$this->mockRepo->shouldReceive( 'insert' )->once()->andReturn( 42 );
+		$this->mockRepo->shouldIgnoreMissing();
+		$passwords = \FreeFormCertificate\Tests\Support\CallLog::record( 'wp_set_password', null );
+		$notices   = \FreeFormCertificate\Tests\Support\CallLog::record( 'wp_new_user_notification', null );
+
+		$data = array( 'name' => 'Carol', 'email' => 'carol@test.com', 'cpf_rf' => Identifiers::CPF_A );
+		$this->handler->process_submission( 1, 'Form', $data, 'carol@test.com', array(), array(), array( 'join_password' => 'fake-chosen-password' ) );
+
+		$account = $this->handler->join_account();
+		$this->assertIsArray( $account );
+		$this->assertTrue( $account['created'] );
+		$this->assertSame( array( array( 'fake-chosen-password', $account['user_id'] ) ), $passwords->calls() );
+		$this->assertSame( 0, $notices->count(), 'no e-mail asks to set a password already chosen' );
+
+		// The next submission with no sign-up reports none.
+		$this->mockRepo->shouldReceive( 'insert' )->andReturn( 43 );
+		$data = array( 'name' => 'Carol', 'email' => 'carol@test.com' );
+		$this->handler->process_submission( 1, 'Form', $data, 'carol@test.com', array(), array() );
+		$this->assertNull( $this->handler->join_account() );
+	}
+
+	public function test_a_sign_up_never_changes_the_password_of_an_existing_account(): void {
+		$this->mockRepo->shouldReceive( 'insert' )->once()->andReturn( 42 );
+		$this->mockRepo->shouldIgnoreMissing();
+		$owner             = new \WP_User( 77 );
+		$owner->user_email = 'carol@test.com';
+		Functions\when( 'get_user_by' )->alias( static fn( $field ) => 'email' === $field ? $owner : false );
+		Functions\when( 'get_userdata' )->justReturn( $owner );
+		// Linking an existing account reads whether it is staff.
+		Functions\when( 'user_can' )->justReturn( false );
+		$passwords = \FreeFormCertificate\Tests\Support\CallLog::record( 'wp_set_password', null );
+
+		$data = array( 'name' => 'Carol', 'email' => 'carol@test.com', 'cpf_rf' => Identifiers::CPF_A );
+		$this->handler->process_submission( 1, 'Form', $data, 'carol@test.com', array(), array(), array( 'join_password' => 'fake-chosen-password' ) );
+
+		$this->assertSame(
+			array(
+				'user_id' => 77,
+				'created' => false,
+			),
+			$this->handler->join_account()
+		);
+		$this->assertSame( 0, $passwords->count() );
+	}
+
 	public function test_process_submission_populates_ticket_hash_when_ticket_present(): void {
 		$captured = null;
 		$this->mockRepo->shouldReceive( 'insert' )

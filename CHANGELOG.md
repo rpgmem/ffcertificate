@@ -60,6 +60,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Sign in and reset the password with a CPF or an RF** (#2960). The login, on the site and in the Site PWA app, and "Lost your password?" take a CPF or RF where they ask for a username. When an identifier belongs to several accounts the password decides; if more than one accepts it, the screen asks the person to contact an administrator.
 - **The app asks for missing identification details first** (#2962). A person without a full name, a CPF or RF, or a unit of assignment fills them in on a required app screen, stored where the reregistration keeps them. A CPF or RF is written only while empty and never when another account holds it; FFC Administrators are exempt.
 - **The terminal offers an on-site sign-up code to a person without the app.** "I don't have the app" shows a QR the terminal signs with its own key, offline, rotating every 30 s; the site checks it against the key the terminal registered when it paired. The phone page that follows it lands next (#2968).
+- **A certificate form takes on-site sign-up from the terminal's code.** Two switches on the form's Terminal tab, off by default: "Accepts on-site sign-up" sends the phone to the form's page with a 15-minute pass, where the form asks for a password that creates and signs in the account; an existing account keeps its password and gets a reset link, once a day. "Opens only from the terminal" hides the form without the code (#2968).
 
 ### Changed
 

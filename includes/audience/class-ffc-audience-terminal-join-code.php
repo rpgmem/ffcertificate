@@ -117,7 +117,7 @@ final class AudienceTerminalJoinCode {
 			return new \WP_Error( 'ffc_join_other_event', __( 'This code is for an event the terminal does not serve.', 'ffcertificate' ) );
 		}
 		$resolved = AttendanceTargetRegistry::terminal( $target_key );
-		if ( null === $resolved || ! $resolved['target']->terminal_accepts_join( $resolved['id'] ) ) {
+		if ( null === $resolved || '' === $resolved['target']->terminal_join_url( $resolved['id'] ) ) {
 			return new \WP_Error( 'ffc_join_not_accepted', __( 'This event does not take sign-up on site. Ask the event operator.', 'ffcertificate' ) );
 		}
 		if ( ! self::open( $resolved['target'], $resolved['id'], $now ) ) {
