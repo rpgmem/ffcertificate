@@ -81,7 +81,7 @@ class FormProcessor {
 			( new Submission\AccessRestrictionGuard() )->apply( $ctx );
 
 			( new Submission\SubmissionPersister( $this->submission_handler ) )->apply( $ctx );
-			( new Submission\TerminalJoinAccount() )->apply( $ctx );
+			( new Submission\TerminalJoinAccount( $this->submission_handler->get_repository() ) )->apply( $ctx );
 			( new Submission\PdfStage( $this->submission_handler ) )->apply( $ctx );
 			( new Submission\SuccessResponder( $this->submission_handler ) )->apply( $ctx );
 		} catch ( Submission\SubmissionRejected $rejected ) {

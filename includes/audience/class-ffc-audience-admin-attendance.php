@@ -325,6 +325,7 @@ class AudienceAdminAttendance {
 						'checkin_open'     => '1' === RequestInput::get_post_string( 'checkin_open' ),
 						'checkin_qr'       => isset( $_POST['checkin_qr'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 						'checkin_terminal' => isset( $_POST['checkin_terminal'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
+						'checkin_join'     => isset( $_POST['checkin_join'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 					),
 					$offsets['opens_before'],
 					$offsets['closes_after']
@@ -784,7 +785,41 @@ class AudienceAdminAttendance {
 		if ( AudienceCheckinPolicy::terminal_allowed( $booking ) ) {
 			$this->render_terminals( $booking, time() );
 		}
+		$this->render_join_switch( $booking, $can_edit );
 		echo '</div>';
+	}
+
+	/**
+	 * The switch that lets a person without the app sign up from the
+	 * terminal's code (#2968). The sign-up is the certificate form linked to
+	 * the booking, so without one the switch is locked and says why.
+	 *
+	 * @param object $booking  Booking row.
+	 * @param bool   $can_edit Whether the switches can be changed.
+	 * @return void
+	 */
+	private function render_join_switch( object $booking, bool $can_edit ): void {
+		$form_id = AudienceCheckinPolicy::join_form( $booking );
+		$reason  = '';
+		if ( $form_id <= 0 ) {
+			$reason = __( 'Link a certificate form to this event on the Post-event form tab first: that form is where a person signs up.', 'ffcertificate' );
+		} elseif ( ! \FreeFormCertificate\Frontend\CertificateFormTarget::makes_account( $form_id ) ) {
+			$reason = __( 'The linked certificate form needs a CPF/RF field and an e-mail field: they are what the account is made from.', 'ffcertificate' );
+		} elseif ( '' === \FreeFormCertificate\Core\ShortcodePage::url( 'ffc_form', $form_id ) ) {
+			$reason = __( 'Place the linked certificate form on a published page: it is where the phone is sent.', 'ffcertificate' );
+		}
+		AdminUI::render_toggle(
+			array(
+				'name'        => 'checkin_join',
+				'id'          => 'ffc-checkin-join',
+				'checked'     => '' === $reason && AudienceCheckinPolicy::join_allowed( $booking ),
+				'disabled'    => ! $can_edit || '' !== $reason,
+				'label'       => __( 'Accepts on-site sign-up', 'ffcertificate' ),
+				'description' => '' !== $reason
+					? $reason
+					: __( 'The terminal also shows a code for people without the app: their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled.', 'ffcertificate' ),
+			)
+		);
 	}
 
 	/**

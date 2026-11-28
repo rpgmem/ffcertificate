@@ -225,6 +225,14 @@ class SubmissionContext {
 	public int $join_terminal = 0;
 
 	/**
+	 * What the sign-up pass was issued for (#2968): the form itself, or an
+	 * audience booking whose linked form this is. Null without a pass.
+	 *
+	 * @var array{target_type: string, target_id: int}|null
+	 */
+	public ?array $join_target = null;
+
+	/**
 	 * The password a person signing up at the event chose (#2968). Empty
 	 * when the submission is no sign-up, or the person is signed in.
 	 *

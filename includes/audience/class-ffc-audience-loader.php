@@ -185,6 +185,10 @@ class AudienceLoader {
 		// The check-in terminal's own page (#2744).
 		AudienceTerminalPage::init();
 
+		// Presence for a person who signed up from the terminal's code
+		// (#2968), told by the certificate form's submission pipeline.
+		AudienceTerminalJoinPresence::init();
+
 		// Who a post-event invitation is for, asked by the certificate form
 		// on its page and on admin-ajax alike (#1948).
 		AudienceFormInviteResolver::register();

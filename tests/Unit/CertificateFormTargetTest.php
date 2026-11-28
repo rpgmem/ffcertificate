@@ -358,9 +358,9 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertFalse( CertificateFormTarget::settings( self::FORM )['enabled'], 'an explicit off stays off' );
 	}
 
-	// On-site sign-up (#2968): the phone goes to the page that carries the
-	// form, only while the form takes the terminal and sign-up, asks for
-	// what an account is made from, and sits on a published page.
+	// On-site sign-up (#2968): the form takes it while its switches say so,
+	// and the phone goes to the page that carries it only when it asks for
+	// what an account is made from and sits on a published page.
 	public function test_sign_up_leads_to_the_forms_page_only_when_everything_holds(): void {
 		$page = 90;
 		Functions\when( 'get_transient' )->alias( static fn() => array( 'ffc_form:' . self::FORM => $page ) );
@@ -368,31 +368,57 @@ class CertificateFormTargetTest extends TestCase {
 		Functions\when( 'get_post_field' )->justReturn( '[ffc_form id="' . self::FORM . '"]' );
 		Functions\when( 'get_permalink' )->justReturn( 'https://example.com/workshop/' );
 		$target = new CertificateFormTarget();
+		$page   = static fn() => \FreeFormCertificate\Audience\AudienceTerminalJoinCode::join_page( $target, self::FORM );
 
-		$this->assertSame( '', $target->terminal_join_url( self::FORM ), 'off by default' );
+		$this->assertSame( 0, $target->terminal_join_form( self::FORM ), 'off by default' );
+		$this->assertNull( $page() );
 		$this->assertFalse( CertificateFormTarget::settings( self::FORM )['only'], 'off by default' );
 
 		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array( 'enabled' => '1', 'join' => '1', 'only' => '1' );
-		$this->assertSame( 'https://example.com/workshop/', $target->terminal_join_url( self::FORM ) );
+		$this->assertSame( self::FORM, $target->terminal_join_form( self::FORM ) );
+		$this->assertSame(
+			array(
+				'form_id' => self::FORM,
+				'url'     => 'https://example.com/workshop/',
+			),
+			$page()
+		);
 		$this->assertTrue( CertificateFormTarget::opens_only_from_terminal( self::FORM ) );
 
-		$pass = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, CertificateFormTarget::TYPE, self::FORM, self::NOW );
+		$pass = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, CertificateFormTarget::TYPE, self::FORM, self::FORM, self::NOW );
 		$this->assertSame( 3, CertificateFormTarget::join_terminal( self::FORM, $pass, self::NOW ) );
 		$this->assertSame( 0, CertificateFormTarget::join_terminal( self::FORM + 1, $pass, self::NOW ), 'a pass for another form' );
 
 		$fields = $this->meta[ self::FORM ]['_ffc_form_fields'];
 		$this->meta[ self::FORM ]['_ffc_form_fields'] = array_values( array_filter( $fields, static fn( $f ) => 'cpf_rf' !== $f['name'] ) );
-		$this->assertSame( '', $target->terminal_join_url( self::FORM ), 'no CPF/RF, no account' );
+		$this->assertNull( $page(), 'no CPF/RF, no account' );
 		$this->meta[ self::FORM ]['_ffc_form_fields'] = $fields;
 
 		Functions\when( 'get_post_status' )->justReturn( 'draft' );
 		Functions\when( 'set_transient' )->justReturn( true );
 		Functions\when( 'get_posts' )->justReturn( array() );
-		$this->assertSame( '', $target->terminal_join_url( self::FORM ), 'a form on no published page' );
+		$this->assertNull( $page(), 'a form on no published page' );
 
 		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array( 'enabled' => '', 'join' => '1', 'only' => '1' );
 		$this->assertFalse( CertificateFormTarget::opens_only_from_terminal( self::FORM ), 'a form the terminal does not serve stays open on the site' );
 		$this->assertSame( 0, CertificateFormTarget::join_terminal( self::FORM, $pass, self::NOW ) );
+	}
+
+	// A booking's sign-up is made on the form linked to it (#2968): the pass
+	// names the booking and the form, and the form's own switch has no say,
+	// since the booking's decided when the site issued the pass.
+	public function test_a_bookings_pass_opens_the_form_it_names(): void {
+		$pass = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'audience_booking', 77, self::FORM, self::NOW );
+
+		$this->assertSame(
+			array(
+				'terminal_id' => 3,
+				'target_type' => 'audience_booking',
+				'target_id'   => 77,
+			),
+			CertificateFormTarget::join_pass( self::FORM, $pass, self::NOW )
+		);
+		$this->assertNull( CertificateFormTarget::join_pass( self::FORM + 1, $pass, self::NOW ), 'another form' );
 	}
 
 	public function test_only_forms_open_today_or_later_are_offered_soonest_first(): void {

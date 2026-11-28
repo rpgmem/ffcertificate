@@ -30,7 +30,7 @@ final class AudienceCheckinPolicy {
 	 *
 	 * @var list<string>
 	 */
-	public const FIELDS = array( 'checkin_open', 'checkin_qr', 'checkin_terminal' );
+	public const FIELDS = array( 'checkin_open', 'checkin_qr', 'checkin_terminal', 'checkin_join' );
 
 	/**
 	 * Minutes a window opens before each day starts, when an event sets none.
@@ -118,6 +118,30 @@ final class AudienceCheckinPolicy {
 	 */
 	public static function terminal_allowed( object $booking ): bool {
 		return 1 === (int) ( $booking->checkin_terminal ?? 1 );
+	}
+
+	/**
+	 * Whether the event takes on-site sign-up from the terminal's code
+	 * (#2968): its switch is on, the terminal path is on, and a certificate
+	 * form is linked to the booking, since that form is the sign-up.
+	 *
+	 * @param object $booking Booking row.
+	 * @return bool
+	 */
+	public static function join_allowed( object $booking ): bool {
+		return 1 === (int) ( $booking->checkin_join ?? 0 ) && self::terminal_allowed( $booking ) && self::join_form( $booking ) > 0;
+	}
+
+	/**
+	 * The certificate form the booking's on-site sign-up is made on: the
+	 * one linked to it for after the event, as the booking or its calendar
+	 * sets it. 0 when none is.
+	 *
+	 * @param object $booking Booking row.
+	 * @return int
+	 */
+	public static function join_form( object $booking ): int {
+		return AudiencePostEventForm::settings( $booking )['form_id'];
 	}
 
 	/**

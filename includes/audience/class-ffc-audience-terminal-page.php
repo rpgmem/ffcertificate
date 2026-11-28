@@ -550,14 +550,14 @@ final class AudienceTerminalPage {
 	 */
 	public static function join_target( array $verified, int $now ): string {
 		$resolved = AttendanceTargetRegistry::terminal( $verified['key'] );
-		$page     = null === $resolved ? '' : $resolved['target']->terminal_join_url( $resolved['id'] );
-		if ( '' === $page ) {
+		$page     = null === $resolved ? null : AudienceTerminalJoinCode::join_page( $resolved['target'], $resolved['id'] );
+		if ( null === $page ) {
 			return '';
 		}
 		return add_query_arg(
 			TerminalJoinPass::QUERY_VAR,
-			rawurlencode( TerminalJoinPass::issue( $verified['terminal_id'], $verified['target_type'], $verified['target_id'], $now ) ),
-			$page
+			rawurlencode( TerminalJoinPass::issue( $verified['terminal_id'], $verified['target_type'], $verified['target_id'], $page['form_id'], $now ) ),
+			$page['url']
 		);
 	}
 

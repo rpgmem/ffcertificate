@@ -811,6 +811,9 @@ class AudienceAdminAttendanceTest extends TestCase {
 	}
 
 	public function test_the_screen_lists_invitations_once_a_form_applies(): void {
+		// The Check-in tab asks whether the linked form makes an account
+		// (#2968): this one has no fields, so its sign-up switch is locked.
+		Functions\when( 'get_post_meta' )->justReturn( '' );
 		$this->roster_present_for_7();
 		$_GET              = array( 'booking_id' => '5' );
 		$this->booking_row = $this->booking_with_form( array( 'post_event_window_days' => '7' ) );
@@ -833,6 +836,9 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$html = (string) ob_get_clean();
 
 		$this->assertStringContainsString( 'ffc-attendance-invites', $html );
+		// The form has no CPF/RF or e-mail field, so on-site sign-up is locked with the reason (#2968).
+		$this->assertMatchesRegularExpression( '/id="ffc-checkin-join"[^>]*disabled/', $html );
+		$this->assertStringContainsString( 'needs a CPF/RF field and an e-mail field', $html );
 		$this->assertStringContainsString( 'id="ffc-attendance-rule-summary"', $html );
 		$this->assertStringContainsString( 'id="ffc-attendance-post-event-status"', $html );
 		$this->assertStringContainsString( '<div id="ffc-post-event-no-page" class="notice notice-warning inline ffc-post-event-no-page" data-ffc-fragment-hide-empty>', $html, 'No page embeds the form, so the warning shows.' );
@@ -1150,6 +1156,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 				'checkin_open'         => 1,
 				'checkin_qr'           => 1,
 				'checkin_terminal'     => 0,
+				'checkin_join'         => 0,
 				// 30 minutes before the 09:00 start, an hour after the 12:00 end.
 				'checkin_opens_before' => 30,
 				'checkin_closes_after' => 60,

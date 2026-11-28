@@ -14,7 +14,9 @@ namespace FreeFormCertificate\Audience;
 
 use FreeFormCertificate\Core\AttendanceTargetRegistry;
 use FreeFormCertificate\Core\EcdsaP256;
+use FreeFormCertificate\Core\ShortcodePage;
 use FreeFormCertificate\Core\TerminalTargetKey;
+use FreeFormCertificate\Frontend\CertificateFormTarget;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -117,7 +119,7 @@ final class AudienceTerminalJoinCode {
 			return new \WP_Error( 'ffc_join_other_event', __( 'This code is for an event the terminal does not serve.', 'ffcertificate' ) );
 		}
 		$resolved = AttendanceTargetRegistry::terminal( $target_key );
-		if ( null === $resolved || '' === $resolved['target']->terminal_join_url( $resolved['id'] ) ) {
+		if ( null === $resolved || null === self::join_page( $resolved['target'], $resolved['id'] ) ) {
 			return new \WP_Error( 'ffc_join_not_accepted', __( 'This event does not take sign-up on site. Ask the event operator.', 'ffcertificate' ) );
 		}
 		if ( ! self::open( $resolved['target'], $resolved['id'], $now ) ) {
@@ -131,6 +133,29 @@ final class AudienceTerminalJoinCode {
 			'key'         => $target_key,
 			'issued_at'   => $parts['issued_at'],
 			'title'       => $resolved['target']->terminal_title( $resolved['id'] ),
+		);
+	}
+
+	/**
+	 * Where a person signs up for a target (#2968): the certificate form the
+	 * target names and the page that carries it. Null when the target takes
+	 * no sign-up, the form makes no account (no CPF/RF or no e-mail field)
+	 * or the form is on no published page, since then there is nowhere to
+	 * send the phone.
+	 *
+	 * @param \FreeFormCertificate\Core\TerminalTargetInterface $target    The target.
+	 * @param int                                               $target_id Id within the type.
+	 * @return array{form_id: int, url: string}|null
+	 */
+	public static function join_page( $target, int $target_id ): ?array {
+		$form_id = $target->terminal_join_form( $target_id );
+		if ( $form_id <= 0 || ! CertificateFormTarget::makes_account( $form_id ) ) {
+			return null;
+		}
+		$url = ShortcodePage::url( 'ffc_form', $form_id );
+		return '' === $url ? null : array(
+			'form_id' => $form_id,
+			'url'     => $url,
 		);
 	}
 

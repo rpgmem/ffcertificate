@@ -38193,3 +38193,23 @@ msgstr "Sua conta foi criada"
 #: includes/frontend/submission/class-ffc-success-responder.php
 msgid "Your certificate was issued and linked to it. Sign in to the app to see it."
 msgstr "Seu certificado foi emitido e vinculado a ela. Entre no app para vê-lo."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Link a certificate form to this event on the Post-event form tab first: that form is where a person signs up."
+msgstr "Primeiro vincule um formulário de certificado a este evento na aba Formulário pós-evento: é nele que a pessoa se cadastra."
+
+#: includes/audience/class-ffc-audience-terminal-schedule.php
+msgid "No certificate form is linked to this event, so the terminal offers no sign-up for people without the app."
+msgstr "Nenhum formulário de certificado está vinculado a este evento, então o totem não oferece cadastro para quem não tem o app."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Place the linked certificate form on a published page: it is where the phone is sent."
+msgstr "Coloque o formulário de certificado vinculado em uma página publicada: é para ela que o celular é enviado."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The linked certificate form needs a CPF/RF field and an e-mail field: they are what the account is made from."
+msgstr "O formulário de certificado vinculado precisa de um campo de CPF/RF e de um campo de e-mail: é deles que a conta é criada."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The terminal also shows a code for people without the app: their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled."
+msgstr "O totem também mostra um código para quem não tem o app: o celular abre o formulário de certificado vinculado, e o envio cria a conta, registra a presença e inscreve a pessoa no evento se ela não estava inscrita."

@@ -1041,11 +1041,12 @@ class AudienceBookingRepositoryTest extends TestCase {
 					'checkin_open'         => 1,
 					'checkin_qr'           => 0,
 					'checkin_terminal'     => 1,
+					'checkin_join'         => 0,
 					'checkin_opens_before' => null,
 					'checkin_closes_after' => 720,
 				),
 				array('id' => 4),
-				array('%d', '%d', '%d', '%d', '%d'),
+				array('%d', '%d', '%d', '%d', '%d', '%d'),
 				array('%d')
 			)
 			->andReturn(1);
