@@ -65,6 +65,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Certificates a terminal issued are marked "Terminal".** The submissions list gains an Origin filter and a Terminal mark for certificates issued by a reading or a sign-up at the event; the readings screen shows a sign-up as "Signed up at the event", the activity log records it, and the documentation covers the sign-up (#2968).
 - **Refused on-site sign-ups are logged** (#2973). An expired code, an expired sign-up link or a booking that does not take sign-up writes one Sign-up at the Event Refused entry with its reason, repeats folded into one entry every ten minutes, and trashing or restoring a terminal-issued submission says so in its log entry.
 - **Attendance can wait on a check-out** (#2974). Bookings and certificate forms store a check-out rule (a minimum stay after the check-in, or a window around the day's end), and a day that waits on its check-out is shown but not counted until the check-out is recorded. The terminal and admin screens follow.
+- **The terminal takes the check-out** (#2974). On an event or form that requires one, the first reading checks the person in and says when to come back, an early second reading says when the check-out opens, and a reading inside the rule checks out; a stand-alone form issues its certificate at the check-out, dated by the check-in.
 
 ### Changed
 

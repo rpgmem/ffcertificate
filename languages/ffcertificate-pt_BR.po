@@ -38253,3 +38253,57 @@ msgstr "Um cadastro que o site recusa, como um código vencido, um link de cadas
 #: includes/admin/class-ffc-admin-activity-log-page.php
 msgid "Check-out Recorded"
 msgstr "Saída Registrada"
+
+#. translators: %s: the time the check-out opens
+#: includes/frontend/class-ffc-certificate-form-target.php
+#, php-format
+msgid "Come back to the terminal for the check-out, from %s."
+msgstr "Volte ao terminal para a saída, a partir das %s."
+
+#. translators: 1: the time the person checked in, 2: the time the check-out opens
+#: includes/frontend/class-ffc-certificate-form-target.php
+#, php-format
+msgid "Checked in at %1$s. The check-out opens at %2$s."
+msgstr "Entrada às %1$s. A saída abre às %2$s."
+
+#: includes/frontend/class-ffc-certificate-form-target.php
+msgid "The check-out for this form has closed. Speak to the organiser."
+msgstr "A saída deste formulário já encerrou. Fale com a organização."
+
+#. translators: %s: the time the check-out was recorded
+#: includes/audience/class-ffc-audience-attendance-target.php
+#, php-format
+msgid "Attendance for the day is already complete, with the check-out at %s."
+msgstr "A presença do dia já está completa, com a saída às %s."
+
+#: includes/audience/class-ffc-audience-attendance-target.php
+msgid "The check-out for today has closed. Speak to the organiser."
+msgstr "A saída de hoje já encerrou. Fale com a organização."
+
+#: includes/audience/class-ffc-audience-attendance-target.php
+msgid "Attendance for the day is complete."
+msgstr "A presença do dia está completa."
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "Check-in recorded"
+msgstr "Entrada registrada"
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "Check-out recorded"
+msgstr "Saída registrada"
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "Not time for the check-out yet"
+msgstr "Ainda não é hora da saída"
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "Check-out closed"
+msgstr "Saída encerrada"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Check-in at the Terminal"
+msgstr "Entrada no Terminal"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Check-out at the Terminal"
+msgstr "Saída no Terminal"

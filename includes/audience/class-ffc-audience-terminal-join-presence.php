@@ -95,7 +95,8 @@ final class AudienceTerminalJoinPresence {
 			$admitted = true;
 		}
 
-		$status = AudienceAttendanceWriter::record( $booking_id, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $now );
+		// A sign-up is a check-in: the day then waits on its check-out (#2974).
+		$status = AudienceAttendanceWriter::record( $booking_id, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $now, AudienceCheckoutPolicy::required( $booking ) );
 		if ( AudienceAttendanceWriter::FAILED === $status ) {
 			return 'failed';
 		}

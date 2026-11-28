@@ -504,6 +504,57 @@ class AudienceTerminalReadingTest extends TestCase {
 		);
 	}
 
+	// An event that requires a check-out (#2974): the first reading checks
+	// in, an early second one says when the check-out opens, and one after
+	// the stay checks out; the day is then complete.
+	public function test_an_event_that_requires_a_check_out_takes_it_at_the_second_reading(): void {
+		$this->bookings[ self::BOOKING ]->checkout_required = 1;
+		$this->bookings[ self::BOOKING ]->checkout_rule     = 'stay';
+		$this->bookings[ self::BOOKING ]->checkout_min_stay = 30;
+		$this->db->window = $this->window( self::NOW - 3600, self::NOW + 4 * 3600 );
+		$in_at            = self::NOW - 1800;
+
+		$in = $this->queued( $this->code( self::BOOKING, '', $in_at ), $in_at );
+		$this->assertSame( AudienceTerminalReading::RECORDED, $in['status'], $in['message'] );
+		$this->assertSame( 'ffc_terminal_checked_in', $in['code'] );
+		$this->assertSame( 'Come back to the terminal for the check-out, from 08:00.', $in['message'] );
+		$this->assertSame( '1', $this->db->attendance[0]['checkout_due'] );
+
+		$early_at = self::NOW - 600;
+		$early    = $this->queued( $this->code( self::BOOKING, '', $early_at ), $early_at );
+		$this->assertSame( 'pending', $early['status'] );
+		$this->assertSame( 'ffc_terminal_checkout_early', $early['code'] );
+		$this->assertSame( 'Checked in at 07:30. The check-out opens at 08:00.', $early['message'] );
+		$this->assertNull( $this->db->attendance[0]['checked_out_at'] );
+
+		$out = $this->read( $this->code( self::BOOKING ) );
+		$this->assertSame( AudienceTerminalReading::RECORDED, $out['status'], $out['message'] );
+		$this->assertSame( 'ffc_terminal_checked_out', $out['code'] );
+		$this->assertSame( self::NOW, $this->db->attendance[0]['checked_out_at'] );
+		$this->assertSame( 'terminal', $this->db->attendance[0]['checkout_method'] );
+
+		$again = $this->read( $this->code( self::BOOKING ) );
+		$this->assertSame( AudienceTerminalReading::ALREADY, $again['status'] );
+		$this->assertSame( 'Attendance for the day is already complete, with the check-out at 08:00.', $again['message'] );
+	}
+
+	public function test_a_check_out_after_its_window_is_refused(): void {
+		$this->bookings[ self::BOOKING ]->checkout_required     = 1;
+		$this->bookings[ self::BOOKING ]->checkout_rule         = 'window';
+		$this->bookings[ self::BOOKING ]->checkout_opens_before = 30;
+		$this->bookings[ self::BOOKING ]->checkout_closes_after = 0;
+		$this->bookings[ self::BOOKING ]->end_time              = '07:20:00';
+		$this->db->window = $this->window( self::NOW - 7200, self::NOW + 4 * 3600 );
+		$in_at            = self::NOW - 3600;
+
+		$this->queued( $this->code( self::BOOKING, '', $in_at ), $in_at );
+		$late = $this->read( $this->code( self::BOOKING ) );
+
+		$this->assertSame( AudienceTerminalReading::REFUSED, $late['status'] );
+		$this->assertSame( 'ffc_terminal_checkout_closed', $late['code'] );
+		$this->assertNull( $this->db->attendance[0]['checked_out_at'] );
+	}
+
 	private function window( int $opened_at, int $closes_at ): array {
 		return array(
 			'id'                 => 3,
@@ -653,7 +704,8 @@ class AudienceTerminalReadingTest extends TestCase {
 			 */
 			public function query( $handle ) {
 				list( $query, $args ) = $this->prepared[ $handle ];
-				if ( 0 === strpos( $query, 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method)' ) ) {
+				$due = 0 === strpos( $query, 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method, checkout_due)' );
+				if ( $due || 0 === strpos( $query, 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method)' ) ) {
 					foreach ( $this->attendance as $row ) {
 						if ( $row['user_id'] === $args[2] && $row['attendance_date'] === $args[3] ) {
 							return 0;
@@ -667,8 +719,22 @@ class AudienceTerminalReadingTest extends TestCase {
 						'checked_at'      => $args[4],
 						'method'          => $args[5],
 						'marked_by'       => null,
+						'checkout_due'    => $due ? '1' : '0',
+						'checked_out_at'  => null,
+						'checkout_method' => null,
+						'checkout_by'     => null,
 					);
 					return 1;
+				}
+				if ( 0 === strpos( $query, 'UPDATE %i SET checked_out_at = %d, checkout_method = %s' ) ) {
+					foreach ( $this->attendance as $i => $row ) {
+						if ( $row['user_id'] === $args[5] && $row['attendance_date'] === $args[6] && '1' === $row['checkout_due'] && null === $row['checked_out_at'] ) {
+							$this->attendance[ $i ]['checked_out_at']  = $args[1];
+							$this->attendance[ $i ]['checkout_method'] = $args[2];
+							return 1;
+						}
+					}
+					return 0;
 				}
 				if ( 0 === strpos( $query, 'UPDATE %i SET readings = readings + 1 WHERE id = %d' ) ) {
 					++$this->readings_counted;

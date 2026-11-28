@@ -644,7 +644,9 @@
                     }
                 }
                 var when = body.time || wallClock(clockNow());
-                var detail = 'recorded' === body.status && 'ffc_terminal_issued' !== body.code
+                // A result with a title of its own says its own detail: the
+                // issued certificate, the check-in and the check-out (#2974).
+                var detail = 'recorded' === body.status && !(body.code && (strings.titles || {})[body.code])
                     ? (body.open ? strings.openDetail : strings.recordedDetail)
                     : (body.message || '');
                 lineClass(line(region, [when, detail].filter(Boolean).join(' · ')), 'ffc-terminal-result-detail');

@@ -38175,3 +38175,57 @@ msgstr ""
 #: includes/admin/class-ffc-admin-activity-log-page.php
 msgid "Check-out Recorded"
 msgstr ""
+
+#. translators: %s: the time the check-out opens
+#: includes/frontend/class-ffc-certificate-form-target.php
+#, php-format
+msgid "Come back to the terminal for the check-out, from %s."
+msgstr ""
+
+#. translators: 1: the time the person checked in, 2: the time the check-out opens
+#: includes/frontend/class-ffc-certificate-form-target.php
+#, php-format
+msgid "Checked in at %1$s. The check-out opens at %2$s."
+msgstr ""
+
+#: includes/frontend/class-ffc-certificate-form-target.php
+msgid "The check-out for this form has closed. Speak to the organiser."
+msgstr ""
+
+#. translators: %s: the time the check-out was recorded
+#: includes/audience/class-ffc-audience-attendance-target.php
+#, php-format
+msgid "Attendance for the day is already complete, with the check-out at %s."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-attendance-target.php
+msgid "The check-out for today has closed. Speak to the organiser."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-attendance-target.php
+msgid "Attendance for the day is complete."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "Check-in recorded"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "Check-out recorded"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "Not time for the check-out yet"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "Check-out closed"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Check-in at the Terminal"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Check-out at the Terminal"
+msgstr ""

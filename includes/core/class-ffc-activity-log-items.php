@@ -276,6 +276,8 @@ final class ActivityLogItems {
 		'terminal_join_signup'                    => 'cert_submissions',
 		'terminal_join_refused'                   => 'cert_submissions',
 		'terminal_certificate_awaiting_data'      => 'cert_submissions',
+		'terminal_checked_in'                     => 'cert_submissions',
+		'terminal_checked_out'                    => 'cert_submissions',
 
 		'submission_updated'                      => 'cert_changes',
 		'certificate_signer_added'                => 'cert_changes',
