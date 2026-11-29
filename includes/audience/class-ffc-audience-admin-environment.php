@@ -175,7 +175,7 @@ class AudienceAdminEnvironment {
 		<h1 class="wp-heading-inline"><?php echo esc_html( $env_label ); ?></h1>
 		<?php
 		if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					/* translators: %s: environment label, singular (e.g. "Environment", "Room") */
 					'label'    => sprintf( __( 'Add %s', 'ffcertificate' ), mb_strtolower( $env_one ) ),
@@ -186,7 +186,7 @@ class AudienceAdminEnvironment {
 			);
 		}
 		// The page's first view (#1761), a button beside the title (#2498).
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Calendars', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -223,7 +223,7 @@ class AudienceAdminEnvironment {
 				</div>
 				<div class="ffc-list-filters__actions">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Filter', 'ffcertificate' ),
 							'icon'  => 'filter',
@@ -231,7 +231,7 @@ class AudienceAdminEnvironment {
 						)
 					);
 					if ( $filter_schedule > 0 || '' !== $filter_status ) {
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Clear', 'ffcertificate' ),
 								'icon'  => 'eraser',
@@ -290,7 +290,7 @@ class AudienceAdminEnvironment {
 		<?php if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) : ?>
 		<p>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'Add New', 'ffcertificate' ),
 					'category' => 'create',
@@ -363,7 +363,7 @@ class AudienceAdminEnvironment {
 								// Pinned to its calendar: `environment_id` alone shows every
 								// calendar the visitor may see with this one preselected;
 								// the calendar id keeps it to the one it belongs to.
-								\FreeFormCertificate\Admin\AdminUI::render_shortcode_copy( '[ffc_audience schedule_id="' . (int) $env->schedule_id . '" environment_id="' . (int) $env->id . '"]' );
+								\FreeFormCertificate\Core\AdminUI::render_shortcode_copy( '[ffc_audience schedule_id="' . (int) $env->schedule_id . '" environment_id="' . (int) $env->id . '"]' );
 								?>
 							</td>
 							<td class="column-calendar">
@@ -384,7 +384,7 @@ class AudienceAdminEnvironment {
 								<div class="ffc-row-buttons">
 									<?php
 									if ( $can_manage ) {
-										\FreeFormCertificate\Admin\AdminUI::render_button(
+										\FreeFormCertificate\Core\AdminUI::render_button(
 											array(
 												'label' => __( 'Edit', 'ffcertificate' ),
 												'icon'  => 'edit',
@@ -396,7 +396,7 @@ class AudienceAdminEnvironment {
 										if ( self::has_bookings( (int) $env->id ) ) {
 											echo '<span class="description">' . esc_html__( 'Has bookings, kept', 'ffcertificate' ) . '</span>';
 										} else {
-											\FreeFormCertificate\Admin\AdminUI::render_button(
+											\FreeFormCertificate\Core\AdminUI::render_button(
 												array(
 													'label' => __( 'Delete', 'ffcertificate' ),
 													'category' => 'danger',
@@ -495,7 +495,7 @@ class AudienceAdminEnvironment {
 		?>
 		<h1 class="wp-heading-inline"><?php echo esc_html( $page_title ); ?></h1>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				/* translators: %s: environment label (plural, e.g. "Environments", "Rooms") */
 				'label' => sprintf( __( 'Back to %s', 'ffcertificate' ), $env_label_plural ),
@@ -619,7 +619,7 @@ class AudienceAdminEnvironment {
 								<div class="ffc-day-row">
 									<label class="ffc-day-label"><?php echo esc_html( $label ); ?></label>
 									<?php
-									\FreeFormCertificate\Admin\AdminUI::render_toggle(
+									\FreeFormCertificate\Core\AdminUI::render_toggle(
 										array(
 											'name'    => 'working_hours[' . $key . '][closed]',
 											'id'      => 'ffc-wh-closed-' . $key,
@@ -644,7 +644,7 @@ class AudienceAdminEnvironment {
 					<td>
 						<input type="hidden" name="environment_status" value="inactive">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'environment_status',
 								'id'      => 'environment_status',
@@ -675,7 +675,7 @@ class AudienceAdminEnvironment {
 					? sprintf( __( 'Update %s', 'ffcertificate' ), $env_label_singular )
 					/* translators: %s: environment label (singular, e.g. "Room") */
 					: sprintf( __( 'Create %s', 'ffcertificate' ), $env_label_singular );
-				\FreeFormCertificate\Admin\AdminUI::render_save_button(
+				\FreeFormCertificate\Core\AdminUI::render_save_button(
 					$save_label,
 					array(
 						'icon'  => $id > 0 ? 'save' : 'plus',

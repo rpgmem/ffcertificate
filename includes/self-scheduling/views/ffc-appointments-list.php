@@ -341,7 +341,7 @@ if ( $ffc_self_scheduling_appointment_id > 0 ) {
 					?>
 				</h1>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Back to List', 'ffcertificate' ),
 						'icon'  => 'chevron-left',
@@ -403,7 +403,7 @@ if ( $ffc_self_scheduling_appointment_id > 0 ) {
 				'<strong>' . esc_html__( 'Error loading appointment:', 'ffcertificate' ) . '</strong> ' . esc_html( $e->getMessage() )
 			);
 			echo '<p>';
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label' => __( 'Back to List', 'ffcertificate' ),
 					'icon'  => 'chevron-left',
@@ -457,7 +457,7 @@ $ffcertificate_table->prepare_items();
 		$ffc_export_filters = \FreeFormCertificate\SelfScheduling\AppointmentsListTable::request_filters();
 		?>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Export CSV', 'ffcertificate' ),
 				'icon'  => 'download',

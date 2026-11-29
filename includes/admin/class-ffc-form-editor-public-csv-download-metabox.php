@@ -103,7 +103,7 @@ class FormEditorPublicCsvDownloadMetabox {
 				</th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_csv_public[enabled]',
 							'id'      => 'ffc_csv_public_enabled',
@@ -129,7 +129,7 @@ class FormEditorPublicCsvDownloadMetabox {
 			aria-hidden="<?php echo $sub_disabled ? 'true' : 'false'; ?>">
 
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title' => __( 'Operator features', 'ffcertificate' ),
 				'hint'  => __( 'The actions the access link exposes.', 'ffcertificate' ),
@@ -150,7 +150,7 @@ class FormEditorPublicCsvDownloadMetabox {
 
 					<div class="ffc-restriction-label">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_csv_public[preview_enabled]',
 								'id'      => 'ffc_csv_public_preview_enabled',
@@ -165,7 +165,7 @@ class FormEditorPublicCsvDownloadMetabox {
 
 					<div class="ffc-restriction-label">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_csv_public[download_enabled]',
 								'id'      => 'ffc_csv_public_download_enabled',
@@ -180,7 +180,7 @@ class FormEditorPublicCsvDownloadMetabox {
 
 					<div class="ffc-restriction-label">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_csv_public[start_early_enabled]',
 								'id'      => 'ffc_csv_public_start_early_enabled',
@@ -195,7 +195,7 @@ class FormEditorPublicCsvDownloadMetabox {
 
 					<div class="ffc-restriction-label">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_csv_public[extend_end_enabled]',
 								'id'      => 'ffc_csv_public_extend_end_enabled',
@@ -214,7 +214,7 @@ class FormEditorPublicCsvDownloadMetabox {
 				</td>
 			</tr>
 		</table>
-		<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 
 		<?php
 		// ───── CSV Download sub-options ─────────────────────────────.
@@ -225,7 +225,7 @@ class FormEditorPublicCsvDownloadMetabox {
 		$csv_download_collapsed = ( '1' !== $download_enabled );
 		?>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title'  => __( 'Download submissions (CSV)', 'ffcertificate' ),
 				'hint'   => __( 'Limit, access link, CPF check and the audit of every attempt.', 'ffcertificate' ),
@@ -304,7 +304,7 @@ class FormEditorPublicCsvDownloadMetabox {
 							class="large-text code"
 							data-ffc-select-on-click>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Copy link', 'ffcertificate' ),
 								'icon'  => 'copy',
@@ -325,7 +325,7 @@ class FormEditorPublicCsvDownloadMetabox {
 
 					<p class="ffc-csv-public-actions ffc-mt-md">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Regenerate hash', 'ffcertificate' ),
 								'category' => 'caution',
@@ -340,7 +340,7 @@ class FormEditorPublicCsvDownloadMetabox {
 								),
 							)
 						);
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Reset counter', 'ffcertificate' ),
 								'category' => 'caution',
@@ -375,7 +375,7 @@ class FormEditorPublicCsvDownloadMetabox {
 				<td>
 					<?php
 					// From the loosest check to the strictest, so a scale (#1755).
-					\FreeFormCertificate\Admin\AdminUI::render_steps(
+					\FreeFormCertificate\Core\AdminUI::render_steps(
 						array(
 							'name'         => 'ffc_csv_public[cpf_mode]',
 							'id'           => 'ffc_csv_public_cpf_mode',
@@ -471,7 +471,7 @@ class FormEditorPublicCsvDownloadMetabox {
 					<?php if ( null !== $ffc_audit_summary['url'] ) : ?>
 						<p>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Download audit log (CSV)', 'ffcertificate' ),
 									'icon'  => 'download',
@@ -502,9 +502,9 @@ class FormEditorPublicCsvDownloadMetabox {
 			</tr>
 		</table>
 		</div><!-- /.ffc-collapsed-target (CSV Download sub-options) -->
-		<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title' => __( 'Opening early and closing late', 'ffcertificate' ),
 				'hint'  => __( 'Whether the operator can use Start Form Early or Postpone Close right now.', 'ffcertificate' ),
@@ -520,7 +520,7 @@ class FormEditorPublicCsvDownloadMetabox {
 		// ───── Postpone Close status ───────────────────────────────.
 		$this->render_extend_end_status( $post, $enabled, $hash, $extend_end_enabled );
 		?>
-		<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 
 		</div><!-- /.ffc-collapsed-target — wraps the Operator features list +
 			all three sub-feature blocks (CSV Download / Start Form Early /

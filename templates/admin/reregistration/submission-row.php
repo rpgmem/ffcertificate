@@ -57,14 +57,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="ffc-row-buttons">
 					<?php if ( 'submitted' === $sub->status && $can_edit ) : ?>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Approve', 'ffcertificate' ),
 								'icon'  => 'checkmark',
 								'href'  => $approve_url,
 							)
 						);
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Reject', 'ffcertificate' ),
 								'category' => 'caution',
@@ -84,7 +84,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php endif; ?>
 					<?php if ( $can_return_to_draft && $can_edit ) : ?>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Return to Draft', 'ffcertificate' ),
 								'category' => 'caution',
@@ -101,7 +101,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php endif; ?>
 					<?php if ( $can_reveal_pii ) : ?>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'View Details', 'ffcertificate' ),
 								'icon'  => 'eye',
@@ -115,7 +115,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php endif; ?>
 					<?php if ( $can_generate_record && in_array( $sub->status, array( 'submitted', 'approved' ), true ) ) : ?>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Record', 'ffcertificate' ),
 								'icon'  => 'file',

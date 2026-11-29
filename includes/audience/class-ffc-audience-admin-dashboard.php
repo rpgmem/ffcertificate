@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\AdminDashboard;
 
 if ( ! defined( 'ABSPATH' ) ) {

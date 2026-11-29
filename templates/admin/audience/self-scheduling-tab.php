@@ -27,14 +27,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<th scope="row"><?php esc_html_e( 'Manage Calendars', 'ffcertificate' ); ?></th>
 						<td>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'View All Calendars', 'ffcertificate' ),
 									'icon'  => 'calendar',
 									'href'  => admin_url( 'edit.php?post_type=ffc_self_scheduling' ),
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'    => __( 'Add New Calendar', 'ffcertificate' ),
 									'category' => 'create',
@@ -49,7 +49,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<th scope="row"><?php esc_html_e( 'Appointments', 'ffcertificate' ); ?></th>
 						<td>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'View All Appointments', 'ffcertificate' ),
 									'icon'  => 'list',
@@ -81,7 +81,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							</th>
 							<td>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_steps(
+								\FreeFormCertificate\Core\AdminUI::render_steps(
 									array(
 										'name'         => 'ffc_ss_private_display_mode',
 										'id'           => 'ffc_ss_private_display_mode',
@@ -128,7 +128,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</tr>
 					</tbody>
 				</table>
-				<?php \FreeFormCertificate\Admin\AdminUI::render_save_button( __( 'Save Settings', 'ffcertificate' ), array( 'value' => __( 'Save Settings', 'ffcertificate' ) ) ); ?>
+				<?php \FreeFormCertificate\Core\AdminUI::render_save_button( __( 'Save Settings', 'ffcertificate' ), array( 'value' => __( 'Save Settings', 'ffcertificate' ) ) ); ?>
 			</div>
 		</form>
 
@@ -174,7 +174,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</tr>
 					</tbody>
 				</table>
-				<?php \FreeFormCertificate\Admin\AdminUI::render_save_button( __( 'Save Settings', 'ffcertificate' ), array( 'value' => __( 'Save Settings', 'ffcertificate' ) ) ); ?>
+				<?php \FreeFormCertificate\Core\AdminUI::render_save_button( __( 'Save Settings', 'ffcertificate' ), array( 'value' => __( 'Save Settings', 'ffcertificate' ) ) ); ?>
 			</div>
 		</form>
 
@@ -215,6 +215,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</tr>
 					</tbody>
 				</table>
-				<?php \FreeFormCertificate\Admin\AdminUI::render_save_button( __( 'Save Settings', 'ffcertificate' ), array( 'value' => __( 'Save Settings', 'ffcertificate' ) ) ); ?>
+				<?php \FreeFormCertificate\Core\AdminUI::render_save_button( __( 'Save Settings', 'ffcertificate' ), array( 'value' => __( 'Save Settings', 'ffcertificate' ) ) ); ?>
 			</div>
 		</form>

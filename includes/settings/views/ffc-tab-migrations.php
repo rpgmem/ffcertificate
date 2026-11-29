@@ -337,7 +337,7 @@ try {
 					<?php if ( '' !== $ffcertificate_identities_url ) : ?>
 						<p>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Resolve on Identity Resolution', 'ffcertificate' ),
 									'icon'  => 'users',
@@ -509,7 +509,7 @@ try {
 					if ( $ffcertificate_can_migrate && ! empty( $ffcertificate_status['rearmable'] ) ) :
 						?>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Re-check accounts resolved since the last pass', 'ffcertificate' ),
 								'category' => 'caution',
@@ -530,7 +530,7 @@ try {
 					// disabled with the reason, not as a link that ends in
 					// wp_die (#2338).
 					if ( ! $ffcertificate_can_migrate ) :
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Run Migration', 'ffcertificate' ),
 								'category' => 'caution',
@@ -544,7 +544,7 @@ try {
 						<?php
 						// Disabled with the strategy's own refusal, the shape the
 						// capability branch above already uses (#2651).
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Run Migration', 'ffcertificate' ),
 								'category' => 'caution',
@@ -561,7 +561,7 @@ try {
 							?>
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label' => $ffcertificate_unmet_action['label'],
 										'icon'  => $ffcertificate_unmet_action['icon'],
@@ -574,7 +574,7 @@ try {
 					<?php else : ?>
 						<?php
 						// `ffc-migration-run` is the hook ffc-admin-migrations.js runs the batches from.
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Run Migration', 'ffcertificate' ),
 								'category' => 'caution',
@@ -610,7 +610,7 @@ try {
 					// once its walk has ended, so there is no progress for the
 					// re-check to discard.
 					if ( $ffcertificate_can_migrate && '' === $ffcertificate_unmet && ! empty( $ffcertificate_status['retryable'] ) ) :
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Try the remaining records again', 'ffcertificate' ),
 								'category' => 'caution',
@@ -724,7 +724,7 @@ try {
 					class="ffc-set-w-90" required>
 				<span><?php esc_html_e( 'days ago', 'ffcertificate' ); ?></span>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Save', 'ffcertificate' ),
 						'icon'  => 'save',
@@ -737,7 +737,7 @@ try {
 			<!-- Action buttons -->
 			<div class="ffc-migration-actions">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Preview affected posts', 'ffcertificate' ),
 						'icon'  => 'eye',
@@ -748,7 +748,7 @@ try {
 
 				<?php if ( $ffcertificate_preview_ok ) : ?>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Remove shortcodes now', 'ffcertificate' ),
 							'category' => 'danger',
@@ -763,7 +763,7 @@ try {
 				<?php else : ?>
 					<?php
 					// A <button> rather than a link: a disabled link still navigates, and the apply URL must not be reachable before a preview.
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Remove shortcodes now', 'ffcertificate' ),
 							'category' => 'danger',
@@ -963,7 +963,7 @@ try {
 									<fieldset class="ffc-set-mb-10">
 						<div class="ffc-set-mb-6">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'url_cleanup_orphaned',
 									'id'      => 'url_cleanup_orphaned',
@@ -976,7 +976,7 @@ try {
 						</div>
 						<div class="ffc-set-filter-row">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'url_cleanup_never_clicked',
 									'id'      => 'url_cleanup_never_clicked',
@@ -991,7 +991,7 @@ try {
 						</div>
 						<div>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'url_cleanup_trashed',
 									'id'      => 'url_cleanup_trashed',
@@ -1004,7 +1004,7 @@ try {
 						</div>
 					</fieldset>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Save criteria & preview', 'ffcertificate' ),
 						'icon'  => 'eye',
@@ -1017,7 +1017,7 @@ try {
 			<div class="ffc-migration-actions">
 				<?php if ( $ffcertificate_url_preview_ok ) : ?>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Delete matched short URLs', 'ffcertificate' ),
 							'category' => 'danger',
@@ -1032,7 +1032,7 @@ try {
 				<?php else : ?>
 					<?php
 					// A <button> rather than a link: a disabled link still navigates, and the apply URL must not be reachable before a preview.
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Delete matched short URLs', 'ffcertificate' ),
 							'category' => 'danger',
@@ -1190,7 +1190,7 @@ try {
 				<input type="number" id="ffc-pubaccess-days" name="public_access_disable_days" min="1" max="3650" step="1" value="<?php echo esc_attr( (string) $ffcertificate_pa_days ); ?>" class="ffc-set-w-90" required>
 				<span><?php esc_html_e( 'days ago', 'ffcertificate' ); ?></span>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Save & preview', 'ffcertificate' ),
 						'icon'  => 'eye',
@@ -1203,7 +1203,7 @@ try {
 			<div class="ffc-migration-actions">
 				<?php if ( $ffcertificate_pa_preview_ok ) : ?>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Disable access now', 'ffcertificate' ),
 							'category' => 'caution',
@@ -1218,7 +1218,7 @@ try {
 				<?php else : ?>
 					<?php
 					// A <button> rather than a link: a disabled link still navigates, and the apply URL must not be reachable before a preview.
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Disable access now', 'ffcertificate' ),
 							'category' => 'caution',
@@ -1380,14 +1380,14 @@ try {
 
 			<div class="ffc-migration-actions ffc-set-my-12">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Run audit', 'ffcertificate' ),
 						'icon'  => 'search',
 						'href'  => $ffcertificate_sa_scan_url,
 					)
 				);
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Export findings (CSV)', 'ffcertificate' ),
 						'icon'  => 'download',
@@ -1417,7 +1417,7 @@ try {
 				?>
 				<?php if ( current_user_can( \FreeFormCertificate\Admin\IdentityResolutionPage::CAPABILITY ) ) : ?>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Resolve on Identity Resolution', 'ffcertificate' ),
 							'icon'  => 'users',

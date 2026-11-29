@@ -38,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( \FreeFormCertificate\UrlShortener\QrGeneratorAjaxEndpoint::CAP ) ) : ?>
 				<?php // New short URLs are made in the QR Code Generator, behind its "Create a short URL" switch (#1586). ?>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'New short URL', 'ffcertificate' ),
 						'category' => 'create',
@@ -50,7 +50,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endif; ?>
 			<?php if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_view_settings' ) ) : ?>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Settings', 'ffcertificate' ),
 						'icon'  => 'settings',
@@ -62,7 +62,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_export_url_shortener' ) ) : ?>
 				<?php // Batched CSV export (#772): the button drives the unified ffc_export_* dispatcher via window.FFC.BatchedExport; carries the current search/status filters. ?>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Export CSV', 'ffcertificate' ),
 						'icon'  => 'download',
@@ -127,14 +127,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 				?>
 			<div class="ffc-stats">
 				<?php
-				echo \FreeFormCertificate\Admin\AdminUI::get_stat_card(
+				echo \FreeFormCertificate\Core\AdminUI::get_stat_card(
 					array(
 						'label' => __( 'Total Links', 'ffcertificate' ),
 						'value' => (int) $stats['total_links'],
 						'icon'  => 'link',
 					)
 				);
-				echo \FreeFormCertificate\Admin\AdminUI::get_stat_card(
+				echo \FreeFormCertificate\Core\AdminUI::get_stat_card(
 					array(
 						'label' => __( 'Active', 'ffcertificate' ),
 						'value' => (int) $stats['active_links'],
@@ -142,7 +142,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						'tone'  => 'success',
 					)
 				);
-				echo \FreeFormCertificate\Admin\AdminUI::get_stat_card(
+				echo \FreeFormCertificate\Core\AdminUI::get_stat_card(
 					array(
 						'label' => __( 'Total Clicks', 'ffcertificate' ),
 						'value' => (int) $stats['total_clicks'],
@@ -189,7 +189,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</div>
 					<div class="ffc-list-filters__actions">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Filter', 'ffcertificate' ),
 								'icon'  => 'filter',
@@ -197,7 +197,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							)
 						);
 						if ( 'all' !== $status || '' !== $search ) {
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Clear', 'ffcertificate' ),
 									'icon'  => 'eraser',
@@ -242,7 +242,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					?>
 					<div class="alignleft actions ffc-shorturl-empty-trash">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Empty Trash', 'ffcertificate' ),
 								'category' => 'danger',
@@ -338,7 +338,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 									// A button, so the keyboard reaches it (#2337).
 									// The label drops the scheme and the cell cuts what still does
 									// not fit (#2486); the title, the name and the copy keep it whole.
-									\FreeFormCertificate\Admin\AdminUI::render_button(
+									\FreeFormCertificate\Core\AdminUI::render_button(
 										array(
 											'label' => (string) preg_replace( '#^https?://#', '', $short_url ),
 											'icon'  => 'copy',
@@ -386,7 +386,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 									// not an action: the toggle saves the link's status the
 									// moment it flips (#1904).
 									if ( ! $is_trashed && $can_manage ) {
-										\FreeFormCertificate\Admin\AdminUI::render_toggle(
+										\FreeFormCertificate\Core\AdminUI::render_toggle(
 											array(
 												'name'    => 'ffc_short_url_active_' . $item['id'],
 												'id'      => 'ffc-short-url-active-' . $item['id'],
@@ -424,7 +424,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 										);
 										?>
 										<?php
-										\FreeFormCertificate\Admin\AdminUI::render_button(
+										\FreeFormCertificate\Core\AdminUI::render_button(
 											array(
 												'label'    => __( 'Restore', 'ffcertificate' ),
 												'category' => 'caution',
@@ -432,7 +432,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 												'href'     => $restore_url,
 											)
 										);
-										\FreeFormCertificate\Admin\AdminUI::render_button(
+										\FreeFormCertificate\Core\AdminUI::render_button(
 											array(
 												'label'    => __( 'Delete Permanently', 'ffcertificate' ),
 												'category' => 'danger',
@@ -453,7 +453,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 										?>
 										<?php
 										if ( $is_manual && $can_manage ) {
-											\FreeFormCertificate\Admin\AdminUI::render_button(
+											\FreeFormCertificate\Core\AdminUI::render_button(
 												array(
 													'label' => __( 'Edit', 'ffcertificate' ),
 													'icon' => 'edit',
@@ -466,7 +466,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 												)
 											);
 										}
-										\FreeFormCertificate\Admin\AdminUI::render_button(
+										\FreeFormCertificate\Core\AdminUI::render_button(
 											array(
 												'label' => 'QR',
 												'icon'  => 'qr',
@@ -479,7 +479,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 											)
 										);
 										if ( $can_delete ) {
-											\FreeFormCertificate\Admin\AdminUI::render_button(
+											\FreeFormCertificate\Core\AdminUI::render_button(
 												array(
 													'label' => __( 'Trash', 'ffcertificate' ),
 													'category' => 'danger',
@@ -531,7 +531,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</div>
 					<div class="ffc-qr-modal__actions">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Copy URL', 'ffcertificate' ),
 								'icon'  => 'copy',
@@ -541,7 +541,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								),
 							)
 						);
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => 'PNG',
 								'icon'  => 'download',
@@ -552,7 +552,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								),
 							)
 						);
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => 'SVG',
 								'icon'  => 'download',
@@ -598,7 +598,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</div>
 						<div class="ffc-qr-modal__actions">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'    => __( 'Save', 'ffcertificate' ),
 									'category' => 'primary',

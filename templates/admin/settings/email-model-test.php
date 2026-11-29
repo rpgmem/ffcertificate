@@ -40,7 +40,7 @@ $ffc_test_email_to = is_object( $ffc_current_user ) ? (string) $ffc_current_user
 		<input type="hidden" name="ffc_send_test_email" value="1">
 		<p class="submit">
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'Send Test Email', 'ffcertificate' ),
 					'category' => 'primary',

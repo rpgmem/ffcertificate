@@ -103,7 +103,7 @@ $ffc_closed_appointments = $pending['appointments'] ?? array();
 		<input type="hidden" name="<?php echo esc_attr( \FreeFormCertificate\Audience\AudienceClosedDay::CONFIRM_FIELD ); ?>" value="1">
 		<p>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => array() === $ffc_closed_appointments ? __( 'Close the day and cancel the bookings', 'ffcertificate' ) : __( 'Close the day and cancel everything listed', 'ffcertificate' ),
 					'category' => 'danger',

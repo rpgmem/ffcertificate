@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Admin;
 
 use WP_Post;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

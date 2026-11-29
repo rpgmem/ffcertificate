@@ -5,7 +5,7 @@
  * The vertical tabs of the audience calendar and audience editors (#1761),
  * drawn with the shared vertical-tab component (`.ffc-vtabs`, driven by
  * `ffc-vertical-tabs.js`) through the streaming primitives of
- * {@see \FreeFormCertificate\Admin\AdminUI}, so every editor shares one
+ * {@see \FreeFormCertificate\Core\AdminUI}, so every editor shares one
  * markup, one stylesheet and one script. What stays here is what only these
  * two screens need: which tab opens, the layout class of their box, and the
  * screens that load the script.
@@ -17,7 +17,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\RequestInput;
 
 if ( ! defined( 'ABSPATH' ) ) {

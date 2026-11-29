@@ -49,7 +49,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<p>
 					<label for="ffc-rereg-import-file"><?php esc_html_e( 'CSV file', 'ffcertificate' ); ?></label><br>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_file_picker(
+					\FreeFormCertificate\Core\AdminUI::render_file_picker(
 						array(
 							'id'     => 'ffc-rereg-import-file',
 							'class'  => 'ffc-rereg-import-file',
@@ -66,7 +66,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<?php
 					// The blank file of the chosen audience (#2506); the script
 					// adds the audience to the link as the select changes.
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Download CSV template', 'ffcertificate' ),
 							'icon'  => 'download',
@@ -90,7 +90,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 				<p>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Check file', 'ffcertificate' ),
 							'icon'  => 'file-check',
@@ -101,7 +101,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							),
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Import', 'ffcertificate' ),
 							'category' => 'create',

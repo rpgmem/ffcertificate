@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Admin;
 
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -466,7 +467,7 @@ class CertTemplateAdminScreen {
 			admin_url( 'admin.php?action=' . self::RESTORE_ACTION ),
 			self::RESTORE_ACTION
 		);
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'    => __( 'Restore defaults', 'ffcertificate' ),
 				'category' => 'caution',
@@ -1095,14 +1096,14 @@ class CertTemplateAdminScreen {
 			?>
 			<div class="ffc-action-group">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Background Image', 'ffcertificate' ),
 						'icon'  => 'image',
 						'id'    => 'ffc_btn_media_lib',
 					)
 				);
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Insert Image', 'ffcertificate' ),
 						'category' => 'create',
@@ -1166,7 +1167,7 @@ class CertTemplateAdminScreen {
 			<?php elseif ( $is_record ) : ?>
 				<?php esc_html_e( 'Common tags:', 'ffcertificate' ); ?> <code>{{name}}</code>, <code>{{cpf_rf}}</code>, <code>{{custom_fields_section}}</code>, <code>{{termo_ciencia}}</code>, <code>{{submitted_at}}</code>.
 			<?php else : ?>
-				<?php echo \FreeFormCertificate\Admin\AdminUI::get_required_tags_line(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
+				<?php echo \FreeFormCertificate\Core\AdminUI::get_required_tags_line(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
 			<?php endif; ?>
 		</p>
 

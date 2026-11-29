@@ -219,7 +219,7 @@ class ReregistrationAdmin {
 		\FreeFormCertificate\Core\RecordAutosave::enqueue();
 
 		// The campaign editor is drawn in vertical tabs (#2362).
-		\FreeFormCertificate\Admin\AdminUI::enqueue_vertical_tabs();
+		\FreeFormCertificate\Core\AdminUI::enqueue_vertical_tabs();
 
 		// The global field list uses the audience tab's editor (#2502).
 		if ( false !== strpos( $hook, self::CUSTOM_FIELDS_SLUG ) && class_exists( '\FreeFormCertificate\Audience\AudienceLoader' ) ) {

@@ -424,7 +424,7 @@ class TabEmailTexts extends SettingsTab {
 							<?php $ffc_row_url = isset( $row['url'] ) ? $row['url'] : $group['url']; ?>
 							<td>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => $open_label,
 										'category' => 'neutral',

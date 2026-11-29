@@ -14,6 +14,7 @@ namespace FreeFormCertificate\Admin;
 
 use FreeFormCertificate\Core\CertificateSigners;
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

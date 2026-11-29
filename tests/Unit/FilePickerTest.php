@@ -7,14 +7,14 @@ use Brain\Monkey;
 use Brain\Monkey\Functions;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 
 /**
  * The plugin's one file field (#2038): the helper's markup, and a guard that
  * no other file input is printed.
  *
- * @covers \FreeFormCertificate\Admin\AdminUI::file_picker
- * @covers \FreeFormCertificate\Admin\AdminUI::render_file_picker
+ * @covers \FreeFormCertificate\Core\AdminUI::file_picker
+ * @covers \FreeFormCertificate\Core\AdminUI::render_file_picker
  */
 class FilePickerTest extends TestCase {
 
@@ -26,7 +26,7 @@ class FilePickerTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ALLOWED = array(
-		'includes/admin/class-ffc-admin-ui.php'                => 'The helper itself.',
+		'includes/core/class-ffc-admin-ui.php'                 => 'The helper itself.',
 		'includes/admin/class-ffc-form-editor-layout-metabox.php' => 'A hidden input behind the "Import HTML" family button: picking the file IS the action, so there is no file name to show.',
 		'assets/js/ffc-admin-pdf.js'                          => 'The same import, its fallback input built on the fly and never shown.',
 	);

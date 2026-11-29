@@ -41,7 +41,7 @@ $ffc_edit_key = (string) $edit_row['key'];
 				$ffc_kind_args          = \FreeFormCertificate\Scheduling\ClosedDateKind::control_args( 'holiday_edit_kind' );
 				$ffc_kind_args['id']    = 'holiday_edit_kind_' . $ffc_edit_key;
 				$ffc_kind_args['value'] = \FreeFormCertificate\Scheduling\ClosedDateKind::normalize( (string) $edit_row['kind'] );
-				\FreeFormCertificate\Admin\AdminUI::render_segmented( $ffc_kind_args );
+				\FreeFormCertificate\Core\AdminUI::render_segmented( $ffc_kind_args );
 				?>
 			</div>
 			<div class="ffc-holiday-edit-field ffc-holiday-edit-description">
@@ -50,7 +50,7 @@ $ffc_edit_key = (string) $edit_row['key'];
 			</div>
 			<div class="ffc-holiday-edit-actions">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Save', 'ffcertificate' ),
 						'category' => 'primary',
@@ -58,7 +58,7 @@ $ffc_edit_key = (string) $edit_row['key'];
 						'type'     => 'submit',
 					)
 				);
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Cancel', 'ffcertificate' ),
 						'category' => 'neutral',

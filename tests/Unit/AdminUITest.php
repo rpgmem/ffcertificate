@@ -7,12 +7,12 @@ use Brain\Monkey;
 use Brain\Monkey\Functions;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 
 /**
  * Tests for the AdminUI::render_toggle helper introduced in 6.5.4.
  *
- * @covers \FreeFormCertificate\Admin\AdminUI
+ * @covers \FreeFormCertificate\Core\AdminUI
  */
 class AdminUITest extends TestCase {
 
@@ -853,5 +853,56 @@ class AdminUITest extends TestCase {
 		foreach ( array( '', 'calendar' ) as $key ) {
 			$this->assertSame( '<th scope="col" class="manage-column column-date">Date</th>', $this->sortable_header( $key, 'booking_date', 'desc' ), $key );
 		}
+	}
+
+	/**
+	 * The widget's nonce must verify against the endpoint it posts to (#3027).
+	 *
+	 * The action is written twice on purpose: `AjaxWiringTest` reads the
+	 * endpoint's literal, and Core cannot depend on Admin. This is what keeps
+	 * the two from drifting apart.
+	 */
+	public function test_the_autosave_action_is_the_settings_endpoint_action(): void {
+		$this->assertSame(
+			\FreeFormCertificate\Admin\SettingsAjaxEndpoint::AJAX_ACTION,
+			AdminUI::SETTINGS_AUTOSAVE_ACTION,
+			'A nonce created for another action fails check_ajax_referer(), so every autosave would be refused.'
+		);
+	}
+
+	public function test_settings_autosave_enqueues_the_widget_with_the_endpoint_nonce(): void {
+		$enqueued  = array();
+		$localized = array();
+		Functions\when( 'wp_enqueue_script' )->alias(
+			static function ( $handle ) use ( &$enqueued ) {
+				$enqueued[] = $handle;
+			}
+		);
+		Functions\when( 'wp_localize_script' )->alias(
+			static function ( $handle, $name, $data ) use ( &$localized ) {
+				$localized[] = array( $handle, $name, $data );
+				return true;
+			}
+		);
+		Functions\when( 'wp_create_nonce' )->alias(
+			static function ( $action ) {
+				return 'nonce-for-' . $action;
+			}
+		);
+		Functions\when( 'admin_url' )->alias(
+			static function ( $path = '' ) {
+				return 'https://example.test/wp-admin/' . $path;
+			}
+		);
+
+		AdminUI::enqueue_settings_autosave();
+
+		$this->assertSame( array( 'ffc-core', 'ffc-admin-autosave' ), $enqueued );
+		$this->assertCount( 1, $localized, 'The widget object is built once.' );
+		$this->assertSame( 'ffc-admin-autosave', $localized[0][0] );
+		$this->assertSame( 'ffcAdminAutosave', $localized[0][1] );
+		$this->assertSame( 'nonce-for-ffc_update_setting', $localized[0][2]['nonce'] );
+		$this->assertSame( 'https://example.test/wp-admin/admin-ajax.php', $localized[0][2]['ajaxUrl'] );
+		$this->assertSame( AdminUI::autosave_strings(), $localized[0][2]['strings'] );
 	}
 }

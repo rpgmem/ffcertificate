@@ -63,7 +63,7 @@ if ( null === $definitive_block ) {
 echo '</td></tr>';
 
 echo '<tr><th><label for="ffc-edit-csv-file">' . esc_html__( 'CSV file', 'ffcertificate' ) . '</label></th><td>';
-\FreeFormCertificate\Admin\AdminUI::render_file_picker(
+\FreeFormCertificate\Core\AdminUI::render_file_picker(
 	array(
 		'id'       => 'ffc-edit-csv-file',
 		'name'     => 'csv_file',

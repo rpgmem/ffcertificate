@@ -79,7 +79,7 @@ $ffcertificate_items_groups = array(
 							?>
 							<div class="ffc-mb-2xs">
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'     => 'ffc_settings[' . $ffcertificate_key . ']',
 										'id'       => $ffcertificate_key,

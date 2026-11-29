@@ -104,7 +104,7 @@ $ffcertificate_method_labels = array(
 			?>
 		</p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_save_button(
+		\FreeFormCertificate\Core\AdminUI::render_save_button(
 			__( 'Save times', 'ffcertificate' ),
 			array(
 				'name'  => 'ffc_save_cron_times',
@@ -188,7 +188,7 @@ $ffcertificate_method_labels = array(
 						<input type="text" id="ffc-crontab-line" class="large-text code" readonly value="<?php echo esc_attr( $ffcertificate_lines['wp_cli'][ $ffcertificate_default_min ] ?? '' ); ?>">
 						<p>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Copy', 'ffcertificate' ),
 									'icon'  => 'copy',

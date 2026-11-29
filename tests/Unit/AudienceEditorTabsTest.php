@@ -14,7 +14,7 @@ use FreeFormCertificate\Audience\AudienceEditorTabs;
  * the shape `ffc-vertical-tabs.js` reads.
  *
  * @covers \FreeFormCertificate\Audience\AudienceEditorTabs
- * @covers \FreeFormCertificate\Admin\AdminUI
+ * @covers \FreeFormCertificate\Core\AdminUI
  */
 class AudienceEditorTabsTest extends TestCase {
 

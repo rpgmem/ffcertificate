@@ -13,7 +13,7 @@
  * @since   6.41.0
  */
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Admin\IdentityResolutionLabels;
 use FreeFormCertificate\Admin\IdentityResolutionPage;
 use FreeFormCertificate\Core\DateFormatter;

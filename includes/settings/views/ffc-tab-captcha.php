@@ -83,7 +83,7 @@ $ffc_modes = array(
 					 * warning still travels with the option. The ALTCHA-only stop
 					 * is disabled without HTTPS; the save handler refuses it too.
 					 */
-					\FreeFormCertificate\Admin\AdminUI::render_steps(
+					\FreeFormCertificate\Core\AdminUI::render_steps(
 						array(
 							'name'             => 'ffc_settings[captcha_provider]',
 							'id'               => 'ffc_captcha_provider',
@@ -213,7 +213,7 @@ $ffc_modes = array(
 					 * `captcha_altcha_show_*` and the save handler inverts them.
 					 * Each description says what the visitor sees (#1816).
 					 */
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'        => 'ffc_settings[captcha_altcha_show_logo]',
 							'id'          => 'captcha_altcha_show_logo',
@@ -222,7 +222,7 @@ $ffc_modes = array(
 							'description' => __( 'On: the widget on the public form shows the ALTCHA logo beside the challenge. Off: the logo is hidden and only the challenge remains.', 'ffcertificate' ),
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'        => 'ffc_settings[captcha_altcha_show_footer]',
 							'id'          => 'captcha_altcha_show_footer',
@@ -239,7 +239,7 @@ $ffc_modes = array(
 		</table>
 		</div>
 
-		<?php \FreeFormCertificate\Admin\AdminUI::render_save_button(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
 	</form>
 </div>
 

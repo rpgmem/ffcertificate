@@ -157,7 +157,7 @@ final class RecruitmentAdminAssetsManager {
 		);
 		// The candidate (#2363) and notice (#2370) editors are drawn in vertical tabs.
 		if ( in_array( \FreeFormCertificate\Core\RequestInput::get_get_key( 'action' ), array( 'edit-candidate', 'edit-notice' ), true ) ) {
-			\FreeFormCertificate\Admin\AdminUI::enqueue_vertical_tabs();
+			\FreeFormCertificate\Core\AdminUI::enqueue_vertical_tabs();
 		}
 		wp_localize_script(
 			'ffc-recruitment-candidate-edit',
@@ -311,16 +311,8 @@ final class RecruitmentAdminAssetsManager {
 		// SettingsTab::enqueue_autosave_infra() so this off-page screen
 		// (it's `toplevel_page_ffc-recruitment`, not `toplevel_page_ffc-settings`)
 		// can opt-in without depending on the settings-page asset loader.
-		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-js', 'ffc-admin-autosave', 'ffc-section-collapse' );
-		wp_localize_script(
-			'ffc-admin-autosave',
-			'ffcAdminAutosave',
-			array(
-				'nonce'   => wp_create_nonce( \FreeFormCertificate\Admin\SettingsAjaxEndpoint::AJAX_ACTION ),
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'strings' => \FreeFormCertificate\Admin\AdminUI::autosave_strings(),
-			)
-		);
+		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-js', 'ffc-section-collapse' );
+		\FreeFormCertificate\Core\AdminUI::enqueue_settings_autosave();
 		// The notice and reason edit screens save their toggles per record (#1757).
 		\FreeFormCertificate\Core\RecordAutosave::enqueue();
 

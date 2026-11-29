@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Audience\AudienceTerminalPairing;
 use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Core\Icons;

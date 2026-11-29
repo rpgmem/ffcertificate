@@ -7,13 +7,13 @@
  * track + visible label text). Keeping the markup behind a helper lets
  * every call-site stay consistent without copying the HTML.
  *
- * @package FreeFormCertificate\Admin
+ * @package FreeFormCertificate\Core
  * @since 6.5.4
  */
 
 declare(strict_types=1);
 
-namespace FreeFormCertificate\Admin;
+namespace FreeFormCertificate\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,6 +23,39 @@ if ( ! defined( 'ABSPATH' ) ) {
  * AdminUI: small set of WordPress-admin UI helpers.
  */
 class AdminUI {
+
+	/**
+	 * AJAX action of the settings autosave endpoint, whose nonce the widget sends.
+	 *
+	 * The endpoint keeps the literal in `Admin\SettingsAjaxEndpoint::AJAX_ACTION`,
+	 * where `AjaxWiringTest` reads it; this copy lets a module enqueue the widget
+	 * without depending on Admin (#3027), and `AdminUITest` holds the two equal.
+	 */
+	public const SETTINGS_AUTOSAVE_ACTION = 'ffc_update_setting';
+
+	/**
+	 * Enqueue the autosave widget for `data-ffc-autosave-key` fields, with its nonce.
+	 *
+	 * The one place the widget's `ffcAdminAutosave` object is built: the settings
+	 * tabs and the three module screens that render settings toggles call this,
+	 * and add whatever else their screen needs. The global `ffcAjax.nonce` is
+	 * created for another action and would not verify against the endpoint, so
+	 * the widget passes this nonce in its payload.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_settings_autosave(): void {
+		AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-autosave' );
+		wp_localize_script(
+			'ffc-admin-autosave',
+			'ffcAdminAutosave',
+			array(
+				'nonce'   => wp_create_nonce( self::SETTINGS_AUTOSAVE_ACTION ),
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'strings' => self::autosave_strings(),
+			)
+		);
+	}
 
 	/**
 	 * Badge strings for the inline autosave widget.

@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\SelfScheduling\CalendarBlockedDates;
 
 if ( ! defined( 'ABSPATH' ) ) {

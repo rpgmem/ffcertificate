@@ -74,7 +74,7 @@ echo '<p class="description" id="ffc-cand-import-target-help">' . esc_html__( 'P
 echo '</td></tr>';
 
 echo '<tr><th><label for="ffc-cand-csv-file">' . esc_html__( 'CSV file', 'ffcertificate' ) . '</label></th><td>';
-\FreeFormCertificate\Admin\AdminUI::render_file_picker(
+\FreeFormCertificate\Core\AdminUI::render_file_picker(
 	array(
 		'id'       => 'ffc-cand-csv-file',
 		'name'     => 'csv_file',

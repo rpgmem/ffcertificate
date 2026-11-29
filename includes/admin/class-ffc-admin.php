@@ -19,6 +19,7 @@ use FreeFormCertificate\Admin\AdminAssetsManager;
 use FreeFormCertificate\Admin\AdminSubmissionEditPage;
 use FreeFormCertificate\Admin\AdminActivityLogPage;
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
