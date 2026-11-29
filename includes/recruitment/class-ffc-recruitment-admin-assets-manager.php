@@ -102,7 +102,7 @@ final class RecruitmentAdminAssetsManager {
 
 		// Batched CSV-import orchestrator, used by the notice edit page's
 		// preview-list flow. The inline submit handler hands off to
-		// `window.ffcRecruitmentImportBatched.run()` so the dependency
+		// `FFC.RecruitmentImportBatched.run()` so the dependency
 		// here is a script enqueue, not a localized object.
 		wp_enqueue_script(
 			'ffc-recruitment-import-batched',

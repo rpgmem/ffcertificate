@@ -47,6 +47,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - The testes deploy purges the host's caches, and its smoke fails when a visitor gets an asset that differs from the deployed file (#2915).
 - **Every class file has the one name the autoloader looks for** (#2990): 31 files renamed, the autoloader's four fallback names and the manual `require_once`/`include` loads removed, and the Modules tab is `?tab=modules` (an old `?tab=modulos` link still opens it). `FileNamingTest` and `TemplateLoaderTest` hold both at zero, and ESLint's `no-unused-vars` is now an error.
 - ⚠ **The plugin has one browser global, `window.FFC`** (#2994): the 29 scripts that exposed `window.FFCName` now expose `window.FFC.Name` (`FFCBatchedExport` is `FFC.BatchedExport`), and the dashboard shortcode is `[ffc_user_dashboard]`, with `[user_dashboard_personal]` still working. `NamingConventionTest` also holds the REST namespace, localized objects, shortcodes and meta keys to the prefix (#2998).
+- ⚠ **The Recruitment screens print no inline event handler** (#2996): their twelve `window.ffcRecruitment*` / `window.ffcAttachAdjutancy` functions are now `FFC.RecruitmentNoticeEdit`, `FFC.RecruitmentCandidatesImport` and `FFC.RecruitmentImportBatched`, run by delegated listeners on `data-ffc-rec-*` attributes. `InlineEventHandlerTest` freezes the handlers left.
 
 ### Removed
 

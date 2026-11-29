@@ -1959,6 +1959,18 @@
     
     
     /**
+     * A read-only field that holds something to copy (a shortcode, a share
+     * link) selects its whole value on click, delegated on document instead
+     * of an inline handler (#2996).
+     */
+    document.addEventListener('click', function(e) {
+        var el = e.target;
+        if (el && el.hasAttribute && el.hasAttribute('data-ffc-select-on-click') && typeof el.select === 'function') {
+            el.select();
+        }
+    });
+
+    /**
      * Copy-to-clipboard buttons. Any `.ffc-copy-link` carrying
      * `data-ffc-copy-target="<selector>"` writes the .val() of the matched
      * input to the clipboard, falling back to execCommand where

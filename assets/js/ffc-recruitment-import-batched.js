@@ -436,7 +436,8 @@
 		return attempt();
 	}
 
-	window.ffcRecruitmentImportBatched = {
+	window.FFC = window.FFC || {};
+	window.FFC.RecruitmentImportBatched = {
 		run: run,
 		confirmIdentity: confirmIdentity,
 		confirmDiff: confirmDiff,
