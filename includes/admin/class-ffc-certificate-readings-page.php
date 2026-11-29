@@ -89,7 +89,7 @@ final class CertificateReadingsPage {
 		// Everyone still pending at once, as an event's list does (#2981).
 		add_action( 'admin_post_' . self::CHECKOUT_ALL_ACTION, array( $this, 'handle_checkout_all' ) );
 		// Here, not on `admin_menu`, which never fires on admin-ajax, where the
-		// export runs (CLAUDE.md "CSV export architecture").
+		// export runs (`.claude/rules/csv-export.md` "CSV export architecture").
 		\FreeFormCertificate\Core\SourceRegistry::register(
 			CertificateReadingsExportSource::TYPE,
 			static fn(): CertificateReadingsExportSource => new CertificateReadingsExportSource()

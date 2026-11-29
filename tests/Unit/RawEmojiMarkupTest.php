@@ -31,7 +31,7 @@ class RawEmojiMarkupTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ALLOWED = array(
-		'includes/self-scheduling/class-ffc-appointment-email-handler.php' => 'an email body: inline SVG and CSS masks are unreliable in Gmail and Outlook, so the icon set stops at the email (CLAUDE.md "Icons")',
+		'includes/self-scheduling/class-ffc-appointment-email-handler.php' => 'an email body: inline SVG and CSS masks are unreliable in Gmail and Outlook, so the icon set stops at the email (`.claude/rules/components.md` "Icons")',
 	);
 
 	private static function root(): string {
