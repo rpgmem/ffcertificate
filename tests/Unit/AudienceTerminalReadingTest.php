@@ -267,6 +267,16 @@ class AudienceTerminalReadingTest extends TestCase {
 		$this->assertSame( array(), $this->db->attendance );
 	}
 
+	// The tolerance is bounded on every side, and a moment inside it is
+	// judged as any other (#3000).
+	public function test_the_clock_tolerance_is_bounded_and_its_edges_are_kept(): void {
+		$this->assertSame( 15, AudiencePresenceCode::SKEW, 'a quarter of a minute, no more' );
+		$edge = self::NOW + AudiencePresenceCode::SKEW;
+		$this->assertNotSame( 'ffc_terminal_reading_time', $this->queued( $this->code( self::BOOKING, '', $edge ), $edge )['code'] ?? '', 'at the tolerance' );
+		$old = self::NOW - AudiencePresenceAttestation::TTL - 1;
+		$this->assertSame( 'ffc_terminal_reading_time', $this->queued( $this->code( self::BOOKING, '', $old ), $old )['code'], 'older than an attestation lives' );
+	}
+
 	public function test_a_batch_sent_twice_records_once_and_logs_the_refusals(): void {
 		Functions\when( 'get_option' )->alias(
 			fn( $key, $default = false ) => 'ffc_settings' === $key ? array_merge( $this->options['ffc_settings'], ActivityLogBuffer::ENABLED_SETTINGS ) : ( $this->options[ $key ] ?? $default )

@@ -57,6 +57,17 @@ final class AudienceCheckinSettings {
 	public const AUTO_END_HOURS_MAX = 24;
 
 	/**
+	 * Days a terminal that follows a GPS location lives after it was paired,
+	 * by default (#3000).
+	 */
+	public const LOCATION_MAX_DAYS = 28;
+
+	/**
+	 * The lifetimes a location terminal may be given, in days (#3000).
+	 */
+	public const LOCATION_MAX_DAYS_CHOICES = array( 7, 14, 28, 56, 91 );
+
+	/**
 	 * How many terminals may be active on the site at once.
 	 *
 	 * @return int
@@ -90,6 +101,18 @@ final class AudienceCheckinSettings {
 	 */
 	public static function auto_end_hours(): int {
 		return max( 1, intdiv( self::auto_end_seconds(), HOUR_IN_SECONDS ) );
+	}
+
+	/**
+	 * How long a terminal that follows a GPS location lives after it was
+	 * paired, in days (#3000): it is then paired again. A stored value that
+	 * is not one of the choices reads as the default.
+	 *
+	 * @return int
+	 */
+	public static function location_max_days(): int {
+		$days = (int) SettingsReader::get( 'terminal_location_max_days', self::LOCATION_MAX_DAYS );
+		return in_array( $days, self::LOCATION_MAX_DAYS_CHOICES, true ) ? $days : self::LOCATION_MAX_DAYS;
 	}
 
 	/**

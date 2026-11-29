@@ -103,13 +103,16 @@ final class AudienceTerminalLocation {
 	/**
 	 * When a terminal that follows a location ends by itself: it does not
 	 * end after an event, because more come; the date moves forward every
-	 * time it follows the location.
+	 * time it follows the location, but never past the lifetime of the
+	 * Check-in settings counted from its pairing (#3000), so a copy of its
+	 * token cannot keep it alive for good.
 	 *
-	 * @param int $now Unix time.
+	 * @param int $now       Unix time.
+	 * @param int $paired_at When the terminal was paired.
 	 * @return int Unix time.
 	 */
-	public static function expiry( int $now ): int {
-		return $now + ( AudienceTerminalPairing::DAYS_AHEAD + 1 ) * DAY_IN_SECONDS;
+	public static function expiry( int $now, int $paired_at ): int {
+		return min( $now + ( AudienceTerminalPairing::DAYS_AHEAD + 1 ) * DAY_IN_SECONDS, $paired_at + AudienceCheckinSettings::location_max_days() * DAY_IN_SECONDS );
 	}
 
 	/**
@@ -138,7 +141,7 @@ final class AudienceTerminalLocation {
 		$items   = self::items( $terminal['location_id'], $now, $terminal['targets'] );
 		$added   = array_values( array_diff( $items, $terminal['targets'] ) );
 		$dropped = array_values( array_diff( $terminal['targets'], $items ) );
-		$expires = self::expiry( $now );
+		$expires = self::expiry( $now, $terminal['paired_at'] );
 		$removed = $terminal['removed'];
 		foreach ( $dropped as $key ) {
 			$removed[ $key ] = $now;

@@ -154,11 +154,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<li><?php esc_html_e( 'The paired terminal receives a token of its own, kept on the site only as a hash. It works for those events only, stops two hours after the last of them ends, and can be ended at any time. It is attributed to the operator who set it up.', 'ffcertificate' ); ?></li>
 		<li><?php esc_html_e( 'At pairing the terminal\'s browser also makes a key that cannot be copied out of it and registers its public half, and every request the terminal makes is signed with it, with the site\'s time and a single-use number. A token copied from the tablet therefore works nowhere else, a captured request cannot be sent again, and a terminal whose key is lost (site data cleared, another browser) keeps its unsent readings and asks to be paired again.', 'ffcertificate' ); ?></li>
 		<li><?php esc_html_e( 'Every six hours the site gives the terminal a new token, which it keeps at once; the old one works until the new one is first used, and for two more minutes. A request that later comes with the old token and is signed with the terminal\'s key can only come from a copy of the tablet: the terminal is ended, the activity log records it, and Scheduling → Terminals says so above the list. Pair the tablet again once you have checked it.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'A terminal that follows a place moves its end forward each time it follows the place, but never past the lifetime set on Scheduling → Settings → Check-in (7, 14, 28, 56 or 91 days, 28 by default), counted from its pairing; it is then paired again.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'The site notes which network each request comes from, as a keyed hash of the address\'s range and never the address. A terminal that switches networks three times or more, each change within 15 minutes of the one before, is written to the activity log and shown above the list on Scheduling → Terminals for a day: a weak Wi-Fi can do this, and so can two copies of the same terminal. Nothing is ended on its own.', 'ffcertificate' ); ?></li>
 		<li><?php esc_html_e( 'A terminal is paired only with a valid operator QR code; no code is typed on it, so nothing can be guessed there.', 'ffcertificate' ); ?></li>
 		<li><?php esc_html_e( 'At most 10 terminals may be active on the site and 3 on one event at a time, unless Scheduling → Settings → Check-in says otherwise; the ffc_terminal_limits filter can still change both. A full site or event refuses the setup, saying which limit was reached.', 'ffcertificate' ); ?></li>
 		<li><?php esc_html_e( 'An operator QR code, signed by the site, unlocks a paired terminal\'s menu. It lives in two-minute windows of the site\'s clock (10:30, 10:32, …): opened at 10:30:30 it counts down from 1:30, reopening the screen keeps the same count, and with under 30 seconds left the next window\'s code is shown. Anyone who runs check-ins can show one; it pairs nothing.', 'ffcertificate' ); ?></li>
 	</ul>
 	<p><?php esc_html_e( 'Every pairing, refusal and ended terminal is written to the activity log, never with a code or the token. An operator sees the terminals they paired; an administrator sees all of them.', 'ffcertificate' ); ?></p>
+	<p><?php esc_html_e( 'Opening the operator menu with an operator QR code is written to the activity log in that operator\'s name, as is each change made there: events added or removed, a place followed, the terminal ended.', 'ffcertificate' ); ?></p>
+
+	<h4 id="scheduling-audiences-terminal-tablet"><?php esc_html_e( 'Preparing the terminal\'s tablet', 'ffcertificate' ); ?></h4>
+	<p><?php esc_html_e( 'The terminal\'s key cannot be copied out of the browser, but whoever handles an unlocked tablet can still use it. Before an event, prepare the tablet once:', 'ffcertificate' ); ?></p>
+	<ul>
+		<li><?php esc_html_e( 'Run it in the device\'s dedicated mode (kiosk mode or a managed device), or at least Screen pinning on Android or Guided Access on iPad, with a PIN to leave it.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'Turn off developer options and USB debugging, and the installation of apps from unknown sources.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'Keep the bootloader locked and the storage encrypted, as a tablet ships.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'Leave automatic updates on, for the system and for the browser.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'Sign in with no personal account, and turn cloud backup off, so the browser\'s data is never copied elsewhere.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'Connect it to a network of its own, apart from the one visitors use.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'Fix it in a locked mount that leaves no USB port within reach; a keyboard-wedge reader connects inside the mount or by Bluetooth.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'Put a label on it with the terminal\'s name, the one Scheduling → Terminals shows, so a revoked or replaced tablet is easy to find.', 'ffcertificate' ); ?></li>
+	</ul>
 
 	<h4><?php esc_html_e( 'Post-event certificate form', 'ffcertificate' ); ?></h4>
 	<p><?php esc_html_e( 'The Post-event form tab of a calendar names the certificate form its bookings lead to, how many days it stays open after the event (1 to 90) and whether only people whose attendance meets the booking\'s rule are invited. The form opens when the booking\'s last day ends. The questions are ordinary fields of that certificate form.', 'ffcertificate' ); ?></p>

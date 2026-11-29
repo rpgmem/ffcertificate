@@ -201,7 +201,7 @@ final class AudienceTerminalPairing {
 		}
 		// A terminal that follows a location does not end after an event:
 		// its end moves forward each time it follows the location (#2900).
-		$expires = $follows ? AudienceTerminalLocation::expiry( $now ) : self::expiry( $pairing['targets'], $now, $pairing['auto_end_hours'] );
+		$expires = $follows ? AudienceTerminalLocation::expiry( $now, $now ) : self::expiry( $pairing['targets'], $now, $pairing['auto_end_hours'] );
 		$token   = bin2hex( random_bytes( 32 ) );
 		$id      = AudienceTerminalWriter::create_terminal( self::token_hash( $token ), $device_hash, $pairing['label'], $pairing['targets'], $pairing['created_by'], $now, $expires, $pairing['auto_end_hours'], $pairing['location_id'] );
 		if ( $id <= 0 ) {
@@ -384,7 +384,7 @@ final class AudienceTerminalPairing {
 		foreach ( $added as $key ) {
 			unset( $removed[ $key ] );
 		}
-		$expires = AudienceTerminalLocation::expiry( $now );
+		$expires = AudienceTerminalLocation::expiry( $now, $terminal['paired_at'] );
 		if ( ! AudienceTerminalWriter::set_location( $id, $location_id, $items, $removed, $expires ) ) {
 			return new \WP_Error( 'ffc_terminal_save', __( 'The terminal could not be saved. Try again.', 'ffcertificate' ), array( 'status' => 500 ) );
 		}
