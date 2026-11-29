@@ -63,11 +63,22 @@ class AudienceTerminalRestController {
 	public const QUEUE_HEADER = 'X-FFC-Terminal-Queue';
 
 	/**
+	 * The header every terminal answer carries the shell version in (#3001):
+	 * the cache name the site serves now, so an open terminal sees a new
+	 * release and reloads itself at a quiet moment.
+	 */
+	public const SHELL_HEADER = 'X-FFC-Terminal-Shell';
+
+	/**
 	 * Register the routes.
 	 *
 	 * @return void
 	 */
 	public function register_routes(): void {
+		// After the route has answered, so every terminal response carries
+		// it, an error included; priority 10, nothing else reads it.
+		add_filter( 'rest_post_dispatch', array( self::class, 'add_shell_header' ), 10, 3 );
+
 		// Setting a terminal up on the terminal itself (#2780), the only way
 		// a terminal is paired (#2900): the operator code is the guard.
 		register_rest_route(
@@ -1186,5 +1197,24 @@ class AudienceTerminalRestController {
 		}
 		$nonce = (string) $request->get_header( 'X-WP-Nonce' );
 		return '' !== $nonce && false !== wp_verify_nonce( $nonce, 'wp_rest' );
+	}
+
+	/**
+	 * Add the shell version to an answer on a terminal route (#3001).
+	 *
+	 * @param mixed $response The answer.
+	 * @param mixed $server   The REST server.
+	 * @param mixed $request  The request: a WP_REST_Request, read by shape.
+	 * @return mixed The same answer.
+	 */
+	public static function add_shell_header( $response, $server, $request ) {
+		unset( $server );
+		$prefix = '/' . self::NAMESPACE . '/' . self::REST_BASE . '/';
+		// Read by shape rather than class: the answer is a WP_HTTP_Response
+		// on every route that reaches here, and the shape is what is used.
+		if ( is_object( $response ) && method_exists( $response, 'header' ) && is_object( $request ) && method_exists( $request, 'get_route' ) && 0 === strpos( (string) $request->get_route(), $prefix ) ) {
+			$response->header( self::SHELL_HEADER, AudienceTerminalPage::cache_name() );
+		}
+		return $response;
 	}
 }

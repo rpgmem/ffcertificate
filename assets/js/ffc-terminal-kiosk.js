@@ -42,6 +42,22 @@
     var CLOCK_KEY = 'ffcTerminalClock';
     /** A clock gap not worth correcting, in milliseconds. */
     var CLOCK_NOISE = 1000;
+    // The header that names the shell the site serves now (#3001).
+    var SHELL_HEADER = 'X-FFC-Terminal-Shell';
+    // The screens a terminal may reload on: nothing is being read, shown
+    // or edited on them.
+    var QUIET_SCREENS = ['ready', 'between', 'idle', 'unpaired', 'paused'];
+    // How long a terminal must go without a reading or a touch before it
+    // reloads for a release: people arrive in waves, and a reload during
+    // one would lose the reading of whoever is in front of it.
+    var IDLE_RELOAD_MS = 15 * 60 * 1000;
+    // How often a terminal waiting to reload checks whether it may.
+    var RELOAD_CHECK_MS = 60 * 1000;
+    // The daily fallback: once a terminal has run this long, it reloads in
+    // the small hours when idle, in case no answer reached it.
+    var DAILY_RELOAD_AFTER_MS = 20 * 3600 * 1000;
+    var DAILY_RELOAD_HOUR = 3;
+    var DAILY_CHECK_MS = 10 * 60 * 1000;
     /** A clock gap the operator menu reports: the code's tolerance, in milliseconds. */
     var CLOCK_WARN = 15000;
     var SYNC_MS = 30000;
@@ -290,15 +306,48 @@
         var offset = Number(store.get(CLOCK_KEY)) || 0;
         var clockNow = function () { return env.now() + offset; };
         var now = function () { return Math.floor(clockNow() / 1000); };
+        // A release reaches an open terminal by itself (#3001): every
+        // answer names the shell the site serves now, and a terminal that
+        // opened with another one reloads at a quiet moment. Queued readings
+        // live in IndexedDB, so a reload loses nothing.
+        var shell = String(config.shell || '');
+        var shellStale = false;
+        var inflight = 0;
+        var bootedAt = env.now();
+        var lastActivity = bootedAt;
+        function reloadIfQuiet() {
+            if ('function' !== typeof env.reload || inflight > 0 || QUIET_SCREENS.indexOf(screen) < 0 || env.now() - lastActivity < IDLE_RELOAD_MS) {
+                return false;
+            }
+            env.reload();
+            return true;
+        }
+        function noteShell(response) {
+            var served = response && response.headers && 'function' === typeof response.headers.get ? response.headers.get(SHELL_HEADER) : null;
+            if (shell && served && served !== shell && !shellStale) {
+                shellStale = true;
+                env.setInterval(reloadIfQuiet, RELOAD_CHECK_MS);
+            }
+        }
+        // A reading or a touch is someone at the terminal.
+        ['keydown', 'pointerdown', 'submit'].forEach(function (type) {
+            el.addEventListener(type, function () { lastActivity = env.now(); }, true);
+        });
         var fetchClock = function (address, options) {
             var sent = env.now();
+            inflight++;
             return env.fetch(address, options).then(function (response) {
+                inflight--;
                 var measured = clockOffset(response, sent, env.now());
                 if (null !== measured) {
                     offset = Math.abs(measured) < CLOCK_NOISE ? 0 : measured;
                     store.set(CLOCK_KEY, String(offset));
                 }
+                noteShell(response);
                 return response;
+            }, function (error) {
+                inflight--;
+                throw error;
             });
         };
         var part = function (name) { return el.querySelector('[data-ffc-terminal-part="' + name + '"]'); };
@@ -2398,6 +2447,12 @@
             boot.hidden = true;
         }
 
+        env.setInterval(function () {
+            if (env.now() - bootedAt >= DAILY_RELOAD_AFTER_MS && DAILY_RELOAD_HOUR === new Date(env.now()).getHours()) {
+                reloadIfQuiet();
+            }
+        }, DAILY_CHECK_MS);
+
         return { read: read, unlock: unlock, endSelf: endSelf, closeMenu: closeMenu, openAdd: openAdd, saveEvents: saveEvents, startSetup: startSetup, finishSetup: finishSetup, state: current, sync: sync, queue: queue, refreshRevocations: refreshRevocations, refreshSchedule: refreshSchedule, keepAwake: keepAwake, deviceCheck: deviceCheck, askUnlock: askUnlock, screen: function () { return screen; }, camera: { ready: cameraReady, start: startCamera, stop: stopCamera, scan: scan } };
     }
 
@@ -2479,6 +2534,7 @@
                 clearInterval: root.clearInterval.bind(root),
                 setTimeout: root.setTimeout.bind(root),
                 clearTimeout: root.clearTimeout.bind(root),
+                reload: function () { root.location.reload(); },
                 subtle: root.crypto && root.crypto.subtle,
                 verifier: root.FFC.PresenceVerifier,
                 join: root.FFC.TerminalJoin,

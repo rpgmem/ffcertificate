@@ -35876,7 +35876,7 @@ msgstr ""
 msgid "Terminal %d"
 msgstr ""
 
-msgid "Last read: %s"
+msgid "Last synced: %s"
 msgstr ""
 
 msgid "Not used yet."
@@ -37392,7 +37392,7 @@ msgstr ""
 msgid "The paired terminal receives a token of its own, kept on the site only as a hash. It works for those events only, stops two hours after the last of them ends, and can be ended at any time. It is attributed to the operator who set it up."
 msgstr ""
 
-msgid "The terminal opens at the site's address followed by /terminal/ (on a site without pretty permalinks, the home page with ?ffc_terminal=1 added), outside the theme and with no login. The browser can install it as an app of its own, full screen and turning with the tablet, apart from the participants' app: the operator's setup is what binds it, never an account. Search engines are told not to list either address, and no cache keeps them. In the app, More → My terminals lists the active terminals with when each last read a code and until when it works, and ends one after a confirmation on the screen; More → Operator QR shows the operator's unlock code, renewed before it expires."
+msgid "The terminal opens at the site's address followed by /terminal/ (on a site without pretty permalinks, the home page with ?ffc_terminal=1 added), outside the theme and with no login. The browser can install it as an app of its own, full screen and turning with the tablet, apart from the participants' app: the operator's setup is what binds it, never an account. Search engines are told not to list either address, and no cache keeps them. In the app, More → My terminals lists the active terminals with when each last synced and until when it works, and ends one after a confirmation on the screen; More → Operator QR shows the operator's unlock code, renewed before it expires."
 msgstr ""
 
 msgid "This terminal is no longer paired. An operator pairs it again at the lock."
@@ -38517,4 +38517,8 @@ msgstr ""
 
 #: includes/settings/views/documentation/reference-shortcodes.php
 msgid "Its name until 7.0.0, [user_dashboard_personal], still works, so pages built before the rename need no change."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "An open terminal takes a new release by itself: every answer from the site names the version it serves, and a terminal that opened with another one reloads once it has gone 15 minutes without a reading or a touch, never during a reading, a result or the operator menu. Until then it keeps working on the version it has. Readings waiting to be sent are kept on the tablet and go out after the reload. A terminal that has run for most of a day also reloads once in the early morning when no one is using it, in case no answer reached it. In the app, More → My terminals shows when each terminal last synced."
 msgstr ""
