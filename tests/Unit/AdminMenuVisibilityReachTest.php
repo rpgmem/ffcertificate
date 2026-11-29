@@ -11,6 +11,7 @@ use FreeFormCertificate\Admin\Admin;
 use FreeFormCertificate\Admin\AdminMenuVisibility;
 use FreeFormCertificate\Admin\CertificatesDashboard;
 use FreeFormCertificate\Admin\CertTemplateAdminScreen;
+use FreeFormCertificate\Admin\CertTemplatePreview;
 use FreeFormCertificate\Admin\CertTemplateCpt;
 use FreeFormCertificate\Admin\CPT;
 use FreeFormCertificate\Admin\IdentityResolutionPage;
@@ -59,7 +60,7 @@ class AdminMenuVisibilityReachTest extends TestCase {
 	 */
 	private static function action_handlers(): array {
 		return array(
-			CertTemplateAdminScreen::PREVIEW_ACTION        => array( CertTemplateAdminScreen::class, 'handle_preview', 'ffc_view_forms' ),
+			CertTemplateAdminScreen::PREVIEW_ACTION        => array( CertTemplatePreview::class, 'handle_preview', 'ffc_view_forms' ),
 			CertTemplateAdminScreen::TOGGLE_ACTION         => array( CertTemplateAdminScreen::class, 'handle_toggle_visibility', 'ffc_manage_forms' ),
 			CertTemplateAdminScreen::DUPLICATE_ACTION      => array( CertTemplateAdminScreen::class, 'handle_duplicate', 'ffc_manage_forms' ),
 			CertTemplateAdminScreen::EXPORT_ACTION         => array( CertTemplateAdminScreen::class, 'handle_export', 'ffc_manage_forms' ),
