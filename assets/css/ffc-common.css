@@ -2378,6 +2378,13 @@
     transition: background-color var(--ffc-transition-fast), border-color var(--ffc-transition-fast), color var(--ffc-transition-fast);
 }
 
+/* The `display` above outranks the browser's own `[hidden]` rule, so a
+   button a script hides would stay on screen and answer a tap with nothing,
+   as the terminal's "I don't have the app" did. */
+.ffc-btn[hidden] {
+    display: none;
+}
+
 /* The admin shape: 34px tall and the 8px corner, at the panel's text size. */
 body.wp-admin .ffc-btn {
     min-height: 34px;
