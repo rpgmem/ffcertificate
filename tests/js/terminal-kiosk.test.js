@@ -2487,6 +2487,39 @@ describe('request proof (#3000)', () => {
 		expect(run.e.storage.getItem('ffcTerminal')).not.toBeNull();
 	});
 
+	it('keeps the next token an answer offers and calls with it from then on', async () => {
+		const NEXT = 'b'.repeat(64);
+		let selves = 0;
+		const run = proofEnv((key) => {
+			if ('GET self' === key) {
+				selves++;
+			}
+			return Promise.resolve({
+				status: 200,
+				headers: { get: (name) => ('X-FFC-Terminal-Token-Next' === name && 1 === selves ? NEXT : null) },
+				json: () => Promise.resolve({ label: 'Gate', bookings: [11], schedule: [], expires_at: NOW + 86400, expires_label: 'later' }),
+			});
+		});
+		await vi.waitFor(() => expect(JSON.parse(run.e.storage.getItem('ffcTerminal')).token).toBe(NEXT));
+		const stored = JSON.parse(run.e.storage.getItem('ffcTerminal'));
+		expect(stored.terminal_id).toBe(7);
+		run.controls.refreshSchedule();
+		await vi.waitFor(() => expect(run.calls.filter((c) => 'self' === c[1]).length).toBeGreaterThan(1));
+		const last = run.calls.filter((c) => 'self' === c[1]).pop();
+		expect(last[2].headers['X-FFC-Terminal']).toBe(NEXT);
+	});
+
+	it('ignores an offer that is not a token, or one made for a token it no longer holds', async () => {
+		const run = proofEnv(() => Promise.resolve({
+			status: 200,
+			headers: { get: (name) => ('X-FFC-Terminal-Token-Next' === name ? 'not-a-token' : null) },
+			json: () => Promise.resolve({ label: 'Gate', bookings: [11], schedule: [], expires_at: NOW + 86400, expires_label: 'later' }),
+		}));
+		await vi.waitFor(() => expect(run.calls.some((c) => 'self' === c[1])).toBe(true));
+		await settle();
+		expect(JSON.parse(run.e.storage.getItem('ffcTerminal')).token).toBe(TOKEN);
+	});
+
 	it('pairs again when told to, keeping the readings it holds', async () => {
 		const queued = JSON.stringify([{ id: 'q1', code: 'FFP1X', at: NOW, key: 'k1' }]);
 		const run = proofEnv(() => respond(401, { code: 'ffc_terminal_pair_again' })(), { ffcTerminalQueue: queued });

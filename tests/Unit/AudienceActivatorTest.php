@@ -399,7 +399,8 @@ class AudienceActivatorTest extends TestCase {
 		// added before the ones they replace are dropped.
 		// A weekly series is found by its first booking (#2243).
 		// The attendance report reads its day-and-method index (#2981).
-		$this->assertSame( array( 'idx_env_status_date', 'idx_end_booking_date', 'idx_series', 'idx_date_method' ), $indexes );
+		// A terminal is found by the token it was offered or replaced (#3000).
+		$this->assertSame( array( 'idx_env_status_date', 'idx_end_booking_date', 'idx_series', 'idx_date_method', 'idx_next_token', 'idx_previous_token' ), $indexes );
 		$this->assertStringContainsString( "ADD COLUMN 'series_id'", $alters );
 		$this->assertStringContainsString( "ADD INDEX 'idx_series' (series_id)", $alters, 'the series index carries its parentheses' );
 		$this->assertLessThan(

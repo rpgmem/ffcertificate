@@ -16,6 +16,7 @@ namespace FreeFormCertificate\Audience;
 use FreeFormCertificate\Admin\AdminUI;
 use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\DateFormatter;
+use FreeFormCertificate\Core\Notice;
 use FreeFormCertificate\Core\RequestInput;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -252,6 +253,7 @@ class AudienceAdminTerminals {
 			$this->render_editor( $editing, $now );
 		} else {
 			$this->render_stats( $terminals, $now );
+			echo self::reuse_notices( $terminals ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
 			echo '<div class="ffc-terminals-layout">';
 			$this->render_list( $terminals, $all, $now );
 			$this->render_install();
@@ -459,7 +461,7 @@ class AudienceAdminTerminals {
 				$queue                              = $held[ $terminal['location_id'] ];
 			}
 			echo '<tr>';
-			/* translators: %d: terminal number */
+			/* translators: %d: terminal id */
 			echo '<td>' . esc_html( '' !== $terminal['label'] ? $terminal['label'] : sprintf( __( 'Terminal %d', 'ffcertificate' ), $terminal['id'] ) ) . '</td>';
 			echo '<td>' . esc_html( self::queue_label( $queue, $terminal['location_id'] ) );
 			// A terminal paired to a place follows it; its queue is not edited (#2900).
@@ -567,6 +569,33 @@ class AudienceAdminTerminals {
 	}
 
 	/**
+	 * One warning per listed terminal the site ended because a replaced
+	 * token called again (#3000): a second copy of that tablet exists.
+	 *
+	 * @param array $terminals Terminal rows.
+	 * @phpstan-param list<TerminalRow> $terminals
+	 * @return string
+	 */
+	public static function reuse_notices( array $terminals ): string {
+		$html = '';
+		foreach ( $terminals as $terminal ) {
+			if ( AudienceTerminalTokenRotation::REASON_REUSE !== $terminal['ended_reason'] || null === $terminal['revoked_at'] ) {
+				continue;
+			}
+			$name  = '' !== $terminal['label'] ? $terminal['label'] : sprintf( /* translators: %d: terminal id */ __( 'Terminal %d', 'ffcertificate' ), $terminal['id'] );
+			$html .= Notice::render(
+				'warning',
+				'shield',
+				/* translators: 1: terminal name, 2: date and time */
+				sprintf( __( '%1$s was ended on %2$s because a token it had already replaced was used again, signed with its key: a copy of that tablet exists. Check the tablet and its backups, then pair it again.', 'ffcertificate' ), $name, DateFormatter::format_datetime( $terminal['revoked_at'] ) ),
+				'',
+				array( 'role' => 'alert' )
+			);
+		}
+		return $html;
+	}
+
+	/**
 	 * A state as the pill says it: a revoked terminal names who revoked it.
 	 *
 	 * @param array  $terminal Terminal row.
@@ -575,6 +604,9 @@ class AudienceAdminTerminals {
 	 * @return string
 	 */
 	public static function state_text( array $terminal, string $state ): string {
+		if ( self::STATE_REVOKED === $state && AudienceTerminalTokenRotation::REASON_REUSE === $terminal['ended_reason'] ) {
+			return __( 'Ended: token used twice', 'ffcertificate' );
+		}
 		if ( self::STATE_REVOKED === $state && null !== $terminal['revoked_by'] ) {
 			/* translators: %s: who revoked the terminal */
 			return sprintf( __( 'Revoked by %s', 'ffcertificate' ), AudienceAdminPresence::user_label( $terminal['revoked_by'] ) );

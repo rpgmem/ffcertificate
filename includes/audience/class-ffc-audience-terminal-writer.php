@@ -151,6 +151,74 @@ class AudienceTerminalWriter {
 	}
 
 	/**
+	 * End a terminal on the site's own decision (#3000), with the reason the
+	 * Terminals screen shows, if it is still active.
+	 *
+	 * @param int    $id     Terminal id.
+	 * @param string $reason Why, such as `token_reuse`.
+	 * @param int    $now    Unix time.
+	 * @return bool Whether a terminal was ended.
+	 */
+	public static function end_for( int $id, string $reason, int $now ): bool {
+		$wpdb = self::db();
+		return self::run(
+			$wpdb->prepare(
+				'UPDATE %i SET revoked_at = %d, ended_reason = %s WHERE id = %d AND revoked_at IS NULL',
+				AudienceTerminalReader::terminals_table(),
+				$now,
+				$reason,
+				$id
+			)
+		) > 0;
+	}
+
+	/**
+	 * Offer a terminal its next token (#3000), while it still calls with the
+	 * one the offer is made for.
+	 *
+	 * @param int    $id           Terminal id.
+	 * @param string $current_hash SHA-256 of the token it calls with.
+	 * @param string $next_hash    SHA-256 of the token offered.
+	 * @return bool
+	 */
+	public static function offer_token( int $id, string $current_hash, string $next_hash ): bool {
+		$wpdb = self::db();
+		return self::run(
+			$wpdb->prepare(
+				'UPDATE %i SET next_token_hash = %s WHERE id = %d AND token_hash = %s AND revoked_at IS NULL',
+				AudienceTerminalReader::terminals_table(),
+				$next_hash,
+				$id,
+				$current_hash
+			)
+		) > 0;
+	}
+
+	/**
+	 * Make the offered token the terminal's own (#3000): the one it called
+	 * with until now is kept as the previous token, so a copy of it that
+	 * calls later is recognised. Only one request can win, so two that use
+	 * the new token together promote it once.
+	 *
+	 * @param int    $id        Terminal id.
+	 * @param string $next_hash SHA-256 of the offered token.
+	 * @param int    $now       Unix time.
+	 * @return bool Whether this call promoted it.
+	 */
+	public static function promote_token( int $id, string $next_hash, int $now ): bool {
+		$wpdb = self::db();
+		return self::run(
+			$wpdb->prepare(
+				'UPDATE %i SET previous_token_hash = token_hash, token_hash = next_token_hash, next_token_hash = NULL, token_rotated_at = %d WHERE id = %d AND next_token_hash = %s AND revoked_at IS NULL',
+				AudienceTerminalReader::terminals_table(),
+				$now,
+				$id,
+				$next_hash
+			)
+		) > 0;
+	}
+
+	/**
 	 * Replace the events of an active terminal (#2746).
 	 *
 	 * @param int                    $id       Terminal id.

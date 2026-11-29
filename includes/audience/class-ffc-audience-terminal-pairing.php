@@ -461,21 +461,40 @@ final class AudienceTerminalPairing {
 	 * @return TerminalRow|null
 	 */
 	public static function by_token( string $token, int $now, bool $to_send_queue = false ): ?array {
+		$found = self::find_token( $token, $now, $to_send_queue );
+		return null !== $found && 'current' === $found['slot'] ? $found['terminal'] : null;
+	}
+
+	/**
+	 * Like {@see self::by_token()}, for any token the terminal holds or held
+	 * (#3000): the one it calls with, the one the site offered next, or the
+	 * one the last rotation replaced. The slot says which; what to do about
+	 * it is {@see AudienceTerminalTokenRotation::settle()}'s, once the
+	 * request's proof has passed.
+	 *
+	 * @param string $token         The token the request carries.
+	 * @param int    $now           Unix time.
+	 * @param bool   $to_send_queue Whether the request only sends the queue.
+	 * @return array{terminal: TerminalRow, slot: string}|null
+	 */
+	public static function find_token( string $token, int $now, bool $to_send_queue = false ): ?array {
 		if ( 1 !== preg_match( '/^[a-f0-9]{64}$/', $token ) ) {
 			return null;
 		}
-		$terminal = AudienceTerminalReader::terminal_by_token_hash( self::token_hash( $token ) );
-		if ( null === $terminal ) {
+		$found = AudienceTerminalReader::terminal_by_any_token_hash( self::token_hash( $token ) );
+		if ( null === $found ) {
 			return null;
 		}
+		$terminal = $found['terminal'];
 		if ( null !== $terminal['revoked_at'] ) {
-			if ( ! $to_send_queue || $now - $terminal['revoked_at'] > AudiencePresenceAttestation::TTL ) {
+			// An ended terminal sends its queue only with the token it ended with.
+			if ( ! $to_send_queue || 'current' !== $found['slot'] || $now - $terminal['revoked_at'] > AudiencePresenceAttestation::TTL ) {
 				return null;
 			}
 		} elseif ( $terminal['expires_at'] <= $now ) {
 			return null;
 		}
-		return $terminal;
+		return $found;
 	}
 
 	/**

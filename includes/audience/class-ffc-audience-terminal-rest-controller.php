@@ -78,6 +78,9 @@ class AudienceTerminalRestController {
 		// After the route has answered, so every terminal response carries
 		// it, an error included; priority 10, nothing else reads it.
 		add_filter( 'rest_post_dispatch', array( self::class, 'add_shell_header' ), 10, 3 );
+		// The next token rides the answer to the request it was offered to
+		// (#3000), on any route the terminal calls; priority 10 as above.
+		add_filter( 'rest_post_dispatch', array( AudienceTerminalTokenRotation::class, 'add_header' ), 10, 3 );
 
 		// Setting a terminal up on the terminal itself (#2780), the only way
 		// a terminal is paired (#2900): the operator code is the guard.
@@ -1119,15 +1122,21 @@ class AudienceTerminalRestController {
 	 * @return TerminalRow|\WP_Error
 	 */
 	public static function authorize( \WP_REST_Request $request, bool $to_send_queue = false ) {
-		$now      = time();
-		$token    = (string) $request->get_header( self::TOKEN_HEADER );
-		$terminal = '' === $token ? null : AudienceTerminalPairing::by_token( $token, $now, $to_send_queue );
-		if ( null === $terminal ) {
+		$now   = time();
+		$token = (string) $request->get_header( self::TOKEN_HEADER );
+		$found = '' === $token ? null : AudienceTerminalPairing::find_token( $token, $now, $to_send_queue );
+		if ( null === $found ) {
 			return new \WP_Error( 'ffc_terminal_unknown', __( 'This terminal is not paired.', 'ffcertificate' ), array( 'status' => 401 ) );
 		}
-		$proof = AudienceTerminalRequestProof::check( $terminal, $request, $now );
+		$proof = AudienceTerminalRequestProof::check( $found['terminal'], $request, $now );
 		if ( is_wp_error( $proof ) ) {
 			return $proof;
+		}
+		// Only a request the terminal's key signed rotates the token or ends
+		// the terminal for a reused one.
+		$terminal = AudienceTerminalTokenRotation::settle( $found['terminal'], $found['slot'], $request, $now );
+		if ( is_wp_error( $terminal ) ) {
+			return $terminal;
 		}
 		$queued = (string) $request->get_header( self::QUEUE_HEADER );
 		$count  = 1 === preg_match( '/^\d{1,6}$/', $queued ) ? (int) $queued : null;
