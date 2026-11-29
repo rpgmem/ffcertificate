@@ -99,7 +99,7 @@ class AudienceBookingSeries {
 	 * `ffc_audience_booking_created`, and the e-mail is sent once,
 	 * for the first, listing every date.
 	 *
-	 * @param array<string, mixed> $params       The request parameters the controller read.
+	 * @param array<string,mixed> $params       The request parameters the controller read.
 	 * @param object              $schedule     The calendar.
 	 * @param object              $environment  The space.
 	 * @param array<string,mixed> $booking_data The fields every occurrence shares, with the first date.

@@ -211,7 +211,7 @@ final class AudienceBookingService {
 	 * @return AudienceBookingOutcome
 	 */
 	public static function update( int $booking_id, array $params, int $user_id ): AudienceBookingOutcome {
-		$booking    = AudienceBookingReader::get_by_id( $booking_id );
+		$booking = AudienceBookingReader::get_by_id( $booking_id );
 		if ( ! $booking ) {
 			return AudienceBookingOutcome::refusal( 404, __( 'Booking not found.', 'ffcertificate' ) );
 		}
@@ -634,8 +634,8 @@ final class AudienceBookingService {
 		$conflicts = array_values( $conflicts );
 		if ( ! empty( $conflicts ) ) {
 			if ( ! AudienceScheduleRepository::user_can_override_conflicts( $schedule_id, $user_id ) ) {
-				$refused                          = AudienceBookingOutcome::refusal( 400, __( 'This time slot is already booked for this environment.', 'ffcertificate' ), AudienceBookingRules::CONFLICT );
-				$refused                          = $refused->with( 'colliding_dates', $colliding_dates );
+				$refused = AudienceBookingOutcome::refusal( 400, __( 'This time slot is already booked for this environment.', 'ffcertificate' ), AudienceBookingRules::CONFLICT );
+				$refused = $refused->with( 'colliding_dates', $colliding_dates );
 				return $refused;
 			}
 			// Overriding takes only the days that clash (#2243): the other
