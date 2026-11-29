@@ -169,7 +169,7 @@ class EmailHandler {
 	 * @return true|\WP_Error True when handed to the mailer, otherwise the reason.
 	 */
 	public function resend_link( int $submission_id ) {
-		_deprecated_function( __METHOD__, '7.0.0', self::RESENDER . '::resend()' );
+		_deprecated_function( __METHOD__, '7.0.0', 'FreeFormCertificate\\Submissions\\SubmissionLinkResender::resend()' );
 
 		$resender = self::RESENDER;
 
@@ -186,7 +186,7 @@ class EmailHandler {
 	 * @return array{sent: int, already_sent: int, skipped: int, failed: int}
 	 */
 	public function resend_unsent_links( array $ids ): array {
-		_deprecated_function( __METHOD__, '7.0.0', self::RESENDER . '::resend_unsent()' );
+		_deprecated_function( __METHOD__, '7.0.0', 'FreeFormCertificate\\Submissions\\SubmissionLinkResender::resend_unsent()' );
 
 		$resender = self::RESENDER;
 

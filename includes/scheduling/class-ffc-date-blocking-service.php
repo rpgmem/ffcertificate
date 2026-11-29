@@ -120,7 +120,7 @@ class DateBlockingService {
 	public static function is_audience_holiday( int $environment_id, string $date ): bool {
 		$repository = 'FreeFormCertificate\\Audience\\AudienceEnvironmentRepository';
 
-		_deprecated_function( __METHOD__, '7.0.0', $repository . '::is_holiday()' );
+		_deprecated_function( __METHOD__, '7.0.0', 'FreeFormCertificate\\Audience\\AudienceEnvironmentRepository::is_holiday()' );
 
 		if ( ! class_exists( $repository ) ) {
 			return false;

@@ -116,7 +116,7 @@ class DashboardShortcode {
 		if ( ! \FreeFormCertificate\Core\SettingsReader::module_enabled( 'recruitment' ) ) {
 			return '';
 		}
-		$html = apply_filters( self::RECRUITMENT_SECTION_FILTER, '', $user_id );
+		$html = apply_filters( self::RECRUITMENT_SECTION_FILTER, '', $user_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- self::RECRUITMENT_SECTION_FILTER is 'ffc_dashboard_recruitment_html', prefixed.
 		return is_string( $html ) ? $html : '';
 	}
 
@@ -179,7 +179,7 @@ class DashboardShortcode {
 		// Pass the already-resolved (view-as-aware) $user_id explicitly so the
 		// recruitment section renders for the impersonated user when an admin
 		// is in view-as mode — not the admin's own row.
-		$recruitment_html = self::recruitment_html( (int) $user_id );
+		$recruitment_html     = self::recruitment_html( (int) $user_id );
 		$can_view_recruitment = '' !== $recruitment_html;
 
 		// Get current tab - default to first available tab.
