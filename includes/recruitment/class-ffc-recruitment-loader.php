@@ -34,6 +34,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class RecruitmentLoader {
 
 	/**
+	 * The namespace the module's routes had before 7.0.0 (#2994).
+	 */
+	public const LEGACY_REST_NAMESPACE = 'ffcertificate/v1';
+
+	/**
 	 * Boot the module.
 	 *
 	 * @return void
@@ -80,6 +85,13 @@ final class RecruitmentLoader {
 	 * owns the `register_rest_route(...)` calls for its slice; the union
 	 * across the four is identical to the pre-split route set.
 	 *
+	 * The module lived under `ffcertificate/v1` until 7.0.0 and now lives
+	 * under `ffc/v1`, beside every other route of the plugin (#2994). The
+	 * old namespace answers the same routes until the removal release, so an
+	 * integration calling it keeps working while it moves.
+	 *
+	 * @removal 7.2.0
+	 *
 	 * @return void
 	 */
 	public function register_rest_routes(): void {
@@ -88,10 +100,12 @@ final class RecruitmentLoader {
 		$adjutancies     = new RecruitmentAdjutanciesRestController();
 		$candidates      = new RecruitmentCandidatesRestController();
 
-		$notices->register_routes();
-		$classifications->register_routes();
-		$adjutancies->register_routes();
-		$candidates->register_routes();
+		foreach ( array( RecruitmentNoticesRestController::NAMESPACE, self::LEGACY_REST_NAMESPACE ) as $ns ) {
+			$notices->register_routes( $ns );
+			$classifications->register_routes( $ns );
+			$adjutancies->register_routes( $ns );
+			$candidates->register_routes( $ns );
+		}
 	}
 
 	/**

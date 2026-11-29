@@ -4,7 +4,7 @@
  *
  * Domain controller for the `adjutancies/*`, notice ↔ adjutancy
  * attachment, and `reasons/*` catalog slices of the
- * `ffcertificate/v1/recruitment` namespace. Reasons live alongside
+ * `ffc/v1/recruitment` namespace. Reasons live alongside
  * adjutancies because both are configuration-style catalog resources
  * shared across notices. Extracted from the original god-object
  * `RecruitmentRestController` (sprint S2 of #141).
@@ -29,7 +29,7 @@ final class RecruitmentAdjutanciesRestController {
 	use RecruitmentRestSupportTrait;
 
 	/** Namespace for all admin + candidate-self routes. */
-	private const NAMESPACE = 'ffcertificate/v1';
+	public const NAMESPACE = 'ffc/v1';
 
 	/** Resource base. */
 	private const REST_BASE = 'recruitment';
@@ -37,10 +37,11 @@ final class RecruitmentAdjutanciesRestController {
 	/**
 	 * Hook callback for `rest_api_init`.
 	 *
+	 * @param string $ns The namespace to register under (#2994: `ffc/v1`, and the
+	 *                   pre-7.0.0 `ffc/v1` while its alias lasts).
 	 * @return void
 	 */
-	public function register_routes(): void {
-		$ns   = self::NAMESPACE;
+	public function register_routes( string $ns = self::NAMESPACE ): void {
 		$base = '/' . self::REST_BASE;
 
 		// ── Adjutancies ─────────────────────────────────────────────────

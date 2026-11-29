@@ -74,4 +74,21 @@ class RecruitmentLoaderTest extends TestCase {
 		$this->assertNotContains( 1, $init_priorities, 'Role self-heal (init:1) must not be re-registered by the loader.' );
 		$this->assertContains( 10, $init_priorities, 'Feature bootstrap init hooks (shortcode/dashboard) must still wire.' );
 	}
+
+	public function test_routes_answer_under_both_namespaces_until_the_alias_is_removed(): void {
+		Functions\when( '__' )->returnArg();
+		$by_ns = array();
+		Functions\when( 'register_rest_route' )->alias(
+			static function ( $ns, $route ) use ( &$by_ns ): bool {
+				$by_ns[ $ns ][] = $route;
+				return true;
+			}
+		);
+
+		( new RecruitmentLoader() )->register_rest_routes();
+
+		$this->assertSame( array( 'ffc/v1', 'ffcertificate/v1' ), array_keys( $by_ns ) );
+		$this->assertNotEmpty( $by_ns['ffc/v1'] );
+		$this->assertSame( $by_ns['ffc/v1'], $by_ns['ffcertificate/v1'], 'The legacy namespace must answer exactly the canonical routes.' );
+	}
 }

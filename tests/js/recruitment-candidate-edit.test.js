@@ -10,8 +10,8 @@
 import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
-const REVEAL_ROOT = 'https://example.test/wp-json/ffcertificate/v1/recruitment/candidates/';
-const CLASS_ROOT = 'https://example.test/wp-json/ffcertificate/v1/recruitment/classifications/';
+const REVEAL_ROOT = 'https://example.test/wp-json/ffc/v1/recruitment/candidates/';
+const CLASS_ROOT = 'https://example.test/wp-json/ffc/v1/recruitment/classifications/';
 const NONCE = 'test-nonce-XYZ';
 
 let fetchMock;

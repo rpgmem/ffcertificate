@@ -15,7 +15,7 @@ loadScript('assets/js/ffc-core.js');
 const SCRIPT = 'assets/js/ffc-recruitment-notice-edit.js';
 
 const CFG = {
-	restRoot: 'https://example.com/wp-json/ffcertificate/v1/recruitment/',
+	restRoot: 'https://example.com/wp-json/ffc/v1/recruitment/',
 	nonce: 'rest-nonce',
 	reasonRequired: { denied: true, granted: false, appeal_denied: false, appeal_granted: false },
 	importStrings: { ingesting: 'Ingesting…' },

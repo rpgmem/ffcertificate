@@ -18219,9 +18219,6 @@ msgstr "dois"
 msgid "Two linked dropdowns (e.g. Division → Sector); the second list depends on the first choice."
 msgstr "Duas listas suspensas condicionais (ex.: Divisão → Setor); a segunda lista depende da primeira escolha."
 
-#: includes/settings/views/documentation/developer-hooks-api.php:81
-msgid "Two namespaces: most endpoints live under"
-msgstr "Dois namespaces: a maioria dos endpoints reside em"
 
 #: includes/settings/views/documentation/forms-schedule.php:49
 msgid "Two one-shot actions let a trusted operator adjust the window without logging into WordPress:"
@@ -19457,9 +19454,6 @@ msgstr "Qual modelo cada recurso está usando agora. Os modelos são editados aq
 msgid "While disabled, the daily expired-ticket cleanup is paused — unredeemed ticket codes of ended forms are no longer purged until the module is re-enabled."
 msgstr "Enquanto estiver desativada, a limpeza diária de bilhetes expirados é pausada — códigos de bilhetes não resgatados de formulários encerrados não são mais removidos até que o módulo seja reativado."
 
-#: includes/settings/views/documentation/developer-hooks-api.php:81
-msgid "while the Recruitment module lives under"
-msgstr "enquanto o módulo de Recrutamento reside em"
 
 #: includes/settings/views/ffc-tab-rate-limit.php:457
 msgid "Whitelist"
@@ -38590,3 +38584,11 @@ msgstr "Um dispositivo de presença revogado há pouco é mantido até não pode
 #: includes/settings/views/documentation/developer-hooks-api.php:21
 msgid "Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name."
 msgstr "Todo hook começa com ffc_. Até a 7.0.0 o plugin os disparava como ffcertificate_*; um listener no nome antigo continua sendo executado, com um aviso de depreciação sob WP_DEBUG, até a 7.2.0. Mude-o para o nome ffc_."
+
+#: includes/settings/views/documentation/developer-hooks-api.php:123
+msgid "Every endpoint lives under"
+msgstr "Todo endpoint fica em"
+
+#: includes/settings/views/documentation/developer-hooks-api.php:123
+msgid "The Recruitment routes lived under ffcertificate/v1 until 7.0.0; that namespace still answers them until 7.2.0. Move an integration to ffc/v1."
+msgstr "As rotas do Recrutamento ficavam em ffcertificate/v1 até a 7.0.0; esse namespace continua respondendo a elas até a 7.2.0. Mude a integração para ffc/v1."

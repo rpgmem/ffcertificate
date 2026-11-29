@@ -18167,9 +18167,6 @@ msgstr ""
 msgid "Two linked dropdowns (e.g. Division → Sector); the second list depends on the first choice."
 msgstr ""
 
-#: includes/settings/views/documentation/developer-hooks-api.php:81
-msgid "Two namespaces: most endpoints live under"
-msgstr ""
 
 #: includes/settings/views/documentation/forms-schedule.php:49
 msgid "Two one-shot actions let a trusted operator adjust the window without logging into WordPress:"
@@ -19404,9 +19401,6 @@ msgstr ""
 msgid "While disabled, the daily expired-ticket cleanup is paused — unredeemed ticket codes of ended forms are no longer purged until the module is re-enabled."
 msgstr ""
 
-#: includes/settings/views/documentation/developer-hooks-api.php:81
-msgid "while the Recruitment module lives under"
-msgstr ""
 
 #: includes/settings/views/ffc-tab-rate-limit.php:457
 msgid "Whitelist"
@@ -38511,4 +38505,12 @@ msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php:21
 msgid "Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php:123
+msgid "Every endpoint lives under"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php:123
+msgid "The Recruitment routes lived under ffcertificate/v1 until 7.0.0; that namespace still answers them until 7.2.0. Move an integration to ffc/v1."
 msgstr ""
