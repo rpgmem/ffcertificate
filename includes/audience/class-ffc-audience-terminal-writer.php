@@ -280,6 +280,17 @@ class AudienceTerminalWriter {
 	}
 
 	/**
+	 * Delete the pairing codes that have expired, on the daily cleanup
+	 * (#2985). Nothing reads a code after it expires: a pairing looks one up
+	 * by its hash only to redeem it.
+	 *
+	 * @return void
+	 */
+	public static function purge_expired_pairings(): void {
+		self::purge_pairings( time() );
+	}
+
+	/**
 	 * Run one prepared statement.
 	 *
 	 * @param string|null $sql Prepared SQL.

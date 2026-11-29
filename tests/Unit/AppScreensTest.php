@@ -35,6 +35,8 @@ class AppScreensTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		// The offered forms prime their meta in one read (#2985).
+		Functions\when( 'update_meta_cache' )->justReturn( true );
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'admin_url' )->alias( static fn ( $path = '' ) => 'https://example.com/wp-admin/' . $path );
 		Functions\when( 'get_option' )->alias( fn ( $key, $default = false ) => 'ffc_settings' === $key ? $this->settings : $default );

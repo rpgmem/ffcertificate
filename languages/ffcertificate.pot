@@ -38484,3 +38484,27 @@ msgstr ""
 
 msgid "While anyone still owes a check-out, the readings screen shows Check-out still pending, with Register check-out for everyone pending: one time of day, applied on each person's own check-in day, as an event's list does when check-in closes. Each person receives the certificate as at the terminal; anyone whose check-in comes after that time stays pending, to be registered one by one."
 msgstr ""
+
+msgid "FFC Presence Devices"
+msgstr ""
+
+msgid "FFC Presence Device Requests"
+msgstr ""
+
+msgid "Activated at"
+msgstr ""
+
+msgid "Revoked at"
+msgstr ""
+
+msgid "Released at"
+msgstr ""
+
+msgid "Requested at"
+msgstr ""
+
+msgid "Decided at"
+msgstr ""
+
+msgid "A recently revoked presence device is kept until it can no longer judge an offline reading; ask again in two weeks to remove it."
+msgstr ""

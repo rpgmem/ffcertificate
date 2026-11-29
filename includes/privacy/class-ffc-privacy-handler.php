@@ -172,6 +172,10 @@ class PrivacyHandler {
 			'exporter_friendly_name' => __( 'FFC Terminal Readings', 'ffcertificate' ),
 			'callback'               => array( PrivacyExporters::class, 'export_terminal_readings' ),
 		);
+		$exporters['ffcertificate-presence-devices']      = array(
+			'exporter_friendly_name' => __( 'FFC Presence Devices', 'ffcertificate' ),
+			'callback'               => array( PrivacyExporters::class, 'export_presence_devices' ),
+		);
 		$exporters['ffcertificate-audience-form-invites'] = array(
 			'exporter_friendly_name' => __( 'FFC Post-event Form Invitations', 'ffcertificate' ),
 			'callback'               => array( PrivacyExporters::class, 'export_audience_form_invites' ),

@@ -201,6 +201,77 @@ class PrivacyErasureScopeTest extends TestCase {
 		$this->assertNotSame( '', $values['Check-out'] );
 	}
 
+	/**
+	 * Presence devices and their requests (#2985): relationships, deleted,
+	 * except a revocation young enough to refuse a reading a terminal still
+	 * holds offline, which stays and is reported.
+	 */
+	public function test_presence_devices_go_except_a_revocation_still_in_force(): void {
+		$this->account( 42 );
+		$this->wpdb->shouldReceive( 'get_var' )->andReturnUsing(
+			static function ( $sql ) {
+				if ( 0 === strpos( (string) $sql, 'SHOW TABLES LIKE ' ) ) {
+					return substr( (string) $sql, 17 );
+				}
+				return false !== strpos( (string) $sql, 'ffc_audience_presence_devices WHERE user_id = 42' ) ? '1' : '0';
+			}
+		);
+
+		$result = PrivacyErasers::erase_personal_data( 'ana@example.com' );
+
+		$devices = array_values( array_filter( $this->queries, static fn( $q ) => false !== strpos( $q, 'wp_ffc_audience_presence_devices' ) ) );
+		$this->assertCount( 1, $devices );
+		$this->assertMatchesRegularExpression( '/^DELETE FROM wp_ffc_audience_presence_devices WHERE user_id = 42 AND \( revoked_at IS NULL OR revoked_at < (\d+) \)$/', $devices[0] );
+		preg_match( '/revoked_at < (\d+)/', $devices[0], $m );
+		$this->assertEqualsWithDelta( time() - 2 * \FreeFormCertificate\Audience\AudiencePresenceAttestation::TTL, (int) $m[1], 5 );
+		$this->assertContains( array( 'wp_ffc_audience_presence_requests', array( 'user_id' => 42 ) ), $this->deletes );
+		$this->assertTrue( $result['items_retained'] );
+		$this->assertNotEmpty( array_filter( $result['messages'], static fn( $msg ) => false !== strpos( $msg, 'recently revoked presence device' ) ) );
+	}
+
+	public function test_presence_devices_and_requests_are_exported(): void {
+		$this->account( 42 );
+		Functions\when( 'get_option' )->alias( static fn( $name, $fallback = false ) => 'ffc_settings' === $name ? array( 'date_format' => 'Y-m-d', 'time_format' => 'H:i' ) : $fallback );
+		$this->wpdb->shouldReceive( 'get_results' )->andReturnUsing(
+			static function ( $sql ) {
+				if ( false !== strpos( (string) $sql, 'ffc_audience_presence_devices' ) ) {
+					return array(
+						array(
+							'id'             => '5',
+							'device_id'      => 'phone-1',
+							'activated_at'   => '1800000000',
+							'revoked_at'     => '1800003600',
+							'revoked_reason' => 'replaced',
+							'released_at'    => null,
+						),
+					);
+				}
+				return array(
+					array(
+						'id'         => '9',
+						'device_id'  => 'phone-2',
+						'reason'     => 'replace',
+						'status'     => 'approved',
+						'created_at' => '1800003000',
+						'decided_at' => '1800003500',
+					),
+				);
+			}
+		);
+
+		$export = PrivacyExporters::export_presence_devices( 'ana@example.com' );
+
+		$this->assertTrue( $export['done'] );
+		$this->assertSame( array( 'ffc-presence-devices', 'ffc-presence-requests' ), array_column( $export['data'], 'group_id' ) );
+		$device = array_column( $export['data'][0]['data'], 'value', 'name' );
+		$this->assertSame( 'phone-1', $device['Device'] );
+		$this->assertStringContainsString( '(replaced)', $device['Revoked at'] );
+		$this->assertSame( '', $device['Released at'] );
+		$request = array_column( $export['data'][1]['data'], 'value', 'name' );
+		$this->assertSame( 'approved', $request['Status'] );
+		$this->assertSame( array( 'data' => array(), 'done' => true ), PrivacyExporters::export_presence_devices( 'ana@example.com', 2 ), 'one page holds it all' );
+	}
+
 	public function test_date_message_deliveries_lose_the_person(): void {
 		$this->account( 42 );
 
