@@ -355,15 +355,16 @@
 	font-size: var(--ffc-font-size-lg);
 }
 
-/* Ready: the reader's illustration, or the camera beside its instructions. */
-.ffc-terminal-ready {
+/* A screen that reads a code — presence and the operator area (#3015): the
+   reader's illustration, or the camera beside its instructions, one size. */
+.ffc-terminal-read-layout {
 	display: flex;
 	flex-direction: column;
 	gap: var(--ffc-spacing-xl);
 	align-items: center;
 }
 
-.ffc-terminal-ready.has-camera {
+.ffc-terminal-read-layout.has-camera {
 	flex-direction: row;
 	flex-wrap: wrap;
 	gap: var(--ffc-spacing-2xl);
@@ -371,7 +372,7 @@
 	text-align: left;
 }
 
-.ffc-terminal-ready-text {
+.ffc-terminal-read-layout-text {
 	display: flex;
 	flex: 0 1 auto;
 	flex-direction: column;
@@ -383,7 +384,7 @@
 /* Beside the camera the text takes the row's remaining width. In the column
    without it, a 320px basis would be a height, an empty block under the
    heading that pushed the screen past a short display (#2820). */
-.ffc-terminal-ready.has-camera .ffc-terminal-ready-text {
+.ffc-terminal-read-layout.has-camera .ffc-terminal-read-layout-text {
 	flex: 1 1 320px;
 	align-items: flex-start;
 }
@@ -483,7 +484,9 @@
 	gap: var(--ffc-spacing-sm);
 }
 
-/* The camera, mirrored like a mirror, under a reading frame and scan line. */
+/* The camera, mirrored like a mirror, under a reading frame and scan line.
+   One size on every screen that reads, beside its text, and it follows the
+   screen's height so a short display never scrolls (#2822, #3015). */
 .ffc-terminal-viewfinder {
 	position: relative;
 	flex: none;
@@ -547,15 +550,6 @@
 	to {
 		opacity: 0;
 	}
-}
-
-/* On the pairing and unlock screens the viewfinder takes the place of the
-   picture, a little smaller. Both sizes also follow the screen's height, so
-   the camera never pushes a short display into scrolling (#2822). */
-.ffc-terminal-view > .ffc-terminal-camera-slot .ffc-terminal-viewfinder {
-	width: 320px;
-	max-width: min(80vw, 28vh);
-	max-width: min(80vw, 28dvh);
 }
 
 .ffc-terminal-frame {
@@ -1305,12 +1299,12 @@ label.ffc-terminal-setup-choice {
 		padding: var(--ffc-spacing-sm) var(--ffc-spacing-xl);
 	}
 
-	.ffc-terminal-ready,
-	.ffc-terminal-ready.has-camera {
+	.ffc-terminal-read-layout,
+	.ffc-terminal-read-layout.has-camera {
 		gap: var(--ffc-spacing-md);
 	}
 
-	.ffc-terminal-ready-text {
+	.ffc-terminal-read-layout-text {
 		gap: var(--ffc-spacing-sm);
 	}
 }

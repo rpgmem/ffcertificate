@@ -191,7 +191,7 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 	</section>
 
 	<section class="ffc-terminal-view" data-ffc-terminal-view="ready" hidden>
-		<div class="ffc-terminal-ready">
+		<div class="ffc-terminal-read-layout">
 			<div class="ffc-terminal-camera-slot" data-ffc-terminal-camera-slot="ready">
 				<div class="ffc-terminal-viewfinder" data-ffc-terminal-part="viewfinder" hidden>
 					<video data-ffc-terminal-part="camera-video" playsinline muted aria-label="<?php esc_attr_e( 'Front camera view, with the reading frame', 'ffcertificate' ); ?>"></video>
@@ -202,7 +202,7 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 				</div>
 			</div>
 			<div class="ffc-terminal-art" data-ffc-terminal-part="art" aria-hidden="true"><?php echo Icons::svg( 'phone', 96 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() prints the registry's fixed markup. ?></div>
-			<div class="ffc-terminal-ready-text">
+			<div class="ffc-terminal-read-layout-text">
 				<h2 data-ffc-terminal-part="ready-title"><?php esc_html_e( 'Hold your phone\'s QR code to the reader', 'ffcertificate' ); ?></h2>
 				<p class="ffc-terminal-lead" data-ffc-terminal-part="ready-lead"><?php esc_html_e( 'Open the app, tap Presence and show the screen to the reader.', 'ffcertificate' ); ?></p>
 				<div class="ffc-terminal-ticket-held" data-ffc-terminal-part="ticket-held" hidden>
@@ -362,8 +362,10 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 	</section>
 
 	<section class="ffc-terminal-view" data-ffc-terminal-view="unlock" hidden>
+		<div class="ffc-terminal-read-layout">
 		<div class="ffc-terminal-camera-slot" data-ffc-terminal-camera-slot="unlock"></div>
 		<div class="ffc-terminal-art" data-ffc-terminal-camera-art aria-hidden="true"><?php echo Icons::svg( 'lock', 96 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() prints the registry's fixed markup. ?></div>
+		<div class="ffc-terminal-read-layout-text">
 		<h2><?php esc_html_e( 'Operator area', 'ffcertificate' ); ?></h2>
 		<p class="ffc-terminal-lead"><?php esc_html_e( 'Hold the operator QR code to the reader (app → More → Operator QR). Only someone who may check people in at these events unlocks the terminal.', 'ffcertificate' ); ?></p>
 		<p class="ffc-terminal-note" data-ffc-terminal-part="unlock-wait"></p>
@@ -392,6 +394,8 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 			)
 		);
 		?>
+		</div>
+		</div>
 		</div>
 	</section>
 

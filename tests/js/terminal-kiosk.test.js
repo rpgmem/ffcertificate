@@ -159,7 +159,7 @@ function markup() {
 				</form>
 			</section>
 			<section data-ffc-terminal-view="ready" hidden>
-				<div class="ffc-terminal-ready">
+				<div class="ffc-terminal-read-layout">
 					<div data-ffc-terminal-camera-slot="ready"><div data-ffc-terminal-part="viewfinder" hidden><video data-ffc-terminal-part="camera-video"></video><canvas data-ffc-terminal-part="camera-still" hidden></canvas></div></div>
 					<div data-ffc-terminal-part="art"></div>
 					<h2 data-ffc-terminal-part="ready-title"></h2>
@@ -200,8 +200,10 @@ function markup() {
 				<div data-ffc-terminal-part="result-next"><span><span data-ffc-terminal-part="result-bar"></span></span><p data-ffc-terminal-part="result-wait"></p></div>
 			</section>
 			<section data-ffc-terminal-view="unlock" hidden>
+				<div class="ffc-terminal-read-layout">
 				<div data-ffc-terminal-camera-slot="unlock"></div>
 				<div data-ffc-terminal-camera-art></div>
+				</div>
 				<p data-ffc-terminal-part="unlock-wait"></p>
 				<p data-ffc-terminal-part="unlock-camera-note" hidden></p>
 				<button type="button" data-ffc-terminal-part="unlock-camera" hidden>Use camera</button>
@@ -1630,7 +1632,7 @@ describe('camera', () => {
 		expect(text('ready-title')).toBe('Show it to the camera');
 		expect(node('camera-tips').hidden).toBe(false);
 		expect(node('art').hidden).toBe(true);
-		expect(el.querySelector('.ffc-terminal-ready').classList.contains('has-camera')).toBe(true);
+		expect(el.querySelector('.ffc-terminal-read-layout').classList.contains('has-camera')).toBe(true);
 		expect(node('viewfinder').hidden).toBe(false);
 		expect(node('camera-stop').hidden).toBe(false);
 		expect(node('camera-start').hidden).toBe(true);
@@ -1889,6 +1891,11 @@ describe('camera', () => {
 		controls.askUnlock();
 		expect(node('viewfinder').parentNode.getAttribute('data-ffc-terminal-camera-slot')).toBe('unlock');
 		expect(el.querySelector('[data-ffc-terminal-view="unlock"] [data-ffc-terminal-camera-art]').hidden).toBe(true);
+		// The same layout as the reading screen, so the camera has one size (#3015).
+		expect(el.querySelector('[data-ffc-terminal-view="unlock"] .ffc-terminal-read-layout').classList.contains('has-camera')).toBe(true);
+		expect(el.querySelector('[data-ffc-terminal-view="ready"] .ffc-terminal-read-layout').classList.contains('has-camera')).toBe(true);
+		controls.camera.stop();
+		expect(el.querySelector('[data-ffc-terminal-view="unlock"] .ffc-terminal-read-layout').classList.contains('has-camera')).toBe(false);
 		expect(e.timeouts.length).toBeGreaterThan(0);
 	});
 

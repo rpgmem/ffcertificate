@@ -2152,6 +2152,12 @@
             for (var i = 0; i < arts.length; i++) {
                 arts[i].hidden = on;
             }
+            // Every screen that reads lays the camera out the same way, beside
+            // its text and at one size (#3015).
+            var readers = el.querySelectorAll('.ffc-terminal-read-layout');
+            for (var j = 0; j < readers.length; j++) {
+                readers[j].classList.toggle('has-camera', on);
+            }
             // The operator area offers the camera while it is off (#3015).
             var unlockCamera = part('unlock-camera');
             if (unlockCamera) {
@@ -2168,7 +2174,6 @@
             placeCamera();
             part('ready-title').textContent = on ? strings.cameraTitle : strings.readyTitle;
             part('ready-lead').textContent = on ? strings.cameraLead : strings.readyLead;
-            el.querySelector('.ffc-terminal-ready').classList.toggle('has-camera', on);
             updateQueue();
         }
 
