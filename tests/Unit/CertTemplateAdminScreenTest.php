@@ -1930,7 +1930,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		);
 		$_POST = $post + array( 'post' => '5' );
 		try {
-			( new CertTemplateAdminScreen() )->$method();
+			CertTemplateVisualCopy::$method();
 		} catch ( \RuntimeException $e ) {
 			return json_decode( $e->getMessage(), true );
 		} finally {
