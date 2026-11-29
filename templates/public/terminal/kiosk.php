@@ -552,7 +552,7 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 
 	<footer class="ffc-terminal-foot" data-ffc-terminal-part="foot" hidden>
 		<p class="ffc-terminal-conn" data-ffc-terminal-part="conn"></p>
-		<p class="ffc-terminal-help" data-ffc-terminal-part="help"><?php esc_html_e( 'No app? Ask the team at the help desk.', 'ffcertificate' ); ?></p>
+		<p class="ffc-terminal-help" data-ffc-terminal-part="help"><?php esc_html_e( 'No phone or no internet? Ask the event team.', 'ffcertificate' ); ?></p>
 		<p class="ffc-terminal-help" data-ffc-terminal-part="help-operator" hidden><?php esc_html_e( 'Operator: tap the lock', 'ffcertificate' ); ?></p>
 		<button type="button" class="ffc-btn ffc-btn-neutral ffc-btn-icon ffc-icon-lock ffc-terminal-lock" data-ffc-terminal-part="lock" aria-label="<?php esc_attr_e( 'Operator area', 'ffcertificate' ); ?>" title="<?php esc_attr_e( 'Operator area', 'ffcertificate' ); ?>"></button>
 	</footer>

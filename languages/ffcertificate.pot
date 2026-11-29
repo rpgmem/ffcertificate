@@ -36334,7 +36334,7 @@ msgstr ""
 msgid "Next person in %d s"
 msgstr ""
 
-msgid "No app? Ask the team at the help desk."
+msgid "No phone or no internet? Ask the event team."
 msgstr ""
 
 msgid "No check-in today"

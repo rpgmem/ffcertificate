@@ -36413,8 +36413,8 @@ msgstr "Aproxime o QR do seu celular do leitor"
 msgid "Next person in %d s"
 msgstr "Próxima pessoa em %d s"
 
-msgid "No app? Ask the team at the help desk."
-msgstr "Sem o aplicativo? Peça ajuda à equipe no balcão de atendimento."
+msgid "No phone or no internet? Ask the event team."
+msgstr "Sem celular ou sem internet? Procure a equipe do evento."
 
 msgid "No check-in today"
 msgstr "Sem check-in hoje"

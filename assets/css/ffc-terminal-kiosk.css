@@ -356,7 +356,9 @@
 }
 
 /* A screen that reads a code — presence and the operator area (#3015): the
-   reader's illustration, or the camera beside its instructions, one size. */
+   reader's illustration or the camera, and its instructions. Held upright
+   they stack; held landscape they are two columns, the reading frame on the
+   left and the text and buttons on the right, camera on or off. */
 .ffc-terminal-read-layout {
 	display: flex;
 	flex-direction: column;
@@ -364,12 +366,19 @@
 	align-items: center;
 }
 
-.ffc-terminal-read-layout.has-camera {
-	flex-direction: row;
-	flex-wrap: wrap;
-	gap: var(--ffc-spacing-2xl);
-	justify-content: center;
-	text-align: left;
+@media (orientation: landscape) {
+	.ffc-terminal-read-layout {
+		flex-direction: row;
+		gap: var(--ffc-spacing-2xl);
+		justify-content: center;
+		text-align: left;
+	}
+
+	.ffc-terminal-read-layout .ffc-terminal-read-layout-text {
+		flex: 1 1 320px;
+		align-items: flex-start;
+		min-width: 0;
+	}
 }
 
 .ffc-terminal-read-layout-text {
@@ -379,14 +388,6 @@
 	gap: var(--ffc-spacing-lg);
 	align-items: center;
 	max-width: 40em;
-}
-
-/* Beside the camera the text takes the row's remaining width. In the column
-   without it, a 320px basis would be a height, an empty block under the
-   heading that pushed the screen past a short display (#2820). */
-.ffc-terminal-read-layout.has-camera .ffc-terminal-read-layout-text {
-	flex: 1 1 320px;
-	align-items: flex-start;
 }
 
 /* The on-site sign-up code (#2968): what to do beside the code, whose SVG
@@ -1299,8 +1300,7 @@ label.ffc-terminal-setup-choice {
 		padding: var(--ffc-spacing-sm) var(--ffc-spacing-xl);
 	}
 
-	.ffc-terminal-read-layout,
-	.ffc-terminal-read-layout.has-camera {
+	.ffc-terminal-read-layout {
 		gap: var(--ffc-spacing-md);
 	}
 
