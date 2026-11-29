@@ -11,6 +11,8 @@ use FreeFormCertificate\Audience\AudienceOperatorCode;
 use FreeFormCertificate\Audience\AudiencePresenceAttestation;
 use FreeFormCertificate\Audience\AudienceTerminalLockout;
 use FreeFormCertificate\Audience\AudienceTerminalLocation;
+use FreeFormCertificate\Audience\AudienceTerminalNetwork;
+use FreeFormCertificate\Audience\AudienceCheckinSettings;
 use FreeFormCertificate\Audience\AudienceTerminalPairing;
 use FreeFormCertificate\Audience\AudienceTerminalReader;
 use FreeFormCertificate\Audience\AudienceTerminalSchedule;
@@ -41,6 +43,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Audience\AudienceTerminalSchedule
  * @covers \FreeFormCertificate\Audience\AudienceAdminTerminals
  * @covers \FreeFormCertificate\Audience\AudienceTerminalTokenRotation
+ * @covers \FreeFormCertificate\Audience\AudienceTerminalNetwork
+ * @covers \FreeFormCertificate\Audience\AudienceTerminalLocation::expiry
+ * @covers \FreeFormCertificate\Audience\AudienceCheckinSettings::location_max_days
  */
 class AudienceTerminalPairingTest extends TestCase {
 
@@ -621,6 +626,59 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertStringContainsString( '' !== $row['label'] ? $row['label'] : 'Terminal ' . $paired['terminal_id'], $notice );
 	}
 
+	// A terminal that follows a place moves its end forward, but never past
+	// the lifetime the Check-in settings give it from its pairing (#3000).
+	public function test_a_location_terminal_ends_at_its_ceiling(): void {
+		$paired = self::NOW;
+		$this->assertSame( self::NOW + ( AudienceTerminalPairing::DAYS_AHEAD + 1 ) * DAY_IN_SECONDS, AudienceTerminalLocation::expiry( self::NOW, $paired ), 'a young terminal: the rolling end' );
+		$late = $paired + 25 * DAY_IN_SECONDS;
+		$this->assertSame( $paired + 28 * DAY_IN_SECONDS, AudienceTerminalLocation::expiry( $late, $paired ), 'the default ceiling, 28 days' );
+
+		$this->options['ffc_settings']['terminal_location_max_days'] = 7;
+		$this->assertSame( 7, AudienceCheckinSettings::location_max_days() );
+		$this->assertSame( $paired + 7 * DAY_IN_SECONDS, AudienceTerminalLocation::expiry( $paired + DAY_IN_SECONDS, $paired ) );
+		$this->options['ffc_settings']['terminal_location_max_days'] = 10;
+		$this->assertSame( AudienceCheckinSettings::LOCATION_MAX_DAYS, AudienceCheckinSettings::location_max_days(), 'a value that is not a choice reads as the default' );
+	}
+
+	// One change of network is ordinary; three in a row, each within the
+	// window of the one before, is what two copies look like (#3000).
+	public function test_a_terminal_that_keeps_switching_networks_raises_an_alert(): void {
+		Functions\when( 'esc_html' )->returnArg();
+		Functions\when( 'esc_attr' )->returnArg();
+		Functions\when( 'wp_kses_post' )->returnArg();
+		$paired = $this->paired( array( 11 ), self::DEVICE );
+		$id     = $paired['terminal_id'];
+		$row    = fn() => AudienceTerminalReader::terminal( $id );
+
+		$t = AudienceTerminalNetwork::note( $row(), 'aaaaaaaaaaaaaaaa', self::NOW );
+		$this->assertSame( 0, $t['network_switches'], 'the first network is no change' );
+		AudienceTerminalNetwork::note( $row(), 'aaaaaaaaaaaaaaaa', self::NOW + 30 );
+		AudienceTerminalNetwork::note( $row(), 'bbbbbbbbbbbbbbbb', self::NOW + 60 );
+		$this->assertSame( 1, $row()['network_switches'] );
+		$this->assertFalse( AudienceTerminalNetwork::alerting( $row(), self::NOW + 60 ), 'one change is ordinary' );
+
+		AudienceTerminalNetwork::note( $row(), 'aaaaaaaaaaaaaaaa', self::NOW + 60 + AudienceTerminalNetwork::WINDOW + 1 );
+		$this->assertSame( 1, $row()['network_switches'], 'a change long after the one before starts again' );
+
+		$start = self::NOW + 60 + AudienceTerminalNetwork::WINDOW + 1;
+		AudienceTerminalNetwork::note( $row(), 'bbbbbbbbbbbbbbbb', $start + 60 );
+		AudienceTerminalNetwork::note( $row(), 'aaaaaaaaaaaaaaaa', $start + 120 );
+		$this->assertSame( 3, $row()['network_switches'] );
+		$this->assertTrue( AudienceTerminalNetwork::alerting( $row(), $start + 120 ) );
+		$last = ActivityLogBuffer::contexts()[ count( ActivityLogBuffer::contexts() ) - 1 ];
+		$this->assertSame( 'terminal_networks_alternating', $last['action'] );
+		$this->assertSame( 'warning', $last['level'] );
+
+		$logged = count( ActivityLogBuffer::contexts() );
+		AudienceTerminalNetwork::note( $row(), 'bbbbbbbbbbbbbbbb', $start + 180 );
+		$this->assertCount( $logged, ActivityLogBuffer::contexts(), 'logged once a window' );
+
+		$this->assertStringContainsString( 'kept switching between networks', AudienceAdminTerminals::network_notices( array( $row() ), $start + 200 ) );
+		$this->assertSame( '', AudienceAdminTerminals::network_notices( array( $row() ), $start + AudienceTerminalNetwork::SHOWN + 200 ), 'shown for a day' );
+		$this->assertSame( $row(), AudienceTerminalNetwork::note( $row(), '', $start + 300 ), 'an unresolved address changes nothing' );
+	}
+
 	public function test_pairing_needs_a_key_the_site_can_use(): void {
 		$code   = AudienceTerminalPairing::create_code( self::OPERATOR, array( 11 ), '', self::NOW )['code'];
 		$result = AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 1, '' );
@@ -739,7 +797,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertSame( array( 41 ), $code['bookings'], 'only the event of an environment linked to the location' );
 		$result = AudienceTerminalPairing::pair( $code['code'], self::DEVICE, self::ADDRESS, self::NOW + 1, SignedTerminalRequest::public_key() );
 		$this->assertIsArray( $result );
-		$this->assertSame( AudienceTerminalLocation::expiry( self::NOW + 1 ), $result['expires_at'], 'it does not end after the event' );
+		$this->assertSame( AudienceTerminalLocation::expiry( self::NOW + 1, self::NOW + 1 ), $result['expires_at'], 'it does not end after the event' );
 		$terminal = AudienceTerminalReader::terminal( $result['terminal_id'] );
 		$this->assertSame( 'loc_a', $terminal['location_id'] );
 
@@ -773,7 +831,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertSame( 'loc_a', $followed['location_id'] );
 		$this->assertSame( array( 41 ), $followed['targets'], 'what the location holds' );
 		$this->assertSame( self::NOW + 10, $followed['removed'][42], 'the event it left keeps the moment it left' );
-		$this->assertSame( AudienceTerminalLocation::expiry( self::NOW + 10 ), $followed['expires_at'], 'it no longer ends after its events' );
+		$this->assertSame( AudienceTerminalLocation::expiry( self::NOW + 10, $this->tables->terminals[ $id ]['paired_at'] ), $followed['expires_at'], 'it no longer ends after its events' );
 
 		$stored = AudienceTerminalReader::terminal( $id );
 		$this->assertSame( 'loc_a', $stored['location_id'] );
@@ -929,6 +987,9 @@ class AudienceTerminalPairingTest extends TestCase {
 
 		$params['code'] = AudienceOperatorCode::issue( 9, time() )['code'];
 		$this->assertSame( 200, $controller->unlock( $request )->get_status() );
+		$unlocked = ActivityLogBuffer::entries()[ count( ActivityLogBuffer::entries() ) - 1 ];
+		$this->assertSame( 'terminal_menu_unlocked', $unlocked['action'], 'opening the menu is logged (#3000)' );
+		$this->assertSame( 9, (int) $unlocked['user_id'], 'in the operator\'s name' );
 
 		$may = false;
 		$refused = $controller->unlock( $request );

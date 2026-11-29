@@ -253,7 +253,7 @@ class AudienceAdminTerminals {
 			$this->render_editor( $editing, $now );
 		} else {
 			$this->render_stats( $terminals, $now );
-			echo self::reuse_notices( $terminals ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
+			echo self::reuse_notices( $terminals ) . self::network_notices( $terminals, $now ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
 			echo '<div class="ffc-terminals-layout">';
 			$this->render_list( $terminals, $all, $now );
 			$this->render_install();
@@ -588,6 +588,34 @@ class AudienceAdminTerminals {
 				'shield',
 				/* translators: 1: terminal name, 2: date and time */
 				sprintf( __( '%1$s was ended on %2$s because a token it had already replaced was used again, signed with its key: a copy of that tablet exists. Check the tablet and its backups, then pair it again.', 'ffcertificate' ), $name, DateFormatter::format_datetime( $terminal['revoked_at'] ) ),
+				'',
+				array( 'role' => 'alert' )
+			);
+		}
+		return $html;
+	}
+
+	/**
+	 * One warning per listed terminal that kept alternating between networks
+	 * in the last day (#3000): two copies may be calling.
+	 *
+	 * @param array $terminals Terminal rows.
+	 * @param int   $now       Unix time.
+	 * @phpstan-param list<TerminalRow> $terminals
+	 * @return string
+	 */
+	public static function network_notices( array $terminals, int $now ): string {
+		$html = '';
+		foreach ( $terminals as $terminal ) {
+			if ( ! AudienceTerminalNetwork::alerting( $terminal, $now ) ) {
+				continue;
+			}
+			$name  = '' !== $terminal['label'] ? $terminal['label'] : sprintf( /* translators: %d: terminal id */ __( 'Terminal %d', 'ffcertificate' ), $terminal['id'] );
+			$html .= Notice::render(
+				'warning',
+				'shield',
+				/* translators: 1: terminal name, 2: date and time */
+				sprintf( __( '%1$s kept switching between networks around %2$s, each change within minutes of the one before. A tablet on a weak Wi-Fi can do this; two copies of the same terminal do it too. If the tablet stayed on one network, revoke it and pair it again.', 'ffcertificate' ), $name, DateFormatter::format_datetime( (int) $terminal['network_alert_at'] ) ),
 				'',
 				array( 'role' => 'alert' )
 			);

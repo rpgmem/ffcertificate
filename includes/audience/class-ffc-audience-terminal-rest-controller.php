@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
+use FreeFormCertificate\Core\ActivityLog;
+
 use FreeFormCertificate\Core\AttendanceTargetRegistry;
 use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\ClientIpResolver;
@@ -807,7 +809,16 @@ class AudienceTerminalRestController {
 		if ( is_wp_error( $operator ) ) {
 			return $operator;
 		}
-		$user = get_userdata( $operator['user_id'] );
+		$user     = get_userdata( $operator['user_id'] );
+		$terminal = self::terminal_of( $request );
+		// Who opened the terminal's menu, and when (#3000): what they did
+		// there is logged by each action, in their name.
+		ActivityLog::log(
+			'terminal_menu_unlocked',
+			ActivityLog::LEVEL_INFO,
+			array( 'terminal_id' => null === $terminal ? 0 : $terminal['id'] ),
+			$operator['user_id']
+		);
 		return new \WP_REST_Response(
 			array(
 				'name'     => $user instanceof \WP_User ? AudiencePresenceAttestation::display_name( $user ) : '',
@@ -1138,8 +1149,9 @@ class AudienceTerminalRestController {
 		if ( is_wp_error( $terminal ) ) {
 			return $terminal;
 		}
-		$queued = (string) $request->get_header( self::QUEUE_HEADER );
-		$count  = 1 === preg_match( '/^\d{1,6}$/', $queued ) ? (int) $queued : null;
+		$queued   = (string) $request->get_header( self::QUEUE_HEADER );
+		$count    = 1 === preg_match( '/^\d{1,6}$/', $queued ) ? (int) $queued : null;
+		$terminal = AudienceTerminalNetwork::note( $terminal, IpAddress::network_fingerprint( ClientIpResolver::resolve() ), $now );
 		return AudienceTerminalPairing::seen( $terminal, $now, $count );
 	}
 

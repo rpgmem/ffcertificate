@@ -335,6 +335,8 @@ final class ActivityLogItems {
 		'terminal_pairing_locked'                 => 'sched_attendance',
 		'terminal_revoked'                        => 'sched_attendance',
 		'terminal_token_reused'                   => 'sched_attendance',
+		'terminal_networks_alternating'           => 'sched_attendance',
+		'terminal_menu_unlocked'                  => 'sched_attendance',
 		'terminal_readings_refused'               => 'sched_attendance',
 		'terminal_events_changed'                 => 'sched_attendance',
 
