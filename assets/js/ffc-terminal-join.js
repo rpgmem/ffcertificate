@@ -1,5 +1,6 @@
 /**
- * The terminal's on-site sign-up code (#2968).
+ * The terminal's key: its on-site sign-up code (#2968) and the proof every
+ * request it makes comes from it (#3000).
  *
  * The terminal makes an ECDSA P-256 key pair in its browser once, keeps it
  * in IndexedDB with the secret half not extractable, and gives the site only
@@ -247,6 +248,50 @@
             '<rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
     }
 
+    /** What a signed request starts with, as `AudienceTerminalRequestProof::DOMAIN`. */
+    var REQUEST_DOMAIN = 'ffc-terminal-request-v1\n';
+
+    /**
+     * UTF-8 bytes of text.
+     *
+     * @param {string} text Text.
+     * @return {Uint8Array}
+     */
+    function utf8(text) {
+        return new root.TextEncoder().encode(text);
+    }
+
+    /**
+     * The headers that prove a request comes from this terminal (#3000): a
+     * signature, with the key made at pairing, over the method, the route,
+     * the SHA-256 of the body, the time and a single-use nonce.
+     *
+     * @param {SubtleCrypto} subtle     WebCrypto.
+     * @param {Crypto}       crypto     For the nonce.
+     * @param {CryptoKey}    privateKey The terminal's secret key.
+     * @param {string}       method     HTTP method.
+     * @param {string}       route      REST route, such as `/ffc/v1/terminal/self`.
+     * @param {string}       body       The body sent, '' for none.
+     * @param {number}       time       Unix time, by the site's clock.
+     * @return {Promise<Object<string, string>>}
+     */
+    function proof(subtle, crypto, privateKey, method, route, body, time) {
+        var nonce = new Uint8Array(16);
+        crypto.getRandomValues(nonce);
+        var once = b64url(nonce);
+        var stamp = String(Math.floor(time));
+        return subtle.digest('SHA-256', utf8(body)).then(function (digest) {
+            var text = REQUEST_DOMAIN + method.toUpperCase() + '\n' + route + '\n' + hex(new Uint8Array(digest)) + '\n' + stamp + '\n' + once;
+            return subtle.sign(SIGN, privateKey, utf8(text));
+        }).then(function (signature) {
+            return {
+                'X-FFC-Terminal-Time': stamp,
+                'X-FFC-Terminal-Nonce': once,
+                'X-FFC-Terminal-Signature': b64url(new Uint8Array(signature))
+            };
+        });
+    }
+
     root.FFC = root.FFC || {};
     root.FFC.TerminalJoin = {
         ROTATION: ROTATION,
@@ -256,6 +301,7 @@
         fingerprint: fingerprint,
         key: key,
         message: message,
+        proof: proof,
         qrSvg: qrSvg,
         target: target,
         url: url

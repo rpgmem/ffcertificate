@@ -247,7 +247,7 @@ class AudienceTerminalRestController {
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'sync' ),
-				'permission_callback' => array( $this, 'check_terminal_permission' ),
+				'permission_callback' => array( $this, 'check_queue_permission' ),
 				'args'                => array(
 					'readings' => array(
 						'type'              => 'array',
@@ -323,23 +323,6 @@ class AudienceTerminalRestController {
 			)
 		);
 
-		register_rest_route(
-			self::NAMESPACE,
-			'/' . self::REST_BASE . '/self/join-key',
-			array(
-				'methods'             => \WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'self_join_key' ),
-				'permission_callback' => array( $this, 'check_terminal_permission' ),
-				'args'                => array(
-					'key' => array(
-						'type'              => 'string',
-						'required'          => true,
-						'sanitize_callback' => array( AudiencePresenceRestController::class, 'sanitize_b64' ),
-					),
-				),
-			)
-		);
-
 		// Who still owes a check-out at the terminal's open events (#2974),
 		// for its operator menu, on an operator's code.
 		register_rest_route(
@@ -400,14 +383,29 @@ class AudienceTerminalRestController {
 
 	/**
 	 * What a paired terminal calls with its own token: the reading, the
-	 * operator unlock and ending itself. The token is the whole guard; it
-	 * names the terminal and the events it may check in.
+	 * operator unlock and ending itself. The token names the terminal and
+	 * the request's signature proves it comes from the tablet that holds the
+	 * key registered at pairing (#3000).
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return bool
+	 * @return true|\WP_Error
 	 */
-	public function check_terminal_permission( \WP_REST_Request $request ): bool {
-		return null !== self::terminal_of( $request );
+	public function check_terminal_permission( \WP_REST_Request $request ) {
+		$found = self::authorize( $request );
+		return is_wp_error( $found ) ? $found : true;
+	}
+
+	/**
+	 * What a terminal sends its queue with: like {@see self::check_terminal_permission()},
+	 * and a terminal ended a short while ago may still send what it read
+	 * before (#2802).
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return true|\WP_Error
+	 */
+	public function check_queue_permission( \WP_REST_Request $request ) {
+		$found = self::authorize( $request, true );
+		return is_wp_error( $found ) ? $found : true;
 	}
 
 	/**
@@ -740,27 +738,6 @@ class AudienceTerminalRestController {
 			200,
 			array( 'Cache-Control' => 'no-store' )
 		);
-	}
-
-	/**
-	 * Register the key the terminal signs its on-site sign-up codes with
-	 * (#2968), for a terminal paired before it made one or whose browser
-	 * lost it.
-	 *
-	 * @param \WP_REST_Request $request Request.
-	 * @return \WP_REST_Response|\WP_Error
-	 */
-	public function self_join_key( \WP_REST_Request $request ) {
-		$terminal = self::terminal_of( $request );
-		if ( null === $terminal ) {
-			return self::not_paired();
-		}
-		$key = $request->get_param( 'key' );
-		$id  = AudienceTerminalPairing::register_join_key( $terminal['id'], is_string( $key ) ? $key : '', time() );
-		if ( is_wp_error( $id ) ) {
-			return $id;
-		}
-		return new \WP_REST_Response( array( 'join_key' => $id ), 200, array( 'Cache-Control' => 'no-store' ) );
 	}
 
 	/**
@@ -1128,9 +1105,33 @@ class AudienceTerminalRestController {
 	 * @return TerminalRow|null
 	 */
 	public static function terminal_of( \WP_REST_Request $request, bool $to_send_queue = false ): ?array {
-		$token  = (string) $request->get_header( self::TOKEN_HEADER );
+		$found = self::authorize( $request, $to_send_queue );
+		return is_array( $found ) ? $found : null;
+	}
+
+	/**
+	 * The terminal a request comes from, or why it was refused (#3000): the
+	 * token names the terminal and the request's signature proves it comes
+	 * from the tablet that holds the key registered at pairing.
+	 *
+	 * @param \WP_REST_Request $request       Request.
+	 * @param bool             $to_send_queue Whether the request only sends the queue (#2802).
+	 * @return TerminalRow|\WP_Error
+	 */
+	public static function authorize( \WP_REST_Request $request, bool $to_send_queue = false ) {
+		$now      = time();
+		$token    = (string) $request->get_header( self::TOKEN_HEADER );
+		$terminal = '' === $token ? null : AudienceTerminalPairing::by_token( $token, $now, $to_send_queue );
+		if ( null === $terminal ) {
+			return new \WP_Error( 'ffc_terminal_unknown', __( 'This terminal is not paired.', 'ffcertificate' ), array( 'status' => 401 ) );
+		}
+		$proof = AudienceTerminalRequestProof::check( $terminal, $request, $now );
+		if ( is_wp_error( $proof ) ) {
+			return $proof;
+		}
 		$queued = (string) $request->get_header( self::QUEUE_HEADER );
-		return '' === $token ? null : AudienceTerminalPairing::authenticate( $token, time(), 1 === preg_match( '/^\d{1,6}$/', $queued ) ? (int) $queued : null, $to_send_queue );
+		$count  = 1 === preg_match( '/^\d{1,6}$/', $queued ) ? (int) $queued : null;
+		return AudienceTerminalPairing::seen( $terminal, $now, $count );
 	}
 
 	/**

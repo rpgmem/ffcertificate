@@ -349,6 +349,7 @@ class AudienceTerminalPageTest extends TestCase {
 		$this->assertSame( '', $config['worker'], 'the query form registers no worker, which would claim the whole site (#2783)' );
 		$this->assertSame( 'https://example.com/', $config['joinBase'], 'a sign-up code opens the site (#2968)' );
 		$this->assertSame( AudienceTerminalPage::cache_name(), $config['shell'], 'the kiosk knows the shell it opened with, to see a release (#3001)' );
+		$this->assertSame( array( 'rest' => '/ffc/v1/terminal/', 'presence' => '/ffc/v1/presence/' ), $config['routes'], 'the routes the terminal signs its requests for (#3000)' );
 		$this->assertStringContainsString( 'data-ffc-terminal-view="join"', $html );
 		$this->assertMatchesRegularExpression( '/data-ffc-terminal-part="join-open"[^>]*hidden|hidden[^>]*data-ffc-terminal-part="join-open"/', $html, 'the sign-up button waits for an event that takes it' );
 		$this->assertStringContainsString( 'data-ffc-terminal-part="offline"', $html );
@@ -358,7 +359,7 @@ class AudienceTerminalPageTest extends TestCase {
 		$this->assertSame( array( 'Ios', 'Android', 'Desktop', 'IosApp', 'AndroidApp' ), array_keys( $config['strings']['camera']['how'] ), 'a refused camera says where to allow it, in a tab or in the installed app (#2954)' );
 		$this->assertStringContainsString( 'data-ffc-terminal-part="camera-start"', $html );
 		$this->assertMatchesRegularExpression( '/<video[^>]*playsinline[^>]*muted/', $html, 'the viewfinder plays inline and silent' );
-		$this->assertSame( array( 'offlinePairing', 'storage', 'paired', 'failed', 'events', 'until', 'expired', 'revoked', 'operator', 'clockOff', 'ended', 'joinLeft', 'queued', 'alreadyQueued', 'queue', 'sent', 'nowChecking', 'nextEvent', 'openUntil', 'notOpen', 'opensAt', 'noEvents', 'idleRefused', 'unpairedRefused', 'terminalTitle', 'notPaired', 'checkinUntil', 'present', 'presentOnly', 'opensIn', 'readyTitle', 'readyLead', 'cameraTitle', 'cameraLead', 'recordedTitle', 'alreadyTitle', 'queuedTitle', 'refusedTitle', 'recordedDetail', 'openBadge', 'openDetail', 'help', 'nextPerson', 'unlockWait', 'connIdle', 'connQueue', 'connOffline', 'connCamera', 'setup', 'checkouts', 'queueEdit', 'ticketHeld', 'ticketEmpty', 'queuedCertificate', 'pausedLead', 'pausedMenu', 'ticketFirst', 'titles', 'wakeUnsupported', 'wakeRefused', 'check', 'camera', 'offline' ), array_keys( $config['strings'] ) );
+		$this->assertSame( array( 'offlinePairing', 'storage', 'paired', 'failed', 'events', 'until', 'expired', 'pairAgain', 'noKey', 'revoked', 'operator', 'clockOff', 'ended', 'joinLeft', 'queued', 'alreadyQueued', 'queue', 'sent', 'nowChecking', 'nextEvent', 'openUntil', 'notOpen', 'opensAt', 'noEvents', 'idleRefused', 'unpairedRefused', 'terminalTitle', 'notPaired', 'checkinUntil', 'present', 'presentOnly', 'opensIn', 'readyTitle', 'readyLead', 'cameraTitle', 'cameraLead', 'recordedTitle', 'alreadyTitle', 'queuedTitle', 'refusedTitle', 'recordedDetail', 'openBadge', 'openDetail', 'help', 'nextPerson', 'unlockWait', 'connIdle', 'connQueue', 'connOffline', 'connCamera', 'setup', 'checkouts', 'queueEdit', 'ticketHeld', 'ticketEmpty', 'queuedCertificate', 'pausedLead', 'pausedMenu', 'ticketFirst', 'titles', 'wakeUnsupported', 'wakeRefused', 'check', 'camera', 'offline' ), array_keys( $config['strings'] ) );
 	}
 
 	public function test_the_camera_follows_its_option(): void {

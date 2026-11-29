@@ -38597,6 +38597,34 @@ msgstr "O nome usado até a 7.0.0, [user_dashboard_personal], continua funcionan
 msgid "An open terminal takes a new release by itself: every answer from the site names the version it serves, and a terminal that opened with another one reloads once it has gone 15 minutes without a reading or a touch, never during a reading, a result or the operator menu. Until then it keeps working on the version it has. Readings waiting to be sent are kept on the tablet and go out after the reload. A terminal that has run for most of a day also reloads once in the early morning when no one is using it, in case no answer reached it. In the app, More → My terminals shows when each terminal last synced."
 msgstr "Um terminal aberto assume sozinho uma nova versão: cada resposta do site informa a versão que ele serve, e um terminal aberto com outra recarrega depois de 15 minutos sem nenhuma leitura ou toque, nunca durante uma leitura, um resultado ou o menu do operador. Até lá, continua funcionando na versão que tem. As leituras à espera de envio ficam guardadas no tablet e seguem depois da recarga. Um terminal que está aberto há quase um dia também recarrega uma vez de madrugada, quando ninguém o está usando, caso nenhuma resposta tenha chegado a ele. No app, Mais → Meus terminais mostra quando cada terminal sincronizou pela última vez."
 
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "This terminal must be paired again. Its readings stay on the tablet and are sent once an operator pairs it at the lock."
+msgstr "Este totem precisa ser pareado de novo. As leituras ficam no tablet e são enviadas assim que um operador o parear pelo cadeado."
+
+#: includes/audience/class-ffc-audience-terminal-page.php
+msgid "This browser could not make the terminal's key. Allow this site to store data, reload the page and try again."
+msgstr "Este navegador não conseguiu criar a chave do totem. Permita que este site guarde dados, recarregue a página e tente de novo."
+
+#: includes/audience/class-ffc-audience-terminal-pairing.php
+msgid "This terminal could not make its key. Check that the browser keeps site data, reload the page and try again."
+msgstr "Este totem não conseguiu criar sua chave. Verifique se o navegador guarda os dados do site, recarregue a página e tente de novo."
+
+#: includes/audience/class-ffc-audience-terminal-rest-controller.php
+msgid "This terminal is not paired."
+msgstr "Este totem não está pareado."
+
+#: includes/audience/class-ffc-audience-terminal-request-proof.php
+msgid "This request did not come from the paired terminal."
+msgstr "Esta requisição não veio do totem pareado."
+
+#: includes/audience/class-ffc-audience-terminal-request-proof.php
+msgid "This terminal was paired before it could prove it is itself. Pair it again."
+msgstr "Este totem foi pareado antes de poder provar que é ele mesmo. Pareie-o de novo."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "At pairing the terminal's browser also makes a key that cannot be copied out of it and registers its public half, and every request the terminal makes is signed with it, with the site's time and a single-use number. A token copied from the tablet therefore works nowhere else, a captured request cannot be sent again, and a terminal whose key is lost (site data cleared, another browser) keeps its unsent readings and asks to be paired again."
+msgstr "No pareamento, o navegador do totem também cria uma chave que não pode ser copiada para fora dele e registra a metade pública, e cada requisição do totem é assinada com ela, com a hora do site e um número de uso único. Assim, um token copiado do tablet não funciona em nenhum outro lugar, uma requisição capturada não pode ser reenviada, e um totem que perde a chave (dados do site apagados, outro navegador) guarda as leituras não enviadas e pede para ser pareado de novo."
+
 #: includes/frontend/class-ffc-event-sign-up-page.php
 msgid "Event Sign-up"
 msgstr "Cadastro no evento"
