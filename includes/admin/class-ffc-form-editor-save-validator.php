@@ -46,7 +46,7 @@ class FormEditorSaveValidator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const GENERATED_TAGS = \FreeFormCertificate\Settings\SettingsReader::GENERATED_TAGS;
+	public const GENERATED_TAGS = \FreeFormCertificate\Core\SettingsReader::GENERATED_TAGS;
 
 	/**
 	 * Names of the fields every form must have — the required-field table
@@ -55,7 +55,7 @@ class FormEditorSaveValidator {
 	 * @return array<int, string>
 	 */
 	public static function required_field_names(): array {
-		return array_column( \FreeFormCertificate\Settings\SettingsReader::required_form_fields(), 'name' );
+		return array_column( \FreeFormCertificate\Core\SettingsReader::required_form_fields(), 'name' );
 	}
 
 	/**
@@ -65,7 +65,7 @@ class FormEditorSaveValidator {
 	 * @return array{name: string, label: string, type: string}|null
 	 */
 	public static function required_field( string $field_name ): ?array {
-		foreach ( \FreeFormCertificate\Settings\SettingsReader::required_form_fields() as $row ) {
+		foreach ( \FreeFormCertificate\Core\SettingsReader::required_form_fields() as $row ) {
 			if ( self::satisfies( $field_name, $row['name'] ) ) {
 				return $row;
 			}
@@ -82,7 +82,7 @@ class FormEditorSaveValidator {
 	 * @return array<int, string>
 	 */
 	public static function layout_required_tags(): array {
-		return \FreeFormCertificate\Settings\SettingsReader::required_certificate_tags();
+		return \FreeFormCertificate\Core\SettingsReader::required_certificate_tags();
 	}
 
 	/**

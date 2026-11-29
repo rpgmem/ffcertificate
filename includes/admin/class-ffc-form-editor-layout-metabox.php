@@ -286,7 +286,7 @@ class FormEditorLayoutMetabox {
 		if ( ! \FreeFormCertificate\Core\SigningKeys::has_active() ) {
 			$notes[] = __( 'No signing key exists yet: until one is generated under Settings → Certificates, this form prints the link only.', 'ffcertificate' );
 		}
-		if ( \FreeFormCertificate\Settings\SettingsReader::get_int( 'qr_design_logo_id', 0 ) > 0 ) {
+		if ( \FreeFormCertificate\Core\SettingsReader::get_int( 'qr_design_logo_id', 0 ) > 0 ) {
 			$notes[] = __( 'The global QR design has a logo, which the signed modes do not print: it would force a much larger code.', 'ffcertificate' );
 		}
 		$placement = $this->qr_placements( $form_id )[0] ?? null;
@@ -294,7 +294,7 @@ class FormEditorLayoutMetabox {
 		if ( null !== $placement ) {
 			// The link mode draws the design's logo; the signed modes never do.
 			$logo       = \FreeFormCertificate\Generators\QrDesign::applies_to( 'certificate' )
-				&& \FreeFormCertificate\Settings\SettingsReader::get_int( 'qr_design_logo_id', 0 ) > 0;
+				&& \FreeFormCertificate\Core\SettingsReader::get_int( 'qr_design_logo_id', 0 ) > 0;
 			$level_note = $this->qr_level_note( $link, $placement['error_level'], $logo );
 			if ( '' !== $level_note ) {
 				$descriptions[ $signer::MODE_LINK ] .= ' ' . $level_note;

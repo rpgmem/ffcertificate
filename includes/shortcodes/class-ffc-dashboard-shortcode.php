@@ -153,7 +153,7 @@ class DashboardShortcode {
 		// the gate signal AND the tab body — avoiding a second pass over
 		// the repository layer.
 		$recruitment_html = '';
-		if ( \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'recruitment' )
+		if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'recruitment' )
 			&& class_exists( '\FreeFormCertificate\Recruitment\RecruitmentDashboardSection' ) ) {
 			// Pass the already-resolved (view-as-aware) $user_id explicitly
 			// so the recruitment section renders for the impersonated user

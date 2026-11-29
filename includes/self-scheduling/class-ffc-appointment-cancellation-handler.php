@@ -439,7 +439,7 @@ class AppointmentCancellationHandler {
 	 * @return string ` class="ffc-dark-mode"` or an empty string.
 	 */
 	private static function root_class(): string {
-		$mode = (string) \FreeFormCertificate\Settings\SettingsReader::get( 'dark_mode', 'off' );
+		$mode = (string) \FreeFormCertificate\Core\SettingsReader::get( 'dark_mode', 'off' );
 
 		return 'on' === $mode ? ' class="ffc-dark-mode"' : '';
 	}

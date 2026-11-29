@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\DateMessages;
 
 use FreeFormCertificate\Scheduling\SchedulingMailer;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

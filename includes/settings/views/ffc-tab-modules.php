@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\PluginAreas;
 

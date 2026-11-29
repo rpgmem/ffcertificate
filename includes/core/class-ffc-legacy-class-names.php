@@ -47,6 +47,10 @@ final class LegacyClassNames {
 		'FreeFormCertificate\\Admin\\AdminUI' => 'FreeFormCertificate\\Core\\AdminUI',
 		'FreeFormCertificate\\API\\ReadRateLimitGuardTrait' => 'FreeFormCertificate\\Security\\ReadRateLimitGuardTrait',
 		'FreeFormCertificate\\SelfScheduling\\CalendarSessions' => 'FreeFormCertificate\\Scheduling\\CalendarSessions',
+		'FreeFormCertificate\\Settings\\GeolocationSettingsReader' => 'FreeFormCertificate\\Core\\GeolocationSettingsReader',
+		'FreeFormCertificate\\Settings\\RateLimitSettingsReader' => 'FreeFormCertificate\\Core\\RateLimitSettingsReader',
+		'FreeFormCertificate\\Settings\\RequiredData' => 'FreeFormCertificate\\Core\\RequiredData',
+		'FreeFormCertificate\\Settings\\SettingsReader' => 'FreeFormCertificate\\Core\\SettingsReader',
 	);
 
 	/**

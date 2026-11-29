@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Tests\Unit;
 
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 use PHPUnit\Framework\TestCase;
 
 /**

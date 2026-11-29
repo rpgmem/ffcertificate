@@ -114,7 +114,7 @@ class AdminActivityLogPage {
 	 */
 	public function render_page(): void {
 		// Check if Activity Log is enabled.
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::activity_log_enabled() ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::activity_log_enabled() ) {
 			$this->render_disabled_notice();
 			return;
 		}

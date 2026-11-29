@@ -20,7 +20,7 @@ use FreeFormCertificate\Audience\AudiencePresenceEvents;
 use FreeFormCertificate\Core\AssetHelper;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\ShortcodePage;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

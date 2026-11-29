@@ -52,7 +52,7 @@ class IpGeolocation {
 	 */
 	public static function get_location( ?string $ip = null, bool $use_cache = true ) {
 		// Get settings.
-		$settings = \FreeFormCertificate\Settings\GeolocationSettingsReader::all();
+		$settings = \FreeFormCertificate\Core\GeolocationSettingsReader::all();
 
 		if ( empty( $settings['ip_api_enabled'] ) ) {
 			return new WP_Error( 'ip_api_disabled', __( 'IP Geolocation API is disabled.', 'ffcertificate' ) );
@@ -94,7 +94,7 @@ class IpGeolocation {
 
 		// Cache successful result.
 		if ( ! is_wp_error( $location ) && $use_cache && ! empty( $settings['ip_cache_enabled'] ) ) {
-			self::cache_location( $ip, $location, \FreeFormCertificate\Settings\GeolocationSettingsReader::ip_cache_ttl() );
+			self::cache_location( $ip, $location, \FreeFormCertificate\Core\GeolocationSettingsReader::ip_cache_ttl() );
 		}
 
 		if ( is_wp_error( $location ) && $use_cache ) {

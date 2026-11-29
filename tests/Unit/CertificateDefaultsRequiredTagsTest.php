@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Tests\Unit;
 
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * model could not be saved until an administrator added the tag by hand.
  * Nothing compared the two lists. This test does.
  *
- * @covers \FreeFormCertificate\Settings\SettingsReader
+ * @covers \FreeFormCertificate\Core\SettingsReader
  */
 class CertificateDefaultsRequiredTagsTest extends TestCase {
 

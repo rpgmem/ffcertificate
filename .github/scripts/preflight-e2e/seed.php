@@ -161,7 +161,7 @@ update_option( 'ffc_settings', $settings );
 $limits                     = \FreeFormCertificate\Security\RateLimitChecker::get_settings();
 $limits['ip']['enabled']    = false;
 $limits['email']['enabled'] = false;
-update_option( \FreeFormCertificate\Settings\RateLimitSettingsReader::OPTION_KEY, $limits );
+update_option( \FreeFormCertificate\Core\RateLimitSettingsReader::OPTION_KEY, $limits );
 
 file_put_contents( $argv[2], wp_json_encode( $manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n" );
 echo 'seeded ' . count( $forms ) . " forms\n";

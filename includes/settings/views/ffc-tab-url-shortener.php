@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$ffc_settings = \FreeFormCertificate\Settings\SettingsReader::all();
+$ffc_settings = \FreeFormCertificate\Core\SettingsReader::all();
 
 $prefix        = $ffc_settings['url_shortener_prefix'] ?? 'go';
 $code_length   = (int) ( $ffc_settings['url_shortener_code_length'] ?? 6 );

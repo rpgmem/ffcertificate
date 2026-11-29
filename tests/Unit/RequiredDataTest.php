@@ -6,8 +6,8 @@ namespace FreeFormCertificate\Tests\Unit;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Admin\SettingsAjaxEndpoint;
-use FreeFormCertificate\Settings\RequiredData;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\RequiredData;
+use FreeFormCertificate\Core\SettingsReader;
 use FreeFormCertificate\Settings\Tabs\TabCertificates;
 use PHPUnit\Framework\TestCase;
 
@@ -17,8 +17,8 @@ use PHPUnit\Framework\TestCase;
  * it, the sanitiser both save paths share, the autosave allowlist entry and
  * the tab's render.
  *
- * @covers \FreeFormCertificate\Settings\RequiredData
- * @covers \FreeFormCertificate\Settings\SettingsReader
+ * @covers \FreeFormCertificate\Core\RequiredData
+ * @covers \FreeFormCertificate\Core\SettingsReader
  * @covers \FreeFormCertificate\Admin\SettingsAjaxEndpoint
  * @covers \FreeFormCertificate\Settings\Tabs\TabCertificates
  */

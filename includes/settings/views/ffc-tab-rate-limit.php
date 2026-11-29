@@ -46,16 +46,16 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 					array(
 						'name'         => 'ip_submission_unresolved',
 						'id'           => 'ip_submission_unresolved',
-						'value'        => \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['submission_unresolved'] ?? null, \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE ),
-						'default'      => \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE,
+						'value'        => \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['submission_unresolved'] ?? null, \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE ),
+						'default'      => \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE,
 						'legend'       => __( 'Unidentified address', 'ffcertificate' ),
 						'options'      => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
 						),
 						'descriptions' => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count of submissions. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not held to the per-address limit; the other limits still apply. Recommended when visitors reach the site from private addresses.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count of submissions. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not held to the per-address limit; the other limits still apply. Recommended when visitors reach the site from private addresses.', 'ffcertificate' ),
 						),
 						'data'         => array( 'ffc-autosave-key' => 'ip_submission_unresolved' ),
 					)
@@ -117,16 +117,16 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 					array(
 						'name'         => 'ip_captcha_unresolved',
 						'id'           => 'ip_captcha_unresolved',
-						'value'        => \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['captcha_unresolved'] ?? null ),
-						'default'      => \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW,
+						'value'        => \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['captcha_unresolved'] ?? null ),
+						'default'      => \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW,
 						'legend'       => __( 'Unidentified address', 'ffcertificate' ),
 						'options'      => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
 						),
 						'descriptions' => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not counted. Recommended when visitors reach the site from private addresses, such as an internal network.', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not counted. Recommended when visitors reach the site from private addresses, such as an internal network.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
 						),
 						'data'         => array( 'ffc-autosave-key' => 'ip_captcha_unresolved' ),
 					)
@@ -149,8 +149,8 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 			<td>
 				<input type="number" name="ip_device_check_max_per_window" id="ip_device_check_max_per_window"
 					value="<?php echo esc_attr( (string) (int) $ffcertificate_s['ip']['device_check_max_per_window'] ); ?>"
-					min="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_CAP_MIN ); ?>"
-					max="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_CAP_MAX ); ?>"
+					min="<?php echo esc_attr( (string) \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_CAP_MIN ); ?>"
+					max="<?php echo esc_attr( (string) \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_CAP_MAX ); ?>"
 					data-ffc-autosave-key="ip_device_check_max_per_window" required>
 				<p class="description"><?php esc_html_e( '0 disables this cap. Raise it when a whole room tests at once behind one address.', 'ffcertificate' ); ?></p>
 			</td>
@@ -160,8 +160,8 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 			<td>
 				<input type="number" name="ip_device_check_window_seconds" id="ip_device_check_window_seconds"
 					value="<?php echo esc_attr( (string) (int) $ffcertificate_s['ip']['device_check_window_seconds'] ); ?>"
-					min="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MIN ); ?>"
-					max="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MAX ); ?>"
+					min="<?php echo esc_attr( (string) \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MIN ); ?>"
+					max="<?php echo esc_attr( (string) \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MAX ); ?>"
 					data-ffc-autosave-key="ip_device_check_window_seconds" required>
 				<p class="description"><?php esc_html_e( 'Fixed windows, not sliding: the count resets on the boundary, so an address that hits the cap waits at most one window.', 'ffcertificate' ); ?></p>
 			</td>
@@ -174,16 +174,16 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 					array(
 						'name'         => 'ip_device_check_unresolved',
 						'id'           => 'ip_device_check_unresolved',
-						'value'        => \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['device_check_unresolved'] ?? null ),
-						'default'      => \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW,
+						'value'        => \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['device_check_unresolved'] ?? null ),
+						'default'      => \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW,
 						'legend'       => __( 'Unidentified address', 'ffcertificate' ),
 						'options'      => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
 						),
 						'descriptions' => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not counted. Recommended when visitors reach the site from private addresses, such as an internal network.', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not counted. Recommended when visitors reach the site from private addresses, such as an internal network.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
 						),
 						'data'         => array( 'ffc-autosave-key' => 'ip_device_check_unresolved' ),
 					)

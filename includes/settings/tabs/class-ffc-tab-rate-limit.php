@@ -77,7 +77,7 @@ class TabRateLimit extends SettingsTab {
 	 * @return array<string, mixed>
 	 */
 	private function get_settings(): array {
-		return \FreeFormCertificate\Settings\RateLimitSettingsReader::effective();
+		return \FreeFormCertificate\Core\RateLimitSettingsReader::effective();
 	}
 
 	/**
@@ -116,7 +116,7 @@ class TabRateLimit extends SettingsTab {
 		// one this tab has no field for at all — must fall back to what is
 		// already stored, not to a bound or to the declared default (see
 		// post_int_or_current()).
-		$stored = \FreeFormCertificate\Settings\RateLimitSettingsReader::all();
+		$stored = \FreeFormCertificate\Core\RateLimitSettingsReader::all();
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in render() via check_admin_referer.
 		$settings = array(
@@ -139,19 +139,19 @@ class TabRateLimit extends SettingsTab {
 						$this->stored_int( $stored, 'ip', 'captcha_window_seconds', \FreeFormCertificate\Core\Captcha\CaptchaSettings::MINT_WINDOW_DEFAULT )
 					)
 				),
-				'device_check_max_per_window' => \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_device_check_cap(
+				'device_check_max_per_window' => \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_device_check_cap(
 					$this->post_int_or_current(
 						'ip_device_check_max_per_window',
-						$this->stored_int( $stored, 'ip', 'device_check_max_per_window', \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_CAP_DEFAULT )
+						$this->stored_int( $stored, 'ip', 'device_check_max_per_window', \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_CAP_DEFAULT )
 					)
 				),
-				'device_check_window_seconds' => \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_device_check_window(
+				'device_check_window_seconds' => \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_device_check_window(
 					$this->post_int_or_current(
 						'ip_device_check_window_seconds',
-						$this->stored_int( $stored, 'ip', 'device_check_window_seconds', \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_DEFAULT )
+						$this->stored_int( $stored, 'ip', 'device_check_window_seconds', \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_DEFAULT )
 					)
 				),
-				'submission_unresolved'       => \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_unresolved_policy( isset( $_POST['ip_submission_unresolved'] ) ? \FreeFormCertificate\Core\RequestInput::get_post_string( 'ip_submission_unresolved' ) : ( $stored['ip']['submission_unresolved'] ?? null ), \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE ),
+				'submission_unresolved'       => \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_unresolved_policy( isset( $_POST['ip_submission_unresolved'] ) ? \FreeFormCertificate\Core\RequestInput::get_post_string( 'ip_submission_unresolved' ) : ( $stored['ip']['submission_unresolved'] ?? null ), \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE ),
 				'captcha_unresolved'          => $this->post_unresolved_policy( 'ip_captcha_unresolved', $stored['ip']['captcha_unresolved'] ?? null ),
 				'device_check_unresolved'     => $this->post_unresolved_policy( 'ip_device_check_unresolved', $stored['ip']['device_check_unresolved'] ?? null ),
 			),
@@ -249,9 +249,9 @@ class TabRateLimit extends SettingsTab {
 		// A strong-signal minimum above the strong signals enabled never
 		// matches (#2339). The save keeps the minimum the signals allow and
 		// says so, rather than storing a limit that silently does nothing.
-		$strong = \FreeFormCertificate\Settings\RateLimitSettingsReader::strong_signals_in( $settings['device']['signals_enabled'] );
+		$strong = \FreeFormCertificate\Core\RateLimitSettingsReader::strong_signals_in( $settings['device']['signals_enabled'] );
 		if ( $settings['device']['match_strong_min'] > $strong ) {
-			$this->refused_strong_min               = \FreeFormCertificate\Settings\RateLimitSettingsReader::strong_min_conflict( $settings['device']['match_strong_min'], $settings['device']['signals_enabled'] );
+			$this->refused_strong_min               = \FreeFormCertificate\Core\RateLimitSettingsReader::strong_min_conflict( $settings['device']['match_strong_min'], $settings['device']['signals_enabled'] );
 			$settings['device']['match_strong_min'] = $strong;
 		}
 
@@ -336,7 +336,7 @@ class TabRateLimit extends SettingsTab {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in render() via check_admin_referer.
 		$posted = isset( $_POST[ $key ] ) ? \FreeFormCertificate\Core\RequestInput::get_post_string( $key ) : $stored;
 
-		return \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_unresolved_policy( $posted );
+		return \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_unresolved_policy( $posted );
 	}
 
 	/**

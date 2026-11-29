@@ -398,7 +398,7 @@ final class DashboardAppScreens {
 	 */
 	public static function reregistration_badge( ?int $user_id = null ): string {
 		$user_id = $user_id ?? get_current_user_id();
-		if ( $user_id <= 0 || ! \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'reregistration' ) ) {
+		if ( $user_id <= 0 || ! \FreeFormCertificate\Core\SettingsReader::module_enabled( 'reregistration' ) ) {
 			return '';
 		}
 		foreach ( \FreeFormCertificate\Reregistration\ReregistrationFrontend::get_user_reregistrations( $user_id ) as $campaign ) {
@@ -417,7 +417,7 @@ final class DashboardAppScreens {
 	 */
 	public static function visible_tabs( int $user_id ): array {
 		$visible = array_keys( array_filter( DashboardAssetManager::tab_permissions( $user_id ) ) );
-		if ( \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'recruitment' )
+		if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'recruitment' )
 			&& class_exists( '\FreeFormCertificate\Recruitment\RecruitmentDashboardSection' )
 			&& '' !== \FreeFormCertificate\Recruitment\RecruitmentDashboardSection::render_for_user( $user_id ) ) {
 			$visible[] = 'recruitment';

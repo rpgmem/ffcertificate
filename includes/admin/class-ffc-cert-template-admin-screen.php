@@ -1221,7 +1221,7 @@ class CertTemplateAdminScreen {
 			'{{signer3:role}}',
 			'{{signer3:rf}}',
 		);
-		return array_values( array_unique( array_merge( \FreeFormCertificate\Settings\SettingsReader::required_certificate_tags(), $common ) ) );
+		return array_values( array_unique( array_merge( \FreeFormCertificate\Core\SettingsReader::required_certificate_tags(), $common ) ) );
 	}
 
 	/**

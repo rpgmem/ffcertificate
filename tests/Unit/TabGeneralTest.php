@@ -297,7 +297,7 @@ class TabGeneralTest extends TestCase {
 	private function stub_options( array $ffc_settings, array $core ): void {
 		Functions\when( 'get_option' )->alias(
 			static function ( $key, $default = false ) use ( $ffc_settings, $core ) {
-				if ( \FreeFormCertificate\Settings\SettingsReader::OPTION_KEY === $key ) {
+				if ( \FreeFormCertificate\Core\SettingsReader::OPTION_KEY === $key ) {
 					return $ffc_settings;
 				}
 				return array_key_exists( $key, $core ) ? $core[ $key ] : $default;

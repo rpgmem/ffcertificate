@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Generators;
 
 use FreeFormCertificate\Core\ArrayValue;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 use Exception;
 
 if ( ! defined( 'ABSPATH' ) ) {

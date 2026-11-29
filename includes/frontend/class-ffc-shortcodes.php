@@ -635,7 +635,7 @@ class Shortcodes {
 		$attrs = ' data-ffc-quiz-leave="' . esc_attr( (string) wp_json_encode( $questions ) ) . '"'
 			. ' data-ffc-quiz-leave-level="' . esc_attr( $level ) . '"';
 		if ( \FreeFormCertificate\Core\QuizLeaveLevel::STRICT === $level ) {
-			$attrs .= ' data-ffc-quiz-leave-grace="' . esc_attr( (string) \FreeFormCertificate\Settings\SettingsReader::quiz_focus_grace_ms() ) . '"';
+			$attrs .= ' data-ffc-quiz-leave-grace="' . esc_attr( (string) \FreeFormCertificate\Core\SettingsReader::quiz_focus_grace_ms() ) . '"';
 		}
 		return $attrs;
 	}

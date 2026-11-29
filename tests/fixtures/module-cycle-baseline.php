@@ -12,10 +12,8 @@ return array(
 	'Audience<->Reregistration',
 	'Audience<->Scheduling',
 	'Core<->Reregistration',
-	'Core<->Settings',
 	'Integrations<->Submissions',
 	'Maintenance<->Migrations',
 	'Recruitment<->Shortcodes',
-	'Security<->Settings',
 	'Services<->UserDashboard',
 );

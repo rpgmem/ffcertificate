@@ -61,7 +61,7 @@ class EmailHandler {
 			return;
 		}
 
-		$settings = \FreeFormCertificate\Settings\SettingsReader::all();
+		$settings = \FreeFormCertificate\Core\SettingsReader::all();
 
 		if ( isset( $settings['smtp_mode'] ) && 'custom' === $settings['smtp_mode'] ) {
 			$phpmailer->isSMTP();
@@ -460,7 +460,7 @@ class EmailHandler {
 	 * @return bool True if email was sent, false otherwise
 	 */
 	public function send_wp_user_notification( int $user_id, string $context = 'submission' ): bool {
-		$settings = \FreeFormCertificate\Settings\SettingsReader::all();
+		$settings = \FreeFormCertificate\Core\SettingsReader::all();
 
 		// Debug logging.
 		if ( class_exists( '\FreeFormCertificate\Core\Debug' ) ) {

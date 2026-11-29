@@ -8,7 +8,7 @@ use Brain\Monkey\Functions;
 use FreeFormCertificate\Admin\AdminMenuIcons;
 use FreeFormCertificate\Core\Icons;
 use FreeFormCertificate\Core\PluginAreas;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 

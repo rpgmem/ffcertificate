@@ -182,7 +182,7 @@ final class AssetHelper {
 	 * @return void
 	 */
 	public static function enqueue_dark_mode( bool $always = false ): void {
-		$dark_mode = \FreeFormCertificate\Settings\SettingsReader::get( 'dark_mode', 'off' );
+		$dark_mode = \FreeFormCertificate\Core\SettingsReader::get( 'dark_mode', 'off' );
 
 		if ( 'off' === $dark_mode && ! $always ) {
 			return;

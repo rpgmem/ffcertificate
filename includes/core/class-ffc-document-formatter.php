@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Core;
 
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

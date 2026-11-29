@@ -35,7 +35,7 @@ use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
 use FreeFormCertificate\Core\Notice;
 use FreeFormCertificate\Security\Geofence;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -8,7 +8,7 @@ use Brain\Monkey\Functions;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Frontend\DeviceCheck;
-use FreeFormCertificate\Settings\RateLimitSettingsReader;
+use FreeFormCertificate\Core\RateLimitSettingsReader;
 
 /**
  * The device test's one server request and its per-address limit (#2064).
@@ -18,7 +18,7 @@ use FreeFormCertificate\Settings\RateLimitSettingsReader;
  *
  * @covers \FreeFormCertificate\Frontend\DeviceCheck
  * @covers \FreeFormCertificate\Core\WindowThrottle
- * @covers \FreeFormCertificate\Settings\RateLimitSettingsReader
+ * @covers \FreeFormCertificate\Core\RateLimitSettingsReader
  * @preserveGlobalState disabled
  */
 class DeviceCheckPingTest extends TestCase {

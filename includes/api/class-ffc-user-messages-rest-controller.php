@@ -16,7 +16,7 @@ namespace FreeFormCertificate\API;
 use FreeFormCertificate\DateMessages\OptOut;
 use FreeFormCertificate\DateMessages\OptOutCategory;
 use FreeFormCertificate\DateMessages\UserMessages;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

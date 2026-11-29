@@ -33,7 +33,7 @@ use FreeFormCertificate\Reregistration\ReregistrationEmailHandler;
 use FreeFormCertificate\Reregistration\ReregistrationSubmissionWriter;
 use FreeFormCertificate\UrlShortener\UrlShortenerActivator;
 use FreeFormCertificate\UrlShortener\UrlShortenerLoader;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -574,7 +574,7 @@ class Loader {
 		// (#1759). One-shot and option-flagged like the `ensure_*` migrations
 		// below, but on `init`: the default labels it may write are
 		// translated, and translations load too early before `init`.
-		add_action( 'init', array( \FreeFormCertificate\Settings\RequiredData::class, 'maybe_migrate' ), 5 );
+		add_action( 'init', array( \FreeFormCertificate\Core\RequiredData::class, 'maybe_migrate' ), 5 );
 
 		// Copy each form's single out-of-window message into the three that
 		// replace it (#2241). One-shot and option-flagged like the step above;

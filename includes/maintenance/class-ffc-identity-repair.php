@@ -887,7 +887,7 @@ class IdentityRepair {
 		// `ffc_validate_rf_check_digit` through `Settings\SettingsReader`, so it
 		// cannot be called without that class being loadable -- measured: a
 		// standalone script calling it dies with `Class
-		// "FreeFormCertificate\Settings\SettingsReader" not found`. That made
+		// "FreeFormCertificate\Core\SettingsReader" not found`. That made
 		// this predicate depend on the settings layer in order to judge a
 		// CONFIRMED value, which is exactly what the docblock forbids it to
 		// consult.

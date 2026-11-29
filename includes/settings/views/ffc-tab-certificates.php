@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$ffcertificate_req_rows = \FreeFormCertificate\Settings\RequiredData::rows();
+$ffcertificate_req_rows = \FreeFormCertificate\Core\RequiredData::rows();
 $ffcertificate_types    = array(
 	'text'     => __( 'Text', 'ffcertificate' ),
 	'textarea' => __( 'Textarea', 'ffcertificate' ),
@@ -31,9 +31,9 @@ $ffcertificate_types    = array(
  * @param array<string, string>                                                      $types Type => label.
  */
 $ffcertificate_data_row = static function ( string $index, array $row, array $types ): void {
-	$generated = '' !== $row['name'] && \FreeFormCertificate\Settings\RequiredData::is_generated( $row['name'] );
-	$is_email  = \FreeFormCertificate\Settings\RequiredData::LOCKED_FORM_FIELD === $row['name'];
-	$is_auth   = \FreeFormCertificate\Settings\RequiredData::LOCKED_TAG === $row['name'];
+	$generated = '' !== $row['name'] && \FreeFormCertificate\Core\RequiredData::is_generated( $row['name'] );
+	$is_email  = \FreeFormCertificate\Core\RequiredData::LOCKED_FORM_FIELD === $row['name'];
+	$is_auth   = \FreeFormCertificate\Core\RequiredData::LOCKED_TAG === $row['name'];
 	$prefix    = 'ffc_settings[required_data][' . $index . ']';
 	$id_prefix = 'ffc_required_data_' . $index;
 	?>
@@ -134,7 +134,7 @@ $ffcertificate_data_row = static function ( string $index, array $row, array $ty
 					<label for="quiz_focus_grace_ms"><?php esc_html_e( 'Quiz focus-loss grace (ms)', 'ffcertificate' ); ?></label>
 				</th>
 				<td>
-					<input type="number" name="ffc_settings[quiz_focus_grace_ms]" id="quiz_focus_grace_ms" value="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\SettingsReader::quiz_focus_grace_ms() ); ?>" min="<?php echo esc_attr( (string) \FreeFormCertificate\Core\QuizLeaveLevel::GRACE_MIN_MS ); ?>" max="<?php echo esc_attr( (string) \FreeFormCertificate\Core\QuizLeaveLevel::GRACE_MAX_MS ); ?>" step="100" class="small-text" data-ffc-autosave-key="quiz_focus_grace_ms" required>
+					<input type="number" name="ffc_settings[quiz_focus_grace_ms]" id="quiz_focus_grace_ms" value="<?php echo esc_attr( (string) \FreeFormCertificate\Core\SettingsReader::quiz_focus_grace_ms() ); ?>" min="<?php echo esc_attr( (string) \FreeFormCertificate\Core\QuizLeaveLevel::GRACE_MIN_MS ); ?>" max="<?php echo esc_attr( (string) \FreeFormCertificate\Core\QuizLeaveLevel::GRACE_MAX_MS ); ?>" step="100" class="small-text" data-ffc-autosave-key="quiz_focus_grace_ms" required>
 					<p class="description">
 						<?php esc_html_e( 'Used by quizzes set to Strict on leaving the window: a loss of focus counts only when it lasts longer than this, so a system notification or a password manager does not clear the answers. 0 counts every loss.', 'ffcertificate' ); ?>
 					</p>
@@ -150,7 +150,7 @@ $ffcertificate_data_row = static function ( string $index, array $row, array $ty
 						array(
 							'name'    => 'ffc_settings[browser_check]',
 							'id'      => 'browser_check',
-							'checked' => \FreeFormCertificate\Settings\SettingsReader::browser_check_enabled(),
+							'checked' => \FreeFormCertificate\Core\SettingsReader::browser_check_enabled(),
 							'label'   => __( 'Check the visitor\'s browser before the form', 'ffcertificate' ),
 							'data'    => array( 'ffc-autosave-key' => 'browser_check' ),
 						)

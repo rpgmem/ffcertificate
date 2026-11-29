@@ -691,7 +691,7 @@ class CapabilityManager {
 			);
 		}
 
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::notify_capability_grant_enabled() || empty( $user->user_email ) ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::notify_capability_grant_enabled() || empty( $user->user_email ) ) {
 			return;
 		}
 

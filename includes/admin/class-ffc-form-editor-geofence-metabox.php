@@ -430,7 +430,7 @@ class FormEditorGeofenceMetabox {
 		// `ffc_geolocation_settings` group via its dedicated reader —
 		// SettingsReader is scoped to `ffc_settings` and would always
 		// return false here.
-		$global_ip_api_enabled = \FreeFormCertificate\Settings\GeolocationSettingsReader::ip_api_enabled();
+		$global_ip_api_enabled = \FreeFormCertificate\Core\GeolocationSettingsReader::ip_api_enabled();
 
 		$geo_enabled              = ( $config['geo_enabled'] ?? '0' ) === '1' ? '1' : '0';
 		$geo_gps_enabled          = ( $config['geo_gps_enabled'] ?? '0' ) === '1' ? '1' : '0';

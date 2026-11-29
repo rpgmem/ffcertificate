@@ -91,7 +91,7 @@ final class AudienceAppScreens {
 		if ( true === $required ) {
 			return true;
 		}
-		if ( ! $user instanceof \WP_User || $user->ID <= 0 || ! \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'audiences' ) ) {
+		if ( ! $user instanceof \WP_User || $user->ID <= 0 || ! \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' ) ) {
 			return false;
 		}
 		return user_can( $user, self::OPERATOR_CAPABILITY ) || user_can( $user, AudienceTerminalPairing::CAP );
@@ -145,7 +145,7 @@ final class AudienceAppScreens {
 		if ( self::API_VERSION !== (int) $api || ! is_object( $screens ) || ! method_exists( $screens, 'add' ) ) {
 			return;
 		}
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'audiences' ) ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' ) ) {
 			return;
 		}
 

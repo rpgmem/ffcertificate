@@ -637,7 +637,7 @@ try {
 	// ──────────────────────────────────────────────────────────────.
 	// Obsolete Shortcode Cleanup (v5.1.0)
 	// ──────────────────────────────────────────────────────────────.
-	$ffcertificate_cleanup_days = max( 1, \FreeFormCertificate\Settings\SettingsReader::get_int( 'obsolete_shortcode_days', 90 ) );
+	$ffcertificate_cleanup_days = max( 1, \FreeFormCertificate\Core\SettingsReader::get_int( 'obsolete_shortcode_days', 90 ) );
 
 	$ffcertificate_user_id        = get_current_user_id();
 	$ffcertificate_cleanup_report = get_transient( 'ffc_obsolete_cleanup_report_' . $ffcertificate_user_id );
@@ -902,10 +902,10 @@ try {
 	// ──────────────────────────────────────────────────────────────.
 	// Short URL Cleanup (v6.7.x)
 	// ──────────────────────────────────────────────────────────────.
-	$ffcertificate_url_days     = max( 1, \FreeFormCertificate\Settings\SettingsReader::get_int( 'url_cleanup_days', 90 ) );
-	$ffcertificate_url_orphaned = (bool) \FreeFormCertificate\Settings\SettingsReader::get_int( 'url_cleanup_orphaned', 1 );
-	$ffcertificate_url_never    = (bool) \FreeFormCertificate\Settings\SettingsReader::get_int( 'url_cleanup_never_clicked', 0 );
-	$ffcertificate_url_trashed  = (bool) \FreeFormCertificate\Settings\SettingsReader::get_int( 'url_cleanup_trashed', 1 );
+	$ffcertificate_url_days     = max( 1, \FreeFormCertificate\Core\SettingsReader::get_int( 'url_cleanup_days', 90 ) );
+	$ffcertificate_url_orphaned = (bool) \FreeFormCertificate\Core\SettingsReader::get_int( 'url_cleanup_orphaned', 1 );
+	$ffcertificate_url_never    = (bool) \FreeFormCertificate\Core\SettingsReader::get_int( 'url_cleanup_never_clicked', 0 );
+	$ffcertificate_url_trashed  = (bool) \FreeFormCertificate\Core\SettingsReader::get_int( 'url_cleanup_trashed', 1 );
 
 	$ffcertificate_url_report     = get_transient( 'ffc_url_cleanup_report_' . $ffcertificate_user_id );
 	$ffcertificate_url_preview_ok = (bool) get_transient( 'ffc_url_cleanup_preview_ok_' . $ffcertificate_user_id );
@@ -1138,7 +1138,7 @@ try {
 	// ──────────────────────────────────────────────────────────────.
 	// Disable Public Operator Access on old forms (v6.7.x)
 	// ──────────────────────────────────────────────────────────────.
-	$ffcertificate_pa_days       = max( 1, \FreeFormCertificate\Settings\SettingsReader::get_int( 'public_access_disable_days', 90 ) );
+	$ffcertificate_pa_days       = max( 1, \FreeFormCertificate\Core\SettingsReader::get_int( 'public_access_disable_days', 90 ) );
 	$ffcertificate_pa_report     = get_transient( 'ffc_pubaccess_report_' . $ffcertificate_user_id );
 	$ffcertificate_pa_preview_ok = (bool) get_transient( 'ffc_pubaccess_preview_ok_' . $ffcertificate_user_id );
 	// The result text stays on the server; the URL names the area (#2338).

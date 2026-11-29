@@ -23,7 +23,7 @@ use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Frontend\CertificateCompletionLink;
 use FreeFormCertificate\Reregistration\ReregistrationFrontend;
 use FreeFormCertificate\Repositories\SubmissionRepository;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

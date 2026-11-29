@@ -6,12 +6,12 @@ namespace FreeFormCertificate\Tests\Unit;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\TestCase;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 /**
  * Tests for SettingsReader: generic + typed accessors over `ffc_settings`.
  *
- * @covers \FreeFormCertificate\Settings\SettingsReader
+ * @covers \FreeFormCertificate\Core\SettingsReader
  */
 class SettingsReaderTest extends TestCase {
 

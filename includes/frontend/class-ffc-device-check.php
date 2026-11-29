@@ -28,8 +28,8 @@ use FreeFormCertificate\Core\Icons;
 use FreeFormCertificate\Core\Notice;
 use FreeFormCertificate\Core\RequestInput;
 use FreeFormCertificate\Core\WindowThrottle;
-use FreeFormCertificate\Settings\GeolocationSettingsReader;
-use FreeFormCertificate\Settings\RateLimitSettingsReader;
+use FreeFormCertificate\Core\GeolocationSettingsReader;
+use FreeFormCertificate\Core\RateLimitSettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

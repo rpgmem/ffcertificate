@@ -348,7 +348,7 @@ final class CsvDownloadValidator {
 		if ( $limit > 0 ) {
 			return $limit;
 		}
-		$settings_default = \FreeFormCertificate\Settings\SettingsReader::get_int( 'public_csv_default_limit', 1 );
+		$settings_default = \FreeFormCertificate\Core\SettingsReader::get_int( 'public_csv_default_limit', 1 );
 		return $settings_default > 0 ? $settings_default : 1;
 	}
 

@@ -290,7 +290,7 @@ class AdminAssetsManager {
 	 * @return string 'dark' or 'light'.
 	 */
 	public static function resolve_code_editor_theme(): string {
-		$choice = (string) \FreeFormCertificate\Settings\SettingsReader::get( 'code_editor_theme', 'dark' );
+		$choice = (string) \FreeFormCertificate\Core\SettingsReader::get( 'code_editor_theme', 'dark' );
 
 		if ( 'light' === $choice ) {
 			return 'light';
@@ -300,7 +300,7 @@ class AdminAssetsManager {
 		}
 
 		// 'auto' — follow the admin dark-mode setting.
-		$dark_mode = (string) \FreeFormCertificate\Settings\SettingsReader::get( 'dark_mode', 'off' );
+		$dark_mode = (string) \FreeFormCertificate\Core\SettingsReader::get( 'dark_mode', 'off' );
 		return 'on' === $dark_mode ? 'dark' : 'light';
 	}
 
