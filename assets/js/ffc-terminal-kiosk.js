@@ -47,9 +47,12 @@
     // The screens a terminal may reload on: nothing is being read, shown
     // or edited on them.
     var QUIET_SCREENS = ['ready', 'between', 'idle', 'unpaired', 'paused'];
-    // A short wait before reloading, so the answer that named the new
-    // shell finishes drawing first.
-    var RELOAD_DELAY_MS = 2000;
+    // How long a terminal must go without a reading or a touch before it
+    // reloads for a release: people arrive in waves, and a reload during
+    // one would lose the reading of whoever is in front of it.
+    var IDLE_RELOAD_MS = 15 * 60 * 1000;
+    // How often a terminal waiting to reload checks whether it may.
+    var RELOAD_CHECK_MS = 60 * 1000;
     // The daily fallback: once a terminal has run this long, it reloads in
     // the small hours when idle, in case no answer reached it.
     var DAILY_RELOAD_AFTER_MS = 20 * 3600 * 1000;
@@ -311,8 +314,9 @@
         var shellStale = false;
         var inflight = 0;
         var bootedAt = env.now();
+        var lastActivity = bootedAt;
         function reloadIfQuiet() {
-            if ('function' !== typeof env.reload || inflight > 0 || QUIET_SCREENS.indexOf(screen) < 0) {
+            if ('function' !== typeof env.reload || inflight > 0 || QUIET_SCREENS.indexOf(screen) < 0 || env.now() - lastActivity < IDLE_RELOAD_MS) {
                 return false;
             }
             env.reload();
@@ -322,9 +326,13 @@
             var served = response && response.headers && 'function' === typeof response.headers.get ? response.headers.get(SHELL_HEADER) : null;
             if (shell && served && served !== shell && !shellStale) {
                 shellStale = true;
-                env.setTimeout(reloadIfQuiet, RELOAD_DELAY_MS);
+                env.setInterval(reloadIfQuiet, RELOAD_CHECK_MS);
             }
         }
+        // A reading or a touch is someone at the terminal.
+        ['keydown', 'pointerdown', 'submit'].forEach(function (type) {
+            el.addEventListener(type, function () { lastActivity = env.now(); }, true);
+        });
         var fetchClock = function (address, options) {
             var sent = env.now();
             inflight++;
@@ -371,9 +379,6 @@
             }
             el.setAttribute('data-ffc-terminal-tone', tone || 'neutral');
             el.setAttribute('data-ffc-terminal-screen', view);
-            if (shellStale && QUIET_SCREENS.indexOf(view) >= 0) {
-                env.setTimeout(reloadIfQuiet, RELOAD_DELAY_MS);
-            }
             part('foot').hidden = !('ready' === view || 'between' === view || 'idle' === view || 'unpaired' === view || 'ticket' === view || 'paused' === view);
             part('help').hidden = 'unpaired' === view;
             part('help-operator').hidden = 'unpaired' !== view;

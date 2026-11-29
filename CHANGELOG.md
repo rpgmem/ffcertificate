@@ -22,7 +22,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Completing what the terminal could not issue** (#2932, #2936, #2938, #2939). A reading that lacks profile data keeps the attendance and reserves the certificate code; a 7-day link opens the form in the app, filled from the profile, and the certificate keeps that code and the reading's time.
 - **On-site sign-up for people without the app** (#2968, #2973). The terminal shows a sign-up QR it signs itself; a form that accepts it opens with a 15-minute pass and creates the account, and a booking takes sign-up through its linked form. Such certificates are marked Terminal; refused attempts are logged.
 - **Check-out** (#2974, #2981). An event or form can require a check-out after a minimum stay or within a window at the day's end; the second reading checks out, and a stand-alone form issues the certificate then. The operator menu lists who still owes one, and the admin screens record it by hand or for everyone pending. Terminal readings reach the privacy exporter and eraser (#2981).
-- **Releases reach an open terminal** (#3001). Every terminal answer names the shell version, and the kiosk reloads at a quiet moment, with a daily early-morning reload as fallback.
+- **Releases reach an open terminal** (#3001). Every terminal answer names the shell version; the kiosk reloads after 15 minutes without a reading or a touch, with a daily early-morning reload as fallback, and My terminals in the app says when each last synced.
 
 #### The installable app (Site PWA)
 

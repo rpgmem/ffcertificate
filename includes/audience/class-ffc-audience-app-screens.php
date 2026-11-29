@@ -422,7 +422,7 @@ final class AudienceAppScreens {
 					/* translators: %s: GPS location name */
 					'follows'         => __( 'Follows %s', 'ffcertificate' ),
 					/* translators: %s: date and time */
-					'seen'            => __( 'Last read: %s', 'ffcertificate' ),
+					'seen'            => __( 'Last synced: %s', 'ffcertificate' ),
 					'neverSeen'       => __( 'Not used yet.', 'ffcertificate' ),
 					/* translators: %s: date and time */
 					'until'           => __( 'Works until %s', 'ffcertificate' ),
