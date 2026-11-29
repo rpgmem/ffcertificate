@@ -367,7 +367,22 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 		<h2><?php esc_html_e( 'Operator area', 'ffcertificate' ); ?></h2>
 		<p class="ffc-terminal-lead"><?php esc_html_e( 'Hold the operator QR code to the reader (app → More → Operator QR). Only someone who may check people in at these events unlocks the terminal.', 'ffcertificate' ); ?></p>
 		<p class="ffc-terminal-note" data-ffc-terminal-part="unlock-wait"></p>
+		<p class="ffc-terminal-note" data-ffc-terminal-part="unlock-camera-note" hidden></p>
+		<div class="ffc-terminal-actions">
 		<?php
+		// The camera starts from here too (#3015): an operator need not go
+		// back to the reading screen to wake a camera that rested.
+		Button::render(
+			array(
+				'label'    => __( 'Use the camera', 'ffcertificate' ),
+				'category' => 'neutral',
+				'icon'     => 'qr',
+				'attrs'    => array(
+					'data-ffc-terminal-part' => 'unlock-camera',
+					'hidden'                 => true,
+				),
+			)
+		);
 		Button::render(
 			array(
 				'label'    => __( 'Cancel', 'ffcertificate' ),
@@ -377,6 +392,7 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 			)
 		);
 		?>
+		</div>
 	</section>
 
 	<section class="ffc-terminal-view ffc-terminal-menu" data-ffc-terminal-view="menu" hidden>

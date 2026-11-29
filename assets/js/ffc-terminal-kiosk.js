@@ -1695,6 +1695,12 @@
         function askUnlock() {
             stopUnlockWait();
             clearResult();
+            // A camera that rested on the reading screen comes back for the
+            // operator code, where the browser already allows it (#3015).
+            if (camera.asleep) {
+                camera.asleep = false;
+                camera.resume = true;
+            }
             var started = env.now();
             var wait = function () {
                 var left = UNLOCK_MS - (env.now() - started);
@@ -2107,6 +2113,10 @@
 
         function cameraNote(text) {
             part('camera-note').textContent = text || '';
+            var unlockNote = part('unlock-camera-note');
+            if (unlockNote) {
+                unlockNote.textContent = text || '';
+            }
         }
 
         function cameraSupport() {
@@ -2141,6 +2151,13 @@
             var on = !!(camera && camera.stream);
             for (var i = 0; i < arts.length; i++) {
                 arts[i].hidden = on;
+            }
+            // The operator area offers the camera while it is off (#3015).
+            var unlockCamera = part('unlock-camera');
+            if (unlockCamera) {
+                unlockCamera.hidden = on || !config.camera;
+                unlockCamera.disabled = part('camera-start').disabled;
+                part('unlock-camera-note').hidden = on || !config.camera || '' === part('camera-note').textContent;
             }
         }
 
@@ -2339,7 +2356,7 @@
                 cameraNote(cameraStrings.reading);
                 return Promise.resolve(video.play ? video.play() : null).catch(function () { return null; }).then(function () {
                     camera.timer = env.setTimeout(scan, CAMERA_SCAN_MS);
-                    if ('ready' === screen) {
+                    if ('ready' === screen || 'unlock' === screen) {
                         // A tap on the button took the focus: the reader types
                         // into the reading field again.
                         focusReading();
@@ -2418,6 +2435,14 @@
         });
         part('lock').addEventListener('click', askUnlock);
         part('unlock-cancel').addEventListener('click', leaveUnlock);
+        if (config.camera) {
+            // The tap restarts the wait, so the operator has its whole time
+            // to show the code once the camera is on (#3015).
+            part('unlock-camera').addEventListener('click', function () {
+                askUnlock();
+                startCamera().then(placeCamera);
+            });
+        }
         part('menu-end').addEventListener('click', function () {
             part('menu-ask').hidden = true;
             part('menu-confirm').hidden = false;
