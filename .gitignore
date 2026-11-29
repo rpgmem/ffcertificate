@@ -42,9 +42,11 @@ html/atestado_jair.html
 /coverage-js/
 
 # Claude Code local state (settings.local.json, agent worktrees, etc.).
-# The path-scoped rules in .claude/rules/ are project instructions and are versioned.
+# The path-scoped rules, skills and agents are project instructions and are versioned.
 /.claude/*
 !/.claude/rules/
+!/.claude/skills/
+!/.claude/agents/
 
 # Credentials and secrets: never versioned (keys, tokens, environment files)
 .env

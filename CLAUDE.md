@@ -66,6 +66,19 @@ Don't poll CI manually after step 2 unless the user asks. The webhook subscripti
 
 **`Closes #NNN` does not auto-close in this workflow — close feature issues by hand.** GitHub auto-closes a linked issue only when the PR merges into the repository's **default branch**, which is deliberately `main`, not `develop`. Close the issue manually, with the checkbox reconciliation above, as soon as its work lands on `develop`; do **not** wait for the release PR. Genuinely-future work (a removal scheduled releases out) correctly stays open.
 
+**Agent tooling for this workflow lives in `.claude/`.** The `ship` skill runs the steps below in order, from the issue to the close-out; the `steward` skill holds this repository's conventions for CI failures, conflicts and the merge queue, and is read on every PR event; the `i18n-string` skill covers a translatable string end to end.
+
+**Route each piece of work to the cheapest model that can do it right.** The main session cannot switch its own model by rule, so it classifies the work and delegates; each agent fixes its own model in `.claude/agents/`.
+
+| Work | Who | Model |
+| --- | --- | --- |
+| Design, architecture, security and PII, encryption, migrations and schema, business rules, debugging a cause, reviewing any delegated result | the main session | the session's (Opus) |
+| A search across many files, names or directories, where only the conclusion and the locations are needed | `code-search` | Haiku |
+| One fully specified change repeated across many files (a reference rename, a repeated comment fix, a catalogue entry swap) | `mechanical-edit` | Sonnet |
+| The checks a diff needs before a push, with the long output kept out of the conversation | `pre-push-check` | Sonnet |
+
+Delegate only above a threshold: a lookup whose target is known, an edit of two or three files, or a single test run is done inline, because the brief, the summary and the round trip cost more than they save. Nothing delegated is trusted unread: the main session reads `git diff` after `mechanical-edit` and opens the locations `code-search` names before acting on them. A change that touches encryption, PII masking, capabilities, SQL or a migration is never `mechanical-edit` work, however repetitive.
+
 ### Issues, pull requests and the merge queue
 
 The shape of an issue and a PR lives in the templates — `.github/ISSUE_TEMPLATE/` (bug, feature, task) and `.github/PULL_REQUEST_TEMPLATE.md` (plus `PULL_REQUEST_TEMPLATE/release.md`, reached with `?template=release.md`). They are the layout; this section is the rules around them, and it is not repeated there. The same standard holds in Total Mail Queue, Email Signature Generator and Institutional Email.
