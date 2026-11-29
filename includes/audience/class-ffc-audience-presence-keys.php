@@ -5,7 +5,7 @@
  * The site's presence key, which signs device attestations (#2741).
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

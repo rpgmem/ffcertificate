@@ -12,7 +12,7 @@
  * filters never run, and nothing here does either.
  *
  * @package FreeFormCertificate\Shortcodes
- * @since   6.45.0
+ * @since   7.0.0
  */
 
 declare(strict_types=1);

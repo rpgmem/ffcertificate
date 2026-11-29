@@ -6,7 +6,7 @@
  * what the location holds, and keeping the terminal's queue in step with it.
  *
  * @package FreeFormCertificate\Audience
- * @since 6.52.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

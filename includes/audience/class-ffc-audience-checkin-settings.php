@@ -5,7 +5,7 @@
  * The settings on Scheduling → Settings → Check-in (#2747, #2748).
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

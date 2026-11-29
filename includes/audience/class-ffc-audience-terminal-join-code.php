@@ -5,7 +5,7 @@
  * The on-site sign-up code a terminal shows (#2968) and its one verifier.
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

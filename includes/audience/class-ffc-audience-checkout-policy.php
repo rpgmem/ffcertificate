@@ -5,7 +5,7 @@
  * The check-out rule of an audience booking (#2974).
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

@@ -5,7 +5,7 @@
  * Writes the activity-log entry for a refused on-site sign-up (#2973).
  *
  * @package FreeFormCertificate\Core
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

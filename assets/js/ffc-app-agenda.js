@@ -7,7 +7,7 @@
  * an event, the post-event form, the appointment receipt). What already
  * took place folds into one collapsed group.
  *
- * @since 6.50.0
+ * @since 7.0.0
  */
 (function (root) {
     'use strict';

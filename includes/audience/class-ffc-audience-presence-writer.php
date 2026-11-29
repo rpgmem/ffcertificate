@@ -6,7 +6,7 @@
  * {@see AudiencePresenceReader}.
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Write operations for presence devices and their requests.
  *
- * @since 6.50.0
+ * @since 7.0.0
  */
 class AudiencePresenceWriter {
 	use \FreeFormCertificate\Core\StaticRepositoryTrait;

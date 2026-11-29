@@ -7,7 +7,7 @@
  * queue, in the pairing code's queue and in the terminal's own state.
  *
  * @package FreeFormCertificate\Core
- * @since   6.52.0
+ * @since   7.0.0
  */
 
 declare(strict_types=1);

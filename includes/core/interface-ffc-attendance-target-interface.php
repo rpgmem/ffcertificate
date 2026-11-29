@@ -8,7 +8,7 @@
  * needs to know which module it serves (#2740).
  *
  * @package FreeFormCertificate\Core
- * @since   6.46.0
+ * @since   7.0.0
  */
 
 declare(strict_types=1);

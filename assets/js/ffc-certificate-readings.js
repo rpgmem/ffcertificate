@@ -5,7 +5,7 @@
  * `ffc_export_*` dispatcher, with the form and the filters the screen was
  * drawn with, which the button carries.
  *
- * @since 6.53.0
+ * @since 7.0.0
  */
 (function (root) {
     'use strict';

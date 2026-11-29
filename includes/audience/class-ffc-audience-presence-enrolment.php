@@ -5,7 +5,7 @@
  * The rules a presence device is activated and renewed under (#2741).
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

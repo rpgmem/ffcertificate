@@ -7,7 +7,7 @@
  * Reached from the form's Terminal tab, so it has no menu row.
  *
  * @package FreeFormCertificate\Admin
- * @since 6.53.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

@@ -8,7 +8,7 @@
  * speaks one vocabulary and every screen can name how a person was recorded.
  *
  * @package FreeFormCertificate\Core
- * @since   6.46.0
+ * @since   7.0.0
  */
 
 declare(strict_types=1);

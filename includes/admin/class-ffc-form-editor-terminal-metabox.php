@@ -7,7 +7,7 @@
  * and who may receive it there.
  *
  * @package FreeFormCertificate\Admin
- * @since 6.52.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

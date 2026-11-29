@@ -8,7 +8,7 @@
  * nothing of the module's own tables.
  *
  * @package FreeFormCertificate\Core
- * @since   6.52.0
+ * @since   7.0.0
  */
 
 declare(strict_types=1);
