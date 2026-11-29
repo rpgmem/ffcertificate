@@ -172,6 +172,12 @@ final class AudienceTerminalPairing {
 			return new \WP_Error( 'ffc_terminal_device', __( 'This terminal sent no device id. Reload the page and try again.', 'ffcertificate' ), array( 'status' => 400 ) );
 		}
 		$device_hash = Encryption::keyed_hash( $device_id, 'terminal_device' );
+		// The key every request is signed with (#3000): without one the
+		// terminal could not prove it is itself, so it is not paired.
+		$raw_key = AudienceTerminalJoinCode::decode( $join_key );
+		if ( null === $raw_key || '' === $raw_key || ! EcdsaP256::valid_public( $raw_key ) ) {
+			return new \WP_Error( 'ffc_terminal_join_key', __( 'This terminal could not make its key. Check that the browser keeps site data, reload the page and try again.', 'ffcertificate' ), array( 'status' => 400 ) );
+		}
 
 		$wait = AudienceTerminalLockout::wait( $device_hash, $address, $now );
 		if ( $wait > 0 ) {
@@ -203,9 +209,13 @@ final class AudienceTerminalPairing {
 		}
 		AudienceTerminalWriter::link_pairing( $pairing['id'], $id );
 		AudienceTerminalLockout::succeed( $device_hash );
-		// A key that does not register here is sent again by the terminal
-		// through its own channel; the pairing itself stands.
-		$registered = '' === $join_key ? '' : self::register_join_key( $id, $join_key, $now );
+		// The key is set once, here: a request signed by any other key is
+		// refused (#3000), so a lost key means pairing again.
+		$registered = self::register_join_key( $id, $join_key, $now );
+		if ( is_wp_error( $registered ) ) {
+			AudienceTerminalWriter::revoke( $id, (int) $pairing['created_by'], $now );
+			return $registered;
+		}
 
 		ActivityLog::log(
 			'terminal_paired',
@@ -224,15 +234,15 @@ final class AudienceTerminalPairing {
 			'label'       => $pairing['label'],
 			'bookings'    => $pairing['targets'],
 			'expires_at'  => $expires,
-			'join_key'    => is_string( $registered ) ? $registered : '',
+			'join_key'    => $registered,
 		);
 	}
 
 	/**
-	 * Register the public key a terminal signs its on-site sign-up codes
-	 * with (#2968). The terminal makes the key pair in its browser and keeps
-	 * the secret half there; a terminal whose browser lost it sends a new
-	 * key, which replaces the old one.
+	 * Register the public key a terminal signs its requests and its on-site
+	 * sign-up codes with (#2968, #3000). The terminal makes the key pair in
+	 * its browser and keeps the secret half there; it is registered once, at
+	 * pairing, and a terminal whose browser lost it pairs again.
 	 *
 	 * @param int    $terminal_id Terminal id.
 	 * @param string $key         Base64url of the raw P-256 point.
@@ -436,6 +446,21 @@ final class AudienceTerminalPairing {
 	 * @return TerminalRow|null
 	 */
 	public static function authenticate( string $token, int $now, ?int $queued = null, bool $to_send_queue = false ): ?array {
+		$terminal = self::by_token( $token, $now, $to_send_queue );
+		return null === $terminal ? null : self::seen( $terminal, $now, $queued );
+	}
+
+	/**
+	 * The terminal a token names while it may still call: active, or ended
+	 * and only sending its queue within an attestation's lifetime (#2802).
+	 * Nothing is written.
+	 *
+	 * @param string $token         The token the terminal holds.
+	 * @param int    $now           Unix time.
+	 * @param bool   $to_send_queue Whether the request only sends the queue.
+	 * @return TerminalRow|null
+	 */
+	public static function by_token( string $token, int $now, bool $to_send_queue = false ): ?array {
 		if ( 1 !== preg_match( '/^[a-f0-9]{64}$/', $token ) ) {
 			return null;
 		}
@@ -450,6 +475,20 @@ final class AudienceTerminalPairing {
 		} elseif ( $terminal['expires_at'] <= $now ) {
 			return null;
 		}
+		return $terminal;
+	}
+
+	/**
+	 * Record that a terminal called: when, at most once a minute, and how
+	 * many readings it says it holds unsent.
+	 *
+	 * @param array    $terminal The terminal.
+	 * @param int      $now      Unix time.
+	 * @param int|null $queued   Readings it holds unsent, or null when it did not say.
+	 * @phpstan-param TerminalRow $terminal
+	 * @return TerminalRow
+	 */
+	public static function seen( array $terminal, int $now, ?int $queued = null ): array {
 		$queued  = null === $queued ? $terminal['queued'] : max( 0, $queued );
 		$changed = $queued !== $terminal['queued'];
 		if ( $changed || null === $terminal['last_seen_at'] || $now - $terminal['last_seen_at'] >= 60 ) {

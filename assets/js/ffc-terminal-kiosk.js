@@ -725,12 +725,16 @@
             }, RESULT_MS);
         }
 
-        function expire(message) {
+        // A terminal told to pair again (#3000) keeps the readings it holds:
+        // they go out once it is paired again.
+        function expire(message, keepQueue) {
             if (camera && camera.stream) {
                 stopCamera();
             }
             store.remove(STATE_KEY);
-            store.remove(QUEUE_KEY);
+            if (!keepQueue) {
+                store.remove(QUEUE_KEY);
+            }
             store.remove(REVOKED_KEY);
             closeMenu();
             wakeNote('');
@@ -834,46 +838,90 @@
             return 0 === path.indexOf('presence/') ? (config.presence || '') + path.slice(9) : config.rest + path;
         }
 
-        function terminalRequest(method, path, body) {
+        // The route a path answers under, which the request is signed for.
+        function route(path) {
+            var routes = config.routes || {};
+            return 0 === path.indexOf('presence/') ? (routes.presence || '') + path.slice(9) : (routes.rest || '') + path;
+        }
+
+        // Every request proves it comes from this terminal (#3000): the
+        // token names it, and a signature by the key made at pairing, which
+        // cannot leave this browser, proves it. Null without a key.
+        function proofOf(method, path, text) {
+            return loadJoinKey().then(function (made) {
+                if (!made || !joinApi || !env.crypto) {
+                    return null;
+                }
+                return joinApi.proof(env.subtle, env.crypto, made.privateKey, method, route(path), text, now());
+            });
+        }
+
+        function pairAgain() {
+            expire(strings.pairAgain || strings.expired, true);
+        }
+
+        function terminalRequest(method, path, body, retried) {
             var state = current();
             if (!state) {
                 expire();
                 return Promise.resolve(null);
             }
-            var options = {
-                method: method,
-                // The queue's size rides on every request, so the site can
-                // say which terminal still has readings to send (#2748).
-                headers: { 'X-FFC-Terminal': state.token, 'X-FFC-Terminal-Queue': String(queue().length) },
-                credentials: 'omit',
-                // Never a stored answer (#2832).
-                cache: 'no-store'
-            };
-            if (undefined !== body) {
-                options.headers['Content-Type'] = 'application/json';
-                options.body = JSON.stringify(body);
-            }
-            var address = url(path);
-            if ('GET' === method) {
-                // Sent with no cookie, a GET is what a host cache in front of
-                // the REST API stores first: a unique argument keeps the
-                // revocation list and the schedule live (#2832).
-                address += (address.indexOf('?') >= 0 ? '&' : '?') + '_ffc=' + env.now();
-            }
-            return fetchClock(address, options).then(function (response) {
-                return response.json().catch(function () { return {}; }).then(function (data) {
-                    if (401 === response.status) {
-                        // A revoked terminal may still send what it read
-                        // before the revocation (#2802): send the queue
-                        // first, and the answer ends the terminal.
-                        if ('sync' !== path && queue().length) {
-                            sync();
-                        } else {
-                            expire();
+            var text = undefined !== body ? JSON.stringify(body) : '';
+            return proofOf(method, path, text).then(function (proof) {
+                if (!proof) {
+                    // No key to sign with: only pairing again makes one.
+                    pairAgain();
+                    return null;
+                }
+                var options = {
+                    method: method,
+                    // The queue's size rides on every request, so the site can
+                    // say which terminal still has readings to send (#2748).
+                    headers: { 'X-FFC-Terminal': state.token, 'X-FFC-Terminal-Queue': String(queue().length) },
+                    credentials: 'omit',
+                    // Never a stored answer (#2832).
+                    cache: 'no-store'
+                };
+                Object.keys(proof).forEach(function (name) {
+                    options.headers[name] = proof[name];
+                });
+                if (undefined !== body) {
+                    options.headers['Content-Type'] = 'application/json';
+                    options.body = text;
+                }
+                var address = url(path);
+                if ('GET' === method) {
+                    // Sent with no cookie, a GET is what a host cache in front of
+                    // the REST API stores first: a unique argument keeps the
+                    // revocation list and the schedule live (#2832).
+                    address += (address.indexOf('?') >= 0 ? '&' : '?') + '_ffc=' + env.now();
+                }
+                return fetchClock(address, options).then(function (response) {
+                    return response.json().catch(function () { return {}; }).then(function (data) {
+                        var code = data && data.code ? data.code : '';
+                        if (401 === response.status && 'ffc_terminal_clock' === code && !retried) {
+                            // The answer set the clock straight: sign again.
+                            return terminalRequest(method, path, body, true);
                         }
-                        return null;
-                    }
-                    return { status: response.status, body: data || {} };
+                        if (401 === response.status && 'ffc_terminal_pair_again' === code) {
+                            pairAgain();
+                            return null;
+                        }
+                        if (401 === response.status) {
+                            // A revoked terminal may still send what it read
+                            // before the revocation (#2802): send the queue
+                            // first, and the answer ends the terminal.
+                            if ('sync' !== path && queue().length) {
+                                sync();
+                            } else {
+                                expire();
+                            }
+                            return null;
+                        }
+                        return { status: response.status, body: data || {} };
+                    });
+                }, function () {
+                    return { status: 0, body: { status: 'refused', message: strings.failed } };
                 });
             }, function () {
                 return { status: 0, body: { status: 'refused', message: strings.failed } };
@@ -1117,7 +1165,7 @@
             } else {
                 followPlan();
             }
-            syncJoinKey(state);
+            loadJoinKey().then(refreshJoin);
             refreshJoin();
             return state;
         }
@@ -1135,6 +1183,10 @@
         var joinTimers = { draw: null, close: null };
         var joinUntil = 0;
 
+        // One load at a time: requests made together at boot share it, so a
+        // browser with no key yet makes one, not one per request (#3000).
+        var joinLoading = null;
+
         function loadJoinKey() {
             if (joinKey) {
                 return Promise.resolve(joinKey);
@@ -1142,36 +1194,21 @@
             if (!joinApi || !env.subtle || !env.indexedDB) {
                 return Promise.resolve(null);
             }
-            return joinApi.key(env.indexedDB, env.subtle).then(function (made) {
-                return joinApi.fingerprint(env.subtle, made.raw).then(function (id) {
-                    joinKey = made;
-                    joinId = id;
+            if (!joinLoading) {
+                joinLoading = joinApi.key(env.indexedDB, env.subtle).then(function (made) {
+                    return joinApi.fingerprint(env.subtle, made.raw).then(function (id) {
+                        joinKey = made;
+                        joinId = id;
+                        return made;
+                    });
+                }).catch(function () {
+                    return null;
+                }).then(function (made) {
+                    joinLoading = null;
                     return made;
                 });
-            }).catch(function () {
-                return null;
-            });
-        }
-
-        // A terminal paired before it had a key, or whose browser lost it,
-        // sends the one it holds when the site's differs.
-        function syncJoinKey(state) {
-            return loadJoinKey().then(function (made) {
-                refreshJoin();
-                if (!made || !state || state.join_key === joinId || !online()) {
-                    return false;
-                }
-                return terminalRequest('POST', 'self/join-key', { key: joinApi.b64url(made.raw) }).then(function (result) {
-                    var kept = current();
-                    if (!result || 200 !== result.status || !kept) {
-                        return false;
-                    }
-                    kept.join_key = result.body.join_key || '';
-                    store.set(STATE_KEY, JSON.stringify(kept));
-                    refreshJoin();
-                    return true;
-                });
-            });
+            }
+            return joinLoading;
         }
 
         function joinOffered(entry) {
@@ -1758,6 +1795,8 @@
             showReady(state);
             refreshRevocations();
             refreshSchedule();
+            // Readings kept by a terminal told to pair again go out now (#3000).
+            sync();
             return state;
         }
 
@@ -1959,12 +1998,14 @@
             }
             setupError('');
             part('setup-submit').disabled = true;
-            // The key the terminal signs its sign-up codes with (#2968): a
-            // browser that cannot make one pairs all the same.
+            // The key the terminal signs its requests and its sign-up codes
+            // with (#2968, #3000): without one it cannot prove it is itself,
+            // so it is not paired.
             return loadJoinKey().then(function (made) {
-                if (made) {
-                    body.join_key = joinApi.b64url(made.raw);
+                if (!made) {
+                    return { status: 0, body: { message: strings.noKey || strings.failed } };
                 }
+                body.join_key = joinApi.b64url(made.raw);
                 return publicRequest('setup', body);
             }).then(function (result) {
                 part('setup-submit').disabled = false;

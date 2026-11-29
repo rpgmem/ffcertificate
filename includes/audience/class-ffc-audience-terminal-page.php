@@ -679,6 +679,12 @@ final class AudienceTerminalPage {
 				// The shell version this page opened with (#3001): an answer
 				// naming another one means a release reached the site.
 				'shell'    => self::cache_name(),
+				// The REST routes each base answers under, which the terminal
+				// signs every request with (#3000).
+				'routes'   => array(
+					'rest'     => '/' . AudienceTerminalRestController::NAMESPACE . '/' . AudienceTerminalRestController::REST_BASE . '/',
+					'presence' => '/' . AudiencePresenceRestController::NAMESPACE . '/' . AudiencePresenceRestController::REST_BASE . '/',
+				),
 				// The address a sign-up code opens on a phone (#2968).
 				'joinBase' => esc_url_raw( home_url( '/' ) ),
 				'strings'  => array(
@@ -691,6 +697,10 @@ final class AudienceTerminalPage {
 					/* translators: %s: date and time */
 					'until'             => __( 'Works until %s', 'ffcertificate' ),
 					'expired'           => __( 'This terminal\'s pairing has ended. An operator pairs it again at the lock.', 'ffcertificate' ),
+					// A terminal that cannot prove it is itself (#3000): its
+					// readings stay on the tablet until it is paired again.
+					'pairAgain'         => __( 'This terminal must be paired again. Its readings stay on the tablet and are sent once an operator pairs it at the lock.', 'ffcertificate' ),
+					'noKey'             => __( 'This browser could not make the terminal\'s key. Allow this site to store data, reload the page and try again.', 'ffcertificate' ),
 					'revoked'           => __( 'This terminal was revoked. The readings it took before that were sent. An operator pairs it again at the lock.', 'ffcertificate' ),
 					/* translators: %s: the operator's short name, such as Maria S. */
 					'operator'          => __( 'Unlocked by %s.', 'ffcertificate' ),

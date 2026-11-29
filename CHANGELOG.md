@@ -23,6 +23,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **On-site sign-up for people without the app** (#2968, #2973). The terminal shows a sign-up QR it signs itself; a form that accepts it opens with a 15-minute pass and creates the account, and a booking takes sign-up through its linked form. Such certificates are marked Terminal; refused attempts are logged.
 - **Check-out** (#2974, #2981). An event or form can require a check-out after a minimum stay or within a window at the day's end; the second reading checks out, and a stand-alone form issues the certificate then. The operator menu lists who still owes one, and the admin screens record it by hand or for everyone pending. Terminal readings reach the privacy exporter and eraser (#2981).
 - **Releases reach an open terminal** (#3001). Every terminal answer names the shell version; the kiosk reloads after 15 minutes without a reading or a touch, with a daily early-morning reload as fallback, and My terminals in the app says when each last synced.
+- **A copied token works nowhere else** (#3000). Pairing registers the terminal's non-extractable browser key, and every terminal request is signed with it over method, route, body, the site's time and a single-use nonce; a terminal with no key keeps its queue and asks to be paired again.
 
 #### The installable app (Site PWA)
 

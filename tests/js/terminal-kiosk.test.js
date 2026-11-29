@@ -271,6 +271,20 @@ function memoryStorage(initial = {}) {
 	};
 }
 
+// A key that answers within the microtask flushes settle() waits for.
+function quickKey() {
+	return {
+		...window.FFC.TerminalJoin,
+		key: () => Promise.resolve({ privateKey: {}, raw: new Uint8Array(65) }),
+		fingerprint: () => Promise.resolve('quick'),
+		proof: (subtle, crypto, privateKey, method, route, body, time) => Promise.resolve({
+			'X-FFC-Terminal-Time': String(Math.floor(time)),
+			'X-FFC-Terminal-Nonce': 'quick-nonce-0000',
+			'X-FFC-Terminal-Signature': 'quick',
+		}),
+	};
+}
+
 function env(overrides = {}) {
 	const clock = { now: NOW * 1000 };
 	const timers = [];
@@ -284,6 +298,12 @@ function env(overrides = {}) {
 		now: () => clock.now,
 		storage: memoryStorage(),
 		crypto: webcrypto,
+		// The terminal's key, which signs every request it makes (#3000).
+		// Tests about something else get one that answers at once; the
+		// tests about the proof pass the real one.
+		subtle: webcrypto.subtle,
+		indexedDB: memoryIndexedDB(),
+		join: quickKey(),
 		fetch: () => Promise.reject(new Error('no network')),
 		setInterval: (fn) => { timers.push(fn); return timers.length; },
 		clearInterval: () => {},
@@ -428,6 +448,7 @@ describe('pairing', () => {
 		expect(calls[1][1].bookings).toBeUndefined();
 		expect(calls[1][1].label).toBe('Entrance');
 		expect(calls[1][1].device).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
+		expect(calls[1][1].join_key).toMatch(/^[A-Za-z0-9_-]{87}$/, 'the key every request is signed with (#3000)');
 		expect(JSON.parse(e.storage.getItem('ffcTerminal')).token).toBe(TOKEN);
 		expect(visible(el)).toEqual(['ready']);
 		expect(el.querySelector('[data-ffc-terminal-part="status"]').textContent).toBe('paired');
@@ -1218,10 +1239,10 @@ describe('offline queue', () => {
 			extra: { ffcTerminalQueue: JSON.stringify([{ id: 'q1', code: CODE, at: NOW, key: 'k1' }]) },
 		});
 		await run.controls.read(CODE);
-		await settle();
+		// Signed requests settle outside the microtask flushes (#3000).
+		await vi.waitFor(() => expect(el.querySelector('[data-ffc-terminal-part="error"]').textContent).toBe('revoked, queue sent'));
 		expect(sent).toEqual(['q1']);
 		expect(run.storage.data.has('ffcTerminal')).toBe(false);
-		expect(el.querySelector('[data-ffc-terminal-part="error"]').textContent).toBe('revoked, queue sent');
 	});
 
 	it('sends the queue from the operator menu and says how many went', async () => {
@@ -2338,14 +2359,14 @@ describe('on-site sign-up code (#2968)', () => {
 	const ENTRY = { target: 'certificate_form:12', booking_id: 'certificate_form:12', title: 'Workshop', place: 'Hall', opens: NOW - 600, closes: NOW + 1200, closes_label: '10:20', open: true, join: true };
 	const node = (name) => el.querySelector('[data-ffc-terminal-part="' + name + '"]');
 
-	function joinEnv(state, routes = {}) {
+	function joinEnv(state, routes = {}, db = memoryIndexedDB()) {
 		el = markup();
 		const calls = [];
 		const e = env({
 			storage: memoryStorage({ ffcTerminal: JSON.stringify({ token: TOKEN, terminal_id: 7, label: 'Gate', bookings: ['certificate_form:12'], expires_at: NOW + 86400, expires_label: 'later', schedule: [ENTRY], ...state }) }),
 			online: () => true,
 			subtle: webcrypto.subtle,
-			indexedDB: memoryIndexedDB(),
+			indexedDB: db,
 			join: window.FFC.TerminalJoin,
 			qrcodegen: window.qrcodegen,
 			fetch: (url, options) => {
@@ -2359,34 +2380,30 @@ describe('on-site sign-up code (#2968)', () => {
 		return { e, calls };
 	}
 
+	// The key the terminal made at pairing, and its fingerprint, which the
+	// site answers with: the key is registered once, at pairing (#3000).
+	async function pairedKey() {
+		const db = memoryIndexedDB();
+		const api = window.FFC.TerminalJoin;
+		const made = await api.key(db, webcrypto.subtle);
+		const id = await api.fingerprint(webcrypto.subtle, made.raw);
+		return { db, id };
+	}
+
 	async function registeredKey() {
-		// The key the terminal makes is what the site registers: answer
-		// with its fingerprint.
-		let id = '';
-		const run = joinEnv({}, {
-			'GET self': [200, () => ({ label: 'Gate', bookings: ['certificate_form:12'], schedule: [ENTRY], expires_at: NOW + 86400, expires_label: 'later', join_key: id })],
-			'POST self/join-key': [200, (options) => {
-				const key = JSON.parse(options.body).key;
-				const raw = new Uint8Array(Buffer.from(key.replace(/-/g, '+').replace(/_/g, '/'), 'base64'));
-				return webcrypto.subtle.digest('SHA-256', raw).then((d) => {
-					id = Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
-					return { join_key: id };
-				});
-			}],
-		});
-		return run;
+		const { db, id } = await pairedKey();
+		return joinEnv({ join_key: id }, {
+			'GET self': [200, { label: 'Gate', bookings: ['certificate_form:12'], schedule: [ENTRY], expires_at: NOW + 86400, expires_label: 'later', join_key: id }],
+		}, db);
 	}
 
 	// The key, the fingerprint and the signature come from real WebCrypto,
 	// which settles outside the microtask flushes settle() waits for: wait
 	// for what the step produces instead of a number of flushes.
-	it('registers its key when the site holds another, then offers the code', async () => {
+	it('offers the code once the site holds the key it was paired with, and never sends another', async () => {
 		const { calls } = await registeredKey();
-		expect(node('join-open').hidden).toBe(true);
-		await vi.waitFor(() => expect(calls.find((c) => 'POST' === c[0] && 'self/join-key' === c[1])).toBeTruthy());
-		const posted = calls.find((c) => 'POST' === c[0] && 'self/join-key' === c[1]);
-		expect(posted[2].key).toMatch(/^[A-Za-z0-9_-]{87}$/);
 		await vi.waitFor(() => expect(node('join-open').hidden).toBe(false));
+		expect(calls.some((c) => 'self/join-key' === c[1])).toBe(false);
 	});
 
 	it('shows a signed code the phone opens, and goes back to reading', async () => {
@@ -2403,14 +2420,79 @@ describe('on-site sign-up code (#2968)', () => {
 		expect(node('join-qr').innerHTML).toBe('');
 	});
 
-	it('offers no code for an event that does not take sign-up, or one not open', async () => {
-		const run = joinEnv({ schedule: [{ ...ENTRY, join: false }] }, { 'GET self': [200, { label: 'Gate', bookings: ['certificate_form:12'], schedule: [{ ...ENTRY, join: false }], expires_at: NOW + 86400, expires_label: 'later', join_key: 'whatever' }], 'POST self/join-key': [200, { join_key: 'other' }] });
-		await vi.waitFor(() => expect(run.calls.some((c) => 'self/join-key' === c[1])).toBe(true));
+	it('offers no code for an event that does not take sign-up, or a key the site does not hold', async () => {
+		const { db, id } = await pairedKey();
+		const run = joinEnv({ schedule: [{ ...ENTRY, join: false }], join_key: id }, { 'GET self': [200, { label: 'Gate', bookings: ['certificate_form:12'], schedule: [{ ...ENTRY, join: false }], expires_at: NOW + 86400, expires_label: 'later', join_key: id }] }, db);
+		await vi.waitFor(() => expect(run.calls.some((c) => 'self' === c[1])).toBe(true));
 		await settle();
 		expect(node('join-open').hidden).toBe(true);
 		node('join-open').click();
 		await settle();
 		expect(visible(el)).toEqual(['ready']);
+
+		const other = joinEnv({ join_key: 'not-this-key' }, { 'GET self': [200, { label: 'Gate', bookings: ['certificate_form:12'], schedule: [ENTRY], expires_at: NOW + 86400, expires_label: 'later', join_key: 'not-this-key' }] }, db);
+		await vi.waitFor(() => expect(other.calls.some((c) => 'self' === c[1])).toBe(true));
+		await settle();
+		expect(node('join-open').hidden).toBe(true);
+	});
+});
+
+describe('request proof (#3000)', () => {
+	const STATE = { token: TOKEN, terminal_id: 7, label: 'Gate', bookings: [11], expires_at: NOW + 86400, expires_label: 'later' };
+	const ROUTED = { ...CONFIG, routes: { rest: '/ffc/v1/terminal/', presence: '/ffc/v1/presence/' } };
+	const utf8 = (text) => new TextEncoder().encode(text);
+	const raw = (b64) => new Uint8Array(Buffer.from(b64.replace(/-/g, '+').replace(/_/g, '/'), 'base64'));
+
+	function proofEnv(answer, extra = {}) {
+		const el = markup();
+		const calls = [];
+		const db = memoryIndexedDB();
+		const e = env({
+			storage: memoryStorage({ ffcTerminal: JSON.stringify(STATE), ...extra }),
+			online: () => true,
+			indexedDB: db,
+			join: window.FFC.TerminalJoin,
+			fetch: (url, options) => {
+				const path = url.replace(CONFIG.rest, '');
+				calls.push([options.method, path, options]);
+				return answer(options.method + ' ' + path, calls.length, options);
+			},
+		});
+		const controls = T().start(el, ROUTED, e);
+		return { el, e, db, calls, controls };
+	}
+
+	it('signs every request with the key that cannot leave the browser', async () => {
+		const run = proofEnv(() => respond(200, { label: 'Gate', bookings: [11], schedule: [], expires_at: NOW + 86400, expires_label: 'later' })());
+		await vi.waitFor(() => expect(run.calls.some((c) => 'self' === c[1])).toBe(true));
+		const headers = run.calls.find((c) => 'self' === c[1])[2].headers;
+		expect(headers['X-FFC-Terminal']).toBe(TOKEN);
+		expect(headers['X-FFC-Terminal-Time']).toBe(String(NOW));
+		expect(headers['X-FFC-Terminal-Nonce']).toMatch(/^[A-Za-z0-9_-]{22}$/);
+
+		const made = await window.FFC.TerminalJoin.key(run.db, webcrypto.subtle);
+		const pub = await webcrypto.subtle.importKey('raw', made.raw, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+		const digest = Buffer.from(await webcrypto.subtle.digest('SHA-256', utf8(''))).toString('hex');
+		const text = 'ffc-terminal-request-v1\nGET\n/ffc/v1/terminal/self\n' + digest + '\n' + NOW + '\n' + headers['X-FFC-Terminal-Nonce'];
+		const ok = await webcrypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, raw(headers['X-FFC-Terminal-Signature']), utf8(text));
+		expect(ok).toBe(true);
+	});
+
+	it('signs again once when the site says its clock was off', async () => {
+		let selves = 0;
+		const run = proofEnv((key) => ('GET self' === key && 1 === ++selves ? respond(401, { code: 'ffc_terminal_clock' })() : respond(200, { label: 'Gate', bookings: [11], schedule: [], expires_at: NOW + 86400, expires_label: 'later' })()));
+		await vi.waitFor(() => expect(run.calls.filter((c) => 'self' === c[1]).length).toBe(2));
+		const [first, second] = run.calls.filter((c) => 'self' === c[1]);
+		expect(second[2].headers['X-FFC-Terminal-Nonce']).not.toBe(first[2].headers['X-FFC-Terminal-Nonce']);
+		expect(run.e.storage.getItem('ffcTerminal')).not.toBeNull();
+	});
+
+	it('pairs again when told to, keeping the readings it holds', async () => {
+		const queued = JSON.stringify([{ id: 'q1', code: 'FFP1X', at: NOW, key: 'k1' }]);
+		const run = proofEnv(() => respond(401, { code: 'ffc_terminal_pair_again' })(), { ffcTerminalQueue: queued });
+		await vi.waitFor(() => expect(run.e.storage.getItem('ffcTerminal')).toBeNull());
+		expect(run.e.storage.getItem('ffcTerminalQueue')).toBe(queued);
+		expect(run.el.querySelector('[data-ffc-terminal-part="error"]').textContent).toBe(CONFIG.strings.pairAgain || CONFIG.strings.expired);
 	});
 });
 

@@ -5,6 +5,7 @@ namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
+use FreeFormCertificate\Tests\Support\SignedTerminalRequest;
 use FreeFormCertificate\Audience\AudienceAdminTerminals;
 use FreeFormCertificate\Audience\AudienceOperatorCode;
 use FreeFormCertificate\Audience\AudiencePresenceAttestation;
@@ -44,6 +45,7 @@ class AudienceTerminalPairingTest extends TestCase {
 	use MockeryPHPUnitIntegration;
 
 	private const NOW = 1800000000;
+
 
 	private const OPERATOR = 5;
 
@@ -194,7 +196,7 @@ class AudienceTerminalPairingTest extends TestCase {
 
 	public function test_a_code_pairs_once_and_the_terminal_keeps_a_token_the_site_only_hashes(): void {
 		$code   = AudienceTerminalPairing::create_code( self::OPERATOR, array( 11, 12 ), 'Entrance', self::NOW )['code'];
-		$result = AudienceTerminalPairing::pair( strtolower( $code ), self::DEVICE, self::ADDRESS, self::NOW + 60 );
+		$result = AudienceTerminalPairing::pair( strtolower( $code ), self::DEVICE, self::ADDRESS, self::NOW + 60, SignedTerminalRequest::public_key() );
 
 		$this->assertIsArray( $result );
 		$this->assertMatchesRegularExpression( '/^[a-f0-9]{64}$/', $result['token'] );
@@ -211,13 +213,13 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertSame( 'terminal_paired', ActivityLogBuffer::contexts()[1]['action'] );
 		$this->assertStringNotContainsString( $result['token'], json_encode( ActivityLogBuffer::contexts() ) );
 
-		$again = AudienceTerminalPairing::pair( $code, 'another-terminal-0002', self::ADDRESS, self::NOW + 61 );
+		$again = AudienceTerminalPairing::pair( $code, 'another-terminal-0002', self::ADDRESS, self::NOW + 61, SignedTerminalRequest::public_key() );
 		$this->assertSame( 'ffc_terminal_code_wrong', $again->get_error_code(), 'single use' );
 	}
 
 	public function test_an_operator_chooses_how_long_after_the_last_event_the_terminal_ends(): void {
 		$code   = AudienceTerminalPairing::create_code( self::OPERATOR, array( 11, 12 ), '', self::NOW, 4 )['code'];
-		$result = AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 60 );
+		$result = AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 60, SignedTerminalRequest::public_key() );
 
 		$this->assertSame( AudienceTerminalPairing::booking_end( 12 ) + 4 * HOUR_IN_SECONDS, $result['expires_at'] );
 		$this->assertSame( 4, array_values( $this->tables->pairings )[0]['auto_end_hours'] );
@@ -234,13 +236,13 @@ class AudienceTerminalPairingTest extends TestCase {
 
 	public function test_an_expired_code_does_not_pair(): void {
 		$code = AudienceTerminalPairing::create_code( self::OPERATOR, array( 11 ), '', self::NOW )['code'];
-		$late = AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + AudienceTerminalPairing::CODE_TTL + 1 );
+		$late = AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + AudienceTerminalPairing::CODE_TTL + 1, SignedTerminalRequest::public_key() );
 		$this->assertSame( 'ffc_terminal_code_wrong', $late->get_error_code() );
 		$this->assertSame( 403, $late->get_error_data()['status'] );
 	}
 
 	public function test_a_terminal_without_a_device_id_is_refused_before_anything_counts(): void {
-		$this->assertSame( 'ffc_terminal_device', AudienceTerminalPairing::pair( 'P-AAAA-BBBB-CCCC', 'short', self::ADDRESS, self::NOW )->get_error_code() );
+		$this->assertSame( 'ffc_terminal_device', AudienceTerminalPairing::pair( 'P-AAAA-BBBB-CCCC', 'short', self::ADDRESS, self::NOW, SignedTerminalRequest::public_key() )->get_error_code() );
 		$this->assertSame( array(), $this->transients );
 	}
 
@@ -259,7 +261,7 @@ class AudienceTerminalPairingTest extends TestCase {
 
 		// A correct code is refused while the lock holds.
 		$code = AudienceTerminalPairing::create_code( self::OPERATOR, array( 11 ), '', self::NOW )['code'];
-		$this->assertSame( 'ffc_terminal_locked', AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 600 )->get_error_code() );
+		$this->assertSame( 'ffc_terminal_locked', AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 600, SignedTerminalRequest::public_key() )->get_error_code() );
 
 		$fourth = $this->wrong( self::NOW + 3 + AudienceTerminalLockout::FIRST_LOCK );
 		$this->assertSame( AudienceTerminalLockout::NEXT_LOCK, $fourth->get_error_data()['retry_after'], 'each further error: 30 minutes' );
@@ -275,7 +277,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->wrong( self::NOW );
 		$this->wrong( self::NOW + 1 );
 		$code = AudienceTerminalPairing::create_code( self::OPERATOR, array( 11 ), '', self::NOW )['code'];
-		$this->assertIsArray( AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 2 ) );
+		$this->assertIsArray( AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 2, SignedTerminalRequest::public_key() ) );
 		$this->assertSame( 'ffc_terminal_code_wrong', $this->wrong( self::NOW + 3 )->get_error_code(), 'counting starts over after a pairing' );
 		$this->assertSame( 'ffc_terminal_code_wrong', $this->wrong( self::NOW + 4 )->get_error_code() );
 
@@ -288,16 +290,16 @@ class AudienceTerminalPairingTest extends TestCase {
 	public function test_one_address_may_send_twenty_wrong_codes_an_hour_across_every_device(): void {
 		$start = intdiv( self::NOW, AudienceTerminalLockout::ADDRESS_WINDOW ) * AudienceTerminalLockout::ADDRESS_WINDOW;
 		for ( $i = 1; $i < AudienceTerminalLockout::ADDRESS_MAX; $i++ ) {
-			$result = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', 'device-number-' . str_pad( (string) $i, 4, '0', STR_PAD_LEFT ), self::ADDRESS, $start + $i );
+			$result = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', 'device-number-' . str_pad( (string) $i, 4, '0', STR_PAD_LEFT ), self::ADDRESS, $start + $i, SignedTerminalRequest::public_key() );
 			$this->assertSame( 'ffc_terminal_code_wrong', $result->get_error_code(), "device $i" );
 		}
-		$last = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', 'device-number-0020', self::ADDRESS, $start + 20 );
+		$last = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', 'device-number-0020', self::ADDRESS, $start + 20, SignedTerminalRequest::public_key() );
 		$this->assertSame( 'ffc_terminal_locked', $last->get_error_code() );
 		$this->assertSame( AudienceTerminalLockout::ADDRESS_WINDOW - 20, $last->get_error_data()['retry_after'], 'until the hour turns' );
 
-		$fresh = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', 'brand-new-device-0021', self::ADDRESS, $start + 30 );
+		$fresh = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', 'brand-new-device-0021', self::ADDRESS, $start + 30, SignedTerminalRequest::public_key() );
 		$this->assertSame( 'ffc_terminal_locked', $fresh->get_error_code(), 'a new device id still meets the wall' );
-		$other = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', 'brand-new-device-0021', 'another-address', $start + 30 );
+		$other = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', 'brand-new-device-0021', 'another-address', $start + 30, SignedTerminalRequest::public_key() );
 		$this->assertSame( 'ffc_terminal_code_wrong', $other->get_error_code(), 'other addresses are not affected' );
 	}
 
@@ -317,7 +319,7 @@ class AudienceTerminalPairingTest extends TestCase {
 				'booking' => 3,
 			) : $value
 		);
-		$this->assertSame( 'ffc_terminal_site_limit', AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 5 )->get_error_code() );
+		$this->assertSame( 'ffc_terminal_site_limit', AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 5, SignedTerminalRequest::public_key() )->get_error_code() );
 		$this->assertNull( array_values( $this->tables->pairings )[3]['used_at'], 'still usable once a terminal ends' );
 
 		$this->assertSame(
@@ -351,7 +353,7 @@ class AudienceTerminalPairingTest extends TestCase {
 
 	public function test_an_administrator_ends_any_terminal_and_lists_are_per_operator(): void {
 		$mine   = $this->paired( array( 11 ), self::DEVICE );
-		$theirs = AudienceTerminalPairing::pair( AudienceTerminalPairing::create_code( 8, array( 12 ), '', self::NOW )['code'], 'second-device-0002', self::ADDRESS, self::NOW + 2 );
+		$theirs = AudienceTerminalPairing::pair( AudienceTerminalPairing::create_code( 8, array( 12 ), '', self::NOW )['code'], 'second-device-0002', self::ADDRESS, self::NOW + 2, SignedTerminalRequest::public_key() );
 
 		$this->assertSame( array( $mine['terminal_id'] ), array_column( AudienceTerminalReader::active_terminals( self::NOW + 3, self::OPERATOR ), 'id' ) );
 		$this->assertCount( 2, AudienceTerminalReader::active_terminals( self::NOW + 3 ) );
@@ -446,6 +448,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$paired  = $this->paired( array( 11 ), self::DEVICE );
 		$token   = $paired['token'];
 		$request = \Mockery::mock( 'WP_REST_Request' );
+		SignedTerminalRequest::sign( $request );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturnUsing( static function () use ( &$token ) {
 			return $token;
@@ -456,6 +459,68 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertTrue( $presence->check_terminal_permission( $request ) );
 		$token = str_repeat( 'b', 64 );
 		$this->assertFalse( $presence->check_terminal_permission( $request ) );
+	}
+
+	// A token copied from the tablet works nowhere without the key that
+	// cannot leave its browser (#3000): every terminal route asks for the
+	// proof, and a terminal with no key is told to pair again.
+	public function test_a_copied_token_without_the_key_is_refused_on_every_terminal_route(): void {
+		$paired = $this->paired( array( 11 ), self::DEVICE );
+		$copied = \Mockery::mock( 'WP_REST_Request' );
+		$copied->shouldReceive( 'get_header' )->andReturnUsing( static fn( $name ) => 'X-FFC-Terminal' === $name ? $paired['token'] : '' );
+		$copied->shouldReceive( 'get_method' )->andReturn( 'POST' );
+		$copied->shouldReceive( 'get_route' )->andReturn( '/ffc/v1/terminal/readings' );
+		$copied->shouldReceive( 'get_body' )->andReturn( '{}' );
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+
+		$routes = array();
+		Functions\when( 'register_rest_route' )->alias(
+			static function ( $ns, $route, $args ) use ( &$routes ) {
+				$routes[ $route ] = $args;
+				return true;
+			}
+		);
+		$controller = new AudienceTerminalRestController();
+		$controller->register_routes();
+		$guarded = array();
+		foreach ( $routes as $route => $args ) {
+			foreach ( isset( $args['permission_callback'] ) ? array( $args ) : $args as $endpoint ) {
+				$check = $endpoint['permission_callback'][1] ?? '';
+				if ( in_array( $check, array( 'check_terminal_permission', 'check_queue_permission' ), true ) ) {
+					$guarded[] = $route;
+					$refused   = $controller->{$check}( $copied );
+					$this->assertInstanceOf( \WP_Error::class, $refused, $route );
+					$this->assertSame( 'ffc_terminal_proof', $refused->get_error_code(), $route );
+					$this->assertSame( 401, $refused->get_error_data()['status'] );
+				}
+			}
+		}
+		$this->assertSame( array( '/terminal/readings', '/terminal/sync', '/terminal/unlock', '/terminal/self', '/terminal/self/checkouts', '/terminal/self/events' ), array_values( array_unique( $guarded ) ), 'every route a terminal calls with its token' );
+		$this->assertArrayNotHasKey( '/terminal/self/join-key', $routes, 'the key is set once, at pairing' );
+
+		$presence = new \FreeFormCertificate\Audience\AudiencePresenceRestController();
+		$this->assertFalse( $presence->check_terminal_permission( $copied ), 'the revocation list as well' );
+
+		$signed = \Mockery::mock( 'WP_REST_Request' );
+		$signed->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturn( $paired['token'] );
+		$signed->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
+		SignedTerminalRequest::sign( $signed, 'POST', '/ffc/v1/terminal/readings', '{}' );
+		$this->assertTrue( $controller->check_terminal_permission( $signed ), 'the tablet that holds the key' );
+
+		$this->tables->terminals[ $paired['terminal_id'] ]['join_public_key'] = '';
+		$again = \Mockery::mock( 'WP_REST_Request' );
+		$again->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturn( $paired['token'] );
+		$again->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
+		SignedTerminalRequest::sign( $again, 'POST', '/ffc/v1/terminal/readings', '{}' );
+		$this->assertSame( 'ffc_terminal_pair_again', $controller->check_terminal_permission( $again )->get_error_code(), 'a terminal paired with no key' );
+	}
+
+	public function test_pairing_needs_a_key_the_site_can_use(): void {
+		$code   = AudienceTerminalPairing::create_code( self::OPERATOR, array( 11 ), '', self::NOW )['code'];
+		$result = AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 1, '' );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( 'ffc_terminal_join_key', $result->get_error_code() );
+		$this->assertIsArray( AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + 2, SignedTerminalRequest::public_key() ), 'the code was not spent' );
 	}
 
 	public function test_the_list_never_shows_a_token_or_device_hash(): void {
@@ -566,7 +631,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$code = AudienceTerminalPairing::create_code( self::OPERATOR, array(), '', self::NOW, null, 'loc_a' );
 		$this->assertIsArray( $code );
 		$this->assertSame( array( 41 ), $code['bookings'], 'only the event of an environment linked to the location' );
-		$result = AudienceTerminalPairing::pair( $code['code'], self::DEVICE, self::ADDRESS, self::NOW + 1 );
+		$result = AudienceTerminalPairing::pair( $code['code'], self::DEVICE, self::ADDRESS, self::NOW + 1, SignedTerminalRequest::public_key() );
 		$this->assertIsArray( $result );
 		$this->assertSame( AudienceTerminalLocation::expiry( self::NOW + 1 ), $result['expires_at'], 'it does not end after the event' );
 		$terminal = AudienceTerminalReader::terminal( $result['terminal_id'] );
@@ -740,6 +805,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$token   = $paired['token'];
 		$params  = array();
 		$request = \Mockery::mock( 'WP_REST_Request' );
+		SignedTerminalRequest::sign( $request );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturnUsing( static function () use ( &$token ) {
 			return $token;
@@ -771,7 +837,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$params['code'] = AudienceOperatorCode::issue( 9, time() )['code'];
 		$this->assertSame( 200, $controller->end_self( $request )->get_status() );
 		$this->assertSame( 9, $this->tables->terminals[ $paired['terminal_id'] ]['revoked_by'] );
-		$this->assertFalse( $controller->check_terminal_permission( $request ), 'an ended terminal is no longer paired' );
+		$this->assertInstanceOf( \WP_Error::class, $controller->check_terminal_permission( $request ), 'an ended terminal is no longer paired' );
 	}
 
 	// ---- Event queue (#2746) ---------------------------------------------
@@ -1038,6 +1104,7 @@ class AudienceTerminalPairingTest extends TestCase {
 			'bookings' => array( '42', 41 ),
 		);
 		$request = \Mockery::mock( 'WP_REST_Request' );
+		SignedTerminalRequest::sign( $request );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturnUsing( static function () use ( &$token ) {
 			return $token;
@@ -1076,6 +1143,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$token   = $paired['token'];
 		$params  = array();
 		$request = \Mockery::mock( 'WP_REST_Request' );
+		SignedTerminalRequest::sign( $request );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturnUsing( static function () use ( &$token ) {
 			return $token;
@@ -1158,6 +1226,7 @@ class AudienceTerminalPairingTest extends TestCase {
 			'device'   => self::DEVICE,
 			'bookings' => array( 41 ),
 			'label'    => 'Entrance',
+			'join_key' => SignedTerminalRequest::public_key(),
 		);
 		$this->assertSame( 'ffc_operator_queue_not_allowed', $controller->setup_events( $request )->get_error_code(), 'checking people in is not enough to set a terminal up' );
 		$this->assertSame( 403, $controller->setup( $request )->get_error_data()['status'] );
@@ -1209,7 +1278,7 @@ class AudienceTerminalPairingTest extends TestCase {
 
 	public function test_the_screen_names_each_state_and_shows_an_operator_their_own(): void {
 		$mine   = $this->paired( array( 11 ), self::DEVICE );
-		$theirs = AudienceTerminalPairing::pair( AudienceTerminalPairing::create_code( 8, array( 12 ), '', self::NOW )['code'], 'second-device-0002', self::ADDRESS, self::NOW + 2 );
+		$theirs = AudienceTerminalPairing::pair( AudienceTerminalPairing::create_code( 8, array( 12 ), '', self::NOW )['code'], 'second-device-0002', self::ADDRESS, self::NOW + 2, SignedTerminalRequest::public_key() );
 		$ended  = $this->paired( array( 11 ), 'third-device-0003' );
 		AudienceTerminalPairing::revoke( $ended['terminal_id'], self::OPERATOR, false, self::NOW + 3 );
 
@@ -1459,6 +1528,7 @@ class AudienceTerminalPairingTest extends TestCase {
 		$token   = $paired['token'];
 		$params  = array( 'code' => AudienceOperatorCode::issue( 9, time() )['code'] );
 		$request = \Mockery::mock( 'WP_REST_Request' );
+		SignedTerminalRequest::sign( $request );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
 		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturnUsing( static function () use ( &$token ) {
 			return $token;
@@ -1530,7 +1600,7 @@ class AudienceTerminalPairingTest extends TestCase {
 	 * @return \WP_Error
 	 */
 	private function wrong( int $now ): \WP_Error {
-		$result = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', self::DEVICE, self::ADDRESS, $now );
+		$result = AudienceTerminalPairing::pair( 'P-WRON-GCOD-E000', self::DEVICE, self::ADDRESS, $now, SignedTerminalRequest::public_key() );
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		return $result;
 	}
@@ -1544,7 +1614,7 @@ class AudienceTerminalPairingTest extends TestCase {
 	 */
 	private function paired( array $bookings, string $device ): array {
 		$code   = AudienceTerminalPairing::create_code( self::OPERATOR, $bookings, '', self::NOW )['code'];
-		$result = AudienceTerminalPairing::pair( $code, $device, self::ADDRESS, self::NOW + 1 );
+		$result = AudienceTerminalPairing::pair( $code, $device, self::ADDRESS, self::NOW + 1, SignedTerminalRequest::public_key() );
 		$this->assertIsArray( $result );
 		return $result;
 	}
