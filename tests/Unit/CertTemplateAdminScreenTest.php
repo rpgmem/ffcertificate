@@ -8,11 +8,15 @@ use Brain\Monkey\Functions;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Admin\CertTemplateAdminScreen;
 use FreeFormCertificate\Admin\CertTemplateCpt;
+use FreeFormCertificate\Admin\CertTemplateEditor;
+use FreeFormCertificate\Admin\CertTemplateVisualCopy;
 
 /**
  * Tests for the pool management list-table screen (#865).
  *
  * @covers \FreeFormCertificate\Admin\CertTemplateAdminScreen
+ * @covers \FreeFormCertificate\Admin\CertTemplateEditor
+ * @covers \FreeFormCertificate\Admin\CertTemplateVisualCopy
  */
 class CertTemplateAdminScreenTest extends TestCase {
 
@@ -304,7 +308,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'get_post_meta' )->justReturn( '<div>Body</div>' );
 
 		$html = $this->capture(
-			fn() => ( new CertTemplateAdminScreen() )->render_edit_metabox( $this->pool_post( 5 ) )
+			fn() => ( new CertTemplateEditor() )->render_edit_metabox( $this->pool_post( 5 ) )
 		);
 
 		$this->assertStringContainsString( 'name="ffc_template_html"', $html );
@@ -330,7 +334,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'get_post_meta' )->justReturn( '<p style="font-family: Lobster, Georgia, serif">Body</p>' );
 
 		$html = $this->capture(
-			fn() => ( new CertTemplateAdminScreen() )->render_edit_metabox( $this->pool_post( 5 ) )
+			fn() => ( new CertTemplateEditor() )->render_edit_metabox( $this->pool_post( 5 ) )
 		);
 
 		$this->assertStringContainsString( 'ffc-template-fonts-missing', $html, 'A font the site lacks is named above the editor (#2573).' );
@@ -373,7 +377,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$_POST['ffc_template_html']       = '<div>New body</div>';
 		$_POST['ffc_template_visible']    = '1';
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertContains( array( 5, CertTemplateCpt::META_HTML, '<div>New body</div>' ), $written );
 		$this->assertContains( array( 5, CertTemplateCpt::META_VISIBLE, '1' ), $written );
@@ -402,7 +406,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$_POST['ffc_template_html']       = '<div>Body</div>';
 		$_POST['ffc_template_bg_image']   = 'https://example.com/bg.png';
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertContains( array( 5, CertTemplateCpt::META_BG_IMAGE, 'https://example.com/bg.png' ), $written );
 	}
@@ -428,7 +432,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$_POST['ffc_template_html']       = '<div>Body</div>';
 		$_POST['ffc_template_kind']       = CertTemplateCpt::KIND_APPOINTMENT_RECEIPT;
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertContains( array( 5, CertTemplateCpt::META_KIND, CertTemplateCpt::KIND_APPOINTMENT_RECEIPT ), $written );
 
@@ -456,7 +460,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$_POST['ffc_template_html']       = '<div>Body</div>';
 		$_POST['ffc_template_kind']       = 'bogus';
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		foreach ( $written as $w ) {
 			$this->assertNotSame( CertTemplateCpt::META_KIND, $w[1] );
@@ -479,7 +483,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		);
 
 		$_POST['ffc_cert_template_nonce'] = 'bad';
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertFalse( $updated, 'no write on an invalid nonce' );
 	}
@@ -496,7 +500,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$other            = new \WP_Post();
 		$other->ID        = 9;
 		$other->post_type = 'page';
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 9, $other );
+		( new CertTemplateEditor() )->save_edit_metabox( 9, $other );
 
 		$this->assertFalse( $updated );
 	}
@@ -589,7 +593,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$_POST['ffc_template_html']       = '<div>hacked default</div>';
 		$_POST['ffc_template_visible']    = '1';
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$keys = array_map( static fn( $w ) => $w[1], $written );
 		$this->assertNotContains( CertTemplateCpt::META_HTML, $keys, 'a default HTML is never overwritten' );
@@ -607,7 +611,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'get_post_meta' )->justReturn( '1' ); // is_default true
 
 		$html = $this->capture(
-			fn() => ( new CertTemplateAdminScreen() )->render_edit_metabox( $this->pool_post( 5 ) )
+			fn() => ( new CertTemplateEditor() )->render_edit_metabox( $this->pool_post( 5 ) )
 		);
 
 		$this->assertStringContainsString( 'readonly', $html );
@@ -901,7 +905,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$wrong->base      = 'edit';
 		$wrong->post_type = CertTemplateCpt::POST_TYPE;
 		Functions\when( 'get_current_screen' )->justReturn( $wrong );
-		( new CertTemplateAdminScreen() )->enqueue_edit_assets();
+		( new CertTemplateEditor() )->enqueue_edit_assets();
 		$this->assertNotContains( 'ffc-admin-code-editor', $scripts );
 
 		// The CPT edit screen (post base + our CPT) mounts the shared editor.
@@ -910,7 +914,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$screen->base      = 'post';
 		$screen->post_type = CertTemplateCpt::POST_TYPE;
 		Functions\when( 'get_current_screen' )->justReturn( $screen );
-		( new CertTemplateAdminScreen() )->enqueue_edit_assets();
+		( new CertTemplateEditor() )->enqueue_edit_assets();
 		$this->assertContains( 'ffc-admin-code-editor', $scripts );
 		$this->assertContains( 'ffc-dark-mode', $scripts );
 	}
@@ -1282,7 +1286,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$post              = $this->pool_post( 12 );
 		$post->post_status = 'auto-draft';
 		$_GET['ffc_kind']  = CertTemplateCpt::KIND_APPOINTMENT_RECEIPT;
-		$html              = $this->capture( fn() => ( new CertTemplateAdminScreen() )->render_edit_metabox( $post ) );
+		$html              = $this->capture( fn() => ( new CertTemplateEditor() )->render_edit_metabox( $post ) );
 		unset( $_GET['ffc_kind'] );
 
 		$this->assertStringContainsString( 'name="ffc_template_kind" value="' . CertTemplateCpt::KIND_APPOINTMENT_RECEIPT . '"', $html );
@@ -1304,7 +1308,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$post              = $this->pool_post( 12 );
 		$post->post_status = 'auto-draft';
 		$_GET['ffc_kind']  = 'bogus';
-		$html              = $this->capture( fn() => ( new CertTemplateAdminScreen() )->render_edit_metabox( $post ) );
+		$html              = $this->capture( fn() => ( new CertTemplateEditor() )->render_edit_metabox( $post ) );
 		unset( $_GET['ffc_kind'] );
 
 		$this->assertStringNotContainsString( 'name="ffc_template_kind"', $html );
@@ -1342,7 +1346,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		);
 		Functions\expect( 'update_post_meta' )->never();
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertSame( '', $verified, 'a missing nonce field is verified as the empty string' );
 	}
@@ -1362,7 +1366,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 
 		$_POST['ffc_cert_template_nonce'] = 'n';
 		$_POST['ffc_template_html']       = '<div>x</div>';
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertFalse( $updated, 'a user without the manage cap cannot save a template' );
 	}
@@ -1428,7 +1432,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$_POST['ffc_template_editor'] = 'visual';
 		$_POST['ffc_template_html']   = '<p>ignored</p>';
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertSame( 'visual', $store[ \FreeFormCertificate\Core\VisualLayout::META_EDITOR ] );
 		$this->assertSame( \FreeFormCertificate\Core\VisualLayout::blank(), json_decode( $store[ \FreeFormCertificate\Core\VisualLayout::META_LAYOUT ], true ) );
@@ -1441,7 +1445,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$_POST['ffc_template_layout'] = '{"version":1,"elements":[{"type":"field","token":"{{name}}","x":10,"y":20,"w":300,"h":40}]}';
 		$_POST['ffc_template_html']   = '<script>never read</script>';
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertStringContainsString( '"token": "{{name}}"', $store[ \FreeFormCertificate\Core\VisualLayout::META_LAYOUT ] );
 		$this->assertStringContainsString( 'left:10px;top:20px;width:300px;height:40px', $store[ CertTemplateCpt::META_HTML ] );
@@ -1480,7 +1484,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 			)
 		);
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$stored = \FreeFormCertificate\Core\VisualLayout::validate( $store[ \FreeFormCertificate\Core\VisualLayout::META_LAYOUT ] );
 		$this->assertIsArray( $stored, 'the stored JSON still parses' );
@@ -1505,7 +1509,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		);
 		$_POST['ffc_template_layout'] = '{"version":1,"elements":[{"type":"marquee"}]}';
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertSame( '{"version":1,"elements":[]}', $store[ \FreeFormCertificate\Core\VisualLayout::META_LAYOUT ] );
 		$this->assertSame( '<div class="ffc-visual-page"></div>', $store[ CertTemplateCpt::META_HTML ] );
@@ -1517,7 +1521,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$_POST['ffc_template_layout'] = '{"version":1,"elements":[]}';
 		$_POST['ffc_template_html']   = '<p>Body</p>';
 
-		( new CertTemplateAdminScreen() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
+		( new CertTemplateEditor() )->save_edit_metabox( 5, $this->pool_post( 5 ) );
 
 		$this->assertSame( '<p>Body</p>', $store[ CertTemplateCpt::META_HTML ] );
 		$this->assertArrayNotHasKey( \FreeFormCertificate\Core\VisualLayout::META_LAYOUT, $store );
@@ -1539,7 +1543,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key ) => $meta[ $key ] ?? '' );
 		Functions\when( 'wp_kses_post' )->returnArg();
 
-		$html = $this->capture( fn() => ( new CertTemplateAdminScreen() )->render_edit_metabox( $this->pool_post( 5 ) ) );
+		$html = $this->capture( fn() => ( new CertTemplateEditor() )->render_edit_metabox( $this->pool_post( 5 ) ) );
 
 		// An empty page carries none of the required tags (#2586).
 		$this->assertStringContainsString( 'ffc-ve-required-missing', $html );
@@ -1759,7 +1763,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'esc_html_e' )->alias( static fn( $t ) => print( $t ) );
 		Functions\when( 'post_type_exists' )->justReturn( false );
 
-		$html = $this->capture( fn() => ( new CertTemplateAdminScreen() )->render_properties_metabox() );
+		$html = $this->capture( fn() => ( new CertTemplateEditor() )->render_properties_metabox() );
 
 		foreach ( array( 'text', 'field', 'text field', 'image', 'qr', 'frame', 'html' ) as $types ) {
 			$this->assertStringContainsString( 'data-ffc-ve-for="' . $types . '"', $html );
@@ -1783,7 +1787,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'post_type_exists' )->justReturn( false );
 		$_GET['ffc_converted'] = '1';
 
-		$html = $this->capture( fn() => ( new CertTemplateAdminScreen() )->render_edit_metabox( $this->pool_post( 5 ) ) );
+		$html = $this->capture( fn() => ( new CertTemplateEditor() )->render_edit_metabox( $this->pool_post( 5 ) ) );
 		unset( $_GET['ffc_converted'] );
 
 		$this->assertStringContainsString( 'The template is now an HTML template.', $html );
@@ -1845,7 +1849,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 			)
 		);
 
-		$message = $this->stop_message( fn() => ( new CertTemplateAdminScreen() )->handle_visual_copy() );
+		$message = $this->stop_message( fn() => CertTemplateVisualCopy::handle_visual_copy() );
 		unset( $_GET['post'] );
 
 		$this->assertStringContainsString( 'post.php?post=77&action=edit', $message, 'the new template opens' );
@@ -1863,11 +1867,11 @@ class CertTemplateAdminScreenTest extends TestCase {
 
 	public function test_a_visual_copy_is_refused_for_a_visual_template_or_a_receipt(): void {
 		$written = &$this->visual_copy_stubs( array( \FreeFormCertificate\Core\VisualLayout::META_EDITOR => 'visual' ) );
-		$message = $this->stop_message( fn() => ( new CertTemplateAdminScreen() )->handle_visual_copy() );
+		$message = $this->stop_message( fn() => CertTemplateVisualCopy::handle_visual_copy() );
 		$this->assertStringStartsWith( 'wp_die:', $message );
 
 		$written = &$this->visual_copy_stubs( array( CertTemplateCpt::META_KIND => CertTemplateCpt::KIND_APPOINTMENT_RECEIPT ) );
-		$message = $this->stop_message( fn() => ( new CertTemplateAdminScreen() )->handle_visual_copy() );
+		$message = $this->stop_message( fn() => CertTemplateVisualCopy::handle_visual_copy() );
 		unset( $_GET['post'] );
 		$this->assertStringStartsWith( 'wp_die:', $message );
 		$this->assertSame( array(), $written );
@@ -1877,7 +1881,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$written = &$this->visual_copy_stubs( array() );
 		Functions\when( 'current_user_can' )->justReturn( false );
 
-		$message = $this->stop_message( fn() => ( new CertTemplateAdminScreen() )->handle_visual_copy() );
+		$message = $this->stop_message( fn() => CertTemplateVisualCopy::handle_visual_copy() );
 		unset( $_GET['post'] );
 
 		$this->assertStringStartsWith( 'wp_die:', $message );
@@ -1898,7 +1902,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$actions = ( new CertTemplateAdminScreen() )->row_actions( array(), $this->pool_post( 5 ) );
 		$this->assertStringContainsString( 'action=ffc_visual_copy_cert_template&post=5', $actions['ffc_visual_copy'] );
 
-		$html = $this->capture( fn() => ( new CertTemplateAdminScreen() )->render_edit_metabox( $this->pool_post( 5 ) ) );
+		$html = $this->capture( fn() => ( new CertTemplateEditor() )->render_edit_metabox( $this->pool_post( 5 ) ) );
 		$this->assertStringContainsString( 'action=ffc_visual_copy_cert_template&post=5', $html );
 		$this->assertStringContainsString( 'Create visual version', $html );
 		// Measured in the browser when it can be (#2606), on both links.
@@ -1926,7 +1930,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		);
 		$_POST = $post + array( 'post' => '5' );
 		try {
-			( new CertTemplateAdminScreen() )->$method();
+			CertTemplateVisualCopy::$method();
 		} catch ( \RuntimeException $e ) {
 			return json_decode( $e->getMessage(), true );
 		} finally {
@@ -2058,7 +2062,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 			}
 		);
 
-		$html = $this->capture( fn() => ( new CertTemplateAdminScreen() )->render_edit_metabox( $this->pool_post( 5 ) ) );
+		$html = $this->capture( fn() => ( new CertTemplateEditor() )->render_edit_metabox( $this->pool_post( 5 ) ) );
 
 		$this->assertStringContainsString( 'Visual version created', $html );
 		$this->assertStringContainsString( 'Converted to elements (1)', $html );
