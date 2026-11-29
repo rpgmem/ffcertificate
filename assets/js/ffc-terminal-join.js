@@ -13,7 +13,7 @@
  * big-endian, sent as base64url in the `ffc_join` query argument. The
  * signature covers `FFC-TERMINAL-JOIN\0` followed by the first 14 bytes.
  *
- * Exposes window.FFCTerminalJoin; every helper takes what it needs, so the
+ * Exposes window.FFC.TerminalJoin; every helper takes what it needs, so the
  * tests give it their own WebCrypto and IndexedDB.
  */
 (function (root) {
@@ -247,7 +247,8 @@
             '<rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
     }
 
-    root.FFCTerminalJoin = {
+    root.FFC = root.FFC || {};
+    root.FFC.TerminalJoin = {
         ROTATION: ROTATION,
         body: body,
         b64url: b64url,

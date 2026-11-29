@@ -47,18 +47,18 @@ describe('Export CSV on the readings screen', () => {
 
 	it('sends empty filters when the screen has none', () => {
 		const { el } = button({ 'data-result': '', 'data-search': '' });
-		expect(window.FFCCertificateReadings.startData(el)).toEqual({ form_id: '12', result: '', s: '' });
+		expect(window.FFC.CertificateReadings.startData(el)).toEqual({ form_id: '12', result: '', s: '' });
 	});
 
 	it('does nothing without the export engine or a nonce', () => {
 		const { el } = button();
 		if (window.FFC) { delete window.FFC.BatchedExport; }
-		expect(window.FFCCertificateReadings.exportCsv(el)).toBe(false);
+		expect(window.FFC.CertificateReadings.exportCsv(el)).toBe(false);
 
 		window.FFC = window.FFC || {};
 		window.FFC.BatchedExport = { run: vi.fn() };
 		window.ffcCertificateReadings.nonce = '';
-		expect(window.FFCCertificateReadings.exportCsv(el)).toBe(false);
+		expect(window.FFC.CertificateReadings.exportCsv(el)).toBe(false);
 		expect(window.FFC.BatchedExport.run).not.toHaveBeenCalled();
 	});
 

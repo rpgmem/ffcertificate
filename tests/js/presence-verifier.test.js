@@ -15,7 +15,7 @@ beforeAll(() => {
 	loadScript('assets/js/ffc-presence-verifier.js');
 });
 
-const V = () => window.FFCPresenceVerifier;
+const V = () => window.FFC.PresenceVerifier;
 const options = (extra = {}) => ({ now: NOW, keys: { p1: SITE_KEY }, revoked: [], subtle: webcrypto.subtle, ...extra });
 
 describe('presence verifier', () => {

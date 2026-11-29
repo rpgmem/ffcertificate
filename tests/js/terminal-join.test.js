@@ -7,7 +7,7 @@ import { webcrypto } from 'node:crypto';
 import { loadScript } from './helpers.js';
 import { memoryIndexedDB } from './memory-indexeddb.js';
 
-const J = () => window.FFCTerminalJoin;
+const J = () => window.FFC.TerminalJoin;
 const subtle = webcrypto.subtle;
 
 beforeAll(() => {

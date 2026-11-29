@@ -82,7 +82,7 @@ final class SignedQrVerifierTest extends TestCase {
 
 		$html = SignedQrVerifier::standalone_html();
 
-		$this->assertStringContainsString( 'window.FFCSignedQr', $html, 'The verifier script is inline.' );
+		$this->assertStringContainsString( 'window.FFC.SignedQr', $html, 'The verifier script is inline.' );
 		foreach ( $stored['keys'] as $key ) {
 			$this->assertStringContainsString( (string) $key['public'], $html );
 			$this->assertStringNotContainsString( (string) $key['secret'], $html );

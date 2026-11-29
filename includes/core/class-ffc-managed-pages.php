@@ -44,11 +44,11 @@ final class ManagedPages {
 	 * the slug WordPress gives it (#2690). The caller stores the id under its
 	 * own option, written as a literal so the option-write guard sees it.
 	 *
-	 * @param string $slug      Page slug, e.g. `valid`.
-	 * @param string $title     Translated page title.
-	 * @param string       $shortcode The page body, e.g. `[ffc_verification]`.
-	 * @param list<string> $aliases   Other tags that count as the same shortcode,
-	 *                                e.g. a name it had before a rename.
+	 * @param string   $slug      Page slug, e.g. `valid`.
+	 * @param string   $title     Translated page title.
+	 * @param string   $shortcode The page body, e.g. `[ffc_verification]`.
+	 * @param string[] $aliases   Other tags that count as the same shortcode,
+	 *                            e.g. a name it had before a rename.
 	 * @return int The page id, or 0 when none could be created.
 	 */
 	public static function ensure( string $slug, string $title, string $shortcode, array $aliases = array() ): int {
@@ -87,9 +87,9 @@ final class ManagedPages {
 	/**
 	 * Whether a page is published and holds the shortcode `$shortcode` names.
 	 *
-	 * @param \WP_Post     $page      Existing page at the slug.
-	 * @param string       $shortcode The page body the caller would create, e.g. `[ffc_verification]`.
-	 * @param list<string> $aliases   Other tags that count as the same shortcode.
+	 * @param \WP_Post $page      Existing page at the slug.
+	 * @param string   $shortcode The page body the caller would create, e.g. `[ffc_verification]`.
+	 * @param string[] $aliases   Other tags that count as the same shortcode.
 	 * @return bool
 	 */
 	private static function hosts( \WP_Post $page, string $shortcode, array $aliases ): bool {

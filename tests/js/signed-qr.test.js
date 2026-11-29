@@ -46,9 +46,9 @@ function tampered(signed) {
 	return Buffer.from(text, 'utf8').toString('base64url') + '.' + signature;
 }
 
-describe('FFCSignedQr.verify', () => {
+describe('FFC.SignedQr.verify', () => {
 	it('accepts the full payload PHP signed, accents and escaped separators included', async () => {
-		const result = await window.FFCSignedQr.verify(vector.full.s, keys);
+		const result = await window.FFC.SignedQr.verify(vector.full.s, keys);
 
 		expect(result.state).toBe('valid');
 		expect(result.fields).toMatchObject({
@@ -64,14 +64,14 @@ describe('FFCSignedQr.verify', () => {
 	});
 
 	it('accepts the compact payload', async () => {
-		const result = await window.FFCSignedQr.verify(vector.compact.s, keys);
+		const result = await window.FFC.SignedQr.verify(vector.compact.s, keys);
 
 		expect(result.state).toBe('valid');
 		expect(result.fields).toMatchObject({ mode: 'compact', code: 'A1B2C3D4E5F6', hash: vector.hash });
 	});
 
 	it('refuses a payload changed after signing', async () => {
-		const result = await window.FFCSignedQr.verify(tampered(vector.full.s), keys);
+		const result = await window.FFC.SignedQr.verify(tampered(vector.full.s), keys);
 
 		expect(result.state).toBe('invalid');
 	});
@@ -79,11 +79,11 @@ describe('FFCSignedQr.verify', () => {
 	it('refuses a signature made by another key', async () => {
 		const other = { k1: Buffer.alloc(32, 9).toString('base64url') };
 
-		expect((await window.FFCSignedQr.verify(vector.full.s, other)).state).toBe('invalid');
+		expect((await window.FFC.SignedQr.verify(vector.full.s, other)).state).toBe('invalid');
 	});
 
 	it('names a key the site does not have as unknown', async () => {
-		expect((await window.FFCSignedQr.verify(vector.full.s, { k2: vector.public })).state).toBe('unknown_key');
+		expect((await window.FFC.SignedQr.verify(vector.full.s, { k2: vector.public })).state).toBe('unknown_key');
 	});
 
 	it.each([
@@ -92,33 +92,33 @@ describe('FFCSignedQr.verify', () => {
 		['a short signature', vector.full.s.split('.')[0] + '.AAAA'],
 		['an unknown version', Buffer.from('v9|k1|x|y|z').toString('base64url') + '.' + vector.full.s.split('.')[1]],
 	])('reads %s as malformed', async (_label, signed) => {
-		expect((await window.FFCSignedQr.verify(signed, keys)).state).toBe('malformed');
+		expect((await window.FFC.SignedQr.verify(signed, keys)).state).toBe('malformed');
 	});
 });
 
-describe('FFCSignedQr.signedFrom', () => {
+describe('FFC.SignedQr.signedFrom', () => {
 	it('reads the signed value from a whole link', () => {
 		const link = 'https://example.test/valid/#token=abc&s=' + vector.compact.s;
 
-		expect(window.FFCSignedQr.signedFrom(link)).toBe(vector.compact.s);
+		expect(window.FFC.SignedQr.signedFrom(link)).toBe(vector.compact.s);
 	});
 
 	it('reads it from a fragment, and returns empty for a link with none', () => {
-		expect(window.FFCSignedQr.signedFrom('#token=abc&s=xyz.def')).toBe('xyz.def');
-		expect(window.FFCSignedQr.signedFrom('https://example.test/valid/#token=abc')).toBe('');
+		expect(window.FFC.SignedQr.signedFrom('#token=abc&s=xyz.def')).toBe('xyz.def');
+		expect(window.FFC.SignedQr.signedFrom('https://example.test/valid/#token=abc')).toBe('');
 	});
 });
 
-describe('FFCSignedQr.split', () => {
+describe('FFC.SignedQr.split', () => {
 	it('undoes the escape of the separator and the backslash', () => {
-		expect(window.FFCSignedQr.split('a\\|b|c\\\\|d')).toEqual(['a|b', 'c\\', 'd']);
+		expect(window.FFC.SignedQr.split('a\\|b|c\\\\|d')).toEqual(['a|b', 'c\\', 'd']);
 	});
 });
 
-describe('FFCSignedQr.describe', () => {
+describe('FFC.SignedQr.describe', () => {
 	it('lists what was signed', async () => {
-		const result = await window.FFCSignedQr.verify(vector.full.s, keys);
-		const d = window.FFCSignedQr.describe(result, strings, vector.hash);
+		const result = await window.FFC.SignedQr.verify(vector.full.s, keys);
+		const d = window.FFC.SignedQr.describe(result, strings, vector.hash);
 
 		expect(d.tone).toBe('success');
 		expect(d.title).toBe('Signed by the issuer');
@@ -127,40 +127,40 @@ describe('FFCSignedQr.describe', () => {
 	});
 
 	it('warns when the site now holds a different record', async () => {
-		const result = await window.FFCSignedQr.verify(vector.compact.s, keys);
-		const d = window.FFCSignedQr.describe(result, strings, 'f'.repeat(64));
+		const result = await window.FFC.SignedQr.verify(vector.compact.s, keys);
+		const d = window.FFC.SignedQr.describe(result, strings, 'f'.repeat(64));
 
 		expect(d.tone).toBe('warning');
 		expect(d.title).toBe('Changed after issue');
 	});
 
 	it('says plainly when nothing was checked', () => {
-		const d = window.FFCSignedQr.describe({ state: 'unsupported', fields: null }, strings, '');
+		const d = window.FFC.SignedQr.describe({ state: 'unsupported', fields: null }, strings, '');
 
 		expect(d.tone).toBe('info');
 		expect(d.lines).toEqual(['unsupported text']);
 	});
 });
 
-describe('FFCSignedQr.formatDate', () => {
+describe('FFC.SignedQr.formatDate', () => {
 	const dates = {
 		date: 'j \\d\\e F \\d\\e Y',
 		months: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
 	};
 
 	it('prints the payload date in the plugin format, offline (#2676)', () => {
-		expect(window.FFCSignedQr.formatDate('2026-03-05', { date: 'd/m/Y' })).toBe('05/03/2026');
-		expect(window.FFCSignedQr.formatDate('2026-03-05', dates)).toBe('5 de março de 2026');
+		expect(window.FFC.SignedQr.formatDate('2026-03-05', { date: 'd/m/Y' })).toBe('05/03/2026');
+		expect(window.FFC.SignedQr.formatDate('2026-03-05', dates)).toBe('5 de março de 2026');
 	});
 
 	it('keeps the canonical date when there is no format or it is not a date', () => {
-		expect(window.FFCSignedQr.formatDate('2026-03-05')).toBe('2026-03-05');
-		expect(window.FFCSignedQr.formatDate('soon', { date: 'd/m/Y' })).toBe('soon');
+		expect(window.FFC.SignedQr.formatDate('2026-03-05')).toBe('2026-03-05');
+		expect(window.FFC.SignedQr.formatDate('soon', { date: 'd/m/Y' })).toBe('soon');
 	});
 
 	it('is what the result lists as the issue date', async () => {
-		const result = await window.FFCSignedQr.verify(vector.full.s, keys);
-		const d = window.FFCSignedQr.describe(result, strings, vector.hash, { date: 'Y.m.d' });
+		const result = await window.FFC.SignedQr.verify(vector.full.s, keys);
+		const d = window.FFC.SignedQr.describe(result, strings, vector.hash, { date: 'Y.m.d' });
 
 		expect(d.lines).toContain('Issued on: ' + result.fields.date.replace(/-/g, '.'));
 	});

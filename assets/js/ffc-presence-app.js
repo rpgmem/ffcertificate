@@ -12,7 +12,7 @@
  * The QR itself is drawn by the vendored Nayuki encoder (`qrcodegen`), in
  * alphanumeric mode, over Base45 text.
  *
- * Exposes window.FFCPresence; the pure helpers are there for the tests.
+ * Exposes window.FFC.Presence; the pure helpers are there for the tests.
  */
 (function (root) {
     'use strict';
@@ -1107,7 +1107,8 @@
         return apps;
     }
 
-    root.FFCPresence = {
+    root.FFC = root.FFC || {};
+    root.FFC.Presence = {
         PREFIX: PREFIX,
         ROTATION: ROTATION,
         clockOffset: clockOffset,

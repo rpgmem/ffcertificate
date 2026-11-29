@@ -20,7 +20,7 @@ beforeAll(() => {
 	loadScript('assets/js/ffc-presence-app.js');
 });
 
-const P = () => window.FFCPresence;
+const P = () => window.FFC.Presence;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const settle = async () => { for (let i = 0; i < 20; i++) { await flush(); } };
 

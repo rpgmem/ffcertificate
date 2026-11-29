@@ -60,7 +60,7 @@ describe('app agenda screen', () => {
 	it('draws upcoming day cards in order, today highlighted, cancelled left out', async () => {
 		const el = markup();
 		const fetch = fetchBoth();
-		window.FFCAppAgenda.boot({ fetch, presenceUrl: 'https://example.org/app/s/presence/' });
+		window.FFC.AppAgenda.boot({ fetch, presenceUrl: 'https://example.org/app/s/presence/' });
 		await settle();
 		expect(fetch).toHaveBeenCalledTimes(2);
 		expect(fetch.mock.calls[0][1].headers['X-WP-Nonce']).toBe('n');
@@ -79,7 +79,7 @@ describe('app agenda screen', () => {
 
 	it('folds the past with its count, attendance chip and open form', async () => {
 		const el = markup();
-		window.FFCAppAgenda.boot({ fetch: fetchBoth(), presenceUrl: 'x' });
+		window.FFC.AppAgenda.boot({ fetch: fetchBoth(), presenceUrl: 'x' });
 		await settle();
 		const past = el.querySelector('[data-ffc-app-part="past"]');
 		expect(past.hidden).toBe(false);
@@ -92,7 +92,7 @@ describe('app agenda screen', () => {
 
 	it('switches to Book from its tab, and lists the calendars', async () => {
 		const el = markup();
-		window.FFCAppAgenda.boot({ fetch: fetchBoth(), presenceUrl: 'x' });
+		window.FFC.AppAgenda.boot({ fetch: fetchBoth(), presenceUrl: 'x' });
 		await settle();
 		expect(el.querySelector('[data-ffc-app-part="new"]'), 'the Book tab is the one way in').toBeNull();
 		el.querySelector('[data-ffc-app-view="book"]').click();
@@ -110,19 +110,19 @@ describe('app agenda screen', () => {
 		window.ffcAppAgenda.book = [];
 		let el = markup();
 		const fetch = vi.fn(() => reply(200, { bookings: [] }));
-		window.FFCAppAgenda.boot({ fetch, presenceUrl: 'x' });
+		window.FFC.AppAgenda.boot({ fetch, presenceUrl: 'x' });
 		await settle();
 		expect(fetch).toHaveBeenCalledTimes(1);
 		expect(el.querySelector('[data-ffc-app-part="status"]').textContent).toBe('empty');
 		expect(el.querySelector('[data-ffc-app-part="book"]').textContent).toBe('no book');
 
 		el = markup();
-		window.FFCAppAgenda.boot({ fetch: () => reply(500, null), presenceUrl: 'x' });
+		window.FFC.AppAgenda.boot({ fetch: () => reply(500, null), presenceUrl: 'x' });
 		await settle();
 		expect(el.querySelector('[data-ffc-app-part="status"]').textContent).toBe('failed');
 
 		delete window.ffcAppAgenda;
-		expect(window.FFCAppAgenda.boot()).toEqual([]);
+		expect(window.FFC.AppAgenda.boot()).toEqual([]);
 	});
 
 	it('draws a certificate form on its day with Show my QR, the ticket note and the consent before the button (#2893)', async () => {
@@ -131,7 +131,7 @@ describe('app agenda screen', () => {
 			{ date: '2026-11-24', title: 'Workshop', when: '14:00–17:00', issued: true, ticket: false, consent: '', terms: '' },
 		];
 		const el = markup();
-		window.FFCAppAgenda.boot({ fetch: fetchBoth(), presenceUrl: 'https://example.org/app/s/presence/', certificatesUrl: 'https://example.org/app/s/certificates/' });
+		window.FFC.AppAgenda.boot({ fetch: fetchBoth(), presenceUrl: 'https://example.org/app/s/presence/', certificatesUrl: 'https://example.org/app/s/certificates/' });
 		await settle();
 		const cards = Array.from(el.querySelectorAll('[data-ffc-app-part="list"] > li'));
 		const seminar = cards.find((c) => 'Seminar' === c.querySelector('h3').textContent);
@@ -160,7 +160,7 @@ describe('app agenda screen', () => {
 			{ date: '2026-11-21', title: 'Reading workshop', when: '08:00–23:59', issued: false, awaiting: true, ticket: true, consent: 'I accept', terms: '' },
 		];
 		const el = markup();
-		window.FFCAppAgenda.boot({ fetch: fetchBoth(), presenceUrl: 'https://example.org/app/s/presence/', certificatesUrl: 'https://example.org/app/s/certificates/' });
+		window.FFC.AppAgenda.boot({ fetch: fetchBoth(), presenceUrl: 'https://example.org/app/s/presence/', certificatesUrl: 'https://example.org/app/s/certificates/' });
 		await settle();
 		const card = Array.from(el.querySelectorAll('[data-ffc-app-part="list"] > li')).find((c) => 'Reading workshop' === c.querySelector('h3').textContent);
 		expect(card.querySelector('.ffc-app-agenda-chip-warning').textContent).toBe('To complete');
@@ -172,8 +172,8 @@ describe('app agenda screen', () => {
 	});
 
 	it('reads a wall-clock date without a timezone shift', () => {
-		const d = window.FFCAppAgenda.wallDate('2026-01-01');
+		const d = window.FFC.AppAgenda.wallDate('2026-01-01');
 		expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 0, 1]);
-		expect(window.FFCAppAgenda.wallDate('')).toBeNull();
+		expect(window.FFC.AppAgenda.wallDate('')).toBeNull();
 	});
 });

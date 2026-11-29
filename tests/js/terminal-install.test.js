@@ -18,7 +18,7 @@ beforeAll(() => {
 	loadScript('assets/js/ffc-terminal-install.js');
 });
 
-const T = () => window.FFCTerminalInstall;
+const T = () => window.FFC.TerminalInstall;
 
 function fakeWindow({ media = [], nav = {}, storage = null } = {}) {
 	const listeners = {};

@@ -14,7 +14,7 @@
  * classes `AudiencePresenceCode`, `AudiencePresenceAttestation` and
  * `AudiencePresenceTicket`.
  *
- * Exposes window.FFCPresenceVerifier.
+ * Exposes window.FFC.PresenceVerifier.
  */
 (function (root) {
     'use strict';
@@ -353,7 +353,8 @@
             });
     }
 
-    root.FFCPresenceVerifier = {
+    root.FFC = root.FFC || {};
+    root.FFC.PresenceVerifier = {
         PREFIX: PREFIX,
         base45: base45,
         verify: verify

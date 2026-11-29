@@ -36,7 +36,8 @@ final class RecruitmentNoticesRestController {
 	 * Hook callback for `rest_api_init`.
 	 *
 	 * @param string $ns The namespace to register under (#2994: `ffc/v1`, and the
-	 *                   pre-7.0.0 `ffc/v1` while its alias lasts).
+	 *                   pre-7.0.0 `ffcertificate/v1` while its alias lasts).
+	 * @phpstan-param non-falsy-string $ns
 	 * @return void
 	 */
 	public function register_routes( string $ns = self::NAMESPACE ): void {

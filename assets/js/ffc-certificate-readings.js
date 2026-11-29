@@ -57,7 +57,8 @@
         return true;
     }
 
-    root.FFCCertificateReadings = { startData: startData, exportCsv: exportCsv };
+    root.FFC = root.FFC || {};
+    root.FFC.CertificateReadings = { startData: startData, exportCsv: exportCsv };
 
     if (root.document) {
         root.document.addEventListener('click', function (event) {
