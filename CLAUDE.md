@@ -272,7 +272,7 @@ Two properties they share, and both are load-bearing. Every one carries a **self
 - **Process-isolation guard** (`ProcessIsolationScopeTest`) — a test that runs in its own process says why beside the annotation, and the registers only shrink.
 - **Bootstrap-constant guard** (`BootstrapConstantRedefinitionTest`) — no test file redefines a constant the bootstrap defines.
 - **Fake-credential guard** (`FakeCredentialStandardTest`) — every credential-like literal in tests, scripts and workflows starts with `fake-`.
-- **Instruction-file reference guard** (`ClaudeRulesReferenceTest`) — every rule file is path-scoped to files that exist, `CLAUDE.md` names it, and every `` `file` "Section" `` reference resolves.
+- **Instruction-file reference guard** (`ClaudeRulesReferenceTest`) — every rule file is path-scoped to files that exist, `CLAUDE.md` names every rule file, skill and agent, an agent's model is a valid one, and every `` `file` "Section" `` reference resolves, the skills' and agents' included.
 - **Naming-convention guard** (`NamingConventionTest`) — hooks, options, shortcodes, meta keys and the REST namespace are `ffc_` / `ffc/v1`; the one browser global is `window.FFC`; `ffcertificate` stays only where it names the plugin itself.
 - **Inline-handler guard** (`InlineEventHandlerTest`) — no `onclick=`-style attribute: a `data-ffc-*` attribute and one delegated listener.
 - **File-naming guard** (`FileNamingTest`) — one declaration per file, named `class-ffc-<kebab>.php` (or `interface-…`), loaded only by the autoloader.

@@ -5,7 +5,7 @@ description: Add, change or remove a translatable string in this plugin — the 
 
 # Changing a translatable string
 
-The rules behind this are in `CLAUDE.md` (the language rule, and the catalogue-agreement and source-coverage guards in "The guards").
+The rules behind this are in `CLAUDE.md` (the language rule, and the catalogue-agreement and source-coverage guards in `CLAUDE.md` "The guards").
 
 ## 1. The source string
 
