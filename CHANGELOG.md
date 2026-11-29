@@ -105,6 +105,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The terminal asks each target what it offers** (#2981). The pairing list and the sign-up note reach certificate forms and bookings through their shared contract, and the registry builds each target once per request instead of once per reading.
 - A check-out time typed by hand is read by one parser for bookings and forms, and a form's check-out by hand carries the short name the terminal shows (#2981).
 
+### Removed
+
+- ⚠ **Forms API: the date fields deprecated in 6.44.0 are gone, which is why this release is a major version** (#2987). `submission_date` and `revoked_at` (unix seconds), the appointment's `created_at` and the form's `date` and `modified` (site-local, no offset) left the REST responses; read their `_iso` twins, in ISO 8601 with the site's offset.
+
 ### Security
 
 - **Verification refuses a code whose prefix names no document**, before any lookup and with the answer a wrong code gets, on the page, without JavaScript and in the REST `verify` route. Only C, R and A are looked up, so a `P-` terminal pairing code, which is a credential, never reaches the verification lookups (#2739).

@@ -312,6 +312,10 @@ class SubmissionVerifyRestControllerTest extends TestCase {
 
 		$result = $ctrl->verify_certificate( $request );
 
+		// Only the ISO 8601 date remains; the unix-seconds twin left in 7.0.0 (#2987).
+		$this->assertArrayHasKey( 'submission_date_iso', $result['certificate'] );
+		$this->assertArrayNotHasKey( 'submission_date', $result['certificate'] );
+
 		$data = $result['certificate']['data'];
 		// PII keys inside the public /verify blob are masked; non-PII survives.
 		$this->assertStringContainsString( '*', $data['cpf'] );
@@ -419,7 +423,9 @@ class SubmissionVerifyRestControllerTest extends TestCase {
 		$result = $ctrl->verify_certificate( $request );
 		$this->assertSame( 'This certificate was revoked on 01/01/2026.', $result->get_error_message() );
 		$this->assertSame( 410, $result->get_error_data()['status'] );
-		$this->assertSame( 1767225600, $result->get_error_data()['revoked_at'] );
+		// Only the ISO 8601 date remains; the unix-seconds twin left in 7.0.0 (#2987).
+		$this->assertArrayNotHasKey( 'revoked_at', $result->get_error_data() );
+		$this->assertArrayHasKey( 'revoked_at_iso', $result->get_error_data() );
 	}
 
 	/**

@@ -849,6 +849,9 @@ class AppointmentRestControllerTest extends TestCase {
 		// A caller who is not the booker gets the address masked (#1863).
 		$this->assertSame( 'j***@example.com', $result['email'] );
 		$this->assertSame( '*********88', $result['phone'] );
+		// Only the ISO 8601 date remains; the site-local twin left in 7.0.0 (#2987).
+		$this->assertArrayHasKey( 'created_at_iso', $result );
+		$this->assertArrayNotHasKey( 'created_at', $result );
 	}
 
 	/**

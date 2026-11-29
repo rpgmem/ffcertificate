@@ -293,10 +293,7 @@ class FormRestController {
 					'id'           => $form->ID,
 					'title'        => $form->post_title,
 					'status'       => $form->post_status,
-					// @removal 6.46.0 -- `date` / `modified` as site-local DATETIMEs with no offset; the `_iso` pair replaces them (#2342).
-					'date'         => $form->post_date,
 					'date_iso'     => \FreeFormCertificate\Core\DateFormatter::iso8601( $form->post_date ),
-					'modified'     => $form->post_modified,
 					'modified_iso' => \FreeFormCertificate\Core\DateFormatter::iso8601( $form->post_modified ),
 					'link'         => get_permalink( $form->ID ),
 				);
@@ -401,10 +398,7 @@ class FormRestController {
 				'id'           => $form->ID,
 				'title'        => $form->post_title,
 				'status'       => $form->post_status,
-				// @removal 6.46.0 -- `date` / `modified` as site-local DATETIMEs with no offset; the `_iso` pair replaces them (#2342).
-				'date'         => $form->post_date,
 				'date_iso'     => \FreeFormCertificate\Core\DateFormatter::iso8601( $form->post_date ),
-				'modified'     => $form->post_modified,
 				'modified_iso' => \FreeFormCertificate\Core\DateFormatter::iso8601( $form->post_modified ),
 				'link'         => get_permalink( $form->ID ),
 			);
