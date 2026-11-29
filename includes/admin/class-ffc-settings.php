@@ -41,6 +41,14 @@ class Settings {
 	public const MENU_SLUG = 'ffc-settings';
 
 	/**
+	 * Tab ids that were renamed, old id => current id, so a bookmarked
+	 * `?tab=` still opens the tab it named (#2990: `modulos` became `modules`).
+	 *
+	 * @removal 7.2.0
+	 */
+	private const RENAMED_TABS = array( 'modulos' => 'modules' );
+
+	/**
 	 * Tabs.
 	 *
 	 * @var array<string, object>
@@ -198,7 +206,7 @@ class Settings {
 			'certificates'    => '\\FreeFormCertificate\\Settings\\Tabs\\TabCertificates',
 			'templates'       => '\\FreeFormCertificate\\Settings\\Tabs\\TabTemplates',
 			'reregistration'  => '\\FreeFormCertificate\\Settings\\Tabs\\TabReregistration',
-			'modulos'         => '\\FreeFormCertificate\\Settings\\Tabs\\TabModulos',
+			'modules'         => '\\FreeFormCertificate\\Settings\\Tabs\\TabModules',
 			'smtp'            => '\\FreeFormCertificate\\Settings\\Tabs\\TabSMTP',
 			'email_model'     => '\\FreeFormCertificate\\Settings\\Tabs\\TabEmailModel',
 			'email_texts'     => '\\FreeFormCertificate\\Settings\\Tabs\\TabEmailTexts',
@@ -600,6 +608,7 @@ class Settings {
 	 */
 	private function resolve_active_tab( array $visible_tabs ): string {
 		$requested = RequestInput::get_get_key( 'tab' );
+		$requested = self::RENAMED_TABS[ $requested ] ?? $requested;
 		if ( '' !== $requested && isset( $visible_tabs[ $requested ] ) ) {
 			return $requested;
 		}

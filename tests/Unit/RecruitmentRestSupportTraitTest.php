@@ -7,15 +7,15 @@ use Brain\Monkey;
 use Brain\Monkey\Functions;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
-use FreeFormCertificate\Recruitment\RecruitmentRestSupport;
+use FreeFormCertificate\Recruitment\RecruitmentRestSupportTrait;
 
 /**
- * Tests for the RecruitmentRestSupport trait — permission gates + WP_Error
+ * Tests for the RecruitmentRestSupportTrait trait — permission gates + WP_Error
  * envelope helpers shared by every domain REST controller under
  * ffcertificate/v1/recruitment. The messages come from the real
  * RecruitmentErrorMessages (#2119).
  *
- * @covers \FreeFormCertificate\Recruitment\RecruitmentRestSupport
+ * @covers \FreeFormCertificate\Recruitment\RecruitmentRestSupportTrait
  */
 class RecruitmentRestSupportTraitTest extends TestCase {
 
@@ -42,7 +42,7 @@ class RecruitmentRestSupportTraitTest extends TestCase {
 		Functions\when( 'is_user_logged_in' )->justReturn( false );
 
 		$this->host = new class() {
-			use RecruitmentRestSupport;
+			use RecruitmentRestSupportTrait;
 
 			public function call_wp_error_from_envelope( array $errors, int $status ): \WP_Error {
 				return $this->wp_error_from_envelope( $errors, $status );

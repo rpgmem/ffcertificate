@@ -42,7 +42,7 @@ $all_post_types = get_post_types( array( 'public' => true ), 'objects' );
 		printf(
 			/* translators: %s: link to the Modules settings tab */
 			esc_html__( 'Enable or disable this module in the %s tab.', 'ffcertificate' ),
-			'<a href="' . esc_url( admin_url( 'admin.php?page=ffc-settings&tab=modulos' ) ) . '">' . esc_html__( 'Modules', 'ffcertificate' ) . '</a>'
+			'<a href="' . esc_url( admin_url( 'admin.php?page=ffc-settings&tab=modules' ) ) . '">' . esc_html__( 'Modules', 'ffcertificate' ) . '</a>'
 		);
 		?>
 	</p>

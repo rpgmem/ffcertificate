@@ -661,8 +661,6 @@ $inputs.each(function() {
         refreshCaptcha: UI.refreshCaptcha
     };
     
-    window.FFCRateLimit = RateLimit;
-
     // console.log('[FFC Frontend Helpers] Module loaded v3.0.0');
 
 })(jQuery, window);

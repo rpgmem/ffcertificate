@@ -379,6 +379,15 @@ Two traps. **PHPUnit reads an annotation anywhere in a docblock, prose included*
 #### Instruction-file reference guard (#2869)
 
 `tests/Unit/ClaudeRulesReferenceTest.php` reads `CLAUDE.md` and `.claude/rules/*.md`, which no gate read before. It fails when a rule file declares no `paths:` (it would load in every session), when a glob in `paths:` matches no file in the repository (the rule would never load), when `CLAUDE.md` does not name a rule file, when a `` `file` "Section" `` reference — `→` chains included — in the instruction files, `includes/`, `tests/`, `templates/`, `assets/` or `.github/` names a heading or bold lead that file does not have, and when an instruction file quotes another file's section without naming the file. It blocks at zero. `docs/engineering/` is not scanned, because its files are verbatim snapshots. Its self-checks recount the rule files with `scandir()` and inject a broken reference into real text, which the scan must report. It sees presence, never truth: a reference to the right heading for the wrong reason passes.
+
+#### File-naming guard (#2990)
+
+`tests/Unit/FileNamingTest.php` holds every declaration under `includes/` to the one name the autoloader tries — `class-ffc-<kebab>.php`, or `interface-ffc-<kebab>.php` for an interface — by resolving it through `FFC_Autoloader` itself, so the rule and the loader cannot disagree. It also fails on one file declaring two symbols, on a view (a file under `views/`, documentation topics excepted) without the `ffc-` prefix, and on any string literal naming a plugin class file, because the autoloader is the only way a class loads: a path is either a `require_once` hiding a name it cannot resolve or a dead fallback behind `class_exists()`, which autoloads first. It blocks at zero; its self-check is a `scandir()` recount plus one member of each shape #2990 renamed.
+
+#### Template-loader guard (#2990)
+
+`tests/Unit/TemplateLoaderTest.php` fails when a file under `templates/` has no loader: a path literal whose segments end the template's path, a bare file name (a view map, a seeder entry), an e-mail key for `templates/emails/`, or a family built at run time and named in `FAMILIES` with the literal its builder starts from. It blocks at zero, pins one canary per shape and recounts the directory with `scandir()`. It sees presence, never truth: a literal that matches a name passes whether or not a code path reaches it.
+
 ### Config-level exclusions — `.claude/rules/lint-config.md`
 
 The audited verdicts on rules switched off in `phpcs.xml.dist`, `phpstan.neon.dist`, `phpunit.xml.dist` and `.stylelintrc.json` (why `UnusedFunctionParameter`, `CommentedOutCode` and two Stylelint rules stay off, and why the `views/` carve-out is markup-only) are in `.claude/rules/lint-config.md`. It loads by itself when a session edits one of those files; **read it before switching a rule back on or widening an exclusion**.

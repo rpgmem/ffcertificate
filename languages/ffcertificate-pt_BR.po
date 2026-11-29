@@ -30,14 +30,14 @@ msgstr "Aceite Desfeito"
 msgid "Finding Accepted as Unresolvable"
 msgstr "Achado Aceito como Sem Resolução"
 
-#: includes/admin/views/identity-resolution-page.php:2414
+#: includes/admin/views/ffc-identity-resolution-page.php:2414
 #, php-format
 msgid "%s accepted"
 msgid_plural "%s accepted"
 msgstr[0] "%s aceito"
 msgstr[1] "%s aceitos"
 
-#: includes/admin/views/identity-resolution-page.php:1863
+#: includes/admin/views/ffc-identity-resolution-page.php:1863
 msgid "Accept as unresolvable"
 msgstr "Aceitar como sem resolução"
 
@@ -45,7 +45,7 @@ msgstr "Aceitar como sem resolução"
 msgid "Accepted as impossible to resolve. It leaves the queue and is listed under \"Accepted — no resolution possible\", where it can be put back."
 msgstr "Aceito como impossível de resolver. Sai da fila e passa a constar em \"Aceitos — sem resolução possível\", de onde pode ser devolvido."
 
-#: includes/admin/views/identity-resolution-page.php:2407
+#: includes/admin/views/ffc-identity-resolution-page.php:2407
 msgid "Accepted — no resolution possible"
 msgstr "Aceitos — sem resolução possível"
 
@@ -58,7 +58,7 @@ msgstr "De volta à fila, e a lista foi lida novamente para que ele apareça no 
 msgid "Both accounts hold the same %s, and that number fails its own check digit — so it cannot be either person's, and it is not evidence that they are one person. It has been accepted as impossible to resolve, so it sits under \"Accepted — no resolution possible\" rather than among the numbers to correct. That does not unblock this merge: if the correct value has since been found, withdraw the acceptance there and correct the number first."
 msgstr "As duas contas guardam o mesmo %s, e esse número não confere com o próprio dígito verificador — então não pode ser de nenhuma das duas pessoas, e não é evidência de que sejam a mesma. Ele foi aceito como impossível de resolver, por isso consta em \"Aceitos — sem resolução possível\" e não entre os números a corrigir. Isso não libera esta mesclagem: se o valor correto já foi descoberto, desfaça o aceite lá e corrija o número primeiro."
 
-#: includes/admin/views/identity-resolution-page.php:1857
+#: includes/admin/views/ffc-identity-resolution-page.php:1857
 msgid "Choose a reason"
 msgstr "Escolha um motivo"
 
@@ -66,40 +66,40 @@ msgstr "Escolha um motivo"
 msgid "Choose why this finding cannot be resolved."
 msgstr "Escolha por que este achado não pode ser resolvido."
 
-#: includes/admin/views/identity-resolution-page.php:2425
+#: includes/admin/views/ffc-identity-resolution-page.php:2425
 msgid "Finding"
 msgstr "Achado"
 
-#: includes/admin/views/identity-resolution-page.php:2408
+#: includes/admin/views/ffc-identity-resolution-page.php:2408
 msgid "Findings somebody judged impossible to resolve: the number was never supplied, or HR cannot say whose it is. Nothing about them was changed — the stored values still fail their check digits, and a merge or a move blocked by one of them stays blocked. Put one back as soon as the correct value is known."
 msgstr "Achados que alguém julgou impossíveis de resolver: o número nunca foi informado, ou o RH não sabe de quem é. Nada neles foi alterado — os valores armazenados continuam reprovando no dígito verificador, e uma mesclagem ou movimentação barrada por um deles continua barrada. Devolva um assim que o valor correto for conhecido."
 
-#: includes/admin/views/identity-resolution-page.php:1859
+#: includes/admin/views/ffc-identity-resolution-page.php:1859
 msgid "HR cannot say whose number this is"
 msgstr "O RH não sabe de quem é este número"
 
-#: includes/admin/views/identity-resolution-page.php:2424
+#: includes/admin/views/ffc-identity-resolution-page.php:2424
 msgid "Identifier"
 msgstr "Identificador"
 
-#: includes/admin/views/identity-resolution-page.php:1841
+#: includes/admin/views/ffc-identity-resolution-page.php:1841
 msgid "Nobody can resolve this"
 msgstr "Ninguém consegue resolver isto"
 
-#: includes/admin/views/identity-resolution-page.php:2033
+#: includes/admin/views/ffc-identity-resolution-page.php:2033
 #, php-format
 msgid "Nothing left to work: %1$s stored values checked, and the %2$s finding(s) that remain are recorded below as impossible to resolve. This is not the same as every value being sound. %3$s could not be read and were not checked."
 msgstr "Nada mais a trabalhar: %1$s valores armazenados verificados, e o(s) %2$s achado(s) restantes estão registrados abaixo como impossíveis de resolver. Isso não é o mesmo que todos os valores estarem corretos. %3$s não puderam ser lidos e não foram verificados."
 
-#: includes/admin/views/identity-resolution-page.php:2428
+#: includes/admin/views/ffc-identity-resolution-page.php:2428
 msgid "Put back"
 msgstr "Devolver"
 
-#: includes/admin/views/identity-resolution-page.php:2472
+#: includes/admin/views/ffc-identity-resolution-page.php:2472
 msgid "Put back in the queue"
 msgstr "Devolver para a fila"
 
-#: includes/admin/views/identity-resolution-page.php:2457
+#: includes/admin/views/ffc-identity-resolution-page.php:2457
 msgid "Reason not recorded"
 msgstr "Motivo não registrado"
 
@@ -115,7 +115,7 @@ msgstr "Não foi possível identificar esse achado, então nada foi aceito."
 msgid "That identifier is not one this screen manages, so nothing was accepted."
 msgstr "Esse identificador não é gerenciado por esta tela, então nada foi aceito."
 
-#: includes/admin/views/identity-resolution-page.php:1858
+#: includes/admin/views/ffc-identity-resolution-page.php:1858
 msgid "The person never supplied this number"
 msgstr "A pessoa nunca informou este número"
 
@@ -124,11 +124,11 @@ msgstr "A pessoa nunca informou este número"
 msgid "The records and that account share the same %s, and that number fails its own check digit — so it cannot be either person's, and it is not what ties them together. It has been accepted as impossible to resolve, so it sits under \"Accepted — no resolution possible\" rather than among the numbers to correct. That does not unblock this move: if the correct value has since been found, withdraw the acceptance there and correct the number first."
 msgstr "Os registros e aquela conta compartilham o mesmo %s, e esse número não confere com o próprio dígito verificador — então não pode ser de nenhuma das duas pessoas, e não é o que as liga. Ele foi aceito como impossível de resolver, por isso consta em \"Aceitos — sem resolução possível\" e não entre os números a corrigir. Isso não libera esta movimentação: se o valor correto já foi descoberto, desfaça o aceite lá e corrija o número primeiro."
 
-#: includes/admin/views/identity-resolution-page.php:1852
+#: includes/admin/views/ffc-identity-resolution-page.php:1852
 msgid "This takes the finding out of the queue and lists it under \"Accepted — no resolution possible\", where it can be put back. It does not change any stored value, and a merge or a move blocked by this number stays blocked."
 msgstr "Isto tira o achado da fila e passa a listá-lo em \"Aceitos — sem resolução possível\", de onde pode ser devolvido. Não altera nenhum valor armazenado, e uma mesclagem ou movimentação barrada por este número continua barrada."
 
-#: includes/admin/views/identity-resolution-page.php:1855
+#: includes/admin/views/ffc-identity-resolution-page.php:1855
 msgid "Why it cannot be resolved"
 msgstr "Por que não pode ser resolvido"
 
@@ -593,7 +593,7 @@ msgstr "(prefixo padrão"
 msgid "(default: 2)"
 msgstr "(padrão: 2)"
 
-#: includes/admin/class-ffc-submissions-list.php:116 includes/admin/class-ffc-submissions-export-source.php:344 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:217 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:499 includes/self-scheduling/views/appointments-list.php:134 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:178
+#: includes/admin/class-ffc-submissions-list.php:116 includes/admin/class-ffc-submissions-export-source.php:344 includes/self-scheduling/class-ffc-appointments-list-table.php:217 includes/self-scheduling/class-ffc-appointment-export-source.php:499 includes/self-scheduling/views/ffc-appointments-list.php:134 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:178
 msgid "(Deleted)"
 msgstr "(Excluída)"
 
@@ -605,7 +605,7 @@ msgstr "(usa o nome do site)"
 msgid "(falls back to wp_mail default)"
 msgstr "(usa o padrão do wp_mail)"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:232 includes/self-scheduling/views/appointments-list.php:205
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:232 includes/self-scheduling/views/ffc-appointments-list.php:205
 msgid "(Guest)"
 msgstr "(Visitante)"
 
@@ -1000,11 +1000,11 @@ msgstr "Um limite máximo aplicável a todo o site, independentemente de quem es
 msgid "A spot opened up"
 msgstr "Uma vaga foi liberada"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:466
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:466
 msgid "A spot opened up and you have moved off the waitlist. Your booking is now pending approval — you will receive a confirmation once it is approved."
 msgstr "Uma vaga foi liberada e você saiu da lista de espera. Sua reserva está agora pendente de aprovação — você receberá uma confirmação assim que for aprovada."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:467
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:467
 msgid "A spot opened up and your booking is now confirmed!"
 msgstr "Uma vaga foi liberada e sua reserva está confirmada!"
 
@@ -1466,7 +1466,7 @@ msgstr "Endereços de E-mail do Administrador"
 msgid "Admin must manually approve all bookings"
 msgstr "O administrador deve aprovar manualmente todos os agendamentos"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:379 includes/self-scheduling/views/appointments-list.php:274
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:379 includes/self-scheduling/views/ffc-appointments-list.php:274
 msgid "Admin Notes"
 msgstr "Notas do Administrador"
 
@@ -1605,7 +1605,7 @@ msgstr "Todos os endpoints AJAX utilizam o arquivo admin-ajax.php, que é exclu�
 msgid "All Audiences"
 msgstr "Todos os públicos-alvo"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:352 includes/audience/class-ffc-audience-admin-environment.php:119 includes/audience/class-ffc-audience-shortcode.php:249
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:352 includes/audience/class-ffc-audience-admin-environment.php:119 includes/audience/class-ffc-audience-shortcode.php:249
 msgid "All Calendars"
 msgstr "Todos os Calendários"
 
@@ -1661,7 +1661,7 @@ msgstr "Todo o processo de renderização passa pelo auxiliar de datas do plugin
 msgid "All Schedules"
 msgstr "Todos os Agendamentos"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:361 templates/admin/reregistration/submissions.php:53 templates/admin/reregistration/list.php:34 includes/audience/class-ffc-audience-admin-bookings.php:148
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:361 templates/admin/reregistration/submissions.php:53 templates/admin/reregistration/list.php:34 includes/audience/class-ffc-audience-admin-bookings.php:148
 msgid "All Statuses"
 msgstr "Todos os Status"
 
@@ -1787,7 +1787,7 @@ msgstr "Permite reservar horários em calendários públicos."
 msgid "already added"
 msgstr "já adicionado"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:134
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:134
 msgid "Already cancelled"
 msgstr "Já foi cancelado"
 
@@ -1849,7 +1849,7 @@ msgstr "Uma questão aritmética que o visitante responde. Funciona em qualquer 
 msgid "An audit trail (useful for LGPD). When it is off, debug logging is also disabled."
 msgstr "Um registro de auditoria (útil para a LGPD). Quando está desativado, o log de depuração também é desabilitado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:197
+#: includes/self-scheduling/class-ffc-appointment-handler.php:197
 msgid "An error occurred while booking. Please try again."
 msgstr "Ocorreu um erro ao efetuar a reserva. Por favor, tente novamente."
 
@@ -1865,11 +1865,11 @@ msgstr "Ocorreu um erro. Por favor, tente novamente."
 msgid "an event-title heading in a semantic colour, a greeting, one context line, and a details box."
 msgstr "um título do evento em uma cor semântica, uma saudação, uma linha de contexto e uma caixa de detalhes."
 
-#: includes/api/class-ffc-user-certificates-rest-controller.php:182 includes/api/class-ffc-form-rest-controller.php:301 includes/api/class-ffc-form-rest-controller.php:396 includes/api/class-ffc-form-rest-controller.php:492 includes/api/class-ffc-form-rest-controller.php:702 includes/api/class-ffc-operator-certificates-rest-controller.php:259 includes/api/class-ffc-operator-certificates-rest-controller.php:315 includes/api/class-ffc-calendar-rest-controller.php:199 includes/api/class-ffc-calendar-rest-controller.php:284 includes/api/class-ffc-calendar-rest-controller.php:335 includes/api/class-ffc-user-profile-rest-controller.php:209 includes/api/class-ffc-user-profile-rest-controller.php:301 includes/api/class-ffc-user-appointments-rest-controller.php:245 includes/api/class-ffc-submission-rest-controller.php:212 includes/api/class-ffc-submission-rest-controller.php:285 includes/api/class-ffc-submission-rest-controller.php:396 includes/api/class-ffc-appointment-rest-controller.php:239 includes/api/class-ffc-appointment-rest-controller.php:303 includes/api/class-ffc-appointment-rest-controller.php:349 includes/core/class-ffc-ajax-trait.php:166 includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:334 includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:409
+#: includes/api/class-ffc-user-certificates-rest-controller.php:182 includes/api/class-ffc-form-rest-controller.php:301 includes/api/class-ffc-form-rest-controller.php:396 includes/api/class-ffc-form-rest-controller.php:492 includes/api/class-ffc-form-rest-controller.php:702 includes/api/class-ffc-operator-certificates-rest-controller.php:259 includes/api/class-ffc-operator-certificates-rest-controller.php:315 includes/api/class-ffc-calendar-rest-controller.php:199 includes/api/class-ffc-calendar-rest-controller.php:284 includes/api/class-ffc-calendar-rest-controller.php:335 includes/api/class-ffc-user-profile-rest-controller.php:209 includes/api/class-ffc-user-profile-rest-controller.php:301 includes/api/class-ffc-user-appointments-rest-controller.php:245 includes/api/class-ffc-submission-rest-controller.php:212 includes/api/class-ffc-submission-rest-controller.php:285 includes/api/class-ffc-submission-rest-controller.php:396 includes/api/class-ffc-appointment-rest-controller.php:239 includes/api/class-ffc-appointment-rest-controller.php:303 includes/api/class-ffc-appointment-rest-controller.php:349 includes/core/class-ffc-ajax-trait.php:166 includes/self-scheduling/class-ffc-appointment-ajax-handler.php:334 includes/self-scheduling/class-ffc-appointment-ajax-handler.php:409
 msgid "An unexpected error occurred."
 msgstr "Ocorreu um erro inesperado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:244 includes/recruitment/class-ffc-recruitment-error-messages.php:107
+#: includes/self-scheduling/class-ffc-appointment-ajax-handler.php:244 includes/recruitment/class-ffc-recruitment-error-messages.php:107
 msgid "An unexpected error occurred. Please try again."
 msgstr "Ocorreu um erro inesperado. Por favor, tente novamente."
 
@@ -1966,7 +1966,7 @@ msgstr "Aplicar"
 msgid "Apply Filter"
 msgstr "Aplicar Filtro"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:253
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:253
 msgid "Appointment"
 msgstr "Agendamento"
 
@@ -1977,7 +1977,7 @@ msgstr[0] "agendamento"
 msgstr[1] "agendamentos"
 
 #. %d: appointment ID
-#: includes/self-scheduling/views/appointments-list.php:239
+#: includes/self-scheduling/views/ffc-appointments-list.php:239
 msgid "Appointment #%d"
 msgstr "Agendamento #%d"
 
@@ -1993,11 +1993,11 @@ msgstr "Agendamento Aprovado: {{calendar_title}}"
 msgid "Appointment booked"
 msgstr "Agendamento realizado"
 
-#: includes/api/class-ffc-appointment-rest-controller.php:229 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:171 includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:181 includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:225
+#: includes/api/class-ffc-appointment-rest-controller.php:229 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:171 includes/self-scheduling/class-ffc-appointment-ajax-handler.php:181 includes/self-scheduling/class-ffc-appointment-ajax-handler.php:225
 msgid "Appointment booked successfully!"
 msgstr "Agendamento realizado com sucesso!"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:179
+#: includes/self-scheduling/class-ffc-appointment-ajax-handler.php:179
 msgid "Appointment booked successfully! Awaiting admin approval."
 msgstr "Agendamento realizado com sucesso! Aguardando aprovação dos administradores."
 
@@ -2010,7 +2010,7 @@ msgstr "Confirmação de agendamento"
 msgid "Appointment Cancelled"
 msgstr "Agendamento Cancelado"
 
-#: templates/emails/appointment-cancellation.php:20 templates/emails/calendar-deleted-cancellation.php:24 includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:238 includes/settings/tabs/class-ffc-tab-email-texts.php:175
+#: templates/emails/appointment-cancellation.php:20 templates/emails/calendar-deleted-cancellation.php:24 includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:238 includes/settings/tabs/class-ffc-tab-email-texts.php:175
 msgid "Appointment cancelled"
 msgstr "Consulta cancelada"
 
@@ -2022,7 +2022,7 @@ msgstr "Agendamento cancelado (calendário excluído)"
 msgid "Appointment cancelled successfully"
 msgstr "Agendamento cancelado com sucesso"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:318 includes/self-scheduling/views/appointments-list.php:97
+#: includes/self-scheduling/class-ffc-appointment-ajax-handler.php:318 includes/self-scheduling/views/ffc-appointments-list.php:97
 msgid "Appointment cancelled successfully."
 msgstr "Agendamento cancelado com sucesso."
 
@@ -2050,7 +2050,7 @@ msgstr "Confirmação de agendamento: {{calendar_title}}"
 msgid "Appointment confirmed"
 msgstr "Agendamento confirmado"
 
-#: includes/self-scheduling/views/appointments-list.php:60
+#: includes/self-scheduling/views/ffc-appointments-list.php:60
 msgid "Appointment confirmed successfully."
 msgstr "Agendamento confirmado com sucesso."
 
@@ -2062,11 +2062,11 @@ msgstr "Agendamento Confirmado!"
 msgid "Appointment Created"
 msgstr "Agendamento Criado"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:374
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:374
 msgid "Appointment Date"
 msgstr "Data do Agendamento"
 
-#: includes/frontend/class-ffc-verification-response-renderer.php:244 includes/self-scheduling/views/appointments-list.php:251 includes/self-scheduling/views/appointments-list.php:302
+#: includes/frontend/class-ffc-verification-response-renderer.php:244 includes/self-scheduling/views/ffc-appointments-list.php:251 includes/self-scheduling/views/ffc-appointments-list.php:302
 msgid "Appointment Details"
 msgstr "Detalhes do Agendamento"
 
@@ -2087,11 +2087,11 @@ msgstr "Duração do agendamento (padrão de 30 min) e intervalo opcional entre 
 msgid "Appointment not found"
 msgstr "Agendamento não encontrado"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:520 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:73 includes/self-scheduling/views/appointments-list.php:122
+#: includes/self-scheduling/class-ffc-appointment-handler.php:520 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:73 includes/self-scheduling/views/ffc-appointments-list.php:122
 msgid "Appointment not found."
 msgstr "Agendamento não encontrado."
 
-#: includes/generators/class-ffc-pdf-html-renderer.php:337 includes/generators/class-ffc-pdf-generator.php:419 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:256 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:404
+#: includes/generators/class-ffc-pdf-html-renderer.php:337 includes/generators/class-ffc-pdf-generator.php:419 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:256 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:404
 msgid "Appointment Receipt"
 msgstr "Comprovante de Agendamento"
 
@@ -2139,7 +2139,7 @@ msgstr "Lembrete de agendamento: {{calendar_title}}"
 msgid "Appointment repository not available"
 msgstr "Repositório de agendamento não disponível"
 
-#: includes/settings/views/ffc-tab-modulos.php:35
+#: includes/settings/views/ffc-tab-modules.php:35
 msgid "Appointment self-booking and its admin screens."
 msgstr "Agendamento autônomo de consultas e suas telas administrativas."
 
@@ -2147,17 +2147,17 @@ msgstr "Agendamento autônomo de consultas e suas telas administrativas."
 msgid "Appointment status (pending, confirmed, cancelled, completed, no_show)"
 msgstr "Status do agendamento (pendente, confirmado, cancelado, concluído, não comparecimento)"
 
-#: includes/admin/class-ffc-admin-user-columns.php:112 includes/user-dashboard/class-ffc-capability-catalog.php:133 includes/user-dashboard/class-ffc-capability-catalog.php:215 includes/user-dashboard/class-ffc-capability-manager.php:483 includes/self-scheduling/class-ffc-self-scheduling-admin.php:45 includes/self-scheduling/class-ffc-self-scheduling-admin.php:46 templates/admin/audience/self-scheduling-tab.php:38 includes/self-scheduling/views/appointments-list.php:346
+#: includes/admin/class-ffc-admin-user-columns.php:112 includes/user-dashboard/class-ffc-capability-catalog.php:133 includes/user-dashboard/class-ffc-capability-catalog.php:215 includes/user-dashboard/class-ffc-capability-manager.php:483 includes/self-scheduling/class-ffc-self-scheduling-admin.php:45 includes/self-scheduling/class-ffc-self-scheduling-admin.php:46 templates/admin/audience/self-scheduling-tab.php:38 includes/self-scheduling/views/ffc-appointments-list.php:346
 msgid "Appointments"
 msgstr "Agendamentos"
 
 #. %d: maximum number of days for advance booking
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:128
+#: includes/self-scheduling/class-ffc-appointment-validator.php:128
 msgid "Appointments cannot be booked more than %d days in advance."
 msgstr "Agendamentos não podem ser realizados com mais de %d dias de antecedência."
 
 #. %d: minimum number of hours for advance booking
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:112
+#: includes/self-scheduling/class-ffc-appointment-validator.php:112
 msgid "Appointments must be booked at least %d hours in advance."
 msgstr "Agendamentos devem ser realizados com pelo menos %d horas de antecedência."
 
@@ -2181,11 +2181,11 @@ msgstr "Aprovar submissões selecionadas?"
 msgid "Approved"
 msgstr "Aprovada"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:386
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:386
 msgid "Approved At"
 msgstr "Aprovado Em"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:387
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:387
 msgid "Approved By"
 msgstr "Aprovado Por"
 
@@ -2579,7 +2579,7 @@ msgstr "Voltar aos Calendários"
 msgid "Back to Candidates"
 msgstr "Voltar aos Candidatos"
 
-#: includes/self-scheduling/views/appointments-list.php:244 includes/self-scheduling/views/appointments-list.php:307
+#: includes/self-scheduling/views/ffc-appointments-list.php:244 includes/self-scheduling/views/ffc-appointments-list.php:307
 msgid "Back to List"
 msgstr "Voltar à lista"
 
@@ -2842,7 +2842,7 @@ msgstr "Reservado / Capacidade"
 msgid "Booked by"
 msgstr "Reservado por"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:449 includes/frontend/class-ffc-verification-response-renderer.php:292
+#: includes/self-scheduling/class-ffc-appointment-receipt-handler.php:449 includes/frontend/class-ffc-verification-response-renderer.php:292
 msgid "Booked on:"
 msgstr "Agendado em:"
 
@@ -2895,7 +2895,7 @@ msgstr "A reserva já está cancelada."
 msgid "Booking is available only during business hours (%hours%)."
 msgstr "As reservas estão disponíveis apenas durante o horário comercial (%hours%)."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:272
+#: includes/self-scheduling/class-ffc-appointment-validator.php:272
 msgid "Booking is available only during business hours."
 msgstr "As reservas estão disponíveis apenas durante o horário comercial."
 
@@ -3085,7 +3085,7 @@ msgstr "Estado do Cache:"
 msgid "Cache TTL (seconds)"
 msgstr "Cache TTL (em segundos)"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:212 includes/privacy/class-ffc-privacy-exporters.php:289 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:325 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:74 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:368 includes/audience/class-ffc-audience-admin-environment.php:134 includes/audience/class-ffc-audience-admin-environment.php:279 includes/audience/class-ffc-audience-notification-handler.php:406 includes/audience/class-ffc-audience-notification-handler.php:442 includes/self-scheduling/views/appointments-list.php:255
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:212 includes/privacy/class-ffc-privacy-exporters.php:289 includes/self-scheduling/class-ffc-appointment-email-handler.php:325 includes/self-scheduling/class-ffc-appointments-list-table.php:74 includes/self-scheduling/class-ffc-appointment-export-source.php:368 includes/audience/class-ffc-audience-admin-environment.php:134 includes/audience/class-ffc-audience-admin-environment.php:279 includes/audience/class-ffc-audience-notification-handler.php:406 includes/audience/class-ffc-audience-notification-handler.php:442 includes/self-scheduling/views/ffc-appointments-list.php:255
 msgid "Calendar"
 msgstr "Calendário"
 
@@ -3111,7 +3111,7 @@ msgstr "Calendário excluído com sucesso."
 msgid "Calendar has no working hours configured. Please contact the administrator."
 msgstr "O calendário não possui horários de funcionamento configurados. Entre em contato com o administrador."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:369 includes/audience/class-ffc-audience-admin-calendar.php:192
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:369 includes/audience/class-ffc-audience-admin-calendar.php:192
 msgid "Calendar ID"
 msgstr "ID do Calendário"
 
@@ -3123,7 +3123,7 @@ msgstr "O ID do Calendário é obrigatório."
 msgid "Calendar is not active"
 msgstr "Calendário não está ativo"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:305
+#: includes/self-scheduling/class-ffc-appointment-handler.php:305
 msgid "Calendar is not active."
 msgstr "Calendário não está ativo."
 
@@ -3135,7 +3135,7 @@ msgstr "Calendário não encontrado"
 msgid "Calendar not found in database. Save the calendar first."
 msgstr "Calendário não encontrado no banco de dados. Salve o calendário primeiro."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:108 includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:301 includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:526 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:269 includes/audience/class-ffc-audience-ajax-controller.php:257 includes/audience/class-ffc-audience-admin-calendar.php:170
+#: includes/self-scheduling/class-ffc-appointment-handler.php:108 includes/self-scheduling/class-ffc-appointment-handler.php:301 includes/self-scheduling/class-ffc-appointment-handler.php:526 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:269 includes/audience/class-ffc-audience-ajax-controller.php:257 includes/audience/class-ffc-audience-admin-calendar.php:170
 msgid "Calendar not found."
 msgstr "Calendário não encontrado."
 
@@ -3274,7 +3274,7 @@ msgstr "Pode Reservar"
 msgid "Can I undo a migration?"
 msgstr "Posso desfazer uma migração?"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:484
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:484
 msgid "Can no longer make it?"
 msgstr "Não pode mais comparecer?"
 
@@ -3282,15 +3282,15 @@ msgstr "Não pode mais comparecer?"
 msgid "Can't find the downloaded PDF?"
 msgstr "Não consegue encontrar o PDF baixado?"
 
-#: templates/reregistration/form.php:70 includes/shortcodes/class-ffc-dashboard-asset-manager.php:227 includes/shortcodes/class-ffc-dashboard-asset-manager.php:253 includes/admin/class-ffc-submissions-list.php:633 includes/admin/class-ffc-admin-assets-manager.php:651 includes/admin/class-ffc-admin-submission-edit-page.php:136 includes/admin/class-ffc-admin-conditional-assets.php:333 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:166 includes/recruitment/class-ffc-recruitment-admin-assets-manager.php:304 includes/audience/class-ffc-audience-admin-bookings.php:240 includes/audience/class-ffc-audience-shortcode.php:415 includes/audience/class-ffc-audience-shortcode.php:822 includes/frontend/class-ffc-frontend.php:531
+#: templates/reregistration/form.php:70 includes/shortcodes/class-ffc-dashboard-asset-manager.php:227 includes/shortcodes/class-ffc-dashboard-asset-manager.php:253 includes/admin/class-ffc-submissions-list.php:633 includes/admin/class-ffc-admin-assets-manager.php:651 includes/admin/class-ffc-admin-submission-edit-page.php:136 includes/admin/class-ffc-admin-conditional-assets.php:333 includes/self-scheduling/class-ffc-appointments-list-table.php:166 includes/recruitment/class-ffc-recruitment-admin-assets-manager.php:304 includes/audience/class-ffc-audience-admin-bookings.php:240 includes/audience/class-ffc-audience-shortcode.php:415 includes/audience/class-ffc-audience-shortcode.php:822 includes/frontend/class-ffc-frontend.php:531
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:118 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:483 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:512
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:118 includes/self-scheduling/class-ffc-appointment-email-handler.php:483 includes/self-scheduling/class-ffc-appointment-email-handler.php:512
 msgid "Cancel Appointment"
 msgstr "Cancelar Agendamento"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:265 includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:288
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:265 includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:288
 msgid "Cancel appointment"
 msgstr "Cancelar agendamento"
 
@@ -3310,7 +3310,7 @@ msgstr "Cancelar os próprios agendamentos"
 msgid "Cancel Reason"
 msgstr "Motivo do Cancelamento"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:311 includes/settings/views/documentation/feature-self-scheduling.php:45
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:311 includes/settings/views/documentation/feature-self-scheduling.php:45
 msgid "Cancellation"
 msgstr "Cancelamento"
 
@@ -3319,19 +3319,19 @@ msgid "Cancellation Deadline"
 msgstr "Prazo de Cancelamento"
 
 #. %d: minimum number of hours before appointment for cancellation
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:572
+#: includes/self-scheduling/class-ffc-appointment-handler.php:572
 msgid "Cancellation deadline has passed. Appointments must be cancelled at least %d hours in advance."
 msgstr "O prazo de cancelamento expirou. Agendamentos devem ser cancelados com pelo menos %d horas de antecedência."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:558
+#: includes/self-scheduling/class-ffc-appointment-handler.php:558
 msgid "Cancellation is not allowed for this calendar."
 msgstr "Cancelamento não é permitido para este calendário."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:390 includes/audience/class-ffc-audience-booking-export-source.php:209
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:390 includes/audience/class-ffc-audience-booking-export-source.php:209
 msgid "Cancellation Reason"
 msgstr "Motivo do Cancelamento"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:204
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:204
 msgid "Cancellation Reason:"
 msgstr "Motivo do Cancelamento:"
 
@@ -3339,11 +3339,11 @@ msgstr "Motivo do Cancelamento:"
 msgid "CANCELLED"
 msgstr "CANCELADO"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:243 includes/api/class-ffc-user-appointments-rest-controller.php:161 includes/api/class-ffc-user-audience-rest-controller.php:165 includes/generators/class-ffc-pdf-generator.php:367 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:543 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:283 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:364 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:438 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:243 includes/recruitment/class-ffc-recruitment-dashboard-section.php:344 includes/audience/class-ffc-audience-admin-bookings.php:150 includes/audience/class-ffc-audience-admin-bookings.php:229 includes/audience/class-ffc-audience-loader.php:430 includes/audience/class-ffc-audience-booking-export-source.php:278 includes/audience/class-ffc-audience-shortcode.php:823 includes/frontend/class-ffc-verification-response-renderer.php:212 includes/self-scheduling/views/appointments-list.php:226
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:243 includes/api/class-ffc-user-appointments-rest-controller.php:161 includes/api/class-ffc-user-audience-rest-controller.php:165 includes/generators/class-ffc-pdf-generator.php:367 includes/self-scheduling/class-ffc-appointment-email-handler.php:543 includes/self-scheduling/class-ffc-appointments-list-table.php:283 includes/self-scheduling/class-ffc-appointments-list-table.php:364 includes/self-scheduling/class-ffc-appointment-export-source.php:438 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:243 includes/recruitment/class-ffc-recruitment-dashboard-section.php:344 includes/audience/class-ffc-audience-admin-bookings.php:150 includes/audience/class-ffc-audience-admin-bookings.php:229 includes/audience/class-ffc-audience-loader.php:430 includes/audience/class-ffc-audience-booking-export-source.php:278 includes/audience/class-ffc-audience-shortcode.php:823 includes/frontend/class-ffc-verification-response-renderer.php:212 includes/self-scheduling/views/ffc-appointments-list.php:226
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:388 includes/audience/class-ffc-audience-booking-export-source.php:208
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:388 includes/audience/class-ffc-audience-booking-export-source.php:208
 msgid "Cancelled At"
 msgstr "Cancelado Em"
 
@@ -3351,7 +3351,7 @@ msgstr "Cancelado Em"
 msgid "Cancelled at"
 msgstr "Cancelado em"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:389 includes/audience/class-ffc-audience-booking-export-source.php:207
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:389 includes/audience/class-ffc-audience-booking-export-source.php:207
 msgid "Cancelled By"
 msgstr "Cancelado Por"
 
@@ -3359,7 +3359,7 @@ msgstr "Cancelado Por"
 msgid "Cancelled by"
 msgstr "Cancelado por"
 
-#: includes/self-scheduling/views/appointments-list.php:80
+#: includes/self-scheduling/views/ffc-appointments-list.php:80
 msgid "Cancelled by admin"
 msgstr "Cancelado pelo administrador"
 
@@ -3419,7 +3419,7 @@ msgstr "Candidatos"
 msgid "Candidates can see their position and any preliminary classification reasons exposed by the column toggles."
 msgstr "Os candidatos podem ver sua posição e quaisquer motivos preliminares de classificação exibidos pelas opções de alternância das colunas."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:101
+#: includes/self-scheduling/class-ffc-appointment-validator.php:101
 msgid "Cannot book appointments in the past."
 msgstr "Não é possível agendar no passado."
 
@@ -3652,7 +3652,7 @@ msgstr "Certificado emitido anteriormente (Reimpressão)."
 msgid "Certificate:"
 msgstr "Certificado:"
 
-#: includes/shortcodes/class-ffc-dashboard-shortcode.php:181 includes/shortcodes/class-ffc-dashboard-asset-manager.php:287 includes/admin/class-ffc-admin-user-columns.php:111 includes/user-dashboard/class-ffc-capability-catalog.php:114 includes/user-dashboard/class-ffc-capability-catalog.php:169 includes/user-dashboard/class-ffc-capability-manager.php:482 includes/settings/views/ffc-tab-modulos.php:25 includes/settings/tabs/class-ffc-tab-templates.php:184 includes/settings/views/documentation/config-modules.php:32 includes/settings/views/documentation/reference-emails.php:67
+#: includes/shortcodes/class-ffc-dashboard-shortcode.php:181 includes/shortcodes/class-ffc-dashboard-asset-manager.php:287 includes/admin/class-ffc-admin-user-columns.php:111 includes/user-dashboard/class-ffc-capability-catalog.php:114 includes/user-dashboard/class-ffc-capability-catalog.php:169 includes/user-dashboard/class-ffc-capability-manager.php:482 includes/settings/views/ffc-tab-modules.php:25 includes/settings/tabs/class-ffc-tab-templates.php:184 includes/settings/views/documentation/config-modules.php:32 includes/settings/views/documentation/reference-emails.php:67
 msgid "Certificates"
 msgstr "Certificados"
 
@@ -3684,7 +3684,7 @@ msgstr "Alterar a Senha"
 msgid "Change"
 msgstr "Alterar"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:436
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:436
 msgid "Changed your mind?"
 msgstr "Mudou de ideia?"
 
@@ -3931,7 +3931,7 @@ msgstr "Encerrar edital?"
 msgid "Close time postponed."
 msgstr "Horário de fechamento adiado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:199 includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:382 includes/reregistration/class-ffc-reregistration-repository.php:57 includes/recruitment/class-ffc-recruitment-admin-page.php:73 includes/audience/class-ffc-audience-admin-environment.php:352 includes/audience/class-ffc-audience-shortcode.php:304 includes/audience/class-ffc-audience-shortcode.php:819 templates/admin/recruitment/admin-page/settings-tab.php:193
+#: includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:199 includes/self-scheduling/class-ffc-appointment-ajax-handler.php:382 includes/reregistration/class-ffc-reregistration-repository.php:57 includes/recruitment/class-ffc-recruitment-admin-page.php:73 includes/audience/class-ffc-audience-admin-environment.php:352 includes/audience/class-ffc-audience-shortcode.php:304 includes/audience/class-ffc-audience-shortcode.php:819 templates/admin/recruitment/admin-page/settings-tab.php:193
 msgid "Closed"
 msgstr "Fechado"
 
@@ -4095,7 +4095,7 @@ msgstr "Fazer o Recadastramento"
 msgid "Complete template examples"
 msgstr "Exemplos completos de modelos"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:316 includes/api/class-ffc-user-appointments-rest-controller.php:162 includes/generators/class-ffc-pdf-generator.php:368 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:544 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:284 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:365 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:439 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:244 includes/frontend/class-ffc-verification-response-renderer.php:213 includes/self-scheduling/views/appointments-list.php:227
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:316 includes/api/class-ffc-user-appointments-rest-controller.php:162 includes/generators/class-ffc-pdf-generator.php:368 includes/self-scheduling/class-ffc-appointment-email-handler.php:544 includes/self-scheduling/class-ffc-appointments-list-table.php:284 includes/self-scheduling/class-ffc-appointments-list-table.php:365 includes/self-scheduling/class-ffc-appointment-export-source.php:439 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:244 includes/frontend/class-ffc-verification-response-renderer.php:213 includes/self-scheduling/views/ffc-appointments-list.php:227
 msgid "Completed"
 msgstr "Concluído"
 
@@ -4132,7 +4132,7 @@ msgstr "Configure a estrutura única (cabeçalho, corpo, rodapé e contêiner ex
 msgid "Are you sure?"
 msgstr "Tem certeza?"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:146 includes/recruitment/class-ffc-recruitment-admin-assets-manager.php:306
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:146 includes/recruitment/class-ffc-recruitment-admin-assets-manager.php:306
 msgid "Confirm"
 msgstr "Confirmar"
 
@@ -4144,7 +4144,7 @@ msgstr "Confirmar ação"
 msgid "Confirm and start form"
 msgstr "Confirme e inicie o formulário"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:283
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:283
 msgid "Confirm cancellation"
 msgstr "Confirme o cancelamento"
 
@@ -4181,7 +4181,7 @@ msgstr "Corpo do E-mail de Confirmação"
 msgid "Confirmation Email Subject"
 msgstr "Assunto do E-mail de Confirmação"
 
-#: includes/api/class-ffc-user-appointments-rest-controller.php:160 includes/api/class-ffc-user-audience-rest-controller.php:164 includes/generators/class-ffc-pdf-generator.php:366 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:542 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:282 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:363 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:437 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:210 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:242 includes/frontend/class-ffc-verification-response-renderer.php:211 includes/self-scheduling/views/appointments-list.php:225
+#: includes/api/class-ffc-user-appointments-rest-controller.php:160 includes/api/class-ffc-user-audience-rest-controller.php:164 includes/generators/class-ffc-pdf-generator.php:366 includes/self-scheduling/class-ffc-appointment-email-handler.php:542 includes/self-scheduling/class-ffc-appointments-list-table.php:282 includes/self-scheduling/class-ffc-appointments-list-table.php:363 includes/self-scheduling/class-ffc-appointment-export-source.php:437 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:210 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:242 includes/frontend/class-ffc-verification-response-renderer.php:211 includes/self-scheduling/views/ffc-appointments-list.php:225
 msgid "Confirmed"
 msgstr "Confirmado"
 
@@ -4227,11 +4227,11 @@ msgstr "Tempo de conexão esgotado. Por favor, tente novamente."
 msgid "Consent (LGPD)"
 msgstr "Consentimento (LGPD)"
 
-#: includes/admin/class-ffc-submissions-export-source.php:368 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:381
+#: includes/admin/class-ffc-submissions-export-source.php:368 includes/self-scheduling/class-ffc-appointment-export-source.php:381
 msgid "Consent Date"
 msgstr "Data do Consentimento"
 
-#: includes/admin/class-ffc-submissions-export-source.php:367 includes/privacy/class-ffc-privacy-exporters.php:204 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:380
+#: includes/admin/class-ffc-submissions-export-source.php:367 includes/privacy/class-ffc-privacy-exporters.php:204 includes/self-scheduling/class-ffc-appointment-export-source.php:380
 msgid "Consent Given"
 msgstr "Consentimento"
 
@@ -4243,11 +4243,11 @@ msgstr "Consentimento registrado"
 msgid "Consent given:"
 msgstr "Consentimento registrado:"
 
-#: includes/admin/class-ffc-submissions-export-source.php:369 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:382
+#: includes/admin/class-ffc-submissions-export-source.php:369 includes/self-scheduling/class-ffc-appointment-export-source.php:382
 msgid "Consent IP"
 msgstr "Consentimento IP"
 
-#: includes/admin/class-ffc-submissions-export-source.php:370 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:383
+#: includes/admin/class-ffc-submissions-export-source.php:370 includes/self-scheduling/class-ffc-appointment-export-source.php:383
 msgid "Consent Text"
 msgstr "Texto de Consentimento"
 
@@ -4384,7 +4384,7 @@ msgstr "Copie a linha FFC_ENCRYPTION_KEY atual no arquivo wp-config.php e renome
 msgid "Corner radius (px)"
 msgstr "Raio do canto (px)"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:231
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:231
 msgid "Could not cancel"
 msgstr "Não foi possível cancelar"
 
@@ -4550,7 +4550,7 @@ msgstr "Contabiliza os visitantes que clicaram em um banner de pré-voo neste fo
 msgid "Course"
 msgstr "Curso"
 
-#: includes/admin/class-ffc-submissions-export-source.php:363 includes/admin/class-ffc-admin-submission-edit-page.php:461 includes/audience/class-ffc-audience-admin-audience-renderer.php:455 includes/audience/class-ffc-audience-admin-audience-renderer.php:640 includes/frontend/class-ffc-verification-response-renderer.php:460 includes/frontend/class-ffc-public-csv-download.php:239 templates/public/recruitment/section-open.php:38 includes/self-scheduling/views/appointments-list.php:262 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:70 templates/admin/recruitment/candidate-edit/sensitive-section.php:42
+#: includes/admin/class-ffc-submissions-export-source.php:363 includes/admin/class-ffc-admin-submission-edit-page.php:461 includes/audience/class-ffc-audience-admin-audience-renderer.php:455 includes/audience/class-ffc-audience-admin-audience-renderer.php:640 includes/frontend/class-ffc-verification-response-renderer.php:460 includes/frontend/class-ffc-public-csv-download.php:239 templates/public/recruitment/section-open.php:38 includes/self-scheduling/views/ffc-appointments-list.php:262 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:70 templates/admin/recruitment/candidate-edit/sensitive-section.php:42
 msgid "CPF"
 msgstr "CPF"
 
@@ -4618,7 +4618,7 @@ msgstr "O CPF/RF e o e-mail são criptografados em repouso utilizando as chaves 
 msgid "CPF/RF and e-mail are encrypted at rest. By default FFC derives its encryption key and search-hash salt from your WordPress secret keys (SECURE_AUTH_KEY, LOGGED_IN_KEY, NONCE_KEY). This panel reports whether that secret material is strong, and lets you optionally decouple FFC from the WordPress salts."
 msgstr "O CPF/RF e o e-mail são criptografados em repouso. Por padrão, o FFC deriva sua chave de criptografia e o *salt* para *hash* de busca a partir das chaves secretas do WordPress (SECURE_AUTH_KEY, LOGGED_IN_KEY, NONCE_KEY). Este painel informa se esses dados secretos são robustos e permite, opcionalmente, desvincular o FFC dos *salts* do WordPress."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:284
+#: includes/self-scheduling/class-ffc-appointment-validator.php:284
 msgid "CPF/RF is required."
 msgstr "CPF/RF é obrigatório."
 
@@ -4626,7 +4626,7 @@ msgstr "CPF/RF é obrigatório."
 msgid "CPF/RF limit reached."
 msgstr "Limite de CPF/RF atingido."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:297
+#: includes/self-scheduling/class-ffc-appointment-validator.php:297
 msgid "CPF/RF must be 7 digits (RF) or 11 digits (CPF)."
 msgstr "CPF/RF deve ter 7 dígitos (RF) ou 11 dígitos (CPF)."
 
@@ -4743,11 +4743,11 @@ msgstr "Crie, edite e duplique os modelos HTML dos seus certificados e comprovan
 msgid "Everything View short URLs allows, plus creating, editing and toggling short URLs and using the QR generator. Deleting is Delete short URLs."
 msgstr "Tudo o que Ver URLs curtas permite, mais criar, editar, ativar e desativar URLs curtas e usar o gerador de QR. Excluir é Excluir URLs curtas."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:80 includes/self-scheduling/views/appointments-list.php:276
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:80 includes/self-scheduling/views/ffc-appointments-list.php:276
 msgid "Created"
 msgstr "Criado"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:384 includes/url-shortener/class-ffc-url-shortener-export-source.php:196 includes/audience/class-ffc-audience-booking-export-source.php:206
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:384 includes/url-shortener/class-ffc-url-shortener-export-source.php:196 includes/audience/class-ffc-audience-booking-export-source.php:206
 msgid "Created At"
 msgstr "Criado Em"
 
@@ -4916,7 +4916,7 @@ msgstr "Coordenadas personalizadas"
 msgid "Custom Coordinates:"
 msgstr "Coordenadas personalizadas:"
 
-#: includes/reregistration/class-ffc-reregistration-custom-fields-page.php:46 includes/reregistration/class-ffc-reregistration-admin.php:126 includes/reregistration/class-ffc-reregistration-admin.php:127 includes/self-scheduling/views/appointments-list.php:283
+#: includes/reregistration/class-ffc-reregistration-custom-fields-page.php:46 includes/reregistration/class-ffc-reregistration-admin.php:126 includes/reregistration/class-ffc-reregistration-admin.php:127 includes/self-scheduling/views/ffc-appointments-list.php:283
 msgid "Custom Fields"
 msgstr "Campos Personalizados"
 
@@ -4996,7 +4996,7 @@ msgstr "Personalize ou oculte a parte em texto simples gerada automaticamente (r
 msgid "Daily Booking Limit"
 msgstr "Limite Diário de Agendamentos"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:216
+#: includes/self-scheduling/class-ffc-appointment-validator.php:216
 msgid "Daily booking limit reached for this date."
 msgstr "Limite diário de agendamentos atingido para esta data."
 
@@ -5066,7 +5066,7 @@ msgstr "Migrações de Dados"
 msgid "Data Storage:"
 msgstr "Armazenamento de Dados:"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:213 includes/admin/class-ffc-submissions-list.php:83 includes/admin/class-ffc-form-editor-builder-metabox.php:79 includes/admin/class-ffc-admin-assets-manager.php:625 includes/privacy/class-ffc-privacy-exporters.php:293 includes/privacy/class-ffc-privacy-exporters.php:480 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:326 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:77 includes/self-scheduling/class-ffc-self-scheduling-editor.php:257 includes/self-scheduling/class-ffc-self-scheduling-editor.php:520 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:205 includes/reregistration/class-ffc-custom-field-reader.php:78 includes/audience/class-ffc-audience-admin-bookings.php:166 includes/audience/class-ffc-audience-admin-calendar.php:557 includes/audience/class-ffc-audience-admin-calendar.php:577 includes/audience/class-ffc-audience-loader.php:416 includes/audience/class-ffc-audience-notification-handler.php:408 includes/audience/class-ffc-audience-notification-handler.php:444 includes/audience/class-ffc-audience-shortcode.php:335 includes/frontend/class-ffc-verification-response-renderer.php:465 templates/admin/audience/general-tab.php:69 templates/admin/audience/general-tab.php:101 includes/self-scheduling/views/appointments-list.php:256
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:213 includes/admin/class-ffc-submissions-list.php:83 includes/admin/class-ffc-form-editor-builder-metabox.php:79 includes/admin/class-ffc-admin-assets-manager.php:625 includes/privacy/class-ffc-privacy-exporters.php:293 includes/privacy/class-ffc-privacy-exporters.php:480 includes/self-scheduling/class-ffc-appointment-email-handler.php:326 includes/self-scheduling/class-ffc-appointments-list-table.php:77 includes/self-scheduling/class-ffc-self-scheduling-editor.php:257 includes/self-scheduling/class-ffc-self-scheduling-editor.php:520 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:205 includes/reregistration/class-ffc-custom-field-reader.php:78 includes/audience/class-ffc-audience-admin-bookings.php:166 includes/audience/class-ffc-audience-admin-calendar.php:557 includes/audience/class-ffc-audience-admin-calendar.php:577 includes/audience/class-ffc-audience-loader.php:416 includes/audience/class-ffc-audience-notification-handler.php:408 includes/audience/class-ffc-audience-notification-handler.php:444 includes/audience/class-ffc-audience-shortcode.php:335 includes/frontend/class-ffc-verification-response-renderer.php:465 templates/admin/audience/general-tab.php:69 templates/admin/audience/general-tab.php:101 includes/self-scheduling/views/ffc-appointments-list.php:256
 msgid "Date"
 msgstr "Data"
 
@@ -5082,7 +5082,7 @@ msgstr "Restrições de Data e Horário"
 msgid "Date and time are required for bulk call."
 msgstr "Data e hora são necessárias para chamadas em massa."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:83
+#: includes/self-scheduling/class-ffc-appointment-validator.php:83
 msgid "Date and time are required."
 msgstr "Data e horário são obrigatórios."
 
@@ -5130,7 +5130,7 @@ msgstr "Data/Hora"
 msgid "Date/Time Restrictions"
 msgstr "Restrições de Data/Hora"
 
-#: templates/submission-success.php:67 templates/emails/appointment-reminder.php:25 templates/emails/selfscheduling-confirmation.php:37 templates/emails/certificate-user.php:28 templates/emails/appointment-approval.php:26 templates/emails/appointment-waitlisted.php:26 templates/emails/audience-booking.php:30 templates/emails/appointment-cancellation.php:25 templates/emails/audience-cancellation.php:29 templates/emails/appointment-promoted.php:26 templates/emails/calendar-deleted-cancellation.php:29 includes/generators/class-ffc-pdf-html-renderer.php:340 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:441 includes/frontend/class-ffc-verification-response-renderer.php:261 templates/admin/recruitment/notice-edit/bulk-call-toolbar.php:22
+#: templates/submission-success.php:67 templates/emails/appointment-reminder.php:25 templates/emails/selfscheduling-confirmation.php:37 templates/emails/certificate-user.php:28 templates/emails/appointment-approval.php:26 templates/emails/appointment-waitlisted.php:26 templates/emails/audience-booking.php:30 templates/emails/appointment-cancellation.php:25 templates/emails/audience-cancellation.php:29 templates/emails/appointment-promoted.php:26 templates/emails/calendar-deleted-cancellation.php:29 includes/generators/class-ffc-pdf-html-renderer.php:340 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:441 includes/frontend/class-ffc-verification-response-renderer.php:261 templates/admin/recruitment/notice-edit/bulk-call-toolbar.php:22
 msgid "Date:"
 msgstr "Data:"
 
@@ -5564,7 +5564,7 @@ msgstr "A descrição é obrigatória (15-300 caracteres)."
 msgid "Description must be between 15 and 300 characters."
 msgstr "A descrição deve ter entre 15 e 300 caracteres."
 
-#: templates/emails/audience-booking.php:32 templates/emails/audience-cancellation.php:31 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:422
+#: templates/emails/audience-booking.php:32 templates/emails/audience-cancellation.php:31 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:422
 msgid "Description:"
 msgstr "Descrição:"
 
@@ -5674,7 +5674,7 @@ msgid "Disable Public Operator Access on old forms"
 msgstr "Desativar o acesso público de operador em formulários antigos"
 
 #. %s: module name
-#: includes/settings/views/ffc-tab-modulos.php:70
+#: includes/settings/views/ffc-tab-modules.php:70
 #, php-format
 msgid "Disable the “%s” module? Its screens are hidden and its runtime stops. No data is deleted — you can re-enable it at any time."
 msgstr "Desativar o módulo “%s”? Suas telas serão ocultadas e sua execução será interrompida. Nenhum dado será excluído — você poderá reativá-lo a qualquer momento."
@@ -5891,7 +5891,7 @@ msgstr "Limite de Download"
 msgid "Download own certificates"
 msgstr "Baixe seus próprios certificados"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:398 includes/frontend/class-ffc-frontend.php:302
+#: includes/self-scheduling/class-ffc-appointment-receipt-handler.php:398 includes/frontend/class-ffc-frontend.php:302
 msgid "Download PDF"
 msgstr "Baixar PDF"
 
@@ -6027,7 +6027,7 @@ msgstr "Migração dinâmica dos campos de recadastramento concluída com sucess
 msgid "Dynamic reregistration fields migration encountered issues. Check details."
 msgstr "A migração dos campos de recadastramento dinâmico apresentou problemas. Confira os detalhes."
 
-#: includes/admin/class-ffc-submissions-export-source.php:361 templates/public/recruitment/section-open.php:44 includes/self-scheduling/views/appointments-list.php:259 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:69
+#: includes/admin/class-ffc-submissions-export-source.php:361 templates/public/recruitment/section-open.php:44 includes/self-scheduling/views/ffc-appointments-list.php:259 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:69
 msgid "E-mail"
 msgstr "E-mail"
 
@@ -6243,7 +6243,7 @@ msgstr "oito"
 msgid "elapsed"
 msgstr "decorrido"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:217 includes/admin/class-ffc-submissions-list.php:80 includes/admin/class-ffc-form-editor-builder-metabox.php:77 includes/admin/class-ffc-form-editor-builder-metabox.php:142 includes/admin/class-ffc-admin-assets-manager.php:619 includes/admin/class-ffc-form-editor-metabox-renderer.php:309 includes/admin/class-ffc-admin-submission-edit-page.php:433 includes/privacy/class-ffc-privacy-exporters.php:81 includes/privacy/class-ffc-privacy-exporters.php:200 includes/privacy/class-ffc-privacy-exporters.php:309 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:330 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:76 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:372 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:208 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:589 includes/reregistration/class-ffc-reregistration-export-source.php:180 includes/audience/class-ffc-audience-admin-audience-renderer.php:456 includes/audience/class-ffc-audience-admin-audience-renderer.php:641 includes/audience/class-ffc-audience-admin-audience-renderer.php:715 includes/frontend/class-ffc-verification-response-renderer.php:463 templates/admin/reregistration/submissions.php:94 includes/settings/views/ffc-tab-documentation.php:114 includes/settings/tabs/class-ffc-tab-email-texts.php:349 templates/admin/recruitment/candidate-edit/general-section.php:44 includes/settings/views/documentation/config-rate-limit.php:33
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:217 includes/admin/class-ffc-submissions-list.php:80 includes/admin/class-ffc-form-editor-builder-metabox.php:77 includes/admin/class-ffc-form-editor-builder-metabox.php:142 includes/admin/class-ffc-admin-assets-manager.php:619 includes/admin/class-ffc-form-editor-metabox-renderer.php:309 includes/admin/class-ffc-admin-submission-edit-page.php:433 includes/privacy/class-ffc-privacy-exporters.php:81 includes/privacy/class-ffc-privacy-exporters.php:200 includes/privacy/class-ffc-privacy-exporters.php:309 includes/self-scheduling/class-ffc-appointment-email-handler.php:330 includes/self-scheduling/class-ffc-appointments-list-table.php:76 includes/self-scheduling/class-ffc-appointment-export-source.php:372 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:208 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:589 includes/reregistration/class-ffc-reregistration-export-source.php:180 includes/audience/class-ffc-audience-admin-audience-renderer.php:456 includes/audience/class-ffc-audience-admin-audience-renderer.php:641 includes/audience/class-ffc-audience-admin-audience-renderer.php:715 includes/frontend/class-ffc-verification-response-renderer.php:463 templates/admin/reregistration/submissions.php:94 includes/settings/views/ffc-tab-documentation.php:114 includes/settings/tabs/class-ffc-tab-email-texts.php:349 templates/admin/recruitment/candidate-edit/general-section.php:44 includes/settings/views/documentation/config-rate-limit.php:33
 msgid "Email"
 msgstr "E-mail"
 
@@ -6259,7 +6259,7 @@ msgstr "E-mail (mascarado)"
 msgid "Email (per-form)"
 msgstr "E-mail (por formulário)"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:279 includes/frontend/submission/class-ffc-field-sanitizer.php:97 includes/frontend/submission/class-ffc-preflight-guard.php:60
+#: includes/self-scheduling/class-ffc-appointment-validator.php:279 includes/frontend/submission/class-ffc-field-sanitizer.php:97 includes/frontend/submission/class-ffc-preflight-guard.php:60
 msgid "Email address is required."
 msgstr "É necessário ter um endereço de e-mail."
 
@@ -6343,7 +6343,7 @@ msgstr "Central de textos de e-mail"
 msgid "Email texts saved."
 msgstr "Textos dos e-mails salvos."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:462 includes/reregistration/class-ffc-record-generator.php:499 includes/frontend/class-ffc-verification-response-renderer.php:430
+#: includes/self-scheduling/class-ffc-appointment-receipt-handler.php:462 includes/reregistration/class-ffc-record-generator.php:499 includes/frontend/class-ffc-verification-response-renderer.php:430
 msgid "Email:"
 msgstr "E-mail:"
 
@@ -6515,7 +6515,7 @@ msgstr "Ative a API de geolocalização de IP para validação no backend"
 msgid "Enable logs"
 msgstr "Ativar logs"
 
-#: includes/settings/views/ffc-tab-modulos.php:57
+#: includes/settings/views/ffc-tab-modules.php:57
 msgid "Enable or disable individual plugin modules. Changes save instantly and take effect on the next page load. Disabling a module hides its screens and stops its runtime, but never deletes its data — re-enable at any time."
 msgstr "Ative ou desative módulos individuais do plugin. As alterações são salvas instantaneamente e entram em vigor no próximo carregamento da página. Desativar um módulo oculta suas telas e interrompe sua execução, mas nunca exclui seus dados — você pode reativá-lo a qualquer momento."
 
@@ -6555,7 +6555,7 @@ msgstr "Ative o proxy (nuvem laranja) para o registro do site."
 msgid "Enable Waitlist"
 msgstr "Ativar lista de espera"
 
-#: includes/settings/views/ffc-tab-modulos.php:83 includes/settings/views/ffc-tab-smtp.php:110 includes/settings/views/ffc-tab-cache.php:342
+#: includes/settings/views/ffc-tab-modules.php:83 includes/settings/views/ffc-tab-smtp.php:110 includes/settings/views/ffc-tab-cache.php:342
 msgid "Enabled"
 msgstr "Ativado"
 
@@ -6656,7 +6656,7 @@ msgstr "A data de término é anterior à data de início."
 msgid "End now (start stays at baseline)"
 msgstr "Encerrar agora (entrada permanece padrão)"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-editor.php:481 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:376 includes/audience/class-ffc-audience-booking-export-source.php:198 includes/audience/class-ffc-audience-shortcode.php:361
+#: includes/self-scheduling/class-ffc-self-scheduling-editor.php:481 includes/self-scheduling/class-ffc-appointment-export-source.php:376 includes/audience/class-ffc-audience-booking-export-source.php:198 includes/audience/class-ffc-audience-shortcode.php:361
 msgid "End Time"
 msgstr "Horário de Término"
 
@@ -6849,7 +6849,7 @@ msgstr "Erro ao sair do grupo"
 msgid "Error leaving groups"
 msgstr "Erro ao sair dos grupos"
 
-#: includes/self-scheduling/views/appointments-list.php:304
+#: includes/self-scheduling/views/ffc-appointments-list.php:304
 msgid "Error loading appointment:"
 msgstr "Erro ao carregar o agendamento:"
 
@@ -7029,7 +7029,7 @@ msgstr "A programação do evento será impressa no certificado"
 msgid "Event spans more than one day"
 msgstr "O evento dura mais de um dia"
 
-#: templates/certificate-preview.php:46 includes/generators/class-ffc-pdf-html-renderer.php:339 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:417 includes/frontend/class-ffc-verification-response-renderer.php:255
+#: templates/certificate-preview.php:46 includes/generators/class-ffc-pdf-html-renderer.php:339 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:417 includes/frontend/class-ffc-verification-response-renderer.php:255
 msgid "Event:"
 msgstr "Evento:"
 
@@ -7089,7 +7089,7 @@ msgstr "Cada requisição da tela pública do CSV é contada, inclusive uma recu
 msgid "10/minute, 100/hour; the three actions 5/minute, 30/hour"
 msgstr "10/minuto, 100/hora; as três ações 5/minuto, 30/hora"
 
-#: includes/self-scheduling/views/appointments-list.php
+#: includes/self-scheduling/views/ffc-appointments-list.php
 msgid "%1$d deleted permanently; %2$d skipped (only cancelled, completed or no-show appointments can be deleted; cancel the others first)."
 msgstr "%1$d excluídos permanentemente; %2$d ignorados (só agendamentos cancelados, concluídos ou com ausência podem ser excluídos; cancele os outros antes)."
 
@@ -8168,7 +8168,7 @@ msgstr "Exportar público-alvo"
 msgid "Export certificates"
 msgstr "Exportar certificados"
 
-#: includes/audience/class-ffc-audience-admin-bookings.php:108 templates/admin/reregistration/submissions.php:68 templates/admin/url-shortener/short-urls-page.php:48 includes/admin/views/ffc-admin-activity-log.php:92 includes/self-scheduling/views/appointments-list.php:363 includes/settings/views/documentation/config-activity-log.php:28
+#: includes/audience/class-ffc-audience-admin-bookings.php:108 templates/admin/reregistration/submissions.php:68 templates/admin/url-shortener/short-urls-page.php:48 includes/admin/views/ffc-admin-activity-log.php:92 includes/self-scheduling/views/ffc-appointments-list.php:363 includes/settings/views/documentation/config-activity-log.php:28
 msgid "Export CSV"
 msgstr "Exportar CSV"
 
@@ -8279,7 +8279,7 @@ msgstr "Acessos falhos"
 msgid "Failed to add auth_code/magic_token to table %s."
 msgstr "Falha ao adicionar auth_code/magic_token à tabela %s."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:588 includes/self-scheduling/views/appointments-list.php:106
+#: includes/self-scheduling/class-ffc-appointment-handler.php:588 includes/self-scheduling/views/ffc-appointments-list.php:106
 msgid "Failed to cancel appointment."
 msgstr "Falha ao cancelar agendamento."
 
@@ -8287,11 +8287,11 @@ msgstr "Falha ao cancelar agendamento."
 msgid "Failed to cancel booking."
 msgstr "Falha ao cancelar a reserva."
 
-#: includes/self-scheduling/views/appointments-list.php:69
+#: includes/self-scheduling/views/ffc-appointments-list.php:69
 msgid "Failed to confirm appointment."
 msgstr "Falha ao confirmar agendamento."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:191
+#: includes/self-scheduling/class-ffc-appointment-handler.php:191
 msgid "Failed to create appointment. Please try again."
 msgstr "Falha ao criar agendamento. Por favor, tente novamente."
 
@@ -8657,7 +8657,7 @@ msgstr "Arquivo não encontrado ou não legível."
 msgid "File upload failed."
 msgstr "Falha no upload do arquivo."
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:295 includes/admin/class-ffc-submissions-list.php:597 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:369 includes/recruitment/class-ffc-recruitment-candidates-list-table.php:418 includes/audience/class-ffc-audience-admin-bookings.php:156 includes/audience/class-ffc-audience-admin-environment.php:126 templates/admin/reregistration/submissions.php:59 templates/admin/reregistration/list.php:45 templates/admin/url-shortener/short-urls-page.php:159 includes/admin/views/ffc-admin-activity-log.php:53 templates/admin/recruitment/notice-edit/classification-filters-form.php:62 includes/settings/views/documentation/developer-hooks-api.php:26
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:295 includes/admin/class-ffc-submissions-list.php:597 includes/self-scheduling/class-ffc-appointments-list-table.php:369 includes/recruitment/class-ffc-recruitment-candidates-list-table.php:418 includes/audience/class-ffc-audience-admin-bookings.php:156 includes/audience/class-ffc-audience-admin-environment.php:126 templates/admin/reregistration/submissions.php:59 templates/admin/reregistration/list.php:45 templates/admin/url-shortener/short-urls-page.php:159 includes/admin/views/ffc-admin-activity-log.php:53 templates/admin/recruitment/notice-edit/classification-filters-form.php:62 includes/settings/views/documentation/developer-hooks-api.php:26
 msgid "Filter"
 msgstr "Filtro"
 
@@ -9097,7 +9097,7 @@ msgstr "O certificado está sendo gerado em segundo plano. Aguarde 10 segundos e
 msgid "Generating CSV — %d records…"
 msgstr "Gerando CSV — %d registros…"
 
-#: includes/admin/class-ffc-admin-assets-manager.php:577 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:225 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:509 includes/reregistration/class-ffc-reregistration-admin.php:219 includes/frontend/class-ffc-frontend.php:325
+#: includes/admin/class-ffc-admin-assets-manager.php:577 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:225 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:509 includes/reregistration/class-ffc-reregistration-admin.php:219 includes/frontend/class-ffc-frontend.php:325
 msgid "Generating PDF..."
 msgstr "Gerando PDF..."
 
@@ -9499,7 +9499,7 @@ msgstr "As classificações \"contratado\" e \"não exibido\" permanecem congela
 msgid "History"
 msgstr "Histórico"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:198 includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:371 includes/audience/class-ffc-audience-rest-controller.php:443 includes/audience/class-ffc-audience-shortcode.php:303 includes/audience/class-ffc-audience-shortcode.php:818
+#: includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:198 includes/self-scheduling/class-ffc-appointment-ajax-handler.php:371 includes/audience/class-ffc-audience-rest-controller.php:443 includes/audience/class-ffc-audience-shortcode.php:303 includes/audience/class-ffc-audience-shortcode.php:818
 msgid "Holiday"
 msgstr "Feriado"
 
@@ -9697,7 +9697,7 @@ msgstr "Li e concordo com a %s e autorizo o armazenamento dos meus dados pessoai
 msgid "I hold"
 msgstr "Eu tenho"
 
-#: includes/admin/class-ffc-submissions-list.php:78 includes/admin/class-ffc-submissions-export-source.php:357 includes/admin/class-ffc-form-list-columns.php:112 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:73 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:367 includes/url-shortener/class-ffc-url-shortener-export-source.php:188 includes/audience/class-ffc-audience-admin-bookings.php:165 includes/audience/class-ffc-audience-booking-export-source.php:193 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:65
+#: includes/admin/class-ffc-submissions-list.php:78 includes/admin/class-ffc-submissions-export-source.php:357 includes/admin/class-ffc-form-list-columns.php:112 includes/self-scheduling/class-ffc-appointments-list-table.php:73 includes/self-scheduling/class-ffc-appointment-export-source.php:367 includes/url-shortener/class-ffc-url-shortener-export-source.php:188 includes/audience/class-ffc-audience-admin-bookings.php:165 includes/audience/class-ffc-audience-booking-export-source.php:193 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:65
 msgid "ID"
 msgstr "ID"
 
@@ -9954,11 +9954,11 @@ msgstr "Hash de acesso inválido."
 msgid "Invalid action."
 msgstr "Ação inválida."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:300
+#: includes/self-scheduling/class-ffc-appointment-ajax-handler.php:300
 msgid "Invalid appointment ID."
 msgstr "ID de agendamento inválido."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:62
+#: includes/self-scheduling/class-ffc-appointment-receipt-handler.php:62
 msgid "Invalid appointment receipt request."
 msgstr "Solicitação de comprovante de agendamento inválida."
 
@@ -9966,11 +9966,11 @@ msgstr "Solicitação de comprovante de agendamento inválida."
 msgid "Invalid booking ID."
 msgstr "ID de reserva inválido."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-cpt.php:212 includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:354
+#: includes/self-scheduling/class-ffc-self-scheduling-cpt.php:212 includes/self-scheduling/class-ffc-appointment-ajax-handler.php:354
 msgid "Invalid calendar."
 msgstr "Calendário inválido."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:122
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:122
 msgid "Invalid cancellation link."
 msgstr "Link de cancelamento inválido."
 
@@ -9990,7 +9990,7 @@ msgstr "Código inválido."
 msgid "Invalid CPF"
 msgstr "CPF Inválido"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:163 includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:294 includes/frontend/class-ffc-csv-download-validator.php:200
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:163 includes/self-scheduling/class-ffc-appointment-validator.php:294 includes/frontend/class-ffc-csv-download-validator.php:200
 msgid "Invalid CPF."
 msgstr "CPF inválido."
 
@@ -10002,7 +10002,7 @@ msgstr "CPF inválido. Verifique o número e tente novamente."
 msgid "Invalid data."
 msgstr "Dados inválidos."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:88
+#: includes/self-scheduling/class-ffc-appointment-validator.php:88
 msgid "Invalid date format."
 msgstr "Formato de data inválido."
 
@@ -10075,7 +10075,7 @@ msgstr "Bilhete inválido ou já utilizado."
 msgid "Invalid parameters"
 msgstr "Parâmetros inválidos"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:263
+#: includes/self-scheduling/class-ffc-appointment-ajax-handler.php:263
 msgid "Invalid parameters."
 msgstr "Parâmetros inválidos."
 
@@ -10119,7 +10119,7 @@ msgstr "Resposta inválida de ipinfo.io"
 msgid "Invalid RF"
 msgstr "RF Inválido"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:290
+#: includes/self-scheduling/class-ffc-appointment-validator.php:290
 msgid "Invalid RF format."
 msgstr "Formato de RF inválido."
 
@@ -10135,7 +10135,7 @@ msgstr "URL curta inválida."
 msgid "Invalid submission."
 msgstr "Submissão inválida."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:93
+#: includes/self-scheduling/class-ffc-appointment-validator.php:93
 msgid "Invalid time format."
 msgstr "Formato de horário inválido."
 
@@ -10475,7 +10475,7 @@ msgstr "Deixe em branco para herdar o padrão global — atualmente %s (Configur
 msgid "Leave times empty to use default (08:00 - 18:00)."
 msgstr "Deixe os horários vazios para usar o padrão (08:00 - 18:00)."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:435
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:435
 msgid "Leave Waitlist"
 msgstr "Sair da lista de espera"
 
@@ -11391,7 +11391,7 @@ msgstr "Chave de migração ausente."
 msgid "Missing required field: %s"
 msgstr "Campo obrigatório ausente: %s"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:92
+#: includes/self-scheduling/class-ffc-appointment-ajax-handler.php:92
 msgid "Missing required fields."
 msgstr "Campos obrigatórios ausentes."
 
@@ -11419,11 +11419,11 @@ msgstr "Modo"
 msgid "Module"
 msgstr "Módulo"
 
-#: includes/settings/views/ffc-tab-modulos.php:55 includes/settings/views/ffc-tab-url-shortener.php:44 includes/settings/views/ffc-tab-documentation.php:162 includes/settings/tabs/class-ffc-tab-modulos.php:37 includes/settings/views/documentation/config-modules.php:18
+#: includes/settings/views/ffc-tab-modules.php:55 includes/settings/views/ffc-tab-url-shortener.php:44 includes/settings/views/ffc-tab-documentation.php:162 includes/settings/tabs/class-ffc-tab-modules.php:37 includes/settings/views/documentation/config-modules.php:18
 msgid "Modules"
 msgstr "Módulos"
 
-#: includes/settings/tabs/class-ffc-tab-modulos.php:68
+#: includes/settings/tabs/class-ffc-tab-modules.php:68
 msgid "Modules settings view file not found."
 msgstr "Arquivo de visualização das configurações dos módulos não encontrado."
 
@@ -11515,11 +11515,11 @@ msgstr "Minhas Convocações"
 msgid "My template"
 msgstr "Meu modelo"
 
-#: includes/generators/class-ffc-pdf-generator.php:317 includes/generators/class-ffc-pdf-generator.php:325 includes/generators/class-ffc-pdf-generator.php:346 includes/generators/class-ffc-pdf-generator.php:379 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:210 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:218 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:231 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:418 includes/frontend/class-ffc-verification-response-renderer.php:38 includes/frontend/class-ffc-verification-response-renderer.php:176 includes/frontend/class-ffc-verification-response-renderer.php:185 includes/frontend/class-ffc-verification-response-renderer.php:200 includes/frontend/class-ffc-verification-response-renderer.php:316 includes/frontend/class-ffc-verification-response-renderer.php:339
+#: includes/generators/class-ffc-pdf-generator.php:317 includes/generators/class-ffc-pdf-generator.php:325 includes/generators/class-ffc-pdf-generator.php:346 includes/generators/class-ffc-pdf-generator.php:379 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:210 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:218 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:231 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:418 includes/frontend/class-ffc-verification-response-renderer.php:38 includes/frontend/class-ffc-verification-response-renderer.php:176 includes/frontend/class-ffc-verification-response-renderer.php:185 includes/frontend/class-ffc-verification-response-renderer.php:200 includes/frontend/class-ffc-verification-response-renderer.php:316 includes/frontend/class-ffc-verification-response-renderer.php:339
 msgid "N/A"
 msgstr "N/D"
 
-#: includes/privacy/class-ffc-privacy-exporters.php:305 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:329 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:75 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:371 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:207 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:575 includes/reregistration/class-ffc-reregistration-standard-fields-seeder.php:114 includes/reregistration/class-ffc-reregistration-export-source.php:179 includes/recruitment/class-ffc-recruitment-adjutancies-list-table.php:40 includes/recruitment/class-ffc-recruitment-candidates-list-table.php:73 includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php:112 includes/recruitment/class-ffc-recruitment-notices-list-table.php:42 includes/recruitment/class-ffc-recruitment-notice-edit-page-renderer.php:167 includes/audience/class-ffc-audience-admin-environment.php:133 includes/audience/class-ffc-audience-admin-environment.php:294 includes/audience/class-ffc-audience-admin-calendar.php:86 includes/audience/class-ffc-audience-admin-calendar.php:212 includes/audience/class-ffc-audience-admin-audience-renderer.php:55 includes/audience/class-ffc-audience-admin-audience-renderer.php:212 includes/frontend/class-ffc-verification-response-renderer.php:462 templates/public/recruitment/section-open.php:32 includes/settings/views/ffc-tab-geolocation.php:38 includes/self-scheduling/views/appointments-list.php:258 templates/admin/recruitment/candidate-edit/general-section.php:41 templates/admin/recruitment/notice-edit/general-section.php:44 templates/admin/recruitment/admin-page/create-adjutancy-form.php:23 templates/admin/recruitment/admin-page/create-notice-form.php:21 includes/settings/views/documentation/feature-certificates.php:55
+#: includes/privacy/class-ffc-privacy-exporters.php:305 includes/self-scheduling/class-ffc-appointment-email-handler.php:329 includes/self-scheduling/class-ffc-appointments-list-table.php:75 includes/self-scheduling/class-ffc-appointment-export-source.php:371 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:207 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:575 includes/reregistration/class-ffc-reregistration-standard-fields-seeder.php:114 includes/reregistration/class-ffc-reregistration-export-source.php:179 includes/recruitment/class-ffc-recruitment-adjutancies-list-table.php:40 includes/recruitment/class-ffc-recruitment-candidates-list-table.php:73 includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php:112 includes/recruitment/class-ffc-recruitment-notices-list-table.php:42 includes/recruitment/class-ffc-recruitment-notice-edit-page-renderer.php:167 includes/audience/class-ffc-audience-admin-environment.php:133 includes/audience/class-ffc-audience-admin-environment.php:294 includes/audience/class-ffc-audience-admin-calendar.php:86 includes/audience/class-ffc-audience-admin-calendar.php:212 includes/audience/class-ffc-audience-admin-audience-renderer.php:55 includes/audience/class-ffc-audience-admin-audience-renderer.php:212 includes/frontend/class-ffc-verification-response-renderer.php:462 templates/public/recruitment/section-open.php:32 includes/settings/views/ffc-tab-geolocation.php:38 includes/self-scheduling/views/ffc-appointments-list.php:258 templates/admin/recruitment/candidate-edit/general-section.php:41 templates/admin/recruitment/notice-edit/general-section.php:44 templates/admin/recruitment/admin-page/create-adjutancy-form.php:23 templates/admin/recruitment/admin-page/create-notice-form.php:21 includes/settings/views/documentation/feature-certificates.php:55
 msgid "Name"
 msgstr "Nome"
 
@@ -11544,7 +11544,7 @@ msgstr "Somente o nome"
 msgid "Name to display as sender"
 msgstr "Nome a ser exibido como remetente"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:222 includes/generators/class-ffc-pdf-html-renderer.php:338 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:457 includes/reregistration/class-ffc-record-generator.php:498 includes/frontend/class-ffc-verification-response-renderer.php:279 includes/frontend/class-ffc-verification-response-renderer.php:416
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:222 includes/generators/class-ffc-pdf-html-renderer.php:338 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:457 includes/reregistration/class-ffc-record-generator.php:498 includes/frontend/class-ffc-verification-response-renderer.php:279 includes/frontend/class-ffc-verification-response-renderer.php:416
 msgid "Name:"
 msgstr "Nome:"
 
@@ -11564,7 +11564,7 @@ msgstr "Precisar de ajuda?"
 msgid "Need More Help?"
 msgstr "Precisa de mais ajuda?"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:123 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:513
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:123 includes/self-scheduling/class-ffc-appointment-email-handler.php:513
 msgid "Need to cancel?"
 msgstr "Precisa cancelar?"
 
@@ -11613,7 +11613,7 @@ msgid "New appointment booking"
 msgstr "Novo agendamento"
 
 #. %s: calendar title
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:314
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:314
 #, php-format
 msgid "New Appointment: %s"
 msgstr "Novo Agendamento: %s"
@@ -11716,7 +11716,7 @@ msgstr "Próxima página"
 msgid "nine"
 msgstr "nove"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:209 includes/admin/class-ffc-submissions-export-source.php:423 includes/privacy/class-ffc-privacy-exporters.php:205 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:419 includes/reregistration/class-ffc-reregistration-export-source.php:394 includes/reregistration/class-ffc-record-generator.php:434 includes/recruitment/class-ffc-recruitment-email-dispatcher.php:242 includes/audience/class-ffc-audience-booking-export-source.php:283 includes/settings/views/documentation/feature-recruitment.php:51
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:209 includes/admin/class-ffc-submissions-export-source.php:423 includes/privacy/class-ffc-privacy-exporters.php:205 includes/self-scheduling/class-ffc-appointment-export-source.php:419 includes/reregistration/class-ffc-reregistration-export-source.php:394 includes/reregistration/class-ffc-record-generator.php:434 includes/recruitment/class-ffc-recruitment-email-dispatcher.php:242 includes/audience/class-ffc-audience-booking-export-source.php:283 includes/settings/views/documentation/feature-recruitment.php:51
 msgid "No"
 msgstr "Não"
 
@@ -11938,7 +11938,7 @@ msgstr "Nenhuma atividade agendada encontrada"
 msgid "No short URLs found."
 msgstr "Não foram encontradas URLs curtas."
 
-#: includes/api/class-ffc-user-appointments-rest-controller.php:163 includes/generators/class-ffc-pdf-generator.php:369 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:545 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:285 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:366 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:440 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:245 includes/frontend/class-ffc-verification-response-renderer.php:214 includes/self-scheduling/views/appointments-list.php:228
+#: includes/api/class-ffc-user-appointments-rest-controller.php:163 includes/generators/class-ffc-pdf-generator.php:369 includes/self-scheduling/class-ffc-appointment-email-handler.php:545 includes/self-scheduling/class-ffc-appointments-list-table.php:285 includes/self-scheduling/class-ffc-appointments-list-table.php:366 includes/self-scheduling/class-ffc-appointment-export-source.php:440 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:245 includes/frontend/class-ffc-verification-response-renderer.php:214 includes/self-scheduling/views/ffc-appointments-list.php:228
 msgid "No Show"
 msgstr "Não Compareceu"
 
@@ -12078,7 +12078,7 @@ msgstr "Nota: Os cabeçalhos de impressão digital TLS (JA3/JA4) estão disponí
 msgid "Note: When this option is enabled, the email will only be sent when the user submits the form. This will add them to a waiting list and emails will be sent progressively."
 msgstr "Observação: Quando esta opção estiver ativada, o e-mail será enviado somente quando o usuário enviar o formulário. Isso o adicionará a uma lista de espera e os e-mails serão enviados progressivamente."
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:220 includes/privacy/class-ffc-privacy-exporters.php:317 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:332 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:476 includes/recruitment/class-ffc-recruitment-dashboard-section.php:287 templates/admin/recruitment/candidate-edit/general-section.php:60 templates/admin/recruitment/candidate-edit/classifications-section.php:80 includes/settings/views/documentation/forms-public-operator-access.php:34 includes/settings/views/documentation/config-geolocation.php:31
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:220 includes/privacy/class-ffc-privacy-exporters.php:317 includes/self-scheduling/class-ffc-appointment-email-handler.php:332 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:476 includes/recruitment/class-ffc-recruitment-dashboard-section.php:287 templates/admin/recruitment/candidate-edit/general-section.php:60 templates/admin/recruitment/candidate-edit/classifications-section.php:80 includes/settings/views/documentation/forms-public-operator-access.php:34 includes/settings/views/documentation/config-geolocation.php:31
 msgid "Notes"
 msgstr "Notas"
 
@@ -12804,11 +12804,11 @@ msgstr "PDF salvo! Verifique sua pasta de Downloads."
 msgid "PDF Time Format (override)"
 msgstr "Formato de hora em PDF (substituir)"
 
-#: includes/api/class-ffc-user-appointments-rest-controller.php:159 includes/api/class-ffc-user-reregistrations-rest-controller.php:88 includes/admin/class-ffc-cpt.php:321 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:281 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:362 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:436 includes/reregistration/class-ffc-reregistration-submission-reader.php:59 includes/settings/views/ffc-tab-migrations.php:198 includes/self-scheduling/views/appointments-list.php:224
+#: includes/api/class-ffc-user-appointments-rest-controller.php:159 includes/api/class-ffc-user-reregistrations-rest-controller.php:88 includes/admin/class-ffc-cpt.php:321 includes/self-scheduling/class-ffc-appointments-list-table.php:281 includes/self-scheduling/class-ffc-appointments-list-table.php:362 includes/self-scheduling/class-ffc-appointment-export-source.php:436 includes/reregistration/class-ffc-reregistration-submission-reader.php:59 includes/settings/views/ffc-tab-migrations.php:198 includes/self-scheduling/views/ffc-appointments-list.php:224
 msgid "Pending"
 msgstr "Pendente"
 
-#: includes/generators/class-ffc-pdf-generator.php:365 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:541 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:211 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:241 includes/frontend/class-ffc-verification-response-renderer.php:210
+#: includes/generators/class-ffc-pdf-generator.php:365 includes/self-scheduling/class-ffc-appointment-email-handler.php:541 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:211 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:241 includes/frontend/class-ffc-verification-response-renderer.php:210
 msgid "Pending Approval"
 msgstr "Aguardando Aprovação"
 
@@ -12961,7 +12961,7 @@ msgstr "Agenda Pessoal"
 msgid "Personalisation"
 msgstr "Personalização"
 
-#: includes/privacy/class-ffc-privacy-exporters.php:88 includes/privacy/class-ffc-privacy-exporters.php:313 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:331 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:373 includes/recruitment/class-ffc-recruitment-candidates-list-table.php:75 includes/audience/class-ffc-audience-admin-audience-renderer.php:457 includes/audience/class-ffc-audience-admin-audience-renderer.php:642 includes/frontend/class-ffc-verification-response-renderer.php:467 includes/self-scheduling/views/appointments-list.php:260 templates/admin/recruitment/candidate-edit/general-section.php:57
+#: includes/privacy/class-ffc-privacy-exporters.php:88 includes/privacy/class-ffc-privacy-exporters.php:313 includes/self-scheduling/class-ffc-appointment-email-handler.php:331 includes/self-scheduling/class-ffc-appointment-export-source.php:373 includes/recruitment/class-ffc-recruitment-candidates-list-table.php:75 includes/audience/class-ffc-audience-admin-audience-renderer.php:457 includes/audience/class-ffc-audience-admin-audience-renderer.php:642 includes/frontend/class-ffc-verification-response-renderer.php:467 includes/self-scheduling/views/ffc-appointments-list.php:260 templates/admin/recruitment/candidate-edit/general-section.php:57
 msgid "Phone"
 msgstr "Telefone"
 
@@ -12969,7 +12969,7 @@ msgstr "Telefone"
 msgid "Phone number"
 msgstr "Número de telefone"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:248 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:468
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:248 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:468
 msgid "Phone:"
 msgstr "Telefone:"
 
@@ -13039,7 +13039,7 @@ msgstr "Por favor, conclua seu novo cadastro antes do prazo final para evitar pr
 msgid "Please complete your reregistration before the deadline."
 msgstr "Por favor, conclua seu novo cadastro antes do prazo final."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:266
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:266
 msgid "Please confirm that you want to cancel the following appointment."
 msgstr "Por favor, confirme que deseja cancelar o próximo agendamento."
 
@@ -13147,7 +13147,7 @@ msgstr "Por favor, selecione pelo menos uma submissão."
 msgid "Please select at least one user."
 msgstr "Por favor, selecione pelo menos um usuário."
 
-#: includes/admin/class-ffc-admin-assets-manager.php:573 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:226 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:510 includes/frontend/class-ffc-frontend.php:324
+#: includes/admin/class-ffc-admin-assets-manager.php:573 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:226 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:510 includes/frontend/class-ffc-frontend.php:324
 msgid "Please wait, this may take a few seconds..."
 msgstr "Aguarde, isso pode levar alguns segundos..."
 
@@ -13406,7 +13406,7 @@ msgstr "Página anterior"
 msgid "previously reopened — hired/withdrew/not_shown classifications are frozen"
 msgstr "anteriormente reaberto — as classificações de contratado/desistiu/não compareceu estão congeladas"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:399
+#: includes/self-scheduling/class-ffc-appointment-receipt-handler.php:399
 msgid "Print"
 msgstr "Imprimir"
 
@@ -13895,7 +13895,7 @@ msgstr "Motivo"
 msgid "Reason (logged):"
 msgstr "Motivo (registrado):"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:278
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:278
 msgid "Reason (optional)"
 msgstr "Motivo (opcional)"
 
@@ -13975,7 +13975,7 @@ msgstr "Vale para os itens secundários: registra o nível selecionado e todos o
 msgid "records..."
 msgstr "registros..."
 
-#: includes/admin/class-ffc-settings.php:781 includes/user-dashboard/class-ffc-capability-catalog.php:410 includes/recruitment/class-ffc-recruitment-admin-page.php:190 includes/recruitment/class-ffc-recruitment-admin-page.php:191 includes/recruitment/class-ffc-recruitment-admin-page.php:302 includes/recruitment/class-ffc-recruitment-admin-page.php:340 includes/settings/views/ffc-tab-modulos.php:46 includes/settings/views/ffc-tab-advanced.php:121 includes/settings/views/ffc-tab-documentation.php:298 includes/settings/tabs/class-ffc-tab-email-texts.php:311 includes/settings/tabs/class-ffc-tab-email-texts.php:469 includes/settings/views/documentation/config-modules.php:37 includes/settings/views/documentation/reference-emails.php:71 includes/settings/views/documentation/feature-recruitment.php:19
+#: includes/admin/class-ffc-settings.php:781 includes/user-dashboard/class-ffc-capability-catalog.php:410 includes/recruitment/class-ffc-recruitment-admin-page.php:190 includes/recruitment/class-ffc-recruitment-admin-page.php:191 includes/recruitment/class-ffc-recruitment-admin-page.php:302 includes/recruitment/class-ffc-recruitment-admin-page.php:340 includes/settings/views/ffc-tab-modules.php:46 includes/settings/views/ffc-tab-advanced.php:121 includes/settings/views/ffc-tab-documentation.php:298 includes/settings/tabs/class-ffc-tab-email-texts.php:311 includes/settings/tabs/class-ffc-tab-email-texts.php:469 includes/settings/views/documentation/config-modules.php:37 includes/settings/views/documentation/reference-emails.php:71 includes/settings/views/documentation/feature-recruitment.php:19
 msgid "Recruitment"
 msgstr "Recrutamento"
 
@@ -14003,7 +14003,7 @@ msgstr "Chamada de Recrutamento Criada"
 msgid "Recruitment Call: {{notice_name}}"
 msgstr "Convocação: {{notice_name}}"
 
-#: includes/settings/views/ffc-tab-modulos.php:47
+#: includes/settings/views/ffc-tab-modules.php:47
 msgid "Recruitment calls, candidates and the public queue."
 msgstr "Chamadas de recrutamento, candidatos e a fila pública."
 
@@ -14138,7 +14138,7 @@ msgstr "E-mail de lembrete"
 msgid "Reminder emails sent."
 msgstr "E-mails de lembrete enviados."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:391
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:391
 msgid "Reminder Sent At"
 msgstr "Lembrete Enviado Em"
 
@@ -14403,7 +14403,7 @@ msgstr "Requer aprovação"
 msgid "Requires valid ticket (consumed after use)"
 msgstr "Requer ingresso válido (consumido após o uso)"
 
-#: includes/shortcodes/class-ffc-dashboard-shortcode.php:217 includes/user-dashboard/class-ffc-capability-catalog.php:294 includes/reregistration/class-ffc-reregistration-admin.php:102 includes/reregistration/class-ffc-reregistration-admin.php:103 templates/admin/reregistration/list.php:21 includes/settings/views/ffc-tab-modulos.php:38 includes/settings/views/ffc-tab-documentation.php:279 includes/settings/tabs/class-ffc-tab-email-texts.php:312 includes/settings/tabs/class-ffc-tab-email-texts.php:456 includes/settings/tabs/class-ffc-tab-reregistration.php:49 includes/settings/views/documentation/config-modules.php:35 includes/settings/views/documentation/reference-emails.php:69
+#: includes/shortcodes/class-ffc-dashboard-shortcode.php:217 includes/user-dashboard/class-ffc-capability-catalog.php:294 includes/reregistration/class-ffc-reregistration-admin.php:102 includes/reregistration/class-ffc-reregistration-admin.php:103 templates/admin/reregistration/list.php:21 includes/settings/views/ffc-tab-modules.php:38 includes/settings/views/ffc-tab-documentation.php:279 includes/settings/tabs/class-ffc-tab-email-texts.php:312 includes/settings/tabs/class-ffc-tab-email-texts.php:456 includes/settings/tabs/class-ffc-tab-reregistration.php:49 includes/settings/views/documentation/config-modules.php:35 includes/settings/views/documentation/reference-emails.php:69
 #| msgid "Re-registration"
 msgid "Reregistration"
 msgstr "Recadastramento"
@@ -14637,7 +14637,7 @@ msgstr "Devoluções"
 msgid "returns JSON"
 msgstr "retorna JSON"
 
-#: includes/admin/class-ffc-admin-submission-edit-page.php:469 includes/recruitment/class-ffc-recruitment-admin-assets-manager.php:146 includes/recruitment/class-ffc-recruitment-candidate-edit-page.php:256 includes/self-scheduling/views/appointments-list.php:192
+#: includes/admin/class-ffc-admin-submission-edit-page.php:469 includes/recruitment/class-ffc-recruitment-admin-assets-manager.php:146 includes/recruitment/class-ffc-recruitment-candidate-edit-page.php:256 includes/self-scheduling/views/ffc-appointments-list.php:192
 msgid "Reveal"
 msgstr "Revelar"
 
@@ -14702,7 +14702,7 @@ msgstr "Revogar tudo"
 msgid "Rewrite the certificate HTML before it is rendered to PDF."
 msgstr "Reescreva o HTML do certificado antes de ele ser renderizado em PDF."
 
-#: includes/admin/class-ffc-submissions-export-source.php:364 includes/admin/class-ffc-admin-submission-edit-page.php:461 includes/reregistration/class-ffc-reregistration-standard-fields-seeder.php:150 includes/frontend/class-ffc-verification-response-renderer.php:461 templates/public/recruitment/section-open.php:41 includes/self-scheduling/views/appointments-list.php:265 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:71 templates/admin/recruitment/candidate-edit/sensitive-section.php:46
+#: includes/admin/class-ffc-submissions-export-source.php:364 includes/admin/class-ffc-admin-submission-edit-page.php:461 includes/reregistration/class-ffc-reregistration-standard-fields-seeder.php:150 includes/frontend/class-ffc-verification-response-renderer.php:461 templates/public/recruitment/section-open.php:41 includes/self-scheduling/views/ffc-appointments-list.php:265 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:71 templates/admin/recruitment/candidate-edit/sensitive-section.php:46
 msgid "RF"
 msgstr "RF"
 
@@ -15225,7 +15225,7 @@ msgstr "Segurança e Restrições"
 msgid "Security check failed"
 msgstr "Verificação de segurança falhou"
 
-#: includes/admin/class-ffc-submissions-export-source.php:123 includes/admin/class-ffc-activity-log-export-source.php:110 includes/admin/class-ffc-settings-action-handler.php:111 includes/admin/class-ffc-settings-action-handler.php:181 includes/admin/class-ffc-settings-action-handler.php:327 includes/admin/class-ffc-settings-action-handler.php:454 includes/admin/class-ffc-settings-action-handler.php:558 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:144 includes/reregistration/class-ffc-reregistration-export-source.php:104 includes/url-shortener/class-ffc-url-shortener-admin-page.php:182 includes/url-shortener/class-ffc-url-shortener-admin-page.php:191 includes/url-shortener/class-ffc-url-shortener-admin-page.php:200 includes/url-shortener/class-ffc-url-shortener-admin-page.php:209 includes/url-shortener/class-ffc-url-shortener-admin-page.php:226 includes/url-shortener/class-ffc-url-shortener-export-source.php:124 includes/audience/class-ffc-audience-booking-export-source.php:109 includes/frontend/class-ffc-public-forms-export-source.php:151 includes/frontend/class-ffc-public-forms-export-source.php:167 includes/frontend/class-ffc-preflight-telemetry.php:65 includes/frontend/class-ffc-public-csv-download.php:491 includes/frontend/class-ffc-public-csv-download.php:552 includes/frontend/class-ffc-public-csv-download.php:627 includes/frontend/class-ffc-public-csv-download.php:701 includes/settings/tabs/class-ffc-tab-geolocation.php:427 includes/frontend/csv/class-ffc-csv-download-log-export-source.php:68
+#: includes/admin/class-ffc-submissions-export-source.php:123 includes/admin/class-ffc-activity-log-export-source.php:110 includes/admin/class-ffc-settings-action-handler.php:111 includes/admin/class-ffc-settings-action-handler.php:181 includes/admin/class-ffc-settings-action-handler.php:327 includes/admin/class-ffc-settings-action-handler.php:454 includes/admin/class-ffc-settings-action-handler.php:558 includes/self-scheduling/class-ffc-appointment-export-source.php:144 includes/reregistration/class-ffc-reregistration-export-source.php:104 includes/url-shortener/class-ffc-url-shortener-admin-page.php:182 includes/url-shortener/class-ffc-url-shortener-admin-page.php:191 includes/url-shortener/class-ffc-url-shortener-admin-page.php:200 includes/url-shortener/class-ffc-url-shortener-admin-page.php:209 includes/url-shortener/class-ffc-url-shortener-admin-page.php:226 includes/url-shortener/class-ffc-url-shortener-export-source.php:124 includes/audience/class-ffc-audience-booking-export-source.php:109 includes/frontend/class-ffc-public-forms-export-source.php:151 includes/frontend/class-ffc-public-forms-export-source.php:167 includes/frontend/class-ffc-preflight-telemetry.php:65 includes/frontend/class-ffc-public-csv-download.php:491 includes/frontend/class-ffc-public-csv-download.php:552 includes/frontend/class-ffc-public-csv-download.php:627 includes/frontend/class-ffc-public-csv-download.php:701 includes/settings/tabs/class-ffc-tab-geolocation.php:427 includes/frontend/csv/class-ffc-csv-download-log-export-source.php:68
 msgid "Security check failed."
 msgstr "A verificação de segurança falhou."
 
@@ -15437,7 +15437,7 @@ msgid "Selected submissions approved."
 msgstr "As propostas selecionadas foram aprovadas."
 
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:160
+#: includes/self-scheduling/class-ffc-appointment-validator.php:160
 msgid "Selected time is outside working hours."
 msgstr "O horário selecionado está fora do horário de funcionamento."
 
@@ -15618,11 +15618,11 @@ msgstr "Erro do servidor (Status: %d)"
 msgid "Server-side logging written to the PHP error log. Heavy logging here can slow down submission processing in production — enable on staging or during incident triage only."
 msgstr "Registros do lado do servidor gravados no log de erros do PHP. O registro excessivo de logs aqui pode tornar o processamento de submissões mais lento em produção — habilite somente em ambientes de teste ou durante a triagem de incidentes."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:268
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:268
 msgid "Service"
 msgstr "Serviço"
 
-#: includes/admin/class-ffc-activity-log-export-source.php:98 includes/admin/class-ffc-activity-log-export-source.php:116 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:132 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:150 includes/reregistration/class-ffc-reregistration-export-source.php:92 includes/reregistration/class-ffc-reregistration-export-source.php:110 includes/url-shortener/class-ffc-url-shortener-export-source.php:112 includes/url-shortener/class-ffc-url-shortener-export-source.php:130 includes/audience/class-ffc-audience-booking-export-source.php:97 includes/audience/class-ffc-audience-booking-export-source.php:115 includes/frontend/class-ffc-public-forms-export-source.php:154 includes/frontend/class-ffc-public-forms-export-source.php:170
+#: includes/admin/class-ffc-activity-log-export-source.php:98 includes/admin/class-ffc-activity-log-export-source.php:116 includes/self-scheduling/class-ffc-appointment-export-source.php:132 includes/self-scheduling/class-ffc-appointment-export-source.php:150 includes/reregistration/class-ffc-reregistration-export-source.php:92 includes/reregistration/class-ffc-reregistration-export-source.php:110 includes/url-shortener/class-ffc-url-shortener-export-source.php:112 includes/url-shortener/class-ffc-url-shortener-export-source.php:130 includes/audience/class-ffc-audience-booking-export-source.php:97 includes/audience/class-ffc-audience-booking-export-source.php:115 includes/frontend/class-ffc-public-forms-export-source.php:154 includes/frontend/class-ffc-public-forms-export-source.php:170
 msgid "Session mismatch."
 msgstr "Incompatibilidade de sessão."
 
@@ -16177,7 +16177,7 @@ msgstr "Iniciar o formulário agora?"
 msgid "Start must be earlier than end."
 msgstr "A entrada deve ser anterior à saída."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-editor.php:480 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:375 includes/audience/class-ffc-audience-booking-export-source.php:197 includes/audience/class-ffc-audience-shortcode.php:357
+#: includes/self-scheduling/class-ffc-self-scheduling-editor.php:480 includes/self-scheduling/class-ffc-appointment-export-source.php:375 includes/audience/class-ffc-audience-booking-export-source.php:197 includes/audience/class-ffc-audience-shortcode.php:357
 msgid "Start Time"
 msgstr "Horário de Início"
 
@@ -16209,7 +16209,7 @@ msgstr "Estado"
 msgid "Statistics"
 msgstr "Estatísticas"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:215 includes/admin/class-ffc-submissions-list.php:82 includes/admin/class-ffc-submissions-export-source.php:371 includes/admin/class-ffc-admin-submission-edit-page.php:234 includes/privacy/class-ffc-privacy-exporters.php:301 includes/privacy/class-ffc-privacy-exporters.php:492 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:328 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:79 includes/self-scheduling/class-ffc-self-scheduling-editor.php:373 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:377 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:209 includes/reregistration/class-ffc-reregistration-export-source.php:181 includes/url-shortener/class-ffc-url-shortener-export-source.php:193 includes/recruitment/class-ffc-recruitment-notices-list-table.php:43 includes/recruitment/class-ffc-recruitment-dashboard-section.php:207 includes/recruitment/class-ffc-recruitment-dashboard-section.php:286 includes/recruitment/class-ffc-recruitment-notice-edit-page-renderer.php:169 includes/recruitment/class-ffc-recruitment-notice-edit-page-renderer.php:682 includes/audience/class-ffc-audience-admin-bookings.php:171 includes/audience/class-ffc-audience-admin-environment.php:135 includes/audience/class-ffc-audience-admin-environment.php:367 includes/audience/class-ffc-audience-admin-calendar.php:89 includes/audience/class-ffc-audience-admin-calendar.php:421 includes/audience/class-ffc-audience-loader.php:420 includes/audience/class-ffc-audience-booking-export-source.php:202 includes/audience/class-ffc-audience-admin-audience-renderer.php:58 includes/audience/class-ffc-audience-admin-audience-renderer.php:247 templates/admin/reregistration/submissions.php:95 templates/admin/reregistration/form.php:51 templates/admin/reregistration/list.php:54 templates/admin/url-shortener/short-urls-page.php:200 templates/admin/audience/general-tab.php:27 templates/public/recruitment/section-open.php:56 includes/settings/views/ffc-tab-advanced.php:690 includes/self-scheduling/views/appointments-list.php:254 templates/admin/recruitment/candidate-edit/classifications-section.php:44 templates/admin/recruitment/notice-edit/status-section.php:31 includes/settings/views/documentation/config-advanced.php:44 includes/settings/views/documentation/feature-recruitment.php:45
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:215 includes/admin/class-ffc-submissions-list.php:82 includes/admin/class-ffc-submissions-export-source.php:371 includes/admin/class-ffc-admin-submission-edit-page.php:234 includes/privacy/class-ffc-privacy-exporters.php:301 includes/privacy/class-ffc-privacy-exporters.php:492 includes/self-scheduling/class-ffc-appointment-email-handler.php:328 includes/self-scheduling/class-ffc-appointments-list-table.php:79 includes/self-scheduling/class-ffc-self-scheduling-editor.php:373 includes/self-scheduling/class-ffc-appointment-export-source.php:377 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:209 includes/reregistration/class-ffc-reregistration-export-source.php:181 includes/url-shortener/class-ffc-url-shortener-export-source.php:193 includes/recruitment/class-ffc-recruitment-notices-list-table.php:43 includes/recruitment/class-ffc-recruitment-dashboard-section.php:207 includes/recruitment/class-ffc-recruitment-dashboard-section.php:286 includes/recruitment/class-ffc-recruitment-notice-edit-page-renderer.php:169 includes/recruitment/class-ffc-recruitment-notice-edit-page-renderer.php:682 includes/audience/class-ffc-audience-admin-bookings.php:171 includes/audience/class-ffc-audience-admin-environment.php:135 includes/audience/class-ffc-audience-admin-environment.php:367 includes/audience/class-ffc-audience-admin-calendar.php:89 includes/audience/class-ffc-audience-admin-calendar.php:421 includes/audience/class-ffc-audience-loader.php:420 includes/audience/class-ffc-audience-booking-export-source.php:202 includes/audience/class-ffc-audience-admin-audience-renderer.php:58 includes/audience/class-ffc-audience-admin-audience-renderer.php:247 templates/admin/reregistration/submissions.php:95 templates/admin/reregistration/form.php:51 templates/admin/reregistration/list.php:54 templates/admin/url-shortener/short-urls-page.php:200 templates/admin/audience/general-tab.php:27 templates/public/recruitment/section-open.php:56 includes/settings/views/ffc-tab-advanced.php:690 includes/self-scheduling/views/ffc-appointments-list.php:254 templates/admin/recruitment/candidate-edit/classifications-section.php:44 templates/admin/recruitment/notice-edit/status-section.php:31 includes/settings/views/documentation/config-advanced.php:44 includes/settings/views/documentation/feature-recruitment.php:45
 msgid "Status"
 msgstr "Status"
 
@@ -16650,7 +16650,7 @@ msgstr "Sistema / Anônimo"
 msgid "System default"
 msgstr "Padrão do sistema"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:70
+#: includes/self-scheduling/class-ffc-appointment-ajax-handler.php:70
 msgid "System error: Utils class not loaded."
 msgstr "Erro do sistema: Classe Utils não carregada."
 
@@ -16921,7 +16921,7 @@ msgstr "o captcha/nonce são atualizados via AJAX, de modo que uma página em ca
 msgid "The certificate came out blank — usually a slow-loading image. Try again. If it persists, try a different browser or contact the organizer."
 msgstr "O certificado apareceu em branco — geralmente uma imagem que demora a carregar. Tente novamente. Se o problema persistir, tente usar um navegador diferente ou entre em contato com o organizador."
 
-#: includes/settings/views/ffc-tab-modulos.php:26
+#: includes/settings/views/ffc-tab-modules.php:26
 msgid "The certificate form post type and public form rendering. Disabling hides the certificate admin and stops public submissions."
 msgstr "O tipo de postagem de formulário de certificado e a renderização do formulário público. Desativar essa opção oculta a área administrativa do certificado e interrompe as submissões públicas."
 
@@ -17294,7 +17294,7 @@ msgstr "O lembrete é enviado uma vez por membro por campanha. Há exatamente du
 msgid "The reregistration banner and \"Download Record\" action when a reregistration applies to them"
 msgstr "O banner de recadastramento e a ação \"Baixar Ficha\" quando um recadastramento se aplica a eles"
 
-#: includes/settings/views/ffc-tab-modulos.php:39
+#: includes/settings/views/ffc-tab-modules.php:39
 msgid "The reregistration campaign flow and its admin."
 msgstr "O fluxo da campanha de recadastramento e sua administração."
 
@@ -17318,11 +17318,11 @@ msgstr "O cargo de matéria selecionado não está vinculado a este aviso."
 msgid "The selected reason does not apply to this preliminary status."
 msgstr "O motivo selecionado não se aplica a este status preliminar."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:124
+#: includes/self-scheduling/class-ffc-appointment-handler.php:124
 msgid "The selected time block is no longer available."
 msgstr "O bloco de horário selecionado não está mais disponível."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:155
+#: includes/self-scheduling/class-ffc-appointment-validator.php:155
 msgid "The selected time block is not available."
 msgstr "O bloco de horário selecionado não está disponível."
 
@@ -17474,11 +17474,11 @@ msgstr "Esta ação só pode ser realizada uma vez por formulário."
 msgid "This adjutancy is in use by one or more notices and cannot be deleted."
 msgstr "Esta matéria está em uso por um ou mais editais e não pode ser excluída."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:135
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:135
 msgid "This appointment has already been cancelled. No further action is needed."
 msgstr "Este agendamento já foi cancelado. Nenhuma outra ação é necessária."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:581
+#: includes/self-scheduling/class-ffc-appointment-handler.php:581
 msgid "This appointment is already cancelled."
 msgstr "Este agendamento já foi cancelado."
 
@@ -17495,7 +17495,7 @@ msgstr "Este calendário tem reservas — blocos com reservas existentes não po
 msgid "This calendar is available for viewing only during business hours (%hours%)."
 msgstr "Este calendário está disponível para visualização somente durante o horário comercial (%hours%)."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:112 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:273
+#: includes/self-scheduling/class-ffc-appointment-handler.php:112 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:273
 msgid "This calendar is not accepting bookings."
 msgstr "Este calendário não está aceitando agendamentos."
 
@@ -17511,7 +17511,7 @@ msgstr "Este calendário requer autenticação."
 msgid "This call has already been cancelled."
 msgstr "Esta chamada já foi cancelada."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:129
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:129
 msgid "This cancellation link is invalid or has expired."
 msgstr "Este link de cancelamento é inválido ou expirou."
 
@@ -17551,11 +17551,11 @@ msgstr "Este certificado foi emitido com horário diferente do padrão do formul
 msgid "This CPF is not authorized to download this CSV."
 msgstr "Este CPF não está autorizado a baixar este arquivo CSV."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:138
+#: includes/self-scheduling/class-ffc-appointment-validator.php:138
 msgid "This date is a holiday."
 msgstr "Esta data é um feriado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:141
+#: includes/self-scheduling/class-ffc-appointment-validator.php:141
 msgid "This date/time is not available."
 msgstr "Esta data/horário não está disponível."
 
@@ -17798,7 +17798,7 @@ msgstr "Este horário já está reservado para este ambiente."
 msgid "This time slot is already booked for this environment. You cannot create a booking at this time."
 msgstr "Este horário já está reservado para este ambiente. Não é possível criar uma reserva neste momento."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:206
+#: includes/self-scheduling/class-ffc-appointment-validator.php:206
 msgid "This time slot is fully booked."
 msgstr "Este horário está completamente reservado."
 
@@ -17887,7 +17887,7 @@ msgstr "Os ingressos são consumidos (removidos) após o uso bem-sucedido."
 msgid "tickets generated successfully!"
 msgstr "bilhetes gerados com sucesso!"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:214 includes/admin/class-ffc-form-editor-metabox-renderer.php:315 includes/privacy/class-ffc-privacy-exporters.php:297 includes/privacy/class-ffc-privacy-exporters.php:484 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:327 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:78 includes/self-scheduling/class-ffc-self-scheduling-editor.php:258 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:206 includes/recruitment/class-ffc-recruitment-dashboard-section.php:285 includes/audience/class-ffc-audience-admin-bookings.php:167 includes/audience/class-ffc-audience-loader.php:417 includes/audience/class-ffc-audience-notification-handler.php:409 includes/audience/class-ffc-audience-notification-handler.php:445 templates/public/recruitment/section-open.php:65 includes/self-scheduling/views/appointments-list.php:257 templates/admin/recruitment/candidate-edit/classifications-section.php:77
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:214 includes/admin/class-ffc-form-editor-metabox-renderer.php:315 includes/privacy/class-ffc-privacy-exporters.php:297 includes/privacy/class-ffc-privacy-exporters.php:484 includes/self-scheduling/class-ffc-appointment-email-handler.php:327 includes/self-scheduling/class-ffc-appointments-list-table.php:78 includes/self-scheduling/class-ffc-self-scheduling-editor.php:258 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:206 includes/recruitment/class-ffc-recruitment-dashboard-section.php:285 includes/audience/class-ffc-audience-admin-bookings.php:167 includes/audience/class-ffc-audience-loader.php:417 includes/audience/class-ffc-audience-notification-handler.php:409 includes/audience/class-ffc-audience-notification-handler.php:445 templates/public/recruitment/section-open.php:65 includes/self-scheduling/views/ffc-appointments-list.php:257 templates/admin/recruitment/candidate-edit/classifications-section.php:77
 msgid "Time"
 msgstr "Horário"
 
@@ -17951,7 +17951,7 @@ msgstr "Entre as datas"
 msgid "Time to assume"
 msgstr "Hora para assumir"
 
-#: templates/emails/appointment-reminder.php:26 templates/emails/selfscheduling-confirmation.php:38 templates/emails/appointment-approval.php:27 templates/emails/appointment-waitlisted.php:27 templates/emails/audience-booking.php:31 templates/emails/recruitment-convocation.php:29 templates/emails/appointment-cancellation.php:26 templates/emails/audience-cancellation.php:30 templates/emails/appointment-promoted.php:27 templates/emails/calendar-deleted-cancellation.php:30 includes/generators/class-ffc-pdf-html-renderer.php:341 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:445 includes/frontend/class-ffc-verification-response-renderer.php:266 templates/admin/recruitment/notice-edit/bulk-call-toolbar.php:24
+#: templates/emails/appointment-reminder.php:26 templates/emails/selfscheduling-confirmation.php:38 templates/emails/appointment-approval.php:27 templates/emails/appointment-waitlisted.php:27 templates/emails/audience-booking.php:31 templates/emails/recruitment-convocation.php:29 templates/emails/appointment-cancellation.php:26 templates/emails/audience-cancellation.php:30 templates/emails/appointment-promoted.php:27 templates/emails/calendar-deleted-cancellation.php:30 includes/generators/class-ffc-pdf-html-renderer.php:341 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:445 includes/frontend/class-ffc-verification-response-renderer.php:266 templates/admin/recruitment/notice-edit/bulk-call-toolbar.php:24
 msgid "Time:"
 msgstr "Horário:"
 
@@ -18393,7 +18393,7 @@ msgstr "Atualizar Recadastramento"
 msgid "Update to latest version"
 msgstr "Atualize para a versão mais recente"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:385 includes/url-shortener/class-ffc-url-shortener-export-source.php:197
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:385 includes/url-shortener/class-ffc-url-shortener-export-source.php:197
 msgid "Updated At"
 msgstr "Atualizado Em"
 
@@ -18569,7 +18569,7 @@ msgstr "Arquivo de visualização de Acesso do Usuário não encontrado."
 msgid "User Actions"
 msgstr "Ações do Usuário"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:393
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:393
 msgid "User Agent"
 msgstr "Agente do Usuário"
 
@@ -18645,11 +18645,11 @@ msgstr "O usuário concordou explicitamente com o armazenamento de dados e a pol
 msgid "User full name"
 msgstr "Nome completo do usuário"
 
-#: includes/admin/class-ffc-submissions-export-source.php:359 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:370 includes/reregistration/class-ffc-reregistration-export-source.php:178 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:67
+#: includes/admin/class-ffc-submissions-export-source.php:359 includes/self-scheduling/class-ffc-appointment-export-source.php:370 includes/reregistration/class-ffc-reregistration-export-source.php:178 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:67
 msgid "User ID"
 msgstr "ID do usuário"
 
-#: includes/admin/class-ffc-submissions-export-source.php:362 includes/admin/class-ffc-admin-submission-edit-page.php:258 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:392
+#: includes/admin/class-ffc-submissions-export-source.php:362 includes/admin/class-ffc-admin-submission-edit-page.php:258 includes/self-scheduling/class-ffc-appointment-export-source.php:392
 msgid "User IP"
 msgstr "IP do usuário"
 
@@ -18669,7 +18669,7 @@ msgstr "Usuário não encontrado."
 msgid "User not found. Reload the page and try again."
 msgstr "Usuário não encontrado. Recarregue a página e tente novamente."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:378 includes/self-scheduling/views/appointments-list.php:271
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:378 includes/self-scheduling/views/ffc-appointments-list.php:271
 msgid "User Notes"
 msgstr "Notas do Usuário"
 
@@ -18759,11 +18759,11 @@ msgstr "Validando o acesso…"
 msgid "Validating…"
 msgstr "Validando…"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:313 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:220 includes/self-scheduling/views/appointments-list.php:268
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:313 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:220 includes/self-scheduling/views/ffc-appointments-list.php:268
 msgid "Validation Code"
 msgstr "Código de Validação"
 
-#: includes/generators/class-ffc-pdf-html-renderer.php:342 includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:436 includes/frontend/class-ffc-verification-response-renderer.php:248 includes/frontend/class-ffc-verification-response-renderer.php:383
+#: includes/generators/class-ffc-pdf-html-renderer.php:342 includes/self-scheduling/class-ffc-appointment-receipt-handler.php:436 includes/frontend/class-ffc-verification-response-renderer.php:248 includes/frontend/class-ffc-verification-response-renderer.php:383
 msgid "Validation Code:"
 msgstr "Código de Validação:"
 
@@ -18863,7 +18863,7 @@ msgstr "Verificando…"
 msgid "Verifying… please wait."
 msgstr "Verificando… por favor, aguarde."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:181 includes/audience/class-ffc-audience-admin-bookings.php:235
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:181 includes/audience/class-ffc-audience-admin-bookings.php:235
 msgid "View"
 msgstr "Visualizar"
 
@@ -18976,7 +18976,7 @@ msgstr "Ver Perfil"
 msgid "View reasons"
 msgstr "Ver motivos"
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:228 includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:199
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:228 includes/self-scheduling/class-ffc-appointments-list-table.php:199
 msgid "View Receipt"
 msgstr "Ver Comprovante"
 
@@ -19008,7 +19008,7 @@ msgstr "Ver URLs curtas"
 msgid "View submissions for this form"
 msgstr "Ver as submissões deste formulário"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:108 includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:219
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:108 includes/self-scheduling/class-ffc-appointment-email-handler.php:219
 msgid "View/Print Receipt"
 msgstr "Ver/Imprimir Comprovante"
 
@@ -19261,7 +19261,7 @@ msgstr "O que você pode fazer"
 msgid "What you edit here is the GLOBAL default for each email. A subject + body left equal to the shipped default clears the stored override, so the email keeps tracking the built-in default and picks up future improvements automatically. Some emails can additionally be overridden closer to their source:"
 msgstr "O que você edita aqui é o padrão global de cada e-mail. Definir o assunto e o corpo do texto de forma idêntica ao padrão original remove a personalização salva; assim, o e-mail volta a seguir o padrão nativo e incorpora automaticamente quaisquer melhorias futuras. Alguns e-mails também podem ser personalizados em um nível mais próximo à sua origem:"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:271 templates/admin/recruitment/candidate-edit/history-section.php:38
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:271 templates/admin/recruitment/candidate-edit/history-section.php:38
 msgid "When"
 msgstr "Quando"
 
@@ -19453,7 +19453,7 @@ msgstr "Qual modelo de comprovante cada modo de agendamento usa é definido em A
 msgid "Which template each feature is using right now. Templates are edited here; the assignment is chosen in each feature's own settings."
 msgstr "Qual modelo cada recurso está usando agora. Os modelos são editados aqui; a atribuição é escolhida nas configurações de cada recurso."
 
-#: includes/settings/views/ffc-tab-modulos.php:27
+#: includes/settings/views/ffc-tab-modules.php:27
 msgid "While disabled, the daily expired-ticket cleanup is paused — unredeemed ticket codes of ended forms are no longer purged until the module is re-enabled."
 msgstr "Enquanto estiver desativada, a limpeza diária de bilhetes expirados é pausada — códigos de bilhetes não resgatados de formulários encerrados não são mais removidos até que o módulo seja reativado."
 
@@ -19620,7 +19620,7 @@ msgstr "Escrever um e-mail personalizado para este formulário (em vez do padrã
 msgid "Wrong CPF + wrong CAPTCHA + other errors."
 msgstr "CPF incorreto + CAPTCHA incorreto + outros erros."
 
-#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:208 includes/admin/class-ffc-submissions-export-source.php:423 includes/admin/class-ffc-submissions-export-source.php:436 includes/privacy/class-ffc-privacy-exporters.php:205 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:419 includes/reregistration/class-ffc-reregistration-export-source.php:393 includes/reregistration/class-ffc-record-generator.php:433 includes/recruitment/class-ffc-recruitment-email-dispatcher.php:242 includes/recruitment/class-ffc-recruitment-public-shortcode-renderer.php:154 includes/recruitment/class-ffc-recruitment-notices-list-table.php:135 includes/audience/class-ffc-audience-booking-export-source.php:283 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:121 templates/admin/recruitment/candidate-edit/classifications-section.php:88 includes/settings/views/documentation/feature-recruitment.php:52 includes/settings/views/documentation/feature-recruitment.php:53 includes/settings/views/documentation/feature-recruitment.php:54
+#: includes/shortcodes/class-ffc-dashboard-asset-manager.php:208 includes/admin/class-ffc-submissions-export-source.php:423 includes/admin/class-ffc-submissions-export-source.php:436 includes/privacy/class-ffc-privacy-exporters.php:205 includes/self-scheduling/class-ffc-appointment-export-source.php:419 includes/reregistration/class-ffc-reregistration-export-source.php:393 includes/reregistration/class-ffc-record-generator.php:433 includes/recruitment/class-ffc-recruitment-email-dispatcher.php:242 includes/recruitment/class-ffc-recruitment-public-shortcode-renderer.php:154 includes/recruitment/class-ffc-recruitment-notices-list-table.php:135 includes/audience/class-ffc-audience-booking-export-source.php:283 includes/frontend/csv/class-ffc-public-csv-row-formatter.php:121 templates/admin/recruitment/candidate-edit/classifications-section.php:88 includes/settings/views/documentation/feature-recruitment.php:52 includes/settings/views/documentation/feature-recruitment.php:53 includes/settings/views/documentation/feature-recruitment.php:54
 msgid "Yes"
 msgstr "Sim"
 
@@ -19708,7 +19708,7 @@ msgstr "Você não tem acesso a nenhum calendário."
 msgid "You do not have permission to access this page."
 msgstr "Você não tem permissão para acessar esta página."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:247
+#: includes/self-scheduling/class-ffc-appointment-validator.php:247
 msgid "You do not have permission to book appointments."
 msgstr "Você não tem permissão para reservar agendamentos."
 
@@ -19716,11 +19716,11 @@ msgstr "Você não tem permissão para reservar agendamentos."
 msgid "You do not have permission to book on this calendar."
 msgstr "Você não tem permissão para reservar neste calendário."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:545
+#: includes/self-scheduling/class-ffc-appointment-handler.php:545
 msgid "You do not have permission to cancel appointments."
 msgstr "Você não tem permissão para cancelar agendamentos."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:553
+#: includes/self-scheduling/class-ffc-appointment-handler.php:553
 msgid "You do not have permission to cancel this appointment."
 msgstr "Você não tem permissão para cancelar este agendamento."
 
@@ -19772,7 +19772,7 @@ msgstr "Você não tem permissão para editar submissões."
 msgid "You do not have permission to edit this form."
 msgstr "Você não tem permissão para editar este formulário."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:116 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:129 includes/self-scheduling/class-ffc-self-scheduling-appointment-export-source.php:147
+#: includes/self-scheduling/class-ffc-appointment-export-source.php:116 includes/self-scheduling/class-ffc-appointment-export-source.php:129 includes/self-scheduling/class-ffc-appointment-export-source.php:147
 msgid "You do not have permission to export appointments."
 msgstr "Você não tem permissão para exportar agendamentos."
 
@@ -19820,7 +19820,7 @@ msgstr "Você não tem permissão para modificar as submissões."
 msgid "You do not have permission to perform this action"
 msgstr "Você não tem permissão para realizar esta ação"
 
-#: includes/self-scheduling/views/appointments-list.php:35
+#: includes/self-scheduling/views/ffc-appointments-list.php:35
 msgid "You do not have permission to perform this action."
 msgstr "Você não tem permissão para realizar esta ação."
 
@@ -19864,7 +19864,7 @@ msgstr "Você não tem permissão para ver as reservas de público-alvo"
 msgid "You do not have permission to view certificates"
 msgstr "Você não tem permissão para visualizar certificados"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-handler.php:88
+#: includes/self-scheduling/class-ffc-appointment-receipt-handler.php:88
 msgid "You do not have permission to view this appointment receipt."
 msgstr "Você não tem permissão para ver este comprovante de agendamento."
 
@@ -19890,7 +19890,7 @@ msgstr "Você estende o prazo"
 msgid "You have an approved reregistration from %s. Do you want to bring those answers into this form?"
 msgstr "Você tem um recadastramento aprovado de %s. Deseja trazer aquelas respostas para este formulário?"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-ajax-handler.php:177
+#: includes/self-scheduling/class-ffc-appointment-ajax-handler.php:177
 msgid "You have been added to the waitlist. We will notify you if a spot opens up."
 msgstr "Você foi adicionado à lista de espera. Avisaremos se uma vaga for liberada."
 
@@ -19903,7 +19903,7 @@ msgid "You have been included in a new scheduled activity."
 msgstr "Você foi incluído(a) em uma nova atividade agendada."
 
 #. %d: maximum number of bookings
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:176
+#: includes/self-scheduling/class-ffc-appointment-validator.php:176
 msgid "You have reached the maximum of %d booking for this calendar."
 msgid_plural "You have reached the maximum of %d bookings for this calendar."
 msgstr[0] "Você atingiu o máximo de %d reserva para este calendário."
@@ -19937,7 +19937,7 @@ msgstr "Você precisa concordar com a Política de Privacidade para continuar."
 msgid "You must agree to the terms"
 msgstr "Você deve concordar com os termos"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:135
+#: includes/self-scheduling/class-ffc-appointment-handler.php:135
 msgid "You must agree to the terms to book an appointment."
 msgstr "Você deve concordar com os termos para agendar."
 
@@ -19945,7 +19945,7 @@ msgstr "Você deve concordar com os termos para agendar."
 msgid "You must be logged in"
 msgstr "Você precisa estar conectado"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:255
+#: includes/self-scheduling/class-ffc-appointment-validator.php:255
 msgid "You must be logged in to book this calendar."
 msgstr "Você deve estar logado para agendar neste calendário."
 
@@ -20015,15 +20015,15 @@ msgstr "Seu agendamento foi cancelado porque o calendário \"{{calendar_title}}\
 msgid "Your appointment has been cancelled."
 msgstr "Seu agendamento foi cancelado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:239
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:239
 msgid "Your appointment has been cancelled. A confirmation e-mail is on its way."
 msgstr "Seu agendamento foi cancelado. Um e-mail de confirmação será enviado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:91
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:91
 msgid "Your appointment has been confirmed!"
 msgstr "Seu agendamento foi confirmado!"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:90
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:90
 msgid "Your appointment is pending approval. You will receive a confirmation email once it is approved."
 msgstr "Seu agendamento está aguardando aprovação. Você receberá um e-mail de confirmação assim que for aprovado."
 
@@ -20080,7 +20080,7 @@ msgstr "Seu documento está pronto: {{form_title}}"
 msgid "Your Information"
 msgstr "Suas Informações"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php:186
+#: includes/self-scheduling/class-ffc-appointment-email-handler.php:186
 msgid "Your Notes:"
 msgstr "Suas Notas:"
 
@@ -21431,26 +21431,26 @@ msgid "The records and that account share the same %s, and that number fails its
 msgstr "Os registros e essa conta têm o mesmo %s, e esse número não passa no próprio dígito verificador — então ele não pode ser de nenhuma das duas pessoas, e não é o que os liga. Corrija-o primeiro, em \"Números a corrigir\": depois disso os registros podem não ter nada que os ligue àquela conta, e essa é a resposta, não um obstáculo."
 
 #. translators: %s: an identifier's name, e.g. RF -- a proper noun, untranslated.
-#: includes/admin/views/identity-resolution-page.php:494
+#: includes/admin/views/ffc-identity-resolution-page.php:494
 msgid "Corrected %s"
 msgstr "%s corrigido"
 
-#: includes/admin/views/identity-resolution-page.php:490
+#: includes/admin/views/ffc-identity-resolution-page.php:490
 msgid "The corrected number"
 msgstr "O número corrigido"
 
 #. translators: %s: an identifier's name, e.g. RF -- a proper noun, untranslated.
-#: includes/admin/views/identity-resolution-page.php:670
+#: includes/admin/views/ffc-identity-resolution-page.php:670
 msgid "The %s scan read nothing"
 msgstr "A varredura de %s não leu nada"
 
 #. translators: %s: an identifier's name, e.g. RF -- a proper noun, untranslated.
-#: includes/admin/views/identity-resolution-page.php:673
+#: includes/admin/views/ffc-identity-resolution-page.php:673
 msgid "The %s scan read part of the data"
 msgstr "A varredura de %s leu parte dos dados"
 
 #. translators: %s: an identifier's name, e.g. RF -- a proper noun, untranslated.
-#: includes/admin/views/identity-resolution-page.php:676
+#: includes/admin/views/ffc-identity-resolution-page.php:676
 msgid "The %s scan read the data"
 msgstr "A varredura de %s leu os dados"
 
@@ -21458,24 +21458,24 @@ msgstr "A varredura de %s leu os dados"
 msgid "Stored RF or CPF whose check digit does not match"
 msgstr "RF ou CPF armazenado cujo dígito verificador não confere"
 
-#: includes/admin/views/identity-resolution-page.php:1810
+#: includes/admin/views/ffc-identity-resolution-page.php:1810
 msgid "A stored RF or CPF whose own check digit does not match, and which no action above corrects: the account holds only this one, the row belongs to a candidacy that carries no account until promotion, or the card naming it can only move, split or merge — none of which touches a number. The correct value comes from HR."
 msgstr "Um RF ou CPF armazenado cujo dígito verificador não confere e que nenhuma ação acima corrige: a conta guarda só este, a linha pertence a uma candidatura que não carrega conta até a promoção, ou o card que o nomeia só sabe mover, separar ou mesclar — e nenhuma dessas toca em número. O valor correto vem do RH."
 
-#: includes/admin/views/identity-resolution-page.php:1839
+#: includes/admin/views/ffc-identity-resolution-page.php:1839
 msgid "New wrong RFs can still arrive: the submission form currently accepts any seven digits, because the RF check-digit requirement is off. Correcting the values below does not close that door — Settings → General turns it on. It does not affect CPF, which is always checked on submission."
 msgstr "Novos RFs errados ainda podem chegar: o formulário de submissão aceita hoje quaisquer sete dígitos, porque a exigência do dígito verificador de RF está desligada. Corrigir os valores abaixo não fecha essa porta — Configurações → Geral liga a exigência. Não afeta o CPF, que é sempre checado na submissão."
 
-#: includes/admin/views/identity-resolution-page.php:1864
+#: includes/admin/views/ffc-identity-resolution-page.php:1864
 msgid "Nothing was scanned: no store on this install carries an RF or a CPF in a form this check can read, which needs the hash, the ciphertext and a row id on the same table. This is not a clean result."
 msgstr "Nada foi varrido: nenhum store desta instalação guarda um RF ou um CPF numa forma que esta checagem consiga ler, o que exige o hash, o ciphertext e um id de linha na mesma tabela. Isto não é um resultado limpo."
 
 #. translators: %s: how many stores were scanned.
-#: includes/admin/views/identity-resolution-page.php:1904
+#: includes/admin/views/ffc-identity-resolution-page.php:1904
 msgid "No stored RF or CPF was found at all: none of the %s stores scanned holds a row with both a hash and a ciphertext, so there was nothing to check. Ordinary on an install that has not captured one yet — worth looking into on one that has."
 msgstr "Nenhum RF ou CPF armazenado foi encontrado: nenhum dos %s stores varridos tem uma linha com hash e ciphertext ao mesmo tempo, então não havia o que checar. Comum numa instalação que ainda não capturou nenhum — merece investigação numa que já capturou."
 
-#: includes/admin/views/identity-resolution-page.php:898
+#: includes/admin/views/ffc-identity-resolution-page.php:898
 msgid "Work the corrections first. A number that fails its own check digit cannot be anyone's, so it is not evidence that two accounts belong to one person — correcting it can make a finding further down disappear rather than be resolved."
 msgstr "Trabalhe as correções primeiro. Um número que não passa no próprio dígito verificador não pode ser de ninguém, então não é evidência de que duas contas pertencem à mesma pessoa — corrigi-lo pode fazer um achado mais abaixo desaparecer em vez de ser resolvido."
 
@@ -30131,35 +30131,35 @@ msgstr "Editar, ao lado de Cancelar na lista do dia, abre o diálogo de reserva 
 msgid "Save changes"
 msgstr "Salvar alterações"
 
-#: includes/self-scheduling/views/appointments-list.php:145
+#: includes/self-scheduling/views/ffc-appointments-list.php:145
 msgid "Appointment marked as attended."
 msgstr "Agendamento marcado como compareceu."
 
-#: includes/self-scheduling/views/appointments-list.php:146
+#: includes/self-scheduling/views/ffc-appointments-list.php:146
 msgid "Appointment marked as no-show."
 msgstr "Agendamento marcado como não compareceu."
 
-#: includes/self-scheduling/views/appointments-list.php:136
+#: includes/self-scheduling/views/ffc-appointments-list.php:136
 msgid "Attendance can only be marked from the appointment date on."
 msgstr "O comparecimento só pode ser marcado a partir da data do agendamento."
 
-#: includes/self-scheduling/views/appointments-list.php:128
+#: includes/self-scheduling/views/ffc-appointments-list.php:128
 msgid "Attendance mark undone. The appointment is confirmed again."
 msgstr "Marcação de comparecimento desfeita. O agendamento voltou a ficar confirmado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:205
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:205
 msgid "Attended"
 msgstr "Compareceu"
 
-#: includes/self-scheduling/views/appointments-list.php:121
+#: includes/self-scheduling/views/ffc-appointments-list.php:121
 msgid "Failed to update the appointment status. It may have changed meanwhile; reload the list."
 msgstr "Não foi possível atualizar o status do agendamento. Ele pode ter mudado nesse meio-tempo; recarregue a lista."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:206
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:206
 msgid "No-show"
 msgstr "Não compareceu"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:209
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:209
 msgid "Undo attendance"
 msgstr "Desfazer comparecimento"
 
@@ -30171,7 +30171,7 @@ msgstr "Fechar Agendamentos Antigos"
 msgid "Close old appointments (confirmed to completed, pending to cancelled)"
 msgstr "Fechar agendamentos antigos (confirmados para concluídos, pendentes para cancelados)"
 
-#: includes/self-scheduling/views/appointments-list.php:464
+#: includes/self-scheduling/views/ffc-appointments-list.php:464
 msgid "Close old appointments now"
 msgstr "Fechar agendamentos antigos agora"
 
@@ -30199,11 +30199,11 @@ msgstr "Fechamento de agendamentos antigos salvo."
 msgid "Once a day, appointments whose date passed this many days ago and that nobody closed are closed: a confirmed one is marked completed, a pending one is cancelled, since nobody approved it in time. No e-mail is sent, and an attendance mark already set is kept. The Appointments list offers the same close-out on demand."
 msgstr "Uma vez por dia, agendamentos cuja data passou há esse número de dias e que ninguém fechou são fechados: um confirmado é marcado como concluído, um pendente é cancelado, já que ninguém o aprovou a tempo. Nenhum e-mail é enviado, e uma marcação de comparecimento já feita é mantida. A lista de Agendamentos oferece o mesmo fechamento sob demanda."
 
-#: includes/self-scheduling/views/appointments-list.php:43
+#: includes/self-scheduling/views/ffc-appointments-list.php:43
 msgid "The close-out stopped on a database error. Appointments changed before it stay changed; run it again."
 msgstr "O fechamento parou em um erro de banco de dados. Os agendamentos alterados antes disso continuam alterados; execute de novo."
 
-#: includes/self-scheduling/views/appointments-list.php:479
+#: includes/self-scheduling/views/ffc-appointments-list.php:479
 #, php-format
 msgid "Close %d old appointment? This cannot be undone in bulk."
 msgid_plural "Close %d old appointments? This cannot be undone in bulk."
@@ -30234,11 +30234,11 @@ msgstr "Dentro de um dia, o horário mais tarde vem primeiro. Clique no cabeçal
 msgid "Each working range is stepped by the duration plus the break, and a slot that would end after the range closes is not offered. A booking is accepted only at one of those start times; slots that already started, or that start inside the minimum notice, are hidden from anyone without the bypass."
 msgstr "Cada faixa de expediente é percorrida em passos da duração mais o intervalo, e um horário que terminaria depois do fim da faixa não é oferecido. Um agendamento só é aceito em um desses horários de início; horários que já começaram, ou que começam dentro da antecedência mínima, ficam ocultos para quem não tem a exceção."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php:148
+#: includes/self-scheduling/class-ffc-appointment-handler.php:148
 msgid "The appointment would end after midnight."
 msgstr "O agendamento terminaria depois da meia-noite."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php:224
+#: includes/self-scheduling/class-ffc-appointment-validator.php:224
 msgid "The selected time is not one of this calendar's slots."
 msgstr "O horário selecionado não é um dos horários deste calendário."
 
@@ -30250,19 +30250,19 @@ msgstr "Calendário — Vagas (GET /calendars/{id}/slots, e as leituras de vagas
 msgid "The account is created or linked only once the booking is accepted, so a refused booking leaves no account and sends no e-mail. A guest booking files only itself under the account: older unlinked records carrying the same CPF/RF are claimed when the person logs in or through Identity Resolution, never from a public form. Booking counts against the IP limit on the Rate Limit tab, and the slot and month reads against the Calendar — Slots read limit."
 msgstr "A conta é criada ou vinculada só depois que o agendamento é aceito, então um agendamento recusado não deixa conta nem envia e-mail. Um agendamento de visitante vincula à conta apenas a si mesmo: registros antigos sem vínculo com o mesmo CPF/RF são associados quando a pessoa entra na conta ou pela Resolução de identidade, nunca a partir de um formulário público. O agendamento conta no limite por IP da aba Taxa Limite, e as leituras de vagas e do mês no limite de leitura Calendário — Vagas."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-admin-actions.php:87
+#: includes/self-scheduling/class-ffc-appointment-admin-actions.php:87
 msgid "Only a pending appointment can be confirmed."
 msgstr "Somente um agendamento pendente pode ser confirmado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-admin-actions.php:106
+#: includes/self-scheduling/class-ffc-appointment-admin-actions.php:106
 msgid "The slot is already full, so the appointment cannot be confirmed."
 msgstr "O horário já está lotado, então o agendamento não pode ser confirmado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-admin-actions.php:119
+#: includes/self-scheduling/class-ffc-appointment-admin-actions.php:119
 msgid "This appointment changed meanwhile. Reload the page and try again."
 msgstr "Este agendamento foi alterado nesse meio-tempo. Recarregue a página e tente novamente."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-admin-actions.php:152
+#: includes/self-scheduling/class-ffc-appointment-admin-actions.php:152
 msgid "This appointment has already taken place and can no longer be cancelled."
 msgstr "Este agendamento já aconteceu e não pode mais ser cancelado."
 
@@ -30309,11 +30309,11 @@ msgstr "Bloquear e cancelar %d"
 msgid "Block and cancel appointments"
 msgstr "Bloquear e cancelar agendamentos"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "Block not found."
 msgstr "Bloqueio não encontrado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "Block removed."
 msgstr "Bloqueio removido."
 
@@ -30321,15 +30321,15 @@ msgstr "Bloqueio removido."
 msgid "Blocked"
 msgstr "Bloqueado"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "Blocked."
 msgstr "Bloqueado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "Choose a start time before the end time."
 msgstr "Escolha um horário de início anterior ao de término."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "Choose a valid date."
 msgstr "Escolha uma data válida."
 
@@ -30341,7 +30341,7 @@ msgstr "Feche dias inteiros ou um intervalo de horário em uma data. Ninguém co
 msgid "No blocked dates."
 msgstr "Nenhuma data bloqueada."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "One block covers at most %d days."
 msgstr "Um bloqueio cobre no máximo %d dias."
 
@@ -30357,11 +30357,11 @@ msgstr "Remover bloqueio"
 msgid "Remove this block? The dates open for booking again."
 msgstr "Remover este bloqueio? As datas voltam a aceitar agendamentos."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "Save the calendar first; its blocked dates can be added once it exists."
 msgstr "Salve o calendário primeiro; as datas bloqueadas podem ser adicionadas depois que ele existir."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "Security check failed. Reload the page and try again."
 msgstr "A verificação de segurança falhou. Recarregue a página e tente novamente."
 
@@ -30369,27 +30369,27 @@ msgstr "A verificação de segurança falhou. Recarregue a página e tente novam
 msgid "The Blocked dates tab, once the calendar is saved, closes whole days (one, or a run of up to 366) or a time range on one date, with an optional reason. A time range closes every slot it overlaps, not only those starting inside it; a block that repeats one already there is refused. Adding a block that reaches pending, confirmed or waitlisted appointments first says how many, then cancels them with the reason, sending the cancellation e-mail when the calendar's Emails tab turns it on. Global holidays apply on top."
 msgstr "A aba Datas bloqueadas, depois que o calendário é salvo, fecha dias inteiros (um, ou uma sequência de até 366) ou um intervalo de horário em uma data, com um motivo opcional. Um intervalo de horário fecha todo horário com que se sobrepõe, não só os que começam dentro dele; um bloqueio que repete outro já existente é recusado. Adicionar um bloqueio que alcança agendamentos pendentes, confirmados ou na lista de espera primeiro informa quantos são e depois os cancela com o motivo, enviando o e-mail de cancelamento quando a aba E-mails do calendário o ativa. Os feriados globais se aplicam além disso."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "The block could not be saved."
 msgstr "Não foi possível salvar o bloqueio."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "The calendar already blocks this date or time."
 msgstr "O calendário já bloqueia esta data ou horário."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "The calendar was closed: %s"
 msgstr "O calendário foi fechado: %s"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "The last day must be a valid date on or after the first."
 msgstr "O último dia deve ser uma data válida igual ou posterior ao primeiro."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "The number of appointments on this date changed since you confirmed. Review it and try again."
 msgstr "O número de agendamentos nesta data mudou desde a sua confirmação. Revise e tente novamente."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "Time range"
 msgstr "Intervalo de horário"
 
@@ -30397,11 +30397,11 @@ msgstr "Intervalo de horário"
 msgid "Until (optional)"
 msgstr "Até (opcional)"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php
 msgid "Whole days"
 msgstr "Dias inteiros"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-calendar-blocked-dates.php:201
+#: includes/self-scheduling/class-ffc-calendar-blocked-dates.php:201
 #, php-format
 msgid "Blocked. %d appointment was cancelled."
 msgid_plural "Blocked. %d appointments were cancelled."
@@ -30442,7 +30442,7 @@ msgid "A date that is already closed, on the same calendar or in the global list
 msgstr "Uma data já fechada, no mesmo calendário ou na lista global, é recusada com uma mensagem. Fechar uma data que já tem reservas de público-alvo pergunta antes: a tela lista essas reservas, e \"Fechar o dia e cancelar as reservas\" salva a data e cancela cada uma com o motivo \"Dia fechado:\" seguido da descrição, avisando os participantes por e-mail como qualquer cancelamento. A data fechada de um calendário leva as reservas desse calendário; um feriado global leva as reservas de todos os calendários de público-alvo e os agendamentos abertos de todos os calendários pessoais, listados à parte, e o botão passa a dizer \"Fechar o dia e cancelar tudo o que está listado\"."
 
 #. translators: %d: number of appointments
-#: includes/self-scheduling/class-ffc-self-scheduling-slot-grid-lock.php
+#: includes/self-scheduling/class-ffc-slot-grid-lock.php
 msgid "The appointment duration, interval and working hours were not changed: %d open appointment sits on a slot the change would move or remove. Cancel or move it first."
 msgid_plural "The appointment duration, interval and working hours were not changed: %d open appointments sit on slots the change would move or remove. Cancel or move them first."
 msgstr[0] "A duração, o intervalo e os horários de funcionamento não foram alterados: %d agendamento aberto está num horário que a mudança moveria ou removeria. Cancele-o ou mova-o antes."
@@ -30457,15 +30457,15 @@ msgid "This calendar has bookings: a change to the duration, the break or the wo
 msgstr "Este calendário tem agendamentos: uma mudança na duração, no intervalo ou nos horários de funcionamento que moveria ou removeria o horário de um agendamento aberto é recusada ao salvar, e os agendamentos que o seguram são listados."
 
 #. translators: 1: number marked, 2: number skipped.
-#: includes/self-scheduling/views/appointments-list.php:80
+#: includes/self-scheduling/views/ffc-appointments-list.php:80
 msgid "%1$d marked as no-show; %2$d skipped (only confirmed appointments whose date has come can be marked)."
 msgstr "%1$d marcado(s) como não comparecimento; %2$d ignorado(s) (só agendamentos confirmados cuja data já chegou podem ser marcados)."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:336
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:336
 msgid "Cancel and book a new time"
 msgstr "Cancelar e agendar novo horário"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:153
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:153
 msgid "Mark as no-show"
 msgstr "Marcar como não comparecimento"
 
@@ -30477,11 +30477,11 @@ msgstr "Reagendar"
 msgid "Reschedule appointment"
 msgstr "Reagendar agendamento"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:267
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:267
 msgid "Rescheduled by the participant"
 msgstr "Reagendado pelo participante"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-cancellation-handler.php:341
+#: includes/self-scheduling/class-ffc-appointment-cancellation-handler.php:341
 msgid "This appointment is cancelled first, then the calendar opens so you can pick a new time. The old time is released at once and may be taken by someone else."
 msgstr "Este agendamento é cancelado primeiro e depois o calendário abre para você escolher um novo horário. O horário antigo é liberado na hora e pode ser ocupado por outra pessoa."
 
@@ -30498,7 +30498,7 @@ msgstr "Você também tem um agendamento neste calendário em %1$s. O novo horá
 msgid "When the calendar sets a minimum interval and the person holds another appointment on it, the dashboard's Reschedule dialog names that appointment first, because the new time is measured from it."
 msgstr "Quando o calendário define um intervalo mínimo e a pessoa tem outro agendamento nele, o diálogo Reagendar do painel mostra esse agendamento antes, porque o novo horário é medido a partir dele."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:526
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:526
 msgid "Name, e-mail, CPF/RF or ID"
 msgstr "Nome, e-mail, CPF/RF ou ID"
 
@@ -32405,7 +32405,7 @@ msgstr "Trocar sessão"
 msgid "Choose a session"
 msgstr "Escolha uma sessão"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php
+#: includes/self-scheduling/class-ffc-appointment-handler.php
 msgid "Choose one of this calendar's sessions."
 msgstr "Escolha uma das sessões deste calendário."
 
@@ -33084,7 +33084,7 @@ msgstr "Chamado em %s"
 msgid "Findings left"
 msgstr "Pendências"
 
-#: includes/admin/views/identity-resolution-page.php
+#: includes/admin/views/ffc-identity-resolution-page.php
 msgid "Reading this screen"
 msgstr "Como ler esta tela"
 
@@ -33525,11 +33525,11 @@ msgstr "Exibido abaixo de \"Participar de Grupos\" na aba Perfil do painel, logo
 msgid "\"Text for users\", in the same card, is shown on the dashboard under \"Join Groups\", right below the line that states the cap: what the groups are for, how to choose, whom to ask. Basic HTML is allowed (links, bold, lists); left empty, nothing is shown."
 msgstr "\"Texto para os usuários\", no mesmo card, aparece no painel abaixo de \"Participar de Grupos\", logo abaixo da linha que informa o limite: para que servem os grupos, como escolher, a quem perguntar. HTML básico é permitido (links, negrito, listas); vazio, nada é exibido."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php
+#: includes/self-scheduling/class-ffc-appointments-list-table.php
 msgid "Cancel this appointment? The record stays, marked as cancelled."
 msgstr "Cancelar este agendamento? O registro fica, marcado como cancelado."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php
+#: includes/self-scheduling/class-ffc-appointments-list-table.php
 msgid "At least 5 characters."
 msgstr "Pelo menos 5 caracteres."
 
@@ -35176,16 +35176,16 @@ msgstr "Em calendários personalizados, define-se o número máximo de blocos di
 msgid "Old appointments close themselves: once a day, an appointment whose date passed the number of days set under Close Old Appointments on the Personal Calendars tab of the Scheduling settings (default 7, 0 turns it off) and that is still confirmed is marked completed, and one still pending or on the waitlist is cancelled with a reason saying it was never confirmed. No e-mail is sent. When any are due, the Appointments list says how many and offers Close old appointments now, which runs the same close-out at once; each run that changed something leaves one Activity Log entry."
 msgstr "Agendamentos antigos se fecham sozinhos: uma vez por dia, um agendamento cuja data passou do número de dias definido em Fechar Agendamentos Antigos, na aba Calendários Pessoais das configurações de Agendamento (padrão 7, 0 desliga), e que ainda está confirmado é marcado como concluído; um ainda pendente ou na lista de espera é cancelado com um motivo dizendo que nunca foi confirmado. Nenhum e-mail é enviado. Quando há algum vencido, a lista de Agendamentos informa quantos e oferece Fechar agendamentos antigos agora, que executa o mesmo fechamento na hora; cada execução que alterou algo deixa um registro no Registro de Atividades."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-closeout.php
+#: includes/self-scheduling/class-ffc-appointment-closeout.php
 msgid "Closed automatically: the date passed before the appointment was confirmed."
 msgstr "Fechado automaticamente: a data passou antes de o agendamento ser confirmado."
 
-#: includes/self-scheduling/views/appointments-list.php
+#: includes/self-scheduling/views/ffc-appointments-list.php
 #, php-format
 msgid "Old appointments closed: %1$d marked completed, %2$d pending or waitlisted cancelled."
 msgstr "Agendamentos antigos fechados: %1$d marcados como concluídos, %2$d pendentes ou na lista de espera cancelados."
 
-#: includes/self-scheduling/views/appointments-list.php
+#: includes/self-scheduling/views/ffc-appointments-list.php
 #, php-format
 msgid "Appointments dated %1$d or more days ago are still open: %2$d confirmed (will be marked completed) and %3$d pending or waitlisted (will be cancelled). The daily run closes them; you can close them now."
 msgstr "Agendamentos com data de %1$d dias atrás ou mais ainda estão abertos: %2$d confirmados (serão marcados como concluídos) e %3$d pendentes ou na lista de espera (serão cancelados). A rotina diária os fecha; você pode fechá-los agora."
@@ -35198,11 +35198,11 @@ msgstr "Antecedência mínima (em horas) e prazo máximo de antecedência para r
 msgid "A new booking must start at least this many hours before or after the person's booking nearest to it on the same calendar (default 24; 0 disables it). Cancelled bookings do not count, so cancelling to rebook is never blocked by the old time. The person is the account, else the CPF/RF, so a new e-mail address resets neither this nor the block cap; and on any calendar one person may hold only one place on a slot."
 msgstr "Um novo agendamento precisa começar pelo menos esse número de horas antes ou depois do agendamento da pessoa mais próximo dele no mesmo calendário (padrão 24; 0 desativa). Agendamentos cancelados não contam, então cancelar para reagendar nunca é bloqueado pelo horário antigo. A pessoa é a conta, ou então o CPF/RF, então um novo endereço de e-mail não zera esse limite nem o limite de blocos; e, em qualquer calendário, uma pessoa só pode ocupar um lugar por horário."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php
+#: includes/self-scheduling/class-ffc-appointment-validator.php
 msgid "You already have an appointment at this time."
 msgstr "Você já tem um agendamento neste horário."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-validator.php
+#: includes/self-scheduling/class-ffc-appointment-validator.php
 #, php-format
 msgid "You have an appointment on this calendar on %1$s. A new one must be at least %2$d hours before or after it."
 msgstr "Você tem um agendamento neste calendário em %1$s. Um novo precisa estar pelo menos %2$d horas antes ou depois dele."
@@ -35227,11 +35227,11 @@ msgstr "Na lista de Agendamentos, um agendamento confirmado oferece Compareceu a
 msgid "Mark as no-show in the bulk actions does the same for several rows at once; a selected row that is not confirmed, or whose start time has not passed, is skipped and counted in the notice."
 msgstr "Marcar como não comparecimento, nas ações em massa, faz o mesmo em várias linhas de uma vez; uma linha selecionada que não esteja confirmada, ou cujo horário de início ainda não passou, é ignorada e contada no aviso."
 
-#: includes/self-scheduling/views/appointments-list.php
+#: includes/self-scheduling/views/ffc-appointments-list.php
 msgid "A no-show can only be marked once the appointment has started."
 msgstr "Não comparecimento só pode ser marcado depois que o agendamento começou."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-admin-actions.php
+#: includes/self-scheduling/class-ffc-appointment-admin-actions.php
 msgid "The slot was booked again since the mark, so the mark cannot be undone."
 msgstr "O horário foi reservado de novo depois da marcação, então ela não pode ser desfeita."
 
@@ -35513,11 +35513,11 @@ msgstr "No mês atual, os agendamentos do visitante já realizados ficam num gru
 msgid "In the event list, the past days of the month that holds today wait in a collapsed group at the top, with their count, and today's date carries a Today mark; a past or future month lists every day open."
 msgstr "Na lista de eventos, os dias já passados do mês atual ficam num grupo recolhido no topo, com a contagem, e a data de hoje leva a marca Hoje; um mês passado ou futuro mostra todos os dias abertos."
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointments-list-table.php:336
+#: includes/self-scheduling/class-ffc-appointments-list-table.php:336
 msgid "Open receipt"
 msgstr "Abrir comprovante"
 
-#: includes/self-scheduling/class-ffc-self-scheduling-appointment-receipt-open-handler.php:114
+#: includes/self-scheduling/class-ffc-appointment-receipt-open-handler.php:114
 msgid "You do not have permission to open this receipt."
 msgstr "Você não tem permissão para abrir este comprovante."
 

@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Tests\Support\Identifiers;
 
 /**
- * Tests for includes/self-scheduling/views/appointments-list.php.
+ * Tests for includes/self-scheduling/views/ffc-appointments-list.php.
  *
  * The view is a procedural admin template: a permission gate, the
  * confirm/cancel mutation handlers (redirect + exit), the single-appointment
@@ -33,7 +33,7 @@ class AppointmentsListViewTest extends TestCase {
 
 	use MockeryPHPUnitIntegration;
 
-	private const VIEW = '/includes/self-scheduling/views/appointments-list.php';
+	private const VIEW = '/includes/self-scheduling/views/ffc-appointments-list.php';
 
 	private const APPOINTMENTS_TABLE = 'wp_ffc_self_scheduling_appointments';
 

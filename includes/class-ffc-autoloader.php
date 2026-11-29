@@ -106,7 +106,7 @@ class FFC_Autoloader {
 				$file_path = $this->base_dir . $dir . ( $sub_dir ? '/' . strtolower( $sub_dir ) : '' );
 
 				// Try multiple file naming conventions.
-				$possible_files = $this->get_possible_filenames( $class_name, $namespace_path );
+				$possible_files = $this->get_possible_filenames( $class_name );
 
 				foreach ( $possible_files as $filename ) {
 					$full_path = $file_path . '/' . $filename;
@@ -123,42 +123,20 @@ class FFC_Autoloader {
 	/**
 	 * Get possible filenames for a class
 	 *
-	 * Supports WordPress conventions: class-ffc-name.php and class-name.php
+	 * Two names, and only two: `class-ffc-<kebab>.php` for a class or a trait,
+	 * and `interface-ffc-<kebab>.php` for an interface. A file named any other
+	 * way is not found, and `FileNamingTest` fails before that can ship
+	 * (#2990 retired the four fallbacks that let other names through).
 	 *
 	 * @param string $class_name Class name.
-	 * @param string $namespace_path Namespace path for context-specific naming.
 	 * @return array<string> Possible filenames
 	 */
-	private function get_possible_filenames( string $class_name, string $namespace_path = '' ): array {
-		$filenames = array();
+	private function get_possible_filenames( string $class_name ): array {
+		$kebab     = $this->to_kebab_case( $class_name );
+		$filenames = array( "class-ffc-{$kebab}.php" );
 
-		// Convert camelCase or PascalCase to kebab-case.
-		$kebab = $this->to_kebab_case( $class_name );
-
-		// WordPress style: class-ffc-name.php.
-		$filenames[] = "class-ffc-{$kebab}.php";
-
-		// For SelfScheduling namespace, also try with self-scheduling- prefix.
-		// This handles files like class-ffc-self-scheduling-appointment-handler.php.
-		// for classes like AppointmentHandler in the SelfScheduling namespace.
-		if ( 'SelfScheduling' === $namespace_path ) {
-			$filenames[] = "class-ffc-self-scheduling-{$kebab}.php";
-		}
-
-		// Alternative: class-name.php (for repositories and some files).
-		$filenames[] = "ffc-{$kebab}.php";
-
-		// PSR-4 style: ClassName.php (for future).
-		$filenames[] = "{$class_name}.php";
-
-		// Interface style: interface-ffc-name.php.
 		if ( strpos( $class_name, 'Interface' ) !== false || strpos( $class_name, 'Strategy' ) !== false ) {
 			$filenames[] = "interface-ffc-{$kebab}.php";
-		}
-
-		// Abstract class style.
-		if ( strpos( $class_name, 'Abstract' ) !== false ) {
-			$filenames[] = "abstract-ffc-{$kebab}.php";
 		}
 
 		return $filenames;

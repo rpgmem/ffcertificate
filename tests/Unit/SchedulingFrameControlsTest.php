@@ -356,7 +356,7 @@ class SchedulingFrameControlsTest extends TestCase {
 		);
 
 		ob_start();
-		include FFC_PLUGIN_DIR . '/includes/self-scheduling/views/appointments-list.php';
+		include FFC_PLUGIN_DIR . '/includes/self-scheduling/views/ffc-appointments-list.php';
 		$html = (string) ob_get_clean();
 
 		$reveal = 'button data-field=%s data-nonce=nonce123 data-submission-id=5 data-type=appointment type=button';

@@ -166,7 +166,7 @@ class AppointmentAdminActions {
 			return new \WP_Error( 'status_changed', __( 'This appointment changed meanwhile. Reload the page and try again.', 'ffcertificate' ) );
 		}
 
-		/** This action is documented in includes/self-scheduling/class-ffc-self-scheduling-appointment-handler.php */
+		/** This action is documented in includes/self-scheduling/class-ffc-appointment-handler.php */
 		do_action( 'ffcertificate_appointment_cancelled', $appointment_id, $appointment, $reason, $actor );
 
 		$calendar = $this->calendars->findById( (int) $appointment['calendar_id'] );

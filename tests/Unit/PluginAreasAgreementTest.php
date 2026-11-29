@@ -103,7 +103,7 @@ class PluginAreasAgreementTest extends TestCase {
 	public function test_documentation_and_modules_tab_name_the_areas_from_the_map(): void {
 		$docs = self::read( 'includes/settings/views/ffc-tab-documentation.php' );
 		$list = self::read( 'includes/settings/views/documentation/config-modules.php' );
-		$tab  = self::read( 'includes/settings/views/ffc-tab-modulos.php' );
+		$tab  = self::read( 'includes/settings/views/ffc-tab-modules.php' );
 		foreach ( array_keys( PluginAreas::all() ) as $area ) {
 			$this->assertStringContainsString( "'title'", $docs );
 			$this->assertMatchesRegularExpression( "/PluginAreas::icon_class\\( '" . $area . "' \\),\\s*'title'\\s*=> \\\\FreeFormCertificate\\\\Core\\\\PluginAreas::label\\( '" . $area . "' \\)/", $docs, 'the documentation names ' . $area . ' with a title of its own' );
@@ -122,7 +122,7 @@ class PluginAreasAgreementTest extends TestCase {
 			$this->assertStringContainsString( "PluginAreas::icon_class( '" . $area . "' )", $docs, 'the documentation tree draws ' . $area . ' with a class of its own' );
 		}
 
-		$modules = self::read( 'includes/settings/views/ffc-tab-modulos.php' );
+		$modules = self::read( 'includes/settings/views/ffc-tab-modules.php' );
 		$this->assertStringContainsString( "PluginAreas::icon_class( \$ffc_meta['area'] ?? '' )", $modules );
 		foreach ( SettingsReader::MODULE_SLUGS as $slug ) {
 			$this->assertMatchesRegularExpression( "/'" . $slug . "'\\s*=> array\\(\\s*'area'\\s*=> '([a-z_]+)'/", $modules, $slug . ' has no area on the Modules tab' );
@@ -147,7 +147,7 @@ class PluginAreasAgreementTest extends TestCase {
 
 		// The Modules tab lists modules in MODULE_SLUGS order; mapped to their
 		// areas, that must be the menu order too.
-		$modules = self::read( 'includes/settings/views/ffc-tab-modulos.php' );
+		$modules = self::read( 'includes/settings/views/ffc-tab-modules.php' );
 		$order   = array();
 		foreach ( SettingsReader::MODULE_SLUGS as $slug ) {
 			preg_match( "/'" . $slug . "'\\s*=> array\\(\\s*'area'\\s*=> '([a-z_]+)'/", $modules, $m );

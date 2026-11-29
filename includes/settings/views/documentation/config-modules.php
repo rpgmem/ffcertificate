@@ -4,7 +4,7 @@
  *
  * Settings → Modules: the per-module enable/disable switches that gate each
  * feature module's bootstrap (and its crons). Documented against
- * TabModulos / ffc-tab-modulos.php (rpgmem/ffcertificate#800).
+ * TabModules / ffc-tab-modules.php (rpgmem/ffcertificate#800).
  *
  * @package FreeFormCertificate\Settings
  */

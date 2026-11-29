@@ -76,7 +76,7 @@ final class RecruitmentLoader {
 	 *
 	 * After sprint S2 of #141, the original god-object
 	 * `RecruitmentRestController` was split into four domain controllers
-	 * sharing a common `RecruitmentRestSupport` trait. Each controller
+	 * sharing a common `RecruitmentRestSupportTrait` trait. Each controller
 	 * owns the `register_rest_route(...)` calls for its slice; the union
 	 * across the four is identical to the pre-split route set.
 	 *

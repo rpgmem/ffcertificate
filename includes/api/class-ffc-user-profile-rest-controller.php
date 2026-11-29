@@ -133,13 +133,6 @@ class UserProfileRestController {
 				);
 			}
 
-			if ( ! class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-				$user_manager_file = FFC_PLUGIN_DIR . 'includes/user-dashboard/class-ffc-user-manager.php';
-				if ( file_exists( $user_manager_file ) ) {
-					require_once $user_manager_file;
-				}
-			}
-
 			// User existence + wp_users ↔ ffc_user_profiles merge are now
 			// owned by UserService (#322). Returns null when the user
 			// doesn't resolve so the 404 path stays one-shot.

@@ -23,7 +23,7 @@ use FreeFormCertificate\Recruitment\RecruitmentCandidatesRestController;
  *
  * After sprint S2 of #141 the original god-object `RecruitmentRestController`
  * was split into four domain controllers sharing a common
- * `RecruitmentRestSupport` trait. The cap-check tests instantiate a single
+ * `RecruitmentRestSupportTrait` trait. The cap-check tests instantiate a single
  * controller (the trait methods are shared by all four); the
  * route-registration tests instantiate every controller and accumulate the
  * registrations into a shared array so the existing spot-checks against

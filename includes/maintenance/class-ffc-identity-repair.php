@@ -856,7 +856,7 @@ class IdentityRepair {
 	 * SO NEVER "FIX" THE DISAGREEMENT BY LOOSENING THIS. That would stop the
 	 * identity queue reporting values it is the only thing that can see. The
 	 * screen says when the two differ instead; the sentence is in
-	 * `includes/admin/views/identity-resolution-page.php`, on the panel that
+	 * `includes/admin/views/ffc-identity-resolution-page.php`, on the panel that
 	 * lists these findings.
 	 *
 	 * @since 6.28.3

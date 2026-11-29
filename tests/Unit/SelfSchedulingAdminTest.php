@@ -75,17 +75,17 @@ class SelfSchedulingAdminTest extends TestCase {
 	}
 
 	/**
-	 * A scratch plugin dir holding views/appointments-list.php with this body.
+	 * A scratch plugin dir holding views/ffc-appointments-list.php with this body.
 	 *
 	 * @return string The directory, with a trailing slash, as plugin_dir_path() returns it.
 	 */
 	private function scratch_view( string $prefix, string $body ): string {
 		$dir = sys_get_temp_dir() . '/' . $prefix . uniqid( '', true );
 		mkdir( $dir . '/views', 0777, true );
-		file_put_contents( $dir . '/views/appointments-list.php', $body );
+		file_put_contents( $dir . '/views/ffc-appointments-list.php', $body );
 		$this->scratch[] = $dir;
 		$this->scratch[] = $dir . '/views';
-		$this->scratch[] = $dir . '/views/appointments-list.php';
+		$this->scratch[] = $dir . '/views/ffc-appointments-list.php';
 		return $dir . '/';
 	}
 

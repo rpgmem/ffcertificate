@@ -4,7 +4,7 @@
  * batched CSV export.
  *
  * The `.ffc-appointment-cancel` links were extracted from an inline onclick in
- * views/appointments-list.php: each asks for a cancellation reason (min 5
+ * views/ffc-appointments-list.php: each asks for a cancellation reason (min 5
  * chars) in the plugin's dialog and, when given, redirects to its nonce-signed
  * `data-cancel-url` with the reason appended.
  *

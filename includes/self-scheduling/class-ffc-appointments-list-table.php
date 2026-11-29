@@ -2,7 +2,7 @@
 /**
  * Appointments List Table (WP_List_Table).
  *
- * Extracted from includes/self-scheduling/views/appointments-list.php so the
+ * Extracted from includes/self-scheduling/views/ffc-appointments-list.php so the
  * class lives under the FreeFormCertificate\SelfScheduling namespace and is
  * autoloaded (it was previously the lone global `FFC_*` plugin class besides
  * the bootstrap autoloader).
@@ -307,7 +307,7 @@ class AppointmentsListTable extends \WP_List_Table {
 		}
 
 		// View link: uses just appointment=X (no action parameter to avoid admin_action_view dispatch).
-		// The detail view is manage-gated (views/appointments-list.php), so a
+		// The detail view is manage-gated (views/ffc-appointments-list.php), so a
 		// read-only viewer is not offered a link it would be refused (#1769).
 		if ( $ffc_can_edit_appt ) {
 			$view_url        = add_query_arg(
