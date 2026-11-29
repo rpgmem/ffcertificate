@@ -7,7 +7,7 @@ namespace FreeFormCertificate\Tests\Support;
  * Every place the plugin's own markup names a WordPress core button class
  * (#1904).
  *
- * The `.ffc-btn` family (CLAUDE.md "Buttons") is the plugin's one way to draw
+ * The `.ffc-btn` family (`.claude/rules/components.md` "Buttons") is the plugin's one way to draw
  * an action. A core class -- `button`, `button-primary`, `page-title-action`,
  * a `submit_button()` call -- draws WordPress's button instead, which ignores
  * the family's categories, icons and dark theme. `CoreButtonClassRatchetTest`

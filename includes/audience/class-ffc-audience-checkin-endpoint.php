@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   attendance only on a POST carrying a nonce: a GET never writes, so a
  *   link preview or a prefetch cannot check anybody in.
  *
- * The page is a document of its own (CLAUDE.md "Inline CSS"): it is reached
+ * The page is a document of its own (`.claude/rules/components.md` "Inline CSS"): it is reached
  * from a phone camera on any theme, so it does not depend on the theme's
  * templates, and it prints the plugin's palette, its own sheet and, when the
  * window asks for a location, its own script.

@@ -2,7 +2,7 @@
 /**
  * Ratchet on WordPress core button classes in the plugin's own markup (#1904).
  *
- * An action is drawn by the `.ffc-btn` family (CLAUDE.md "Buttons"). The admin
+ * An action is drawn by the `.ffc-btn` family (`.claude/rules/components.md` "Buttons"). The admin
  * screens predated it and printed WordPress's `button` / `button-primary`
  * / `page-title-action` and called `submit_button()`, which ignore the
  * family's categories, its icons and the dark theme. #1904 moved them screen
