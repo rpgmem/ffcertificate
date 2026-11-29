@@ -1,7 +1,7 @@
 /**
  * Certificate terminal readings: the Export CSV button (#2892).
  *
- * Drives the shared window.FFCBatchedExport engine through the unified
+ * Drives the shared window.FFC.BatchedExport engine through the unified
  * `ffc_export_*` dispatcher, with the form and the filters the screen was
  * drawn with, which the button carries.
  *
@@ -37,10 +37,10 @@
     function exportCsv(button) {
         var c = config();
         var s = c.strings || {};
-        if (!root.FFCBatchedExport || !c.nonce) {
+        if (!(root.FFC && root.FFC.BatchedExport) || !c.nonce) {
             return false;
         }
-        root.FFCBatchedExport.run({
+        root.FFC.BatchedExport.run({
             type: 'certificate_readings',
             ajaxUrl: c.ajaxUrl,
             nonce: c.nonce,

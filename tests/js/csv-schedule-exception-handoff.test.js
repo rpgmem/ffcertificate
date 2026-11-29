@@ -60,7 +60,7 @@ function infoWithScheduleException(overrides = {}) {
 }
 
 async function loadAndReady() {
-	if (! window.FFC) {
+	if (! window.FFC || ! window.FFC.request) {
 		window.ffcAjax = window.ffcAjax || {
 			ajax_url: window.ffcCsvDownload && window.ffcCsvDownload.ajax_url,
 			nonce: '',

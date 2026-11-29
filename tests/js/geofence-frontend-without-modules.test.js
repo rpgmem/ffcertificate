@@ -16,16 +16,16 @@ beforeEach(() => {
 	window.$.fx.off = true;
 });
 
-describe('FFCGeofence without its modules', () => {
+describe('FFC.Geofence without its modules', () => {
 	it('has no module methods when only the core is loaded', () => {
-		expect(typeof window.FFCGeofence.validateDateTime).toBe('undefined');
-		expect(typeof window.FFCGeofence.validateGeolocation).toBe('undefined');
+		expect(typeof window.FFC.Geofence.validateDateTime).toBe('undefined');
+		expect(typeof window.FFC.Geofence.validateGeolocation).toBe('undefined');
 	});
 
 	it('opens a GPS form instead of calling a module that is not there', () => {
 		const wrapper = window.$('#ffc-form-42');
 		expect(() =>
-			window.FFCGeofence.processGeoOrShow(wrapper, { geo: { enabled: true, gpsEnabled: true } })
+			window.FFC.Geofence.processGeoOrShow(wrapper, { geo: { enabled: true, gpsEnabled: true } })
 		).not.toThrow();
 		expect(wrapper.hasClass('ffc-validated')).toBe(true);
 	});

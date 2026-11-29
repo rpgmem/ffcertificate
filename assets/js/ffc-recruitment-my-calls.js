@@ -178,7 +178,8 @@
 		}
 	}
 
-	window.FFCMyCalls = {
+	window.FFC = window.FFC || {};
+	window.FFC.MyCalls = {
 		init: init,
 		initPager: initPager,
 		closeAll: closeAll,

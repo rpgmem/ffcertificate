@@ -2006,7 +2006,7 @@ class CertTemplateAdminScreen {
 	 * AJAX: the visual editor's preview (#2586). Renders the unsaved layout
 	 * with sample data through the PDF renderer, so the fit options and the
 	 * fonts apply as they will print; the client captures it with
-	 * `FFCLayoutPreview`. Also says which required tags and fonts the layout
+	 * `FFC.LayoutPreview`. Also says which required tags and fonts the layout
 	 * lacks, so the editor can warn before the save.
 	 *
 	 * @return void

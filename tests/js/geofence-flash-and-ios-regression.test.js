@@ -158,7 +158,7 @@ describe('geofence iOS — firstMaxAge tightened to 5 s', () => {
 		});
 		const $w = mountForm(999);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1 }],
 		});
@@ -181,7 +181,7 @@ describe('geofence iOS — firstMaxAge tightened to 5 s', () => {
 		});
 		const $w = mountForm(998);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1 }],
 		});
@@ -198,7 +198,7 @@ describe('geofence iOS — firstMaxAge tightened to 5 s', () => {
 // FFC.Platform.os() — UA → 'ios' | 'android' | 'desktop'
 // ----------------------------------------------------------------------
 
-describe('FFC.Platform.os (was FFCGeofence.detectPlatformFamily)', () => {
+describe('FFC.Platform.os (was FFC.Geofence.detectPlatformFamily)', () => {
 	const origUA = navigator.userAgent;
 
 	function setUa(ua) {

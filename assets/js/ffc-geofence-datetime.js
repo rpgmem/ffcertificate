@@ -1,7 +1,7 @@
 /**
  * FFC Geofence Frontend — date/time window validation.
  *
- * Extends window.FFCGeofence (ffc-geofence-frontend.js) with validateDateTime.
+ * Extends window.FFC.Geofence (ffc-geofence-frontend.js) with validateDateTime.
  * Methods stay on the shared object so `this.*` resolves as before.
  *
  * @package FFC
@@ -11,7 +11,7 @@
 (function() {
     'use strict';
 
-    var FFCGeofence = window.FFCGeofence;
+    var FFCGeofence = window.FFC.Geofence;
 
     Object.assign(FFCGeofence, {
 

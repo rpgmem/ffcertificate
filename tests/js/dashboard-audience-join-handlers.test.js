@@ -35,7 +35,7 @@ beforeAll(() => {
 	loadPanel('audience-join');
 
 	// Stub the profile panel so reload() can be observed.
-	window.FFCDashboard.panels.profile = {
+	window.FFC.Dashboard.panels.profile = {
 		state: { audience_groups: [] },
 		reload: vi.fn(),
 	};
@@ -50,8 +50,8 @@ beforeEach(() => {
 		</div>
 	`;
 	// Reset profile state for leaveAll.
-	window.FFCDashboard.panels.profile.state = { audience_groups: [{ id: 1 }, { id: 2 }] };
-	window.FFCDashboard.panels.profile.reload = vi.fn();
+	window.FFC.Dashboard.panels.profile.state = { audience_groups: [{ id: 1 }, { id: 2 }] };
+	window.FFC.Dashboard.panels.profile.reload = vi.fn();
 });
 
 afterEach(() => {
@@ -78,7 +78,7 @@ describe('audience-join — joinGroup', () => {
 		expect(opts.method).toBe('POST');
 		expect(JSON.parse(opts.data)).toEqual({ group_id: 7 });
 		// On success, the profile panel reloads.
-		expect(window.FFCDashboard.panels.profile.reload).toHaveBeenCalled();
+		expect(window.FFC.Dashboard.panels.profile.reload).toHaveBeenCalled();
 	});
 
 	it('says how many of the group\'s bookings joined the list (#2243)', async () => {
@@ -91,7 +91,7 @@ describe('audience-join — joinGroup', () => {
 		await flushPromises();
 
 		expect(flashText()).toBe('You joined. Its 3 upcoming bookings are now in your list.');
-		expect(window.FFCDashboard.panels.profile.reload).toHaveBeenCalled();
+		expect(window.FFC.Dashboard.panels.profile.reload).toHaveBeenCalled();
 	});
 
 	it('stays quiet when the group has no upcoming booking', async () => {
@@ -212,7 +212,7 @@ describe('audience-join — leaveGroup', () => {
 		const post = ajaxSpy.mock.calls[1][0];
 		expect(post.url).toBe('https://x.test/wp-json/ffc/v1/user/audience-group/leave');
 		expect(JSON.parse(post.data)).toEqual({ group_id: 9 });
-		expect(window.FFCDashboard.panels.profile.reload).toHaveBeenCalled();
+		expect(window.FFC.Dashboard.panels.profile.reload).toHaveBeenCalled();
 	});
 
 	it('on error: alerts the server message and re-enables the button', async () => {
@@ -236,7 +236,7 @@ describe('audience-join — leaveGroup', () => {
 
 describe('audience-join — leaveAllGroups', () => {
 	it('bails when there are no groups to leave', async () => {
-		window.FFCDashboard.panels.profile.state.audience_groups = [];
+		window.FFC.Dashboard.panels.profile.state.audience_groups = [];
 		const confirmSpy = answerDialogs(false);
 		const ajaxSpy = vi.spyOn(window.$, 'ajax').mockImplementation(() => ({}));
 
@@ -270,7 +270,7 @@ describe('audience-join — leaveAllGroups', () => {
 		expect(opts.url).toContain('/user/audience-group/leave-all');
 		expect(opts.method).toBe('POST');
 		expect(JSON.parse(opts.data)).toEqual({});
-		expect(window.FFCDashboard.panels.profile.reload).toHaveBeenCalled();
+		expect(window.FFC.Dashboard.panels.profile.reload).toHaveBeenCalled();
 	});
 
 	it('on error: alerts the message and re-enables the button', async () => {

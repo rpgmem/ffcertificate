@@ -67,7 +67,7 @@ function reset() {
 	delete window.ffcCalendarFrontend;
 	delete window.ffcCalendar;
 	delete window.FFC;
-	delete window.FFCCalendarCore;
+	if (window.FFC) { delete window.FFC.CalendarCore; }
 }
 
 describe('ffc-calendar-frontend.js — module shape', () => {
@@ -688,7 +688,8 @@ describe('ffc-calendar-frontend.js — a closed day names itself (#2218)', () =>
 		reset();
 		installGlobals();
 		options = null;
-		window.FFCCalendarCore = function (_$container, opts) {
+		window.FFC = window.FFC || {};
+		window.FFC.CalendarCore = function (_$container, opts) {
 			options = opts;
 			this.options = opts;
 			this.refresh = () => {};
@@ -1377,7 +1378,8 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 		installGlobals();
 		window.FFC.request.mockReturnValue(new Promise(() => {}));
 		instances = [];
-		window.FFCCalendarCore = function ($container, opts) {
+		window.FFC = window.FFC || {};
+		window.FFC.CalendarCore = function ($container, opts) {
 			options = opts;
 			this.$container = $container;
 			this.options = opts;
@@ -1710,7 +1712,8 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 
 	it('is filled on each month change when the calendar shows it, and only then', async () => {
 		let options = null;
-		window.FFCCalendarCore = function (_$container, opts) {
+		window.FFC = window.FFC || {};
+		window.FFC.CalendarCore = function (_$container, opts) {
 			options = opts;
 			this.options = opts;
 			this.refresh = () => {};

@@ -43,7 +43,7 @@ beforeAll(() => {
 	loadScript('assets/js/ffc-audience.js');
 	loadScript('assets/js/ffc-audience-calendar.js');
 	loadScript('assets/js/ffc-audience-booking-form.js');
-	api = window.FFCAudience;
+	api = window.FFC.Audience;
 });
 
 const OPEN = { start: '08:00', end: '18:00' };

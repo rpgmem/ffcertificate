@@ -52,7 +52,7 @@
 		return waitForImages(host)
 			.then(function () {
 				// Fonts ready, as the PDF generator waits for them (#2569).
-				return window.FFCCertificateRender ? window.FFCCertificateRender.prepare(host) : undefined;
+				return window.FFC && window.FFC.CertificateRender ? window.FFC.CertificateRender.prepare(host) : undefined;
 			})
 			.then(function () {
 				return window.html2canvas(host, {
@@ -78,5 +78,6 @@
 			});
 	}
 
-	window.FFCLayoutPreview = { capture: capture };
+	window.FFC = window.FFC || {};
+	window.FFC.LayoutPreview = { capture: capture };
 })(window, document);

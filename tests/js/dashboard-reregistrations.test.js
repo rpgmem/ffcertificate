@@ -47,7 +47,7 @@ beforeEach(() => {
 	window.localStorage.setItem('ffc_page_size', '25');
 });
 
-const panel = () => window.FFCDashboard.panels.reregistrations;
+const panel = () => window.FFC.Dashboard.panels.reregistrations;
 
 function makeRereg(over = {}) {
 	return Object.assign({
@@ -67,7 +67,7 @@ function makeRereg(over = {}) {
 	}, over);
 }
 
-describe('FFCDashboard.panels.reregistrations.render', () => {
+describe('FFC.Dashboard.panels.reregistrations.render', () => {
 	it('renders the empty state when there are no items', () => {
 		panel().render([], 1);
 		const container = document.getElementById('ffc-tabpanel-reregistrations');
@@ -204,7 +204,7 @@ describe('FFCDashboard.panels.reregistrations.render', () => {
 // load() — guard / AJAX flow
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.panels.reregistrations.load', () => {
+describe('FFC.Dashboard.panels.reregistrations.load', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		panel().state = null;
@@ -305,7 +305,7 @@ describe('FFCDashboard.panels.reregistrations.load', () => {
 // View answers (#2227)
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.panels.reregistrations answers', () => {
+describe('FFC.Dashboard.panels.reregistrations answers', () => {
 	beforeAll(() => {
 		window.ffcDashboard.strings.viewAnswers = 'View answers';
 		window.ffcDashboard.strings.reveal = 'Reveal';

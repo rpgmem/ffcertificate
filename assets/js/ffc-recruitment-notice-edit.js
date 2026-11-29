@@ -253,9 +253,9 @@
 	// export driver: the button names the kind and the notice.
 	document.addEventListener('click', function (e) {
 		var btn = e.target && e.target.closest ? e.target.closest('[data-ffc-rec-export]') : null;
-		if (!btn || !window.FFCBatchedExport || !cfg.exportNonce) { return; }
+		if (!btn || !(window.FFC && window.FFC.BatchedExport) || !cfg.exportNonce) { return; }
 		e.preventDefault();
-		window.FFCBatchedExport.run({
+		window.FFC.BatchedExport.run({
 			type: 'recruitment',
 			ajaxUrl: cfg.ajaxUrl,
 			nonce: cfg.exportNonce,

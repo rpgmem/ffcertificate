@@ -12,7 +12,7 @@
 (function ($) {
     'use strict';
 
-    var helpers = FFCDashboard.helpers;
+    var helpers = FFC.Dashboard.helpers;
 
     var SECTION_ORDER = ['messagesCurrent', 'messagesEarlier'];
 
@@ -89,7 +89,7 @@
 
         FFC.rest(profileUrl, { method: 'PUT', data: { preferences: prefs }, nonce: ffcDashboard.nonce })
             .then(function () {
-                var panel = FFCDashboard.panels.messages;
+                var panel = FFC.Dashboard.panels.messages;
                 if (panel.state) $.extend(panel.state.preferences, prefs);
                 helpers.setStatus($status, ffcDashboard.strings.notifSaved || 'Saved', 'success').show();
                 setTimeout(function () { $status.fadeOut(); }, 2000);
@@ -99,7 +99,7 @@
             });
     }
 
-    FFCDashboard.panels.messages = {
+    FFC.Dashboard.panels.messages = {
         state: null,
         sectionPages: {},
         openKeys: {},
@@ -120,7 +120,7 @@
                 e.preventDefault();
                 self.pendingOpen = String($(this).data('ffc-message') || '');
                 if (self.state) self.openPending();
-                FFCDashboard.activateTab($tab, true);
+                FFC.Dashboard.activateTab($tab, true);
                 $tab.trigger('focus');
             });
         },

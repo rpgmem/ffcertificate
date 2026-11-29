@@ -1,7 +1,7 @@
 // Tests for the joinable-groups sub-panel
 // (assets/js/ffc-user-dashboard-audience-join.js).
 //
-// Not a full panel — exposes only `FFCDashboard.audienceJoin.load()`,
+// Not a full panel — exposes only `FFC.Dashboard.audienceJoin.load()`,
 // which fetches via AJAX and renders into `#ffc-audience-join-section`.
 // We mock `$.ajax` to feed deterministic responses and assert against
 // the rendered DOM.
@@ -46,9 +46,9 @@ function mockAjaxSuccess(data) {
 	});
 }
 
-const audienceJoin = () => window.FFCDashboard.audienceJoin;
+const audienceJoin = () => window.FFC.Dashboard.audienceJoin;
 
-describe('FFCDashboard.audienceJoin.load', () => {
+describe('FFC.Dashboard.audienceJoin.load', () => {
 	it('empties the section when parents array is empty', async () => {
 		mockAjaxSuccess({ parents: [], max_groups: 3, joined_count: 0 });
 		audienceJoin().load();

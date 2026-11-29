@@ -1,6 +1,6 @@
 // [ffc_geofence] client half (#1668): `assets/js/ffc-geofence-content.js`.
 //
-// The placeholder runs the form checks through the shared FFCGeofence
+// The placeholder runs the form checks through the shared FFC.Geofence
 // object; where a form would be revealed, the content is fetched instead.
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
@@ -30,7 +30,7 @@ beforeEach(() => {
 	};
 	request = vi.fn(() => Promise.resolve({ html: '<p>Answer key</p>' }));
 	// The notices are built by the real FFC.notice() (#1842).
-	window.FFC = { request, notice: core.notice, Preflight: core.Preflight, Platform: core.Platform };
+	window.FFC = { request, notice: core.notice, Preflight: core.Preflight, Platform: core.Platform, Geofence: core.Geofence };
 });
 
 afterEach(() => {
@@ -55,7 +55,7 @@ describe('protected content', () => {
 	it('fetches the content when there is no location to check', async () => {
 		const $w = mount({ datetime: { enabled: false }, geo: { enabled: false } });
 
-		window.FFCGeofence.processContent($w);
+		window.FFC.Geofence.processContent($w);
 		await flush();
 
 		expect(request).toHaveBeenCalledTimes(1);
@@ -74,7 +74,7 @@ describe('protected content', () => {
 			geo: { enabled: false },
 		});
 
-		window.FFCGeofence.processContent($w);
+		window.FFC.Geofence.processContent($w);
 
 		expect(request).not.toHaveBeenCalled();
 		expect($w.find('[data-ffc-notice="geofence-blocked"]').text()).toContain('Closed.');
@@ -87,7 +87,7 @@ describe('protected content', () => {
 			geo: { enabled: false },
 		});
 
-		window.FFCGeofence.processContent($w);
+		window.FFC.Geofence.processContent($w);
 
 		expect($w.css('display')).toBe('none');
 		expect(request).not.toHaveBeenCalled();
@@ -99,7 +99,7 @@ describe('protected content', () => {
 			geo: { enabled: true, gpsEnabled: false, ipEnabled: true },
 		});
 
-		window.FFCGeofence.processContent($w);
+		window.FFC.Geofence.processContent($w);
 		await flush();
 
 		expect(request).toHaveBeenCalledTimes(1);
@@ -113,7 +113,7 @@ describe('protected content', () => {
 		});
 		const $w = mount({ datetime: { enabled: false }, geo: { enabled: false } });
 
-		window.FFCGeofence.processContent($w);
+		window.FFC.Geofence.processContent($w);
 		await flush();
 
 		expect($w.find('[data-ffc-notice="geofence-blocked"]').text()).toContain('This content is not available in your location.');
@@ -124,7 +124,7 @@ describe('protected content', () => {
 		request.mockImplementation(() => Promise.reject(new Error('Connection error')));
 		const $w = mount({ datetime: { enabled: false }, geo: { enabled: false } });
 
-		window.FFCGeofence.processContent($w);
+		window.FFC.Geofence.processContent($w);
 		await flush();
 
 		expect($w.find('[data-ffc-notice="geofence-blocked"]').text()).toContain('This content is not available.');
@@ -133,8 +133,8 @@ describe('protected content', () => {
 	it('asks for the content once however often it is revealed', async () => {
 		const $w = mount({ datetime: { enabled: false }, geo: { enabled: false } });
 
-		window.FFCGeofence.showForm($w);
-		window.FFCGeofence.showForm($w);
+		window.FFC.Geofence.showForm($w);
+		window.FFC.Geofence.showForm($w);
 		await flush();
 
 		expect(request).toHaveBeenCalledTimes(1);
@@ -144,7 +144,7 @@ describe('protected content', () => {
 		document.body.innerHTML =
 			'<div id="x" data-ffc-geofence-handle="h" data-ffc-geofence-config="{oops"></div>';
 
-		window.FFCGeofence.initContent();
+		window.FFC.Geofence.initContent();
 		await flush();
 
 		expect(request).toHaveBeenCalledTimes(1);
@@ -159,7 +159,7 @@ describe('protected content', () => {
 			geo: { enabled: false },
 		});
 
-		window.FFCGeofence.processContent($w);
+		window.FFC.Geofence.processContent($w);
 		await flush();
 
 		const $badge = $w.find('.ffc-geofence-bypass-badge');
@@ -174,7 +174,7 @@ describe('protected content', () => {
 	it('shows no badge without a bypass', async () => {
 		const $w = mount({ datetime: { enabled: false }, geo: { enabled: false } });
 
-		window.FFCGeofence.processContent($w);
+		window.FFC.Geofence.processContent($w);
 		await flush();
 
 		expect($w.find('.ffc-geofence-bypass-badge')).toHaveLength(0);
@@ -187,8 +187,8 @@ describe('forms keep their own behaviour', () => {
 			'<div id="ffc-form-3"><form class="ffc-submission-form">body</form></div>';
 		const $f = window.$('#ffc-form-3');
 
-		window.FFCGeofence.showForm($f);
-		window.FFCGeofence.handleBlocked($f, 'message', 'Nope');
+		window.FFC.Geofence.showForm($f);
+		window.FFC.Geofence.handleBlocked($f, 'message', 'Nope');
 
 		expect(request).not.toHaveBeenCalled();
 		expect($f.hasClass('ffc-validated')).toBe(true);

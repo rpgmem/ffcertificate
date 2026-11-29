@@ -603,8 +603,8 @@
 
                     // The fonts the template names are ready, or the wait ran
                     // out (#2569): the step the editor preview runs too.
-                    var prepared = window.FFCCertificateRender
-                        ? window.FFCCertificateRender.prepare(element)
+                    var prepared = window.FFC && window.FFC.CertificateRender
+                        ? window.FFC.CertificateRender.prepare(element)
                         : Promise.resolve();
 
                     prepared.then(function () {

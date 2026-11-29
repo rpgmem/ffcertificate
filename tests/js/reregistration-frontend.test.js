@@ -75,7 +75,7 @@ beforeAll(async () => {
 			saturday: 'Sat',
 		},
 	};
-	if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+	if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 	loadScript('assets/js/ffc-field-behaviours.js');
 	loadScript('assets/js/ffc-reregistration-frontend.js');
 	await new Promise((r) => setTimeout(r, 0));

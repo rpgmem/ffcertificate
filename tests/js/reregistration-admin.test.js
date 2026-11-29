@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 async function reload() {
-	if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+	if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 	loadScript('assets/js/ffc-reregistration-admin.js');
 	await new Promise((r) => setTimeout(r, 0));
 }
@@ -611,12 +611,13 @@ describe('rereg-admin — member count under the audience picker', () => {
 
 describe('rereg-admin — CSV export', () => {
 	afterEach(() => {
-		delete window.FFCBatchedExport;
+		if (window.FFC) { delete window.FFC.BatchedExport; }
 	});
 
 	it('sends the filters the list was drawn with (#2242)', async () => {
 		const runSpy = vi.fn();
-		window.FFCBatchedExport = { run: runSpy };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: runSpy };
 		document.body.innerHTML = `
 			<button type="button" id="ffc-rereg-export-btn" data-id="7" data-sub-status="not_finished" data-search="518.178.420-80" data-audience="3">Export CSV</button>
 		`;
@@ -632,9 +633,10 @@ describe('rereg-admin — CSV export', () => {
 		});
 	});
 
-	it('drives window.FFCBatchedExport.run with type + campaign id + job nonce', async () => {
+	it('drives window.FFC.BatchedExport.run with type + campaign id + job nonce', async () => {
 		const runSpy = vi.fn();
-		window.FFCBatchedExport = { run: runSpy };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: runSpy };
 		document.body.innerHTML = `
 			<button type="button" id="ffc-rereg-export-btn" data-id="7">Export CSV</button>
 			<span id="ffc-rereg-export-progress" style="display:none;"></span>

@@ -56,13 +56,13 @@ beforeAll(() => {
 	loadPanel('appointments');
 	// bindEvents is called explicitly by core.init() in real life — here
 	// we wire it ourselves so the delegated handler is registered.
-	window.FFCDashboard.panels.appointments.bindEvents();
+	window.FFC.Dashboard.panels.appointments.bindEvents();
 });
 
 beforeEach(() => {
 	document.getElementById('ffc-tabpanel-appointments').innerHTML = '';
 	window.localStorage.setItem('ffc_page_size', '25');
-	window.FFCDashboard.panels.appointments.state = null;
+	window.FFC.Dashboard.panels.appointments.state = null;
 });
 
 afterEach(() => {
@@ -90,7 +90,7 @@ function makeAppt(over = {}) {
 	}, over);
 }
 
-const panel = () => window.FFCDashboard.panels.appointments;
+const panel = () => window.FFC.Dashboard.panels.appointments;
 
 // ----------------------------------------------------------------------
 // load()
@@ -591,7 +591,7 @@ describe('appointments.render — filter, pagination, extras', () => {
 
 		// Page 3 through the pager → only the 11th row.
 		const btn = tab.querySelector('.ffc-section-page-btn[data-page="3"]');
-		window.FFCDashboard.handleSectionPage({ preventDefault() {}, currentTarget: btn });
+		window.FFC.Dashboard.handleSectionPage({ preventDefault() {}, currentTarget: btn });
 		expect(tab.querySelectorAll('tbody tr').length).toBe(1);
 		expect(tab.querySelector('tbody tr').textContent).toContain('C11');
 	});

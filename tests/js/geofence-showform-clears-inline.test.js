@@ -78,7 +78,7 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe('FFCGeofence.showForm — clears inline display:none from validateGeolocation', () => {
+describe('FFC.Geofence.showForm — clears inline display:none from validateGeolocation', () => {
 	it('after a no-cache GPS success: form body has no inline display:none', () => {
 		const restoreLoc = installLocationHttps();
 		Object.defineProperty(window.navigator, 'geolocation', {
@@ -91,7 +91,7 @@ describe('FFCGeofence.showForm — clears inline display:none from validateGeolo
 		});
 		const $w = mountForm(777);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 100 }],
 		});
@@ -125,14 +125,14 @@ describe('FFCGeofence.showForm — clears inline display:none from validateGeolo
 		});
 		const $w = mountForm(778);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 100 }],
 		});
 
 		// Cache-hit now mounts the spinner first and only resolves to
 		// showForm after MIN_LOADING_MS — fast-forward past it.
-		vi.advanceTimersByTime(window.FFCGeofence.MIN_LOADING_MS + 50);
+		vi.advanceTimersByTime(window.FFC.Geofence.MIN_LOADING_MS + 50);
 
 		expect($w.hasClass('ffc-validated')).toBe(true);
 		const inlineDisplay = $w.find('.ffc-submission-form')[0].style.display;
@@ -148,7 +148,7 @@ describe('FFCGeofence.showForm — clears inline display:none from validateGeolo
 		$w.find('.ffc-submission-form').hide();
 		expect($w.find('.ffc-submission-form')[0].style.display).toBe('none');
 
-		window.FFCGeofence.showForm($w);
+		window.FFC.Geofence.showForm($w);
 
 		expect($w.hasClass('ffc-validated')).toBe(true);
 		expect($w.find('.ffc-submission-form')[0].style.display).not.toBe('none');

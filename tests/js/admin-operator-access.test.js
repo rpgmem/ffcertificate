@@ -31,7 +31,7 @@ describe('Public Operator Access buttons', () => {
 		window.ffcAjax = { nonce: 'x', strings: {} };
 		window.ajaxurl = '/wp-admin/admin-ajax.php';
 		document.body.innerHTML = '';
-		if (!window.FFC) {
+		if (!window.FFC || !window.FFC.request) {
 			loadScript('assets/js/ffc-core.js');
 		}
 		loadScript('assets/js/ffc-admin.js');

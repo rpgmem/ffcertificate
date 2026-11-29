@@ -1,5 +1,5 @@
 // Unit tests for the order-of-dates validator at
-// `window.FFCGeofenceValidation.analyzeDateTimeOrder` in
+// `window.FFC.GeofenceValidation.analyzeDateTimeOrder` in
 // `assets/js/ffc-geofence-validation.js` — the pure helper extracted
 // out of ffc-geofence-admin.js in S2 of #163.
 //
@@ -16,7 +16,7 @@ beforeAll(() => {
 	loadScript('assets/js/ffc-geofence-validation.js');
 });
 
-const analyze = (...args) => window.FFCGeofenceValidation.analyzeDateTimeOrder(...args);
+const analyze = (...args) => window.FFC.GeofenceValidation.analyzeDateTimeOrder(...args);
 
 describe('FFCGeofenceAdmin.analyzeDateTimeOrder', () => {
 	it('is empty for a valid daily window', () => {

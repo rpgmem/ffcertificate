@@ -86,7 +86,7 @@ final class AssetRegistry {
 		// and runs it (#2030).
 		'ffc-geofence-frontend'     => array( 'assets/js/ffc-geofence-frontend', array( 'jquery', 'ffc-core', 'ffc-preflight' ) ),
 		// Validation modules split out of the former monolith. Each extends
-		// window.FFCGeofence (Object.assign), so each loads after it.
+		// window.FFC.Geofence (Object.assign), so each loads after it.
 		'ffc-geofence-datetime'     => array( 'assets/js/ffc-geofence-datetime', array( 'jquery', 'ffc-geofence-frontend' ) ),
 		'ffc-geofence-gps'          => array( 'assets/js/ffc-geofence-gps', array( 'jquery', 'ffc-geofence-frontend' ) ),
 		'ffc-geofence-permission'   => array( 'assets/js/ffc-geofence-permission', array( 'jquery', 'ffc-geofence-frontend' ) ),

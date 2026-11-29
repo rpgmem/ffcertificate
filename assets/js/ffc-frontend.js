@@ -599,8 +599,8 @@
 
             // The GPS reading goes with the submission: the server decides
             // the area by it (#2040).
-            var geoFields = window.FFCGeofence && typeof window.FFCGeofence.submissionFields === 'function'
-                ? window.FFCGeofence.submissionFields($form)
+            var geoFields = window.FFC && window.FFC.Geofence && typeof window.FFC.Geofence.submissionFields === 'function'
+                ? window.FFC.Geofence.submissionFields($form)
                 : Promise.resolve('');
 
             geoFields

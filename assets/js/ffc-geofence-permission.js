@@ -1,7 +1,7 @@
 /**
  * FFC Geofence Frontend — the GPS-permission banners.
  *
- * Extends window.FFCGeofence (ffc-geofence-frontend.js). The GPS step asks
+ * Extends window.FFC.Geofence (ffc-geofence-frontend.js). The GPS step asks
  * the Permissions API before it asks for the position, and draws one of
  * these when it already knows the answer: "Location blocked" with the
  * platform's how-to, or "We need your location" so the browser's prompt
@@ -15,7 +15,7 @@
 (function() {
     'use strict';
 
-    var FFCGeofence = window.FFCGeofence;
+    var FFCGeofence = window.FFC.Geofence;
 
     Object.assign(FFCGeofence, {
 

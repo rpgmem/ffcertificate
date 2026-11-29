@@ -9,9 +9,9 @@ beforeAll(() => {
 	loadDashboardCore();
 	// init() runs only when the real root is on the page; the bindings
 	// under test are wired here once, as init() would.
-	window.FFCDashboard.bindEvents();
-	window.FFCDashboard.bindHistory();
-	window.FFCDashboard.bindSession();
+	window.FFC.Dashboard.bindEvents();
+	window.FFC.Dashboard.bindHistory();
+	window.FFC.Dashboard.bindSession();
 });
 
 beforeEach(() => {
@@ -24,7 +24,7 @@ beforeEach(() => {
 		reloadPage: 'Reload page',
 		filterSearchLabel: 'Search this list',
 	});
-	window.FFCDashboard.panels = {};
+	window.FFC.Dashboard.panels = {};
 });
 
 afterEach(() => {
@@ -32,7 +32,7 @@ afterEach(() => {
 	window.history.replaceState({}, '', '/');
 });
 
-const helpers = () => window.FFCDashboard.helpers;
+const helpers = () => window.FFC.Dashboard.helpers;
 
 describe('storage', () => {
 	it('falls back to the default page size when reading storage throws', () => {
@@ -100,7 +100,7 @@ describe('filter bar and "No results"', () => {
 
 	it('clears its tab\'s filter and re-renders from the "No results" button', () => {
 		const render = vi.fn();
-		window.FFCDashboard.panels.certificates = { state: [], render };
+		window.FFC.Dashboard.panels.certificates = { state: [], render };
 		document.getElementById('ffc-tabpanel-certificates').innerHTML =
 			helpers().buildFilterBar('certificates') + helpers().buildNoResults('certificates');
 		document.querySelector('.ffc-filter-search').value = 'zzz';
@@ -116,7 +116,7 @@ describe('filter bar and "No results"', () => {
 
 describe('session expiry', () => {
 	it('recognises a 401 and core\'s stale nonce, and nothing else', () => {
-		const d = window.FFCDashboard;
+		const d = window.FFC.Dashboard;
 		expect(d.isSessionError({ status: 401 })).toBe(true);
 		expect(d.isSessionError({ status: 403, responseJSON: { code: 'rest_cookie_invalid_nonce' } })).toBe(true);
 		expect(d.isSessionError({ status: 403, responseJSON: { code: 'capability_denied' } })).toBe(false);
@@ -144,11 +144,11 @@ describe('history', () => {
 	it('records a tab switch and restores the tab on Back without recording again', () => {
 		const loadCerts = vi.fn();
 		const loadAppts = vi.fn();
-		window.FFCDashboard.panels.certificates = { load: loadCerts };
-		window.FFCDashboard.panels.appointments = { load: loadAppts };
+		window.FFC.Dashboard.panels.certificates = { load: loadCerts };
+		window.FFC.Dashboard.panels.appointments = { load: loadAppts };
 		const push = vi.spyOn(window.history, 'pushState');
 
-		window.FFCDashboard.activateTab(window.$('.ffc-tab[data-tab="appointments"]'), true);
+		window.FFC.Dashboard.activateTab(window.$('.ffc-tab[data-tab="appointments"]'), true);
 		expect(push).toHaveBeenCalledTimes(1);
 		expect(new URL(window.location).searchParams.get('tab')).toBe('appointments');
 

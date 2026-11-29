@@ -999,7 +999,7 @@ class AudienceShortcode {
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-audience' );
 
 		// Calendar modules split out of the former monolith. Each depends on
-		// 'ffc-audience' (the shared core that owns window.FFCAudience and the
+		// 'ffc-audience' (the shared core that owns window.FFC.Audience and the
 		// normalized ffcAudience config) and extends the namespace.
 		foreach (
 			array(

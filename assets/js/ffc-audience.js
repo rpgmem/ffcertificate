@@ -1,7 +1,7 @@
 /**
  * FFC Audience Calendar — shared core (config + state + init + helpers).
  *
- * Owns the `window.FFCAudience` singleton: the normalized `ffcAudience`
+ * Owns the `window.FFC.Audience` singleton: the normalized `ffcAudience`
  * config, the shared calendar `state`, the init/bindEvents boot, modal
  * focus management, and the leaf formatting/lookup helpers. The calendar
  * grid, day-bookings, and booking-form flows live in sibling files that
@@ -82,7 +82,8 @@
         fetchId: 0
     };
 
-    var api = window.FFCAudience = {
+    window.FFC = window.FFC || {};
+    var api = window.FFC.Audience = {
         state: state,
 
         /**

@@ -21,10 +21,10 @@ beforeAll(() => {
 	dash.appendChild(el);
 	loadDashboardCore();
 	loadPanel('messages');
-	window.FFCDashboard.panels.messages.bindEvents();
+	window.FFC.Dashboard.panels.messages.bindEvents();
 });
 
-const panel = () => window.FFCDashboard.panels.messages;
+const panel = () => window.FFC.Dashboard.panels.messages;
 
 function message(n, kind = 'announcement') {
 	return { key: `${n}-once`, kind, subject: `Subject ${n}`, body: `<p>Body ${n}</p>`, excerpt: `Body ${n}`, sent: '05/11/2026', sent_at: 1000 - n };

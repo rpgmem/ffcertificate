@@ -715,7 +715,8 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		window.ffcAjax = { strings: {} };
 		let release;
 		const prepared = [];
-		window.FFCCertificateRender = {
+		window.FFC = window.FFC || {};
+		window.FFC.CertificateRender = {
 			prepare: (el) => {
 				prepared.push(el);
 				return new Promise((resolve) => { release = resolve; });
@@ -736,7 +737,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		expect(libs.calls).toHaveLength(1);
 		expect(libs.save).toHaveBeenCalled();
 
-		delete window.FFCCertificateRender;
+		if (window.FFC) { delete window.FFC.CertificateRender; }
 	});
 
 	it('revokes the blob URL a minute after the overlay goes, not before (#2344)', async () => {

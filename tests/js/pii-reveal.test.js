@@ -13,7 +13,7 @@ function flush() {
 beforeEach(() => {
 	document.body.innerHTML = '';
 	window.ffcPiiReveal = { reveal_error: 'Unable to reveal this value.' };
-	if (!window.FFC) {
+	if (!window.FFC || !window.FFC.request) {
 		loadScript('assets/js/ffc-core.js');
 	}
 });

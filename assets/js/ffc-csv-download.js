@@ -1,7 +1,7 @@
 /**
  * Public CSV Download — shared core (config + runtime state + UI helpers).
  *
- * This file owns the `window.FFCCsv` singleton: the localized config, the
+ * This file owns the `window.FFC.Csv` singleton: the localized config, the
  * mutable DOM/job state shared across flows, the progress-overlay helpers,
  * the flash message, the form-button helpers, and the boot sequence.
  *
@@ -18,7 +18,7 @@
  *  1. ffc_public_csv_info  → validate hash → show form details screen
  *  2. (optional) cert preview → modal with certificate HTML
  *  3. the batched export (steps start → batch → download) runs through the
- *     shared window.FFCBatchedExport driver against the unified `ffc_export_*`
+ *     shared window.FFC.BatchedExport driver against the unified `ffc_export_*`
  *     dispatcher (type=public_forms); see ffc-csv-download-flow.js.
  *
  * Falls back to normal form POST when JS is unavailable (graceful degradation).
@@ -41,7 +41,8 @@
 	// mutable runtime state (DOM refs, serialised payload, overlay handle,
 	// safety timer) through this object so behaviour is identical to the
 	// pre-split single-file version.
-	var api = window.FFCCsv = {
+	window.FFC = window.FFC || {};
+	var api = window.FFC.Csv = {
 		cfg: cfg,
 		strings: strings,
 		esc: esc,
@@ -58,34 +59,34 @@
 		safetyTimer: null,
 
 		// ── Overlay helpers ─────────────────────────────────────────
-		// The overlay implementation lives once in window.FFCProgressOverlay
+		// The overlay implementation lives once in window.FFC.ProgressOverlay
 		// (ffc-batched-export.js), shared with the admin exports (#786) so both
 		// surfaces render the identical modal. These thin delegators keep the
 		// public flow's api.* method names and the api.$overlay handle that the
 		// download flow reads directly.
 
 		showOverlay: function (text) {
-			if (!window.FFCProgressOverlay) { return; }
-			api.$overlay = window.FFCProgressOverlay.show(text);
+			if (!(window.FFC && window.FFC.ProgressOverlay)) { return; }
+			api.$overlay = window.FFC.ProgressOverlay.show(text);
 		},
 
 		hideOverlay: function () {
-			if (window.FFCProgressOverlay) { window.FFCProgressOverlay.hide(); }
+			if (window.FFC && window.FFC.ProgressOverlay) { window.FFC.ProgressOverlay.hide(); }
 			api.$overlay = null;
 		},
 
 		updateProgress: function (current, max) {
-			if (window.FFCProgressOverlay) { window.FFCProgressOverlay.progress(current, max); }
+			if (window.FFC && window.FFC.ProgressOverlay) { window.FFC.ProgressOverlay.progress(current, max); }
 		},
 
 		updateStatus: function (text) {
-			if (window.FFCProgressOverlay) { window.FFCProgressOverlay.status(text); }
+			if (window.FFC && window.FFC.ProgressOverlay) { window.FFC.ProgressOverlay.status(text); }
 		},
 
 		showError: function (msg) {
 			clearTimeout(api.safetyTimer);
 			// The error stays, with a Close button, until the visitor reads it (#2344).
-			if (window.FFCProgressOverlay) { window.FFCProgressOverlay.error(msg, strings.error || 'Error'); }
+			if (window.FFC && window.FFC.ProgressOverlay) { window.FFC.ProgressOverlay.error(msg, strings.error || 'Error'); }
 		},
 
 		// ── Flash message ───────────────────────────────────────────

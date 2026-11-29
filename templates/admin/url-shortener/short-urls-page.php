@@ -60,7 +60,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				?>
 			<?php endif; ?>
 			<?php if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_export_url_shortener' ) ) : ?>
-				<?php // Batched CSV export (#772): the button drives the unified ffc_export_* dispatcher via window.FFCBatchedExport; carries the current search/status filters. ?>
+				<?php // Batched CSV export (#772): the button drives the unified ffc_export_* dispatcher via window.FFC.BatchedExport; carries the current search/status filters. ?>
 				<?php
 				\FreeFormCertificate\Admin\AdminUI::render_button(
 					array(

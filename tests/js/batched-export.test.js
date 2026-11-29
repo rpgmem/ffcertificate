@@ -11,7 +11,7 @@ beforeAll(() => {
 	window.$.fx.off = true;
 });
 
-const O = () => window.FFCProgressOverlay;
+const O = () => window.FFC.ProgressOverlay;
 
 beforeEach(() => {
 	document.body.innerHTML = '<button id="trigger">Export</button>';
@@ -23,7 +23,7 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe('FFCProgressOverlay', () => {
+describe('FFC.ProgressOverlay', () => {
 	it('is a modal dialog named by its title, with the focus inside', () => {
 		O().show('Preparing');
 		const card = document.querySelector('.ffc-csv-progress-card');
@@ -83,9 +83,9 @@ describe('FFCProgressOverlay', () => {
 	});
 });
 
-describe('FFCBatchedExport', () => {
+describe('FFC.BatchedExport', () => {
 	it('uses the localised defaults, and a caller value only when it is a non-empty string', () => {
-		const s = window.FFCBatchedExport.strings({ error: '', close: 'X', preparing: 'P' });
+		const s = window.FFC.BatchedExport.strings({ error: '', close: 'X', preparing: 'P' });
 		expect(s.error).toBe('A exportação falhou.');
 		expect(s.close).toBe('X');
 		expect(s.preparing).toBe('P');
@@ -103,7 +103,7 @@ describe('FFCBatchedExport', () => {
 			return orig.apply(this, arguments);
 		});
 		window.FFC.request = vi.fn(() => Promise.reject(Object.assign(new Error('Server says no'), { fromServer: true })));
-		window.FFCBatchedExport.run({ type: 't', ajaxUrl: '/x', overlay: true, button: trigger, nonce: 'n' });
+		window.FFC.BatchedExport.run({ type: 't', ajaxUrl: '/x', overlay: true, button: trigger, nonce: 'n' });
 		await new Promise((r) => setTimeout(r, 0));
 
 		expect(focusWhenDisabled).toBe(document.querySelector('.ffc-csv-progress-card'));

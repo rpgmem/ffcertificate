@@ -7,7 +7,7 @@
 (function ($) {
     'use strict';
 
-    var helpers = FFCDashboard.helpers;
+    var helpers = FFC.Dashboard.helpers;
 
     /**
      * Each certificate's e-mail arrives masked (#1897). The owner reveals
@@ -16,7 +16,7 @@
      * the search filter and the next page see it too.
      */
     function revealEmail(id, $btn) {
-        var panel = FFCDashboard.panels.certificates;
+        var panel = FFC.Dashboard.panels.certificates;
         var url = ffcDashboard.restUrl + 'user/certificates/reveal';
         if (ffcDashboard.viewAsUserId) url += '?viewAsUserId=' + ffcDashboard.viewAsUserId;
 
@@ -37,7 +37,7 @@
             });
     }
 
-    FFCDashboard.panels.certificates = {
+    FFC.Dashboard.panels.certificates = {
         state: null,
         canReveal: false,
         page: 1,

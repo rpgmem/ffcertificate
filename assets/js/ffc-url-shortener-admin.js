@@ -58,11 +58,11 @@
 
         // --- Batched CSV export (#772) ---
         // The button drives the unified ffc_export_* dispatcher via the shared
-        // window.FFCBatchedExport driver, carrying the current search/status
+        // window.FFC.BatchedExport driver, carrying the current search/status
         // filters. Export order is id-DESC (a stable keyset), not the on-screen
         // sort.
         $('#ffc-shorturl-export-btn').on('click', function () {
-            if (!window.FFCBatchedExport) {
+            if (!(window.FFC && window.FFC.BatchedExport)) {
                 return;
             }
             var $btn  = $(this);
@@ -72,10 +72,10 @@
                 return;
             }
 
-            // Progress is shown through the shared FFCProgressOverlay modal,
+            // Progress is shown through the shared FFC.ProgressOverlay modal,
             // driven by the driver itself (overlay: true) — same UI as the
             // public download (#786).
-            window.FFCBatchedExport.run({
+            window.FFC.BatchedExport.run({
                 type: 'url_shortener',
                 ajaxUrl: settings.ajaxUrl,
                 nonce: nonce,

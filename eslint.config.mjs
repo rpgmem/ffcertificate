@@ -49,9 +49,7 @@ export default [
 				ffcSelfSchedulingEditor: 'readonly',
 				ffcSubmissionEdit: 'readonly',
 
-				// Globals the IIFEs assign back to \`window\`.
-				FFCDashboard: 'writable',
-				FFCCalendarCore: 'writable',
+				// The plugin's one global: every module lives under it (#2994).
 				FFC: 'writable',
 
 				// Third-party.

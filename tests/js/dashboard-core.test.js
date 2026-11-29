@@ -20,7 +20,7 @@ beforeEach(() => {
 	window.ffcDashboard.restUrl = '/wp-json/ffc/v1/';
 	try { window.localStorage.removeItem('ffc_page_size'); } catch (_) { /* ignore */ }
 	// Reset panels so tests start from a clean slate.
-	window.FFCDashboard.panels = {};
+	window.FFC.Dashboard.panels = {};
 });
 
 afterEach(() => {
@@ -28,18 +28,18 @@ afterEach(() => {
 });
 
 function installFakePanels() {
-	window.FFCDashboard.panels.certificates = {
+	window.FFC.Dashboard.panels.certificates = {
 		state: { ok: true },
 		load: vi.fn(),
 		render: vi.fn(),
 	};
-	window.FFCDashboard.panels.appointments = {
+	window.FFC.Dashboard.panels.appointments = {
 		state: { ok: true },
 		load: vi.fn(),
 		render: vi.fn(),
 		bindEvents: vi.fn(),
 	};
-	window.FFCDashboard.panels.audience = {
+	window.FFC.Dashboard.panels.audience = {
 		state: { ok: true },
 		load: vi.fn(),
 		render: vi.fn(),
@@ -50,31 +50,31 @@ function installFakePanels() {
 // helpers
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.helpers', () => {
+describe('FFC.Dashboard.helpers', () => {
 	it('esc() escapes HTML entities through jQuery .text/.html', async () => {
-		expect(window.FFCDashboard.helpers.esc('<b>hi</b>')).toBe('&lt;b&gt;hi&lt;/b&gt;');
-		expect(window.FFCDashboard.helpers.esc('')).toBe('');
-		expect(window.FFCDashboard.helpers.esc(null)).toBe('');
+		expect(window.FFC.Dashboard.helpers.esc('<b>hi</b>')).toBe('&lt;b&gt;hi&lt;/b&gt;');
+		expect(window.FFC.Dashboard.helpers.esc('')).toBe('');
+		expect(window.FFC.Dashboard.helpers.esc(null)).toBe('');
 	});
 
 	it('pad2 zero-pads single digits', async () => {
-		expect(window.FFCDashboard.helpers.pad2(0)).toBe('00');
-		expect(window.FFCDashboard.helpers.pad2(7)).toBe('07');
-		expect(window.FFCDashboard.helpers.pad2(15)).toBe('15');
+		expect(window.FFC.Dashboard.helpers.pad2(0)).toBe('00');
+		expect(window.FFC.Dashboard.helpers.pad2(7)).toBe('07');
+		expect(window.FFC.Dashboard.helpers.pad2(15)).toBe('15');
 	});
 
 	it('getPageSize returns the stored value when in [10,25,50], else default 25', async () => {
-		expect(window.FFCDashboard.helpers.getPageSize()).toBe(25);
+		expect(window.FFC.Dashboard.helpers.getPageSize()).toBe(25);
 
 		window.localStorage.setItem('ffc_page_size', '10');
-		expect(window.FFCDashboard.helpers.getPageSize()).toBe(10);
+		expect(window.FFC.Dashboard.helpers.getPageSize()).toBe(10);
 
 		window.localStorage.setItem('ffc_page_size', '999'); // out of allowlist
-		expect(window.FFCDashboard.helpers.getPageSize()).toBe(25);
+		expect(window.FFC.Dashboard.helpers.getPageSize()).toBe(25);
 	});
 
 	it('buildFilterBar emits a date-range + search-box + apply/clear cluster', async () => {
-		const html = window.FFCDashboard.helpers.buildFilterBar('certificates');
+		const html = window.FFC.Dashboard.helpers.buildFilterBar('certificates');
 		expect(html).toContain('data-tab="certificates"');
 		expect(html).toContain('ffc-filter-from');
 		expect(html).toContain('ffc-filter-to');
@@ -85,7 +85,7 @@ describe('FFCDashboard.helpers', () => {
 
 	it('buildPageSizeSelector marks the current page size as <strong>', async () => {
 		window.localStorage.setItem('ffc_page_size', '50');
-		const html = window.FFCDashboard.helpers.buildPageSizeSelector();
+		const html = window.FFC.Dashboard.helpers.buildPageSizeSelector();
 		expect(html).toContain('<strong>50</strong>');
 		expect(html).toContain('data-size="10"');
 		expect(html).toContain('data-size="25"');
@@ -93,7 +93,7 @@ describe('FFCDashboard.helpers', () => {
 	});
 
 	it('buildPagination skips the page controls when total ≤ pageSize', async () => {
-		const html = window.FFCDashboard.helpers.buildPagination(5, 1, 'certs');
+		const html = window.FFC.Dashboard.helpers.buildPagination(5, 1, 'certs');
 		expect(html).not.toContain('Previous');
 		expect(html).not.toContain('Next');
 		// Still emits the per-page selector.
@@ -101,18 +101,18 @@ describe('FFCDashboard.helpers', () => {
 	});
 
 	it('buildPagination emits Previous/Next + "Page X of Y" when paginating', async () => {
-		const html = window.FFCDashboard.helpers.buildPagination(100, 2, 'certs');
+		const html = window.FFC.Dashboard.helpers.buildPagination(100, 2, 'certs');
 		expect(html).toContain('Prev');
 		expect(html).toContain('Next');
 		expect(html).toContain('Page 2 of 4');
 	});
 
 	it('buildPagination hides Previous on page 1 and Next on the last page', async () => {
-		const first = window.FFCDashboard.helpers.buildPagination(100, 1, 'x');
+		const first = window.FFC.Dashboard.helpers.buildPagination(100, 1, 'x');
 		expect(first).not.toContain('Prev');
 		expect(first).toContain('Next');
 
-		const last = window.FFCDashboard.helpers.buildPagination(100, 4, 'x');
+		const last = window.FFC.Dashboard.helpers.buildPagination(100, 4, 'x');
 		expect(last).toContain('Prev');
 		expect(last).not.toContain('Next');
 	});
@@ -122,18 +122,18 @@ describe('FFCDashboard.helpers', () => {
 // init bail
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.init', () => {
+describe('FFC.Dashboard.init', () => {
 	it('does not init when the #ffc-user-dashboard root is absent', async () => {
 		// Wipe the fixture.
 		document.body.innerHTML = '<div>no dashboard</div>';
 		const initSpy = vi.fn();
 		// init runs in $(document).ready — there's nothing to bail on except
 		// the wrapper presence. Sanity: the global is published.
-		expect(window.FFCDashboard).toBeDefined();
-		expect(typeof window.FFCDashboard.init).toBe('function');
+		expect(window.FFC.Dashboard).toBeDefined();
+		expect(typeof window.FFC.Dashboard.init).toBe('function');
 		// Calling init() with no root still wires summary+tab calls; both
 		// short-circuit because their targets are missing. No throw.
-		expect(() => window.FFCDashboard.init()).not.toThrow();
+		expect(() => window.FFC.Dashboard.init()).not.toThrow();
 	});
 });
 
@@ -141,7 +141,7 @@ describe('FFCDashboard.init', () => {
 // loadSummary
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.loadSummary', () => {
+describe('FFC.Dashboard.loadSummary', () => {
 	function mountSummary() {
 		document.body.innerHTML += '<div id="ffc-dashboard-summary"></div>';
 	}
@@ -149,7 +149,7 @@ describe('FFCDashboard.loadSummary', () => {
 	it('bails when #ffc-dashboard-summary is absent (no AJAX)', async () => {
 		const ajaxSpy = vi.spyOn(window.$, 'ajax').mockImplementation(() => ({}));
 		// No #ffc-dashboard-summary in the DOM (default fixture).
-		window.FFCDashboard.loadSummary();
+		window.FFC.Dashboard.loadSummary();
 		await flushPromises();
 		expect(ajaxSpy).not.toHaveBeenCalled();
 	});
@@ -158,7 +158,7 @@ describe('FFCDashboard.loadSummary', () => {
 		mountSummary();
 		const ajaxSpy = vi.spyOn(window.$, 'ajax').mockImplementation(() => ({}));
 
-		window.FFCDashboard.loadSummary();
+		window.FFC.Dashboard.loadSummary();
 		await flushPromises();
 
 		const opts = ajaxSpy.mock.calls[0][0];
@@ -174,7 +174,7 @@ describe('FFCDashboard.loadSummary', () => {
 		window.ffcDashboard.viewAsUserId = 9;
 		const ajaxSpy = vi.spyOn(window.$, 'ajax').mockImplementation(() => ({}));
 
-		window.FFCDashboard.loadSummary();
+		window.FFC.Dashboard.loadSummary();
 		await flushPromises();
 
 		expect(ajaxSpy.mock.calls[0][0].url).toBe('/wp-json/ffc/v1/user/summary?viewAsUserId=9');
@@ -191,7 +191,7 @@ describe('FFCDashboard.loadSummary', () => {
 			return {};
 		});
 
-		window.FFCDashboard.loadSummary();
+		window.FFC.Dashboard.loadSummary();
 		await flushPromises();
 
 		const $cards = window.$('#ffc-dashboard-summary .ffc-summary-card');
@@ -210,7 +210,7 @@ describe('FFCDashboard.loadSummary', () => {
 			return {};
 		});
 
-		window.FFCDashboard.loadSummary();
+		window.FFC.Dashboard.loadSummary();
 		await flushPromises();
 
 		expect(window.$('#ffc-dashboard-summary .ffc-summary-card').length).toBe(1);
@@ -223,7 +223,7 @@ describe('FFCDashboard.loadSummary', () => {
 			return {};
 		});
 
-		window.FFCDashboard.loadSummary();
+		window.FFC.Dashboard.loadSummary();
 		await flushPromises();
 
 		expect(window.$('#ffc-dashboard-summary').text()).toContain('—');
@@ -236,7 +236,7 @@ describe('FFCDashboard.loadSummary', () => {
 			return {};
 		});
 
-		window.FFCDashboard.loadSummary();
+		window.FFC.Dashboard.loadSummary();
 		await flushPromises();
 
 		expect(window.$('#ffc-dashboard-summary').text()).toBe('Error');
@@ -247,11 +247,11 @@ describe('FFCDashboard.loadSummary', () => {
 // switchTab / loadInitialTab / pagination / filters
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.tab dispatch', () => {
+describe('FFC.Dashboard.tab dispatch', () => {
 	it('loadInitialTab calls load() on the active panel', async () => {
 		installFakePanels();
-		window.FFCDashboard.loadInitialTab();
-		expect(window.FFCDashboard.panels.certificates.load).toHaveBeenCalled();
+		window.FFC.Dashboard.loadInitialTab();
+		expect(window.FFC.Dashboard.panels.certificates.load).toHaveBeenCalled();
 	});
 
 	it('switchTab moves active state, updates URL, and calls load() on the new panel', async () => {
@@ -261,7 +261,7 @@ describe('FFCDashboard.tab dispatch', () => {
 
 		expect(window.$('.ffc-tab.is-active').data('tab')).toBe('appointments');
 		expect(window.$('.ffc-tab-content.is-active').attr('id')).toBe('ffc-tabpanel-appointments');
-		expect(window.FFCDashboard.panels.appointments.load).toHaveBeenCalled();
+		expect(window.FFC.Dashboard.panels.appointments.load).toHaveBeenCalled();
 	});
 
 	it('tabs keep switching inside the tab bar, and Log Out is not a tab (#1840)', async () => {
@@ -326,8 +326,8 @@ describe('FFCDashboard.tab dispatch', () => {
 
 		window.$('.ffc-pagination-btn').trigger('click');
 
-		expect(window.FFCDashboard.panels.certificates.render).toHaveBeenCalledWith(
-			window.FFCDashboard.panels.certificates.state,
+		expect(window.FFC.Dashboard.panels.certificates.render).toHaveBeenCalledWith(
+			window.FFC.Dashboard.panels.certificates.state,
 			3,
 		);
 	});
@@ -338,8 +338,8 @@ describe('FFCDashboard.tab dispatch', () => {
 
 		window.$('.ffc-filter-apply').trigger('click');
 
-		expect(window.FFCDashboard.panels.appointments.render).toHaveBeenCalledWith(
-			window.FFCDashboard.panels.appointments.state,
+		expect(window.FFC.Dashboard.panels.appointments.render).toHaveBeenCalledWith(
+			window.FFC.Dashboard.panels.appointments.state,
 			1,
 		);
 	});
@@ -358,7 +358,7 @@ describe('FFCDashboard.tab dispatch', () => {
 
 		expect(window.$('.ffc-filter-from').val()).toBe('');
 		expect(window.$('.ffc-filter-search').val()).toBe('');
-		expect(window.FFCDashboard.panels.appointments.render).toHaveBeenCalled();
+		expect(window.FFC.Dashboard.panels.appointments.render).toHaveBeenCalled();
 	});
 
 	it('Enter on the search input triggers the filter for the current bar', async () => {
@@ -372,7 +372,7 @@ describe('FFCDashboard.tab dispatch', () => {
 		const ev = window.$.Event('keyup', { key: 'Enter' });
 		window.$('.ffc-filter-search').trigger(ev);
 
-		expect(window.FFCDashboard.panels.appointments.render).toHaveBeenCalled();
+		expect(window.FFC.Dashboard.panels.appointments.render).toHaveBeenCalled();
 	});
 
 	it('page-size button click updates localStorage + applies filter for the active tab', async () => {
@@ -382,16 +382,16 @@ describe('FFCDashboard.tab dispatch', () => {
 		window.$('.ffc-page-size-btn').trigger('click');
 
 		expect(window.localStorage.getItem('ffc_page_size')).toBe('50');
-		expect(window.FFCDashboard.panels.certificates.render).toHaveBeenCalled();
+		expect(window.FFC.Dashboard.panels.certificates.render).toHaveBeenCalled();
 	});
 
 	it('bindPanelEvents calls panel.bindEvents() once per panel that exposes it', async () => {
 		// fresh state — install only one panel with bindEvents so we can
 		// assert exactly one call.
 		const bindSpy = vi.fn();
-		window.FFCDashboard.panels.solo = { bindEvents: bindSpy };
-		window.FFCDashboard.bindPanelEvents();
+		window.FFC.Dashboard.panels.solo = { bindEvents: bindSpy };
+		window.FFC.Dashboard.bindPanelEvents();
 		expect(bindSpy).toHaveBeenCalledTimes(1);
-		expect(bindSpy).toHaveBeenCalledWith(window.FFCDashboard);
+		expect(bindSpy).toHaveBeenCalledWith(window.FFC.Dashboard);
 	});
 });

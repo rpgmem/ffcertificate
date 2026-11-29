@@ -37,7 +37,7 @@ function brands(list, full) {
 	};
 }
 
-const name = () => window.FFCDeviceCheck.browserName(window.FFC.Platform);
+const name = () => window.FFC.DeviceCheck.browserName(window.FFC.Platform);
 const NOT_A_BRAND = ['Not)A;Brand', '99.0.0.0'];
 
 beforeAll(() => {

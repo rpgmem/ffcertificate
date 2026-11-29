@@ -9,9 +9,9 @@ function setFonts(value) {
 	Object.defineProperty(document, 'fonts', { value: value, configurable: true });
 }
 
-describe('FFCCertificateRender.waitForFonts', () => {
+describe('FFC.CertificateRender.waitForFonts', () => {
 	beforeEach(() => {
-		delete window.FFCCertificateRender;
+		if (window.FFC) { delete window.FFC.CertificateRender; }
 		loadScript('assets/js/ffc-certificate-render.js');
 	});
 
@@ -23,7 +23,7 @@ describe('FFCCertificateRender.waitForFonts', () => {
 
 	it('resolves at once where the browser has no Font Loading API', async () => {
 		setFonts(undefined);
-		await expect(window.FFCCertificateRender.waitForFonts()).resolves.toBeUndefined();
+		await expect(window.FFC.CertificateRender.waitForFonts()).resolves.toBeUndefined();
 	});
 
 	it('waits for the document fonts to be ready', async () => {
@@ -31,7 +31,7 @@ describe('FFCCertificateRender.waitForFonts', () => {
 		setFonts({ ready: new Promise((resolve) => { release = resolve; }) });
 
 		let done = false;
-		const pending = window.FFCCertificateRender.waitForFonts(10000).then(() => { done = true; });
+		const pending = window.FFC.CertificateRender.waitForFonts(10000).then(() => { done = true; });
 
 		await Promise.resolve();
 		expect(done).toBe(false);
@@ -46,7 +46,7 @@ describe('FFCCertificateRender.waitForFonts', () => {
 		setFonts({ ready: new Promise(() => {}) });
 
 		let done = false;
-		const pending = window.FFCCertificateRender.waitForFonts(3000).then(() => { done = true; });
+		const pending = window.FFC.CertificateRender.waitForFonts(3000).then(() => { done = true; });
 
 		vi.advanceTimersByTime(2999);
 		await Promise.resolve();
@@ -61,14 +61,14 @@ describe('FFCCertificateRender.waitForFonts', () => {
 		vi.useFakeTimers();
 		setFonts({ ready: new Promise(() => {}) });
 
-		const pending = window.FFCCertificateRender.waitForFonts();
-		vi.advanceTimersByTime(window.FFCCertificateRender.FONT_WAIT_MS);
+		const pending = window.FFC.CertificateRender.waitForFonts();
+		vi.advanceTimersByTime(window.FFC.CertificateRender.FONT_WAIT_MS);
 		await expect(pending).resolves.toBeUndefined();
 	});
 
 	it('still resolves when the fonts promise rejects', async () => {
 		setFonts({ ready: Promise.reject(new Error('font failed')) });
-		await expect(window.FFCCertificateRender.waitForFonts(10000)).resolves.toBeUndefined();
+		await expect(window.FFC.CertificateRender.waitForFonts(10000)).resolves.toBeUndefined();
 	});
 
 	it('prepare() fits only once the fonts are ready', async () => {
@@ -77,7 +77,7 @@ describe('FFCCertificateRender.waitForFonts', () => {
 		const root = document.createElement('div');
 		const el = fitted(root, 'ffc-fit', 30, 'width', 600, 800);
 
-		const pending = window.FFCCertificateRender.prepare(root);
+		const pending = window.FFC.CertificateRender.prepare(root);
 		await Promise.resolve();
 		expect(el.style.fontSize).toBe('30px');
 
@@ -91,7 +91,7 @@ describe('FFCCertificateRender.waitForFonts', () => {
 		setFonts({ ready: new Promise((resolve) => { release = resolve; }) });
 
 		let done = false;
-		const pending = window.FFCCertificateRender.prepare(document.createElement('div')).then(() => { done = true; });
+		const pending = window.FFC.CertificateRender.prepare(document.createElement('div')).then(() => { done = true; });
 
 		await Promise.resolve();
 		expect(done).toBe(false);
@@ -101,21 +101,22 @@ describe('FFCCertificateRender.waitForFonts', () => {
 	});
 });
 
-describe('FFCLayoutPreview runs the preparation before the capture', () => {
+describe('FFC.LayoutPreview runs the preparation before the capture', () => {
 	beforeEach(() => {
-		delete window.FFCLayoutPreview;
-		delete window.FFCCertificateRender;
+		if (window.FFC) { delete window.FFC.LayoutPreview; }
+		if (window.FFC) { delete window.FFC.CertificateRender; }
 	});
 
 	afterEach(() => {
 		delete window.html2canvas;
-		delete window.FFCCertificateRender;
+		if (window.FFC) { delete window.FFC.CertificateRender; }
 	});
 
 	it('does not capture until prepare() resolves', async () => {
 		const order = [];
 		let release;
-		window.FFCCertificateRender = {
+		window.FFC = window.FFC || {};
+		window.FFC.CertificateRender = {
 			prepare: vi.fn(() => {
 				order.push('prepare');
 				return new Promise((resolve) => { release = resolve; });
@@ -127,7 +128,7 @@ describe('FFCLayoutPreview runs the preparation before the capture', () => {
 		});
 		loadScript('assets/js/ffc-layout-preview.js');
 
-		const pending = window.FFCLayoutPreview.capture('<div>page</div>', 1123, 794);
+		const pending = window.FFC.LayoutPreview.capture('<div>page</div>', 1123, 794);
 
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		expect(order).toEqual(['prepare']);
@@ -135,7 +136,7 @@ describe('FFCLayoutPreview runs the preparation before the capture', () => {
 		release();
 		await pending;
 		expect(order).toEqual(['prepare', 'capture']);
-		expect(window.FFCCertificateRender.prepare).toHaveBeenCalledTimes(1);
+		expect(window.FFC.CertificateRender.prepare).toHaveBeenCalledTimes(1);
 	});
 });
 
@@ -166,9 +167,9 @@ function fitted(root, cls, basePx, axis, box, textAtBase) {
 	return el;
 }
 
-describe('FFCCertificateRender.fit (#2570)', () => {
+describe('FFC.CertificateRender.fit (#2570)', () => {
 	beforeEach(() => {
-		delete window.FFCCertificateRender;
+		if (window.FFC) { delete window.FFC.CertificateRender; }
 		loadScript('assets/js/ffc-certificate-render.js');
 	});
 
@@ -181,7 +182,7 @@ describe('FFCCertificateRender.fit (#2570)', () => {
 		// 30px measures 800 in a 600 box: 22.5px is the exact fit.
 		const el = fitted(root, 'ffc-fit', 30, 'width', 600, 800);
 
-		window.FFCCertificateRender.fit(root);
+		window.FFC.CertificateRender.fit(root);
 
 		const px = parseFloat(el.style.fontSize);
 		expect(px).toBeLessThanOrEqual(22.5);
@@ -194,7 +195,7 @@ describe('FFCCertificateRender.fit (#2570)', () => {
 		// 20px measures 150 in a 100 box: about 13.3px fits.
 		const el = fitted(root, 'ffc-fit-box', 20, 'height', 100, 150);
 
-		window.FFCCertificateRender.fit(root);
+		window.FFC.CertificateRender.fit(root);
 
 		const px = parseFloat(el.style.fontSize);
 		expect(px).toBeLessThan(20);
@@ -207,7 +208,7 @@ describe('FFCCertificateRender.fit (#2570)', () => {
 		const wide = fitted(root, 'ffc-fit', 30, 'width', 600, 500);
 		const tall = fitted(root, 'ffc-fit-box', 20, 'height', 100, 100);
 
-		window.FFCCertificateRender.fit(root);
+		window.FFC.CertificateRender.fit(root);
 
 		expect(wide.style.fontSize).toBe('30px');
 		expect(tall.style.fontSize).toBe('20px');
@@ -218,10 +219,10 @@ describe('FFCCertificateRender.fit (#2570)', () => {
 		// Needs a tenth of its size to fit: the floor holds at 15px.
 		const el = fitted(root, 'ffc-fit', 30, 'width', 100, 1000);
 
-		window.FFCCertificateRender.fit(root);
+		window.FFC.CertificateRender.fit(root);
 
 		expect(el.style.fontSize).toBe('15px');
-		expect(window.FFCCertificateRender.FIT_FLOOR).toBe(0.5);
+		expect(window.FFC.CertificateRender.FIT_FLOOR).toBe(0.5);
 	});
 
 	it('measures an inline value against the box around it', () => {
@@ -236,7 +237,7 @@ describe('FFCCertificateRender.fit (#2570)', () => {
 		root.appendChild(parent);
 		document.body.appendChild(root);
 
-		window.FFCCertificateRender.fit(root);
+		window.FFC.CertificateRender.fit(root);
 
 		const px = parseFloat(span.style.fontSize);
 		expect(px).toBeLessThanOrEqual(400 * 20 / 600);
@@ -247,8 +248,8 @@ describe('FFCCertificateRender.fit (#2570)', () => {
 		const root = document.createElement('div');
 		const plain = fitted(root, 'something-else', 30, 'width', 100, 1000);
 
-		window.FFCCertificateRender.fit(root);
-		window.FFCCertificateRender.fit(null);
+		window.FFC.CertificateRender.fit(root);
+		window.FFC.CertificateRender.fit(null);
 
 		expect(plain.style.fontSize).toBe('30px');
 	});

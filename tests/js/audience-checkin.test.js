@@ -107,7 +107,7 @@ describe('ffc-audience-checkin.js: the visitor pre-flight (#2040)', () => {
 
 	beforeAll(() => {
 		loadScript('assets/js/ffc-core.js');
-		delete window.FFC.Preflight;
+		if (window.FFC) { delete window.FFC.Preflight; }
 		loadScript('assets/js/ffc-preflight.js');
 	});
 

@@ -67,5 +67,6 @@
         init();
     }
 
-    window.FFCSettingsNav = { init: init };
+    window.FFC = window.FFC || {};
+    window.FFC.SettingsNav = { init: init };
 })();

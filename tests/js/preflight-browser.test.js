@@ -17,7 +17,7 @@ let logged;
 
 beforeAll(() => {
 	loadScript('assets/js/ffc-core.js');
-	delete window.FFC.Preflight;
+	if (window.FFC) { delete window.FFC.Preflight; }
 	loadScript('assets/js/ffc-preflight.js');
 	loadScript('assets/js/ffc-geofence-frontend.js');
 	loadScript('assets/js/ffc-geofence-datetime.js');
@@ -188,7 +188,7 @@ describe('the queue on every form (#2030)', () => {
 		try {
 			const $w = mountForm();
 			configure({ formId: 7, adminBypass: false, bypassInfo: null, datetime: { enabled: false }, geo: { enabled: false } });
-			window.FFCGeofence.processForm('7', window.ffcGeofenceConfig[7]);
+			window.FFC.Geofence.processForm('7', window.ffcGeofenceConfig[7]);
 			expect($w.find('[data-ffc-notice="preflight-cookies"]').length).toBe(1);
 			expect(logged).toEqual(['ffc_log_preflight_bail:cookies']);
 		} finally {
@@ -201,7 +201,7 @@ describe('the queue on every form (#2030)', () => {
 		const passed = vi.fn();
 		$w.on('ffc:preflight-passed', passed);
 		configure({ formId: 7, adminBypass: false, bypassInfo: null, datetime: { enabled: false }, geo: { enabled: false } });
-		window.FFCGeofence.processForm('7', window.ffcGeofenceConfig[7]);
+		window.FFC.Geofence.processForm('7', window.ffcGeofenceConfig[7]);
 		expect($w.hasClass('ffc-validated')).toBe(true);
 		expect(passed).toHaveBeenCalledTimes(1);
 		expect($w.find('[data-ffc-notice]').length).toBe(0);
@@ -211,12 +211,12 @@ describe('the queue on every form (#2030)', () => {
 		useUa('androidInstagram');
 		const $w = mountForm();
 		configure({ formId: 7, adminBypass: false, bypassInfo: null, datetime: { enabled: false }, geo: { enabled: false } });
-		window.FFCGeofence.processForm('7', window.ffcGeofenceConfig[7]);
+		window.FFC.Geofence.processForm('7', window.ffcGeofenceConfig[7]);
 		expect(notice($w).length).toBe(1);
 
 		const $off = mountForm(8);
 		window.ffcGeofenceConfig = { 8: { formId: 8, adminBypass: false, datetime: { enabled: false }, geo: { enabled: false } }, _global: { strings: {}, browserCheck: false } };
-		window.FFCGeofence.processForm('8', window.ffcGeofenceConfig[8]);
+		window.FFC.Geofence.processForm('8', window.ffcGeofenceConfig[8]);
 		expect(notice($off).length).toBe(0);
 		expect($off.hasClass('ffc-validated')).toBe(true);
 	});
@@ -231,7 +231,7 @@ describe('secure step for the ALTCHA-only captcha (#2030)', () => {
 
 	// The geofence's context: it says when a form needs a secure page.
 	function formContext($w, extra) {
-		return Object.assign(window.FFCGeofence.preflightContext($w, context($w).config), extra);
+		return Object.assign(window.FFC.Geofence.preflightContext($w, context($w).config), extra);
 	}
 
 	it('blocks a form on an insecure page when the captcha is ALTCHA only', () => {
@@ -326,7 +326,7 @@ describe('boot watchdog telemetry (#2030)', () => {
 				+ '<template data-ffc-boot-notice><div data-ffc-notice="boot-failed">x</div></template>'
 				+ '<form class="ffc-submission-form"><button type="submit">Go</button></form></div>';
 			const request = window.FFC.request;
-			delete window.FFC.Preflight;
+			if (window.FFC) { delete window.FFC.Preflight; }
 			loadScript('assets/js/ffc-preflight.js');
 			window.FFC.request = request;
 			vi.advanceTimersByTime(window.FFC.Preflight.DEADLINE_MS + 1);

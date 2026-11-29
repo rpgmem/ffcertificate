@@ -19,7 +19,7 @@
     /**
      * Write content into the certificate-layout textarea.
      *
-     * Thin wrapper over the shared `window.FFCCodeEditor.setContent()`
+     * Thin wrapper over the shared `window.FFC.CodeEditor.setContent()`
      * (assets/js/ffc-code-editor-core.js): the #ffc_pdf_layout textarea is
      * wrapped by WordPress CodeMirror, which does NOT pick up direct
      * `$textarea.val()` writes, so the write is routed through the editor API
@@ -29,13 +29,13 @@
      * @param {string} content   New textarea content.
      */
     function setLayoutContent($textarea, content) {
-        window.FFCCodeEditor.setContent($textarea, content);
+        window.FFC.CodeEditor.setContent($textarea, content);
     }
 
     /**
      * Insert an HTML snippet at the cursor of the certificate-layout editor.
      *
-     * Thin wrapper over the shared `window.FFCCodeEditor.insertAtCursor()`:
+     * Thin wrapper over the shared `window.FFC.CodeEditor.insertAtCursor()`:
      * prefers the CodeMirror caret (so the image lands where the user is
      * typing) and falls back to appending to the raw textarea when CodeMirror
      * hasn't mounted (JS-lite, tests).
@@ -44,7 +44,7 @@
      * @param {string} snippet   HTML to insert.
      */
     function insertAtCursor($textarea, snippet) {
-        window.FFCCodeEditor.insertAtCursor($textarea, snippet);
+        window.FFC.CodeEditor.insertAtCursor($textarea, snippet);
     }
 
     // ==========================================================================
@@ -270,7 +270,7 @@
 
         // Flush CodeMirror into the textarea before reading (mirrors preview).
         var $layout = $('#ffc_pdf_layout');
-        window.FFCCodeEditor.flush($layout);
+        window.FFC.CodeEditor.flush($layout);
         var html = $layout.val();
         if (!html || !html.trim()) {
             showNotification(strings.previewEmpty || 'The HTML editor is empty. Add a template first.', 'warning');
@@ -430,7 +430,7 @@
         // the preview reflects the latest edits (otherwise the textarea
         // still carries the page-load value).
         var $layout = $('#ffc_pdf_layout');
-        window.FFCCodeEditor.flush($layout);
+        window.FFC.CodeEditor.flush($layout);
         var htmlContent = $layout.val();
         var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
 
@@ -541,11 +541,11 @@
             event_date_end: $('#ffc_event_date_end').val() || ''
         })
             .done(function(response) {
-                if (!response || !response.success || !response.data || !window.FFCLayoutPreview) {
+                if (!response || !response.success || !response.data || !(window.FFC && window.FFC.LayoutPreview)) {
                     failPreview();
                     return;
                 }
-                window.FFCLayoutPreview.capture(response.data.html, response.data.width, response.data.height)
+                window.FFC.LayoutPreview.capture(response.data.html, response.data.width, response.data.height)
                     .then(function(src) { $page.attr('src', src); }, failPreview);
             })
             .fail(failPreview);
@@ -582,8 +582,8 @@
             return;
         }
         // The code editor cannot measure itself while hidden.
-        if (window.FFCCodeEditor && typeof window.FFCCodeEditor.refresh === 'function') {
-            window.FFCCodeEditor.refresh($('#ffc_pdf_layout'));
+        if (window.FFC && window.FFC.CodeEditor && typeof window.FFC.CodeEditor.refresh === 'function') {
+            window.FFC.CodeEditor.refresh($('#ffc_pdf_layout'));
         }
     }
 

@@ -7,7 +7,7 @@
 //     because the iOS permission prompt takes longer, while every
 //     other browser advances at 0/3s/10s.
 //   - The cache-hit path no longer skips the loading UI. It mounts the
-//     same spinner, waits FFCGeofence.MIN_LOADING_MS (600 ms) so the
+//     same spinner, waits FFC.Geofence.MIN_LOADING_MS (600 ms) so the
 //     user gets a visual "verifying location" tick, then releases the
 //     form via `showForm` (the cache now holds a pass token, so no
 //     distance re-check is needed).
@@ -103,7 +103,7 @@ describe('progressive loading — non-Safari gets phase-2 at 3 s and phase-3 at 
 		});
 		const $w = mountForm(1001);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1 }],
 		});
@@ -137,7 +137,7 @@ describe('progressive loading — non-Safari gets phase-2 at 3 s and phase-3 at 
 		});
 		const $w = mountForm(1002);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1 }],
 		});
@@ -167,7 +167,7 @@ describe('progressive loading — non-Safari gets phase-2 at 3 s and phase-3 at 
 // Cache-hit minimum loading time
 // ----------------------------------------------------------------------
 
-describe('cache-hit — spinner is held for FFCGeofence.MIN_LOADING_MS before form is released', () => {
+describe('cache-hit — spinner is held for FFC.Geofence.MIN_LOADING_MS before form is released', () => {
 	it('mounts the loading state and only releases the form after the min-display delay', () => {
 		vi.useFakeTimers();
 		const restoreLoc = installLocationHttps();
@@ -185,7 +185,7 @@ describe('cache-hit — spinner is held for FFCGeofence.MIN_LOADING_MS before fo
 		});
 		const $w = mountForm(2001);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1 }],
 		});
@@ -197,7 +197,7 @@ describe('cache-hit — spinner is held for FFCGeofence.MIN_LOADING_MS before fo
 		expect($w.hasClass('ffc-validated')).toBe(false);
 
 		// Just before the min delay elapses: still loading.
-		vi.advanceTimersByTime(window.FFCGeofence.MIN_LOADING_MS - 1);
+		vi.advanceTimersByTime(window.FFC.Geofence.MIN_LOADING_MS - 1);
 		expect($w.hasClass('ffc-validated')).toBe(false);
 
 		// At the min delay: loading state torn down and showForm
@@ -227,11 +227,11 @@ describe('cache-hit — spinner is held for FFCGeofence.MIN_LOADING_MS before fo
 		});
 		const $w = mountForm(2002);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1 }],
 		});
-		vi.advanceTimersByTime(window.FFCGeofence.MIN_LOADING_MS + 50);
+		vi.advanceTimersByTime(window.FFC.Geofence.MIN_LOADING_MS + 50);
 
 		expect(getPosSpy).not.toHaveBeenCalled();
 		expect($w.hasClass('ffc-validated')).toBe(true);
@@ -258,7 +258,7 @@ describe('validateGeolocation — success, safety timer, Safari retry', () => {
 		});
 		const $w = mountForm(6001);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			// Area centred on (0,0) so the fix is inside.
 			areas: [{ lat: 0, lng: 0, radius: 1000 }],
@@ -290,7 +290,7 @@ describe('validateGeolocation — success, safety timer, Safari retry', () => {
 		};
 		const $w = mountForm(6002);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 89, lng: 179, radius: 1 }], // stale fallback — would block
 		});
@@ -313,7 +313,7 @@ describe('validateGeolocation — success, safety timer, Safari retry', () => {
 		});
 		const $w = mountForm(6003);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1 }],
 			gpsFallback: { safetyTimer: false },
@@ -343,7 +343,7 @@ describe('validateGeolocation — success, safety timer, Safari retry', () => {
 		});
 		const $w = mountForm(6008);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1000 }],
 		});
@@ -373,9 +373,9 @@ describe('validateGeolocation — success, safety timer, Safari retry', () => {
 			},
 		});
 		const $w = mountForm(6009);
-		const checkSpy = vi.spyOn(window.FFCGeofence, 'checkLocation');
+		const checkSpy = vi.spyOn(window.FFC.Geofence, 'checkLocation');
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1000 }],
 		});
@@ -410,7 +410,7 @@ describe('validateGeolocation — success, safety timer, Safari retry', () => {
 		});
 		const $w = mountForm(6004);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1000 }],
 		});
@@ -435,7 +435,7 @@ describe('validateGeolocation — success, safety timer, Safari retry', () => {
 		});
 		const $w = mountForm(6005);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [],
 			messageError: 'Custom location error',
@@ -452,7 +452,7 @@ describe('validateGeolocation — success, safety timer, Safari retry', () => {
 			throw new Error('quota');
 		});
 		// Should not throw despite the storage error.
-		expect(() => window.FFCGeofence.setLocationCache('ffc-form-6006', 300)).not.toThrow();
+		expect(() => window.FFC.Geofence.setLocationCache('ffc-form-6006', 300)).not.toThrow();
 		setSpy.mockRestore();
 	});
 
@@ -476,7 +476,7 @@ describe('validateGeolocation — success, safety timer, Safari retry', () => {
 
 		// preflightDone defaults to false → the permissions.query block runs
 		// and its synchronous throw is caught by FFC.Preflight.geoPermission().
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1 }],
 		});

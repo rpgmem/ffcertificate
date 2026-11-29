@@ -84,7 +84,7 @@ async function loadAndReady() {
 	// initialised from window.ffcAjax. Seed it from ffcCsvDownload
 	// so the helper's ajaxUrl matches what the test expects, then load
 	// ffc-core before the subject script.
-	if (! window.FFC) {
+	if (! window.FFC || ! window.FFC.request) {
 		window.ffcAjax = window.ffcAjax || {
 			ajax_url: window.ffcCsvDownload.ajax_url,
 			nonce: '',
@@ -92,7 +92,7 @@ async function loadAndReady() {
 		};
 		loadScript('assets/js/ffc-core.js');
 	}
-	// Core (window.FFCCsv) first, then the flow modules that extend it.
+	// Core (window.FFC.Csv) first, then the flow modules that extend it.
 	loadScript('assets/js/ffc-batched-export.js');
 	loadScript('assets/js/ffc-csv-download.js');
 	loadScript('assets/js/ffc-csv-info-screen.js');
@@ -747,16 +747,17 @@ describe('csv-download — cert preview', () => {
 		return postSpy;
 	}
 
-	// The server renders the page; FFCLayoutPreview captures it. The script only
+	// The server renders the page; FFC.LayoutPreview captures it. The script only
 	// asks for the page and shows the image that comes back.
 	beforeEach(() => {
-		window.FFCLayoutPreview = {
+		window.FFC = window.FFC || {};
+		window.FFC.LayoutPreview = {
 			capture: vi.fn(() => Promise.resolve('data:image/png;base64,AAAA')),
 		};
 	});
 
 	afterEach(() => {
-		delete window.FFCLayoutPreview;
+		if (window.FFC) { delete window.FFC.LayoutPreview; }
 	});
 
 	it('captures the server page and shows the image in the modal', async () => {
@@ -769,7 +770,7 @@ describe('csv-download — cert preview', () => {
 		window.$('.ffc-btn-cert-preview').trigger('click');
 		await flush();
 
-		expect(window.FFCLayoutPreview.capture).toHaveBeenCalledWith('<div>John Doe</div>', 1123, 794);
+		expect(window.FFC.LayoutPreview.capture).toHaveBeenCalledWith('<div>John Doe</div>', 1123, 794);
 		expect(window.$('#ffc-preview-modal').length).toBe(1);
 		// #2341: a dialog by role, named by its title, in the Public Design host,
 		// with the focus on its close button.
@@ -795,7 +796,7 @@ describe('csv-download — cert preview', () => {
 				success: true,
 				data: { html: '<div>page</div>', width: 1123, height: 794 },
 			} }));
-		window.FFCLayoutPreview.capture = vi.fn(() => Promise.reject(new Error('tainted')));
+		window.FFC.LayoutPreview.capture = vi.fn(() => Promise.reject(new Error('tainted')));
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 
 		window.$('.ffc-btn-cert-preview').trigger('click');
@@ -1499,15 +1500,15 @@ describe('csv-info-screen — status messages + disabled button variants', () =>
 });
 
 // ----------------------------------------------------------------------
-// FFCCsv overlay helpers (showOverlay / updateProgress / updateStatus /
-// showError) — exercised directly via the published window.FFCCsv API.
+// FFC.Csv overlay helpers (showOverlay / updateProgress / updateStatus /
+// showError) — exercised directly via the published window.FFC.Csv API.
 // ----------------------------------------------------------------------
 
 describe('csv-download — overlay helpers', () => {
 	async function api() {
 		mountContainer();
 		await loadAndReady();
-		return window.FFCCsv;
+		return window.FFC.Csv;
 	}
 
 	it('showOverlay removes a pre-existing overlay before re-mounting', async () => {

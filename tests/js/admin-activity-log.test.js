@@ -265,12 +265,13 @@ describe('Activity Log — count, Clear Filters and empty states (#2340)', () =>
 
 describe('Activity Log — Export CSV (batched engine #772)', () => {
 	afterEach(() => {
-		delete window.FFCBatchedExport;
+		if (window.FFC) { delete window.FFC.BatchedExport; }
 	});
 
-	it('drives window.FFCBatchedExport.run with type + current filters + job nonce', () => {
+	it('drives window.FFC.BatchedExport.run with type + current filters + job nonce', () => {
 		const runSpy = vi.fn();
-		window.FFCBatchedExport = { run: runSpy };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: runSpy };
 
 		window.$('#ffc-activitylog-export-btn').trigger('click');
 
@@ -288,7 +289,8 @@ describe('Activity Log — Export CSV (batched engine #772)', () => {
 
 	it('reads the filters on screen at click time, not the ones the page loaded with (#2340)', () => {
 		const runSpy = vi.fn();
-		window.FFCBatchedExport = { run: runSpy };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: runSpy };
 
 		window.$('#filter-by-level').val('warning');
 		window.$('#filter-by-user').val('system');
@@ -303,7 +305,7 @@ describe('Activity Log — Export CSV (batched engine #772)', () => {
 	});
 
 	it('is a no-op when the batched-export driver is unavailable', () => {
-		// No window.FFCBatchedExport defined → handler returns early, no throw.
+		// No window.FFC.BatchedExport defined → handler returns early, no throw.
 		expect(() => window.$('#ffc-activitylog-export-btn').trigger('click')).not.toThrow();
 	});
 });

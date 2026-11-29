@@ -331,10 +331,11 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		expect(hashes[1].value).toBe('default-hash');
 	});
 
-	it('refreshes ffcGeofenceConfig and triggers FFCGeofence.recheck()', () => {
+	it('refreshes ffcGeofenceConfig and triggers FFC.Geofence.recheck()', () => {
 		// Pre-existing geofence config + recheck spy.
 		window.ffcGeofenceConfig = { 7: { datetime: { enabled: false } } };
-		window.FFCGeofence = { recheck: vi.fn() };
+		window.FFC = window.FFC || {};
+		window.FFC.Geofence = { recheck: vi.fn() };
 
 		setupAndDeliver(
 			`<div class="ffc-form-wrapper" id="ffc-form-7"><div class="ffc-captcha-row"></div></div>`,
@@ -344,7 +345,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 			}
 		);
 		expect(window.ffcGeofenceConfig[7].datetime.enabled).toBe(true);
-		expect(window.FFCGeofence.recheck).toHaveBeenCalledOnce();
+		expect(window.FFC.Geofence.recheck).toHaveBeenCalledOnce();
 	});
 
 	it('does nothing when response.success is false', () => {
@@ -388,7 +389,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		}
 		afterEach(() => {
 			vi.useRealTimers();
-			delete window.FFC.Preflight;
+			if (window.FFC) { delete window.FFC.Preflight; }
 		});
 
 		it('sets a 5 s timeout on the request', () => {

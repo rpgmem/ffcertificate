@@ -99,5 +99,6 @@
         init();
     }
 
-    window.FFCDangerZone = { init: init, fill: fill };
+    window.FFC = window.FFC || {};
+    window.FFC.DangerZone = { init: init, fill: fill };
 })();

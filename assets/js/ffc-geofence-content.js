@@ -2,7 +2,7 @@
  * FFC Geofence — protected content ([ffc_geofence], #1668).
  *
  * Runs the same pre-flight queue a geofenced form runs (date/time, GPS with
- * its permission banners and fallbacks), through the shared window.FFCGeofence object,
+ * its permission banners and fallbacks), through the shared window.FFC.Geofence object,
  * on every `[data-ffc-geofence-handle]` placeholder. Where a form would be
  * revealed, the content is fetched instead: the server re-runs the
  * date/time and IP checks and returns it only if they pass. The page HTML
@@ -14,7 +14,7 @@
 (function($) {
     'use strict';
 
-    const geofence = window.FFCGeofence;
+    const geofence = window.FFC.Geofence;
     if (!geofence) {
         return;
     }

@@ -2142,10 +2142,10 @@
 				return fail(json && json.data && json.data.message);
 			}
 			self.showWarnings(warnings, json.data);
-			if (!window.FFCLayoutPreview) {
+			if (!(window.FFC && window.FFC.LayoutPreview)) {
 				return fail();
 			}
-			return window.FFCLayoutPreview.capture(json.data.html, json.data.width, json.data.height).then(function (src) {
+			return window.FFC.LayoutPreview.capture(json.data.html, json.data.width, json.data.height).then(function (src) {
 				if (img) {
 					img.src = src;
 					img.hidden = false;
@@ -2204,7 +2204,8 @@
 		return editors;
 	}
 
-	window.FFCVisualEditor = { geometry: geometry, Editor: Editor, boot: boot, qrFitText: qrFitText };
+	window.FFC = window.FFC || {};
+	window.FFC.VisualEditor = { geometry: geometry, Editor: Editor, boot: boot, qrFitText: qrFitText };
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', boot);

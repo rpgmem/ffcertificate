@@ -34,7 +34,7 @@ beforeEach(() => {
 	window.localStorage.setItem('ffc_page_size', '25');
 });
 
-const panel = () => window.FFCDashboard.panels.audience;
+const panel = () => window.FFC.Dashboard.panels.audience;
 
 function makeBooking(over = {}) {
 	return Object.assign({
@@ -52,7 +52,7 @@ function makeBooking(over = {}) {
 	}, over);
 }
 
-describe('FFCDashboard.panels.audience.render', () => {
+describe('FFC.Dashboard.panels.audience.render', () => {
 	it('renders the empty state when there are no bookings', () => {
 		panel().render([], 1);
 		const container = document.getElementById('ffc-tabpanel-audience');
@@ -245,7 +245,7 @@ describe('FFCDashboard.panels.audience.render', () => {
 // ----------------------------------------------------------------------
 
 // The post-event form waiting for the person (#2028).
-describe('FFCDashboard.panels.audience post-event form', () => {
+describe('FFC.Dashboard.panels.audience post-event form', () => {
 	afterEach(() => { panel().pendingLabel = ''; });
 
 	const waiting = (over = {}) => Object.assign({
@@ -292,7 +292,7 @@ describe('FFCDashboard.panels.audience post-event form', () => {
 	});
 });
 
-describe('FFCDashboard.panels.audience.load', () => {
+describe('FFC.Dashboard.panels.audience.load', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		panel().state = null;

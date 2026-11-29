@@ -75,10 +75,10 @@ beforeAll(() => {
 	}
 	loadDashboardCore();
 	loadPanel('profile');
-	// bindEvents() is normally called from FFCDashboard.init() — invoke
+	// bindEvents() is normally called from FFC.Dashboard.init() — invoke
 	// it manually so the document-level delegates land before the tests
 	// click anything.
-	window.FFCDashboard.panels.profile.bindEvents();
+	window.FFC.Dashboard.panels.profile.bindEvents();
 });
 
 const PROFILE_FIXTURE = {
@@ -99,7 +99,7 @@ const PROFILE_FIXTURE = {
 
 beforeEach(() => {
 	document.getElementById('ffc-tabpanel-profile').innerHTML = '';
-	window.FFCDashboard.panels.profile.state = null;
+	window.FFC.Dashboard.panels.profile.state = null;
 });
 
 afterEach(() => {
@@ -107,7 +107,7 @@ afterEach(() => {
 });
 
 function panel() {
-	return window.FFCDashboard.panels.profile;
+	return window.FFC.Dashboard.panels.profile;
 }
 
 function mockAjax(impl) {
@@ -663,11 +663,11 @@ describe('profile — misc handler branches', () => {
 
 	it('render schedules audienceJoin.load() when the helper is present', async () => {
 		const loadSpy = vi.fn();
-		window.FFCDashboard.audienceJoin = { load: loadSpy };
+		window.FFC.Dashboard.audienceJoin = { load: loadSpy };
 		panel().render(PROFILE_FIXTURE);
 		await new Promise((r) => setTimeout(r, 1));
 		expect(loadSpy).toHaveBeenCalled();
-		delete window.FFCDashboard.audienceJoin;
+		delete window.FFC.Dashboard.audienceJoin;
 	});
 });
 
@@ -736,8 +736,8 @@ describe('profile — group tags and status lines follow the palette (#1826)', (
 	it('swaps the tone class rather than stacking it', () => {
 		panel().render(PROFILE_FIXTURE);
 		const $status = window.$('.ffc-password-status');
-		window.FFCDashboard.helpers.setStatus($status, 'Saving…', 'busy');
-		window.FFCDashboard.helpers.setStatus($status, 'Done', 'success');
+		window.FFC.Dashboard.helpers.setStatus($status, 'Saving…', 'busy');
+		window.FFC.Dashboard.helpers.setStatus($status, 'Done', 'success');
 		expect($status[0].className).toBe('ffc-password-status ffc-status is-success');
 	});
 

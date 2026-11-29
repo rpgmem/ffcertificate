@@ -7,7 +7,7 @@
  * keeps the URL in sync so results are bookmarkable and the back button
  * restores the previous filter.
  *
- * The Export CSV button drives the shared window.FFCBatchedExport engine
+ * The Export CSV button drives the shared window.FFC.BatchedExport engine
  * (#772) through the unified `ffc_export_*` dispatcher. It reads the filters
  * on screen when it is clicked, so a filter applied in place reaches the
  * CSV (#2340).
@@ -203,21 +203,21 @@
     });
 
     // Export CSV — batched engine (#772). The button drives the unified
-    // ffc_export_* dispatcher via the shared window.FFCBatchedExport driver,
+    // ffc_export_* dispatcher via the shared window.FFC.BatchedExport driver,
     // with the filters on screen at the moment of the click (#2340). Export
     // order is id-DESC (a stable keyset), not the on-screen sort.
     $(document).on('click', '#ffc-activitylog-export-btn', function () {
-        if (!window.FFCBatchedExport) { return; }
+        if (!(window.FFC && window.FFC.BatchedExport)) { return; }
         var c           = cfg();
         var s           = strings();
         var $btn        = $(this);
         var exportNonce = c.exportNonce || '';
         if (!exportNonce) { return; }
 
-        // Progress is shown through the shared FFCProgressOverlay modal, driven
+        // Progress is shown through the shared FFC.ProgressOverlay modal, driven
         // by the driver itself (overlay: true) — same UI as the public
         // download (#786).
-        window.FFCBatchedExport.run({
+        window.FFC.BatchedExport.run({
             type: 'activity_log',
             ajaxUrl: c.ajaxUrl,
             nonce: exportNonce,

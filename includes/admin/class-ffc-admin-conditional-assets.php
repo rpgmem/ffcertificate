@@ -165,7 +165,7 @@ class AdminConditionalAssets {
 	/**
 	 * Enqueue assets for the Certificates Dashboard page.
 	 *
-	 * Loads the shared FFCCalendarCore grid plus the dashboard-specific
+	 * Loads the shared FFC.CalendarCore grid plus the dashboard-specific
 	 * script that wires the REST endpoint, day badges and side list.
 	 *
 	 * @return void

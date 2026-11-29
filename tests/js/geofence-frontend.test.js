@@ -1,4 +1,4 @@
-// Unit tests for the pure helpers on `window.FFCGeofence` defined in
+// Unit tests for the pure helpers on `window.FFC.Geofence` defined in
 // `assets/js/ffc-geofence-frontend.js`:
 //   - validateDateTime(config) → { valid, message, phase? }
 //   - pickHideMode(datetimeConfig, phase) → 'hide' | 'message' | 'title_message'
@@ -27,7 +27,7 @@ afterEach(() => {
 // pickHideMode — phase → hideMode<Phase> mapping
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.pickHideMode', () => {
+describe('FFC.Geofence.pickHideMode', () => {
 	const config = {
 		hideModeBefore: 'hide',
 		hideModeDuring: 'message',
@@ -35,24 +35,24 @@ describe('FFCGeofence.pickHideMode', () => {
 	};
 
 	it('returns the "before" mode for phase=before', () => {
-		expect(window.FFCGeofence.pickHideMode(config, 'before')).toBe('hide');
+		expect(window.FFC.Geofence.pickHideMode(config, 'before')).toBe('hide');
 	});
 
 	it('returns the "during" mode for phase=during', () => {
-		expect(window.FFCGeofence.pickHideMode(config, 'during')).toBe('message');
+		expect(window.FFC.Geofence.pickHideMode(config, 'during')).toBe('message');
 	});
 
 	it('returns the "after" mode for phase=after', () => {
-		expect(window.FFCGeofence.pickHideMode(config, 'after')).toBe('title_message');
+		expect(window.FFC.Geofence.pickHideMode(config, 'after')).toBe('title_message');
 	});
 
 	it('falls back to hideModeBefore when phase is unknown', () => {
-		expect(window.FFCGeofence.pickHideMode(config, 'sideways')).toBe('hide');
-		expect(window.FFCGeofence.pickHideMode(config, undefined)).toBe('hide');
+		expect(window.FFC.Geofence.pickHideMode(config, 'sideways')).toBe('hide');
+		expect(window.FFC.Geofence.pickHideMode(config, undefined)).toBe('hide');
 	});
 
 	it("defaults to 'message' when the requested phase mode is missing", () => {
-		expect(window.FFCGeofence.pickHideMode({}, 'after')).toBe('message');
+		expect(window.FFC.Geofence.pickHideMode({}, 'after')).toBe('message');
 	});
 });
 
@@ -60,9 +60,9 @@ describe('FFCGeofence.pickHideMode', () => {
 // validateDateTime — phase-tagged failure branches
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.validateDateTime', () => {
+describe('FFC.Geofence.validateDateTime', () => {
 	it('returns valid when no restrictions are configured', () => {
-		const result = window.FFCGeofence.validateDateTime({});
+		const result = window.FFC.Geofence.validateDateTime({});
 		expect(result.valid).toBe(true);
 		expect(result.phase).toBeUndefined();
 	});
@@ -71,7 +71,7 @@ describe('FFCGeofence.validateDateTime', () => {
 		// dateStart = epoch start, dateEnd = far future; time window covers all
 		// reasonable execution time. Using a very wide range avoids flakiness
 		// from the CI clock.
-		const result = window.FFCGeofence.validateDateTime({
+		const result = window.FFC.Geofence.validateDateTime({
 			dateStart: '2000-01-01',
 			dateEnd: '2999-12-31',
 			timeMode: 'daily',
@@ -80,7 +80,7 @@ describe('FFCGeofence.validateDateTime', () => {
 	});
 
 	it('flags phase=before when the current date is before dateStart (daily)', () => {
-		const result = window.FFCGeofence.validateDateTime({
+		const result = window.FFC.Geofence.validateDateTime({
 			dateStart: '2999-01-01',
 			timeMode: 'daily',
 		});
@@ -89,7 +89,7 @@ describe('FFCGeofence.validateDateTime', () => {
 	});
 
 	it('flags phase=after when the current date is after dateEnd (daily)', () => {
-		const result = window.FFCGeofence.validateDateTime({
+		const result = window.FFC.Geofence.validateDateTime({
 			dateEnd: '2000-12-31',
 			timeMode: 'daily',
 		});
@@ -107,7 +107,7 @@ describe('FFCGeofence.validateDateTime', () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-05-23T12:00:00Z'));
 
-		const result = window.FFCGeofence.validateDateTime({
+		const result = window.FFC.Geofence.validateDateTime({
 			dateStart: '2000-01-01',
 			dateEnd: '2999-12-31',
 			timeStart: '00:00',
@@ -119,7 +119,7 @@ describe('FFCGeofence.validateDateTime', () => {
 	});
 
 	it('flags phase=before for span mode when before the composed datetime', () => {
-		const result = window.FFCGeofence.validateDateTime({
+		const result = window.FFC.Geofence.validateDateTime({
 			dateStart: '2999-01-01',
 			dateEnd: '2999-01-02',
 			timeStart: '22:00',
@@ -131,7 +131,7 @@ describe('FFCGeofence.validateDateTime', () => {
 	});
 
 	it('flags phase=after for span mode when past the composed datetime', () => {
-		const result = window.FFCGeofence.validateDateTime({
+		const result = window.FFC.Geofence.validateDateTime({
 			dateStart: '2000-01-01',
 			dateEnd: '2000-01-02',
 			timeStart: '22:00',
@@ -143,7 +143,7 @@ describe('FFCGeofence.validateDateTime', () => {
 	});
 
 	it('returns valid when currently within the composed span', () => {
-		const result = window.FFCGeofence.validateDateTime({
+		const result = window.FFC.Geofence.validateDateTime({
 			dateStart: '2000-01-01',
 			dateEnd: '2999-01-02',
 			timeStart: '00:00',
@@ -155,7 +155,7 @@ describe('FFCGeofence.validateDateTime', () => {
 	});
 
 	it('uses the custom message when provided on a failed validation', () => {
-		const result = window.FFCGeofence.validateDateTime({
+		const result = window.FFC.Geofence.validateDateTime({
 			dateStart: '2999-01-01',
 			message: 'Custom not-yet message',
 			timeMode: 'daily',
@@ -168,7 +168,7 @@ describe('FFCGeofence.validateDateTime', () => {
 // #2241 — one message per moment
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.validateDateTime — per-moment messages', () => {
+describe('FFC.Geofence.validateDateTime — per-moment messages', () => {
 	const messages = {
 		before: 'Opens on 1 June.',
 		after: 'Registration has closed.',
@@ -186,7 +186,7 @@ describe('FFCGeofence.validateDateTime — per-moment messages', () => {
 	it('shows the before-it-opens message before the start date', () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date(2026, 4, 1, 12, 0));
-		const result = window.FFCGeofence.validateDateTime(window2026);
+		const result = window.FFC.Geofence.validateDateTime(window2026);
 		expect(result.phase).toBe('before');
 		expect(result.message).toBe(messages.before);
 	});
@@ -194,7 +194,7 @@ describe('FFCGeofence.validateDateTime — per-moment messages', () => {
 	it('shows the after-it-closes message after the end date', () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date(2026, 6, 1, 12, 0));
-		const result = window.FFCGeofence.validateDateTime(window2026);
+		const result = window.FFC.Geofence.validateDateTime(window2026);
 		expect(result.phase).toBe('after');
 		expect(result.message).toBe(messages.after);
 	});
@@ -202,14 +202,14 @@ describe('FFCGeofence.validateDateTime — per-moment messages', () => {
 	it('shows the outside-the-hours message outside the daily slot', () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date(2026, 5, 15, 20, 0));
-		const result = window.FFCGeofence.validateDateTime(window2026);
+		const result = window.FFC.Geofence.validateDateTime(window2026);
 		expect(result.phase).toBe('during');
 		expect(result.message).toBe(messages.during);
 	});
 
 	it('falls back to the single message, then the default', () => {
-		const single = window.FFCGeofence.phaseMessage({ message: 'Not available now.' }, 'after', 'formNoLongerAvailable', 'Default.');
-		const none = window.FFCGeofence.phaseMessage({}, 'after', 'formNoLongerAvailable', 'Default.');
+		const single = window.FFC.Geofence.phaseMessage({ message: 'Not available now.' }, 'after', 'formNoLongerAvailable', 'Default.');
+		const none = window.FFC.Geofence.phaseMessage({}, 'after', 'formNoLongerAvailable', 'Default.');
 		expect(single).toBe('Not available now.');
 		expect(none).toBe('Default.');
 	});

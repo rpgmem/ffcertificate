@@ -60,7 +60,7 @@ describe('admin generate-codes — AJAX result branches', () => {
 		window.ajaxurl = '/wp-admin/admin-ajax.php';
 		document.body.innerHTML = `
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -280,7 +280,7 @@ describe('admin filter overlay', () => {
 				<div class="ffc-filter-content">content</div>
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -319,7 +319,7 @@ describe('admin quiz mode toggle', () => {
 				<input type="number" id="quiz_passing_score" value="70" min="0" max="100" required>
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -370,7 +370,7 @@ describe('admin CSV public toggle', () => {
 				</table>
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -401,7 +401,7 @@ describe('admin device-limit toggle', () => {
 				<input type="text" name="dl-sub">
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -417,7 +417,7 @@ describe('admin device-limit toggle', () => {
 				<input type="text" name="dl-sub">
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -441,7 +441,7 @@ describe('admin copy-to-clipboard', () => {
 		window.ffcAjax = { strings: { copied: 'Copied!', copyFailed: 'Copy failed' } };
 		// The handler lives in ffc-core.js (bound on document at eval, once
 		// per file), so a screen loading only the core gets it too.
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 	});
 
 	beforeEach(() => {
@@ -534,7 +534,7 @@ describe('admin document.ready field-builder bootstrap', () => {
 		const savedFB = window.FFC && window.FFC.Admin ? window.FFC.Admin.FieldBuilder : undefined;
 		if (window.FFC && window.FFC.Admin) { delete window.FFC.Admin.FieldBuilder; }
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -563,7 +563,7 @@ describe('admin document.ready field-builder bootstrap', () => {
 
 describe('admin notification + status timers', () => {
 	beforeAll(() => {
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 	});
@@ -632,7 +632,7 @@ describe('admin CSV export — connection errors', () => {
 	}
 
 	beforeAll(() => {
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 	});

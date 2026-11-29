@@ -119,7 +119,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('granted state: skips banner, falls through to native flow', async () => {
 		stubPermissions('granted');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		expect(document.querySelector('[data-ffc-notice="preflight-gps"]')).toBeNull();
@@ -130,7 +130,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('denied state: paints the "Location blocked" banner with instructions, native flow NOT called', async () => {
 		stubPermissions('denied');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		const banner = document.querySelector('[data-ffc-notice="preflight-gps"]');
@@ -151,13 +151,13 @@ describe('GPS Permissions API pre-check', () => {
 		try {
 			stubPermissions('denied');
 			setupForm(7);
-			window.FFCGeofence.init();
+			window.FFC.Geofence.init();
 			await settle();
 			const how = () => document.querySelector('[data-ffc-notice="preflight-gps"] .ffc-notice-text + .ffc-notice-text').textContent;
 			expect(how()).toBe('Android app instructions');
 
 			delete window.ffcGeofenceConfig._global.strings.gpsDeniedHowAndroidApp;
-			window.FFCGeofence.handleGpsDeniedBanner(window.$('#ffc-form-7'), {});
+			window.FFC.Geofence.handleGpsDeniedBanner(window.$('#ffc-form-7'), {});
 			expect(how()).toBe('Android instructions');
 		} finally {
 			window.matchMedia = matchMedia;
@@ -167,7 +167,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('denied → "Try anyway" re-enters the native flow (preflight skipped)', async () => {
 		stubPermissions('denied');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		expect(document.querySelector('[data-ffc-notice="preflight-gps"]')).not.toBeNull();
@@ -187,7 +187,7 @@ describe('GPS Permissions API pre-check', () => {
 		});
 		stubPermissions('denied');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		expect(document.querySelector('.ffc-notice-text + .ffc-notice-text').textContent).toBe('iOS instructions');
@@ -196,7 +196,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('prompt state: paints the explainer banner with Continue button', async () => {
 		stubPermissions('prompt');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		const banner = document.querySelector('[data-ffc-notice="preflight-gps"]');
@@ -210,7 +210,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('prompt state: the explainer is a polite status, its button a neutral family button (#2339)', async () => {
 		stubPermissions('prompt');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		const banner = document.querySelector('[data-ffc-notice="preflight-gps"]');
@@ -224,7 +224,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('denied state: the warning still interrupts as an alert', async () => {
 		stubPermissions('denied');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		const banner = document.querySelector('[data-ffc-notice="preflight-gps"]');
@@ -235,7 +235,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('prompt → Continue: the focus does not fall to the page top, and the spinner is a status (#2339)', async () => {
 		stubPermissions('prompt');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		document.querySelector('.ffc-preflight-try-anyway').focus();
@@ -251,7 +251,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('prompt → Continue button click triggers the native flow', async () => {
 		stubPermissions('prompt');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		window.$('.ffc-preflight-try-anyway').trigger('click');
@@ -265,7 +265,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('iOS Safari <16 (permissions.query rejects): falls through silently to native flow', async () => {
 		stubPermissions('denied', { rejects: true });
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		expect(document.querySelector('[data-ffc-notice="preflight-gps"]')).toBeNull();
@@ -275,7 +275,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('no Permissions API at all: falls through silently to native flow', async () => {
 		Object.defineProperty(navigator, 'permissions', { configurable: true, value: undefined });
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		expect(document.querySelector('[data-ffc-notice="preflight-gps"]')).toBeNull();
@@ -285,7 +285,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('PermissionStatus.onchange to granted: removes banner and continues', async () => {
 		const status = stubPermissions('denied');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		expect(document.querySelector('[data-ffc-notice="preflight-gps"]')).not.toBeNull();
@@ -302,7 +302,7 @@ describe('GPS Permissions API pre-check', () => {
 	it('PermissionStatus.onchange after "Continue" does not run the check twice', async () => {
 		const status = stubPermissions('prompt');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		// The visitor clicks "Continue": the banner goes and the check runs.
@@ -319,12 +319,12 @@ describe('GPS Permissions API pre-check', () => {
 	it('a recheck while the prompt banner waits leaves one banner', async () => {
 		stubPermissions('prompt');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 		expect(document.querySelectorAll('[data-ffc-notice^="preflight"]')).toHaveLength(1);
 
 		// The cached-page fragment refresh rechecks every form (#1668).
-		window.FFCGeofence.recheck();
+		window.FFC.Geofence.recheck();
 		await settle();
 
 		expect(document.querySelectorAll('[data-ffc-notice^="preflight"]')).toHaveLength(1);
@@ -334,8 +334,8 @@ describe('GPS Permissions API pre-check', () => {
 		setupForm(7);
 		const $w = window.$('#ffc-form-7');
 
-		window.FFCGeofence.handleBlocked($w, 'message', 'Outside the area.');
-		window.FFCGeofence.handleBlocked($w, 'message', 'Outside the area.');
+		window.FFC.Geofence.handleBlocked($w, 'message', 'Outside the area.');
+		window.FFC.Geofence.handleBlocked($w, 'message', 'Outside the area.');
 
 		expect($w.find('[data-ffc-notice="geofence-blocked"]')).toHaveLength(1);
 	});
@@ -355,8 +355,8 @@ describe('GPS Permissions API pre-check', () => {
 			value: { query: vi.fn(() => pending) },
 		});
 		setupForm(7);
-		window.FFCGeofence.init();
-		window.FFCGeofence.recheck();
+		window.FFC.Geofence.init();
+		window.FFC.Geofence.recheck();
 		release(status);
 		await pending;
 		await settle();
@@ -394,7 +394,7 @@ describe('a "denied" that the device contradicts (#2048)', () => {
 	it('a position read means granted: no banner, the check goes on', async () => {
 		stubDevice('position');
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		expect(document.querySelector('[data-ffc-notice="preflight-gps"]')).toBeNull();
@@ -405,7 +405,7 @@ describe('a "denied" that the device contradicts (#2048)', () => {
 	it.each(['timeout', 'unavailable'])('a %s says nothing about the permission: the explainer, not the block', async (answer) => {
 		stubDevice(answer);
 		setupForm(7);
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await settle();
 
 		const banner = document.querySelector('[data-ffc-notice="preflight-gps"]');
