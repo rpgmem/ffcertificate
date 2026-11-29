@@ -39,7 +39,7 @@ final class ClaudeRulesReferenceTest extends TestCase {
 	/**
 	 * Where a qualified reference may live.
 	 */
-	private const SCANNED = array( 'CLAUDE.md', '.claude/rules', 'includes', 'tests', 'templates', 'assets/js', 'assets/css', '.github', 'uninstall.php', 'ffcertificate.php' );
+	private const SCANNED = array( 'CLAUDE.md', '.claude/rules', '.claude/skills', '.claude/agents', 'includes', 'tests', 'templates', 'assets/js', 'assets/css', '.github', 'uninstall.php', 'ffcertificate.php' );
 
 	/**
 	 * Directories never walked when matching a glob.
@@ -73,6 +73,44 @@ final class ClaudeRulesReferenceTest extends TestCase {
 			$out[] = '.claude/rules/' . basename( $file );
 		}
 		sort( $out );
+		return $out;
+	}
+
+	/**
+	 * The skill and agent files (#3021): instructions a session loads on demand,
+	 * which cite the other instruction files' sections like any rule file does.
+	 *
+	 * @return list<string>
+	 */
+	private static function tooling_files(): array {
+		$root  = self::root();
+		$files = array_merge(
+			glob( $root . '/.claude/skills/*/SKILL.md' ) ?: array(),
+			glob( $root . '/.claude/agents/*.md' ) ?: array()
+		);
+		$out = array();
+		foreach ( $files as $file ) {
+			$out[] = substr( $file, strlen( $root ) + 1 );
+		}
+		sort( $out );
+		return $out;
+	}
+
+	/**
+	 * The front matter of a skill or agent file, as key => value.
+	 *
+	 * @param string $text The file.
+	 * @return array<string, string>
+	 */
+	private static function front_matter( string $text ): array {
+		if ( ! preg_match( '/\A---\n(.*?)\n---\n/s', $text, $front ) ) {
+			return array();
+		}
+		preg_match_all( '/^([a-zA-Z-]+):[ \t]*(.*)$/m', $front[1], $pairs, PREG_SET_ORDER );
+		$out = array();
+		foreach ( $pairs as $pair ) {
+			$out[ $pair[1] ] = trim( $pair[2] );
+		}
 		return $out;
 	}
 
@@ -328,8 +366,12 @@ final class ClaudeRulesReferenceTest extends TestCase {
 	 */
 	public function test_an_unqualified_name_does_not_point_at_another_files_section(): void {
 		$anchors = self::anchors();
-		$stale   = array();
-		foreach ( $anchors as $file => $own ) {
+		$own_of  = $anchors;
+		foreach ( self::tooling_files() as $tool ) {
+			$own_of[ $tool ] = self::anchors_of( (string) file_get_contents( self::root() . '/' . $tool ) );
+		}
+		$stale = array();
+		foreach ( $own_of as $file => $own ) {
 			$text = (string) file_get_contents( self::root() . '/' . $file );
 			preg_match_all( '/(?<![`\w])"([A-Z][^"\n]{3,80})"/u', $text, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
 			foreach ( $matches as $match ) {
@@ -350,6 +392,59 @@ final class ClaudeRulesReferenceTest extends TestCase {
 		}
 
 		$this->assertSame( array(), $stale, "An instruction file names another file's section without saying which file:\n  " . implode( "\n  ", $stale ) );
+	}
+
+	/**
+	 * Every skill and agent declares a name that matches its file, says when it
+	 * applies, and is named in `CLAUDE.md`; an agent's model is one Claude Code
+	 * accepts (#3021). A skill or agent nobody is told about is reached only by
+	 * chance, and an unknown model fails the delegation that needs it.
+	 */
+	public function test_every_skill_and_agent_is_declared_and_named(): void {
+		$claude   = (string) file_get_contents( self::root() . '/CLAUDE.md' );
+		$problems = array();
+		foreach ( self::tooling_files() as $tool ) {
+			$front    = self::front_matter( (string) file_get_contents( self::root() . '/' . $tool ) );
+			$is_skill = str_starts_with( $tool, '.claude/skills/' );
+			$expected = $is_skill ? basename( dirname( $tool ) ) : basename( $tool, '.md' );
+			if ( ( $front['name'] ?? '' ) !== $expected ) {
+				$problems[] = sprintf( '%s: name "%s" does not match "%s"', $tool, $front['name'] ?? '', $expected );
+			}
+			if ( '' === ( $front['description'] ?? '' ) ) {
+				$problems[] = $tool . ': no description, so a session cannot tell when it applies';
+			}
+			$model = $front['model'] ?? 'inherit';
+			if ( ! $is_skill && ! in_array( $model, array( 'haiku', 'sonnet', 'opus', 'fable', 'inherit' ), true ) ) {
+				$problems[] = sprintf( '%s: model "%s" is not one Claude Code accepts', $tool, $model );
+			}
+			if ( ! str_contains( $claude, '`' . $expected . '`' ) ) {
+				$problems[] = sprintf( '%s: CLAUDE.md never names `%s`', $tool, $expected );
+			}
+		}
+
+		$this->assertSame( array(), $problems, "A skill or agent is not declared as intended:\n  " . implode( "\n  ", $problems ) );
+	}
+
+	/**
+	 * Self-check: a second traversal finds the same skill and agent files.
+	 */
+	public function test_the_tooling_file_list_matches_a_second_traversal(): void {
+		$root    = self::root();
+		$recount = array();
+		foreach ( scandir( $root . '/.claude/skills' ) ?: array() as $dir ) {
+			if ( is_file( $root . '/.claude/skills/' . $dir . '/SKILL.md' ) ) {
+				$recount[] = '.claude/skills/' . $dir . '/SKILL.md';
+			}
+		}
+		foreach ( scandir( $root . '/.claude/agents' ) ?: array() as $name ) {
+			if ( str_ends_with( $name, '.md' ) ) {
+				$recount[] = '.claude/agents/' . $name;
+			}
+		}
+		sort( $recount );
+
+		$this->assertNotSame( array(), $recount, 'No skill or agent found: the scan would pass on nothing.' );
+		$this->assertSame( $recount, self::tooling_files() );
 	}
 
 	/**
