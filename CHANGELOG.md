@@ -26,6 +26,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **On-site sign-up for a form on no page** (#3005). The terminal's code opens the plugin's Event Sign-up page (`/event-sign-up`, `[ffc_event_sign_up]`), made on demand, which draws the form the pass names and nothing without one; it is noindex, out of the sitemap and never cached. A form with its own page keeps it.
 - **A copied token works nowhere else** (#3000). Pairing registers the terminal's non-extractable browser key, and every terminal request is signed with it over method, route, body, the site's time and a single-use nonce; a terminal with no key keeps its queue and asks to be paired again.
 - **A replaced token ends the copy** (#3000). Every six hours an answer hands the terminal its next token, which it keeps at once; a replaced token that calls again, signed with the terminal's key, ends the terminal, logs it and warns on Scheduling → Terminals.
+- **Terminal ceilings and alerts** (#3000). A terminal that follows a place ends 7 to 91 days after pairing (28 by default, on Check-in settings); one that keeps switching networks is logged and flagged on Scheduling → Terminals; opening its menu is logged; the docs gain a tablet-preparation checklist.
 
 #### The installable app (Site PWA)
 
@@ -35,6 +36,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Certificate forms in the app** (#2893, #2926, #2928, #2930). Presence lists the forms a terminal reads in the next 7 days, the Agenda says what to do at the entrance, and Certificates counts new ones (rpgmem/site-pwa#68).
 - **Operators on the phone** (#2828, #2830). Their screens appear only with the capability and on the phone with active presence, and only once the phone's screen lock guards the app (site-pwa#38).
 - **Missing identification first** (#2962). Someone without a full name, CPF or RF, or unit fills them in on a required screen; a CPF or RF is written only while empty and never when another account holds it.
+- **A new release never reloads the presence code or an unsent form** (rpgmem/site-pwa#84). The presence screen holds the app's `SitePwa.busy()` hook while its code is up, and a form of the plugin's holds it from the first keystroke until it is sent.
 
 #### Elsewhere
 

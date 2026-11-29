@@ -2048,6 +2048,38 @@
     }
 
     /**
+     * Hold the installed app's busy hook while a form of ours has input the
+     * person has not sent (rpgmem/site-pwa#84), so a new release does not
+     * reload the screen under them. Typing in a form inside `.ffc-shortcode`
+     * holds it; sending a form releases it. Outside the app there is no hook,
+     * and nothing happens.
+     *
+     * @param {Document} doc The document to watch.
+     * @return {void}
+     */
+    core.watchUnsentForms = function(doc) {
+        var held = false;
+        function hold(on) {
+            var app = window.SitePwa;
+            if (held === on || !app || typeof app.busy !== 'function') {
+                return;
+            }
+            held = on;
+            app.busy('ffc-form', on);
+        }
+        doc.addEventListener('input', function(e) {
+            var form = e.target && e.target.closest ? e.target.closest('form') : null;
+            if (form && form.closest('.ffc-shortcode')) {
+                hold(true);
+            }
+        }, true);
+        doc.addEventListener('submit', function() {
+            hold(false);
+        }, true);
+    };
+    core.watchUnsentForms(document);
+
+    /**
      * Initialize on DOM ready
      */
     if (typeof jQuery === 'undefined') {

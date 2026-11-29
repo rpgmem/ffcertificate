@@ -310,6 +310,7 @@ class AudienceAdminSettings {
 		$site_limit      = AudienceCheckinSettings::site_limit();
 		$event_limit     = AudienceCheckinSettings::event_limit();
 		$auto_end_hours  = intdiv( AudienceCheckinSettings::auto_end_seconds(), HOUR_IN_SECONDS );
+		$location_days   = AudienceCheckinSettings::location_max_days();
 		$path_qr         = AudienceCheckinSettings::default_path_qr();
 		$path_terminal   = AudienceCheckinSettings::default_path_terminal();
 		$active_count    = count( AudienceTerminalReader::active_terminals( time() ) );
@@ -345,6 +346,10 @@ class AudienceAdminSettings {
 			if ( '' !== $value && is_numeric( $value ) ) {
 				$settings[ $key ] = max( 1, min( $max, (int) $value ) );
 			}
+		}
+		$days = (int) RequestInput::get_post_string( 'terminal_location_max_days', '' );
+		if ( in_array( $days, AudienceCheckinSettings::LOCATION_MAX_DAYS_CHOICES, true ) ) {
+			$settings['terminal_location_max_days'] = $days;
 		}
 		update_option( 'ffc_settings', $settings );
 		add_settings_error( 'ffc_audience', 'ffc_message', __( 'Check-in settings saved.', 'ffcertificate' ), 'success' );

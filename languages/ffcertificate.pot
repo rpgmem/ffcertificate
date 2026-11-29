@@ -38584,3 +38584,77 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Every six hours the site gives the terminal a new token, which it keeps at once; the old one works until the new one is first used, and for two more minutes. A request that later comes with the old token and is signed with the terminal's key can only come from a copy of the tablet: the terminal is ended, the activity log records it, and Scheduling → Terminals says so above the list. Pair the tablet again once you have checked it."
 msgstr ""
+
+#. translators: 1: terminal name, 2: date and time
+#: includes/audience/class-ffc-audience-admin-terminals.php
+#, php-format
+msgid "%1$s kept switching between networks around %2$s, each change within minutes of the one before. A tablet on a weak Wi-Fi can do this; two copies of the same terminal do it too. If the tablet stayed on one network, revoke it and pair it again."
+msgstr ""
+
+#: templates/admin/audience/checkin-tab.php
+msgid "A terminal that follows a place lasts"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A terminal that follows a place moves its end forward each time it follows the place, but never past the lifetime set on Scheduling → Settings → Check-in (7, 14, 28, 56 or 91 days, 28 by default), counted from its pairing; it is then paired again."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Connect it to a network of its own, apart from the one visitors use."
+msgstr ""
+
+#: templates/admin/audience/checkin-tab.php
+msgid "Counted from its pairing; it is then paired again."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Fix it in a locked mount that leaves no USB port within reach; a keyboard-wedge reader connects inside the mount or by Bluetooth."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Keep the bootloader locked and the storage encrypted, as a tablet ships."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Leave automatic updates on, for the system and for the browser."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Opening the operator menu with an operator QR code is written to the activity log in that operator's name, as is each change made there: events added or removed, a place followed, the terminal ended."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Preparing the terminal's tablet"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Put a label on it with the terminal's name, the one Scheduling → Terminals shows, so a revoked or replaced tablet is easy to find."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Run it in the device's dedicated mode (kiosk mode or a managed device), or at least Screen pinning on Android or Guided Access on iPad, with a PIN to leave it."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Sign in with no personal account, and turn cloud backup off, so the browser's data is never copied elsewhere."
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Terminal Alternating Between Networks"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Terminal Menu Unlocked"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The site notes which network each request comes from, as a keyed hash of the address's range and never the address. A terminal that switches networks three times or more, each change within 15 minutes of the one before, is written to the activity log and shown above the list on Scheduling → Terminals for a day: a weak Wi-Fi can do this, and so can two copies of the same terminal. Nothing is ended on its own."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The terminal's key cannot be copied out of the browser, but whoever handles an unlocked tablet can still use it. Before an event, prepare the tablet once:"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Turn off developer options and USB debugging, and the installation of apps from unknown sources."
+msgstr ""

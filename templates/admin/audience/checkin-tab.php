@@ -2,7 +2,7 @@
 /**
  * Template: Scheduling Settings — Check-in tab (#2747, #2748, #2782).
  * In-scope: $can_edit, $terminal_camera, $site_limit, $event_limit,
- * $auto_end_hours, $path_qr, $path_terminal, $active_count, $presence_url.
+ * $auto_end_hours, $location_days, $path_qr, $path_terminal, $active_count, $presence_url.
  *
  * Five sections and one Save button, as in the approved screen (#2782); the
  * screen departs from the settings autosave on purpose, and CLAUDE.md
@@ -77,6 +77,20 @@ $ffc_disabled = empty( $can_edit ) ? ' disabled' : '';
 						<option value="<?php echo esc_attr( (string) $ffc_hours ); ?>"<?php selected( (int) $ffc_hours, (int) $auto_end_hours ); ?>><?php echo esc_html( $ffc_label ); ?></option>
 					<?php endforeach; ?>
 				</select>
+			</p>
+			<p class="ffc-checkin-field">
+				<label for="ffc-terminal-location-days"><?php esc_html_e( 'A terminal that follows a place lasts', 'ffcertificate' ); ?></label>
+				<select id="ffc-terminal-location-days" name="terminal_location_max_days"<?php echo esc_attr( $ffc_disabled ); ?>>
+					<?php foreach ( AudienceCheckinSettings::LOCATION_MAX_DAYS_CHOICES as $ffc_days ) : ?>
+						<option value="<?php echo esc_attr( (string) $ffc_days ); ?>"<?php selected( (int) $ffc_days, (int) $location_days ); ?>>
+							<?php
+							/* translators: %d: number of days */
+							echo esc_html( sprintf( _n( '%d day', '%d days', (int) $ffc_days, 'ffcertificate' ), (int) $ffc_days ) );
+							?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+				<span class="description"><?php esc_html_e( 'Counted from its pairing; it is then paired again.', 'ffcertificate' ); ?></span>
 			</p>
 		</div>
 		<p class="description"><?php esc_html_e( 'Only active terminals count. A terminal downloads no list of participants: each QR code carries its own proof, signed by the site. It keeps only the readings of the people who passed it, until it syncs.', 'ffcertificate' ); ?></p>

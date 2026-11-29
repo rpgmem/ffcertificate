@@ -105,6 +105,23 @@ final class IpAddress {
 	}
 
 	/**
+	 * Which network a caller is on, without the address (#3000): a keyed
+	 * hash of the IPv4 /24 or the IPv6 /48 that holds the address, so a
+	 * device that changes address inside its own network keeps one value.
+	 *
+	 * @param string $ip Address as resolved.
+	 * @return string 16 hex characters, or '' when the address is unresolved.
+	 */
+	public static function network_fingerprint( string $ip ): string {
+		$binary = self::binary( $ip );
+		if ( null === $binary ) {
+			return '';
+		}
+		$prefix = 4 === strlen( $binary ) ? 'v4:' . bin2hex( substr( $binary, 0, 3 ) ) . '/24' : 'v6:' . bin2hex( substr( $binary, 0, 6 ) ) . '/48';
+		return substr( Encryption::keyed_hash( $prefix, 'ip_network' ), 0, 16 );
+	}
+
+	/**
 	 * A list entry in canonical form, or null when it is neither an address
 	 * nor a CIDR range (#2109).
 	 *
