@@ -22239,7 +22239,7 @@ msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
 msgid "A calendar file (.ics) for any calendar app"
-msgstr "Um arquivo de agenda (.ics) para qualquer app de calendário"
+msgstr "Um arquivo de agenda (.ics) para qualquer aplicativo de calendário"
 
 msgid "Choose a social network."
 msgstr "Escolha uma rede social."
@@ -25218,7 +25218,7 @@ msgstr "As questões corrigidas automaticamente somaram %1$d de %2$d pontos. A n
 
 #: includes/settings/views/documentation/submissions-list.php:23
 msgid "The table shows the id, form, email, a short preview of non-sensitive fields, status and date. You can filter by one or more forms and by origin, and switch between Published, Trash, and the quiz states (Retry, Failed, Awaiting Grading). Origin Terminal keeps the certificates a terminal issued, by reading the app's code or through a sign-up at the event; the status column marks them Terminal. The search box matches a submission id, an auth code, an exact email, CPF or RF, or part of the name of the account a submission is linked to; a submission sent without an account is not found by name, because its name is stored only encrypted. Personal columns are decrypted only for the row display; the preview never includes email, CPF/RF or the auth code."
-msgstr "A tabela exibe o ID, o formulário, o e-mail, uma breve prévia de campos não sensíveis, o status e a data. É possível filtrar por um ou mais formulários e por origem, e alternar entre Publicado, Lixeira e os estados do quiz (Tentando, Reprovado, Aguardando correção). A origem Terminal mantém os certificados emitidos por um totem, pela leitura do código do app ou por um cadastro no evento; a coluna de status os marca como Terminal. A caixa de busca encontra um ID de submissão, um código de autenticação, um e-mail, CPF ou RF exato, ou parte do nome da conta à qual a submissão está vinculada; uma submissão enviada sem conta não é encontrada pelo nome, porque o nome fica guardado apenas criptografado. Colunas com dados pessoais são descriptografadas apenas para a exibição na linha; a prévia nunca inclui e-mail, CPF/RF ou código de autenticação."
+msgstr "A tabela exibe o ID, o formulário, o e-mail, uma breve prévia de campos não sensíveis, o status e a data. É possível filtrar por um ou mais formulários e por origem, e alternar entre Publicado, Lixeira e os estados do quiz (Tentando, Reprovado, Aguardando correção). A origem Terminal mantém os certificados emitidos por um terminal, pela leitura do código do aplicativo ou por um cadastro no evento; a coluna de status os marca como Terminal. A caixa de busca encontra um ID de submissão, um código de autenticação, um e-mail, CPF ou RF exato, ou parte do nome da conta à qual a submissão está vinculada; uma submissão enviada sem conta não é encontrada pelo nome, porque o nome fica guardado apenas criptografado. Colunas com dados pessoais são descriptografadas apenas para a exibição na linha; a prévia nunca inclui e-mail, CPF/RF ou código de autenticação."
 
 #: includes/admin/class-ffc-quiz-grading-handler.php:291
 msgid "You can submit the form again to try once more."
@@ -35593,10 +35593,10 @@ msgid "The site cannot sign presence codes right now. Contact the administrator.
 msgstr "O site não consegue assinar códigos de presença agora. Fale com o administrador."
 
 msgid "This device could not be identified. Reinstall the app and try again."
-msgstr "Não foi possível identificar este aparelho. Reinstale o app e tente de novo."
+msgstr "Não foi possível identificar este aparelho. Reinstale o aplicativo e tente de novo."
 
 msgid "This device could not prove it holds its key. Check the phone's clock and try again."
-msgstr "Este aparelho não conseguiu provar que tem a sua chave. Confira o relógio do celular e tente de novo."
+msgstr "Este celular não conseguiu provar que tem a sua chave. Confira o relógio do celular e tente de novo."
 
 msgid "This device created a key the site cannot use."
 msgstr "Este aparelho criou uma chave que o site não consegue usar."
@@ -35609,13 +35609,13 @@ msgstr "Este aparelho não está ativado para a sua conta. Ative-o de novo."
 
 
 msgid "This key cannot be activated again. Reinstall the app and try again."
-msgstr "Esta chave não pode ser ativada de novo. Reinstale o app e tente de novo."
+msgstr "Esta chave não pode ser ativada de novo. Reinstale o aplicativo e tente de novo."
 
 msgid "This presence code could not be read."
 msgstr "Não foi possível ler este código de presença."
 
 msgid "This presence code has expired. Open the app while online to renew it."
-msgstr "Este código de presença expirou. Abra o app com internet para renová-lo."
+msgstr "Este código de presença expirou. Abra o aplicativo com internet para renová-lo."
 
 msgid "This presence code was not issued by this site."
 msgstr "Este código de presença não foi emitido por este site."
@@ -35627,17 +35627,17 @@ msgid "Presence devices"
 msgstr "Aparelhos de presença"
 
 msgid "A participant who installs the app activates their phone once, while online, to show a presence code at a terminal. The phone creates a key that cannot be copied, and the site signs a statement binding that key to the account and to a short name, such as \"Maria S.\". The statement lasts 7 days and the app renews it whenever it is online. It never carries a CPF or RF."
-msgstr "O participante que instala o app ativa o celular uma vez, com internet, para mostrar um código de presença num terminal. O celular cria uma chave que não pode ser copiada, e o site assina uma declaração que liga essa chave à conta e a um nome curto, como \"Maria S.\". A declaração vale 7 dias e o app a renova sempre que está com internet. Ela nunca leva CPF nem RF."
+msgstr "O participante que instala o aplicativo ativa o celular uma vez, com internet, para mostrar um código de presença num terminal. O celular cria uma chave que não pode ser copiada, e o site assina uma declaração que liga essa chave à conta e a um nome curto, como \"Maria S.\". A declaração vale 7 dias e o aplicativo a renova sempre que está com internet. Ela nunca leva CPF nem RF."
 
 
 msgid "A phone stays reserved to its account for 30 days after it was last used there. Another account trying to activate it is refused until an administrator releases it."
 msgstr "Um celular fica reservado à sua conta por 30 dias depois do último uso nela. Outra conta que tentar ativá-lo é recusada até um administrador liberá-lo."
 
 msgid "At most 3 device changes per account in 30 days. The first phone is not a change, and neither is setting the app up again on the same phone. Beyond that, an administrator has to allow one more."
-msgstr "No máximo 3 trocas de aparelho por conta em 30 dias. O primeiro celular não conta como troca, e configurar o app de novo no mesmo celular também não. Passando disso, um administrador precisa permitir mais uma."
+msgstr "No máximo 3 trocas de celular por conta em 30 dias. O primeiro celular não conta como troca, e configurar o aplicativo de novo no mesmo celular também não. Passando disso, um administrador precisa permitir mais uma."
 
 msgid "Two accounts whose phones report the same device signals raise a warning in the activity log and are not blocked, because identical school-issued phones look the same."
-msgstr "Duas contas cujos celulares informam os mesmos sinais de aparelho geram um aviso no registro de atividades e não são bloqueadas, porque celulares iguais entregues pela escola parecem o mesmo."
+msgstr "Duas contas cujos celulares informam os mesmos sinais de celular geram um aviso no registro de atividades e não são bloqueadas, porque celulares iguais entregues pela escola parecem o mesmo."
 
 msgid "A refusal an administrator can lift leaves a request for them. Every activation, revocation and refusal is in the activity log, with the device and key identifiers. These rules apply to presence codes only: logging in, certificates and bookings work on any device."
 msgstr "Uma recusa que um administrador pode desfazer deixa um pedido para ele. Toda ativação, revogação e recusa fica no registro de atividades, com os identificadores do aparelho e da chave. Essas regras valem só para códigos de presença: entrar, certificados e reservas funcionam em qualquer aparelho."
@@ -35647,7 +35647,7 @@ msgstr "Código de presença"
 
 
 msgid "The screen lists the participant's bookings over the next 7 days. While online, the app also fetches a ticket signed by the site for each of them, which proves the participant is on that booking even when the terminal cannot reach the site."
-msgstr "A tela lista as reservas do participante nos próximos 7 dias. Com internet, o app também busca um ingresso assinado pelo site para cada uma delas, que prova que o participante está naquela reserva mesmo quando o terminal não alcança o site."
+msgstr "A tela lista as reservas do participante nos próximos 7 dias. Com internet, o aplicativo também busca um ingresso assinado pelo site para cada uma delas, que prova que o participante está naquela reserva mesmo quando o terminal não alcança o site."
 
 msgid "A terminal accepts a code up to one rotation old, with 60 seconds of tolerance either way for a phone whose clock is off."
 msgstr "O terminal aceita um código de até uma rotação atrás, com 60 segundos de tolerância para mais ou para menos para um celular com o relógio errado."
@@ -35682,7 +35682,7 @@ msgid "The presence code needs JavaScript. Turn it on in the browser and open th
 msgstr "O código de presença precisa de JavaScript. Ative-o no navegador e abra esta tela de novo."
 
 msgid "This browser cannot keep a presence key. Open the app installed on your phone, or update the browser."
-msgstr "Este navegador não consegue guardar uma chave de presença. Abra o app instalado no celular ou atualize o navegador."
+msgstr "Este navegador não consegue guardar uma chave de presença. Abra o aplicativo instalado no celular ou atualize o navegador."
 
 msgid "This is not a presence code."
 msgstr "Este não é um código de presença."
@@ -35694,7 +35694,7 @@ msgid "This phone is active. Show the code below at the event terminal."
 msgstr "Este celular está ativo. Mostre o código abaixo no terminal do evento."
 
 msgid "This phone was replaced or revoked. Activate the new one in the app."
-msgstr "Este celular foi substituído ou revogado. Ative o novo no app."
+msgstr "Este celular foi substituído ou revogado. Ative o novo no aplicativo."
 
 msgid "This phone's activation has expired. Open this screen while online to renew it."
 msgstr "A ativação deste celular expirou. Abra esta tela com internet para renová-la."
@@ -35741,7 +35741,7 @@ msgid "Deactivate"
 msgstr "Desativar"
 
 msgid "Deactivate this device? Its presence codes stop working, and the participant has to activate a phone again in the app."
-msgstr "Desativar este aparelho? Os códigos de presença dele param de funcionar, e o participante precisa ativar um celular de novo no app."
+msgstr "Desativar este celular? Os códigos de presença dele param de funcionar, e o participante precisa ativar um celular de novo no aplicativo."
 
 msgid "Deactivated by an administrator on %s"
 msgstr "Desativado por um administrador em %s"
@@ -35750,7 +35750,7 @@ msgid "Device"
 msgstr "Aparelho"
 
 msgid "Device deactivated. Its codes stop working at each terminal's next sync, and the app asks to activate it again."
-msgstr "Aparelho desativado. Os códigos dele param de funcionar na próxima sincronização de cada terminal, e o app pede para ativá-lo de novo."
+msgstr "Aparelho desativado. Os códigos dele param de funcionar na próxima sincronização de cada terminal, e o aplicativo pede para ativá-lo de novo."
 
 msgid "Device history: %s"
 msgstr "Histórico de aparelhos: %s"
@@ -35764,17 +35764,17 @@ msgid "Manage presence devices"
 msgstr "Gerenciar aparelhos de presença"
 
 msgid "No participant has activated a phone yet. A device appears here once someone activates it on the app's Presence screen."
-msgstr "Nenhum participante ativou um celular ainda. Um aparelho aparece aqui quando alguém o ativa na tela Presença do app."
+msgstr "Nenhum participante ativou um celular ainda. Um celular aparece aqui quando alguém o ativa na tela Presença do aplicativo."
 
 msgid "Nothing changed: someone already answered this, or the device is no longer active."
 msgstr "Nada mudou: alguém já respondeu a isto, ou o aparelho não está mais ativo."
 
 
 msgid "One more device change allowed. The participant's current phone was deactivated, and they can now activate the new one in the app."
-msgstr "Mais uma troca de aparelho liberada. O celular atual do participante foi desativado, e ele já pode ativar o novo no app."
+msgstr "Mais uma troca de celular liberada. O celular atual do participante foi desativado, e ele já pode ativar o novo no aplicativo."
 
 msgid "Phone released. The participant can now activate it in the app."
-msgstr "Celular liberado. O participante já pode ativá-lo no app."
+msgstr "Celular liberado. O participante já pode ativá-lo no aplicativo."
 
 msgid "Presence Device Change Allowed"
 msgstr "Troca de aparelho de presença liberada"
@@ -35793,7 +35793,7 @@ msgstr "Recusar"
 
 
 msgid "Release a phone reserved to another account, allow one more device change, dismiss a shared-signals alert and deactivate a participant's presence device."
-msgstr "Liberar um celular reservado a outra conta, liberar mais uma troca de aparelho, dispensar um alerta de sinais compartilhados e desativar o aparelho de presença de um participante."
+msgstr "Liberar um celular reservado a outra conta, liberar mais uma troca de celular, dispensar um alerta de sinais compartilhados e desativar o aparelho de presença de um participante."
 
 msgid "Release one change"
 msgstr "Liberar uma troca"
@@ -35826,7 +35826,7 @@ msgid "You do not have permission to manage presence devices."
 msgstr "Você não tem permissão para gerenciar aparelhos de presença."
 
 msgid "open Presence devices: deactivate a participant's phone, release a reserved one, allow one more device change and dismiss shared-signals alerts. Held by the Manager tier and above; existing holders of ffc_manage_audiences received it on update."
-msgstr "abrir Aparelhos de presença: desativar o celular de um participante, liberar um reservado, liberar mais uma troca de aparelho e dispensar alertas de sinais compartilhados. Concedida ao nível Gerente e acima; quem já tinha ffc_manage_audiences a recebeu na atualização."
+msgstr "abrir Aparelhos de presença: desativar o celular de um participante, liberar um reservado, liberar mais uma troca de celular e dispensar alertas de sinais compartilhados. Concedida ao nível Gerente e acima; quem já tinha ffc_manage_audiences a recebeu na atualização."
 
 
 msgid "A terminal holds at most %d events."
@@ -36342,7 +36342,7 @@ msgid "Waiting for you"
 msgstr "Esperando por você"
 
 msgid "Once a reading reaches the site, the booking shows Present on the participant's dashboard and on the app's Presence screen, with the method and time; an event over several days shows the days present out of those it counts, such as \"Present: 2 of 3 days\". The app also lists what waits for the participant: \"Attendance confirmed at\" an event, for each day recorded in the last 7 days, which they can dismiss on that phone, and each post-event form still open to them, with its closing date and their link. The list comes with the events the app already fetches and is kept for when the phone is offline; nothing new is e-mailed or pushed."
-msgstr "Assim que uma leitura chega ao site, a reserva mostra Presente no painel do participante e na tela Presença do app, com o método e o horário; um evento de vários dias mostra os dias presentes entre os que ele conta, como \"Presente: 2 de 3 dias\". O app também lista o que espera pelo participante: \"Presença confirmada em\" um evento, para cada dia registrado nos últimos 7 dias, que ele pode dispensar naquele celular, e cada formulário pós-evento ainda aberto para ele, com a data de encerramento e o link pessoal. A lista vem com os eventos que o app já busca e fica guardada para quando o celular está sem internet; nada novo é enviado por e-mail ou notificação."
+msgstr "Assim que uma leitura chega ao site, a reserva mostra Presente no painel do participante e na tela Presença do aplicativo, com o método e o horário; um evento de vários dias mostra os dias presentes entre os que ele conta, como \"Presente: 2 de 3 dias\". O aplicativo também lista o que espera pelo participante: \"Presença confirmada em\" um evento, para cada dia registrado nos últimos 7 dias, que ele pode dispensar naquele celular, e cada formulário pós-evento ainda aberto para ele, com a data de encerramento e o link pessoal. A lista vem com os eventos que o aplicativo já busca e fica guardada para quando o celular está sem internet; nada novo é enviado por e-mail ou notificação."
 
 msgid "A reading that reaches the site late, from a terminal that was offline, counts at the next hourly run: a participant it makes eligible is invited then."
 msgstr "Uma leitura que chega ao site atrasada, de um terminal que estava sem internet, conta na próxima execução de hora em hora: um participante que ela torna elegível é convidado nesse momento."
@@ -36402,7 +36402,7 @@ msgid "Front camera view, with the reading frame"
 msgstr "Imagem da câmera frontal, com a moldura de leitura"
 
 msgid "Hold the operator QR code to the reader (app → More → Operator QR). Only someone who may check people in at these events unlocks the terminal."
-msgstr "Aproxime o QR de operador do leitor (app → Mais → QR de operador). Só quem pode fazer check-in nestes eventos desbloqueia o terminal."
+msgstr "Aproxime o QR de operador do leitor (aplicativo → Mais → QR de operador). Só quem pode fazer check-in nestes eventos desbloqueia o terminal."
 
 msgid "Hold the screen inside the frame, a hand's width from the tablet."
 msgstr "Mantenha a tela dentro da moldura, a um palmo do tablet."
@@ -36414,7 +36414,7 @@ msgid "Next person in %d s"
 msgstr "Próxima pessoa em %d s"
 
 msgid "No app? Ask the team at the help desk."
-msgstr "Sem o app? Peça ajuda à equipe no balcão de atendimento."
+msgstr "Sem o aplicativo? Peça ajuda à equipe no balcão de atendimento."
 
 msgid "No check-in today"
 msgstr "Sem check-in hoje"
@@ -36441,13 +36441,13 @@ msgid "Offline · %d readings saved here"
 msgstr "Sem internet · %d leituras guardadas aqui"
 
 msgid "Open Presence in the app, not a screenshot"
-msgstr "Abra Presença no app, não uma captura de tela"
+msgstr "Abra Presença no aplicativo, não uma captura de tela"
 
 msgid "Open event: your attendance counts as usual and shows to the organisers as attendance without enrolment."
 msgstr "Evento aberto: sua presença conta normalmente e aparece aos organizadores como presença sem inscrição."
 
 msgid "Open the app, tap Presence and show the screen to the reader."
-msgstr "Abra o app, toque em Presença e mostre a tela ao leitor."
+msgstr "Abra o aplicativo, toque em Presença e mostre a tela ao leitor."
 
 msgid "Operator area"
 msgstr "Área do operador"
@@ -36465,7 +36465,7 @@ msgid "Terminal full"
 msgstr "Terminal cheio"
 
 msgid "The certificate is in the app after the event."
-msgstr "O certificado fica no app depois do evento."
+msgstr "O certificado fica no aplicativo depois do evento."
 
 msgid "Ticket expired"
 msgstr "Ingresso expirado"
@@ -36513,7 +36513,7 @@ msgid "Now"
 msgstr "Agora"
 
 msgid "Only an operator who may pair terminals changes its events, here or in the app."
-msgstr "Só um operador que pode parear terminais muda os eventos dele, aqui ou no app."
+msgstr "Só um operador que pode parear terminais muda os eventos dele, aqui ou no aplicativo."
 
 msgid "Tap again to remove"
 msgstr "Toque de novo para remover"
@@ -36538,37 +36538,37 @@ msgid "Hold the screen up to the terminal's reader at the entrance."
 msgstr "Aproxime a tela do leitor do terminal na entrada."
 
 msgid "Works without internet: the code is made and signed on this phone."
-msgstr "Funciona sem internet: o código é gerado e assinado neste aparelho."
+msgstr "Funciona sem internet: o código é gerado e assinado neste celular."
 
 msgid "The screen fills the accent colour: the event's name with its day, hours and place on top, the code on a white card, a bar that drains until the next code with the phone owner's short name beside it, and three tips. The event picker shows only when the participant has more than one event in the next 7 days."
 msgstr "A tela ocupa a cor de destaque: no topo, o nome do evento com o dia, o horário e o local, o código num cartão branco, uma barra que se esvazia até o próximo código com o nome curto do dono do celular ao lado, e três dicas. O seletor de evento só aparece quando o participante tem mais de um evento nos próximos 7 dias."
 
 msgid "Activate presence on this phone"
-msgstr "Ativar a presença neste aparelho"
+msgstr "Ativar a presença neste celular"
 
 msgid "The presence code works on one phone at a time, even without internet."
-msgstr "O código de presença funciona em um aparelho por vez, inclusive sem internet."
+msgstr "O código de presença funciona em um celular por vez, inclusive sem internet."
 
 msgid "Phone changes"
-msgstr "Trocas de aparelho"
+msgstr "Trocas de celular"
 
 msgid "Works without internet for"
 msgstr "Funciona sem internet por"
 
 msgid "You receive an e-mail about the change. This phone stays reserved for your account for 30 days."
-msgstr "Você recebe um e-mail avisando da troca. Este aparelho fica reservado para a sua conta por 30 dias."
+msgstr "Você recebe um e-mail avisando da troca. Este celular fica reservado para a sua conta por 30 dias."
 
 msgid "Activate on this phone"
-msgstr "Ativar neste aparelho"
+msgstr "Ativar neste celular"
 
 msgid "Not now"
 msgstr "Agora não"
 
 msgid "Current phone: %1$s, active since %2$s. It stops making the code as soon as you activate this one."
-msgstr "Aparelho atual: %1$s, ativo desde %2$s. Ele deixa de gerar o código assim que você ativar este."
+msgstr "Celular atual: %1$s, ativo desde %2$s. Ele deixa de gerar o código assim que você ativar este."
 
 msgid "another phone"
-msgstr "outro aparelho"
+msgstr "outro celular"
 
 msgid "%1$d of %2$d in the last %3$d days"
 msgstr "%1$d de %2$d nos últimos %3$d dias"
@@ -36580,7 +36580,7 @@ msgid "%d days"
 msgstr "%d dias"
 
 msgid "The Activate screen names the phone that holds the code now by its system and browser (\"Android · Chrome\") and the day it was activated, how many of the 3 device changes allowed in 30 days were used, and how long the code works without internet. Only those two families are kept from the browser's identification, never the identification itself."
-msgstr "A tela Ativar mostra o aparelho que gera o código agora, pelo sistema e pelo navegador (\"Android · Chrome\"), e o dia em que foi ativado, quantas das 3 trocas de aparelho permitidas em 30 dias já foram usadas e por quanto tempo o código funciona sem internet. Da identificação do navegador só ficam essas duas famílias, nunca a identificação em si."
+msgstr "A tela Ativar mostra o celular que gera o código agora, pelo sistema e pelo navegador (\"Android · Chrome\"), e o dia em que foi ativado, quantas das 3 trocas de celular permitidas em 30 dias já foram usadas e por quanto tempo o código funciona sem internet. Da identificação do navegador só ficam essas duas famílias, nunca a identificação em si."
 
 msgid "Loading your certificates…"
 msgstr "Carregando seus certificados…"
@@ -36616,7 +36616,7 @@ msgid "Search by course or code"
 msgstr "Buscar por curso ou código"
 
 msgid "Certificates in the app is its own screen rather than the dashboard table: a search by course or code, the newest certificate as a card (marked New for its first 7 days) with Open PDF, and the others as rows that open their PDF. It reads the same list as the dashboard, so downloading follows the same permissions."
-msgstr "No app, Certificados é uma tela própria, em vez da tabela do painel: uma busca por curso ou código, o certificado mais recente como cartão (marcado como Novo nos primeiros 7 dias) com Abrir PDF, e os demais como linhas que abrem o PDF. Ela lê a mesma lista do painel, então o download segue as mesmas permissões."
+msgstr "No aplicativo, Certificados é uma tela própria, em vez da tabela do painel: uma busca por curso ou código, o certificado mais recente como cartão (marcado como Novo nos primeiros 7 dias) com Abrir PDF, e os demais como linhas que abrem o PDF. Ela lê a mesma lista do painel, então o download segue as mesmas permissões."
 
 msgid "Loading your calendar…"
 msgstr "Carregando sua agenda…"
@@ -36674,25 +36674,25 @@ msgid "A screenshot will not do: the code changes every 15 seconds."
 msgstr "Um print não serve: o código muda a cada 15 segundos."
 
 msgid "Once the phone is active, the Presence screen of the app shows a QR code for the chosen event, a countdown and what to do. A new code is drawn every 15 seconds, offline if need be, for as long as the activation lasts. The code carries the site's statement about the phone, the event, the moment and a signature made by the phone's key, so a photo or screenshot of it stops working within half a minute and a code from another phone does not pass. The app and the terminal each set their clock by the site's whenever they reach it, which is what lets a terminal accept a code only 15 seconds either side of its own clock; the terminal's operator menu says when its clock was more than 15 seconds off."
-msgstr "Com o celular ativo, a tela Presença do app mostra um QR code do evento escolhido, uma contagem regressiva e o que fazer. Um código novo é gerado a cada 15 segundos, mesmo sem internet, enquanto a ativação valer. O código leva a declaração do site sobre o celular, o evento, o momento e uma assinatura feita pela chave do celular, então uma foto ou captura de tela dele para de funcionar em até meio minuto, e um código de outro celular não passa. O app e o terminal acertam cada um o próprio relógio pelo do site sempre que o alcançam, o que permite ao terminal aceitar um código só até 15 segundos antes ou depois do próprio relógio; o menu do operador do terminal avisa quando o relógio dele estava mais de 15 segundos fora."
+msgstr "Com o celular ativo, a tela Presença do aplicativo mostra um QR code do evento escolhido, uma contagem regressiva e o que fazer. Um código novo é gerado a cada 15 segundos, mesmo sem internet, enquanto a ativação valer. O código leva a declaração do site sobre o celular, o evento, o momento e uma assinatura feita pela chave do celular, então uma foto ou captura de tela dele para de funcionar em até meio minuto, e um código de outro celular não passa. O aplicativo e o terminal acertam cada um o próprio relógio pelo do site sempre que o alcançam, o que permite ao terminal aceitar um código só até 15 segundos antes ou depois do próprio relógio; o menu do operador do terminal avisa quando o relógio dele estava mais de 15 segundos fora."
 
 msgid "This terminal's clock was %d s off the site's. Readings follow the site's clock; set the device's date and time to automatic."
 msgstr "O relógio deste terminal estava %d s fora do relógio do site. As leituras seguem o relógio do site; deixe a data e a hora do aparelho no automático."
 
 msgid "One active device per account: activating a new phone stops the old one from showing a valid code, and the participant receives an e-mail saying so. The old phone hides its code the next time it reaches the site and says the presence is active on another phone; offline it cannot know, and each terminal refuses its code from its next sync. A phone that is not active shows Activate on this phone when no phone holds the code, and Move it to this phone, with the phone that holds it, when another does. On an iPhone, Safari and the app installed on the home screen keep separate keys, so each counts as a phone, and the screen says so."
-msgstr "Um aparelho ativo por conta: ativar um celular novo faz o antigo deixar de mostrar um código válido, e o participante recebe um e-mail avisando. O celular antigo esconde o código na próxima vez que alcança o site e diz que a presença está ativa em outro aparelho; offline ele não tem como saber, e cada terminal recusa o código dele a partir da próxima sincronização. Um celular que não está ativo mostra Ativar neste aparelho quando nenhum celular tem o código, e Trazer para este aparelho, com o celular que o tem, quando outro tem. No iPhone, o Safari e o app instalado na tela inicial guardam chaves separadas, então cada um conta como um aparelho, e a tela avisa isso."
+msgstr "Um celular ativo por conta: ativar um celular novo faz o antigo deixar de mostrar um código válido, e o participante recebe um e-mail avisando. O celular antigo esconde o código na próxima vez que alcança o site e diz que a presença está ativa em outro celular; offline ele não tem como saber, e cada terminal recusa o código dele a partir da próxima sincronização. Um celular que não está ativo mostra Ativar neste celular quando nenhum celular tem o código, e Trazer para este celular, com o celular que o tem, quando outro tem. No iPhone, o Safari e o aplicativo instalado na tela inicial guardam chaves separadas, então cada um conta como um celular, e a tela avisa isso."
 
 msgid "Your presence is now active on another phone, so this one stopped making the code."
-msgstr "Sua presença agora está ativa em outro aparelho, então este deixou de gerar o código."
+msgstr "Sua presença agora está ativa em outro celular, então este deixou de gerar o código."
 
 msgid "Your presence is active on another phone"
-msgstr "Sua presença está ativa em outro aparelho"
+msgstr "Sua presença está ativa em outro celular"
 
 msgid "Move it to this phone"
-msgstr "Trazer para este aparelho"
+msgstr "Trazer para este celular"
 
 msgid "On an iPhone, always open Presence from the app on the home screen: Safari and the app keep separate keys, so each counts as a phone."
-msgstr "No iPhone, abra a Presença sempre pelo app na tela inicial: o Safari e o app guardam chaves separadas, então cada um conta como um aparelho."
+msgstr "No iPhone, abra a Presença sempre pelo aplicativo na tela inicial: o Safari e o aplicativo guardam chaves separadas, então cada um conta como um celular."
 
 msgid "%s ago"
 msgstr "há %s"
@@ -36801,13 +36801,13 @@ msgid "See devices and releases"
 msgstr "Ver aparelhos e liberações"
 
 msgid "The QR code works without internet for 7 days; after that the app needs to connect."
-msgstr "O QR funciona sem internet por 7 dias; depois o app precisa se conectar."
+msgstr "O QR funciona sem internet por 7 dias; depois o aplicativo precisa se conectar."
 
 msgid "The participant scans it with their phone. It needs no equipment."
 msgstr "O participante lê com o celular. Não precisa de equipamento."
 
 msgid "The participant shows the app's QR code. It only works while a terminal is paired."
-msgstr "O participante mostra o QR do app. Só fica ativo quando há um terminal pareado."
+msgstr "O participante mostra o QR do aplicativo. Só fica ativo quando há um terminal pareado."
 
 msgid "Today: %1$d of %2$d."
 msgstr "Hoje: %1$d de %2$d."
@@ -36835,7 +36835,7 @@ msgid "%1$s, seen at %2$s"
 msgstr "%1$s, visto às %2$s"
 
 msgid "A participant shows the presence code from the app at a terminal on site; the terminal there is the proof of presence. Turning it off stops terminals from taking new readings for this event."
-msgstr "O participante mostra o código de presença do app em um terminal no local; o terminal ali é a prova de presença. Desligado, os terminais deixam de registrar novas leituras para este evento."
+msgstr "O participante mostra o código de presença do aplicativo em um terminal no local; o terminal ali é a prova de presença. Desligado, os terminais deixam de registrar novas leituras para este evento."
 
 msgid "A terminal checks in one event at a time, so the events of one terminal may not have check-in windows that cross. An event's window on each of its days is the check-in window set on its Check-in tab: from the start of that day's hours to 30 minutes after their end unless the event sets its own times, the moment an open check-in closes on its own; an all-day event takes the whole day. Windows that only touch, one closing as the next opens, may share a terminal. A choice that crosses is refused, naming the event it collides with. The events of a paired terminal can be changed later, under the same rules; an event that leaves keeps every reading already taken for it, including readings the terminal took offline before the change."
 msgstr "Um terminal faz o check-in de um evento por vez, por isso os eventos de um terminal não podem ter janelas de check-in que se cruzem. A janela de um evento em cada um dos seus dias é a janela de check-in definida na sua aba Check-in: do início do horário daquele dia até 30 minutos depois do fim, a não ser que o evento defina horários próprios, o momento em que um check-in aberto fecha sozinho; um evento de dia inteiro ocupa o dia todo. Janelas que apenas se tocam, uma fechando quando a próxima abre, podem dividir um terminal. Uma escolha que se cruza é recusada, com o nome do evento com que colide. Os eventos de um terminal pareado podem ser trocados depois, com as mesmas regras; um evento que sai mantém todas as leituras já feitas para ele, inclusive as que o terminal fez sem conexão antes da troca."
@@ -36925,16 +36925,16 @@ msgid "Deactivating revokes the device's key: terminals refuse its code from the
 msgstr "Desativar revoga a chave do aparelho: os terminais recusam o código dele a partir da próxima sincronização. Cada liberação, recusa e desativação fica no registro de atividades."
 
 msgid "Phone of another account"
-msgstr "Aparelho de outra conta"
+msgstr "Celular de outra conta"
 
 msgid "%s tried to activate presence on a phone reserved to another account."
-msgstr "%s tentou ativar a presença num aparelho reservado para outra conta."
+msgstr "%s tentou ativar a presença num celular reservado para outra conta."
 
 msgid "%1$s tried to activate presence on a phone %2$s still uses."
-msgstr "%1$s tentou ativar a presença num aparelho que %2$s ainda usa."
+msgstr "%1$s tentou ativar a presença num celular que %2$s ainda usa."
 
 msgid "%1$s tried to activate presence on a phone reserved to %2$s until %3$s."
-msgstr "%1$s tentou ativar a presença num aparelho reservado para %2$s até %3$s."
+msgstr "%1$s tentou ativar a presença num celular reservado para %2$s até %3$s."
 
 msgid "Change limit"
 msgstr "Limite de trocas"
@@ -36949,13 +36949,13 @@ msgid "Alert · same signals"
 msgstr "Alerta · sinais iguais"
 
 msgid "The devices of %s report the same signals. It may be the same phone, or two identical school phones."
-msgstr "Os aparelhos de %s têm os mesmos sinais. Pode ser o mesmo celular ou dois celulares iguais da escola."
+msgstr "Os celulares de %s têm os mesmos sinais. Pode ser o mesmo celular ou dois celulares iguais da escola."
 
 msgid "Expired on %s; renews when the app goes online"
-msgstr "Vencido em %s; renova quando o app ficar online"
+msgstr "Vencido em %s; renova quando o aplicativo ficar online"
 
 msgid "Scheduling → Presence devices lists the active phones, searchable by user, each with its platform and browser, when it was activated, until when it works offline and how many of the 3 changes allowed in 30 days its owner used, and a History per participant with every phone they used and why each one stopped. Deactivate stops a phone at once: its codes are refused from each terminal's next sync and the app asks to activate a phone again. Needs attention, above the list and only when something waits, holds the requests to answer: Release to the participant frees a phone reserved to another account (the item names that account and until when the phone stays reserved), Release one change lets one more activation through beyond the limit and deactivates the participant's current phone at once, and Refuse keeps things as they are. A shared-signals alert can be dismissed, and comes back when another phone reports the same signals. Every answer is in the activity log. The screen needs ffc_manage_audiences_presence."
-msgstr "Agendamento → Aparelhos de presença lista os celulares ativos, com busca por usuário, cada um com sua plataforma e navegador, quando foi ativado, até quando funciona sem internet e quantas das 3 trocas permitidas em 30 dias o dono já usou, e um Histórico por participante com todos os celulares que usou e por que cada um parou. Desativar para um celular na hora: os códigos dele são recusados a partir da próxima sincronização de cada terminal, e o app pede para ativar um celular de novo. Precisa de atenção, acima da lista e só quando há algo esperando, reúne os pedidos a responder: Liberar para o participante solta um celular reservado para outra conta (o item diz qual conta e até quando o celular fica reservado), Liberar uma troca deixa passar mais uma ativação além do limite e desativa na hora o celular atual do participante, e Recusar mantém tudo como está. Um alerta de sinais compartilhados pode ser dispensado e volta quando outro celular informar os mesmos sinais. Toda resposta fica no registro de atividades. A tela exige ffc_manage_audiences_presence."
+msgstr "Agendamento → Aparelhos de presença lista os celulares ativos, com busca por usuário, cada um com sua plataforma e navegador, quando foi ativado, até quando funciona sem internet e quantas das 3 trocas permitidas em 30 dias o dono já usou, e um Histórico por participante com todos os celulares que usou e por que cada um parou. Desativar para um celular na hora: os códigos dele são recusados a partir da próxima sincronização de cada terminal, e o aplicativo pede para ativar um celular de novo. Precisa de atenção, acima da lista e só quando há algo esperando, reúne os pedidos a responder: Liberar para o participante solta um celular reservado para outra conta (o item diz qual conta e até quando o celular fica reservado), Liberar uma troca deixa passar mais uma ativação além do limite e desativa na hora o celular atual do participante, e Recusar mantém tudo como está. Um alerta de sinais compartilhados pode ser dispensado e volta quando outro celular informar os mesmos sinais. Toda resposta fica no registro de atividades. A tela exige ffc_manage_audiences_presence."
 
 msgid "This terminal is offline. Pairing it needs a connection; once paired, it reads codes offline."
 msgstr "Este terminal está offline. Parear precisa de conexão; depois de pareado, ele lê os códigos offline."
@@ -36976,13 +36976,13 @@ msgid "Deadline %s"
 msgstr "Prazo até %s"
 
 msgid "With the Site PWA plugin installed, the dashboard also appears inside its installable app, one screen per part: Agenda (personal appointments and audience bookings), Presence, raised in the middle of the bar, and Certificates in the bottom navigation, and Messages, Reregistration, Recruitment and Profile under More. Each screen appears only to an account that has the matching tab. On the phone where the account's presence is active, the app also lists Pair terminal and My terminals to holders of ffc_manage_audiences_terminals, and Operator QR to holders of ffc_checkin_audiences; on any other phone, and until presence is activated, they stay out of More. Manual attendance, for holders of ffc_checkin_audiences, opens Audience Bookings in wp-admin. Without Site PWA nothing changes."
-msgstr "Com o plugin Site PWA instalado, o painel aparece também dentro do app instalável, uma tela por parte: Agenda (agendamentos pessoais e reservas de público-alvo), Presença, em destaque no centro da barra, e Certificados na navegação inferior, e Mensagens, Recadastramento, Recrutamento e Perfil em Mais. Cada tela aparece só para a conta que tem a aba correspondente. No celular em que a presença da conta está ativa, o app lista também Parear terminal e Meus terminais para quem tem ffc_manage_audiences_terminals, e QR do operador para quem tem ffc_checkin_audiences; em qualquer outro celular, e enquanto a presença não for ativada, elas não aparecem em Mais. Presença manual, para quem tem ffc_checkin_audiences, abre Reservas de Público-alvo no wp-admin. Sem o Site PWA nada muda."
+msgstr "Com o plugin Site PWA instalado, o painel aparece também dentro do aplicativo instalável, uma tela por parte: Agenda (agendamentos pessoais e reservas de público-alvo), Presença, em destaque no centro da barra, e Certificados na navegação inferior, e Mensagens, Recadastramento, Recrutamento e Perfil em Mais. Cada tela aparece só para a conta que tem a aba correspondente. No celular em que a presença da conta está ativa, o aplicativo lista também Parear terminal e Meus terminais para quem tem ffc_manage_audiences_terminals, e QR do operador para quem tem ffc_checkin_audiences; em qualquer outro celular, e enquanto a presença não for ativada, elas não aparecem em Mais. Presença manual, para quem tem ffc_checkin_audiences, abre Reservas de Público-alvo no wp-admin. Sem o Site PWA nada muda."
 
 msgid "Agenda in the app is its own screen rather than the dashboard tables: My bookings shows one card per day, today highlighted, with the status or the attendance as a chip and the next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group. Book lists the personal calendars that a published page lets the person book; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
-msgstr "No app, Agenda é uma tela própria, em vez das tabelas do painel: Minhas reservas mostra um cartão por dia, com hoje em destaque, o status ou a presença como etiqueta e o próximo passo na própria linha (o código de presença de um evento, o formulário pós-evento, o comprovante de um agendamento); o que já aconteceu fica num grupo recolhido. Agendar lista as agendas pessoais que uma página publicada permite reservar; uma agenda abre dentro do app quando o Site PWA consegue desenhar a página dela, e no site nos demais casos. Ela lê as mesmas listas do painel."
+msgstr "No aplicativo, Agenda é uma tela própria, em vez das tabelas do painel: Minhas reservas mostra um cartão por dia, com hoje em destaque, o status ou a presença como etiqueta e o próximo passo na própria linha (o código de presença de um evento, o formulário pós-evento, o comprovante de um agendamento); o que já aconteceu fica num grupo recolhido. Agendar lista as agendas pessoais que uma página publicada permite reservar; uma agenda abre dentro do aplicativo quando o Site PWA consegue desenhar a página dela, e no site nos demais casos. Ela lê as mesmas listas do painel."
 
 msgid "The app's Home shows what the plugin knows is next for the person: \"Attendance confirmed at\" an event recorded in the last 7 days, as a line they can dismiss; their next booking in the coming 7 days, with Presence QR and Details; and, under Pending, each post-event form still open, each reregistration they can still submit with its deadline, and a certificate issued in the last 7 days. Each item opens the matching screen, and one the account cannot open is left out."
-msgstr "O Início do app mostra o que o plugin sabe que vem a seguir para a pessoa: \"Presença confirmada em\" um evento registrado nos últimos 7 dias, como uma linha que ela pode dispensar; a próxima reserva nos próximos 7 dias, com QR de presença e Detalhes; e, em Pendências, cada formulário pós-evento ainda aberto, cada recadastramento que ela ainda pode enviar, com o prazo, e um certificado emitido nos últimos 7 dias. Cada item abre a tela correspondente, e o que a conta não pode abrir fica de fora."
+msgstr "O Início do aplicativo mostra o que o plugin sabe que vem a seguir para a pessoa: \"Presença confirmada em\" um evento registrado nos últimos 7 dias, como uma linha que ela pode dispensar; a próxima reserva nos próximos 7 dias, com QR de presença e Detalhes; e, em Pendências, cada formulário pós-evento ainda aberto, cada recadastramento que ela ainda pode enviar, com o prazo, e um certificado emitido nos últimos 7 dias. Cada item abre a tela correspondente, e o que a conta não pode abrir fica de fora."
 
 msgid "Check-in tablets you paired"
 msgstr "Tablets de check-in que você pareou"
@@ -37003,7 +37003,7 @@ msgid "%1$d active · %2$d offline"
 msgstr "%1$d ativos · %2$d offline"
 
 msgid "The app's More screen opens on the person, with their RF masked and their department under their name, and lists the operator screens apart, under Operator, each with a line saying what it is for; My terminals shows how many of the terminals the operator paired are active and how many of those are offline, and Reregistration shows Pending while a campaign is still open for them. Turning the app's dark theme on for one device also turns the plugin's screens inside the app dark, whatever Dark Mode says. In the light theme the plugin's screens inside the app take the app's accent colour and corners, set in the Site PWA plugin, with the text on the accent in the contrasting colour the app computes."
-msgstr "A tela Mais do app abre na pessoa, com o RF mascarado e o setor sob o nome, e lista as telas de operador à parte, em Operador, cada uma com uma linha dizendo para que serve; Meus terminais mostra quantos dos terminais que o operador pareou estão ativos e quantos deles estão offline, e Recadastramento mostra Pendente enquanto uma campanha ainda está aberta para a pessoa. Ligar o tema escuro do app em um aparelho também escurece as telas do plugin dentro do app, seja qual for o Modo escuro. No tema claro, as telas do plugin dentro do app usam a cor de destaque e os cantos do app, definidos no plugin Site PWA, com o texto sobre o destaque na cor de contraste que o app calcula."
+msgstr "A tela Mais do aplicativo abre na pessoa, com o RF mascarado e o setor sob o nome, e lista as telas de operador à parte, em Operador, cada uma com uma linha dizendo para que serve; Meus terminais mostra quantos dos terminais que o operador pareou estão ativos e quantos deles estão offline, e Recadastramento mostra Pendente enquanto uma campanha ainda está aberta para a pessoa. Ligar o tema escuro do aplicativo em um aparelho também escurece as telas do plugin dentro do aplicativo, seja qual for o Modo escuro. No tema claro, as telas do plugin dentro do aplicativo usam a cor de destaque e os cantos do aplicativo, definidos no plugin Site PWA, com o texto sobre o destaque na cor de contraste que o aplicativo calcula."
 
 msgid "This terminal was revoked before this reading, so it was not recorded."
 msgstr "Este terminal foi revogado antes desta leitura, então ela não foi registrada."
@@ -37023,7 +37023,7 @@ msgid "Install this terminal"
 msgstr "Instalar este terminal"
 
 msgid "Install this terminal as an app."
-msgstr "Instale este terminal como app."
+msgstr "Instale este terminal como aplicativo."
 
 msgid "It opens full screen, without the browser's bar, and comes back to this screen by itself."
 msgstr "Ele abre em tela cheia, sem a barra do navegador, e volta sozinho a esta tela."
@@ -37086,7 +37086,7 @@ msgid "Tap Share in Safari's toolbar, at the bottom."
 msgstr "Toque em Compartilhar na barra do Safari, embaixo."
 
 msgid "On this version of iOS only Safari adds apps to the home screen. Open this address in Safari to install."
-msgstr "Nesta versão do iOS só o Safari adiciona apps à tela inicial. Abra este endereço no Safari para instalar."
+msgstr "Nesta versão do iOS só o Safari adiciona aplicativos à tela inicial. Abra este endereço no Safari para instalar."
 
 msgid "Already installed on this device"
 msgstr "Já instalado neste aparelho"
@@ -37107,7 +37107,7 @@ msgid "Continue in the browser"
 msgstr "Continuar no navegador"
 
 msgid "Installing it takes one tap where the browser offers it. In a browser tab the terminal shows a banner, Install, which leads to the install page at /terminal/install/ (on a site without pretty permalinks, ?ffc_terminal=install): Install the terminal there opens the browser's own install dialog; on an iPad or iPhone, which install no app with a button, it shows the three Share steps for that browser; once installed it says so and offers Open the terminal; and a browser that installs nothing shows the address to open elsewhere. Not now hides the banner for 30 days on that browser. Scheduling → Terminals shows the install page's address beside the list, as a QR code to point the tablet's camera at, with Copy address and Open. The install page is public, the same for everyone, and is never kept for offline use."
-msgstr "Instalá-lo leva um toque onde o navegador oferece. Em uma aba do navegador o terminal mostra um banner, Instalar, que leva à página de instalação em /terminal/install/ (em um site sem links permanentes amigáveis, ?ffc_terminal=install): ali, Instalar o terminal abre a janela de instalação do próprio navegador; no iPad ou iPhone, que não instalam app com um botão, ela mostra os três passos de Compartilhar daquele navegador; depois de instalado, ela avisa e oferece Abrir o terminal; e um navegador que não instala nada mostra o endereço para abrir em outro. Agora não esconde o banner por 30 dias naquele navegador. Agendamento → Terminais mostra o endereço da página de instalação ao lado da lista, como um QR code para apontar a câmera do tablet, com Copiar endereço e Abrir. A página de instalação é pública, igual para todos, e nunca fica guardada para uso offline."
+msgstr "Instalá-lo leva um toque onde o navegador oferece. Em uma aba do navegador o terminal mostra um banner, Instalar, que leva à página de instalação em /terminal/install/ (em um site sem links permanentes amigáveis, ?ffc_terminal=install): ali, Instalar o terminal abre a janela de instalação do próprio navegador; no iPad ou iPhone, que não instalam aplicativo com um botão, ela mostra os três passos de Compartilhar daquele navegador; depois de instalado, ela avisa e oferece Abrir o terminal; e um navegador que não instala nada mostra o endereço para abrir em outro. Agora não esconde o banner por 30 dias naquele navegador. Agendamento → Terminais mostra o endereço da página de instalação ao lado da lista, como um QR code para apontar a câmera do tablet, com Copiar endereço e Abrir. A página de instalação é pública, igual para todos, e nunca fica guardada para uso offline."
 
 msgid "This browser has not offered its install button here yet. Open the browser's menu (⋮) and choose Install app or Add to Home screen. If the button arrives, it appears on this page."
 msgstr "Este navegador ainda não ofereceu o botão de instalar aqui. Abra o menu do navegador (⋮) e escolha Instalar app ou Adicionar à tela inicial. Se o botão chegar, ele aparece nesta página."
@@ -37116,7 +37116,7 @@ msgid "Visible screen"
 msgstr "Tela visível"
 
 msgid "The app locks with the phone's own screen lock (fingerprint, face or the phone's PIN) when it opens and when it comes back after a few seconds away; for holders of ffc_checkin_audiences or ffc_manage_audiences_terminals the lock is mandatory, so the app shows nothing until it is turned on, and everyone else is invited to turn it on."
-msgstr "O app trava com o próprio bloqueio de tela do celular (digital, rosto ou PIN do celular) quando abre e quando volta após alguns segundos fora; para quem tem ffc_checkin_audiences ou ffc_manage_audiences_terminals a trava é obrigatória, então o app não mostra nada até ela ser ativada, e os demais são convidados a ativá-la."
+msgstr "O aplicativo trava com o próprio bloqueio de tela do celular (digital, rosto ou PIN do celular) quando abre e quando volta após alguns segundos fora; para quem tem ffc_checkin_audiences ou ffc_manage_audiences_terminals a trava é obrigatória, então o aplicativo não mostra nada até ela ser ativada, e os demais são convidados a ativá-la."
 
 #. translators: %s: titles of today's events whose attendance is recorded
 #, php-format
@@ -37129,7 +37129,7 @@ msgid "Your code appears on the event day: %1$s · %2$s"
 msgstr "Seu código aparece no dia do evento: %1$s · %2$s"
 
 msgid "The code shows only on a day the event counts. With no event today the screen shows no code and no countdown, and names the next day one appears. Once today's attendance is recorded the code leaves and the screen says \"Attendance recorded\" with the event and the time; with several events in one day the code stays for those still waiting, and the recorded ones are named under it. The screen reads its list again when the app comes back on screen, at most once every 30 seconds, and never polls the site while it stays open."
-msgstr "O código aparece só num dia que o evento conta. Sem evento hoje a tela não mostra código nem contagem regressiva, e diz o próximo dia em que um aparece. Depois que a presença de hoje é registrada o código sai e a tela diz \"Presença registrada\" com o evento e o horário; com vários eventos no mesmo dia o código fica para os que ainda esperam, e os registrados aparecem nomeados abaixo dele. A tela lê a lista de novo quando o app volta à tela, no máximo uma vez a cada 30 segundos, e nunca consulta o site enquanto fica aberta."
+msgstr "O código aparece só num dia que o evento conta. Sem evento hoje a tela não mostra código nem contagem regressiva, e diz o próximo dia em que um aparece. Depois que a presença de hoje é registrada o código sai e a tela diz \"Presença registrada\" com o evento e o horário; com vários eventos no mesmo dia o código fica para os que ainda esperam, e os registrados aparecem nomeados abaixo dele. A tela lê a lista de novo quando o aplicativo volta à tela, no máximo uma vez a cada 30 segundos, e nunca consulta o site enquanto fica aberta."
 
 #. translators: %s: field label
 #, php-format
@@ -37140,7 +37140,7 @@ msgid "Edited with the profile fields above."
 msgstr "Editado com os campos do perfil acima."
 
 msgid "The user sees the same fields on the dashboard's Profile tab, on the site and in the app, one section per audience, and edits them under Edit Profile with the reregistration form's controls. A sensitive value is masked until revealed, an invalid value refuses the save with a message under the field, and an empty required field keeps its stored value. CPF and RF are shown but changed only by an administrator, and a field mapped to the name, phone, department, organization, notes or birth date is edited with the profile fields above it."
-msgstr "O usuário vê os mesmos campos na aba Perfil do painel, no site e no app, uma seção por público-alvo, e os edita em Editar Perfil com os controles do formulário de recadastramento. Um valor sensível fica mascarado até ser revelado, um valor inválido recusa o salvamento com uma mensagem abaixo do campo, e um campo obrigatório vazio mantém o valor guardado. CPF e RF aparecem, mas só um administrador os altera, e um campo ligado ao nome, telefone, departamento, organização, observações ou data de nascimento é editado com os campos do perfil acima dele."
+msgstr "O usuário vê os mesmos campos na aba Perfil do painel, no site e no aplicativo, uma seção por público-alvo, e os edita em Editar Perfil com os controles do formulário de recadastramento. Um valor sensível fica mascarado até ser revelado, um valor inválido recusa o salvamento com uma mensagem abaixo do campo, e um campo obrigatório vazio mantém o valor guardado. CPF e RF aparecem, mas só um administrador os altera, e um campo ligado ao nome, telefone, departamento, organização, observações ou data de nascimento é editado com os campos do perfil acima dele."
 
 #: includes/shortcodes/class-ffc-app-look.php
 msgid "Free Form Certificate: Public Design"
@@ -37151,11 +37151,11 @@ msgid "Free Form Certificate: Dark Mode"
 msgstr "Free Form Certificate: Modo Escuro"
 
 msgid "Release one more device change? The participant's current phone stops showing codes now."
-msgstr "Liberar mais uma troca de aparelho? O celular atual do participante deixa de mostrar códigos agora."
+msgstr "Liberar mais uma troca de celular? O celular atual do participante deixa de mostrar códigos agora."
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "In the app, the notification toggles are on the Preferences screen, in a Notifications section: \"Appointment reminder\", plus \"Date messages\" and \"Announcements from this site\" for an account that has the Messages tab. The app's Profile and Messages screens leave them out."
-msgstr "No app, as chaves de notificação ficam na tela Preferências, em uma seção Notificações: \"Lembrete de agendamento\", e também \"Mensagens por data\" e \"Comunicados deste site\" para uma conta que tem a aba Mensagens. As telas Perfil e Mensagens do app não as mostram."
+msgstr "No aplicativo, as chaves de notificação ficam na tela Preferências, em uma seção Notificações: \"Lembrete de agendamento\", e também \"Mensagens por data\" e \"Comunicados deste site\" para uma conta que tem a aba Mensagens. As telas Perfil e Mensagens do aplicativo não as mostram."
 
 #: includes/frontend/class-ffc-certificate-form-target.php
 msgid "This certificate form does not take the terminal. Turn it on in the form's Terminal tab."
@@ -37207,11 +37207,11 @@ msgstr "Não foi possível emitir o certificado. Mostre o código de novo."
 
 #: includes/frontend/class-ffc-certificate-form-target.php
 msgid "Certificate issued. It is in the app, under Certificates."
-msgstr "Certificado emitido. Ele está no app, em Certificados."
+msgstr "Certificado emitido. Ele está no aplicativo, em Certificados."
 
 #: includes/frontend/class-ffc-certificate-form-target.php
 msgid "You already have this certificate. Open the app, under Certificates, to download it."
-msgstr "Você já tem este certificado. Abra o app, em Certificados, para baixá-lo."
+msgstr "Você já tem este certificado. Abra o aplicativo, em Certificados, para baixá-lo."
 
 msgid "Fill from profile at the terminal"
 msgstr "Preencher do perfil no terminal"
@@ -37241,7 +37241,7 @@ msgid "Any account"
 msgstr "Qualquer conta"
 
 msgid "Anyone who shows the app QR receives the certificate, unless the deny list names them."
-msgstr "Quem mostrar o QR do app recebe o certificado, a menos que esteja na lista de bloqueados."
+msgstr "Quem mostrar o QR do aplicativo recebe o certificado, a menos que esteja na lista de bloqueados."
 
 msgid "At the terminal"
 msgstr "No terminal"
@@ -37286,10 +37286,10 @@ msgid "Required with no profile source: %s. Whoever lacks it has the attendance 
 msgstr "Obrigatório sem fonte no perfil: %s. Quem não tiver esse dado tem a presença registrada e recebe \"Complete seu certificado\"."
 
 msgid "The event terminal reads the QR in the participant's app and issues the certificate at once, from the profile. The form still accepts entries on the site."
-msgstr "O terminal do evento lê o QR do app do participante e emite o certificado na hora, com os dados do perfil. O formulário continua aceitando envio pelo site."
+msgstr "O terminal do evento lê o QR do aplicativo do participante e emite o certificado na hora, com os dados do perfil. O formulário continua aceitando envio pelo site."
 
 msgid "The form editor's Terminal tab lets an event terminal read the QR in the participant's app and issue the certificate at once, from the profile. The form still accepts entries on the site at the same time."
-msgstr "A aba Terminal do editor do formulário permite que o terminal do evento leia o QR do app do participante e emita o certificado na hora, com os dados do perfil. O formulário continua aceitando envio pelo site ao mesmo tempo."
+msgstr "A aba Terminal do editor do formulário permite que o terminal do evento leia o QR do aplicativo do participante e emita o certificado na hora, com os dados do perfil. O formulário continua aceitando envio pelo site ao mesmo tempo."
 
 msgid "The tab names each required field with no profile source. Whoever lacks it has the attendance recorded and receives \"Complete your certificate\". The certificate's code is fixed at that reading, and the certificate completed later keeps it, with the reading's time as its issue time. When the profile holds both an RF and a CPF, the RF is the one used. The side box shows the reading hours, the paired terminals and how many certificates the terminal issued."
 msgstr "A aba aponta cada campo obrigatório sem fonte no perfil. Quem não tiver esse dado tem a presença registrada e recebe \"Complete seu certificado\". O código do certificado fica fixado nessa leitura, e o certificado completado depois o mantém, com o horário da leitura como data de emissão. Quando o perfil tem RF e CPF, vale o RF. A caixa lateral mostra o horário de leitura, os terminais pareados e quantos certificados o terminal emitiu."
@@ -37315,7 +37315,7 @@ msgid "Complete your certificate: {{form_title}}"
 msgstr "Complete seu certificado: {{form_title}}"
 
 msgid "The link is open until {{closes_at}}. It is personal: it fills in your name and e-mail, so do not forward it. Once issued, the certificate is in the app, under Certificates."
-msgstr "O link fica aberto até {{closes_at}}. Ele é pessoal: preenche seu nome e e-mail, então não o encaminhe. Depois de emitido, o certificado fica no app, em Certificados."
+msgstr "O link fica aberto até {{closes_at}}. Ele é pessoal: preenche seu nome e e-mail, então não o encaminhe. Depois de emitido, o certificado fica no aplicativo, em Certificados."
 
 msgid "The terminal recorded your attendance for \"{{form_title}}\". To issue your certificate, fill in what your profile does not have: {{missing}}."
 msgstr "O terminal registrou sua presença em \"{{form_title}}\". Para emitir seu certificado, preencha o que falta no seu perfil: {{missing}}."
@@ -37327,10 +37327,10 @@ msgid "Your attendance is recorded"
 msgstr "Sua presença foi registrada"
 
 msgid "Your certificate was already issued. Open the app, under Certificates, to download it."
-msgstr "Seu certificado já foi emitido. Abra o app, em Certificados, para baixá-lo."
+msgstr "Seu certificado já foi emitido. Abra o aplicativo, em Certificados, para baixá-lo."
 
 msgid "A required field left without a value is completed by the participant on the phone, through a personal link sent by e-mail, which opens the form in the app when Site PWA is active. It opens the form for seven days after the reading, whatever its hours, without the GPS area or the password, which the terminal already proved; the ticket, the lists and the limits still apply."
-msgstr "Um campo obrigatório que fica sem valor é completado pelo participante no celular, por um link pessoal enviado por e-mail, que abre o formulário no app quando o Site PWA está ativo. Ele abre o formulário por sete dias depois da leitura, seja qual for o horário, sem a área de GPS nem a senha, que o terminal já comprovou; o ingresso, as listas e os limites continuam valendo."
+msgstr "Um campo obrigatório que fica sem valor é completado pelo participante no celular, por um link pessoal enviado por e-mail, que abre o formulário no aplicativo quando o Site PWA está ativo. Ele abre o formulário por sete dias depois da leitura, seja qual for o horário, sem a área de GPS nem a senha, que o terminal já comprovou; o ingresso, as listas e os limites continuam valendo."
 
 msgid "GPS location"
 msgstr "Local de GPS"
@@ -37397,7 +37397,7 @@ msgid "A paired terminal with no event to check in rests on Terminal without eve
 msgstr "Um terminal pareado sem evento para registrar fica em Terminal sem eventos: um cadeado, nenhuma leitura oferecida, e um código de participante lido ali é recusado, como num terminal não pareado. O cadeado no rodapé abre a área do operador; um QR code de operador abre então Configurar este terminal num terminal não pareado e o menu do operador num pareado."
 
 msgid "A terminal is a tablet or computer at the entrance that reads participants' presence codes. It never signs in with anyone's account, and it is always paired on the terminal itself. Unpaired, it rests on This terminal is not paired, an informational screen with the operator's lock in the footer. An operator who holds ffc_manage_audiences_terminals taps the lock and holds their operator QR code (More → Operator QR in the app) to the reader, or to the camera where allowed; Set up this terminal then pairs it By event, ticking up to 10 events and certificate forms, each open today or later within the next 7 days, or By place, choosing a GPS location of Settings → Geolocation it then follows. A name is optional, and Pair this terminal pairs it at once."
-msgstr "Um terminal é um tablet ou computador na entrada que lê os códigos de presença dos participantes. Ele nunca entra com a conta de ninguém e é sempre pareado no próprio terminal. Sem pareamento, ele fica em Este terminal não está pareado, uma tela informativa com o cadeado do operador no rodapé. Um operador com ffc_manage_audiences_terminals toca no cadeado e mostra seu QR code de operador (Mais → QR do operador no app) ao leitor, ou à câmera onde permitido; Configurar este terminal então o pareia Por evento, marcando até 10 eventos e formulários de certificado, cada um aberto hoje ou depois, dentro dos próximos 7 dias, ou Por local, escolhendo um local de GPS de Configurações → Geolocalização, que ele passa a seguir. O nome é opcional, e Parear este terminal o pareia na hora."
+msgstr "Um terminal é um tablet ou computador na entrada que lê os códigos de presença dos participantes. Ele nunca entra com a conta de ninguém e é sempre pareado no próprio terminal. Sem pareamento, ele fica em Este terminal não está pareado, uma tela informativa com o cadeado do operador no rodapé. Um operador com ffc_manage_audiences_terminals toca no cadeado e mostra seu QR code de operador (Mais → QR do operador no aplicativo) ao leitor, ou à câmera onde permitido; Configurar este terminal então o pareia Por evento, marcando até 10 eventos e formulários de certificado, cada um aberto hoje ou depois, dentro dos próximos 7 dias, ou Por local, escolhendo um local de GPS de Configurações → Geolocalização, que ele passa a seguir. O nome é opcional, e Parear este terminal o pareia na hora."
 
 msgid "A terminal is paired only with a valid operator QR code; no code is typed on it, so nothing can be guessed there."
 msgstr "Um terminal só é pareado com um QR code de operador válido; nenhum código é digitado nele, então nada pode ser adivinhado ali."
@@ -37418,7 +37418,7 @@ msgid "Crosses %1$s: it starts when that one closes, at %2$s."
 msgstr "Cruza com %1$s: entra quando ele fechar, às %2$s."
 
 msgid "Each item on the setup screen says whether it is an event or a certificate form, when it runs and where; one whose hours cross an earlier one says it waits for that one to close. A pairing code is still made and spent on the site, so the limits, the activity log and the terminal's attribution to that operator are kept, but no code is ever shown and none can be typed. The operator code lasts until the end of its two-minute window: if it expires before the choice is made, hold a fresh one to the reader and the choices stay. My terminals in the app has Change events on each terminal paired by event, which the terminal picks up within a minute; a terminal paired to a place shows the place it follows instead. During a check-in window the terminal shows only the item it checks in now, and whether its organiser has opened check-in; between windows it shows the next one and when its check-in opens."
-msgstr "Cada item da tela de configuração diz se é um evento ou um formulário de certificado, quando acontece e onde; um cujo horário cruza com um anterior diz que espera aquele fechar. Um código de pareamento ainda é criado e gasto no site, então os limites, o registro de atividades e a atribuição do terminal àquele operador se mantêm, mas nenhum código é mostrado nem pode ser digitado. O código de operador dura até o fim de sua janela de dois minutos: se expirar antes da escolha, mostre um novo ao leitor e as escolhas ficam. Meus terminais, no app, tem Alterar eventos em cada terminal pareado por evento, que o terminal recebe em até um minuto; um terminal pareado a um local mostra o local que segue. Durante uma janela de check-in o terminal mostra só o item que registra agora, e se o organizador abriu o check-in; entre janelas mostra o próximo e quando seu check-in abre."
+msgstr "Cada item da tela de configuração diz se é um evento ou um formulário de certificado, quando acontece e onde; um cujo horário cruza com um anterior diz que espera aquele fechar. Um código de pareamento ainda é criado e gasto no site, então os limites, o registro de atividades e a atribuição do terminal àquele operador se mantêm, mas nenhum código é mostrado nem pode ser digitado. O código de operador dura até o fim de sua janela de dois minutos: se expirar antes da escolha, mostre um novo ao leitor e as escolhas ficam. Meus terminais, no aplicativo, tem Alterar eventos em cada terminal pareado por evento, que o terminal recebe em até um minuto; um terminal pareado a um local mostra o local que segue. Durante uma janela de check-in o terminal mostra só o item que registra agora, e se o organizador abriu o check-in; entre janelas mostra o próximo e quando seu check-in abre."
 
 msgid "Every pairing, refusal and ended terminal is written to the activity log, never with a code or the token. An operator sees the terminals they paired; an administrator sees all of them."
 msgstr "Todo pareamento, recusa e terminal encerrado vai para o registro de atividades, nunca com um código ou o token. Um operador vê os terminais que pareou; um administrador vê todos."
@@ -37457,7 +37457,7 @@ msgid "Pair by"
 msgstr "Parear por"
 
 msgid "Scheduling → Terminals (Presence terminals) lists the active terminals, and those that ended in the last 7 days, for whoever holds ffc_manage_audiences_terminals: an operator sees the terminals they paired, an administrator all of them. Cards count the terminals online (seen in the last two minutes) and offline, today's terminal readings and the readings in the queue. Each row shows the terminal's queue (one event, or how many, with the place when they all share one), the event it checks in now, who paired it and when, when it was last seen (now, minutes ago, or the date), its readings and how many it holds unsent, and its state as a pill: Online, Offline, Ended automatically, or Revoked by whoever ended it. Edit queue changes the events of a terminal paired by event under the same rules as the app; a terminal paired to a place shows Follows, the place and how many items the place holds now instead. Revoke stops a terminal after a confirmation on the screen, the next time it connects. Terminals are paired on the terminal itself, never from this screen."
-msgstr "Agendamento → Terminais (Terminais de presença) lista os terminais ativos, e os encerrados nos últimos 7 dias, para quem tem ffc_manage_audiences_terminals: um operador vê os terminais que pareou, um administrador vê todos. Cartões contam os terminais online (vistos nos últimos dois minutos) e offline, as leituras de terminal de hoje e as leituras na fila. Cada linha mostra a fila do terminal (um evento, ou quantos, com o local quando todos têm o mesmo), o evento que registra agora, quem o pareou e quando, quando foi visto pela última vez (agora, minutos atrás, ou a data), suas leituras e quantas guarda sem enviar, e seu estado como etiqueta: Online, Offline, Encerrado automaticamente, ou Revogado por quem o encerrou. Editar fila altera os eventos de um terminal pareado por evento com as mesmas regras do app; um terminal pareado a um local mostra Segue, o local e quantos itens o local tem agora. Revogar para um terminal após uma confirmação na tela, na próxima vez que ele se conectar. Terminais são pareados no próprio terminal, nunca nesta tela."
+msgstr "Agendamento → Terminais (Terminais de presença) lista os terminais ativos, e os encerrados nos últimos 7 dias, para quem tem ffc_manage_audiences_terminals: um operador vê os terminais que pareou, um administrador vê todos. Cartões contam os terminais online (vistos nos últimos dois minutos) e offline, as leituras de terminal de hoje e as leituras na fila. Cada linha mostra a fila do terminal (um evento, ou quantos, com o local quando todos têm o mesmo), o evento que registra agora, quem o pareou e quando, quando foi visto pela última vez (agora, minutos atrás, ou a data), suas leituras e quantas guarda sem enviar, e seu estado como etiqueta: Online, Offline, Encerrado automaticamente, ou Revogado por quem o encerrou. Editar fila altera os eventos de um terminal pareado por evento com as mesmas regras do aplicativo; um terminal pareado a um local mostra Segue, o local e quantos itens o local tem agora. Revogar para um terminal após uma confirmação na tela, na próxima vez que ele se conectar. Terminais são pareados no próprio terminal, nunca nesta tela."
 
 msgid "Terminal ended. An operator pairs it again at the lock."
 msgstr "Terminal encerrado. Um operador o pareia de novo pelo cadeado."
@@ -37472,7 +37472,7 @@ msgid "The paired terminal receives a token of its own, kept on the site only as
 msgstr "O terminal pareado recebe um token próprio, guardado no site só como hash. Ele funciona apenas para aqueles eventos, para duas horas depois do fim do último e pode ser encerrado a qualquer momento. Ele é atribuído ao operador que o configurou."
 
 msgid "The terminal opens at the site's address followed by /terminal/ (on a site without pretty permalinks, the home page with ?ffc_terminal=1 added), outside the theme and with no login. The browser can install it as an app of its own, full screen and turning with the tablet, apart from the participants' app: the operator's setup is what binds it, never an account. Search engines are told not to list either address, and no cache keeps them. In the app, More → My terminals lists the active terminals with when each last synced and until when it works, and ends one after a confirmation on the screen; More → Operator QR shows the operator's unlock code, renewed before it expires."
-msgstr "O terminal abre no endereço do site seguido de /terminal/ (num site sem links permanentes amigáveis, a página inicial com ?ffc_terminal=1), fora do tema e sem login. O navegador pode instalá-lo como um app próprio, em tela cheia e girando com o tablet, separado do app dos participantes: é a configuração do operador que o vincula, nunca uma conta. Os buscadores são avisados para não listar nenhum dos dois endereços, e nenhum cache os guarda. No app, Mais → Meus terminais lista os terminais ativos com a última sincronização de cada um e até quando funciona, e encerra um após uma confirmação na tela; Mais → QR do operador mostra o código de desbloqueio do operador, renovado antes de expirar."
+msgstr "O terminal abre no endereço do site seguido de /terminal/ (num site sem links permanentes amigáveis, a página inicial com ?ffc_terminal=1), fora do tema e sem login. O navegador pode instalá-lo como um aplicativo próprio, em tela cheia e girando com o tablet, separado do aplicativo dos participantes: é a configuração do operador que o vincula, nunca uma conta. Os buscadores são avisados para não listar nenhum dos dois endereços, e nenhum cache os guarda. No aplicativo, Mais → Meus terminais lista os terminais ativos com a última sincronização de cada um e até quando funciona, e encerra um após uma confirmação na tela; Mais → QR do operador mostra o código de desbloqueio do operador, renovado antes de expirar."
 
 msgid "This terminal is no longer paired. An operator pairs it again at the lock."
 msgstr "Este terminal não está mais pareado. Um operador o pareia de novo pelo cadeado."
@@ -37502,7 +37502,7 @@ msgid "Follows %s: what is created for this place joins on its own, and what end
 msgstr "Segue %s: o que for criado para este local entra sozinho, e o que terminar sai."
 
 msgid "The operator menu has two columns: the actions and the device check on one side, and on the other the events on this terminal, soonest first, with the one checking in now marked Now. An operator who holds ffc_manage_audiences_terminals, or an administrator, may change them there, whoever paired the terminal: Remove takes an event out after a second tap, and Add event offers By event, the events the terminal can take, or By place, a GPS location and what it holds: Follow this place makes the terminal follow that place from then on, without ending it. The rules are those of the app's Change events, a refusal says why on the screen, and the change is written to the activity log in that operator's name. Anyone else who may check people in sees the events without changing them. A terminal paired to a place shows the place it follows instead, with no Remove or Add event, since its events are the place's."
-msgstr "O menu do operador tem duas colunas: as ações e a verificação do aparelho de um lado, e do outro os eventos deste terminal, do mais próximo ao mais distante, com o que registra agora marcado Agora. Um operador com ffc_manage_audiences_terminals, ou um administrador, pode alterá-los ali, seja quem for que pareou o terminal: Remover tira um evento após um segundo toque, e Adicionar evento oferece Por evento, os eventos que o terminal pode receber, ou Por local, um local de GPS e o que ele tem: Seguir este local faz o terminal seguir esse local dali em diante, sem encerrá-lo. As regras são as de Alterar eventos do app, uma recusa diz o motivo na tela, e a alteração vai para o registro de atividades em nome desse operador. Quem mais pode registrar presença vê os eventos sem alterá-los. Um terminal pareado a um local mostra o local que segue, sem Remover nem Adicionar evento, pois seus eventos são os do local."
+msgstr "O menu do operador tem duas colunas: as ações e a verificação do aparelho de um lado, e do outro os eventos deste terminal, do mais próximo ao mais distante, com o que registra agora marcado Agora. Um operador com ffc_manage_audiences_terminals, ou um administrador, pode alterá-los ali, seja quem for que pareou o terminal: Remover tira um evento após um segundo toque, e Adicionar evento oferece Por evento, os eventos que o terminal pode receber, ou Por local, um local de GPS e o que ele tem: Seguir este local faz o terminal seguir esse local dali em diante, sem encerrá-lo. As regras são as de Alterar eventos do aplicativo, uma recusa diz o motivo na tela, e a alteração vai para o registro de atividades em nome desse operador. Quem mais pode registrar presença vê os eventos sem alterá-los. Um terminal pareado a um local mostra o local que segue, sem Remover nem Adicionar evento, pois seus eventos são os do local."
 
 msgid "Add by"
 msgstr "Adicionar por"
@@ -37674,7 +37674,7 @@ msgid "Have your ticket code ready: the terminal asks for it before the QR."
 msgstr "Tenha o código do seu ingresso em mãos: o terminal pede antes do QR."
 
 msgid "In the app, the form shows under Presence for everyone the terminal would accept, over the same 7 days, with the code ready for its day; a form that checks a deny or allow list shows only to whom it lets in, and one whose certificate was already issued shows as recorded. A form with a ticket says to have the code ready."
-msgstr "No app, o formulário aparece em Presença para todos que o terminal aceitaria, nos mesmos 7 dias, com o código pronto para o seu dia; um formulário que confere lista de bloqueados ou de permitidos aparece só para quem ele deixa entrar, e um cujo certificado já foi emitido aparece como registrado. Um formulário com ingresso avisa para ter o código em mãos."
+msgstr "No aplicativo, o formulário aparece em Presença para todos que o terminal aceitaria, nos mesmos 7 dias, com o código pronto para o seu dia; um formulário que confere lista de bloqueados ou de permitidos aparece só para quem ele deixa entrar, e um cujo certificado já foi emitido aparece como registrado. Um formulário com ingresso avisa para ter o código em mãos."
 
 msgid "Attendance recorded. Complete it until %s to receive the certificate."
 msgstr "Presença registrada. Complete até %s para receber o certificado."
@@ -37689,10 +37689,10 @@ msgid "Fill in the missing data"
 msgstr "Preencher os dados que faltam"
 
 msgid "In the app, the Certificates screen lists it under To complete, with the fields still missing and the date the link closes, and its button opens the form on that screen, filled from the profile, so the form needs no page of its own. The CPF/RF the profile holds is shown masked, and it and every other field the profile answers are locked; only what is missing is left to fill. The certificate carries the full number. Home lists it under Pending, and the e-mail links to the same screen, so a lost e-mail does not lose the certificate. Without the app, the e-mail links to the form's page, when one is published. A person who showed the QR in the app does not need to look for it: once the terminal reads the code, the app opens Certificates when the certificate was issued, or the form to complete when data is missing."
-msgstr "No app, a tela Certificados o lista em Para completar, com os campos que ainda faltam e a data em que o link fecha, e seu botão abre o formulário nessa mesma tela, preenchido pelo perfil, de modo que o formulário não precisa de uma página própria. O CPF/RF do perfil aparece mascarado, e ele e todo campo que o perfil responde ficam travados; só o que falta fica para preencher. O certificado leva o número completo. O Início o lista em Pendências, e o e-mail leva à mesma tela, de modo que um e-mail perdido não perde o certificado. Sem o app, o e-mail leva à página do formulário, quando houver uma publicada. Quem mostrou o QR no app não precisa procurá-lo: assim que o terminal lê o código, o app abre Certificados quando o certificado foi emitido, ou o formulário para completar quando falta algum dado."
+msgstr "No aplicativo, a tela Certificados o lista em Para completar, com os campos que ainda faltam e a data em que o link fecha, e seu botão abre o formulário nessa mesma tela, preenchido pelo perfil, de modo que o formulário não precisa de uma página própria. O CPF/RF do perfil aparece mascarado, e ele e todo campo que o perfil responde ficam travados; só o que falta fica para preencher. O certificado leva o número completo. O Início o lista em Pendências, e o e-mail leva à mesma tela, de modo que um e-mail perdido não perde o certificado. Sem o aplicativo, o e-mail leva à página do formulário, quando houver uma publicada. Quem mostrou o QR no aplicativo não precisa procurá-lo: assim que o terminal lê o código, o aplicativo abre Certificados quando o certificado foi emitido, ou o formulário para completar quando falta algum dado."
 
 msgid "Attendance recorded. The certificate reaches your app when the terminal syncs."
-msgstr "Presença registrada. O certificado chega ao seu app quando o terminal sincronizar."
+msgstr "Presença registrada. O certificado chega ao seu aplicativo quando o terminal sincronizar."
 
 msgid "Organisers: restore the terminal's connection. Participants: use the form page projected at the event."
 msgstr "Organização: restabeleça a conexão do terminal. Participantes: usem a página do formulário projetada no evento."
@@ -37710,7 +37710,7 @@ msgid "This form asks for a ticket, which the terminal checks with the site, and
 msgstr "Este formulário pede ingresso, que o terminal confere com o site, e o terminal está offline."
 
 msgid "Offline, a form without a ticket keeps each reading with its time and tells the person the certificate reaches the app when the terminal syncs. A form with a ticket shows Reading paused instead, with the reason in the operator menu too, and asks participants to use the form page projected at the event; reading resumes on its own when the connection returns."
-msgstr "Offline, um formulário sem ingresso guarda cada leitura com o seu horário e avisa a pessoa que o certificado chega ao app quando o terminal sincronizar. Um formulário com ingresso mostra Leitura pausada, com o motivo também no menu do operador, e indica aos participantes a página do formulário projetada no evento; a leitura volta sozinha quando a conexão retorna."
+msgstr "Offline, um formulário sem ingresso guarda cada leitura com o seu horário e avisa a pessoa que o certificado chega ao aplicativo quando o terminal sincronizar. Um formulário com ingresso mostra Leitura pausada, com o motivo também no menu do operador, e indica aos participantes a página do formulário projetada no evento; a leitura volta sozinha quando a conexão retorna."
 
 msgid "Certificate on the spot"
 msgstr "Certificado na hora"
@@ -37729,7 +37729,7 @@ msgstr "No dia de um formulário de certificado que o terminal do evento lê, a 
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "In the app's bottom bar, Certificates shows how many certificates were issued since the person last opened that screen, counting the last 7 days at most and up to 9+; opening the screen clears it."
-msgstr "Na barra inferior do app, Certificados mostra quantos certificados foram emitidos desde a última vez que a pessoa abriu essa tela, contando no máximo os últimos 7 dias e até 9+; abrir a tela zera o número."
+msgstr "Na barra inferior do aplicativo, Certificados mostra quantos certificados foram emitidos desde a última vez que a pessoa abriu essa tela, contando no máximo os últimos 7 dias e até 9+; abrir a tela zera o número."
 
 #: includes/shortcodes/class-ffc-agenda-app-screen.php
 msgid "At the entrance, show your QR to the terminal. The certificate is issued on the spot and appears in Certificates."
@@ -37753,7 +37753,7 @@ msgstr "Depois que o terminal lê o QR, o card leva para Certificados: uma leitu
 
 #: includes/settings/views/documentation/forms-at-events.php
 msgid "A certificate form can be handed out at an event in two ways, and both work at the same time: the form's page projected for the room, or a terminal at the entrance that reads the QR in each participant's app. A person receives one certificate per form either way."
-msgstr "Um formulário de certificado pode ser entregue em um evento de dois jeitos, e os dois funcionam ao mesmo tempo: a página do formulário projetada para a sala, ou um terminal na entrada que lê o QR no app de cada participante. Por qualquer um dos caminhos, cada pessoa recebe um certificado por formulário."
+msgstr "Um formulário de certificado pode ser entregue em um evento de dois jeitos, e os dois funcionam ao mesmo tempo: a página do formulário projetada para a sala, ou um terminal na entrada que lê o QR no aplicativo de cada participante. Por qualquer um dos caminhos, cada pessoa recebe um certificado por formulário."
 
 #: includes/settings/views/documentation/forms-at-events.php
 msgid "A phone with a browser"
@@ -37761,7 +37761,7 @@ msgstr "Um celular com navegador"
 
 #: includes/settings/views/documentation/forms-at-events.php
 msgid "A tablet at the entrance reads the presence QR in the participant's app and issues the certificate at once, from the profile: no typing, and the GPS area and password do not apply, since standing at the terminal proves both. An operator sets the terminal up on the terminal itself, By event, ticking the events and certificate forms of the next 7 days, or By place, choosing a GPS location it then follows. It needs the participant's app activated on their phone; a field the profile cannot fill is completed later on the phone."
-msgstr "Um tablet na entrada lê o QR de presença no app do participante e emite o certificado na hora, a partir do perfil: sem digitar nada, e a área de GPS e a senha não se aplicam, porque estar diante do terminal já prova as duas coisas. Um operador configura o terminal no próprio terminal, Por evento, marcando os eventos e formulários de certificado dos próximos 7 dias, ou Por local, escolhendo um local de GPS que ele passa a seguir. É preciso que o participante tenha o app ativado no celular; um campo que o perfil não preenche é completado depois, no celular."
+msgstr "Um tablet na entrada lê o QR de presença no aplicativo do participante e emite o certificado na hora, a partir do perfil: sem digitar nada, e a área de GPS e a senha não se aplicam, porque estar diante do terminal já prova as duas coisas. Um operador configura o terminal no próprio terminal, Por evento, marcando os eventos e formulários de certificado dos próximos 7 dias, ou Por local, escolhendo um local de GPS que ele passa a seguir. É preciso que o participante tenha o aplicativo ativado no celular; um campo que o perfil não preenche é completado depois, no celular."
 
 #: includes/settings/views/documentation/forms-at-events.php
 msgid "Certificates at an event"
@@ -37809,7 +37809,7 @@ msgstr "Estar diante do terminal"
 
 #: includes/settings/views/documentation/forms-at-events.php
 msgid "The app, activated on their phone"
-msgstr "O app, ativado no celular"
+msgstr "O aplicativo, ativado no celular"
 
 #: includes/settings/views/documentation/forms-at-events.php
 msgid "The event terminal"
@@ -37829,7 +37829,7 @@ msgstr "A página do formulário projetada"
 
 #: includes/settings/views/documentation/forms-at-events.php
 msgid "The projected page is also the way in for anyone without the app, and the fallback when a terminal that asks for a ticket loses its connection: it pauses and points participants to the page."
-msgstr "A página projetada também é o caminho para quem não tem o app, e a alternativa quando um terminal que pede ingresso perde a conexão: ele pausa e indica a página aos participantes."
+msgstr "A página projetada também é o caminho para quem não tem o aplicativo, e a alternativa quando um terminal que pede ingresso perde a conexão: ele pausa e indica a página aos participantes."
 
 #: includes/settings/views/documentation/forms-at-events.php
 msgid "Typed into the form"
@@ -37888,10 +37888,10 @@ msgid "New code in %s"
 msgstr "Novo código em %s"
 
 msgid "In the app on iPhone or iPad: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App."
-msgstr "No app no iPhone ou iPad: Ajustes → Privacidade e Segurança → Serviços de Localização → Sites do Safari → Durante o Uso do App."
+msgstr "No aplicativo no iPhone ou iPad: Ajustes → Privacidade e Segurança → Serviços de Localização → Sites do Safari → Durante o Uso do App."
 
 msgid "In the app on Android: touch and hold the app's icon → App info → Permissions (or Site settings) → Location → Allow."
-msgstr "No app no Android: toque e segure o ícone do app → Informações do app → Permissões (ou Configurações do site) → Localização → Permitir."
+msgstr "No aplicativo no Android: toque e segure o ícone do aplicativo → Informações do app → Permissões (ou Configurações do site) → Localização → Permitir."
 
 msgid "To read presence codes with this device's camera, tap Use the camera. The browser asks once: choose Allow. A connected reader works without it."
 msgstr "Para ler os códigos de presença com a câmera deste aparelho, toque em Usar a câmera. O navegador pergunta uma vez: escolha Permitir. Um leitor conectado funciona sem ela."
@@ -37906,25 +37906,25 @@ msgid "On a computer: click the padlock in the address bar → Site settings →
 msgstr "No computador: clique no cadeado na barra de endereço → Configurações do site → Câmera → Permitir."
 
 msgid "In the app on iPhone or iPad: Settings → Apps → Safari → Camera → Allow."
-msgstr "No app no iPhone ou iPad: Ajustes → Apps → Safari → Câmera → Permitir."
+msgstr "No aplicativo no iPhone ou iPad: Ajustes → Apps → Safari → Câmera → Permitir."
 
 msgid "In the app on Android: touch and hold the app's icon → App info → Permissions (or Site settings) → Camera → Allow."
-msgstr "No app no Android: toque e segure o ícone do app → Informações do app → Permissões (ou Configurações do site) → Câmera → Permitir."
+msgstr "No aplicativo no Android: toque e segure o ícone do aplicativo → Informações do app → Permissões (ou Configurações do site) → Câmera → Permitir."
 
 msgid "The camera starts by itself only once the browser allows it. Until then the terminal says why it wants the camera and waits for Use the camera, so the browser's question comes after a reason; a refused camera shows where to allow it again on that device, in a browser tab or in the installed app."
-msgstr "A câmera só liga sozinha depois que o navegador a permite. Até lá, o terminal diz por que precisa da câmera e espera o toque em Usar a câmera, para que a pergunta do navegador venha depois de um motivo; uma câmera recusada mostra onde permiti-la de novo naquele aparelho, numa aba do navegador ou no app instalado."
+msgstr "A câmera só liga sozinha depois que o navegador a permite. Até lá, o terminal diz por que precisa da câmera e espera o toque em Usar a câmera, para que a pergunta do navegador venha depois de um motivo; uma câmera recusada mostra onde permiti-la de novo naquele aparelho, numa aba do navegador ou no aplicativo instalado."
 
 msgid "Installed app"
-msgstr "App instalado"
+msgstr "Aplicativo instalado"
 
 msgid "Browser tab"
 msgstr "Aba do navegador"
 
 msgid "Turn on Settings → Privacy & Security → Location Services, then set Safari Websites to \"While Using the App\". Close the app and open it again."
-msgstr "Ative Ajustes → Privacidade e Segurança → Serviços de Localização e defina Sites do Safari como \"Durante o Uso do App\". Feche o app e abra de novo."
+msgstr "Ative Ajustes → Privacidade e Segurança → Serviços de Localização e defina Sites do Safari como \"Durante o Uso do App\". Feche o aplicativo e abra de novo."
 
 msgid "Turn on the phone's Location in the quick settings. Then touch and hold the app's icon → App info → Permissions (or Site settings) → Location → Allow, and open the app again."
-msgstr "Ative a Localização do celular nas configurações rápidas. Depois toque e segure o ícone do app → Informações do app → Permissões (ou Configurações do site) → Localização → Permitir, e abra o app de novo."
+msgstr "Ative a Localização do celular nas configurações rápidas. Depois toque e segure o ícone do aplicativo → Informações do app → Permissões (ou Configurações do site) → Localização → Permitir, e abra o aplicativo de novo."
 
 msgid "Device test"
 msgstr "Teste do aparelho"
@@ -37936,7 +37936,7 @@ msgid "Test this device"
 msgstr "Testar este aparelho"
 
 msgid "Inside the app the test is one tap away: Preferences has a Device test section whose Test this device opens it in the app's own frame when Site PWA can draw the verification page. A Mode row says whether the test runs in the installed app or in a browser tab, and a blocked location's help names the app's own settings there, since the app has no address bar."
-msgstr "Dentro do app o teste fica a um toque: Preferências tem a seção Teste do aparelho, cujo botão Testar este aparelho o abre no próprio app quando o Site PWA consegue desenhar a página de verificação. Uma linha Modo diz se o teste roda no app instalado ou numa aba do navegador, e a ajuda de uma localização bloqueada indica as configurações do próprio app nesse caso, já que o app não tem barra de endereço."
+msgstr "Dentro do aplicativo o teste fica a um toque: Preferências tem a seção Teste do aparelho, cujo botão Testar este aparelho o abre no próprio aplicativo quando o Site PWA consegue desenhar a página de verificação. Uma linha Modo diz se o teste roda no aplicativo instalado ou numa aba do navegador, e a ajuda de uma localização bloqueada indica as configurações do próprio aplicativo nesse caso, já que o aplicativo não tem barra de endereço."
 
 msgid "This CPF or RF belongs to more than one account. Ask an administrator."
 msgstr "Este CPF ou RF está em mais de uma conta. Procure um administrador."
@@ -37948,7 +37948,7 @@ msgid "Signing in with a CPF or an RF:"
 msgstr "Entrar com CPF ou RF:"
 
 msgid "the login, on the site and in the Site PWA app, and \"Lost your password?\" accept a CPF or an RF, with or without its mask, where they ask for a username. The account is the one the identifier belongs to in the user profiles or the certificate submissions. When one CPF or RF belongs to more than one account, the password decides which one signs in; if more than one of them takes that password, the login says the CPF or RF belongs to more than one account and asks the person to contact an administrator, and the same happens on \"Lost your password?\". Identity Resolution lists those accounts."
-msgstr "o login, no site e no app do Site PWA, e o \"Perdeu a senha?\" aceitam CPF ou RF, com ou sem máscara, onde pedem o nome de usuário. A conta é aquela a que o identificador pertence nos perfis de usuário ou nas submissões de certificados. Quando um CPF ou RF pertence a mais de uma conta, a senha decide qual delas entra; se mais de uma aceitar essa senha, o login informa que o CPF ou RF está em mais de uma conta e pede para procurar um administrador, e o mesmo acontece no \"Perdeu a senha?\". A Resolução de Identidade lista essas contas."
+msgstr "o login, no site e no aplicativo do Site PWA, e o \"Perdeu a senha?\" aceitam CPF ou RF, com ou sem máscara, onde pedem o nome de usuário. A conta é aquela a que o identificador pertence nos perfis de usuário ou nas submissões de certificados. Quando um CPF ou RF pertence a mais de uma conta, a senha decide qual delas entra; se mais de uma aceitar essa senha, o login informa que o CPF ou RF está em mais de uma conta e pede para procurar um administrador, e o mesmo acontece no \"Perdeu a senha?\". A Resolução de Identidade lista essas contas."
 
 msgid "Complete your details"
 msgstr "Complete seus dados"
@@ -37991,10 +37991,10 @@ msgid "Your details are complete."
 msgstr "Seus dados estão completos."
 
 msgid "Details asked for in the app:"
-msgstr "Dados pedidos no app:"
+msgstr "Dados pedidos no aplicativo:"
 
 msgid "with the Site PWA plugin, a person whose full name, CPF or RF, or unit of assignment is missing fills them in on a \"Complete your details\" screen before any other app screen opens. A name equal to the login counts as missing, and a CPF or an RF is enough. The values are the ones the reregistration keeps, so a reregistration or an import completes them too, and no campaign has to be open. A CPF or RF is written only while the account has neither, and refused when it belongs to another account; after that only an administrator changes it. The e-mail is shown masked, for reference. FFC Administrators are never asked."
-msgstr "com o plugin Site PWA, quem não tem nome completo, CPF ou RF, ou unidade de lotação preenche esses dados na tela \"Complete seus dados\" antes de abrir qualquer outra tela do app. Um nome igual ao login conta como ausente, e um CPF ou um RF basta. Os valores são os que o recadastramento guarda, então um recadastramento ou uma importação também os completa, e nenhuma campanha precisa estar aberta. O CPF ou RF só é gravado enquanto a conta não tem nenhum dos dois, e é recusado quando pertence a outra conta; depois disso, só um administrador o altera. O e-mail aparece mascarado, para consulta. Administradores do FFC nunca são solicitados."
+msgstr "com o plugin Site PWA, quem não tem nome completo, CPF ou RF, ou unidade de lotação preenche esses dados na tela \"Complete seus dados\" antes de abrir qualquer outra tela do aplicativo. Um nome igual ao login conta como ausente, e um CPF ou um RF basta. Os valores são os que o recadastramento guarda, então um recadastramento ou uma importação também os completa, e nenhuma campanha precisa estar aberta. O CPF ou RF só é gravado enquanto a conta não tem nenhum dos dois, e é recusado quando pertence a outra conta; depois disso, só um administrador o altera. O e-mail aparece mascarado, para consulta. Administradores do FFC nunca são solicitados."
 
 #: includes/settings/views/documentation/feature-reregistration.php
 msgid "In the acknowledgment text, a field key between double braces, such as {{unidade_exercicio}}, shows what the member has in that field and follows it as they edit; a key the form does not have stays as written."
@@ -38002,7 +38002,7 @@ msgstr "No texto do termo de ciência, a chave de um campo entre chaves duplas, 
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "Already have an account? Open the app and show your presence QR code."
-msgstr "Já tem conta? Abra o app e mostre o seu QR de presença."
+msgstr "Já tem conta? Abra o aplicativo e mostre o seu QR de presença."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "Check-in for this event is not open now. Ask the event operator."
@@ -38018,7 +38018,7 @@ msgstr "Preencha nome, e-mail e CPF e crie uma senha."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "I don't have the app"
-msgstr "Não tenho o app"
+msgstr "Não tenho o aplicativo"
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "Point the camera at the code beside this text."
@@ -38044,11 +38044,11 @@ msgstr "O código muda a cada 30 s. Volta à leitura em %s."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "The terminal that showed this code was ended. Ask the event operator."
-msgstr "O totem que mostrou este código foi encerrado. Procure o operador do evento."
+msgstr "O terminal que mostrou este código foi encerrado. Procure o operador do evento."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "The terminal's code changes every few seconds and works only at the event, while check-in is open."
-msgstr "O código do totem muda a cada poucos segundos e só vale no evento, enquanto o check-in está aberto."
+msgstr "O código do terminal muda a cada poucos segundos e só vale no evento, enquanto o check-in está aberto."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This code cannot be used"
@@ -38056,23 +38056,23 @@ msgstr "Este código não pode ser usado"
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This code comes from a terminal the site does not know. Read the code on the terminal again."
-msgstr "Este código vem de um totem que o site não conhece. Leia o código do totem de novo."
+msgstr "Este código vem de um terminal que o site não conhece. Leia o código do terminal de novo."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This code expired. Read the code on the terminal again."
-msgstr "Este código venceu. Leia o código do totem de novo."
+msgstr "Este código venceu. Leia o código do terminal de novo."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This code is dated in the future. Read the code on the terminal again."
-msgstr "Este código está com data no futuro. Leia o código do totem de novo."
+msgstr "Este código está com data no futuro. Leia o código do terminal de novo."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This code is for an event the terminal does not serve."
-msgstr "Este código é de um evento que o totem não atende."
+msgstr "Este código é de um evento que o terminal não atende."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This code was not made by the terminal it names."
-msgstr "Este código não foi gerado pelo totem que ele indica."
+msgstr "Este código não foi gerado pelo terminal que ele indica."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This event does not take sign-up on site. Ask the event operator."
@@ -38080,11 +38080,11 @@ msgstr "Este evento não aceita cadastro no local. Procure o operador do evento.
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This is not a key the site can use. Reload the terminal and try again."
-msgstr "Esta não é uma chave que o site possa usar. Recarregue o totem e tente de novo."
+msgstr "Esta não é uma chave que o site possa usar. Recarregue o terminal e tente de novo."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "This is not a sign-up code. Read the code on the terminal again."
-msgstr "Este não é um código de cadastro. Leia o código do totem de novo."
+msgstr "Este não é um código de cadastro. Leia o código do terminal de novo."
 
 #: includes/admin/class-ffc-form-editor-terminal-metabox.php
 msgid "Accepts on-site sign-up"
@@ -38108,7 +38108,7 @@ msgstr "Escolha uma senha de pelo menos %d caracteres."
 
 #: includes/frontend/class-ffc-shortcodes.php
 msgid "Fill in the form and choose a password: submitting it creates your account and issues your certificate, which you then find in the app."
-msgstr "Preencha o formulário e escolha uma senha: ao enviar, sua conta é criada e seu certificado é emitido, e você o encontra no app."
+msgstr "Preencha o formulário e escolha uma senha: ao enviar, sua conta é criada e seu certificado é emitido, e você o encontra no aplicativo."
 
 #: includes/frontend/class-ffc-shortcodes.php
 msgid "If you already have an account, it is used instead and the password is not changed: we send you a link to set a new one."
@@ -38126,11 +38126,11 @@ msgstr "Se não lembra a senha, use o link que enviamos para o e-mail da conta p
 
 #: includes/frontend/submission/class-ffc-success-responder.php
 msgid "Open the app"
-msgstr "Abrir o app"
+msgstr "Abrir o aplicativo"
 
 #: includes/admin/class-ffc-form-editor-terminal-metabox.php
 msgid "Opens only from the terminal"
-msgstr "Abre somente pelo totem"
+msgstr "Abre somente pelo terminal"
 
 #: includes/admin/class-ffc-form-editor-terminal-metabox.php
 msgid "The form sits on no page, so the phone opens it on the Event Sign-up page the plugin manages."
@@ -38154,7 +38154,7 @@ msgstr "O formulário precisa de um campo de CPF/RF e de um campo de e-mail: é 
 
 #: includes/admin/class-ffc-form-editor-terminal-metabox.php
 msgid "The terminal also shows a code for people without the app: their phone opens this form, and submitting it creates their account with the password they choose. Someone who already has an account receives a link to set a new password instead."
-msgstr "O totem também mostra um código para quem não tem o app: o celular abre este formulário, e o envio cria a conta com a senha escolhida. Quem já tem conta recebe, em vez disso, um link para definir uma nova senha."
+msgstr "O terminal também mostra um código para quem não tem o aplicativo: o celular abre este formulário, e o envio cria a conta com a senha escolhida. Quem já tem conta recebe, em vez disso, um link para definir uma nova senha."
 
 #: includes/frontend/submission/class-ffc-terminal-join-guard.php
 msgid "The two passwords are not the same."
@@ -38162,15 +38162,15 @@ msgstr "As duas senhas não são iguais."
 
 #: includes/frontend/class-ffc-shortcodes.php
 msgid "This form is filled in at the event: read the code on the event's terminal with your phone."
-msgstr "Este formulário é preenchido no evento: leia o código do totem do evento com seu celular."
+msgstr "Este formulário é preenchido no evento: leia o código do terminal do evento com seu celular."
 
 #: includes/frontend/class-ffc-shortcodes.php
 msgid "This sign-up link expired. Read the code on the event's terminal again."
-msgstr "Este link de cadastro expirou. Leia o código do totem do evento de novo."
+msgstr "Este link de cadastro expirou. Leia o código do terminal do evento de novo."
 
 #: includes/admin/class-ffc-form-editor-terminal-metabox.php
 msgid "Without the terminal's code, the form says it is filled in at the event."
-msgstr "Sem o código do totem, o formulário avisa que é preenchido no evento."
+msgstr "Sem o código do terminal, o formulário avisa que é preenchido no evento."
 
 #: includes/frontend/submission/class-ffc-success-responder.php
 msgid "You already have an account"
@@ -38178,7 +38178,7 @@ msgstr "Você já tem uma conta"
 
 #: includes/frontend/submission/class-ffc-success-responder.php
 msgid "You are signed in, and your certificate was issued. Open the app to see it."
-msgstr "Você está conectado e seu certificado foi emitido. Abra o app para vê-lo."
+msgstr "Você está conectado e seu certificado foi emitido. Abra o aplicativo para vê-lo."
 
 #: includes/frontend/submission/class-ffc-success-responder.php
 msgid "Your account was created"
@@ -38186,7 +38186,7 @@ msgstr "Sua conta foi criada"
 
 #: includes/frontend/submission/class-ffc-success-responder.php
 msgid "Your certificate was issued and linked to it. Sign in to the app to see it."
-msgstr "Seu certificado foi emitido e vinculado a ela. Entre no app para vê-lo."
+msgstr "Seu certificado foi emitido e vinculado a ela. Entre no aplicativo para vê-lo."
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "Link a certificate form to this event on the Post-event form tab first: that form is where a person signs up."
@@ -38194,7 +38194,7 @@ msgstr "Primeiro vincule um formulário de certificado a este evento na aba Form
 
 #: includes/audience/class-ffc-audience-terminal-schedule.php
 msgid "No certificate form is linked to this event, so the terminal offers no sign-up for people without the app."
-msgstr "Nenhum formulário de certificado está vinculado a este evento, então o totem não oferece cadastro para quem não tem o app."
+msgstr "Nenhum formulário de certificado está vinculado a este evento, então o terminal não oferece cadastro para quem não tem o aplicativo."
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "The linked certificate form needs a CPF/RF field and an e-mail field: they are what the account is made from."
@@ -38202,11 +38202,11 @@ msgstr "O formulário de certificado vinculado precisa de um campo de CPF/RF e d
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "The terminal also shows a code for people without the app: their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled."
-msgstr "O totem também mostra um código para quem não tem o app: o celular abre o formulário de certificado vinculado, e o envio cria a conta, registra a presença e inscreve a pessoa no evento se ela não estava inscrita."
+msgstr "O terminal também mostra um código para quem não tem o aplicativo: o celular abre o formulário de certificado vinculado, e o envio cria a conta, registra a presença e inscreve a pessoa no evento se ela não estava inscrita."
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Accepts on-site sign-up, under the terminal path and off by default, lets a person without the app sign up from the terminal's code: their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking. The switch stays locked, with the reason, until that form exists and asks for a CPF/RF and an e-mail; a form on no page opens on the Event Sign-up page the plugin manages; the terminal's operator menu also says when an event has no linked form."
-msgstr "Aceita cadastro no local, sob o caminho do totem e desligado por padrão, permite que quem não tem o app se cadastre pelo código do totem: o celular abre o formulário de certificado vinculado na aba Formulário pós-evento, e o envio cria a conta, registra a presença e inscreve a pessoa se ela não estava no agendamento. A chave fica travada, com o motivo, até que esse formulário exista e peça CPF/RF e e-mail; um formulário que não está em nenhuma página abre na página Cadastro no evento, gerenciada pelo plugin; o menu do operador do totem também avisa quando um evento não tem formulário vinculado."
+msgstr "Aceita cadastro no local, sob o caminho do terminal e desligado por padrão, permite que quem não tem o aplicativo se cadastre pelo código do terminal: o celular abre o formulário de certificado vinculado na aba Formulário pós-evento, e o envio cria a conta, registra a presença e inscreve a pessoa se ela não estava no agendamento. A chave fica travada, com o motivo, até que esse formulário exista e peça CPF/RF e e-mail; um formulário que não está em nenhuma página abre na página Cadastro no evento, gerenciada pelo plugin; o menu do operador do terminal também avisa quando um evento não tem formulário vinculado."
 
 #: includes/admin/class-ffc-submissions-list.php
 msgid "Any"
@@ -38226,11 +38226,11 @@ msgstr "Cadastrou-se no evento"
 
 #: includes/settings/views/documentation/forms-terminal.php
 msgid "The form must ask for a CPF/RF and an e-mail; the tab says what is missing. A form on a published page of its own sends the phone there; any other form opens on the Event Sign-up page the plugin manages, which shows a form only to a phone that came from the terminal's code. Opens only from the terminal hides the form from anyone who arrives without the code. A certificate issued this way is marked Terminal in the submissions list, the readings screen shows it as Signed up at the event, and the activity log records it; to undo one, move the submission to the trash."
-msgstr "O formulário precisa pedir CPF/RF e e-mail; a aba diz o que falta. Um formulário com página publicada própria envia o celular para ela; qualquer outro abre na página Cadastro no evento, gerenciada pelo plugin, que só mostra um formulário ao celular que veio do código do totem. Abre somente pelo totem esconde o formulário de quem chega sem o código. Um certificado emitido assim aparece marcado como Terminal na lista de submissões, a tela de leituras o mostra como Cadastrou-se no evento e ele fica no registro de atividades; para desfazer, mova a submissão para a lixeira."
+msgstr "O formulário precisa pedir CPF/RF e e-mail; a aba diz o que falta. Um formulário com página publicada própria envia o celular para ela; qualquer outro abre na página Cadastro no evento, gerenciada pelo plugin, que só mostra um formulário ao celular que veio do código do terminal. Abre somente pelo terminal esconde o formulário de quem chega sem o código. Um certificado emitido assim aparece marcado como Terminal na lista de submissões, a tela de leituras o mostra como Cadastrou-se no evento e ele fica no registro de atividades; para desfazer, mova a submissão para a lixeira."
 
 #: includes/settings/views/documentation/forms-terminal.php
 msgid "With Accepts on-site sign-up on, the terminal also offers a code to people without the app, under \"I don't have the app\". Their phone reads it and opens this form on its page, with a pass that lasts 15 minutes. The form adds a password and its confirmation, and submitting it issues the certificate as usual: the form's own limits, area and hours still apply. A new account takes the chosen password and is signed in, with no \"set your password\" e-mail; an account that already exists for the CPF/RF or the e-mail keeps its password, and its owner receives a link to set a new one, at most once a day. The result leads to the certificate in the app; the certificate e-mail follows the form's own setting."
-msgstr "Com Aceita cadastro no local ligado, o totem também oferece um código a quem não tem o app, em \"Não tenho o app\". O celular o lê e abre este formulário em sua página, com um passe que dura 15 minutos. O formulário acrescenta uma senha e sua confirmação, e o envio emite o certificado como sempre: os limites, a área e os horários do próprio formulário continuam valendo. Uma conta nova recebe a senha escolhida e entra conectada, sem o e-mail \"defina sua senha\"; uma conta que já existe para o CPF/RF ou o e-mail mantém a senha, e o titular recebe um link para definir uma nova, no máximo uma vez por dia. O resultado leva ao certificado no app; o e-mail do certificado segue a configuração do próprio formulário."
+msgstr "Com Aceita cadastro no local ligado, o terminal também oferece um código a quem não tem o aplicativo, em \"Não tenho o aplicativo\". O celular o lê e abre este formulário em sua página, com um passe que dura 15 minutos. O formulário acrescenta uma senha e sua confirmação, e o envio emite o certificado como sempre: os limites, a área e os horários do próprio formulário continuam valendo. Uma conta nova recebe a senha escolhida e entra conectada, sem o e-mail \"defina sua senha\"; uma conta que já existe para o CPF/RF ou o e-mail mantém a senha, e o titular recebe um link para definir uma nova, no máximo uma vez por dia. O resultado leva ao certificado no aplicativo; o e-mail do certificado segue a configuração do próprio formulário."
 
 #: includes/admin/class-ffc-admin-activity-log-page.php
 msgid "Sign-up at the Event Refused"
@@ -38463,7 +38463,7 @@ msgstr "Exige registro de saída, na aba Check-in, faz um dia contar só depois 
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "The person checks out by showing the app's presence code to the terminal again; nothing else is asked. A reading too early says when the check-out opens, and one after it closed is refused. On the Participants tab a day still waiting shows Check-out pending; Register check-out records it by hand at the check-out time typed above the list, and Close check-in can register the check-out of everyone still pending at one time, or leave them pending. On the minimum-stay rule, anyone whose stay that time does not complete stays pending. A day without its check-out counts toward no attendance rule and earns no post-event invitation. Every check-out is in the activity log, with who recorded it."
-msgstr "A pessoa registra a saída mostrando de novo o código de presença do app ao terminal; nada mais é pedido. Uma leitura cedo demais diz quando a saída abre, e uma depois que ela fechou é recusada. Na aba Participantes, um dia ainda esperando mostra Saída pendente; Registrar saída a registra à mão no horário da saída digitado acima da lista, e Encerrar check-in pode registrar a saída de todos os pendentes num mesmo horário, ou deixá-los pendentes. Na regra de tempo mínimo, quem não completa o tempo naquele horário continua pendente. Um dia sem saída não conta para nenhuma regra de presença nem gera convite pós-evento. Toda saída fica no registro de atividades, com quem a registrou."
+msgstr "A pessoa registra a saída mostrando de novo o código de presença do aplicativo ao terminal; nada mais é pedido. Uma leitura cedo demais diz quando a saída abre, e uma depois que ela fechou é recusada. Na aba Participantes, um dia ainda esperando mostra Saída pendente; Registrar saída a registra à mão no horário da saída digitado acima da lista, e Encerrar check-in pode registrar a saída de todos os pendentes num mesmo horário, ou deixá-los pendentes. Na regra de tempo mínimo, quem não completa o tempo naquele horário continua pendente. Um dia sem saída não conta para nenhuma regra de presença nem gera convite pós-evento. Toda saída fica no registro de atividades, com quem a registrou."
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "At the terminal, the operator menu lists who still owes a check-out at each open event that requires one, by short name and check-in time, with those who already checked out folded under each event. The list is fetched when the menu opens, needs an operator who may run check-ins, and leaves the terminal when the menu locks."
@@ -38503,15 +38503,15 @@ msgstr "Seu check-in está vinculado à sua conta."
 
 #: includes/frontend/submission/class-ffc-success-responder.php
 msgid "The certificate is issued at the check-out: before you leave, show your presence code from the app to the terminal, or ask the team at the event."
-msgstr "O certificado é emitido na saída: antes de ir embora, mostre ao terminal o código de presença do app, ou procure a equipe do evento."
+msgstr "O certificado é emitido na saída: antes de ir embora, mostre ao terminal o código de presença do aplicativo, ou procure a equipe do evento."
 
 #: includes/frontend/submission/class-ffc-success-responder.php
 msgid "Your attendance counts once you check out: before you leave, show your presence code from the app to the terminal, or ask the team at the event."
-msgstr "Sua presença conta depois que você registrar a saída: antes de ir embora, mostre ao terminal o código de presença do app, ou procure a equipe do evento."
+msgstr "Sua presença conta depois que você registrar a saída: antes de ir embora, mostre ao terminal o código de presença do aplicativo, ou procure a equipe do evento."
 
 #: includes/settings/views/documentation/forms-terminal.php
 msgid "On a form that requires a check-out, the sign-up is the check-in: submitting the form creates or reaches the account and issues no certificate, and the result says the check-out is still owed. What the person typed is kept, encrypted, until the check-out, which they make by showing the app's presence code to the terminal, or which an operator records by hand with Register check-out, beside a reading Awaiting check-out on the readings screen, at the time typed. The certificate is then issued, dated by the check-in, as at the terminal."
-msgstr "Num formulário que exige registro de saída, o cadastro é o check-in: enviar o formulário cria a conta ou a encontra e não emite certificado, e o resultado diz que a saída ainda é devida. O que a pessoa digitou fica guardado, criptografado, até a saída, que ela registra mostrando ao terminal o código de presença do app, ou que um operador registra à mão com Registrar saída, ao lado de uma leitura Aguardando saída na tela de leituras, no horário digitado. O certificado é então emitido, com a data do check-in, como no terminal."
+msgstr "Num formulário que exige registro de saída, o cadastro é o check-in: enviar o formulário cria a conta ou a encontra e não emite certificado, e o resultado diz que a saída ainda é devida. O que a pessoa digitou fica guardado, criptografado, até a saída, que ela registra mostrando ao terminal o código de presença do aplicativo, ou que um operador registra à mão com Registrar saída, ao lado de uma leitura Aguardando saída na tela de leituras, no horário digitado. O certificado é então emitido, com a data do check-in, como no terminal."
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "On an event that requires a check-out, an on-site sign-up is the check-in: the account is made, the person is enrolled and the day waits on the check-out, and the linked form issues no certificate at the sign-up; the post-event form follows the day as it does for everyone else."
@@ -38554,10 +38554,10 @@ msgid "While anyone still owes a check-out, the readings screen shows Check-out 
 msgstr "Enquanto alguém ainda deve a saída, a tela de leituras mostra Saída ainda pendente, com Registrar saída de todos os pendentes: um horário, aplicado no dia do check-in de cada pessoa, como a lista de um evento faz ao encerrar o check-in. Cada pessoa recebe o certificado como no terminal; quem fez check-in depois desse horário continua pendente, para ser registrado um a um."
 
 msgid "FFC Presence Devices"
-msgstr "FFC Dispositivos de presença"
+msgstr "FFC Aparelhos de presença"
 
 msgid "FFC Presence Device Requests"
-msgstr "FFC Pedidos de dispositivo de presença"
+msgstr "FFC Pedidos de aparelho de presença"
 
 msgid "Activated at"
 msgstr "Ativado em"
@@ -38575,7 +38575,7 @@ msgid "Decided at"
 msgstr "Decidido em"
 
 msgid "A recently revoked presence device is kept until it can no longer judge an offline reading; ask again in two weeks to remove it."
-msgstr "Um dispositivo de presença revogado há pouco é mantido até não poder mais julgar uma leitura feita offline; peça de novo em duas semanas para removê-lo."
+msgstr "Um aparelho de presença revogado há pouco é mantido até não poder mais julgar uma leitura feita offline; peça de novo em duas semanas para removê-lo."
 
 #: includes/settings/views/documentation/developer-hooks-api.php:21
 msgid "Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name."
@@ -38595,35 +38595,35 @@ msgstr "O nome usado até a 7.0.0, [user_dashboard_personal], continua funcionan
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "An open terminal takes a new release by itself: every answer from the site names the version it serves, and a terminal that opened with another one reloads once it has gone 15 minutes without a reading or a touch, never during a reading, a result or the operator menu. Until then it keeps working on the version it has. Readings waiting to be sent are kept on the tablet and go out after the reload. A terminal that has run for most of a day also reloads once in the early morning when no one is using it, in case no answer reached it. In the app, More → My terminals shows when each terminal last synced."
-msgstr "Um terminal aberto assume sozinho uma nova versão: cada resposta do site informa a versão que ele serve, e um terminal aberto com outra recarrega depois de 15 minutos sem nenhuma leitura ou toque, nunca durante uma leitura, um resultado ou o menu do operador. Até lá, continua funcionando na versão que tem. As leituras à espera de envio ficam guardadas no tablet e seguem depois da recarga. Um terminal que está aberto há quase um dia também recarrega uma vez de madrugada, quando ninguém o está usando, caso nenhuma resposta tenha chegado a ele. No app, Mais → Meus terminais mostra quando cada terminal sincronizou pela última vez."
+msgstr "Um terminal aberto assume sozinho uma nova versão: cada resposta do site informa a versão que ele serve, e um terminal aberto com outra recarrega depois de 15 minutos sem nenhuma leitura ou toque, nunca durante uma leitura, um resultado ou o menu do operador. Até lá, continua funcionando na versão que tem. As leituras à espera de envio ficam guardadas no tablet e seguem depois da recarga. Um terminal que está aberto há quase um dia também recarrega uma vez de madrugada, quando ninguém o está usando, caso nenhuma resposta tenha chegado a ele. No aplicativo, Mais → Meus terminais mostra quando cada terminal sincronizou pela última vez."
 
 #: includes/audience/class-ffc-audience-terminal-page.php
 msgid "This terminal must be paired again. Its readings stay on the tablet and are sent once an operator pairs it at the lock."
-msgstr "Este totem precisa ser pareado de novo. As leituras ficam no tablet e são enviadas assim que um operador o parear pelo cadeado."
+msgstr "Este terminal precisa ser pareado de novo. As leituras ficam no tablet e são enviadas assim que um operador o parear pelo cadeado."
 
 #: includes/audience/class-ffc-audience-terminal-page.php
 msgid "This browser could not make the terminal's key. Allow this site to store data, reload the page and try again."
-msgstr "Este navegador não conseguiu criar a chave do totem. Permita que este site guarde dados, recarregue a página e tente de novo."
+msgstr "Este navegador não conseguiu criar a chave do terminal. Permita que este site guarde dados, recarregue a página e tente de novo."
 
 #: includes/audience/class-ffc-audience-terminal-pairing.php
 msgid "This terminal could not make its key. Check that the browser keeps site data, reload the page and try again."
-msgstr "Este totem não conseguiu criar sua chave. Verifique se o navegador guarda os dados do site, recarregue a página e tente de novo."
+msgstr "Este terminal não conseguiu criar sua chave. Verifique se o navegador guarda os dados do site, recarregue a página e tente de novo."
 
 #: includes/audience/class-ffc-audience-terminal-rest-controller.php
 msgid "This terminal is not paired."
-msgstr "Este totem não está pareado."
+msgstr "Este terminal não está pareado."
 
 #: includes/audience/class-ffc-audience-terminal-request-proof.php
 msgid "This request did not come from the paired terminal."
-msgstr "Esta requisição não veio do totem pareado."
+msgstr "Esta requisição não veio do terminal pareado."
 
 #: includes/audience/class-ffc-audience-terminal-request-proof.php
 msgid "This terminal was paired before it could prove it is itself. Pair it again."
-msgstr "Este totem foi pareado antes de poder provar que é ele mesmo. Pareie-o de novo."
+msgstr "Este terminal foi pareado antes de poder provar que é ele mesmo. Pareie-o de novo."
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "At pairing the terminal's browser also makes a key that cannot be copied out of it and registers its public half, and every request the terminal makes is signed with it, with the site's time and a single-use number. A token copied from the tablet therefore works nowhere else, a captured request cannot be sent again, and a terminal whose key is lost (site data cleared, another browser) keeps its unsent readings and asks to be paired again."
-msgstr "No pareamento, o navegador do totem também cria uma chave que não pode ser copiada para fora dele e registra a metade pública, e cada requisição do totem é assinada com ela, com a hora do site e um número de uso único. Assim, um token copiado do tablet não funciona em nenhum outro lugar, uma requisição capturada não pode ser reenviada, e um totem que perde a chave (dados do site apagados, outro navegador) guarda as leituras não enviadas e pede para ser pareado de novo."
+msgstr "No pareamento, o navegador do terminal também cria uma chave que não pode ser copiada para fora dele e registra a metade pública, e cada requisição do terminal é assinada com ela, com a hora do site e um número de uso único. Assim, um token copiado do tablet não funciona em nenhum outro lugar, uma requisição capturada não pode ser reenviada, e um terminal que perde a chave (dados do site apagados, outro navegador) guarda as leituras não enviadas e pede para ser pareado de novo."
 
 #: includes/frontend/class-ffc-event-sign-up-page.php
 msgid "Event Sign-up"
@@ -38631,15 +38631,15 @@ msgstr "Cadastro no evento"
 
 #: includes/frontend/class-ffc-event-sign-up-page.php
 msgid "This sign-up opens from the code on the event's terminal: read it with your phone's camera."
-msgstr "Este cadastro abre pelo código do totem do evento: leia-o com a câmera do celular."
+msgstr "Este cadastro abre pelo código do terminal do evento: leia-o com a câmera do celular."
 
 #: includes/settings/views/documentation/reference-shortcodes.php
 msgid "Shows the certificate form a terminal's on-site sign-up code names, on the Event Sign-up page the plugin manages; without the code it shows only a notice. It takes no attributes and is not meant for a page of your own."
-msgstr "Mostra o formulário de certificado indicado pelo código de cadastro no local do totem, na página Cadastro no evento que o plugin gerencia; sem o código, mostra só um aviso. Não aceita atributos e não é para uma página sua."
+msgstr "Mostra o formulário de certificado indicado pelo código de cadastro no local do terminal, na página Cadastro no evento que o plugin gerencia; sem o código, mostra só um aviso. Não aceita atributos e não é para uma página sua."
 
 #: includes/settings/views/documentation/reference-shortcodes.php
 msgid "A third page, Event Sign-up at /event-sign-up holding [ffc_event_sign_up], is created the first time a terminal offers on-site sign-up for a form that sits on no page of its own, and again if it is deleted or unpublished. Search engines are told not to index it, it is left out of the sitemap and it is never cached."
-msgstr "Uma terceira página, Cadastro no evento em /event-sign-up, com [ffc_event_sign_up], é criada na primeira vez que um totem oferece cadastro no local para um formulário que não está em nenhuma página própria, e de novo se for excluída ou despublicada. Os buscadores são avisados para não indexá-la, ela fica fora do sitemap e nunca é guardada em cache."
+msgstr "Uma terceira página, Cadastro no evento em /event-sign-up, com [ffc_event_sign_up], é criada na primeira vez que um terminal oferece cadastro no local para um formulário que não está em nenhuma página própria, e de novo se for excluída ou despublicada. Os buscadores são avisados para não indexá-la, ela fica fora do sitemap e nunca é guardada em cache."
 
 #. translators: 1: terminal name, 2: date and time
 #: includes/audience/class-ffc-audience-admin-terminals.php
@@ -38653,12 +38653,12 @@ msgstr "Encerrado: token usado duas vezes"
 
 #: includes/admin/class-ffc-admin-activity-log-page.php
 msgid "Terminal Token Used Twice"
-msgstr "Token do totem usado duas vezes"
+msgstr "Token do terminal usado duas vezes"
 
 #: includes/audience/class-ffc-audience-terminal-token-rotation.php
 msgid "This terminal was ended because its token was used from two places. Pair it again."
-msgstr "Este totem foi encerrado porque o token dele foi usado de dois lugares. Pareie-o de novo."
+msgstr "Este terminal foi encerrado porque o token dele foi usado de dois lugares. Pareie-o de novo."
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Every six hours the site gives the terminal a new token, which it keeps at once; the old one works until the new one is first used, and for two more minutes. A request that later comes with the old token and is signed with the terminal's key can only come from a copy of the tablet: the terminal is ended, the activity log records it, and Scheduling → Terminals says so above the list. Pair the tablet again once you have checked it."
-msgstr "A cada seis horas o site entrega ao totem um token novo, que ele guarda na hora; o antigo vale até o novo ser usado pela primeira vez, e por mais dois minutos. Uma requisição que chegue depois com o token antigo e assinada com a chave do totem só pode vir de uma cópia do tablet: o totem é encerrado, o registro de atividades anota e Agendamento → Terminais avisa acima da lista. Pareie o tablet de novo depois de verificá-lo."
+msgstr "A cada seis horas o site entrega ao terminal um token novo, que ele guarda na hora; o antigo vale até o novo ser usado pela primeira vez, e por mais dois minutos. Uma requisição que chegue depois com o token antigo e assinada com a chave do terminal só pode vir de uma cópia do tablet: o terminal é encerrado, o registro de atividades anota e Agendamento → Terminais avisa acima da lista. Pareie o tablet de novo depois de verificá-lo."
