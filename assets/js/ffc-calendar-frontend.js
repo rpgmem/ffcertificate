@@ -16,7 +16,7 @@
         return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
 
-    window.ffcCalendarFrontend = {
+    var calendarFrontend = {
 
         selectedDate: null,
         selectedTime: null,
@@ -102,7 +102,7 @@
                 e.preventDefault();
                 var $btn = $(this);
                 var pdfData = $btn.data('pdfData');
-                if (pdfData && typeof window.ffcGeneratePDF === 'function') {
+                if (pdfData && (window.FFC && window.FFC.PdfGenerator && typeof window.FFC.PdfGenerator.generatePDF === 'function')) {
                     self.downloadReceipt($btn.closest('.ffc-receipt-actions'), pdfData, $btn.data('appointmentId'));
                 }
             });
@@ -786,7 +786,7 @@
             });
 
             // Auto-download PDF receipt if available
-            if (data.pdf_data && typeof window.ffcGeneratePDF === 'function') {
+            if (data.pdf_data && (window.FFC && window.FFC.PdfGenerator && typeof window.FFC.PdfGenerator.generatePDF === 'function')) {
                 setTimeout(function() {
                     self.downloadReceipt($('.ffc-receipt-actions'), data.pdf_data, data.appointment_id);
                 }, 500);
@@ -805,7 +805,7 @@
          */
         downloadReceipt: function($actions, pdfData, appointmentId) {
             var go = function() {
-                window.ffcGeneratePDF(pdfData, pdfData.filename || 'appointment_receipt.pdf');
+                window.FFC.PdfGenerator.generatePDF(pdfData, pdfData.filename || 'appointment_receipt.pdf');
             };
             var preflight = window.FFC && window.FFC.Preflight;
             if (!preflight || typeof preflight.beforeDownload !== 'function') {
@@ -1092,10 +1092,13 @@
         }
     };
 
+    window.FFC = window.FFC || {};
+    window.FFC.CalendarFrontend = calendarFrontend;
+
     // Initialize on document ready
     $(document).ready(function() {
-        ffcCalendarFrontend.init();
-        ffcCalendarFrontend.initCalendarCore();
+        calendarFrontend.init();
+        calendarFrontend.initCalendarCore();
     });
 
 })(jQuery);

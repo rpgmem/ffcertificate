@@ -480,32 +480,33 @@ describe('frontend.verificationForm submit', () => {
 // ----------------------------------------------------------------------
 
 describe('frontend.downloadPdfBtn', () => {
-	it('calls window.ffcGeneratePDF with parsed data + filename', async () => {
+	it('calls window.FFC.PdfGenerator.generatePDF with parsed data + filename', async () => {
 		document.body.innerHTML = `
 			<div>
 				<button class="ffc-download-pdf-btn"
 					data-pdf-data='{"filename":"my.pdf","template":"x"}'>PDF</button>
 			</div>
 		`;
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 
 		window.$('.ffc-download-pdf-btn').trigger('click');
 		await flush();
 
-		expect(window.ffcGeneratePDF).toHaveBeenCalledWith(
+		expect(window.FFC.PdfGenerator.generatePDF).toHaveBeenCalledWith(
 			{ filename: 'my.pdf', template: 'x' },
 			'my.pdf',
 		);
 	});
 
-	it('shows an alert when window.ffcGeneratePDF is not a function', async () => {
+	it('shows an alert when window.FFC.PdfGenerator.generatePDF is not a function', async () => {
 		document.body.innerHTML = `
 			<div>
 				<button class="ffc-download-pdf-btn"
 					data-pdf-data='{"template":"x"}'>PDF</button>
 			</div>
 		`;
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 
 		window.$('.ffc-download-pdf-btn').trigger('click');
 		await flush();
@@ -569,7 +570,7 @@ describe('frontend.manualVerifyBtn', () => {
 
 	afterEach(() => {
 		window.sessionStorage.clear();
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 	});
 
 	it('reassigns window.location.href on click', async () => {
@@ -585,7 +586,8 @@ describe('frontend.manualVerifyBtn', () => {
 
 	it('never invokes the PDF handler (#1893)', async () => {
 		await mountErrorCard();
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 		stubLocation();
 
 		window.$('.ffc-manual-auth-code').val('C-ABCD-1234-EFGH');
@@ -593,7 +595,7 @@ describe('frontend.manualVerifyBtn', () => {
 		await flush();
 		restoreLocation();
 
-		expect(window.ffcGeneratePDF).not.toHaveBeenCalled();
+		expect(window.FFC.PdfGenerator.generatePDF).not.toHaveBeenCalled();
 		expect(window.$('[data-ffc-notice="accessible-alert"]').length).toBe(0);
 		expect(stub.href).toBe('/some/path');
 	});

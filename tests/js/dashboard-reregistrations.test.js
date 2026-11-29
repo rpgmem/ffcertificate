@@ -408,18 +408,19 @@ describe('FFC.Dashboard.panels.reregistrations answers', () => {
 	it('downloads the Record from the signed-in route and builds the PDF (#2242)', async () => {
 		window.ffcDashboard.viewAsUserId = 0;
 		const urls = mockAnswers([{ pdf_data: { html: '<p>x</p>', filename: 'record.pdf' } }]);
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 		panel().render([makeRereg({ submission_id: 9, can_download: true })], 1);
 
 		window.$('.ffc-rereg-download-record').trigger('click');
 		await flushPromises();
 
 		expect(urls[0]).toBe('https://x.test/wp-json/ffc/v1/user/reregistrations/9/record');
-		expect(window.ffcGeneratePDF).toHaveBeenCalledWith({ html: '<p>x</p>', filename: 'record.pdf' }, 'record.pdf');
+		expect(window.FFC.PdfGenerator.generatePDF).toHaveBeenCalledWith({ html: '<p>x</p>', filename: 'record.pdf' }, 'record.pdf');
 		const btn = document.querySelector('.ffc-rereg-download-record');
 		expect(btn.disabled).toBe(false);
 		expect(btn.classList.contains('ffc-btn-loading')).toBe(false);
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 	});
 
 	it('shows an error beside the button when the Record is refused', async () => {
@@ -427,14 +428,15 @@ describe('FFC.Dashboard.panels.reregistrations answers', () => {
 			opts.error();
 			return {};
 		});
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 		panel().render([makeRereg({ submission_id: 9, can_download: true })], 1);
 
 		window.$('.ffc-rereg-download-record').trigger('click');
 		await flushPromises();
 
-		expect(window.ffcGeneratePDF).not.toHaveBeenCalled();
+		expect(window.FFC.PdfGenerator.generatePDF).not.toHaveBeenCalled();
 		expect(document.querySelector('.ffc-rereg-download-record').nextElementSibling.textContent).toContain('Error');
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 	});
 });

@@ -297,10 +297,11 @@ describe('rereg-admin — record PDF download', () => {
 		expect(postSpy).not.toHaveBeenCalled();
 	});
 
-	it('on success: calls window.ffcGeneratePDF with the payload', async () => {
+	it('on success: calls window.FFC.PdfGenerator.generatePDF with the payload', async () => {
 		mountBtn();
 		await reload();
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: {
 				success: true,
 				data: { pdf_data: { template: 'x', filename: 'rec.pdf' } },
@@ -309,7 +310,7 @@ describe('rereg-admin — record PDF download', () => {
 		window.$('.ffc-record-btn').trigger('click');
 		await flush();
 
-		expect(window.ffcGeneratePDF).toHaveBeenCalledWith(
+		expect(window.FFC.PdfGenerator.generatePDF).toHaveBeenCalledWith(
 			{ template: 'x', filename: 'rec.pdf' },
 			'rec.pdf',
 		);
@@ -319,10 +320,10 @@ describe('rereg-admin — record PDF download', () => {
 		expect(btn.children.length).toBe(0);
 	});
 
-	it('on success but no window.ffcGeneratePDF: says it in a notice', async () => {
+	it('on success but no window.FFC.PdfGenerator.generatePDF: says it in a notice', async () => {
 		mountBtn();
 		await reload();
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: { success: true, data: { pdf_data: { template: 'x' } } } }));
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 		const noticeSpy = vi.spyOn(window.FFC, 'adminNotice').mockImplementation(() => null);

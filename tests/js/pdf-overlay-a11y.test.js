@@ -34,7 +34,6 @@ beforeAll(async () => {
 
 beforeEach(() => {
 	document.body.innerHTML = '';
-	delete window.__ffcPdfOverlayReturnFocus;
 });
 
 describe('overlay ARIA contract', () => {
@@ -45,7 +44,7 @@ describe('overlay ARIA contract', () => {
 		window.jspdf = { jsPDF: function () { return { addImage() {}, save() {}, output() { return ''; } }; } };
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		window.ffcGeneratePDF({ html: '<p>x</p>' }, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>x</p>' }, 'x.pdf');
 
 		const overlay = document.querySelector('#ffc-pdf-overlay');
 		expect(overlay).not.toBeNull();
@@ -67,7 +66,7 @@ describe('overlay ARIA contract', () => {
 		delete window.jspdf;
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		window.ffcGeneratePDF({}, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({}, 'x.pdf');
 
 		const overlay = document.querySelector('#ffc-pdf-overlay');
 		expect(overlay).not.toBeNull();
@@ -87,7 +86,7 @@ describe('focus management', () => {
 		window.jspdf = { jsPDF: function () { return { addImage() {}, save() {}, output() { return ''; } }; } };
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		window.ffcGeneratePDF({ html: '<p>x</p>' }, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>x</p>' }, 'x.pdf');
 
 		const overlay = document.querySelector('#ffc-pdf-overlay');
 		expect(overlay).not.toBeNull();
@@ -100,9 +99,8 @@ describe('focus management', () => {
 		// We don't have a public hideOverlay export, but the error
 		// path's Close button calls it. Open the error panel first.
 		// Easier: emit Escape after error-panel paints (requires lib failure).
-		// Simpler: just remove the overlay and call the return-focus
-		// behaviour manually by inspecting window.__ffcPdfOverlayReturnFocus.
-		expect(window.__ffcPdfOverlayReturnFocus).toBe(trigger);
+		// The element to return to is private to the module now (#2996);
+		// the close below proves focus goes back to it.
 
 		// Tear down: full close via the lib-failed path with Close button.
 		document.body.innerHTML = `<button id="trigger2">go</button>`;
@@ -110,7 +108,7 @@ describe('focus management', () => {
 		trigger2.focus();
 		delete window.html2canvas;
 		delete window.jspdf;
-		window.ffcGeneratePDF({}, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({}, 'x.pdf');
 		const closeBtn = document.querySelector('.ffc-pdf-error-close');
 		expect(closeBtn).not.toBeNull();
 		closeBtn.click();
@@ -125,7 +123,7 @@ describe('focus management', () => {
 		delete window.jspdf;
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		window.ffcGeneratePDF({}, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({}, 'x.pdf');
 
 		const closeBtn = document.querySelector('.ffc-pdf-error-close');
 		expect(closeBtn).not.toBeNull();
@@ -142,7 +140,7 @@ describe('keyboard behaviour', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		window.$.fx.off = true;
 
-		window.ffcGeneratePDF({ html: '<p>x</p>' }, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>x</p>' }, 'x.pdf');
 		const overlay = document.querySelector('#ffc-pdf-overlay');
 		expect(overlay).not.toBeNull();
 
@@ -159,7 +157,7 @@ describe('keyboard behaviour', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		window.$.fx.off = true;
 
-		window.ffcGeneratePDF({}, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({}, 'x.pdf');
 		const overlay = document.querySelector('#ffc-pdf-overlay');
 		expect(overlay).not.toBeNull();
 		// Close button is present → Escape is wired.

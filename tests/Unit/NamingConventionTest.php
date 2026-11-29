@@ -20,8 +20,8 @@
  * it is declared: the REST namespace (`ffc/v1`), the one browser global
  * (`window.FFC`), the objects `wp_localize_script()` hands a script (`ffc` +
  * camelCase), the shortcodes (`ffc_`) and the meta keys (`_ffc_` on a post,
- * `ffc_` on a user). The exceptions are dated aliases and the browser globals
- * frozen in `WINDOW_LEGACY`, which only shrinks.
+ * `ffc_` on a user). The exceptions are dated aliases; the browser globals
+ * that predated the rule left in #2996, and that half blocks at zero.
  *
  * @package FreeFormCertificate\Tests\Unit
  */
@@ -58,27 +58,6 @@ final class NamingConventionTest extends TestCase {
 		'litespeed_purge_all'          => 'LiteSpeed Cache: purged after a form change.',
 		'litespeed_purge_url'          => 'LiteSpeed Cache: purges one page embedding a form.',
 		'site_pwa_app_url'             => 'Site PWA: the app URL of a screen (.claude/rules/pwa-contract.md).',
-	);
-
-	/**
-	 * Browser globals that predate the one-global rule (#2994), with why they
-	 * are still there. A ratchet both ways: a new one fails, and so does an
-	 * entry no script assigns any more.
-	 *
-	 * @var array<string, string>
-	 */
-	private const WINDOW_LEGACY = array(
-		'ffcRoleEditorInit'               => 'Role editor: boot function the screen calls.',
-		'ffcUserPermissionsInit'          => 'User profile capabilities panel: boot function the screen calls.',
-		'ffcUrlShortenerSettingsInternal' => 'Short URL settings: internals exposed to their tests.',
-		'ffcCalendarFrontend'             => 'Personal calendar booking: the module object the booking scripts share.',
-		'ffcAudience'                     => 'Audience calendars: normalises the localized ffcAudience object in place.',
-		'ffcQuizLeave'                    => 'Quiz leave guard: the API the form script calls.',
-		'ffcUtils'                        => 'Front-end helpers: the older helper bag the certificate scripts read.',
-		'ffcGeneratePDF'                  => 'PDF generator: the entry point every certificate download calls.',
-		'ffcPdfGenerator'                 => 'PDF generator: internals exposed to their tests.',
-		'__ffcPdfOverlayReturnFocus'      => 'PDF generator: the element focus returns to when the overlay closes.',
-		'__ffcVisualMeasureBound'         => 'Visual measure: the once-only binding flag.',
 	);
 
 	/**
@@ -265,14 +244,13 @@ final class NamingConventionTest extends TestCase {
 				}
 			}
 		}
+		// Self-check: the scan reads the assignment every module makes.
+		$this->assertArrayHasKey( 'FFC', $assigned, 'The scan no longer sees `window.FFC = …`.' );
 		unset( $assigned['FFC'], $assigned['location'] );
 
-		$this->assertGreaterThan( 0, count( self::js_files() ) );
 		$names = array_keys( $assigned );
 		sort( $names );
-		$legacy = array_keys( self::WINDOW_LEGACY );
-		sort( $legacy );
-		$this->assertSame( $legacy, $names, 'A script puts its module under window.FFC. A new name here is a second global; a legacy name that left is a win to lock in by deleting its entry.' );
+		$this->assertSame( array(), $names, 'A script puts its module under window.FFC. A name here is a second global (#2994, #2996).' );
 	}
 
 	public function test_no_ffc_prefixed_global_is_referenced_through_a_global_object(): void {

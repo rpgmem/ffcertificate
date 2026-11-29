@@ -16,8 +16,9 @@ beforeAll(async () => {
 	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-frontend-helpers.js');
-	window.ffcGeneratePDF = function () {};
-	window.ffcPdfGenerator = { generatePDF: window.ffcGeneratePDF, checkLibraries() { return false; }, load };
+	window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: function () {} });
+	window.FFC.PdfGenerator = { generatePDF: window.FFC.PdfGenerator.generatePDF, checkLibraries() { return false; }, load };
 	window.FFC.Preflight = { ready, run() {} };
 	delete window.html2canvas;
 	delete window.jspdf;

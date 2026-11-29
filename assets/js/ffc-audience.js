@@ -17,13 +17,11 @@
 (function($) {
     'use strict';
 
-    // Ensure ffcAudience is defined with defaults
+    // `ffcAudience` is localized wherever this script is enqueued
+    // (AudienceShortcode::enqueue_assets), so it is normalised in place
+    // rather than invented here (#2996).
     if (typeof ffcAudience === 'undefined') {
-        window.ffcAudience = {
-            ajaxUrl: (window.ffcCoreConfig && window.ffcCoreConfig.ajaxUrl) || window.ajaxurl || '',
-            restUrl: '/wp-json/ffc/v1/audience/',
-            nonce: ''
-        };
+        return;
     }
     if (!ffcAudience.strings) {
         ffcAudience.strings = {};

@@ -206,10 +206,11 @@ describe('frontend.handleFormSubmission', () => {
 		expect(JSON.parse(pdfAttr).filename).toBe('cert.pdf');
 	});
 
-	it('triggers window.ffcGeneratePDF when pdf_data is in the response', async () => {
+	it('triggers window.FFC.PdfGenerator.generatePDF when pdf_data is in the response', async () => {
 		vi.useFakeTimers();
 		const generatePDF = vi.fn();
-		window.ffcGeneratePDF = generatePDF;
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: generatePDF });
 
 		const $form = setupForm();
 		mockAjax((opts) => {
@@ -230,7 +231,7 @@ describe('frontend.handleFormSubmission', () => {
 		expect(generatePDF).toHaveBeenCalledOnce();
 		expect(generatePDF.mock.calls[0][1]).toBe('doc.pdf');
 		vi.useRealTimers();
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 	});
 
 	it('says "required" under an empty required field, and withdraws it once filled', async () => {

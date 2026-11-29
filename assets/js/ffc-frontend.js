@@ -16,9 +16,6 @@
 
 (function($) {
     'use strict';
-    // window.ffcUtils is published once, by ffc-frontend-helpers.js, with
-    // both the legacy and the Masks names (#2344); overwriting it here with
-    // the namespace dropped the validators and the UI helpers.
 
     /**
      * 6.6.4 follow-up (#361 Sprint 1) — browser-environment diagnostic
@@ -468,8 +465,8 @@
             var filename = pdfData.filename || 'certificate.pdf';
 
             // ✅ Uses shared PDF generator module
-            if (typeof window.ffcGeneratePDF === 'function') {
-                window.ffcGeneratePDF(pdfData, filename);
+            if ((window.FFC && window.FFC.PdfGenerator && typeof window.FFC.PdfGenerator.generatePDF === 'function')) {
+                window.FFC.PdfGenerator.generatePDF(pdfData, filename);
             } else {
                 console.error('[FFC] PDF generator not loaded');
                 showAccessibleAlert(ffcAjax.strings.pdfLibrariesFailed || 'PDF generation not available', $(this).parent());
@@ -650,10 +647,10 @@
                         FFC.Frontend.UI.showFormSuccess($form, '');
                     }
                     // Auto-download PDF if available
-                    if (data.pdf_data && typeof window.ffcGeneratePDF === 'function') {
+                    if (data.pdf_data && (window.FFC && window.FFC.PdfGenerator && typeof window.FFC.PdfGenerator.generatePDF === 'function')) {
                         setTimeout(function () {
                             var filename = data.pdf_data.filename || 'certificate.pdf';
-                            window.ffcGeneratePDF(data.pdf_data, filename);
+                            window.FFC.PdfGenerator.generatePDF(data.pdf_data, filename);
                         }, 500);
                     }
                 })
@@ -817,7 +814,7 @@
      * need them (#2241).
      */
     function loadPdfLibrariesOnDemand() {
-        var generator = window.ffcPdfGenerator;
+        var generator = (window.FFC || {}).PdfGenerator;
         if (!generator || typeof generator.load !== 'function') {
             return;
         }
@@ -878,8 +875,8 @@
         // helper and the PDF generator, which fetches its libraries itself.
         if (window.FFC && FFC.Preflight
             && typeof FFC.request === 'function'
-            && typeof window.ffcGeneratePDF === 'function'
-            && window.ffcPdfGenerator && typeof window.ffcPdfGenerator.load === 'function') {
+            && FFC.PdfGenerator && typeof FFC.PdfGenerator.generatePDF === 'function'
+            && typeof FFC.PdfGenerator.load === 'function') {
             FFC.Preflight.ready('frontend');
         }
     });

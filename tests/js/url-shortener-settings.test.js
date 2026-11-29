@@ -136,7 +136,7 @@ describe('url-shortener settings — backfill', () => {
 
 	it('words the result by its count', async () => {
 		await loadSettings();
-		const internal = window.ffcUrlShortenerSettingsInternal;
+		const internal = window.FFC.UrlShortenerSettings;
 
 		expect(internal.doneMessage(0)).toBe('Done. None needed.');
 		expect(internal.doneMessage(1)).toBe('Done. 1 short URL created.');

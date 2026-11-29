@@ -251,6 +251,10 @@ class RecruitmentPublicShortcodeTest extends TestCase {
 			$this->assertStringNotContainsString( 'name="' . $param . '"', $html, $param . ' belongs to the notice being left' );
 		}
 		$this->assertStringNotContainsString( 'type="hidden" name="notice"', $html );
+		// A visible View button instead of submitting on change (#2996).
+		$this->assertStringContainsString( '<button type="submit"', $html );
+		$this->assertStringNotContainsString( 'onchange', $html );
+		$this->assertStringNotContainsString( '<noscript>', $html );
 	}
 
 	/**

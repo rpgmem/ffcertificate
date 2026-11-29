@@ -239,8 +239,8 @@
             )
                 .then(function (data) {
                     restoreBtn();
-                    if (data && data.pdf_data && typeof window.ffcGeneratePDF === 'function') {
-                        window.ffcGeneratePDF(data.pdf_data, data.pdf_data.filename || 'record.pdf');
+                    if (data && data.pdf_data && (window.FFC && window.FFC.PdfGenerator && typeof window.FFC.PdfGenerator.generatePDF === 'function')) {
+                        window.FFC.PdfGenerator.generatePDF(data.pdf_data, data.pdf_data.filename || 'record.pdf');
                     } else {
                         window.FFC.adminNotice('danger', S.errorGenerating || 'PDF generator not available.');
                     }
