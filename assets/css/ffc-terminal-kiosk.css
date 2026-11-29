@@ -41,6 +41,7 @@
 	flex-direction: column;
 	height: 100vh;
 	height: 100dvh;
+	height: var(--ffc-terminal-height, 100dvh);
 	box-sizing: border-box;
 	overflow: hidden;
 	background: var(--ffc-bg);
@@ -369,16 +370,37 @@
 @media (orientation: landscape) {
 	.ffc-terminal-read-layout {
 		flex-direction: row;
+		align-self: stretch;
 		gap: var(--ffc-spacing-2xl);
 		justify-content: center;
 		text-align: left;
 	}
 
+	/* A fixed basis, not a growing one: the column is as wide on every
+	   screen that reads, so the row centres the same way whatever the text
+	   says, and the frame and the text never move between them (#3017). */
 	.ffc-terminal-read-layout .ffc-terminal-read-layout-text {
-		flex: 1 1 320px;
+		flex: 0 1 36em;
 		align-items: flex-start;
 		min-width: 0;
 	}
+
+	/* The buttons share the column's edge, whichever row they sit in
+	   (#3017). */
+	.ffc-terminal-read-layout .ffc-terminal-actions {
+		justify-content: flex-start;
+	}
+}
+
+/* With the camera off, the illustration holds the viewfinder's place at
+   its size, so the text keeps its column when the camera turns on
+   (#3017). */
+.ffc-terminal-read-layout .ffc-terminal-art {
+	flex: none;
+	box-sizing: border-box;
+	width: 460px;
+	max-width: min(80vw, 62vh);
+	max-width: min(80vw, 62dvh);
 }
 
 .ffc-terminal-read-layout-text {
@@ -1072,6 +1094,9 @@ label.ffc-terminal-setup-choice {
 	flex-direction: column;
 	height: 100vh;
 	height: 100dvh;
+	/* The window's measured height, which the script keeps current where
+	   `dvh` goes stale under Android's fullscreen bars (#3017). */
+	height: var(--ffc-terminal-height, 100dvh);
 	margin: 0;
 	overflow: hidden;
 }

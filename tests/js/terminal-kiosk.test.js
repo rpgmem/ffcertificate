@@ -2682,3 +2682,61 @@ describe('self-update (#3001)', () => {
 		expect(reload).toHaveBeenCalledTimes(1); // the next 03:15
 	});
 });
+
+describe('fitHeight (#3017)', () => {
+	const fakeView = (innerHeight, viewportHeight) => {
+		const handlers = {};
+		const docHandlers = {};
+		const vvHandlers = {};
+		const style = document.createElement('div').style;
+		const view = {
+			innerHeight,
+			visualViewport: undefined === viewportHeight ? undefined : {
+				height: viewportHeight,
+				addEventListener: (type, fn) => { vvHandlers[type] = fn; },
+			},
+			addEventListener: (type, fn) => { handlers[type] = fn; },
+			setTimeout: (fn) => fn(),
+			document: {
+				documentElement: { style },
+				addEventListener: (type, fn) => { docHandlers[type] = fn; },
+			},
+		};
+		return { view, style, handlers, docHandlers, vvHandlers };
+	};
+
+	it('writes the window height and measures it again on every change of size', () => {
+		const { view, style, handlers, docHandlers, vvHandlers } = fakeView(600);
+		expect(T().fitHeight(view)()).toBe(600);
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('600px');
+
+		view.innerHeight = 552;
+		handlers.resize();
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('552px');
+
+		view.innerHeight = 640;
+		docHandlers.fullscreenchange();
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('640px');
+
+		expect(typeof handlers.orientationchange).toBe('function');
+		expect(typeof docHandlers.visibilitychange).toBe('function');
+		expect(vvHandlers).toEqual({});
+	});
+
+	it('takes the visual viewport when it is shorter than the window', () => {
+		const { view, style, vvHandlers } = fakeView(800, 744);
+		T().fitHeight(view);
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('744px');
+
+		view.visualViewport.height = 700;
+		vvHandlers.resize();
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('700px');
+	});
+
+	it('writes nothing it did not measure', () => {
+		const { view, style } = fakeView(0);
+		expect(T().fitHeight(view)()).toBe(0);
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('');
+		expect(T().fitHeight(null)()).toBe(0);
+	});
+});

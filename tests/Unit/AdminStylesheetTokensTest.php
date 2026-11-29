@@ -777,8 +777,9 @@ final class AdminStylesheetTokensTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const INLINE_PROPERTIES = array(
-		'--ffc-color'          => 'a cor da audiência/motivo, escrita no style= do elemento',
-		'--ffc-cap-chip-color' => 'a cor do chip de capacidade, idem',
+		'--ffc-color'           => 'a cor da audiência/motivo, escrita no style= do elemento',
+		'--ffc-cap-chip-color'  => 'a cor do chip de capacidade, idem',
+		'--ffc-terminal-height' => 'the terminal window\'s measured height, written on <html> by ffc-terminal-kiosk.js (#3017)',
 	);
 
 	/**
