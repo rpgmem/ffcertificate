@@ -159,7 +159,7 @@ function markup() {
 				</form>
 			</section>
 			<section data-ffc-terminal-view="ready" hidden>
-				<div class="ffc-terminal-ready">
+				<div class="ffc-terminal-read-layout">
 					<div data-ffc-terminal-camera-slot="ready"><div data-ffc-terminal-part="viewfinder" hidden><video data-ffc-terminal-part="camera-video"></video><canvas data-ffc-terminal-part="camera-still" hidden></canvas></div></div>
 					<div data-ffc-terminal-part="art"></div>
 					<h2 data-ffc-terminal-part="ready-title"></h2>
@@ -200,9 +200,13 @@ function markup() {
 				<div data-ffc-terminal-part="result-next"><span><span data-ffc-terminal-part="result-bar"></span></span><p data-ffc-terminal-part="result-wait"></p></div>
 			</section>
 			<section data-ffc-terminal-view="unlock" hidden>
+				<div class="ffc-terminal-read-layout">
 				<div data-ffc-terminal-camera-slot="unlock"></div>
 				<div data-ffc-terminal-camera-art></div>
+				</div>
 				<p data-ffc-terminal-part="unlock-wait"></p>
+				<p data-ffc-terminal-part="unlock-camera-note" hidden></p>
+				<button type="button" data-ffc-terminal-part="unlock-camera" hidden>Use camera</button>
 				<button type="button" data-ffc-terminal-part="unlock-cancel">Cancel</button>
 			</section>
 			<section data-ffc-terminal-view="menu" hidden>
@@ -1628,7 +1632,7 @@ describe('camera', () => {
 		expect(text('ready-title')).toBe('Show it to the camera');
 		expect(node('camera-tips').hidden).toBe(false);
 		expect(node('art').hidden).toBe(true);
-		expect(el.querySelector('.ffc-terminal-ready').classList.contains('has-camera')).toBe(true);
+		expect(el.querySelector('.ffc-terminal-read-layout').classList.contains('has-camera')).toBe(true);
 		expect(node('viewfinder').hidden).toBe(false);
 		expect(node('camera-stop').hidden).toBe(false);
 		expect(node('camera-start').hidden).toBe(true);
@@ -1830,6 +1834,56 @@ describe('camera', () => {
 		expect(JSON.parse(calls[0][2]).code).toBe('FFO1OPERATOR');
 	});
 
+	// The operator area offers the camera while it is off, and a camera that
+	// rested on the reading screen comes back for the operator code (#3015).
+	it('wakes a resting camera when the operator area opens', async () => {
+		let starts = 0;
+		const { e, controls } = paired({ BarcodeDetector: detectorClass(Promise.resolve(['qr_code']), []), mediaDevices: { getUserMedia: () => { starts += 1; return Promise.resolve(stream()); } } });
+		await controls.camera.ready;
+		await settle();
+		expect(starts).toBe(1);
+		e.clock.now += 61000;
+		await controls.camera.scan();
+		expect(node('viewfinder').hidden).toBe(true);
+
+		controls.askUnlock();
+		await settle();
+		expect(starts).toBe(2);
+		expect(node('viewfinder').parentNode.getAttribute('data-ffc-terminal-camera-slot')).toBe('unlock');
+		expect(node('unlock-camera').hidden).toBe(true);
+	});
+
+	it('starts the camera from the operator area and restarts the wait', async () => {
+		let starts = 0;
+		const { e, controls } = paired({ BarcodeDetector: detectorClass(Promise.resolve(['qr_code']), []), mediaDevices: { getUserMedia: () => { starts += 1; return Promise.resolve(stream()); } } });
+		await controls.camera.ready;
+		await settle();
+		controls.camera.stop();
+		controls.askUnlock();
+		await settle();
+		expect(starts).toBe(1, 'a camera stopped by hand stays off');
+		expect(node('unlock-camera').hidden).toBe(false);
+		expect(node('unlock-camera-note').hidden).toBe(false);
+
+		e.clock.now += 20000;
+		node('unlock-camera').click();
+		await settle();
+		expect(starts).toBe(2);
+		expect(controls.screen()).toBe('unlock');
+		expect(node('unlock-camera').hidden).toBe(true);
+		expect(node('unlock-camera-note').hidden).toBe(true);
+		expect(node('viewfinder').parentNode.getAttribute('data-ffc-terminal-camera-slot')).toBe('unlock');
+		expect(text('unlock-wait')).toContain('30');
+		expect(document.activeElement).toBe(node('reading'));
+	});
+
+	it('offers no camera button in the operator area when the terminal has no camera', async () => {
+		const { controls } = paired({}, {}, config(false));
+		controls.askUnlock();
+		await settle();
+		expect(node('unlock-camera').hidden).toBe(true);
+	});
+
 	it('moves the viewfinder to the unlock screen', async () => {
 		const { e, controls } = paired({ BarcodeDetector: detectorClass(Promise.resolve(['qr_code']), []), mediaDevices: { getUserMedia: () => Promise.resolve(stream()) } });
 		await controls.camera.ready;
@@ -1837,6 +1891,11 @@ describe('camera', () => {
 		controls.askUnlock();
 		expect(node('viewfinder').parentNode.getAttribute('data-ffc-terminal-camera-slot')).toBe('unlock');
 		expect(el.querySelector('[data-ffc-terminal-view="unlock"] [data-ffc-terminal-camera-art]').hidden).toBe(true);
+		// The same layout as the reading screen, so the camera has one size (#3015).
+		expect(el.querySelector('[data-ffc-terminal-view="unlock"] .ffc-terminal-read-layout').classList.contains('has-camera')).toBe(true);
+		expect(el.querySelector('[data-ffc-terminal-view="ready"] .ffc-terminal-read-layout').classList.contains('has-camera')).toBe(true);
+		controls.camera.stop();
+		expect(el.querySelector('[data-ffc-terminal-view="unlock"] .ffc-terminal-read-layout').classList.contains('has-camera')).toBe(false);
 		expect(e.timeouts.length).toBeGreaterThan(0);
 	});
 

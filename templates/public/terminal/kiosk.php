@@ -191,7 +191,7 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 	</section>
 
 	<section class="ffc-terminal-view" data-ffc-terminal-view="ready" hidden>
-		<div class="ffc-terminal-ready">
+		<div class="ffc-terminal-read-layout">
 			<div class="ffc-terminal-camera-slot" data-ffc-terminal-camera-slot="ready">
 				<div class="ffc-terminal-viewfinder" data-ffc-terminal-part="viewfinder" hidden>
 					<video data-ffc-terminal-part="camera-video" playsinline muted aria-label="<?php esc_attr_e( 'Front camera view, with the reading frame', 'ffcertificate' ); ?>"></video>
@@ -202,7 +202,7 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 				</div>
 			</div>
 			<div class="ffc-terminal-art" data-ffc-terminal-part="art" aria-hidden="true"><?php echo Icons::svg( 'phone', 96 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() prints the registry's fixed markup. ?></div>
-			<div class="ffc-terminal-ready-text">
+			<div class="ffc-terminal-read-layout-text">
 				<h2 data-ffc-terminal-part="ready-title"><?php esc_html_e( 'Hold your phone\'s QR code to the reader', 'ffcertificate' ); ?></h2>
 				<p class="ffc-terminal-lead" data-ffc-terminal-part="ready-lead"><?php esc_html_e( 'Open the app, tap Presence and show the screen to the reader.', 'ffcertificate' ); ?></p>
 				<div class="ffc-terminal-ticket-held" data-ffc-terminal-part="ticket-held" hidden>
@@ -362,12 +362,29 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 	</section>
 
 	<section class="ffc-terminal-view" data-ffc-terminal-view="unlock" hidden>
+		<div class="ffc-terminal-read-layout">
 		<div class="ffc-terminal-camera-slot" data-ffc-terminal-camera-slot="unlock"></div>
 		<div class="ffc-terminal-art" data-ffc-terminal-camera-art aria-hidden="true"><?php echo Icons::svg( 'lock', 96 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() prints the registry's fixed markup. ?></div>
+		<div class="ffc-terminal-read-layout-text">
 		<h2><?php esc_html_e( 'Operator area', 'ffcertificate' ); ?></h2>
 		<p class="ffc-terminal-lead"><?php esc_html_e( 'Hold the operator QR code to the reader (app → More → Operator QR). Only someone who may check people in at these events unlocks the terminal.', 'ffcertificate' ); ?></p>
 		<p class="ffc-terminal-note" data-ffc-terminal-part="unlock-wait"></p>
+		<p class="ffc-terminal-note" data-ffc-terminal-part="unlock-camera-note" hidden></p>
+		<div class="ffc-terminal-actions">
 		<?php
+		// The camera starts from here too (#3015): an operator need not go
+		// back to the reading screen to wake a camera that rested.
+		Button::render(
+			array(
+				'label'    => __( 'Use the camera', 'ffcertificate' ),
+				'category' => 'neutral',
+				'icon'     => 'qr',
+				'attrs'    => array(
+					'data-ffc-terminal-part' => 'unlock-camera',
+					'hidden'                 => true,
+				),
+			)
+		);
 		Button::render(
 			array(
 				'label'    => __( 'Cancel', 'ffcertificate' ),
@@ -377,6 +394,9 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 			)
 		);
 		?>
+		</div>
+		</div>
+		</div>
 	</section>
 
 	<section class="ffc-terminal-view ffc-terminal-menu" data-ffc-terminal-view="menu" hidden>
@@ -532,7 +552,7 @@ $ffc_terminal_site        = (string) get_bloginfo( 'name' );
 
 	<footer class="ffc-terminal-foot" data-ffc-terminal-part="foot" hidden>
 		<p class="ffc-terminal-conn" data-ffc-terminal-part="conn"></p>
-		<p class="ffc-terminal-help" data-ffc-terminal-part="help"><?php esc_html_e( 'No app? Ask the team at the help desk.', 'ffcertificate' ); ?></p>
+		<p class="ffc-terminal-help" data-ffc-terminal-part="help"><?php esc_html_e( 'No phone or no internet? Ask the event team.', 'ffcertificate' ); ?></p>
 		<p class="ffc-terminal-help" data-ffc-terminal-part="help-operator" hidden><?php esc_html_e( 'Operator: tap the lock', 'ffcertificate' ); ?></p>
 		<button type="button" class="ffc-btn ffc-btn-neutral ffc-btn-icon ffc-icon-lock ffc-terminal-lock" data-ffc-terminal-part="lock" aria-label="<?php esc_attr_e( 'Operator area', 'ffcertificate' ); ?>" title="<?php esc_attr_e( 'Operator area', 'ffcertificate' ); ?>"></button>
 	</footer>
