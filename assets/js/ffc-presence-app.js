@@ -35,8 +35,25 @@
     // A reading counts from this long before the code went up, for the
     // seconds between the terminal's answer and the first check.
     var WATCH_SLACK = 30;
+    // The name this screen holds the app's busy hook under while the code is
+    // up (rpgmem/site-pwa#84), so a new release never reloads it mid-reading.
+    var BUSY_NAME = 'ffc-presence';
     var DB_NAME = 'ffc-presence';
     var STORE = 'state';
+
+    /**
+     * Tell the installed app whether this screen may be reloaded onto a new
+     * release (rpgmem/site-pwa#84): never while the code is up, since a
+     * terminal may be reading it. Outside the app there is no hook.
+     *
+     * @param {boolean} on Whether the code is up.
+     */
+    function busy(on) {
+        var app = root.SitePwa;
+        if (app && 'function' === typeof app.busy) {
+            app.busy(BUSY_NAME, !!on);
+        }
+    }
 
     /**
      * Base45 text of bytes (RFC 9285).
@@ -367,6 +384,7 @@
         Array.prototype.forEach.call(parts, function (part) {
             part.hidden = part.getAttribute('data-ffc-presence-view') !== name;
         });
+        busy('code' === name);
     };
 
     App.prototype.request = function (method, path, body) {

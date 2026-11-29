@@ -311,6 +311,35 @@ describe('presence app screen', () => {
 		expect(el.querySelector('[data-ffc-presence-view="code"]').hidden).toBe(true);
 	});
 
+	// The app's busy hook (rpgmem/site-pwa#84) is held while the code is up
+	// and released on any other view.
+	it('holds the app busy while the code is up, and only then', async () => {
+		const calls = [];
+		window.SitePwa = { busy: (name, on) => { calls.push([name, on]); return on; } };
+		try {
+			const { state } = await deviceState({ userId: 99 });
+			const el = markup();
+			boot(memoryStore(state), vi.fn());
+			await settle();
+			expect(el.querySelector('[data-ffc-presence-view="activate"]').hidden).toBe(false);
+			expect(calls.pop()).toEqual(['ffc-presence', false]);
+
+			const [app] = boot(memoryStore(), vi.fn(() => reply(200, { events: EVENTS })));
+			app.show('code');
+			expect(calls.pop()).toEqual(['ffc-presence', true]);
+			app.show('unsupported');
+			expect(calls.pop()).toEqual(['ffc-presence', false]);
+		} finally {
+			delete window.SitePwa;
+		}
+	});
+
+	it('runs outside the app, where there is no busy hook', () => {
+		markup();
+		const [app] = boot(memoryStore(), vi.fn());
+		expect(() => app.show('code')).not.toThrow();
+	});
+
 	it('activates with a proof the site can verify, then shows the code', async () => {
 		const el = markup();
 		const store = memoryStore();
