@@ -11,7 +11,7 @@
  * here runs, so the dashboard works exactly as before.
  *
  * @package FreeFormCertificate\Shortcodes
- * @since   6.46.0
+ * @since   7.0.0
  */
 
 declare(strict_types=1);

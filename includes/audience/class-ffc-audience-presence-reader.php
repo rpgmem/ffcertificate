@@ -6,7 +6,7 @@
  * {@see AudiencePresenceWriter}.
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-type RequestRow array{id: int, user_id: int, device_id: string, reason: string, status: string, created_at: int, decided_at: int|null, decided_by: int|null}
  * @phpstan-type SignalGroup array{signals_hash: string, user_ids: list<int>, devices: list<DeviceRow>}
  *
- * @since 6.50.0
+ * @since 7.0.0
  */
 class AudiencePresenceReader {
 	use \FreeFormCertificate\Core\StaticRepositoryTrait;

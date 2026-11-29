@@ -6,7 +6,7 @@
  * {@see AudienceTerminalWriter}.
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-type TerminalRow array{id: int, token_hash: string, device_hash: string, label: string, targets: list<int|string>, removed: array<int|string, int>, paired_by: int|null, paired_at: int, expires_at: int, last_seen_at: int|null, queued: int, readings: int, auto_end_hours: int|null, refused_after_revocation: int, location_id: string, join_public_key: string, join_key_at: int|null, revoked_at: int|null, revoked_by: int|null}
  * @phpstan-type PairingRow array{id: int, code_hash: string, targets: list<int|string>, label: string, created_by: int|null, created_at: int, expires_at: int, used_at: int|null, terminal_id: int|null, auto_end_hours: int|null, location_id: string}
  *
- * @since 6.50.0
+ * @since 7.0.0
  */
 class AudienceTerminalReader {
 	use \FreeFormCertificate\Core\StaticRepositoryTrait;

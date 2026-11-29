@@ -979,7 +979,7 @@ class Loader {
 	 * every user and role already holding `ffc_edit_certificates` or
 	 * `ffc_manage_forms`.
 	 *
-	 * @since 6.52.0
+	 * @since 7.0.0
 	 * @return void
 	 */
 	private function ensure_checkin_certificates_cap_granted(): void {
@@ -997,7 +997,7 @@ class Loader {
 	 * One-time migration seeding `ffc_manage_audiences_terminals` (#2744)
 	 * onto every user and role already holding `ffc_manage_audiences`.
 	 *
-	 * @since 6.50.0
+	 * @since 7.0.0
 	 * @return void
 	 */
 	private function ensure_terminals_cap_granted(): void {
@@ -1015,7 +1015,7 @@ class Loader {
 	 * One-time migration seeding `ffc_manage_audiences_presence` (#2743)
 	 * onto every user and role already holding `ffc_manage_audiences`.
 	 *
-	 * @since 6.50.0
+	 * @since 7.0.0
 	 * @return void
 	 */
 	private function ensure_presence_cap_granted(): void {

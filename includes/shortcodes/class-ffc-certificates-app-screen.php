@@ -8,7 +8,7 @@
  * rules about who may download what stay in one place.
  *
  * @package FreeFormCertificate\Shortcodes
- * @since   6.50.0
+ * @since   7.0.0
  */
 
 declare(strict_types=1);

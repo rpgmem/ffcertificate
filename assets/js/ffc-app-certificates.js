@@ -5,7 +5,7 @@
  * newest certificate as a featured card and the rest as compact rows. The
  * search filters by course or code as the person types.
  *
- * @since 6.50.0
+ * @since 7.0.0
  */
 (function (root) {
     'use strict';

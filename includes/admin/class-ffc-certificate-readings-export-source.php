@@ -6,7 +6,7 @@
  * rows of the readings screen, with the same search and result filter.
  *
  * @package FreeFormCertificate\Admin
- * @since 6.53.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

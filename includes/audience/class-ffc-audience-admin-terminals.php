@@ -6,7 +6,7 @@
  * and the actions that change or end one.
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

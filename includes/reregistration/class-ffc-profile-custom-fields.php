@@ -7,7 +7,7 @@
  * (#2850) read and write them here, so the two cannot drift apart.
  *
  * @package FreeFormCertificate\Reregistration
- * @since 6.52.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

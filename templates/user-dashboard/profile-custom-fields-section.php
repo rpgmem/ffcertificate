@@ -11,7 +11,7 @@
  * id), $stored (stored values by field id).
  *
  * @package FreeFormCertificate\Reregistration
- * @since   6.52.0
+ * @since   7.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

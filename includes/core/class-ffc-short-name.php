@@ -6,7 +6,7 @@
  * terminal's result, the operator's lists and the app's presence code.
  *
  * @package FreeFormCertificate\Core
- * @since 6.52.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

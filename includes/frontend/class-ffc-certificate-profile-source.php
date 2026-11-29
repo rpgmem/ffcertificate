@@ -6,7 +6,7 @@
  * the certificate from the participant's profile (#2891).
  *
  * @package FreeFormCertificate\Frontend
- * @since 6.52.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

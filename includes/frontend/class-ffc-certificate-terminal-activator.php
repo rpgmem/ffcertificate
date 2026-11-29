@@ -7,7 +7,7 @@
  * the result the person got and the certificate it issued.
  *
  * @package FreeFormCertificate\Frontend
- * @since 6.52.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);

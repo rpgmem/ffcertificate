@@ -925,7 +925,7 @@ class DocumentFormatter {
 	 * no verifiable document: a pairing code (`P-`) is a credential, and must
 	 * be refused before any lookup rather than by the lookup finding nothing.
 	 *
-	 * @since 6.46.0
+	 * @since 7.0.0
 	 * @param string $input Raw user input (with or without prefix/dashes).
 	 */
 	public static function has_unknown_prefix( string $input ): bool {

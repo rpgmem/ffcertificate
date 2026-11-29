@@ -6,7 +6,7 @@
  * (#2744).
  *
  * @package FreeFormCertificate\Audience
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);
@@ -80,7 +80,7 @@ final class AudienceTerminalPairing {
 		 * Filters how many terminals may be active at once (#2744). The
 		 * values arrive from the Check-in settings (#2748).
 		 *
-		 * @since 6.50.0
+		 * @since 7.0.0
 		 * @param array<string, mixed> $limits Per site (`site`) and per booking (`booking`).
 		 */
 		$limits = apply_filters(

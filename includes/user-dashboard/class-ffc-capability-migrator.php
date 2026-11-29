@@ -1260,7 +1260,7 @@ class CapabilityMigrator {
 	 * caps of the tiers that hold it, Certificates - Submissions Operator
 	 * and Certificates - Forms Manager.
 	 *
-	 * @since 6.52.0
+	 * @since 7.0.0
 	 * @return array<string, array<int, string>>
 	 */
 	public static function checkin_certificates_cap_grant_map(): array {
@@ -1278,7 +1278,7 @@ class CapabilityMigrator {
 	 * Runs once per install via {@see \FreeFormCertificate\Loader} on
 	 * `plugins_loaded`, flagged by the `ffc_checkin_certificates_cap_v1` option.
 	 *
-	 * @since 6.52.0
+	 * @since 7.0.0
 	 * @return array<string, int> Per-target-cap count of users seeded.
 	 */
 	public static function migrate_checkin_certificates_cap_grant(): array {
@@ -1288,7 +1288,7 @@ class CapabilityMigrator {
 	/**
 	 * Source-to-target map for the check-in terminals cap (#2744).
 	 *
-	 * @since 6.50.0
+	 * @since 7.0.0
 	 * @return array<string, array<int, string>>
 	 */
 	public static function terminals_cap_grant_map(): array {
@@ -1306,7 +1306,7 @@ class CapabilityMigrator {
 	 * Runs once per install via {@see \FreeFormCertificate\Loader} on
 	 * `plugins_loaded`, flagged by the `ffc_terminals_cap_v1` option.
 	 *
-	 * @since 6.50.0
+	 * @since 7.0.0
 	 * @return array<string, int> Per-target-cap count of users seeded.
 	 */
 	public static function migrate_terminals_cap_grant(): array {
@@ -1316,7 +1316,7 @@ class CapabilityMigrator {
 	/**
 	 * Source-to-target map for the presence devices cap (#2743).
 	 *
-	 * @since 6.50.0
+	 * @since 7.0.0
 	 * @return array<string, array<int, string>>
 	 */
 	public static function presence_cap_grant_map(): array {
@@ -1333,7 +1333,7 @@ class CapabilityMigrator {
 	 * Runs once per install via {@see \FreeFormCertificate\Loader} on
 	 * `plugins_loaded`, flagged by the `ffc_presence_cap_v1` option.
 	 *
-	 * @since 6.50.0
+	 * @since 7.0.0
 	 * @return array<string, int> Per-target-cap count of users seeded.
 	 */
 	public static function migrate_presence_cap_grant(): array {

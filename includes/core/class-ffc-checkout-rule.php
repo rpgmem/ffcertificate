@@ -5,7 +5,7 @@
  * When an event that requires a check-out accepts one (#2974).
  *
  * @package FreeFormCertificate\Core
- * @since 6.50.0
+ * @since 7.0.0
  */
 
 declare(strict_types=1);
