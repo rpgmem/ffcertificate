@@ -6,15 +6,13 @@
  * piece of data a certificate needs, with a switch for "required in the
  * form" and one for "required in the certificate HTML".
  *
- * @package FreeFormCertificate\Settings
+ * @package FreeFormCertificate\Core
  * @since 6.40.0
  */
 
 declare(strict_types=1);
 
-namespace FreeFormCertificate\Settings;
-
-use FreeFormCertificate\Core\ArrayValue;
+namespace FreeFormCertificate\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

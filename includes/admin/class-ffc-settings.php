@@ -578,7 +578,7 @@ class Settings {
 			function ( $tab, $tab_id ): bool {
 				// A tab of a module switched off is hidden (#2338): its screens
 				// are gone, so its settings and links lead nowhere.
-				if ( isset( self::TAB_MODULES[ $tab_id ] ) && ! \FreeFormCertificate\Settings\SettingsReader::module_enabled( self::TAB_MODULES[ $tab_id ] ) ) {
+				if ( isset( self::TAB_MODULES[ $tab_id ] ) && ! \FreeFormCertificate\Core\SettingsReader::module_enabled( self::TAB_MODULES[ $tab_id ] ) ) {
 					return false;
 				}
 				return \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( $this->tab_view_cap( $tab ) )
@@ -947,8 +947,8 @@ class Settings {
 
 		// A link to a module switched off would open a screen that is gone
 		// (#2338).
-		$scheduling_on = \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'self_scheduling' )
-			|| \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'audiences' );
+		$scheduling_on = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'self_scheduling' )
+			|| \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' );
 
 		if ( $scheduling_on && \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_view_audiences' ) ) {
 			$links[] = array(
@@ -959,7 +959,7 @@ class Settings {
 			);
 		}
 
-		if ( \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'recruitment' ) && \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_view_recruitment_settings' ) ) {
+		if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'recruitment' ) && \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_view_recruitment_settings' ) ) {
 			$links[] = array(
 				'url'   => admin_url( 'admin.php?page=ffc-recruitment&tab=settings' ),
 				'icon'  => 'ffc-icon-users',

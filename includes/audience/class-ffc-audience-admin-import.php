@@ -128,7 +128,7 @@ class AudienceAdminImport {
 								<th scope="row"><?php esc_html_e( 'Options', 'ffcertificate' ); ?></th>
 								<td>
 									<?php
-									$ffc_create_users_default = (bool) (int) (string) \FreeFormCertificate\Settings\SettingsReader::get( 'audience_csv_create_users_default', '1' );
+									$ffc_create_users_default = (bool) (int) (string) \FreeFormCertificate\Core\SettingsReader::get( 'audience_csv_create_users_default', '1' );
 									\FreeFormCertificate\Core\AdminUI::render_toggle(
 										array(
 											'name'    => 'create_users',

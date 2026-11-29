@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Integrations;
 
 use FreeFormCertificate\Core\CepRule;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

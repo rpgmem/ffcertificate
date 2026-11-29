@@ -4,13 +4,13 @@
  *
  * Centralized accessor for `ffc_rate_limit_settings` option reads.
  *
- * @package FreeFormCertificate\Settings
+ * @package FreeFormCertificate\Core
  * @since   6.12.0
  */
 
 declare(strict_types=1);
 
-namespace FreeFormCertificate\Settings;
+namespace FreeFormCertificate\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,6 +32,65 @@ if ( ! defined( 'ABSPATH' ) ) {
  * raw stored array for the readers that apply their own per-leaf fallback.
  */
 final class RateLimitSettingsReader {
+
+	/**
+	 * Strong device signals: the high-entropy probes a fuzzy device match
+	 * needs `match_strong_min` of before it counts (see
+	 * `Security\RateLimitChecker::STRONG_SIGNALS`, which names this list).
+	 * Fixed in code by design.
+	 *
+	 * @var string[]
+	 */
+	public const STRONG_SIGNALS = array( 'canvas', 'webgl', 'audio', 'fonts', 'plugins', 'permissions' );
+
+	/**
+	 * The read endpoints and their limits before an administrator saves the
+	 * Rate Limit tab (#259, #2243). A stored endpoint overrides its entry
+	 * here, and an endpoint never saved reads this one.
+	 *
+	 * @var array<string, array{enabled: bool, max_per_minute: int, max_per_hour: int}>
+	 */
+	public const READ_ENDPOINT_DEFAULTS = array(
+		'calendar_slots'     => array(
+			'enabled'        => true,
+			'max_per_minute' => 60,
+			'max_per_hour'   => 1000,
+		),
+		'calendar_list'      => array(
+			'enabled'        => true,
+			'max_per_minute' => 30,
+			'max_per_hour'   => 500,
+		),
+		'calendar_detail'    => array(
+			'enabled'        => true,
+			'max_per_minute' => 60,
+			'max_per_hour'   => 1000,
+		),
+		// The audience calendar's month read: one request per month
+		// navigated, so these leave a person untouched and stop a loop.
+		// Counted for logged-in callers too, by account.
+		'audience_bookings'  => array(
+			'enabled'        => true,
+			'max_per_minute' => 30,
+			'max_per_hour'   => 500,
+		),
+		// The public CSV screen (#2341): its info read, the certificate
+		// preview, the no-JS download and the batched export's start. An
+		// operator makes a handful per visit; a hash guessed by brute force
+		// makes thousands.
+		'public_csv'         => array(
+			'enabled'        => true,
+			'max_per_minute' => 10,
+			'max_per_hour'   => 100,
+		),
+		// Its three operator actions: open early, postpone the close and
+		// the schedule exception. Each changes the form, so tighter still.
+		'public_csv_actions' => array(
+			'enabled'        => true,
+			'max_per_minute' => 5,
+			'max_per_hour'   => 30,
+		),
+	);
 
 	/**
 	 * WP option key that backs every read in this class.
@@ -211,7 +270,7 @@ final class RateLimitSettingsReader {
 				'message'           => __( 'Too many requests. Please wait {time}.', 'ffcertificate' ),
 				// Per-endpoint thresholds (#259), owned by the checker so
 				// an endpoint never saved here still reads its default.
-				'endpoints'         => \FreeFormCertificate\Security\RateLimitChecker::READ_ENDPOINT_DEFAULTS,
+				'endpoints'         => self::READ_ENDPOINT_DEFAULTS,
 			),
 		);
 	}
@@ -238,7 +297,7 @@ final class RateLimitSettingsReader {
 	 * @return int
 	 */
 	public static function strong_signals_in( array $signals ): int {
-		return count( array_intersect( \FreeFormCertificate\Security\RateLimitChecker::STRONG_SIGNALS, array_map( 'strval', $signals ) ) );
+		return count( array_intersect( self::STRONG_SIGNALS, array_map( 'strval', $signals ) ) );
 	}
 
 	/**

@@ -36,12 +36,13 @@ final class RateLimitChecker {
 	 * `match_strong_min` of these to corroborate a fuzzy match before it
 	 * counts as the "same device", so matching only weak signals (which
 	 * are identical across whole fleets of same-model devices) can no
-	 * longer trigger a block on its own. Fixed in code by design.
+	 * longer trigger a block on its own. Fixed in code by design. Declared on
+	 * the reader, which Core holds and the settings defaults need (#3028).
 	 *
 	 * @since 6.8.0
 	 * @var string[]
 	 */
-	public const STRONG_SIGNALS = array( 'canvas', 'webgl', 'audio', 'fonts', 'plugins', 'permissions' );
+	public const STRONG_SIGNALS = \FreeFormCertificate\Core\RateLimitSettingsReader::STRONG_SIGNALS;
 
 	/**
 	 * Every device signal the client sends and a submission stores, in the
@@ -69,51 +70,12 @@ final class RateLimitChecker {
 	 * The read endpoints and their limits before an administrator saves the
 	 * Rate Limit tab (#259, #2243). The tab shows and saves these; a stored
 	 * endpoint overrides its entry here, and an endpoint never saved reads
-	 * this one, so a limit the tab shows as on is on.
+	 * this one, so a limit the tab shows as on is on. Declared on the reader,
+	 * which builds the defaults from it (#3028).
 	 *
 	 * @var array<string, array{enabled: bool, max_per_minute: int, max_per_hour: int}>
 	 */
-	public const READ_ENDPOINT_DEFAULTS = array(
-		'calendar_slots'     => array(
-			'enabled'        => true,
-			'max_per_minute' => 60,
-			'max_per_hour'   => 1000,
-		),
-		'calendar_list'      => array(
-			'enabled'        => true,
-			'max_per_minute' => 30,
-			'max_per_hour'   => 500,
-		),
-		'calendar_detail'    => array(
-			'enabled'        => true,
-			'max_per_minute' => 60,
-			'max_per_hour'   => 1000,
-		),
-		// The audience calendar's month read: one request per month
-		// navigated, so these leave a person untouched and stop a loop.
-		// Counted for logged-in callers too, by account.
-		'audience_bookings'  => array(
-			'enabled'        => true,
-			'max_per_minute' => 30,
-			'max_per_hour'   => 500,
-		),
-		// The public CSV screen (#2341): its info read, the certificate
-		// preview, the no-JS download and the batched export's start. An
-		// operator makes a handful per visit; a hash guessed by brute force
-		// makes thousands.
-		'public_csv'         => array(
-			'enabled'        => true,
-			'max_per_minute' => 10,
-			'max_per_hour'   => 100,
-		),
-		// Its three operator actions: open early, postpone the close and
-		// the schedule exception. Each changes the form, so tighter still.
-		'public_csv_actions' => array(
-			'enabled'        => true,
-			'max_per_minute' => 5,
-			'max_per_hour'   => 30,
-		),
-	);
+	public const READ_ENDPOINT_DEFAULTS = \FreeFormCertificate\Core\RateLimitSettingsReader::READ_ENDPOINT_DEFAULTS;
 
 	/**
 	 * Get settings.
@@ -126,7 +88,7 @@ final class RateLimitChecker {
 		}
 		// One declaration of the defaults, merged recursively (#2339): see
 		// RateLimitSettingsReader::effective().
-		self::$settings_cache = \FreeFormCertificate\Settings\RateLimitSettingsReader::effective();
+		self::$settings_cache = \FreeFormCertificate\Core\RateLimitSettingsReader::effective();
 		return self::$settings_cache;
 	}
 

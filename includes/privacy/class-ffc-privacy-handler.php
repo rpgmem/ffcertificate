@@ -50,9 +50,9 @@ class PrivacyHandler {
 	public static function add_privacy_policy_content(): void {
 		// Hooked on admin_init, after wp-admin has loaded plugin.php, which
 		// declares wp_add_privacy_policy_content().
-		$retention_days = \FreeFormCertificate\Settings\SettingsReader::activity_log_retention_days();
-		$cleanup_days   = \FreeFormCertificate\Settings\SettingsReader::get_bool( 'cleanup_enabled', false )
-			? max( 0, \FreeFormCertificate\Settings\SettingsReader::get_int( 'cleanup_days', 365 ) )
+		$retention_days = \FreeFormCertificate\Core\SettingsReader::activity_log_retention_days();
+		$cleanup_days   = \FreeFormCertificate\Core\SettingsReader::get_bool( 'cleanup_enabled', false )
+			? max( 0, \FreeFormCertificate\Core\SettingsReader::get_int( 'cleanup_days', 365 ) )
 			: 0;
 		$device         = \FreeFormCertificate\Security\RateLimitChecker::get_settings()['device'] ?? array();
 		$device_days    = max( 1, (int) ( $device['retention_days'] ?? 90 ) );

@@ -8,7 +8,7 @@ Project conventions for Claude (Anthropic CLI / agent sessions) working on this 
 
 **A name that encodes a value or a scope goes false when the value or the scope moves, and nothing reports it.** Before choosing a name, ask what would have to change for it to become false. When the answer is a number, a screen list or a sibling's spelling, the name borrows something it does not own: prefer the step over the pixel (`.ffc-mt-xl`, never `.ffc-mt-15`), the family over the screen, and the thing's own identity over its neighbour's (the table is `ffc_short_urls`; `ffc_url_shortener` is only an option-key and metabox-id prefix, and the pair costs a lookup every time).
 
-**Two hard limits.** A name that is a **stored value** does not rename — `sindicato`, `rf_encrypted` and every `field_key` live in rows, and the language criterion below governs. And a rename rides a PR that already touches the file, because it is the most expensive change here to get wrong (the module-boundary baseline, `@covers`, alias mocks, the autoloader); a rename-only sweep is the churn the rule above refuses.
+**Two hard limits.** A name that is a **stored value** does not rename — `sindicato`, `rf_encrypted` and every `field_key` live in rows, and the language criterion below governs. And a rename rides a PR that already touches the file, because it is the most expensive change here to get wrong (the module-boundary baseline, `@covers`, alias mocks, the autoloader); a rename-only sweep is the churn the rule above refuses. **A move that removes an edge or a cycle the module-boundary guard measures is not a rename-only sweep** (#3028): the guard's baseline shrinks, which is the gain the rule asks a churn to show, so it ships as its own PR, with the old name kept through `Core\LegacyClassNames` ("Deprecation cycles").
 
 **A number in this file is a claim about a value something else owns, and it goes stale in silence**: the PR that changes the value edits the constant, never the paragraph here, and no gate reads this file. So **state the invariant, not the reading** — "the baseline blocks at zero" survives a shrink, "the baseline holds 3 entries" does not. Where a count carries the lesson, write it as history, in the past tense. Where a number stays, say what was counted, so the next reader can re-measure it. A count that drifts with every edit and carries nothing — a line count, a selector count — is deleted, not refreshed. When a figure looks stale, read the whole sentence: the damage is usually the conclusion built on it, and the fix is often to rewrite the claim and delete the figure.
 
@@ -248,7 +248,7 @@ Two properties they share, and both are load-bearing. Every one carries a **self
 
 **What each guard enforces** — the rule only. How each scan works, its traps, its self-check and how to regenerate its register are in `.claude/rules/guards.md`, which loads with any file under `tests/` or `.github/scripts/`; **read the guard's entry there before changing its scan or its register, or when it fails**.
 
-- **Module-boundary guard** (`ModuleBoundaryTest`) — the cross-module dependency graph of `includes/` only shrinks; a new edge is justified or routed through a facade, and two modules that depend on each other are a cycle frozen in their own register, which only shrinks too (#3025).
+- **Module-boundary guard** (`ModuleBoundaryTest`) — the cross-module dependency graph of `includes/` only shrinks; a new edge is justified or routed through a facade, two modules that depend on each other are a cycle frozen in their own register, which only shrinks too (#3025), and Core, the bottom layer, depends on no module but the listed ones (#3028).
 - **Fresh-install gate** (CI job `fresh-install`) — activation into an empty database creates exactly what `uninstall.php` declares, both ways, and uninstall leaves nothing. **Never run the job's uninstall step against a symlinked checkout**: it deletes the repository.
 - **dbDelta idempotence gate** (same job) — every `CREATE TABLE` replays through `dbDelta()` with no change: write display widths (`int(10) unsigned`), declare `longtext` never `json`, and declare the index the code actually creates. It blocks at zero.
 - **Schema-agreement guard** (`SchemaAgreementTest`) — a table's `CREATE TABLE` and its `add_columns_if_missing()`, and every class declaring the same table, name the same columns and keys.
@@ -453,7 +453,7 @@ Existing examples: `appointment_date` (DATE), `start_time` / `end_time` (TIME), 
 
 ### Settings reads
 
-Read `ffc_settings` via `FreeFormCertificate\Settings\SettingsReader`, not `get_option('ffc_settings')` directly:
+Read `ffc_settings` via `FreeFormCertificate\Core\SettingsReader` (in Core since #3028, beside `RateLimitSettingsReader` and `GeolocationSettingsReader`, because every module reads it and Core may not depend on Settings), not `get_option('ffc_settings')` directly:
 
 - Use typed accessors when one exists (`SettingsReader::emails_disabled()`, `SettingsReader::activity_log_retention_days()`, etc.).
 - Fall back to `SettingsReader::get($key, $default)` for keys without a dedicated typed accessor.

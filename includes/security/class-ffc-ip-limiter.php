@@ -62,7 +62,7 @@ class IpLimiter implements RateLimitStrategy {
 
 		// A caller whose address could not be read is let through or counted
 		// with every other such caller, as the administrator chose (#2339).
-		if ( \FreeFormCertificate\Core\ClientIpResolver::UNKNOWN === $ip && ! \FreeFormCertificate\Settings\RateLimitSettingsReader::submission_counts_unresolved() ) {
+		if ( \FreeFormCertificate\Core\ClientIpResolver::UNKNOWN === $ip && ! \FreeFormCertificate\Core\RateLimitSettingsReader::submission_counts_unresolved() ) {
 			return array( 'allowed' => true );
 		}
 

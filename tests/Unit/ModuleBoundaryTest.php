@@ -18,7 +18,7 @@
  *
  * This read the file as raw text, so PROSE CREATED AN EDGE. A comment in
  * `IdentityRepair` quoting the PHP error it had measured -- `Class
- * "FreeFormCertificate\Settings\SettingsReader" not found` -- invented a
+ * "FreeFormCertificate\Core\SettingsReader" not found` -- invented a
  * `Maintenance>Settings` edge that no statement in that module makes, and this
  * guard failed on it.
  *
@@ -102,6 +102,18 @@ final class ModuleBoundaryTest extends TestCase {
 			. 'before Loader::init_plugin() (an activation request), silently dropping PII handling.',
 		'Audience<->Reregistration' => 'Custom fields are scoped by audience and edited from the audience screens. '
 			. 'Only a CustomFields module of their own breaks it, which is worth doing on a trigger, not on spec.',
+	);
+
+	/**
+	 * The modules Core may depend on, each with why: Core is the bottom layer (#3028).
+	 *
+	 * Every other module depends on Core, so a Core class that reaches a
+	 * feature module closes a cycle with it. The list is compared exactly, so
+	 * a new dependency fails and a dependency that went away asks to be
+	 * deleted from here.
+	 */
+	private const CORE_DEPENDENCIES = array(
+		'Reregistration' => 'SensitiveFieldRegistry reads the sensitive custom-field keys; see Core<->Reregistration in ACCEPTED_CYCLES.',
 	);
 
 	/**
@@ -267,6 +279,30 @@ final class ModuleBoundaryTest extends TestCase {
 		);
 	}
 	/**
+	 * Core depends on no feature module beyond the listed ones (#3028).
+	 */
+	public function test_core_depends_only_on_the_listed_modules(): void {
+		$targets = array();
+		foreach ( array_keys( self::compute_edges() ) as $edge ) {
+			list( $from, $to ) = explode( '>', $edge, 2 );
+			if ( 'Core' === $from ) {
+				$targets[] = $to;
+			}
+		}
+		sort( $targets );
+
+		$allowed = array_keys( self::CORE_DEPENDENCIES );
+		sort( $allowed );
+
+		$this->assertSame(
+			$allowed,
+			$targets,
+			"Core is the bottom layer: a Core class must not reach a feature module. Move the shared piece into Core, "
+			. "or let the module hand Core what it needs. A dependency that went away is deleted from CORE_DEPENDENCIES."
+		);
+	}
+
+	/**
 	 * The pairs of modules that depend on each other, in either direction.
 	 *
 	 * @param array<string, true> $edges Set keyed by "Source>Target", as compute_edges() returns.
@@ -377,7 +413,7 @@ final class ModuleBoundaryTest extends TestCase {
 		 * Healing runs beside {@see \FreeFormCertificate\Privacy\PrivacyHandler}.
 		 *
 		 * Measured: a standalone script dies with
-		 * `Class "FreeFormCertificate\Settings\SettingsReader" not found`.
+		 * `Class "FreeFormCertificate\Core\SettingsReader" not found`.
 		 */
 		class Thing {
 			// See also \FreeFormCertificate\Audience\AudienceReader for the same shape.

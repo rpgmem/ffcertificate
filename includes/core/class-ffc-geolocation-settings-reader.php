@@ -4,13 +4,13 @@
  *
  * Centralized accessor for `ffc_geolocation_settings` option reads.
  *
- * @package FreeFormCertificate\Settings
+ * @package FreeFormCertificate\Core
  * @since   6.12.0
  */
 
 declare(strict_types=1);
 
-namespace FreeFormCertificate\Settings;
+namespace FreeFormCertificate\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,6 +33,23 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   gates on `! empty()`, so an absent key reads false here).
  */
 final class GeolocationSettingsReader {
+
+	/**
+	 * How many times an area's radius a reading's error may reach and still
+	 * count as inside it (#2070). Below 1 a good reading would fail; above 3
+	 * the area stops narrowing anything down.
+	 */
+	public const TOLERANCE_DEFAULT = 1.5;
+	public const TOLERANCE_MIN     = 1.0;
+	public const TOLERANCE_MAX     = 3.0;
+
+	/**
+	 * Above this share of the accepting area's radius, an accepted reading
+	 * is called weak to the visitor (#2072). It changes no decision.
+	 */
+	public const WEAK_SHARE_DEFAULT = 0.5;
+	public const WEAK_SHARE_MIN     = 0.1;
+	public const WEAK_SHARE_MAX     = 1.0;
 
 	/**
 	 * WP option key that backs every read in this class.
@@ -122,7 +139,7 @@ final class GeolocationSettingsReader {
 	 * still count as inside it (default 1.5, kept between 1 and 3) (#2070).
 	 */
 	public static function gps_accuracy_tolerance(): float {
-		return \FreeFormCertificate\Security\GpsReading::clamp_tolerance( self::all()['gps_accuracy_tolerance'] ?? null );
+		return self::clamp_tolerance( self::all()['gps_accuracy_tolerance'] ?? null );
 	}
 
 	/**
@@ -130,7 +147,7 @@ final class GeolocationSettingsReader {
 	 * called weak to the visitor (default 0.5, kept between 0.1 and 1) (#2072).
 	 */
 	public static function gps_weak_share(): float {
-		return \FreeFormCertificate\Security\GpsReading::clamp_weak_share( self::all()['gps_weak_share'] ?? null );
+		return self::clamp_weak_share( self::all()['gps_weak_share'] ?? null );
 	}
 
 	/** Fallback behaviour when the IP API fails (default 'gps_only'). */
@@ -146,5 +163,31 @@ final class GeolocationSettingsReader {
 	/** Whether admins bypass geolocation restrictions (default false). */
 	public static function admin_bypass_geo(): bool {
 		return ! empty( self::all()['admin_bypass_geo'] );
+	}
+
+	/**
+	 * A weak-reading share kept within its range (#2072).
+	 *
+	 * @param mixed $value The stored or posted value.
+	 * @return float
+	 */
+	public static function clamp_weak_share( $value ): float {
+		if ( ! is_numeric( $value ) ) {
+			return self::WEAK_SHARE_DEFAULT;
+		}
+		return round( max( self::WEAK_SHARE_MIN, min( self::WEAK_SHARE_MAX, (float) $value ) ), 1 );
+	}
+
+	/**
+	 * A tolerance kept within what the rule can use.
+	 *
+	 * @param mixed $value The stored or posted value.
+	 * @return float
+	 */
+	public static function clamp_tolerance( $value ): float {
+		if ( ! is_numeric( $value ) ) {
+			return self::TOLERANCE_DEFAULT;
+		}
+		return round( max( self::TOLERANCE_MIN, min( self::TOLERANCE_MAX, (float) $value ) ), 1 );
 	}
 }

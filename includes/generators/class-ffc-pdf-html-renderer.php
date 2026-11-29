@@ -69,7 +69,7 @@ class PdfHtmlRenderer {
 		$layout = str_replace( '{{form_title}}', esc_html( (string) $form_title ), $layout );
 
 		// Inject settings-based placeholders into data (v4.6.10).
-		$main_address = \FreeFormCertificate\Settings\SettingsReader::get( 'main_address', '' );
+		$main_address = \FreeFormCertificate\Core\SettingsReader::get( 'main_address', '' );
 		if ( ! isset( $data['main_address'] ) && ! empty( $main_address ) ) {
 			$data['main_address'] = $main_address;
 		}

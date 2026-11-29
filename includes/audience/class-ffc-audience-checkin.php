@@ -239,7 +239,7 @@ class AudienceCheckin {
 			),
 			array(),
 			0,
-			\FreeFormCertificate\Settings\GeolocationSettingsReader::gps_accuracy_tolerance()
+			\FreeFormCertificate\Core\GeolocationSettingsReader::gps_accuracy_tolerance()
 		);
 		if ( $verdict['pass'] ) {
 			return true;

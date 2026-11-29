@@ -19,7 +19,7 @@ use FreeFormCertificate\Core\AssetHelper;
 use FreeFormCertificate\Frontend\CertificateCompletionLink;
 use FreeFormCertificate\Frontend\FormInvite;
 use FreeFormCertificate\Repositories\SubmissionRepository;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

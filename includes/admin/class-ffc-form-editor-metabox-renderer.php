@@ -373,7 +373,7 @@ class FormEditorMetaboxRenderer {
 	 * @return string A selector list, or an empty string when the tag is not required.
 	 */
 	private static function schedule_needs(): string {
-		$tags      = \FreeFormCertificate\Settings\SettingsReader::required_certificate_tags();
+		$tags      = \FreeFormCertificate\Core\SettingsReader::required_certificate_tags();
 		$selectors = array();
 		if ( in_array( '{{schedule}}', $tags, true ) ) {
 			$selectors[] = '[name="ffc_geofence[class_time_start]"], [name="ffc_geofence[class_time_end]"]';

@@ -301,7 +301,7 @@ class SettingsSaveHandler {
 		// not unchanged: its switches are absent from the POST.
 		$raw_settings = \FreeFormCertificate\Core\RequestInput::get_post_raw_array( 'ffc_settings' );
 		if ( 'certificates' === $ffc_tab && isset( $raw_settings['required_data'] ) && is_array( $raw_settings['required_data'] ) ) {
-			$table = \FreeFormCertificate\Settings\RequiredData::sanitize( array_values( array_filter( $raw_settings['required_data'], 'is_array' ) ) );
+			$table = \FreeFormCertificate\Core\RequiredData::sanitize( array_values( array_filter( $raw_settings['required_data'], 'is_array' ) ) );
 			if ( null !== $table ) {
 				$clean['required_data'] = $table;
 				// The table replaces the two settings it was built from; once

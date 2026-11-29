@@ -50,7 +50,7 @@ $ffcertificate_items_groups = array(
 			foreach ( $ffcertificate_sections as $ffcertificate_section => $ffcertificate_section_items ) :
 				$ffcertificate_on_count = 0;
 				foreach ( $ffcertificate_section_items as $ffcertificate_item ) {
-					if ( \FreeFormCertificate\Settings\SettingsReader::activity_log_item_enabled( $ffcertificate_item ) ) {
+					if ( \FreeFormCertificate\Core\SettingsReader::activity_log_item_enabled( $ffcertificate_item ) ) {
 						++$ffcertificate_on_count;
 					}
 				}
@@ -83,7 +83,7 @@ $ffcertificate_items_groups = array(
 									array(
 										'name'     => 'ffc_settings[' . $ffcertificate_key . ']',
 										'id'       => $ffcertificate_key,
-										'checked'  => \FreeFormCertificate\Settings\SettingsReader::activity_log_item_enabled( $ffcertificate_item ),
+										'checked'  => \FreeFormCertificate\Core\SettingsReader::activity_log_item_enabled( $ffcertificate_item ),
 										'disabled' => $ffcertificate_locked || ! $ffcertificate_log_on,
 										'label'    => $ffcertificate_items_labels['items'][ $ffcertificate_item ] ?? $ffcertificate_item,
 										'data'     => $ffcertificate_data,

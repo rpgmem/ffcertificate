@@ -39,15 +39,31 @@ final class LegacyClassNames {
 	public const SINCE = '7.0.0';
 
 	/**
-	 * Old fully qualified name => the class it now is.
+	 * Every move, as the old fully qualified name and the class it now is.
 	 *
-	 * @var array<string, string>
+	 * A list of pairs rather than a keyed array, so the keys of very different
+	 * lengths leave the arrow-alignment sniff nothing to align.
+	 *
+	 * @var list<array{0: string, 1: string}>
 	 */
-	public const MAP = array(
-		'FreeFormCertificate\\Admin\\AdminUI' => 'FreeFormCertificate\\Core\\AdminUI',
-		'FreeFormCertificate\\API\\ReadRateLimitGuardTrait' => 'FreeFormCertificate\\Security\\ReadRateLimitGuardTrait',
-		'FreeFormCertificate\\SelfScheduling\\CalendarSessions' => 'FreeFormCertificate\\Scheduling\\CalendarSessions',
+	public const MOVES = array(
+		array( 'FreeFormCertificate\\Admin\\AdminUI', 'FreeFormCertificate\\Core\\AdminUI' ),
+		array( 'FreeFormCertificate\\API\\ReadRateLimitGuardTrait', 'FreeFormCertificate\\Security\\ReadRateLimitGuardTrait' ),
+		array( 'FreeFormCertificate\\SelfScheduling\\CalendarSessions', 'FreeFormCertificate\\Scheduling\\CalendarSessions' ),
+		array( 'FreeFormCertificate\\Settings\\GeolocationSettingsReader', 'FreeFormCertificate\\Core\\GeolocationSettingsReader' ),
+		array( 'FreeFormCertificate\\Settings\\RateLimitSettingsReader', 'FreeFormCertificate\\Core\\RateLimitSettingsReader' ),
+		array( 'FreeFormCertificate\\Settings\\RequiredData', 'FreeFormCertificate\\Core\\RequiredData' ),
+		array( 'FreeFormCertificate\\Settings\\SettingsReader', 'FreeFormCertificate\\Core\\SettingsReader' ),
 	);
+
+	/**
+	 * The moves as old name => new name.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function map(): array {
+		return array_column( self::MOVES, 1, 0 );
+	}
 
 	/**
 	 * Make an old class name resolve to the class it moved to.
@@ -61,7 +77,7 @@ final class LegacyClassNames {
 	 * @return bool True when the old name now resolves.
 	 */
 	public static function bridge( string $old_name ): bool {
-		$new_name = self::MAP[ $old_name ] ?? null;
+		$new_name = self::map()[ $old_name ] ?? null;
 		if ( null === $new_name ) {
 			return false;
 		}

@@ -16,7 +16,7 @@ namespace FreeFormCertificate\Audience;
 use FreeFormCertificate\Core\AssetHelper;
 use FreeFormCertificate\Core\AttendanceTargetRegistry;
 use FreeFormCertificate\Core\TerminalJoinPass;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -12,7 +12,7 @@ use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Settings\Tabs\TabRateLimit;
 use FreeFormCertificate\Core\Captcha\CaptchaSettings;
-use FreeFormCertificate\Settings\RateLimitSettingsReader;
+use FreeFormCertificate\Core\RateLimitSettingsReader;
 
 /**
  * Tests for TabRateLimit: rate limiting settings tab.
@@ -233,7 +233,7 @@ class TabRateLimitTest extends TestCase {
 
 		$saved = false;
 		Functions\when( 'update_option' )->alias( function ( $key ) use ( &$saved ) {
-			if ( \FreeFormCertificate\Settings\RateLimitSettingsReader::OPTION_KEY === $key ) {
+			if ( \FreeFormCertificate\Core\RateLimitSettingsReader::OPTION_KEY === $key ) {
 				$saved = true;
 			}
 			return true;
@@ -262,7 +262,7 @@ class TabRateLimitTest extends TestCase {
 
 		$saved = array();
 		Functions\when( 'update_option' )->alias( function ( $key, $value ) use ( &$saved ) {
-			if ( \FreeFormCertificate\Settings\RateLimitSettingsReader::OPTION_KEY === $key ) {
+			if ( \FreeFormCertificate\Core\RateLimitSettingsReader::OPTION_KEY === $key ) {
 				$saved = $value;
 			}
 			return true;
@@ -289,7 +289,7 @@ class TabRateLimitTest extends TestCase {
 
 		$saved = false;
 		Functions\when( 'update_option' )->alias( function ( $key ) use ( &$saved ) {
-			if ( \FreeFormCertificate\Settings\RateLimitSettingsReader::OPTION_KEY === $key ) {
+			if ( \FreeFormCertificate\Core\RateLimitSettingsReader::OPTION_KEY === $key ) {
 				$saved = true;
 			}
 			return true;

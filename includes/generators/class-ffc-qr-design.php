@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Generators;
 
 use FreeFormCertificate\Core\ContrastColor;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

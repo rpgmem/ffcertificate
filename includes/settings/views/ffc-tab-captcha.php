@@ -10,7 +10,7 @@ use FreeFormCertificate\Core\Captcha\AltchaCaptcha;
 use FreeFormCertificate\Core\Captcha\CaptchaSettings;
 use FreeFormCertificate\Core\Captcha\CompositeCaptcha;
 use FreeFormCertificate\Core\Captcha\MathCaptcha;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

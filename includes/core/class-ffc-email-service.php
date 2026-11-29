@@ -86,7 +86,7 @@ final class EmailService {
 	 * @return bool Whether `wp_mail` accepted the message (false when emails are globally disabled).
 	 */
 	public static function send( string $to, string $subject, string $body, array $headers = array(), array $attachments = array(), string $source_key = '' ): bool {
-		if ( \FreeFormCertificate\Settings\SettingsReader::emails_disabled() ) {
+		if ( \FreeFormCertificate\Core\SettingsReader::emails_disabled() ) {
 			return false;
 		}
 

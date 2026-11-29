@@ -49,7 +49,7 @@ class FormEditorPublicCsvDownloadMetabox {
 		$limit     = ( '' === (string) $limit_raw ) ? 0 : (int) $limit_raw;
 		// Global fallback (Settings → Advanced → Default Download Limit). A blank
 		// per-form limit inherits it; the runtime resolves the same way.
-		$global_limit = \FreeFormCertificate\Settings\SettingsReader::get_int( 'public_csv_default_limit', 1 );
+		$global_limit = \FreeFormCertificate\Core\SettingsReader::get_int( 'public_csv_default_limit', 1 );
 		if ( $global_limit < 1 ) {
 			$global_limit = 1;
 		}
@@ -77,7 +77,7 @@ class FormEditorPublicCsvDownloadMetabox {
 		$extend_end_enabled = $extend_end_raw;
 
 		if ( $limit <= 0 ) {
-			$default_limit = \FreeFormCertificate\Settings\SettingsReader::get_int( 'public_csv_default_limit', 1 );
+			$default_limit = \FreeFormCertificate\Core\SettingsReader::get_int( 'public_csv_default_limit', 1 );
 			$limit         = $default_limit > 0 ? $default_limit : 1;
 		}
 
@@ -290,7 +290,7 @@ class FormEditorPublicCsvDownloadMetabox {
 				<td>
 					<?php
 					$share_link = FormPublicCsvActions::share_link( $post->ID, $hash );
-					$csv_page   = (string) \FreeFormCertificate\Settings\SettingsReader::get( 'csv_download_page_url', '' );
+					$csv_page   = (string) \FreeFormCertificate\Core\SettingsReader::get( 'csv_download_page_url', '' );
 					$nonce      = wp_create_nonce( FormPublicCsvActions::AJAX_ACTION );
 					?>
 					<p class="description ffc-csv-public-nohash<?php echo '' === $hash ? '' : ' ffc-hidden'; ?>">

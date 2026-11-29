@@ -31,7 +31,7 @@ trait EmailHelperTrait {
 	 * @return bool
 	 */
 	protected static function ffc_emails_disabled(): bool {
-		return \FreeFormCertificate\Settings\SettingsReader::emails_disabled();
+		return \FreeFormCertificate\Core\SettingsReader::emails_disabled();
 	}
 
 	/**

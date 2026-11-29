@@ -81,7 +81,7 @@ class DashboardAssetManager {
 		$can  = static function ( string $cap ) use ( $user ): bool {
 			return (bool) $user && ( user_can( $user, $cap ) || user_can( $user, 'manage_options' ) );
 		};
-		$on   = array( \FreeFormCertificate\Settings\SettingsReader::class, 'module_enabled' );
+		$on   = array( \FreeFormCertificate\Core\SettingsReader::class, 'module_enabled' );
 
 		$audience = $on( 'audiences' ) && $can( 'ffc_view_own_audience_bookings' ) && self::user_has_audience_groups( $user_id );
 
@@ -273,7 +273,7 @@ class DashboardAssetManager {
 				'wpTimezone'              => wp_timezone_string(),
 				// The site's zone for the .ics the dashboard builds (#2689).
 				'icsZone'                 => \FreeFormCertificate\Scheduling\IcsGenerator::script_zone(),
-				'mainAddress'             => \FreeFormCertificate\Settings\SettingsReader::get( 'main_address', '' ),
+				'mainAddress'             => \FreeFormCertificate\Core\SettingsReader::get( 'main_address', '' ),
 				// WordPress's own reset, for a member who no longer knows the
 				// current password the change form asks for (#2246).
 				'lostPasswordUrl'         => wp_lostpassword_url(),

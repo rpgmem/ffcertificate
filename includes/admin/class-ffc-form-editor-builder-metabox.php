@@ -16,7 +16,7 @@ use FreeFormCertificate\Core\FormField;
 use FreeFormCertificate\Core\LabelSorter;
 use FreeFormCertificate\Core\QuizQuestion;
 use FreeFormCertificate\Frontend\CertificateProfileSource;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {

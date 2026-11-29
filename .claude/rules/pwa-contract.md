@@ -6,7 +6,7 @@ paths:
   - "includes/core/class-ffc-public-design.php"
   - "includes/frontend/class-ffc-frontend.php"
   - "includes/frontend/class-ffc-device-check.php"
-  - "includes/settings/class-ffc-settings-reader.php"
+  - "includes/core/class-ffc-settings-reader.php"
   - "includes/admin/class-ffc-settings-save-handler.php"
   - "assets/js/ffc-dark-mode.js"
   - ".github/scripts/site-pwa-integration-check.php"

@@ -848,7 +848,7 @@ class TabIpDiagnostics extends SettingsTab {
 	private function cloudflare_guide_intro(): string {
 		$secure = IpDiagnosticsSettingsReader::STRATEGY_SECURE === IpDiagnosticsSettingsReader::strategy()
 			&& in_array( IpDiagnosticsSettingsReader::trusted_proxy_mode(), array( IpDiagnosticsSettingsReader::PROXY_AUTO, IpDiagnosticsSettingsReader::PROXY_DIRECT ), true );
-		$device = ! empty( \FreeFormCertificate\Settings\RateLimitSettingsReader::effective()['device']['enabled'] );
+		$device = ! empty( \FreeFormCertificate\Core\RateLimitSettingsReader::effective()['device']['enabled'] );
 
 		if ( $secure && $device ) {
 			return __( 'No CDN was detected. Cloudflare is optional: the Secure strategy already reads the connection address, which a visitor cannot forge, and the device limit adds a second signal. Cloudflare adds bot protection on the free plan.', 'ffcertificate' );

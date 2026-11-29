@@ -4,15 +4,13 @@
  *
  * Centralized accessor for `ffc_settings` option reads.
  *
- * @package FreeFormCertificate\Settings
+ * @package FreeFormCertificate\Core
  * @since   6.6.1
  */
 
 declare(strict_types=1);
 
-namespace FreeFormCertificate\Settings;
-
-use FreeFormCertificate\Core\ArrayValue;
+namespace FreeFormCertificate\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -226,7 +226,7 @@ class AppointmentAjaxHandler {
 			// send_user_confirmation toggle (#941 phase 2).
 			$email_sent = false;
 			if ( $is_active || $is_waitlist ) {
-				if ( ! \FreeFormCertificate\Settings\SettingsReader::emails_disabled() && $calendar ) {
+				if ( ! \FreeFormCertificate\Core\SettingsReader::emails_disabled() && $calendar ) {
 					$email_config = json_decode( $calendar['email_config'] ?? '{}', true );
 					$email_sent   = ! empty( $email_config['send_user_confirmation'] );
 				}

@@ -636,7 +636,7 @@ class AppointmentEmailHandler {
 				'uid'         => 'ffc-apt-' . (int) ( $appointment['id'] ?? 0 ),
 				'summary'     => $summary,
 				'description' => '' !== $session ? $title . ' · ' . $session : $title,
-				'location'    => (string) \FreeFormCertificate\Settings\SettingsReader::get( 'main_address', '' ),
+				'location'    => (string) \FreeFormCertificate\Core\SettingsReader::get( 'main_address', '' ),
 				'date'        => $date,
 				'start_time'  => $start,
 				'end_time'    => '' !== $end ? $end : $start,

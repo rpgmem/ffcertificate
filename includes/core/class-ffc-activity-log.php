@@ -123,7 +123,7 @@ class ActivityLog {
 			return false;
 		}
 
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::activity_log_enabled() ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::activity_log_enabled() ) {
 			return false;
 		}
 
@@ -138,10 +138,10 @@ class ActivityLog {
 		// hides who saw or deleted data; a secondary item is filtered by it.
 		$item = ActivityLogItems::for_action( $action );
 		if ( ! ActivityLogItems::is_audit( $item )
-			&& self::level_rank( $level ) < self::level_rank( \FreeFormCertificate\Settings\SettingsReader::activity_log_min_level() ) ) {
+			&& self::level_rank( $level ) < self::level_rank( \FreeFormCertificate\Core\SettingsReader::activity_log_min_level() ) ) {
 			return false;
 		}
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::activity_log_item_enabled( $item ) ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::activity_log_item_enabled( $item ) ) {
 			return false;
 		}
 
@@ -960,6 +960,6 @@ class ActivityLog {
 	 * @return bool True if enabled, false otherwise
 	 */
 	public static function is_enabled(): bool {
-		return \FreeFormCertificate\Settings\SettingsReader::activity_log_enabled();
+		return \FreeFormCertificate\Core\SettingsReader::activity_log_enabled();
 	}
 }

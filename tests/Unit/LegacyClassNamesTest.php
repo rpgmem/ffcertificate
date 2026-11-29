@@ -40,9 +40,9 @@ class LegacyClassNamesTest extends TestCase {
 		$find       = new \ReflectionMethod( \FFC_Autoloader::class, 'find_class_file' );
 		$find->setAccessible( true );
 
-		$this->assertNotEmpty( LegacyClassNames::MAP, 'The map must list the moved classes.' );
+		$this->assertNotEmpty( LegacyClassNames::map(), 'The map must list the moved classes.' );
 
-		foreach ( LegacyClassNames::MAP as $old_name => $new_name ) {
+		foreach ( LegacyClassNames::map() as $old_name => $new_name ) {
 			$this->assertNull(
 				$find->invoke( $autoloader, substr( $old_name, strlen( 'FreeFormCertificate\\' ) ) ),
 				$old_name . ' still has a file, so the autoloader would never hand it to the bridge.'
@@ -111,7 +111,7 @@ class LegacyClassNamesTest extends TestCase {
 		$scanned  = 0;
 		$stale    = array();
 		$patterns = array();
-		foreach ( array_keys( LegacyClassNames::MAP ) as $old_name ) {
+		foreach ( array_keys( LegacyClassNames::map() ) as $old_name ) {
 			// The name as PHP source writes it: one backslash between segments.
 			$patterns[ $old_name ] = '/(?<![A-Za-z0-9_\\\\])\\\\?' . preg_quote( $old_name, '/' ) . '(?![A-Za-z0-9_])/';
 		}

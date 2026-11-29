@@ -426,11 +426,11 @@ class SubmissionLifecycleService {
 		// `ffc_cleanup_days` option was never written, so this cleanup never
 		// actually ran; the double gate keeps it off unless the admin turns it
 		// on with a sane window.
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::get_bool( 'cleanup_enabled', false ) ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::get_bool( 'cleanup_enabled', false ) ) {
 			return 0;
 		}
 
-		$cleanup_days = \FreeFormCertificate\Settings\SettingsReader::get_int( 'cleanup_days', 365 );
+		$cleanup_days = \FreeFormCertificate\Core\SettingsReader::get_int( 'cleanup_days', 365 );
 		if ( $cleanup_days < 1 ) {
 			return 0;
 		}

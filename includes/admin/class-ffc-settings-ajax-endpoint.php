@@ -425,7 +425,7 @@ class SettingsAjaxEndpoint {
 		// which nothing writes any more.
 		$flat_typed['required_data'] = array(
 			'table',
-			array( 'sanitize' => array( \FreeFormCertificate\Settings\RequiredData::class, 'sanitize_json' ) ),
+			array( 'sanitize' => array( \FreeFormCertificate\Core\RequiredData::class, 'sanitize_json' ) ),
 		);
 
 		foreach ( $flat_typed as $key => list( $type, $extra ) ) {
@@ -485,32 +485,32 @@ class SettingsAjaxEndpoint {
 				array( 'ip', 'device_check_max_per_window' ),
 				'int',
 				array(
-					'min' => \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_CAP_MIN,
-					'max' => \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_CAP_MAX,
+					'min' => \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_CAP_MIN,
+					'max' => \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_CAP_MAX,
 				),
 			),
 			'ip_device_check_window_seconds' => array(
 				array( 'ip', 'device_check_window_seconds' ),
 				'int',
 				array(
-					'min' => \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MIN,
-					'max' => \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MAX,
+					'min' => \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MIN,
+					'max' => \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MAX,
 				),
 			),
 			'ip_submission_unresolved'       => array(
 				array( 'ip', 'submission_unresolved' ),
 				'enum',
-				array( 'options' => \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_POLICIES ),
+				array( 'options' => \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_POLICIES ),
 			),
 			'ip_captcha_unresolved'          => array(
 				array( 'ip', 'captcha_unresolved' ),
 				'enum',
-				array( 'options' => \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_POLICIES ),
+				array( 'options' => \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_POLICIES ),
 			),
 			'ip_device_check_unresolved'     => array(
 				array( 'ip', 'device_check_unresolved' ),
 				'enum',
-				array( 'options' => \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_POLICIES ),
+				array( 'options' => \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_POLICIES ),
 			),
 			'ip_message'                     => array( array( 'ip', 'message' ), 'string', array( 'as' => 'multiline_text' ) ),
 			'email_max_per_day'              => array( array( 'email', 'max_per_day' ), 'int', array( 'min' => 1 ) ),
@@ -556,7 +556,7 @@ class SettingsAjaxEndpoint {
 				array(
 					'min'   => 0,
 					'max'   => 6,
-					'check' => array( \FreeFormCertificate\Settings\RateLimitSettingsReader::class, 'strong_min_error' ),
+					'check' => array( \FreeFormCertificate\Core\RateLimitSettingsReader::class, 'strong_min_error' ),
 				),
 			),
 			'device_retention_days'          => array(
@@ -608,7 +608,7 @@ class SettingsAjaxEndpoint {
 			'type'    => 'string[]',
 			'options' => \FreeFormCertificate\Security\RateLimitChecker::DEVICE_SIGNALS,
 			'cap'     => 'ffc_manage_settings',
-			'check'   => array( \FreeFormCertificate\Settings\RateLimitSettingsReader::class, 'signals_error' ),
+			'check'   => array( \FreeFormCertificate\Core\RateLimitSettingsReader::class, 'signals_error' ),
 		);
 
 		// Settings that delete data or switch the audit trail off carry the

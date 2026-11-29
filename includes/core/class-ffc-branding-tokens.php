@@ -66,7 +66,7 @@ class BrandingTokens {
 	 * @return string
 	 */
 	private static function resolve( string $key ): string {
-		$url = (string) \FreeFormCertificate\Settings\SettingsReader::get( $key, '' );
+		$url = (string) \FreeFormCertificate\Core\SettingsReader::get( $key, '' );
 		if ( '' !== trim( $url ) ) {
 			return $url;
 		}

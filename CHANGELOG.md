@@ -65,6 +65,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - The Recruitment REST routes moved from `ffcertificate/v1` to `ffc/v1`, beside every other route; the old namespace answers them until 7.2.0 (#2994).
 - ⚠ `API\ReadRateLimitGuardTrait` is `Security\ReadRateLimitGuardTrait` and `SelfScheduling\CalendarSessions` is `Scheduling\CalendarSessions`, which breaks four module cycles; the old names resolve, with a deprecation notice, until 7.2.0 (#3026).
 - ⚠ `Admin\AdminUI` is `Core\AdminUI`, and the settings autosave widget is enqueued by one helper, `AdminUI::enqueue_settings_autosave()`, instead of four copies, which breaks four more module cycles; the old name resolves, with a deprecation notice, until 7.2.0 (#3027).
+- ⚠ `Settings\SettingsReader`, `RequiredData`, `RateLimitSettingsReader` and `GeolocationSettingsReader` are in `Core`, so Core depends on no feature module but Reregistration and two more cycles are gone; the old names resolve, with a deprecation notice, until 7.2.0 (#3028).
 
 ### Security
 

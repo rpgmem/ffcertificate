@@ -427,7 +427,7 @@ final class DateFormatter {
 	 * @return array<string, mixed>
 	 */
 	private static function settings(): array {
-		return \FreeFormCertificate\Settings\SettingsReader::all();
+		return \FreeFormCertificate\Core\SettingsReader::all();
 	}
 
 	/**

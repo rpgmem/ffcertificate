@@ -1086,7 +1086,7 @@ class AdminUI {
 	public static function get_required_tags_line(): string {
 		$tags = array_map(
 			static fn( string $tag ): string => '<code>' . esc_html( $tag ) . '</code>',
-			\FreeFormCertificate\Settings\SettingsReader::required_certificate_tags()
+			\FreeFormCertificate\Core\SettingsReader::required_certificate_tags()
 		);
 		return sprintf(
 			'%1$s %2$s. <a href="%3$s">%4$s</a>',

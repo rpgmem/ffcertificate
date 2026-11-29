@@ -901,7 +901,7 @@ class SettingsActionHandler {
 
 		if ( '' === $to || ! is_email( $to ) ) {
 			$flag = 'no_address';
-		} elseif ( \FreeFormCertificate\Settings\SettingsReader::emails_disabled() ) {
+		} elseif ( \FreeFormCertificate\Core\SettingsReader::emails_disabled() ) {
 			$flag = 'disabled';
 		} else {
 			$body = self::ffc_email_document(
