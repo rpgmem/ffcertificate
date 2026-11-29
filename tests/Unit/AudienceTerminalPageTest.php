@@ -111,7 +111,7 @@ class AudienceTerminalPageTest extends TestCase {
 
 		$script = AudienceTerminalPage::worker();
 		$this->assertStringStartsWith( 'self.ffcTerminalCache = "ffc-terminal-' . FFC_VERSION, $script );
-		$this->assertStringContainsString( 'FFCTerminalShell', $script, 'the plugin\'s own worker file follows' );
+		$this->assertStringContainsString( 'FFC.TerminalShell', $script, 'the plugin\'s own worker file follows' );
 
 		$this->assertSame( 'ffc-terminal-' . FFC_VERSION, AudienceTerminalPage::cache_name( false ), 'a release names the cache by its version' );
 		$this->assertMatchesRegularExpression( '/^ffc-terminal-' . preg_quote( FFC_VERSION, '/' ) . '\\.\\d{9,}$/', AudienceTerminalPage::cache_name( true ), 'a testes site adds the newest file time of the shell' );

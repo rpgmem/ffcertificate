@@ -185,5 +185,6 @@
         }
     });
 
-    sw.FFCTerminalShell = { cache: CACHE, keep: keep, clean: clean, route: route, keepable: keepable, own: own, trusted: trusted };
+    sw.FFC = sw.FFC || {};
+    sw.FFC.TerminalShell = { cache: CACHE, keep: keep, clean: clean, route: route, keepable: keepable, own: own, trusted: trusted };
 }(self));

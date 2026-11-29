@@ -269,7 +269,7 @@
 
     // The script loads in the footer, after the markup; beforeinstallprompt
     // can fire early, so wire at once rather than on load.
-    if (root.document && !root.FFCTerminalInstallManual) {
+    if (root.document && !(root.FFC && root.FFC.TerminalInstallManual)) {
         init(root.document, root);
     }
 }(typeof window !== 'undefined' ? window : this));

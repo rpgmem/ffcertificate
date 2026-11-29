@@ -102,6 +102,11 @@ final class NamingConventionTest extends TestCase {
 		'user_dashboard_personal' => 'The dashboard shortcode until 7.0.0; registered for good because it sits in stored page content.',
 	);
 
+	/**
+	 * An `FFC`-prefixed name reached through a global object.
+	 */
+	private const OLD_GLOBAL = '/(?<![\\w$.])(?:window|root|globalThis|self|sw)\\.FFC[A-Z]\\w*/';
+
 	private const META_POST = array( 'get_post_meta', 'update_post_meta', 'add_post_meta', 'delete_post_meta' );
 
 	private const META_USER = array( 'get_user_meta', 'update_user_meta', 'add_user_meta', 'delete_user_meta' );
@@ -280,6 +285,46 @@ final class NamingConventionTest extends TestCase {
 		$legacy = array_keys( self::WINDOW_LEGACY );
 		sort( $legacy );
 		$this->assertSame( $legacy, $names, 'A script puts its module under window.FFC. A new name here is a second global; a legacy name that left is a win to lock in by deleting its entry.' );
+	}
+
+	public function test_no_ffc_prefixed_global_is_referenced_through_a_global_object(): void {
+		$found = array();
+		foreach ( self::js_files() as $path ) {
+			$found = array_merge( $found, self::global_ffc_names( CoreButtonClasses::strip_js_comments( (string) file_get_contents( $path ) ), self::relative( $path ) ) );
+		}
+		foreach ( self::php_files() as $path ) {
+			$found = array_merge( $found, self::global_ffc_names( (string) php_strip_whitespace( $path ), self::relative( $path ) ) );
+		}
+
+		$this->assertSame( array(), $found, 'Read or written, a module is window.FFC.Name (self.FFC.Name in a worker), never a global of its own.' );
+	}
+
+	public function test_no_instruction_or_documentation_file_names_an_ffc_prefixed_global(): void {
+		$files = array_merge(
+			array( 'CLAUDE.md', 'readme.txt', 'languages/readme-pt_BR.txt' ),
+			array_map( static fn( string $p ): string => 'includes/settings/views/documentation/' . basename( $p ), (array) glob( self::REPO . '/includes/settings/views/documentation/*.php' ) ),
+			array_map( static fn( string $p ): string => '.claude/rules/' . basename( $p ), (array) glob( self::REPO . '/.claude/rules/*.md' ) )
+		);
+		$this->assertGreaterThan( 10, count( $files ) );
+		$found = array();
+		foreach ( $files as $file ) {
+			if ( preg_match_all( self::OLD_GLOBAL, (string) file_get_contents( self::REPO . '/' . $file ), $m ) ) {
+				foreach ( $m[0] as $name ) {
+					$found[] = $file . ' ' . $name;
+				}
+			}
+		}
+
+		$this->assertSame( array(), $found, 'An instruction or a documentation page must name the global as code reaches it: window.FFC.Name.' );
+	}
+
+	public function test_the_global_reader_sees_reads_writes_and_the_worker_scope(): void {
+		$code  = "if (!window.FFCA) {}\nroot.FFCB.run();\nsw.FFCC = {};\nself.FFCD = 1;\nglobalThis.FFCE;\n"
+			. "window.FFC.Fine = 1; const FFCLocal = {}; FFCLocal.go(); x.FFCMember = 1;";
+		$names = array_map( static fn( string $f ): string => substr( $f, strrpos( $f, ' ' ) + 1 ), self::global_ffc_names( $code, 'x.js' ) );
+
+		$this->assertSame( array( 'FFCA', 'FFCB', 'FFCC', 'FFCD', 'FFCE' ), $names );
+		$this->assertSame( 1, preg_match_all( self::OLD_GLOBAL, 'Call `window.FFCBatchedExport.run()`, not `window.FFC.BatchedExport`.' ) );
 	}
 
 	public function test_every_localized_object_is_ffc_camel_case(): void {
@@ -559,6 +604,21 @@ final class NamingConventionTest extends TestCase {
 			return $constants[ $owner . '::' . $parts[2][1] ] ?? null;
 		}
 		return null;
+	}
+
+	/**
+	 * Each `FFC`-prefixed name `$code` reaches through a global object.
+	 *
+	 * @return list<string> `file name` pairs.
+	 */
+	private static function global_ffc_names( string $code, string $where ): array {
+		$found = array();
+		if ( preg_match_all( self::OLD_GLOBAL, $code, $m ) ) {
+			foreach ( $m[0] as $match ) {
+				$found[] = $where . ' ' . substr( $match, (int) strpos( $match, '.' ) + 1 );
+			}
+		}
+		return $found;
 	}
 
 	/**
