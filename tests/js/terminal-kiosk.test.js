@@ -2413,3 +2413,89 @@ describe('on-site sign-up code (#2968)', () => {
 		expect(visible(el)).toEqual(['ready']);
 	});
 });
+
+describe('self-update (#3001)', () => {
+	const STATE = JSON.stringify({ token: TOKEN, label: 'Entrance A', bookings: [11], expires_at: NOW + 3600, expires_label: 'later' });
+	const SHELL = 'ffc-terminal-1.0.0';
+
+	function shelled(served, overrides = {}) {
+		const el = markup();
+		const reload = vi.fn();
+		const intervals = [];
+		const e = env({
+			storage: memoryStorage({ ffcTerminal: STATE }),
+			reload,
+			setInterval: (fn, ms) => { intervals.push([fn, ms]); return intervals.length; },
+			fetch: (url, options) => Promise.resolve({
+				status: 200,
+				headers: { get: (name) => ('X-FFC-Terminal-Shell' === name ? served : null) },
+				json: () => Promise.resolve('POST' === options.method ? { status: 'recorded', code: 'ffc_terminal_recorded', message: 'Attendance recorded.' } : {}),
+			}),
+			...overrides,
+		});
+		const controls = T().start(el, { ...CONFIG, shell: SHELL }, e);
+		return { el, e, reload, intervals, controls };
+	}
+	const runTimeouts = (e) => { e.timeouts.splice(0).forEach(([fn]) => fn()); };
+	const read = async (el) => {
+		el.querySelector('[data-ffc-terminal-part="reading"]').value = 'FFP1ABC';
+		el.querySelector('[data-ffc-terminal-part="reading-form"]').dispatchEvent(new window.Event('submit', { cancelable: true }));
+		await settle();
+	};
+
+	it('stays put while the site serves the shell it opened with', async () => {
+		const { el, e, reload } = shelled(SHELL);
+		await read(el);
+		runTimeouts(e);
+		runTimeouts(e);
+		expect(reload).not.toHaveBeenCalled();
+	});
+
+	it('waits out the result of a reading, then reloads once the screen is quiet', async () => {
+		const { el, e, reload, controls } = shelled('ffc-terminal-1.0.1');
+		await read(el);
+		expect(controls.screen()).toBe('result');
+		// The delayed check lands while the result is still showing: no reload.
+		e.timeouts.filter(([, ms]) => 2000 === ms).forEach(([fn]) => fn());
+		expect(reload).not.toHaveBeenCalled();
+		// The result closes, the screen goes back to ready, and the reload follows.
+		runTimeouts(e);
+		expect(['ready', 'idle']).toContain(controls.screen());
+		runTimeouts(e);
+		expect(reload).toHaveBeenCalledTimes(1);
+	});
+
+	it('never reloads with the operator menu open', async () => {
+		const { e, reload, controls } = shelled('ffc-terminal-1.0.1');
+		controls.askUnlock();
+		await controls.refreshSchedule();
+		await settle();
+		e.timeouts.filter(([, ms]) => 2000 === ms).forEach(([fn]) => fn());
+		expect(controls.screen()).toBe('unlock');
+		expect(reload).not.toHaveBeenCalled();
+	});
+
+	it('reloads once a day, in the small hours, only after running most of a day', async () => {
+		const start = new Date(NOW * 1000);
+		start.setHours(3, 15, 0, 0);
+		const clock = { now: start.getTime() };
+		const { e, reload, intervals, controls } = shelled(SHELL, { fetch: () => Promise.reject(new Error('offline')), now: () => clock.now });
+		await settle(); // the boot's own requests finish first: a request in flight holds the reload
+		expect(controls.screen()).toBe('ready');
+		const daily = intervals.filter(([, ms]) => 10 * 60 * 1000 === ms).pop()[0]; // the last one start() arms
+		const hour = 3600 * 1000;
+
+		clock.now = start.getTime() + 10 * 60 * 1000;
+		daily();
+		expect(reload).not.toHaveBeenCalled(); // 03:25, but it opened ten minutes ago
+
+		clock.now = start.getTime() + 35 * hour;
+		daily();
+		expect(reload).not.toHaveBeenCalled(); // a day and a half in, at 14:15
+
+		clock.now = start.getTime() + 24 * hour;
+		daily();
+		expect(reload).toHaveBeenCalledTimes(1); // the next 03:15
+		expect(e.timeouts.length).toBeGreaterThanOrEqual(0);
+	});
+});

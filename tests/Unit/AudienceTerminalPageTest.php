@@ -348,6 +348,7 @@ class AudienceTerminalPageTest extends TestCase {
 		$this->assertFalse( $config['camera'], 'the camera is off until an administrator allows it' );
 		$this->assertSame( '', $config['worker'], 'the query form registers no worker, which would claim the whole site (#2783)' );
 		$this->assertSame( 'https://example.com/', $config['joinBase'], 'a sign-up code opens the site (#2968)' );
+		$this->assertSame( AudienceTerminalPage::cache_name(), $config['shell'], 'the kiosk knows the shell it opened with, to see a release (#3001)' );
 		$this->assertStringContainsString( 'data-ffc-terminal-view="join"', $html );
 		$this->assertMatchesRegularExpression( '/data-ffc-terminal-part="join-open"[^>]*hidden|hidden[^>]*data-ffc-terminal-part="join-open"/', $html, 'the sign-up button waits for an event that takes it' );
 		$this->assertStringContainsString( 'data-ffc-terminal-part="offline"', $html );

@@ -38596,3 +38596,7 @@ msgstr "As rotas do Recrutamento ficavam em ffcertificate/v1 até a 7.0.0; esse 
 #: includes/settings/views/documentation/reference-shortcodes.php
 msgid "Its name until 7.0.0, [user_dashboard_personal], still works, so pages built before the rename need no change."
 msgstr "O nome usado até a 7.0.0, [user_dashboard_personal], continua funcionando; as páginas criadas antes da mudança não precisam de alteração."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "An open terminal takes a new release by itself: every answer from the site names the version it serves, and a terminal that opened with another one reloads as soon as its screen is quiet, never during a reading, a result or the operator menu. Readings waiting to be sent are kept on the tablet and go out after the reload. A terminal that has run for most of a day also reloads once in the early morning when no one is using it, in case no answer reached it."
+msgstr "Um terminal aberto assume sozinho uma nova versão: cada resposta do site informa a versão que ele serve, e um terminal aberto com outra recarrega assim que a tela estiver parada, nunca durante uma leitura, um resultado ou o menu do operador. As leituras à espera de envio ficam guardadas no tablet e seguem depois da recarga. Um terminal que está aberto há quase um dia também recarrega uma vez de madrugada, quando ninguém o está usando, caso nenhuma resposta tenha chegado a ele."

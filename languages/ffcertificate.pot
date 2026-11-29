@@ -38518,3 +38518,7 @@ msgstr ""
 #: includes/settings/views/documentation/reference-shortcodes.php
 msgid "Its name until 7.0.0, [user_dashboard_personal], still works, so pages built before the rename need no change."
 msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "An open terminal takes a new release by itself: every answer from the site names the version it serves, and a terminal that opened with another one reloads as soon as its screen is quiet, never during a reading, a result or the operator menu. Readings waiting to be sent are kept on the tablet and go out after the reload. A terminal that has run for most of a day also reloads once in the early morning when no one is using it, in case no answer reached it."
+msgstr ""

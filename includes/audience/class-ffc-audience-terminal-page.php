@@ -676,6 +676,9 @@ final class AudienceTerminalPage {
 				'presence' => esc_url_raw( rest_url( AudiencePresenceRestController::NAMESPACE . '/' . AudiencePresenceRestController::REST_BASE . '/' ) ),
 				'camera'   => self::camera_allowed(),
 				'worker'   => self::worker_url(),
+				// The shell version this page opened with (#3001): an answer
+				// naming another one means a release reached the site.
+				'shell'    => self::cache_name(),
 				// The address a sign-up code opens on a phone (#2968).
 				'joinBase' => esc_url_raw( home_url( '/' ) ),
 				'strings'  => array(
