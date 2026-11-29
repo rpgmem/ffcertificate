@@ -48,7 +48,7 @@ if ( $definitive_count > 0 ) {
 // fetch (the endpoint does the copy + status flip atomically). Confirmation
 // goes through the shared confirm-modal in ffc-recruitment-admin.js — the
 // data attributes sit on the button itself; the modal intercepts the click
-// and on confirm sets data-ffc-confirm-ok=1 so the existing handler proceeds.
+// and on confirm sets data-ffc-confirm-ok=1 so the delegated handler proceeds.
 $snapshot_lines = array(
 	__( 'The current preliminary list is copied verbatim into the definitive list.', 'ffcertificate' ),
 );
@@ -59,17 +59,26 @@ $snapshot_lines[]      = __( 'The notice transitions from `preliminary` to `defi
 $snapshot_lines[]      = __( 'Calls can be issued from this point on; going back is only possible if no call has been issued.', 'ffcertificate' );
 $snapshot_consequences = wp_json_encode( $snapshot_lines );
 echo '<p>';
-// By hand with the family's classes: `Core\Button` refuses the inline handler (#1904).
-echo '<button type="button" class="ffc-btn ffc-btn-primary ffc-icon-promote"'
-	. ' data-ffc-confirm'
-	. ' data-ffc-confirm-title="' . esc_attr__( 'Copy the preliminary list as definitive?', 'ffcertificate' ) . '"'
-	. ' data-ffc-confirm-body="' . esc_attr__( 'You are about to copy the preliminary list as the definitive list.', 'ffcertificate' ) . '"'
-	. ' data-ffc-confirm-consequences="' . esc_attr( (string) $snapshot_consequences ) . '"'
-	. ' data-ffc-confirm-cta="' . esc_attr__( 'Promote to definitive', 'ffcertificate' ) . '"'
-	. ' data-ffc-confirm-style="primary"'
-	. ' data-ffc-confirm-countdown="15"'
-	. ' onclick="ffcRecruitmentSnapshotPromote(' . (int) $id . ', this);">'
-	. esc_html__( 'A — Copy preliminary as definitive', 'ffcertificate' ) . '</button> ';
+// The delegated listener runs it once the modal confirms (#2996).
+\FreeFormCertificate\Core\Button::render(
+	array(
+		'label'    => __( 'A — Copy preliminary as definitive', 'ffcertificate' ),
+		'category' => 'primary',
+		'icon'     => 'promote',
+		'attrs'    => array(
+			'data-ffc-confirm'              => true,
+			'data-ffc-confirm-title'        => __( 'Copy the preliminary list as definitive?', 'ffcertificate' ),
+			'data-ffc-confirm-body'         => __( 'You are about to copy the preliminary list as the definitive list.', 'ffcertificate' ),
+			'data-ffc-confirm-consequences' => (string) $snapshot_consequences,
+			'data-ffc-confirm-cta'          => __( 'Promote to definitive', 'ffcertificate' ),
+			'data-ffc-confirm-style'        => 'primary',
+			'data-ffc-confirm-countdown'    => '15',
+			'data-ffc-rec-action'           => 'snapshot-promote',
+			'data-notice-id'                => (string) (int) $id,
+		),
+	)
+);
+echo ' ';
 // A link to the import form below, so it needs no script (#1904).
 \FreeFormCertificate\Core\Button::render(
 	array(
@@ -81,7 +90,7 @@ echo '<button type="button" class="ffc-btn ffc-btn-primary ffc-icon-promote"'
 echo '</p>';
 
 // The confirm flow (data-ffc-confirm) intercepts the click and re-fires it
-// with data-ffc-confirm-ok=1; ffcRecruitmentSnapshotPromote (in
+// with data-ffc-confirm-ok=1; FFC.RecruitmentNoticeEdit.snapshotPromote (in
 // ffc-recruitment-notice-edit.js) skips the fetch until that flag is present
 // so the first click only opens the modal.
 

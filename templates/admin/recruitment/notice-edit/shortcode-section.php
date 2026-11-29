@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="card">
 	<h2 class="ffc-icon-code"><?php esc_html_e( 'Show on the site', 'ffcertificate' ); ?></h2>
 	<div class="ffc-shortcode-copy">
-		<input type="text" readonly id="ffc-notice-shortcode" class="ffc-shortcode-display code" value="<?php echo esc_attr( $shortcode ); ?>" onclick="this.select();">
+		<input type="text" readonly id="ffc-notice-shortcode" class="ffc-shortcode-display code" value="<?php echo esc_attr( $shortcode ); ?>" data-ffc-select-on-click>
 		<?php
 		\FreeFormCertificate\Core\Button::render(
 			array(

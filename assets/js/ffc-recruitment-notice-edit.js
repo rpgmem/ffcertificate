@@ -4,9 +4,9 @@
  * class-ffc-recruitment-notice-edit-page-renderer.php (Item 10 of the
  * frontend audit).
  *
- * The functions stay on `window` because the markup invokes them through
- * inline onclick/onsubmit attributes (the page is rendered server-side and
- * each row/button wires its own handler). Config — REST root, nonce, the
+ * The markup names each action in a `data-ffc-rec-*` attribute and one
+ * delegated listener per event runs it (#2996); the functions are exposed
+ * only as `FFC.RecruitmentNoticeEdit`. Config — REST root, nonce, the
  * per-status "reason required" flags, and every i18n string — arrives once
  * via `window.ffcRecruitmentNoticeEdit` (wp_localize_script), so the PHP
  * carries no inline interpolation. Per-instance data (the notice id, the
@@ -14,7 +14,7 @@
  *
  * Depends on the recruitment admin bundle for the shared confirm modal
  * (`window.ffcRecruitmentAdmin.openConfirmModal`) and, for the preliminary
- * CSV import, the batched importer (`window.ffcRecruitmentImportBatched`).
+ * CSV import, the batched importer (`window.FFC.RecruitmentImportBatched`).
  */
 (function () {
 	'use strict';
@@ -35,7 +35,7 @@
 
 	// -- Section 1: CSV import from the edit page -----------------------
 
-	window.ffcRecruitmentImportFromEdit = function (form) {
+	function importFromEdit(form) {
 		var nid = parseInt(form.getAttribute('data-notice-id'), 10);
 		var els = form.elements;
 		var target = els.namedItem('list_target').value;
@@ -49,9 +49,9 @@
 		btn.disabled = true;
 		window.FFC.status(status, '', '');
 		if (errorList) { errorList.innerHTML = ''; }
-		if (target !== 'definitive' && window.ffcRecruitmentImportBatched) {
+		if (target !== 'definitive' && window.FFC.RecruitmentImportBatched) {
 			// Preview list → staging-based orchestrator (4 phases).
-			window.ffcRecruitmentImportBatched.run({
+			window.FFC.RecruitmentImportBatched.run({
 				noticeId: nid,
 				file: file,
 				restRoot: restRoot,
@@ -87,7 +87,7 @@
 			progressBar.style.display = '';
 			btn.disabled = false;
 		}
-		window.ffcRecruitmentImportBatched.sendWithIdentityAck(send, errorList)
+		window.FFC.RecruitmentImportBatched.sendWithIdentityAck(send, errorList)
 			.then(function (o) {
 				cleanup();
 				if (o === null) {
@@ -103,11 +103,11 @@
 			})
 			.catch(function (e) { cleanup(); window.FFC.status(status, 'error', (strings.networkError || 'Network error:') + ' ' + e.message); });
 		return false;
-	};
+	}
 
 	// -- Section 2: snapshot-promote preliminary → definitive -----------
 
-	window.ffcRecruitmentSnapshotPromote = function (nid, btn) {
+	function snapshotPromote(nid, btn) {
 		if (btn && btn.getAttribute('data-ffc-confirm-ok') !== '1') { return false; }
 		var fd = new FormData();
 		fd.append('mode', 'snapshot');
@@ -118,11 +118,11 @@
 				if (o.status >= 200 && o.status < 300) { location.reload(); }
 				else { failNotice(o.body); }
 			}).catch(function (e) { window.FFC.adminNotice('danger', (strings.networkError || 'Network error:') + ' ' + e.message); });
-	};
+	}
 
 	// -- Section 3: attach / detach adjutancy ---------------------------
 
-	window.ffcAttachAdjutancy = function (form) {
+	function attachAdjutancy(form) {
 		var nid = form.getAttribute('data-notice');
 		var aid = form.elements.namedItem('adjutancy_id').value;
 		fetch(noticesRoot + nid + '/adjutancies/' + aid, {
@@ -133,9 +133,9 @@
 				else { failNotice(o.body); }
 			});
 		return false;
-	};
+	}
 
-	window.ffcDetachAdjutancy = function (a) {
+	function detachAdjutancy(a) {
 		var nid = a.getAttribute('data-notice');
 		var aid = a.getAttribute('data-adjutancy');
 		fetch(noticesRoot + nid + '/adjutancies/' + aid, {
@@ -146,11 +146,11 @@
 				else { failNotice(o.body); }
 			});
 		return false;
-	};
+	}
 
 	// -- Section 4: classification tab switch ---------------------------
 
-	window.ffcRecruitmentClsTabSwitch = function (a) {
+	function clsTabSwitch(a) {
 		var key = a.getAttribute('data-ffc-clstab');
 		var nav = a.parentNode;
 		var tabs = nav.querySelectorAll('.nav-tab');
@@ -166,7 +166,7 @@
 			history.replaceState(null, '', u.toString());
 		} catch (e) {}
 		return false;
-	};
+	}
 
 	// -- Section 5: bulk date/time prefill from localStorage ------------
 
@@ -238,7 +238,7 @@
 		if (everyPart) { everyPart.hidden = !selectAllPages; }
 	}
 
-	window.ffcRecruitmentSelectAllPages = function (on) {
+	function setSelectAllPages(on) {
 		selectAllPages = !!on;
 		if (!on) {
 			var boxes = document.querySelectorAll('.ffc-cls-bulk-cb:not([disabled])');
@@ -247,7 +247,7 @@
 			if (head) { head.checked = false; }
 		}
 		ffcRecruitmentSyncSelectAll();
-	};
+	}
 
 	// The definitive list and calls CSV (#2245), through the shared batched
 	// export driver: the button names the kind and the notice.
@@ -274,25 +274,25 @@
 		});
 	});
 
-	window.ffcRecruitmentClsToggleAll = function (cb) {
+	function clsToggleAll(cb) {
 		var boxes = document.querySelectorAll('.ffc-cls-bulk-cb:not([disabled])');
 		for (var i = 0; i < boxes.length; i++) { boxes[i].checked = cb.checked; }
 		ffcRecruitmentSyncSelectAll();
-	};
+	}
 
 	document.addEventListener('change', function (e) {
 		if (e.target && e.target.classList && e.target.classList.contains('ffc-cls-bulk-cb')) { ffcRecruitmentSyncSelectAll(); }
 		// The header box, delegated instead of an inline handler (#2486).
-		if (e.target && e.target.id === 'ffc-cls-bulk-all') { window.ffcRecruitmentClsToggleAll(e.target); }
+		if (e.target && e.target.id === 'ffc-cls-bulk-all') { clsToggleAll(e.target); }
 	});
 
 	// Row actions, delegated instead of an inline handler (#2486).
 	document.addEventListener('click', function (e) {
 		var btn = e.target && e.target.closest ? e.target.closest('button[data-cls-action]') : null;
-		if (btn && !btn.disabled) { window.ffcRecruitmentClsAct(btn); }
+		if (btn && !btn.disabled) { clsAct(btn); }
 	});
 
-	window.ffcRecruitmentBulkCall = function () {
+	function bulkCall() {
 		var status = document.getElementById('ffc-bulk-status');
 		var date = document.getElementById('ffc-bulk-date').value;
 		var time = document.getElementById('ffc-bulk-time').value;
@@ -378,7 +378,7 @@
 					}
 				}).catch(function (e) { window.FFC.status(status, 'error', (strings.networkError || 'Network error:') + ' ' + e.message); });
 		});
-	};
+	}
 
 	// Shared dispatch for a single-classification action: POST/PUT, reload
 	// on success, surface the error and re-enable the button on failure.
@@ -448,7 +448,7 @@
 	}
 
 	// One styled dialog per action (#2245): the browser prompts are gone.
-	window.ffcRecruitmentClsAct = function (btn) {
+	function clsAct(btn) {
 		var id = btn.getAttribute('data-cls-id');
 		var action = btn.getAttribute('data-cls-action');
 		var base = classRoot;
@@ -537,7 +537,7 @@
 		var p3 = new URLSearchParams();
 		p3.append('status', action);
 		ffcRecruitmentDispatchCls(btn, base + id + '/status', { method: 'PUT', headers: { 'X-WP-Nonce': nonce, 'Content-Type': 'application/x-www-form-urlencoded' }, body: p3.toString(), credentials: 'same-origin' });
-	};
+	}
 
 	// -- Section 7: preliminary preview-status + reason dropdowns -------
 
@@ -602,6 +602,60 @@
 			reasonSel.addEventListener('change', function () { ffcRecruitmentPreviewSync(row); });
 		});
 	}
+
+	// -- Delegated wiring for the markup the PHP prints (#2996) ---------
+	// Buttons and links name their action in `data-ffc-rec-action`, forms
+	// in `data-ffc-rec-submit`, so the page carries no inline handler and
+	// nothing lives on `window` but the module object below.
+	document.addEventListener('click', function (e) {
+		var el = e.target && e.target.closest ? e.target.closest('[data-ffc-rec-action]') : null;
+		if (!el) { return; }
+		switch (el.getAttribute('data-ffc-rec-action')) {
+			case 'cls-tab':
+				e.preventDefault();
+				clsTabSwitch(el);
+				break;
+			case 'detach-adjutancy':
+				e.preventDefault();
+				detachAdjutancy(el);
+				break;
+			case 'select-all-pages':
+				setSelectAllPages(el.getAttribute('data-ffc-on') === '1');
+				break;
+			case 'bulk-call':
+				bulkCall();
+				break;
+			case 'snapshot-promote':
+				snapshotPromote(parseInt(el.getAttribute('data-notice-id'), 10), el);
+				break;
+		}
+	});
+
+	document.addEventListener('submit', function (e) {
+		var form = e.target;
+		if (!form || !form.getAttribute) { return; }
+		var action = form.getAttribute('data-ffc-rec-submit');
+		if (action === 'import-from-edit') {
+			e.preventDefault();
+			importFromEdit(form);
+		} else if (action === 'attach-adjutancy') {
+			e.preventDefault();
+			attachAdjutancy(form);
+		}
+	});
+
+	window.FFC = window.FFC || {};
+	window.FFC.RecruitmentNoticeEdit = {
+		importFromEdit: importFromEdit,
+		snapshotPromote: snapshotPromote,
+		attachAdjutancy: attachAdjutancy,
+		detachAdjutancy: detachAdjutancy,
+		clsTabSwitch: clsTabSwitch,
+		setSelectAllPages: setSelectAllPages,
+		clsToggleAll: clsToggleAll,
+		bulkCall: bulkCall,
+		clsAct: clsAct
+	};
 
 	// -- DOM-ready wiring (sections 5 + 7) ------------------------------
 	// The page enqueues this asset in the footer, so the document may

@@ -3,12 +3,13 @@
  * tab, extracted from an inline <script> in class-ffc-recruitment-admin-page.php
  * (Item 10 of the frontend audit).
  *
- * The two functions stay on `window` because the markup calls them through
- * inline `onchange` / `onsubmit` attributes:
- *   - ffcRecruitmentImportNoticeChanged(select) — enable/disable the
- *     "definitive" target radio based on the picked notice's status.
- *   - ffcRecruitmentImportFromCandidates(form) — POST the CSV to the same
- *     REST endpoints the Notice Edit page uses (no new backend).
+ * Two handlers, run by delegated listeners on the markup's
+ * `data-ffc-rec-*` attributes (#2996) and exposed as
+ * `FFC.RecruitmentCandidatesImport`:
+ *   - noticeChanged(select) — enable/disable the "definitive" target radio
+ *     based on the picked notice's status.
+ *   - importFromCandidates(form) — POST the CSV to the same REST endpoints
+ *     the Notice Edit page uses (no new backend).
  *
  * Config (REST root, nonce, i18n strings) arrives via
  * `window.ffcRecruitmentCandidatesImport` (wp_localize_script) so the PHP
@@ -20,7 +21,7 @@
 	var cfg = window.ffcRecruitmentCandidatesImport || {};
 	var strings = cfg.strings || {};
 
-	window.ffcRecruitmentImportNoticeChanged = function (sel) {
+	function noticeChanged(sel) {
 		var opt = sel.options[sel.selectedIndex];
 		var st = opt ? opt.getAttribute('data-status') : '';
 		var defRadio = document.querySelector('#ffc-recruitment-candidates-import input[name="list_target"][value="definitive"]');
@@ -40,9 +41,9 @@
 			prelimRadio.checked = true;
 			help.textContent = strings.pickNotice || '';
 		}
-	};
+	}
 
-	window.ffcRecruitmentImportFromCandidates = function (form) {
+	function importFromCandidates(form) {
 		// Resolve controls via form.elements.namedItem rather than the legacy
 		// form.<name> shorthand: it's the canonical API (works everywhere) and
 		// can't be shadowed by a control happening to share a name with an
@@ -94,7 +95,7 @@
 			progress.style.display = 'none';
 			btn.disabled = false;
 		}
-		window.ffcRecruitmentImportBatched.sendWithIdentityAck(send, document.getElementById('ffc-cand-csv-errors'))
+		window.FFC.RecruitmentImportBatched.sendWithIdentityAck(send, document.getElementById('ffc-cand-csv-errors'))
 			.then(function (o) {
 				cleanup();
 				if (o === null) {
@@ -113,5 +114,24 @@
 				window.FFC.status(status, 'error', 'Network error: ' + e.message);
 			});
 		return false;
+	}
+
+	// Delegated instead of inline handlers (#2996).
+	document.addEventListener('change', function (e) {
+		if (e.target && e.target.getAttribute && e.target.getAttribute('data-ffc-rec-change') === 'import-notice') {
+			noticeChanged(e.target);
+		}
+	});
+	document.addEventListener('submit', function (e) {
+		if (e.target && e.target.getAttribute && e.target.getAttribute('data-ffc-rec-submit') === 'import-from-candidates') {
+			e.preventDefault();
+			importFromCandidates(e.target);
+		}
+	});
+
+	window.FFC = window.FFC || {};
+	window.FFC.RecruitmentCandidatesImport = {
+		noticeChanged: noticeChanged,
+		importFromCandidates: importFromCandidates
 	};
 }());

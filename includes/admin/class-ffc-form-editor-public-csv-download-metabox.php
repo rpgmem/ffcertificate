@@ -302,7 +302,7 @@ class FormEditorPublicCsvDownloadMetabox {
 							value="<?php echo esc_attr( $share_link ); ?>"
 							readonly
 							class="large-text code"
-							onclick="this.select();">
+							data-ffc-select-on-click>
 						<?php
 						\FreeFormCertificate\Admin\AdminUI::render_button(
 							array(

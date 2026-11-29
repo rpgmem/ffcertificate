@@ -45,14 +45,14 @@ if ( empty( $attached_objects ) ) {
 		}
 		// Written by hand with the family's classes: Core\Button refuses an
 		// `on*` attribute, and this link's handler is the inline one (#1879).
-		echo ' <a href="#" class="ffc-btn ffc-btn-danger ffc-btn-icon ffc-icon-cross" data-notice="' . esc_attr( (string) $notice_id ) . '" data-adjutancy="' . esc_attr( (string) $a->id ) . '" onclick="return ffcDetachAdjutancy(this);" aria-label="' . esc_attr__( 'Detach', 'ffcertificate' ) . '" title="' . esc_attr__( 'Detach', 'ffcertificate' ) . '"></a>';
+		echo ' <a href="#" class="ffc-btn ffc-btn-danger ffc-btn-icon ffc-icon-cross" data-notice="' . esc_attr( (string) $notice_id ) . '" data-adjutancy="' . esc_attr( (string) $a->id ) . '" data-ffc-rec-action="detach-adjutancy" aria-label="' . esc_attr__( 'Detach', 'ffcertificate' ) . '" title="' . esc_attr__( 'Detach', 'ffcertificate' ) . '"></a>';
 		echo '</span>';
 	}
 	echo '</span></p>';
 }
 
 if ( $editable && ! empty( $detached_objects ) ) {
-	echo '<form onsubmit="return ffcAttachAdjutancy(this);" data-notice="' . esc_attr( (string) $notice_id ) . '">';
+	echo '<form data-ffc-rec-submit="attach-adjutancy" data-notice="' . esc_attr( (string) $notice_id ) . '">';
 	echo '<select name="adjutancy_id">';
 	foreach ( $detached_objects as $a ) {
 		echo '<option value="' . esc_attr( (string) $a->id ) . '">' . esc_html( (string) $a->slug ) . ' — ' . esc_html( (string) $a->name ) . '</option>';
@@ -70,7 +70,7 @@ if ( $editable && ! empty( $detached_objects ) ) {
 	echo '</form>';
 }
 
-// ffcAttachAdjutancy / ffcDetachAdjutancy ship in
+// FFC.RecruitmentNoticeEdit.attachAdjutancy / detachAdjutancy ship in
 // ffc-recruitment-notice-edit.js; they read the notice/adjutancy ids
 // from the data-notice / data-adjutancy attributes already on the
 // form and the detach link.

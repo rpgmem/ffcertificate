@@ -1461,7 +1461,7 @@ class SelfSchedulingEditor {
 			<?php if ( 'publish' === $post->post_status ) : ?>
 				<?php // A read-only input the shared copy button (`.ffc-copy-link`, in ffc-core.js) reads the .val() of (#1629). ?>
 				<div class="ffc-calendar-shortcode-copy">
-					<input type="text" readonly id="ffc-calendar-shortcode" value="<?php echo esc_attr( '[ffc_self_scheduling id="' . $post->ID . '"]' ); ?>" onclick="this.select();" class="ffc-shortcode-input code" />
+					<input type="text" readonly id="ffc-calendar-shortcode" value="<?php echo esc_attr( '[ffc_self_scheduling id="' . $post->ID . '"]' ); ?>" data-ffc-select-on-click class="ffc-shortcode-input code" />
 					<?php
 					AdminUI::render_button(
 						array(
