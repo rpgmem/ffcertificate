@@ -129,23 +129,22 @@ final class RecruitmentDeleteService {
 			);
 		}
 
-		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction control over the plugin's own ffc_* tables.
+		\FreeFormCertificate\Core\DatabaseTransaction::begin();
 
 		$removed = RecruitmentClassificationRepository::delete_all_for_notice( $notice_id );
 		if ( false === $removed ) {
-			$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction control over the plugin's own ffc_* tables.
+			\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 			return self::failure( 'recruitment_notice_delete_failed' );
 		}
 
 		RecruitmentNoticeAdjutancyRepository::detach_all_for_notice( $notice_id );
 
 		if ( ! RecruitmentNoticeWriter::delete( $notice_id ) ) {
-			$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction control over the plugin's own ffc_* tables.
+			\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 			return self::failure( 'recruitment_notice_delete_failed' );
 		}
 
-		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transaction control over the plugin's own ffc_* tables.
+		\FreeFormCertificate\Core\DatabaseTransaction::commit();
 
 		RecruitmentActivityLogger::notice_deleted( $notice_id, (string) $notice->code, $removed );
 

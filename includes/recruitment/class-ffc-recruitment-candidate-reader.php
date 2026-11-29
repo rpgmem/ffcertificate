@@ -28,6 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @phpstan-type CandidateRow \stdClass&object{id: numeric-string, user_id: numeric-string|null, account_unlinked: numeric-string, name: string, cpf_encrypted: string|null, cpf_hash: string|null, rf_encrypted: string|null, rf_hash: string|null, email_encrypted: string|null, email_hash: string|null, phone: string|null, notes: string|null, pcd_hash: string, created_at: string, updated_at: string}
  * @phpstan-type IdentityRow \stdClass&object{id: numeric-string, cpf_hash: string|null, rf_hash: string|null, email_hash: string|null, name: string}
+ * @phpstan-type LinkRow \stdClass&object{id: numeric-string, name: string|null, cpf_hash: string|null, rf_hash: string|null, email_encrypted: string|null}
  */
 class RecruitmentCandidateReader {
 
@@ -542,5 +543,45 @@ class RecruitmentCandidateReader {
 		$total = $wpdb->get_var( $wpdb->prepare( $select, $sql_args ) );
 
 		return null === $total ? 0 : (int) $total;
+	}
+
+	/**
+	 * Candidates of a notice with no account yet and never unlinked, after a cursor.
+	 *
+	 * The account linker's batch (#2245), ordered by id so the next batch
+	 * resumes after the last one whatever each link resolves to. It moved here
+	 * from the linker, which holds no SQL of its own (#3030).
+	 *
+	 * @param int $notice_id Notice ID.
+	 * @param int $after     Candidate id the previous batch ended at.
+	 * @param int $limit     Rows per batch.
+	 * @return list<object>
+	 * @phpstan-return list<LinkRow>
+	 */
+	public static function unlinked_for_notice( int $notice_id, int $after, int $limit ): array {
+		$wpdb = self::db();
+
+		/**
+		 * The columns the SELECT names, as wpdb returns them.
+		 *
+		 * @var list<LinkRow>|null $rows
+		 */
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT DISTINCT c.id, c.name, c.cpf_hash, c.rf_hash, c.email_encrypted
+				 FROM %i c
+				 INNER JOIN %i cl ON cl.candidate_id = c.id
+				 WHERE cl.notice_id = %d AND c.user_id IS NULL AND c.account_unlinked = 0 AND c.id > %d
+				 ORDER BY c.id
+				 LIMIT %d',
+				self::get_table_name(),
+				RecruitmentClassificationRepository::get_table_name(),
+				$notice_id,
+				$after,
+				$limit
+			)
+		);
+
+		return is_array( $rows ) ? $rows : array();
 	}
 }
