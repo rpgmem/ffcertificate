@@ -47,6 +47,8 @@ Site PWA reads no class of this plugin by name (rpgmem/site-pwa#49, #2877): ever
 - `CertificateCompletionLink::app_screen_url()` calls `SitePwa\App\Routes::url( 'home' )` and appends `s/certificates/`, the screen address `docs/screens.md` documents, so a certificate waiting on profile data is completed on the app's Certificates screen, whether or not a page carries its form (#2936). Without Site PWA the link is the form's page.
 - `DeviceCheck::back_url()` asks `SitePwa\App\Frame::active()` whether the request is an app screen, and drops the device test's "Back to certificate verification" link there, since the frame's own Back returns to Preferences (#2958). Without Site PWA the link stays.
 
+This side also calls one function of the app's in the browser, guarded the same way: **`window.SitePwa.busy( name, on )`** (rpgmem/site-pwa#84), which keeps the app from reloading a screen onto a new release while the screen holds it. `assets/js/ffc-presence-app.js` holds `ffc-presence` while the presence code is up, and `FFC.watchUnsentForms()` in `assets/js/ffc-core.js` holds `ffc-form` while a form inside `.ffc-shortcode` has input that was not sent. Each name is released only by its holder, and outside the app `window.SitePwa` is not defined, so nothing happens.
+
 The two plugins update apart, and the integration check reports both.
 
 ## Checked with both plugins running (#2875)
