@@ -61,10 +61,10 @@ function infoWithExtendEnd(overrides = {}) {
 
 async function loadAndReady() {
 	if (! window.FFC) {
-		window.ffc_ajax = window.ffc_ajax || {
-			ajax_url: window.ffc_csv_download && window.ffc_csv_download.ajax_url,
+		window.ffcAjax = window.ffcAjax || {
+			ajax_url: window.ffcCsvDownload && window.ffcCsvDownload.ajax_url,
 			nonce: '',
-			strings: (window.ffc_csv_download && window.ffc_csv_download.strings) || {},
+			strings: (window.ffcCsvDownload && window.ffcCsvDownload.strings) || {},
 		};
 		loadScript('assets/js/ffc-core.js');
 	}
@@ -89,7 +89,7 @@ async function reachInfoScreen(infoOverride) {
 }
 
 beforeEach(() => {
-	window.ffc_csv_download = {
+	window.ffcCsvDownload = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		min_display_ms: 1,
 		strings: {

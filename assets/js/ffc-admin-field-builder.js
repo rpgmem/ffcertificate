@@ -25,15 +25,15 @@
     var fieldCounter = 0;
 
     function strings() {
-        return (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        return (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
     }
 
     // Field types — the ordered {value,label} list localized from the canonical
     // PHP source (FormEditorBuilderMetabox::field_types_ordered), so the menu
     // offers the same types, in the same order, as the row's own <select>.
     function getFieldTypes() {
-        if (typeof ffc_ajax !== 'undefined' && Array.isArray(ffc_ajax.fieldTypes) && ffc_ajax.fieldTypes.length) {
-            return ffc_ajax.fieldTypes;
+        if (typeof ffcAjax !== 'undefined' && Array.isArray(ffcAjax.fieldTypes) && ffcAjax.fieldTypes.length) {
+            return ffcAjax.fieldTypes;
         }
         return [
             { value: 'checkbox', label: 'Checkbox' },
@@ -57,7 +57,7 @@
     }
 
     function typeDescription(type) {
-        var map = (typeof ffc_ajax !== 'undefined' && ffc_ajax.fieldTypeDescriptions) ? ffc_ajax.fieldTypeDescriptions : {};
+        var map = (typeof ffcAjax !== 'undefined' && ffcAjax.fieldTypeDescriptions) ? ffcAjax.fieldTypeDescriptions : {};
         return map[type] || '';
     }
 

@@ -489,7 +489,7 @@ class DateMessagesRunnerTest extends TestCase {
 		$this->preferences = array( 2 => '{"notify_date_messages":false}' );
 		$this->delivered   = array( 5 );
 		// Stamp the mail-queue source headers, so the declared source is visible.
-		Filters\expectApplied( 'ffcertificate_emit_source_headers' )->once()->andReturn( true );
+		Filters\expectApplied( 'ffc_emit_source_headers' )->once()->andReturn( true );
 
 		Runner::process( 7, '2026-10-10', 0 );
 

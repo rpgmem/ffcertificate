@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Resolves a post-event invitation code for the form being filled in.
  *
- * Hooked on `ffcertificate_form_invite` ({@see \FreeFormCertificate\Frontend\FormInvite::FILTER}),
+ * Hooked on `ffc_form_invite` ({@see \FreeFormCertificate\Frontend\FormInvite::FILTER}),
  * which the form fires with the code from the link or the hidden field; the
  * literal is repeated here rather than read off that class so this module
  * does not depend on the front end. An answer is the person the invitation
@@ -50,7 +50,7 @@ class AudienceFormInviteResolver {
 	 *
 	 * @var string
 	 */
-	public const FILTER = 'ffcertificate_form_invite';
+	public const FILTER = 'ffc_form_invite';
 
 	/**
 	 * Hook the resolver.

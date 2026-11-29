@@ -27,7 +27,7 @@ function flush() { return Promise.resolve().then(() => Promise.resolve()); }
 function releaseSave() { vi.advanceTimersByTime(400); }
 
 beforeAll(() => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'admin-nonce',
 		strings: { error: 'Generic', connectionError: 'Net error' },

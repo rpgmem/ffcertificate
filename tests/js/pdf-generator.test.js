@@ -16,7 +16,7 @@ function reset() {
 	delete window.ffcPdfGenerator;
 	delete window.html2canvas;
 	delete window.jspdf;
-	delete window.ffc_ajax;
+	delete window.ffcAjax;
 	delete window.ffcPdfLibraries;
 	document.head.querySelectorAll('script[data-test-lib]').forEach((n) => n.remove());
 }
@@ -96,8 +96,8 @@ describe('ffc-pdf-generator.js — generateAndDownloadPDF guard', () => {
 		errSpy.mockRestore();
 	});
 
-	it('uses ffc_ajax.strings.pdfLibrariesFailed for the error headline when present', () => {
-		window.ffc_ajax = {
+	it('uses ffcAjax.strings.pdfLibrariesFailed for the error headline when present', () => {
+		window.ffcAjax = {
 			strings: { pdfLibrariesFailed: 'Erro: bibliotecas PDF indisponíveis.' },
 		};
 		loadScript('assets/js/ffc-pdf-generator.js');
@@ -171,7 +171,7 @@ describe('ffc-pdf-generator.js — desktop fallback link (Sprint 2)', () => {
 			value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
 		});
 		Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 0 });
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			strings: {
 				pdfDesktopFallbackHint: 'Não baixou? Clique aqui.',
 				pdfDownloaded: 'PDF baixado.',
@@ -202,7 +202,7 @@ describe('ffc-pdf-generator.js — desktop fallback link (Sprint 2)', () => {
 	it('sets the background as an attribute, so a quote in the URL opens no new attribute', async () => {
 		Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
 		Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 0 });
-		window.ffc_ajax = { strings: {} };
+		window.ffcAjax = { strings: {} };
 		installLibraries();
 		const real = window.html2canvas;
 		let seen = null;
@@ -229,7 +229,7 @@ describe('ffc-pdf-generator.js — desktop fallback link (Sprint 2)', () => {
 	it('keeps the certificate hidden on the page and reveals it only in the capture copy (#2634)', async () => {
 		Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
 		Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 0 });
-		window.ffc_ajax = { strings: {} };
+		window.ffcAjax = { strings: {} };
 		installLibraries();
 		const real = window.html2canvas;
 		let pageOpacity = null;
@@ -264,7 +264,7 @@ describe('ffc-pdf-generator.js — desktop fallback link (Sprint 2)', () => {
 			value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
 		});
 		Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 5 });
-		window.ffc_ajax = { strings: { pdfDesktopFallbackHint: 'X' } };
+		window.ffcAjax = { strings: { pdfDesktopFallbackHint: 'X' } };
 		const { saveSpy } = installLibraries();
 		// window.open is the placeholder tab. Return a stub that's not closed.
 		const openSpy = vi.spyOn(window, 'open').mockReturnValue({
@@ -369,7 +369,7 @@ describe('ffc-pdf-generator.js — actionable error panel (Sprint 3)', () => {
 
 	it('renders the blank-canvas error with a Try again button', async () => {
 		desktopUA();
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			strings: {
 				pdfErrorTitle: 'Falha',
 				pdfErrorBlank: 'O certificado saiu em branco. Tente novamente.',
@@ -396,7 +396,7 @@ describe('ffc-pdf-generator.js — actionable error panel (Sprint 3)', () => {
 
 	it('renders the CORS-specific message and NO retry on SecurityError', async () => {
 		desktopUA();
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			strings: {
 				pdfErrorTitle: 'Falha',
 				pdfErrorCors: 'Imagem cross-origin bloqueada. Contate o organizador.',
@@ -422,7 +422,7 @@ describe('ffc-pdf-generator.js — actionable error panel (Sprint 3)', () => {
 
 	it('renders the html2canvas error with a Try again button', async () => {
 		desktopUA();
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			strings: {
 				pdfErrorTitle: 'Falha',
 				pdfErrorHtml2canvas: 'Renderização falhou. Tente novamente.',
@@ -445,7 +445,7 @@ describe('ffc-pdf-generator.js — actionable error panel (Sprint 3)', () => {
 
 	it('Try again button re-invokes generateAndDownloadPDF with same args', async () => {
 		desktopUA();
-		window.ffc_ajax = { strings: {} };
+		window.ffcAjax = { strings: {} };
 		installLibrariesThatFailHtml2canvas();
 		loadScript('assets/js/ffc-pdf-generator.js');
 		vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -687,7 +687,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 
 	it('saves as certificate.pdf in portrait at full scale on desktop when no filename is given', async () => {
 		install('content');
-		window.ffc_ajax = { strings: {} };
+		window.ffcAjax = { strings: {} };
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
@@ -712,7 +712,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 
 	it('captures only once the certificate preparation resolves, on the wrapper it built (#2569)', async () => {
 		install('content');
-		window.ffc_ajax = { strings: {} };
+		window.ffcAjax = { strings: {} };
 		let release;
 		const prepared = [];
 		window.FFCCertificateRender = {
@@ -811,7 +811,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 	it('uses the localised Android text when one is given', async () => {
 		setUA(ANDROID);
 		install('content');
-		window.ffc_ajax = { strings: { pdfSavedAndroid: 'Salvo em Downloads.' } };
+		window.ffcAjax = { strings: { pdfSavedAndroid: 'Salvo em Downloads.' } };
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
@@ -844,7 +844,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 	it('paints the localised placeholder text, and survives a tab that refuses it', async () => {
 		setUA(IPHONE, 5);
 		install('content');
-		window.ffc_ajax = { strings: { pdfGeneratingTab: 'Gerando…', pdfGeneratingTabHint: 'Aguarde.', pdfOpenedIOS: 'Aberto.' } };
+		window.ffcAjax = { strings: { pdfGeneratingTab: 'Gerando…', pdfGeneratingTabHint: 'Aguarde.', pdfOpenedIOS: 'Aberto.' } };
 		const tab = placeholderTab();
 		vi.spyOn(window, 'open').mockReturnValue(tab);
 		loadScript('assets/js/ffc-pdf-generator.js');
@@ -897,7 +897,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 	it('treats a tab that refuses the location swap as blocked, with localised texts', async () => {
 		setUA(IPHONE, 5);
 		install('content');
-		window.ffc_ajax = { strings: { pdfManualOpenIOS: 'Toque para abrir', pdfManualHintIOS: 'Pop-ups bloqueados.' } };
+		window.ffcAjax = { strings: { pdfManualOpenIOS: 'Toque para abrir', pdfManualHintIOS: 'Pop-ups bloqueados.' } };
 		const tab = placeholderTab();
 		Object.defineProperty(tab, 'location', {
 			get() {
@@ -1014,7 +1014,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 
 	it('reports a wrapper that disappeared before capture, and the retry builds it again', async () => {
 		install('content');
-		window.ffc_ajax = { strings: { pdfErrorTitle: 'Falha', pdfErrorGeneric: 'Algo deu errado.' } };
+		window.ffcAjax = { strings: { pdfErrorTitle: 'Falha', pdfErrorGeneric: 'Algo deu errado.' } };
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
@@ -1222,7 +1222,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		expect(overlay()).not.toBeNull();
 	});
 
-	it('reads the overlay texts from the calendar or the receipt page when ffc_ajax has none', () => {
+	it('reads the overlay texts from the calendar or the receipt page when ffcAjax has none', () => {
 		window.ffcPdfLibraries = { html2canvas: '/a.js', jspdf: '/b.js' };
 		vi.spyOn(document.head, 'appendChild').mockImplementation((node) => node);
 		window.ffcCalendar = { strings: { generatingPdf: 'Calendar title', pleaseWait: 'Calendar wait' } };
@@ -1239,7 +1239,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		window.ffcPdfLibraries = { html2canvas: '/a.js', jspdf: '/b.js' };
 		// The standalone receipt page and its ffcReceiptData are gone (#2732):
 		// without a localized title the overlay falls back to its own text.
-		window.ffc_ajax = { strings: { pdfDontCloseTab: 'Não feche.' } };
+		window.ffcAjax = { strings: { pdfDontCloseTab: 'Não feche.' } };
 		loadScript('assets/js/ffc-pdf-generator.js');
 		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
 		expect(document.getElementById('ffc-pdf-overlay-title').textContent).toBe('Generating PDF...');

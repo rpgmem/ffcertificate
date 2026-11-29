@@ -235,7 +235,7 @@ class AppointmentReminderScannerTest extends TestCase {
 			),
 		);
 
-		Actions\expectDone( 'ffcertificate_self_scheduling_appointment_reminder_email' )->once();
+		Actions\expectDone( 'ffc_self_scheduling_appointment_reminder_email' )->once();
 
 		$this->runExpectingWindow( 24 );
 
@@ -263,7 +263,7 @@ class AppointmentReminderScannerTest extends TestCase {
 			array( 'id' => 42, 'calendar_id' => 7, 'calendar_title' => 'X', 'email_config' => self::cfg( 1, 48 ) ),
 		);
 
-		Actions\expectDone( 'ffcertificate_self_scheduling_appointment_reminder_email' )->never();
+		Actions\expectDone( 'ffc_self_scheduling_appointment_reminder_email' )->never();
 
 		$this->runExpectingWindow( 24 );
 
@@ -281,7 +281,7 @@ class AppointmentReminderScannerTest extends TestCase {
 			),
 		);
 
-		Actions\expectDone( 'ffcertificate_self_scheduling_appointment_reminder_email' )->never();
+		Actions\expectDone( 'ffc_self_scheduling_appointment_reminder_email' )->never();
 
 		$this->runExpectingWindow( 24 );
 
@@ -316,7 +316,7 @@ class AppointmentReminderScannerTest extends TestCase {
 		$this->calendars = array( array( 'id' => 5, 'email_config' => self::cfg( 1, 24 ) ) );
 		$this->due       = array( self::dueAt( 99, $start, $start - 2 * HOUR_IN_SECONDS ) );
 
-		Actions\expectDone( 'ffcertificate_self_scheduling_appointment_reminder_email' )->never();
+		Actions\expectDone( 'ffc_self_scheduling_appointment_reminder_email' )->never();
 
 		$this->runExpectingWindow( 24 );
 
@@ -328,7 +328,7 @@ class AppointmentReminderScannerTest extends TestCase {
 		$this->calendars = array( array( 'id' => 5, 'email_config' => self::cfg( 1, 24 ) ) );
 		$this->due       = array( self::dueAt( 99, $start, $start - 72 * HOUR_IN_SECONDS, $start - HOUR_IN_SECONDS ) );
 
-		Actions\expectDone( 'ffcertificate_self_scheduling_appointment_reminder_email' )->never();
+		Actions\expectDone( 'ffc_self_scheduling_appointment_reminder_email' )->never();
 
 		$this->runExpectingWindow( 24 );
 
@@ -340,7 +340,7 @@ class AppointmentReminderScannerTest extends TestCase {
 		$this->calendars = array( array( 'id' => 5, 'email_config' => self::cfg( 1, 24 ) ) );
 		$this->due       = array( self::dueAt( 99, $start, $start - 25 * HOUR_IN_SECONDS ) );
 
-		Actions\expectDone( 'ffcertificate_self_scheduling_appointment_reminder_email' )->once()->whenHappen(
+		Actions\expectDone( 'ffc_self_scheduling_appointment_reminder_email' )->once()->whenHappen(
 			static function (): void {
 				self::reportReminder( 99, true );
 			}
@@ -356,7 +356,7 @@ class AppointmentReminderScannerTest extends TestCase {
 		$this->calendars = array( array( 'id' => 5, 'email_config' => self::cfg( 1, 24 ) ) );
 		$this->due       = array( self::dueAt( 99, $start, $start - 25 * HOUR_IN_SECONDS ) );
 
-		Actions\expectDone( 'ffcertificate_self_scheduling_appointment_reminder_email' )->once()->whenHappen(
+		Actions\expectDone( 'ffc_self_scheduling_appointment_reminder_email' )->once()->whenHappen(
 			static function (): void {
 				self::reportReminder( 99, false );
 			}

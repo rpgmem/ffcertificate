@@ -1364,7 +1364,7 @@ class SettingsTest extends TestCase {
 
 	public function test_display_settings_page_lazy_loads_tabs_when_empty(): void {
 		// No tabs preset => display_settings_page calls load_tabs() itself.
-		// The `ffcertificate_settings_tabs` filter (last line of load_tabs)
+		// The `ffc_settings_tabs` filter (last line of load_tabs)
 		// swaps in a single harmless fake tab so the page render doesn't have
 		// to drive a real tab view, while still exercising the lazy-load path.
 		$fake_tab = new class() {

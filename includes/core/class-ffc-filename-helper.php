@@ -65,9 +65,9 @@ class FilenameHelper {
 	 * The prefix is **translatable by default** via `_x()` with the
 	 * `pdf filename prefix` context. Sites that need stable filenames for
 	 * external automations (DMS regex matching, etc.) can pin a stable
-	 * prefix via the `ffcertificate_pdf_filename` filter:
+	 * prefix via the `ffc_pdf_filename` filter:
 	 *
-	 *     add_filter( 'ffcertificate_pdf_filename', function ( $filename, $type, $entity_id, $code ) {
+	 *     add_filter( 'ffc_pdf_filename', function ( $filename, $type, $entity_id, $code ) {
 	 *         $stable = array( 'certificate' => 'certificate', 'appointment_receipt' => 'receipt', 'ficha' => 'record' );
 	 *         return sprintf( '%s_%d_%s.pdf', $stable[ $type ] ?? $type, $entity_id, $code );
 	 *     }, 10, 4 );
@@ -152,8 +152,8 @@ class FilenameHelper {
 		 * Filters the standardized PDF filename produced by all FFC generators.
 		 *
 		 * Fires for every PDF the plugin generates (certificate, appointment
-		 * receipt, record). Per-type filters (`ffcertificate_certificate_filename`,
-		 * `ffcertificate_record_filename`, `ffcertificate_appointment_receipt_filename`)
+		 * receipt, record). Per-type filters (`ffc_certificate_filename`,
+		 * `ffc_record_filename`, `ffc_appointment_receipt_filename`)
 		 * fire AFTER this one with their original arg shapes preserved for
 		 * back-compat — chain accordingly.
 		 *
@@ -164,7 +164,7 @@ class FilenameHelper {
 		 * @param int    $entity_id Form / calendar / reregistration post ID.
 		 * @param string $code      Code component after sanitisation (uppercase, no padding).
 		 */
-		return (string) apply_filters( 'ffcertificate_pdf_filename', $filename, $type, $entity_id, $safe_code );
+		return (string) apply_filters( 'ffc_pdf_filename', $filename, $type, $entity_id, $safe_code );
 	}
 
 	/**

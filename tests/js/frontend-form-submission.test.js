@@ -34,7 +34,7 @@ function flush() {
 
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'test-nonce',
 		strings: {

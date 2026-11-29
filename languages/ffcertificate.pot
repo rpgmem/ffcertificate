@@ -23208,7 +23208,7 @@ msgstr ""
 msgid "Manager digest"
 msgstr ""
 
-msgid "Only the tags above survive, each with a fixed set of attributes: style and class work on almost every tag, and style blocks are not allowed — use inline styles. Developers can widen the list with the ffcertificate_allowed_html_tags filter."
+msgid "Only the tags above survive, each with a fixed set of attributes: style and class work on almost every tag, and style blocks are not allowed — use inline styles. Developers can widen the list with the ffc_allowed_html_tags filter."
 msgstr ""
 
 msgid "Sent to each person on a date in their profile — each rule carries its own subject and body; the hub above holds the text a new rule starts from."
@@ -23713,7 +23713,7 @@ msgstr ""
 msgid "FFCertificate — Reregistration"
 msgstr ""
 
-msgid "Filter the to / subject / body of the audience, reregistration and date-message emails. Personal Calendars appointment emails do not pass through it (use ffcertificate_email)."
+msgid "Filter the to / subject / body of the audience, reregistration and date-message emails. Personal Calendars appointment emails do not pass through it (use ffc_email)."
 msgstr ""
 
 msgid "General scheduling settings that apply to both Personal Calendars and Audience Calendars."
@@ -38507,4 +38507,8 @@ msgid "Decided at"
 msgstr ""
 
 msgid "A recently revoked presence device is kept until it can no longer judge an offline reading; ask again in two weeks to remove it."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php:21
+msgid "Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name."
 msgstr ""

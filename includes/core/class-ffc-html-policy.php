@@ -172,6 +172,6 @@ final class HtmlPolicy {
 		 * Allows developers to filter or add new tags
 		 * without modifying the plugin core.
 		 */
-		return apply_filters( 'ffcertificate_allowed_html_tags', $allowed );
+		return apply_filters( 'ffc_allowed_html_tags', $allowed );
 	}
 }

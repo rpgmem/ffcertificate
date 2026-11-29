@@ -191,7 +191,7 @@ class CertificateCapabilityBackfillMigrationStrategyTest extends TestCase {
 	/**
 	 * `(int) 'x'` is 0, and a batch of 0 reports the migration complete having
 	 * processed nothing -- the #1060 trap, reachable here because the config
-	 * is read after `ffcertificate_migrations_registry` has run.
+	 * is read after `ffc_migrations_registry` has run.
 	 *
 	 * The two bad values are bad in DIFFERENT ways and the code answers them
 	 * differently on purpose, which is why they are asserted apart: a numeric

@@ -151,8 +151,8 @@ class SelfSchedulingShortcode {
 
 		// The pre-flight's telemetry goes through the request helper, which
 		// reads its URL and nonce here (#2040). A page that also carries a
-		// certificate form prints the form's fuller `ffc_ajax` after this.
-		wp_localize_script( 'ffc-core', 'ffc_ajax', \FreeFormCertificate\Frontend\BrowserGate::request_config() );
+		// certificate form prints the form's fuller `ffcAjax` after this.
+		wp_localize_script( 'ffc-core', 'ffcAjax', \FreeFormCertificate\Frontend\BrowserGate::request_config() );
 
 		// Dynamic fragments: refresh captcha + nonces on cached pages.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-dynamic-fragments' );

@@ -4,7 +4,7 @@
  *
  * Shared HTML-email chrome + transport for the scheduling-domain notifications
  * (audience booking, reregistration). Wraps the inner body in the standard
- * scheduling layout, exposes the `ffcertificate_scheduling_email` filter, and
+ * scheduling layout, exposes the `ffc_scheduling_email` filter, and
  * hands the result to the plugin-wide transport chokepoint Core\EmailService.
  *
  * Extracted from the retired EmailTemplateService so the mailer chrome/transport
@@ -78,7 +78,7 @@ class SchedulingMailer {
 		 * }
 		 */
 		$email_data = apply_filters(
-			'ffcertificate_scheduling_email',
+			'ffc_scheduling_email',
 			array(
 				'to'      => $to,
 				'subject' => $subject,

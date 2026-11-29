@@ -196,7 +196,7 @@ class EmailServiceTest extends TestCase {
 		// return its array payload unchanged.
 		Functions\when( 'apply_filters' )->alias(
 			function ( $tag, $value ) {
-				return 'ffcertificate_email_plain_text' === $tag ? '' : $value;
+				return 'ffc_email_plain_text' === $tag ? '' : $value;
 			}
 		);
 		$alt = $this->alt_body_for_send(
@@ -207,13 +207,13 @@ class EmailServiceTest extends TestCase {
 	}
 
 	// ==================================================================
-	// ffcertificate_email last-mile filter (#673)
+	// ffc_email last-mile filter (#673)
 	// ==================================================================
 
 	public function test_send_applies_ffcertificate_email_filter_before_wp_mail(): void {
 		Functions\when( 'apply_filters' )->alias(
 			function ( $tag, $value ) {
-				if ( 'ffcertificate_email' === $tag ) {
+				if ( 'ffc_email' === $tag ) {
 					$value['to']      = 'rewritten@to.test';
 					$value['subject'] = 'REWRITTEN';
 					return $value;
@@ -244,7 +244,7 @@ class EmailServiceTest extends TestCase {
 		// Gate the emit filter on; everything else passes through unchanged.
 		Functions\when( 'apply_filters' )->alias(
 			function ( $tag, $value ) {
-				return 'ffcertificate_emit_source_headers' === $tag ? true : $value;
+				return 'ffc_emit_source_headers' === $tag ? true : $value;
 			}
 		);
 		$captured = null;
@@ -309,7 +309,7 @@ class EmailServiceTest extends TestCase {
 		// Even with the gate forced on, an empty source key adds nothing.
 		Functions\when( 'apply_filters' )->alias(
 			function ( $tag, $value ) {
-				return 'ffcertificate_emit_source_headers' === $tag ? true : $value;
+				return 'ffc_emit_source_headers' === $tag ? true : $value;
 			}
 		);
 		$captured = null;
@@ -334,7 +334,7 @@ class EmailServiceTest extends TestCase {
 		$fired = false;
 		Functions\when( 'apply_filters' )->alias(
 			function ( $tag, $value ) use ( &$fired ) {
-				if ( 'ffcertificate_email' === $tag ) {
+				if ( 'ffc_email' === $tag ) {
 					$fired = true;
 				}
 				return $value;
@@ -344,6 +344,6 @@ class EmailServiceTest extends TestCase {
 		$result = EmailService::send( 'a@b.c', 'S', '<p>B</p>', array( 'Content-Type: text/html' ) );
 
 		$this->assertFalse( $result );
-		$this->assertFalse( $fired, 'ffcertificate_email must not fire when emails are globally disabled' );
+		$this->assertFalse( $fired, 'ffc_email must not fire when emails are globally disabled' );
 	}
 }

@@ -1107,7 +1107,7 @@ class SubmissionHandlerTest extends TestCase {
 	 * The PUBLIC hook still receives the same eight arguments.
 	 *
 	 * It is the assertion that holds compatibility up: a third party's
-	 * `add_action( 'ffcertificate_process_submission_hook', ..., 10, 8 )` must not
+	 * `add_action( 'ffc_process_submission_hook', ..., 10, 8 )` must not
 	 * notice that the cron payload shrank. If the POSITIONS slip, the external
 	 * listener receives swapped data with no error at all -- which is why each
 	 * one is checked, and not just the count.

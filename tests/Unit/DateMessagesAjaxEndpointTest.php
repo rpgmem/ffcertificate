@@ -581,7 +581,7 @@ class DateMessagesAjaxEndpointTest extends TestCase {
 		$this->caps = array( 'ffc_manage_date_messages' );
 		$this->storeRule();
 		$_POST = array( 'rule_id' => '3' );
-		Filters\expectApplied( 'ffcertificate_emit_source_headers' )
+		Filters\expectApplied( 'ffc_emit_source_headers' )
 			->once()
 			->with( Mockery::any(), 'plugin:ffcertificate_date_messages' )
 			->andReturn( false );

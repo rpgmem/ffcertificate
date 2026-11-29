@@ -106,7 +106,7 @@ beforeAll(async () => {
 			schedulingDesc: 'Public: anyone can book. Private: only logged-in users can book.',
 		},
 	};
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	window.history.replaceState(null, '', window.location.pathname);
 	document.body.innerHTML = buildEditor();
 	loadScript('assets/js/ffc-core.js');

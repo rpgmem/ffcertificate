@@ -9,7 +9,7 @@ import { loadScript } from './helpers.js';
 const XSS = '<img src=x onerror="window.__pwned=1">';
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'n',
 		strings: { error: 'Error occurred', connectionError: 'Connection error', fillRequired: 'Please fill all required fields' },

@@ -32,7 +32,7 @@ class AppointmentReceiptTemplateResolutionTest extends TestCase {
 		// The resolver (via the filter) supplies HTML for the mode → use it verbatim.
 		Functions\when( 'apply_filters' )->alias(
 			static function ( $hook, $value, $schedule_type = 'regular' ) {
-				if ( 'ffcertificate_appointment_receipt_template_html' === $hook ) {
+				if ( 'ffc_appointment_receipt_template_html' === $hook ) {
 					return 'custom' === $schedule_type ? '<div>POOL CUSTOM</div>' : '<div>POOL REGULAR</div>';
 				}
 				return $value;

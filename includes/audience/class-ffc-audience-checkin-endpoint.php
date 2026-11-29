@@ -324,7 +324,7 @@ class AudienceCheckinEndpoint {
 			AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-preflight' );
 			// The request helper reads its URL and nonce here; the
 			// pre-flight's telemetry goes through it.
-			wp_localize_script( 'ffc-core', 'ffc_ajax', BrowserGate::request_config() );
+			wp_localize_script( 'ffc-core', 'ffcAjax', BrowserGate::request_config() );
 			wp_enqueue_script( 'ffc-audience-checkin', FFC_PLUGIN_URL . "assets/js/ffc-audience-checkin{$s}.js", array( 'jquery', 'ffc-core', 'ffc-preflight' ), FFC_VERSION, true );
 			wp_localize_script(
 				'ffc-audience-checkin',

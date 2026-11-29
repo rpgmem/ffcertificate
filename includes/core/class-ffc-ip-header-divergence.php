@@ -60,7 +60,7 @@ final class IpHeaderDivergence {
 	 * @return void
 	 */
 	public static function init(): void {
-		\add_action( 'ffcertificate_ip_header_disagrees', array( self::class, 'record' ), 10, 0 );
+		\add_action( 'ffc_ip_header_disagrees', array( self::class, 'record' ), 10, 0 );
 	}
 
 	/**

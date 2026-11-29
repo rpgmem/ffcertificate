@@ -103,7 +103,7 @@ final class AppointmentReminderScanner {
 					'email_config' => (string) ( $appointment['email_config'] ?? '' ),
 				);
 
-				do_action( 'ffcertificate_self_scheduling_appointment_reminder_email', $appointment, $calendar );
+				do_action( 'ffc_self_scheduling_appointment_reminder_email', $appointment, $calendar );
 
 				// A send the mailer refused stays unmarked, so the next hourly
 				// scan tries again while the slot is still ahead (#2689).

@@ -249,7 +249,7 @@ class GeofenceLocationRegistry {
 		 * @param array<int, string> $names Names of what uses the location.
 		 * @param string             $id    Location ID.
 		 */
-		$others = array_filter( array_map( 'strval', (array) apply_filters( 'ffcertificate_geofence_location_users', array(), $id ) ) );
+		$others = array_filter( array_map( 'strval', (array) apply_filters( 'ffc_geofence_location_users', array(), $id ) ) );
 		if ( ! empty( $others ) ) {
 			return new \WP_Error(
 				'ffc_location_in_use',

@@ -135,7 +135,7 @@ class AppointmentAdminActions {
 	/**
 	 * Cancel (or, on a pending row, reject) an appointment.
 	 *
-	 * Fires `ffcertificate_appointment_cancelled` with the row as it was, so
+	 * Fires `ffc_appointment_cancelled` with the row as it was, so
 	 * the waitlist promoter and the activity log see the freed slot, and sends
 	 * the cancellation e-mail carrying the reason when the calendar sends one.
 	 *
@@ -167,7 +167,7 @@ class AppointmentAdminActions {
 		}
 
 		/** This action is documented in includes/self-scheduling/class-ffc-appointment-handler.php */
-		do_action( 'ffcertificate_appointment_cancelled', $appointment_id, $appointment, $reason, $actor );
+		do_action( 'ffc_appointment_cancelled', $appointment_id, $appointment, $reason, $actor );
 
 		$calendar = $this->calendars->findById( (int) $appointment['calendar_id'] );
 		if ( is_array( $calendar ) ) {

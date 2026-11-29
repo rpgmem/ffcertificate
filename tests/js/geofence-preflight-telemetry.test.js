@@ -20,7 +20,7 @@ beforeEach(() => {
 	document.body.innerHTML = '';
 	window.ffcGeofenceConfig = undefined;
 	window.$.fx.off = true;
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'test-nonce',
 		strings: {},

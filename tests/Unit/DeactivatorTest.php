@@ -120,7 +120,7 @@ class DeactivatorTest extends TestCase {
 		}
 		// The one-shot submission pipeline, under its name and its pre-#1248 one (#2343).
 		$this->assertContains( 'ffc_process_submission_async', $cleared );
-		$this->assertContains( 'ffcertificate_process_submission_hook', $cleared );
+		$this->assertContains( 'ffc_process_submission_hook', $cleared );
 		// The follow-up run of a cleanup its budget cut short (#2340).
 		$this->assertContains( 'ffc_activity_log_cleanup_continue', $cleared );
 		$this->assertCount( 28, $cleared );

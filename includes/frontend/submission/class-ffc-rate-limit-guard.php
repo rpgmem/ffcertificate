@@ -88,7 +88,7 @@ class RateLimitGuard {
 			$signals_to_record = $ctx->device_signals;
 			$target_form_id    = $ctx->form_id;
 			add_action(
-				'ffcertificate_after_submission_save',
+				'ffc_after_submission_save',
 				static function ( $submission_id, $saved_form_id ) use ( $signals_to_record, $target_form_id ) {
 					if ( (int) $saved_form_id !== (int) $target_form_id ) {
 						return;

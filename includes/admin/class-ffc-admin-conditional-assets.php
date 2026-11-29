@@ -410,7 +410,7 @@ class AdminConditionalAssets {
 		// Localize edit script.
 		wp_localize_script(
 			'ffc-admin-submission-edit',
-			'ffc_submission_edit',
+			'ffcSubmissionEdit',
 			array(
 				'copied_text'      => __( 'Copied!', 'ffcertificate' ),
 				'search_min_chars' => __( 'Please enter at least 2 characters.', 'ffcertificate' ),

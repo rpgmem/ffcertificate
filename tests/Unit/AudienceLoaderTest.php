@@ -85,7 +85,7 @@ class AudienceLoaderTest extends TestCase {
 	public function test_register_capabilities_fires_action(): void {
 		$loader = AudienceLoader::get_instance();
 
-		Actions\expectDone('ffcertificate_audience_register_capabilities')->once();
+		Actions\expectDone('ffc_audience_register_capabilities')->once();
 
 		$loader->register_capabilities();
 	}

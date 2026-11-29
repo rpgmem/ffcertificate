@@ -25,7 +25,7 @@ function flush() { return Promise.resolve().then(() => Promise.resolve()); }
 
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'test-nonce',
 		strings: {

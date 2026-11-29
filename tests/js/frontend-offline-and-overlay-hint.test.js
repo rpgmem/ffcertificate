@@ -9,7 +9,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { loadScript } from './helpers.js';
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'test-nonce',
 		strings: {
@@ -74,8 +74,8 @@ describe('overlay "don\'t close this tab" hint', () => {
 	});
 
 	it('falls back to the English default when the i18n string is absent', () => {
-		const savedStrings = window.ffc_ajax.strings;
-		window.ffc_ajax.strings = {};
+		const savedStrings = window.ffcAjax.strings;
+		window.ffcAjax.strings = {};
 		window.html2canvas = function () { return new Promise(() => {}); };
 		window.jspdf = { jsPDF: function () { return { addImage() {}, save() {}, output() { return ''; } }; } };
 
@@ -85,7 +85,7 @@ describe('overlay "don\'t close this tab" hint', () => {
 		expect(dontClose).not.toBeNull();
 		expect(dontClose.textContent).toMatch(/do not close/i);
 
-		window.ffc_ajax.strings = savedStrings;
+		window.ffcAjax.strings = savedStrings;
 	});
 });
 

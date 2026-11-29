@@ -827,7 +827,7 @@ class AudienceRestController {
 		 * @since 4.6.4
 		 * @param array $booking_data Booking data to be inserted.
 		 */
-		do_action( 'ffcertificate_before_audience_booking_create', $booking_data );
+		do_action( 'ffc_before_audience_booking_create', $booking_data );
 
 		// Create the booking.
 		$overridden = array();
@@ -840,7 +840,7 @@ class AudienceRestController {
 		self::announce_overrides( $overridden, (int) $booking_id, $override_reason, $reasons, $slot, $user_id );
 
 		// Trigger notification hook.
-		do_action( 'ffcertificate_audience_booking_created', $booking_id );
+		do_action( 'ffc_audience_booking_created', $booking_id );
 
 		return new \WP_REST_Response(
 			array(
@@ -1158,7 +1158,7 @@ class AudienceRestController {
 			 * @param string   $reason        The operator's reason.
 			 * @param string[] $lost_days     The days it lost (Y-m-d); empty when it was cancelled whole.
 			 */
-			do_action( 'ffcertificate_audience_booking_overridden', (int) $overridden_id, (int) $booking_id, $override_reason, $lost_days );
+			do_action( 'ffc_audience_booking_overridden', (int) $overridden_id, (int) $booking_id, $override_reason, $lost_days );
 		}
 
 		if ( ! empty( $reasons ) ) {
@@ -1196,7 +1196,7 @@ class AudienceRestController {
 	 * the two answers again with the fresh list instead of being booked.
 	 *
 	 * The occurrences are tied by `series_id`. Each fires the usual
-	 * `ffcertificate_audience_booking_created`, and the e-mail is sent once,
+	 * `ffc_audience_booking_created`, and the e-mail is sent once,
 	 * for the first, listing every date.
 	 *
 	 * @param \WP_REST_Request    $request      Request.
@@ -1309,7 +1309,7 @@ class AudienceRestController {
 			);
 
 			/** This action is documented in create_booking(). */
-			do_action( 'ffcertificate_before_audience_booking_create', $data );
+			do_action( 'ffc_before_audience_booking_create', $data );
 
 			$booking_id = AudienceBookingWriter::create( $data );
 			if ( $booking_id ) {
@@ -1329,7 +1329,7 @@ class AudienceRestController {
 
 		foreach ( $created as $booking_id ) {
 			/** This action is documented in create_booking(). */
-			do_action( 'ffcertificate_audience_booking_created', $booking_id );
+			do_action( 'ffc_audience_booking_created', $booking_id );
 		}
 
 		$message = sprintf(
@@ -1587,7 +1587,7 @@ class AudienceRestController {
 		 * @param int                  $booking_id The booking, under the same id.
 		 * @param array<string, mixed> $before     `environment_id`, `booking_date`, `end_date`, `time_mode`, `start_time`, `end_time` and `description` before the change.
 		 */
-		do_action( 'ffcertificate_audience_booking_changed', $booking_id, $before );
+		do_action( 'ffc_audience_booking_changed', $booking_id, $before );
 	}
 
 	/**
@@ -1713,7 +1713,7 @@ class AudienceRestController {
 		 *                                         series cancelled together, `series_lead` (the
 		 *                                         first id), `series_ids` and `series_dates`.
 		 */
-		do_action( 'ffcertificate_audience_booking_cancelled', $booking_id, $reason, array() );
+		do_action( 'ffc_audience_booking_cancelled', $booking_id, $reason, array() );
 
 		return new \WP_REST_Response(
 			array(

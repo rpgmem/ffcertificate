@@ -67,12 +67,12 @@ export function installDashboardFixtures() {
 
 export function loadDashboardCore() {
 	// FFC.rest / FFC.request live on window.FFC, which initialises
-	// itself from window.ffc_ajax at load time. Mirror the dashboard's
+	// itself from window.ffcAjax at load time. Mirror the dashboard's
 	// localised admin-ajax URL + nonce + strings so the helpers pick up
 	// the test's overrides instead of jQuery's `/wp-admin/admin-ajax.php`
 	// default.
-	if (! window.ffc_ajax && window.ffcDashboard) {
-		window.ffc_ajax = {
+	if (! window.ffcAjax && window.ffcDashboard) {
+		window.ffcAjax = {
 			ajax_url: window.ffcDashboard.ajaxUrl,
 			nonce: window.ffcDashboard.nonce,
 			strings: window.ffcDashboard.strings || {},

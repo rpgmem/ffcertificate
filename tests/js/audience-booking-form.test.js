@@ -41,7 +41,7 @@ beforeAll(() => {
 			wholeDaysNote: 'Whole days.',
 		},
 	};
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-audience.js');
 	// The form reads the space rules the calendar module registers (#1859).

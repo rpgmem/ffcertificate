@@ -42,7 +42,7 @@ if ( ! $ffcertificate_purge ) {
 	wp_clear_scheduled_hook( 'ffc_daily_cleanup' );
 	wp_unschedule_hook( 'ffc_activity_log_cleanup_continue' );
 	wp_clear_scheduled_hook( 'ffc_bulk_issue_purge' );
-	wp_clear_scheduled_hook( 'ffcertificate_process_submission_hook' );
+	wp_clear_scheduled_hook( 'ffc_process_submission_hook' );
 	// #1248's internal hook, which replaced the one above in the scheduling.
 	// The old one stays: there may be an event pending in the old shape.
 	wp_unschedule_hook( 'ffc_process_submission_async' );
@@ -465,7 +465,7 @@ $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_site\\_tr
 // ──────────────────────────────────────
 wp_clear_scheduled_hook( 'ffc_daily_cleanup' );
 wp_clear_scheduled_hook( 'ffc_bulk_issue_purge' );
-wp_clear_scheduled_hook( 'ffcertificate_process_submission_hook' );
+wp_clear_scheduled_hook( 'ffc_process_submission_hook' );
 // #1248's internal hook, which replaced the one above in the scheduling.
 // The old one stays: an event scheduled the old way may still be pending.
 wp_unschedule_hook( 'ffc_process_submission_async' );

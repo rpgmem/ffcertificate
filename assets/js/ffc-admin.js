@@ -57,7 +57,7 @@
 
         $('.ffc-admin-notification').remove();
 
-        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
         var dismissText = strings.dismiss || 'Dismiss';
 
         var $notif = $('<div class="ffc-admin-notification ffc-admin-notice notice"></div>')
@@ -112,7 +112,7 @@
 
         if (!quantity || isNaN(quantity) || quantity < 1) {
             // Show inline error instead of alert
-            var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+            var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
             var errorMsg = strings.enterValidNumber || 'Please enter a valid number.';
             FFC.status($('#ffc_gen_status'), 'error', errorMsg);
             $('#ffc_qty_codes').focus();
@@ -127,22 +127,22 @@
         // hoists to function scope, so we just re-assign here without
         // redeclaring (the line-80 path only runs when quantity is invalid
         // and the function returns; this path needs its own assignment).
-        strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
         var generatingText = strings.generating || 'Generating...';
         var generatingTicketsText = strings.generatingTickets || 'Generating tickets...';
 
         $btn.prop('disabled', true).text(generatingText);
         FFC.status($status, 'busy', generatingTicketsText);
 
-        // Use nonce from ffc_ajax (localized by class-ffc-admin.php)
-        var nonce = (typeof ffc_ajax !== 'undefined') ? ffc_ajax.nonce : '';
+        // Use nonce from ffcAjax (localized by class-ffc-admin.php)
+        var nonce = (typeof ffcAjax !== 'undefined') ? ffcAjax.nonce : '';
 
         // console.log('[FFC] Using nonce for tickets:', nonce ? nonce.substring(0, 10) + '...' : 'NOT FOUND');
 
         // AJAX to generate tickets
         FFC.request('ffc_generate_codes', { qty: quantity }, { nonce: nonce })
             .then(function (data) {
-                var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+                var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
                 var $codesField = $('#ffc_generated_list');
                 if ($codesField.length) {
                     var currentCodes = $codesField.val();
@@ -160,7 +160,7 @@
                 $btn.prop('disabled', false).text(originalText);
             })
             .catch(function (err) {
-                var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+                var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
                 var xhr = err && err.xhr;
                 var errorMsg = '';
                 if (err && err.fromServer) {
@@ -185,8 +185,8 @@
 
     $(document).on('click', '#ffc-csv-export-btn', function() {
         var $btn    = $(this);
-        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
-        var nonce   = (typeof ffc_ajax !== 'undefined') ? ffc_ajax.export_nonce : '';
+        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
+        var nonce   = (typeof ffcAjax !== 'undefined') ? ffcAjax.export_nonce : '';
 
         if (!nonce) {
             notify(strings.error || 'Error: missing export nonce', 'error');

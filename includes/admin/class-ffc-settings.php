@@ -129,7 +129,7 @@ class Settings {
 		 * @param array<int, string> $caps Capability slugs.
 		 */
 		return (array) apply_filters(
-			'ffcertificate_settings_page_entry_caps',
+			'ffc_settings_page_entry_caps',
 			array(
 				// Config tabs.
 				'ffc_view_settings',
@@ -248,7 +248,7 @@ class Settings {
 		);
 
 		// Allow plugins to add custom tabs.
-		$this->tabs = apply_filters( 'ffcertificate_settings_tabs', $this->tabs );
+		$this->tabs = apply_filters( 'ffc_settings_tabs', $this->tabs );
 	}
 
 	/**
@@ -642,7 +642,7 @@ class Settings {
 	/**
 	 * What a (possibly duck-typed) tab prints in the side column (#2486).
 	 *
-	 * A tab a plugin adds through `ffcertificate_settings_tabs` need not
+	 * A tab a plugin adds through `ffc_settings_tabs` need not
 	 * extend SettingsTab, so one without `render_side()` leaves the column
 	 * empty, as SettingsTab's own default does.
 	 *

@@ -49,7 +49,7 @@ beforeEach(() => {
 	Object.defineProperty(window, 'crypto', { value: webcrypto, configurable: true });
 	window.ffcDeviceCheck = { strings: {} };
 	delete window.FFCDeviceSignals;
-	delete window.ffc_device_config;
+	delete window.ffcDeviceConfig;
 	delete window.ffcDarkMode;
 	document.documentElement.classList.remove('ffc-dark-mode');
 	matchMedia('none');
@@ -66,7 +66,7 @@ describe('device ID row (#2054)', () => {
 	});
 
 	it('says the browser cannot read it when the limit is on and Web Crypto is missing', async () => {
-		window.ffc_device_config = { signals: ['ua'] };
+		window.ffcDeviceConfig = { signals: ['ua'] };
 		Object.defineProperty(window, 'crypto', { value: {}, configurable: true });
 		await run();
 		expect(row('device').state).toBe('warn');
@@ -74,7 +74,7 @@ describe('device ID row (#2054)', () => {
 	});
 
 	it('says a blocker stopped the collector when the browser could have run it (#2062)', async () => {
-		window.ffc_device_config = { signals: ['ua'] };
+		window.ffcDeviceConfig = { signals: ['ua'] };
 		window.ffcDeviceCheck = { strings: { helpDeviceBlocked: 'Turn the blocker off.' } };
 		await run();
 		expect(row('device')).toEqual({ state: 'warn', text: 'Did not load: a content or script blocker may be stopping it.' });
@@ -132,7 +132,7 @@ describe('theme row (#2054)', () => {
 describe('the collector in read-only mode (#2054)', () => {
 	it('never creates the persistent device id', async () => {
 		window.localStorage.removeItem('ffc_device_id');
-		window.ffc_device_config = { signals: ['cookie', 'ua'] };
+		window.ffcDeviceConfig = { signals: ['cookie', 'ua'] };
 		window.ThumbmarkJS = {
 			setOption: () => {},
 			getFingerprintData: () => Promise.resolve({ system: { useragent: 'UA/1.0', platform: 'x' }, locales: {} }),
@@ -487,7 +487,7 @@ describe('blockers and the verdict (#2062)', () => {
 		expect(document.querySelector('.ffc-device-check-verdict').getAttribute('data-ffc-verdict')).toBe('ok');
 		expect(document.querySelector('.ffc-device-check-verdict .ffc-notice-success')).not.toBeNull();
 
-		window.ffc_device_config = { signals: ['ua'] };
+		window.ffcDeviceConfig = { signals: ['ua'] };
 		await load(['theme', 'device']);
 		expect(document.querySelector('.ffc-device-check-verdict').getAttribute('data-ffc-verdict')).toBe('warn');
 

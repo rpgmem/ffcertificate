@@ -6,7 +6,7 @@ import { loadScript } from './helpers.js';
 
 beforeEach(() => {
 	delete window.FFC;
-	window.ffc_ajax = { nonce: 'n', ajax_url: '/x', strings: {} };
+	window.ffcAjax = { nonce: 'n', ajax_url: '/x', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 });
 

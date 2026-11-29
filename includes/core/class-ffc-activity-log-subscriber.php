@@ -30,22 +30,22 @@ class ActivityLogSubscriber {
 	 */
 	public function __construct() {
 		// Submission hooks.
-		add_action( 'ffcertificate_after_submission_save', array( $this, 'on_submission_created' ), 10, 4 );
-		add_action( 'ffcertificate_after_submission_update', array( $this, 'on_submission_updated' ), 10, 2 );
-		add_action( 'ffcertificate_submission_trashed', array( $this, 'on_submission_trashed' ), 10, 1 );
-		add_action( 'ffcertificate_submission_restored', array( $this, 'on_submission_restored' ), 10, 1 );
-		add_action( 'ffcertificate_after_submission_delete', array( $this, 'on_submission_deleted' ), 10, 1 );
+		add_action( 'ffc_after_submission_save', array( $this, 'on_submission_created' ), 10, 4 );
+		add_action( 'ffc_after_submission_update', array( $this, 'on_submission_updated' ), 10, 2 );
+		add_action( 'ffc_submission_trashed', array( $this, 'on_submission_trashed' ), 10, 1 );
+		add_action( 'ffc_submission_restored', array( $this, 'on_submission_restored' ), 10, 1 );
+		add_action( 'ffc_after_submission_delete', array( $this, 'on_submission_deleted' ), 10, 1 );
 
 		// Appointment hooks.
-		add_action( 'ffcertificate_after_appointment_create', array( $this, 'on_appointment_created' ), 10, 3 );
-		add_action( 'ffcertificate_appointment_cancelled', array( $this, 'on_appointment_cancelled' ), 10, 4 );
+		add_action( 'ffc_after_appointment_create', array( $this, 'on_appointment_created' ), 10, 3 );
+		add_action( 'ffc_appointment_cancelled', array( $this, 'on_appointment_cancelled' ), 10, 4 );
 
 		// PDF generation + certificate email (delivery audit).
-		add_action( 'ffcertificate_after_pdf_generation', array( $this, 'on_pdf_generated' ), 10, 2 );
-		add_action( 'ffcertificate_before_email_send', array( $this, 'on_certificate_emailed' ), 10, 4 );
+		add_action( 'ffc_after_pdf_generation', array( $this, 'on_pdf_generated' ), 10, 2 );
+		add_action( 'ffc_before_email_send', array( $this, 'on_certificate_emailed' ), 10, 4 );
 
 		// Settings hooks.
-		add_action( 'ffcertificate_settings_saved', array( $this, 'on_settings_saved' ), 10, 1 );
+		add_action( 'ffc_settings_saved', array( $this, 'on_settings_saved' ), 10, 1 );
 
 		// Daily cron: automatic log cleanup (v4.6.9), and the follow-up run
 		// that finishes one its budget cut short (#2340). Never on a page

@@ -143,7 +143,7 @@ class WaitlistPromoterTest extends TestCase {
 		$result = $this->promoter->promote( 1, '2032-09-03', '08:00:00' );
 
 		$this->assertSame( 7, $result );
-		$this->assertContains( 'ffcertificate_self_scheduling_appointment_promoted_email', $fired );
+		$this->assertContains( 'ffc_self_scheduling_appointment_promoted_email', $fired );
 	}
 
 	public function test_promote_fills_a_freed_place_from_its_own_sessions_queue(): void {

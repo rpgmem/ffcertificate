@@ -227,7 +227,7 @@ class MigrationRegistryTest extends TestCase {
 		// Expect apply_filters to be called with the registry filter hook
 		Functions\expect( 'apply_filters' )
 			->once()
-			->with( 'ffcertificate_migrations_registry', Mockery::type( 'array' ) )
+			->with( 'ffc_migrations_registry', Mockery::type( 'array' ) )
 			->andReturnUsing( function( $hook, $migrations ) {
 				return $migrations;
 			} );
@@ -248,7 +248,7 @@ class MigrationRegistryTest extends TestCase {
 		// Simulate a plugin adding a custom migration via the filter
 		Functions\expect( 'apply_filters' )
 			->once()
-			->with( 'ffcertificate_migrations_registry', Mockery::type( 'array' ) )
+			->with( 'ffc_migrations_registry', Mockery::type( 'array' ) )
 			->andReturnUsing( function( $hook, $migrations ) {
 				$migrations['custom_migration'] = array(
 					'name'            => 'Custom Migration',

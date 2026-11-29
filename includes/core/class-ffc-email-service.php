@@ -58,7 +58,7 @@ final class EmailService {
 	 * decision (#655) — see #662 P1. Template rendering remains the caller's
 	 * concern; this is pure transport plus the master gate.
 	 *
-	 * Just before dispatch it exposes the `ffcertificate_email` filter — the
+	 * Just before dispatch it exposes the `ffc_email` filter — the
 	 * single last-mile hook where an integration can inspect or rewrite the
 	 * fully-composed message (recipient, subject, HTML body, headers,
 	 * attachments) without hooking `wp_mail` globally. It fires **after** the
@@ -67,7 +67,7 @@ final class EmailService {
 	 * For HTML messages it also attaches a derived `text/plain` alternative
 	 * (multipart) so the mail renders in text-only clients and reads better to
 	 * spam filters (#673). The text is derived from the (post-filter) HTML and
-	 * can be customised — or suppressed — via the `ffcertificate_email_plain_text`
+	 * can be customised — or suppressed — via the `ffc_email_plain_text`
 	 * filter.
 	 *
 	 * When `$source_key` is a non-empty {@see EmailSource} key AND a mail-queue
@@ -104,7 +104,7 @@ final class EmailService {
 		 * @param array{to: string, subject: string, body: string, headers: array<int, string>, attachments: array<int, string>} $mail The composed message.
 		 */
 		$mail = apply_filters(
-			'ffcertificate_email',
+			'ffc_email',
 			array(
 				'to'          => $to,
 				'subject'     => $subject,
@@ -155,7 +155,7 @@ final class EmailService {
 	 * (`rpgmem/total-mail-queue`), so they are only emitted when it is active —
 	 * gated on the queue's own class so no email carries a dangling header on
 	 * installs without a queue. The gate (and thus the whole behaviour) is
-	 * overridable via the `ffcertificate_emit_source_headers` filter.
+	 * overridable via the `ffc_emit_source_headers` filter.
 	 *
 	 * @param array<int, string> $headers    Mail headers.
 	 * @param string             $source_key {@see EmailSource} key, or '' to skip.
@@ -179,7 +179,7 @@ final class EmailService {
 		 * @param string $source_key The declared source key.
 		 */
 		$emit = (bool) apply_filters(
-			'ffcertificate_emit_source_headers',
+			'ffc_emit_source_headers',
 			self::mail_queue_active(),
 			$source_key
 		);
@@ -202,7 +202,7 @@ final class EmailService {
 	 * asks for the queue's own class, which its autoloader serves only while
 	 * the plugin is active, per site or network-wide, and which survives a
 	 * rename of the plugin's folder or main file. Overridable via the
-	 * `ffcertificate_mail_queue_active` filter.
+	 * `ffc_mail_queue_active` filter.
 	 *
 	 * @return bool
 	 */
@@ -216,14 +216,14 @@ final class EmailService {
 		 * @since 6.14.0
 		 * @param bool $active Whether total-mail-queue was detected.
 		 */
-		return (bool) apply_filters( 'ffcertificate_mail_queue_active', class_exists( '\\TotalMailQueue\\Sources\\Detector' ) );
+		return (bool) apply_filters( 'ffc_mail_queue_active', class_exists( '\\TotalMailQueue\\Sources\\Detector' ) );
 	}
 
 	/**
 	 * Derive and stage the plain-text alternative for an HTML message.
 	 *
 	 * No-op (returns false) for non-HTML messages, or when the derived text is
-	 * empty or a caller suppressed it via `ffcertificate_email_plain_text`.
+	 * empty or a caller suppressed it via `ffc_email_plain_text`.
 	 *
 	 * @param string             $body    Composed HTML body.
 	 * @param array<int, string> $headers Mail headers.
@@ -245,7 +245,7 @@ final class EmailService {
 		 * @param string $plain Plain-text body derived from the composed HTML.
 		 * @param string $body  The composed HTML body it was derived from.
 		 */
-		$plain = (string) apply_filters( 'ffcertificate_email_plain_text', $plain, $body );
+		$plain = (string) apply_filters( 'ffc_email_plain_text', $plain, $body );
 
 		if ( '' === trim( $plain ) ) {
 			return false;

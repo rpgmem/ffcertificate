@@ -18,8 +18,8 @@ use FreeFormCertificate\Migrations\Strategies\MigrationStrategyInterface;
  * The real chain runs: Capabilities over a stubbed `current_user_can`, and
  * MigrationManager, MigrationRegistry and MigrationStatusCalculator. The
  * migration under test is registered through the plugin's own extension
- * filters (`ffcertificate_migrations_registry` for the card,
- * `ffcertificate_migration_strategies` for its strategy), and its strategy is
+ * filters (`ffc_migrations_registry` for the card,
+ * `ffc_migration_strategies` for its strategy), and its strategy is
  * a plain interface double whose answers each test chooses. The built-in
  * strategies the calculator constructs only read `$wpdb->prefix`; the
  * `$wpdb` double answers nothing else, so any query fails the test.
@@ -111,7 +111,7 @@ class MigrationActionsAjaxEndpointTest extends TestCase {
 	 * @param MigrationStrategyInterface $strategy Strategy the calculator hands the key to.
 	 */
 	private function register_migration( MigrationStrategyInterface $strategy ): void {
-		Filters\expectApplied( 'ffcertificate_migrations_registry' )->andReturnUsing(
+		Filters\expectApplied( 'ffc_migrations_registry' )->andReturnUsing(
 			static function ( array $migrations ): array {
 				$migrations[ self::KEY ] = array(
 					'name'       => 'Test migration',
@@ -120,7 +120,7 @@ class MigrationActionsAjaxEndpointTest extends TestCase {
 				return $migrations;
 			}
 		);
-		Filters\expectApplied( 'ffcertificate_migration_strategies' )->andReturnUsing(
+		Filters\expectApplied( 'ffc_migration_strategies' )->andReturnUsing(
 			static function ( array $strategies ) use ( $strategy ): array {
 				$strategies[ self::KEY ] = $strategy;
 				return $strategies;

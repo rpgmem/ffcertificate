@@ -550,7 +550,7 @@ class PdfGeneratorTest extends TestCase {
 		$this->stub_html_funcs();
 		Functions\when( 'esc_url' )->returnArg();
 		// Any value a filter returns is cleaned before it reaches the page (#2344).
-		\Brain\Monkey\Filters\expectApplied( 'ffcertificate_appointment_receipt_bg_image' )->andReturn( 'https://x.test/a.png" onerror="y' );
+		\Brain\Monkey\Filters\expectApplied( 'ffc_appointment_receipt_bg_image' )->andReturn( 'https://x.test/a.png" onerror="y' );
 
 		$result = $this->invoke( 'generate_appointment_pdf_data', array( array(), array() ) );
 
@@ -682,7 +682,7 @@ class PdfGeneratorTest extends TestCase {
 		$handler = $this->make_submission_handler( $row );
 
 		$hooked = null;
-		Actions\expectDone( 'ffcertificate_after_pdf_generation' )->once()->whenHappen(
+		Actions\expectDone( 'ffc_after_pdf_generation' )->once()->whenHappen(
 			static function ( $pdf_data ) use ( &$hooked ) {
 				$hooked = $pdf_data;
 			}

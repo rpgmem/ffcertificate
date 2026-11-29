@@ -1476,7 +1476,7 @@ class AudienceRestControllerTest extends TestCase {
 		$this->assertSame( array( 100, 101, 102 ), $data['booking_ids'] );
 		$this->assertSame( array( '2026-04-01', '2026-04-08', '2026-04-22' ), array( $this->bookings[100]->booking_date, $this->bookings[101]->booking_date, $this->bookings[102]->booking_date ) );
 		$this->assertSame( array( array( 'series_id' => 100, 'ids' => array( 100, 101, 102 ) ) ), $this->written( 'series', 'wp_ffc_audience_bookings' ) );
-		$created = array_values( array_filter( $actions, static fn( $a ) => 'ffcertificate_audience_booking_created' === $a[0] ) );
+		$created = array_values( array_filter( $actions, static fn( $a ) => 'ffc_audience_booking_created' === $a[0] ) );
 		$this->assertSame( array( array( 100 ), array( 101 ), array( 102 ) ), array_column( $created, 1 ), 'Each occurrence is announced to listeners; the e-mail goes once.' );
 		$this->assertStringContainsString( '3 weekly bookings created', $data['message'] );
 	}
@@ -1641,7 +1641,7 @@ class AudienceRestControllerTest extends TestCase {
 		$fired = new \ArrayObject();
 		Functions\when( 'do_action' )->alias(
 			static function ( ...$args ) use ( $fired ) {
-				if ( 'ffcertificate_audience_booking_cancelled' === $args[0] ) {
+				if ( 'ffc_audience_booking_cancelled' === $args[0] ) {
 					$fired[] = array_slice( $args, 1 );
 				}
 			}
@@ -1747,7 +1747,7 @@ class AudienceRestControllerTest extends TestCase {
 		$fired = new \ArrayObject();
 		Functions\when( 'do_action' )->alias(
 			static function ( ...$args ) use ( $fired ) {
-				if ( 'ffcertificate_audience_booking_changed' === $args[0] ) {
+				if ( 'ffc_audience_booking_changed' === $args[0] ) {
 					$fired[] = array_slice( $args, 1 );
 				}
 			}
@@ -2553,7 +2553,7 @@ class AudienceRestControllerTest extends TestCase {
 		$overridden = array_values(
 			array_filter(
 				$actions,
-				static fn( array $a ): bool => 'ffcertificate_audience_booking_overridden' === $a[0]
+				static fn( array $a ): bool => 'ffc_audience_booking_overridden' === $a[0]
 			)
 		);
 		$this->assertCount( 1, $overridden );
@@ -2641,7 +2641,7 @@ class AudienceRestControllerTest extends TestCase {
 		$overridden = array_values(
 			array_filter(
 				$actions,
-				static fn( array $a ): bool => 'ffcertificate_audience_booking_overridden' === $a[0]
+				static fn( array $a ): bool => 'ffc_audience_booking_overridden' === $a[0]
 			)
 		);
 		$this->assertCount( 1, $overridden );

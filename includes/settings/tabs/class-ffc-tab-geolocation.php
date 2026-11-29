@@ -59,7 +59,7 @@ class TabGeolocation extends SettingsTab {
 		// Shared helper enqueues ffc-core + ffc-admin-autosave AND localizes
 		// `ffcAdminAutosave.nonce` for the `ffc_update_setting` endpoint.
 		// Inlining the enqueues here (the pre-#440 shape) skipped the nonce
-		// localization, so autosave fell back to the global ffc_ajax.nonce
+		// localization, so autosave fell back to the global ffcAjax.nonce
 		// (created for ffc_admin_pdf_nonce) and every toggle save 403'd.
 		$this->enqueue_autosave_infra();
 		wp_enqueue_script(
@@ -106,12 +106,12 @@ class TabGeolocation extends SettingsTab {
 			)
 		);
 
-		// FFC.request needs ffc_ajax.nonce — for the
+		// FFC.request needs ffcAjax.nonce — for the
 		// ffc_update_setting endpoint we localise the nonce here so the
 		// shared core config picks it up.
 		wp_localize_script(
 			'ffc-core',
-			'ffc_ajax',
+			'ffcAjax',
 			array(
 				'ajax_url' => admin_url( 'admin-ajax.php' ),
 				'nonce'    => wp_create_nonce( 'ffc_update_setting' ),

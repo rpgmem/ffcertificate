@@ -267,7 +267,7 @@ class ClientIpResolverTest extends TestCase {
 		$_SERVER['REMOTE_ADDR']          = '198.51.100.7';
 		$_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.9';
 
-		\Brain\Monkey\Actions\expectDone( 'ffcertificate_ip_header_disagrees' )->once();
+		\Brain\Monkey\Actions\expectDone( 'ffc_ip_header_disagrees' )->once();
 
 		$this->assertSame( '203.0.113.9', ClientIpResolver::resolve() );
 	}
@@ -277,7 +277,7 @@ class ClientIpResolverTest extends TestCase {
 		$this->stub_filters_passthrough();
 		$_SERVER['REMOTE_ADDR'] = '198.51.100.7';
 
-		\Brain\Monkey\Actions\expectDone( 'ffcertificate_ip_header_disagrees' )->never();
+		\Brain\Monkey\Actions\expectDone( 'ffc_ip_header_disagrees' )->never();
 
 		$this->assertSame( '198.51.100.7', ClientIpResolver::resolve() );
 	}

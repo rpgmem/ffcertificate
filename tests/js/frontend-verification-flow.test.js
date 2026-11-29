@@ -44,7 +44,7 @@ async function waitFor(fn, { timeout = 1500, interval = 10 } = {}) {
 
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'test-nonce',
 		strings: {

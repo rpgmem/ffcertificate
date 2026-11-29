@@ -2,51 +2,51 @@
 //
 // FFC.config.nonce used to be captured once at IIFE load. On
 // full-page-cached sites (LiteSpeed/Varnish/WP Rocket),
-// ffc-dynamic-fragments refreshed window.ffc_ajax.nonce to the
+// ffc-dynamic-fragments refreshed window.ffcAjax.nonce to the
 // per-visitor value AFTER the cached HTML loaded — but FFC.config.nonce
 // kept the stale snapshot, so FFC.request() sent the wrong nonce and
 // the server returned "Security check failed".
 //
-// Fix: getters resolve window.ffc_ajax on every read.
+// Fix: getters resolve window.ffcAjax on every read.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { loadScript } from './helpers.js';
 
 beforeEach(() => {
 	delete window.FFC;
-	delete window.ffc_ajax;
+	delete window.ffcAjax;
 });
 
 describe('FFC.config nonce live-resolution (fix for cached-page stale-nonce bug)', () => {
-	it('reads window.ffc_ajax.nonce live, not a snapshot taken at script load', () => {
+	it('reads window.ffcAjax.nonce live, not a snapshot taken at script load', () => {
 		// Stale value that simulates what the cached HTML carried.
-		window.ffc_ajax = { nonce: 'stale-from-cache', ajax_url: '/x', strings: { copy: 'Copy' } };
+		window.ffcAjax = { nonce: 'stale-from-cache', ajax_url: '/x', strings: { copy: 'Copy' } };
 		loadScript('assets/js/ffc-core.js');
 		// Sanity: initial read is the stale value.
 		expect(window.FFC.config.nonce).toBe('stale-from-cache');
 
 		// ffc-dynamic-fragments would mutate the nonce in place here.
-		window.ffc_ajax.nonce = 'fresh-from-dynamic-fragments';
+		window.ffcAjax.nonce = 'fresh-from-dynamic-fragments';
 
 		// Bug repro: snapshot would still report the stale value.
-		// Fix: getter resolves window.ffc_ajax live on every read.
+		// Fix: getter resolves window.ffcAjax live on every read.
 		expect(window.FFC.config.nonce).toBe('fresh-from-dynamic-fragments');
 	});
 
 	it('reads strings live too (same class of issue)', () => {
-		window.ffc_ajax = { nonce: 'n', ajax_url: '/x', strings: { copy: 'Copy' } };
+		window.ffcAjax = { nonce: 'n', ajax_url: '/x', strings: { copy: 'Copy' } };
 		loadScript('assets/js/ffc-core.js');
 		expect(window.FFC.config.strings.copy).toBe('Copy');
 
-		window.ffc_ajax.strings = { copy: 'Copiar' };
+		window.ffcAjax.strings = { copy: 'Copiar' };
 		expect(window.FFC.config.strings.copy).toBe('Copiar');
 	});
 
 	it('FFC.request() uses the fresh nonce after a dynamic-fragments refresh', async () => {
-		window.ffc_ajax = { nonce: 'stale', ajax_url: '/x', strings: {} };
+		window.ffcAjax = { nonce: 'stale', ajax_url: '/x', strings: {} };
 		loadScript('assets/js/ffc-core.js');
 
 		// Mutate post-load (simulates dynamic-fragments).
-		window.ffc_ajax.nonce = 'fresh';
+		window.ffcAjax.nonce = 'fresh';
 
 		const calls = [];
 		window.$.post = function (url, payload) {
@@ -62,8 +62,8 @@ describe('FFC.config nonce live-resolution (fix for cached-page stale-nonce bug)
 		expect(calls[0].payload).not.toContain('nonce=stale');
 	});
 
-	it('falls back to empty string when ffc_ajax is undefined', () => {
-		// Some admin pages enqueue ffc-core without localizing ffc_ajax.
+	it('falls back to empty string when ffcAjax is undefined', () => {
+		// Some admin pages enqueue ffc-core without localizing ffcAjax.
 		loadScript('assets/js/ffc-core.js');
 		expect(window.FFC.config.nonce).toBe('');
 		expect(window.FFC.config.strings).toEqual({});

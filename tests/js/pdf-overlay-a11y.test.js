@@ -14,7 +14,7 @@ import { loadScript } from './helpers.js';
 loadScript('assets/js/ffc-core.js');
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		strings: {
 			generatingPdf: 'Generating PDF…',
 			pleaseWait: 'Please wait…',

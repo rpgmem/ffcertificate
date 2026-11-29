@@ -55,7 +55,7 @@ final class FormInvite {
 	 *
 	 * @var string
 	 */
-	public const FILTER = 'ffcertificate_form_invite';
+	public const FILTER = 'ffc_form_invite';
 
 	/**
 	 * Key of the form restriction that admits invitations only.
@@ -86,7 +86,7 @@ final class FormInvite {
 	 * @phpstan-return Invite|\WP_Error
 	 */
 	public static function resolve( int $form_id, string $code, ?string $cpf_rf = null ) {
-		$answer = apply_filters( self::FILTER, null, $form_id, $code, $cpf_rf ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- self::FILTER is 'ffcertificate_form_invite', prefixed.
+		$answer = apply_filters( self::FILTER, null, $form_id, $code, $cpf_rf ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- self::FILTER is 'ffc_form_invite', prefixed.
 
 		if ( $answer instanceof \WP_Error ) {
 			return $answer;

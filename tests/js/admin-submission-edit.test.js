@@ -23,7 +23,7 @@ function flush() { return Promise.resolve().then(() => Promise.resolve()); }
 
 
 beforeEach(() => {
-	window.ffc_submission_edit = {
+	window.ffcSubmissionEdit = {
 		copied_text: 'Copied!',
 		search_min_chars: 'Please enter at least 2 characters.',
 		no_users_found: 'No users found.',
@@ -327,7 +327,7 @@ describe('User search result — attribute escaping (S4)', () => {
 
 describe('User selection from results', () => {
 	beforeEach(async () => {
-		window.ffc_submission_edit.clear_selection = 'Clear';
+		window.ffcSubmissionEdit.clear_selection = 'Clear';
 		document.body.innerHTML = `
 			<input id="ffc-user-search-input" type="text" value="maria" />
 			<button class="ffc-search-user-btn" data-nonce="n">Search</button>

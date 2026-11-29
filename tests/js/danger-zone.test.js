@@ -17,7 +17,7 @@ const STRINGS = {
 };
 
 beforeAll(() => {
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	window.ffcDangerZone = STRINGS;
 	loadScript('assets/js/ffc-danger-zone.js');

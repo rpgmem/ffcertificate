@@ -44,7 +44,7 @@ class SubmissionHandler {
 	 * The INTERNAL hook wp-cron fires after a submission (#1248).
 	 *
 	 * It carries one integer. The PUBLIC hook
-	 * `ffcertificate_process_submission_hook` still receives the same eight
+	 * `ffc_process_submission_hook` still receives the same eight
 	 * arguments, fired by {@see self::dispatch_async_pipeline()} after
 	 * rehydrating -- which is why the swap is invisible to outside listeners.
 	 *
@@ -57,7 +57,7 @@ class SubmissionHandler {
 	 *
 	 * @var string
 	 */
-	public const PIPELINE_HOOK = 'ffcertificate_process_submission_hook';
+	public const PIPELINE_HOOK = 'ffc_process_submission_hook';
 
 	/**
 	 * The account the last sign-up at the event landed on (#2968).
@@ -254,7 +254,7 @@ class SubmissionHandler {
 		 * @param string $user_email      User email.
 		 * @param array<string, mixed>  $form_config     Form configuration.
 		 */
-		do_action( 'ffcertificate_before_submission_save', $form_id, $submission_data, $user_email, $form_config );
+		do_action( 'ffc_before_submission_save', $form_id, $submission_data, $user_email, $form_config );
 
 		// 1. Generate auth code if not present.
 		if ( empty( $submission_data['auth_code'] ) ) {
@@ -396,10 +396,10 @@ class SubmissionHandler {
 		 * @param array<string, mixed>  $submission_data Original submission data.
 		 * @param string $user_email      User email.
 		 */
-		do_action( 'ffcertificate_after_submission_save', $submission_id, $form_id, $submission_data, $user_email );
+		do_action( 'ffc_after_submission_save', $submission_id, $form_id, $submission_data, $user_email );
 
 		// Dispatch the async email/notification pipeline. EmailHandler listens
-		// on `ffcertificate_process_submission_hook` and decides whether the
+		// on `ffc_process_submission_hook` and decides whether the
 		// user email is enabled (and no-ops when emails are globally
 		// disabled). Restores the trigger that was orphaned — the hook was
 		// registered but never scheduled (#649).
@@ -463,7 +463,7 @@ class SubmissionHandler {
 	 */
 	public function register_async_pipeline(): void {
 		add_action( self::ASYNC_PIPELINE_HOOK, array( $this, 'dispatch_async_pipeline' ), 10, 1 );
-		add_action( 'ffcertificate_link_sent', array( $this, 'record_link_sent' ), 10, 1 );
+		add_action( 'ffc_link_sent', array( $this, 'record_link_sent' ), 10, 1 );
 	}
 
 	/**
@@ -566,7 +566,7 @@ class SubmissionHandler {
 		 * @param string               $magic_token     Magic token.
 		 */
 		do_action(
-			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant holds the literal `ffcertificate_process_submission_hook`, which already carries the plugin's prefix; the sniff does not resolve constants.
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant holds the literal `ffc_process_submission_hook`, which already carries the plugin's prefix; the sniff does not resolve constants.
 			self::PIPELINE_HOOK,
 			$submission_id,
 			$form_id,
@@ -664,7 +664,7 @@ class SubmissionHandler {
 		 * @param string $new_email  New email value.
 		 * @param array<string, mixed>  $clean_data Sanitized submission data.
 		 */
-		do_action( 'ffcertificate_before_submission_update', $id, $new_email, $clean_data );
+		do_action( 'ffc_before_submission_update', $id, $new_email, $clean_data );
 
 		$update_data = array();
 		$has_data    = ! empty( $clean_data );
@@ -706,7 +706,7 @@ class SubmissionHandler {
 			 * @param int   $id          Submission ID.
 			 * @param array $update_data Data that was updated.
 			 */
-			do_action( 'ffcertificate_after_submission_update', $id, $update_data );
+			do_action( 'ffc_after_submission_update', $id, $update_data );
 		}
 
 		return (bool) $result;  // Convert int|false to bool.

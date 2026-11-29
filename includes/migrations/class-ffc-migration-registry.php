@@ -256,7 +256,7 @@ class MigrationRegistry {
 		);
 
 		// Allow plugins to add custom migrations.
-		$this->migrations = apply_filters( 'ffcertificate_migrations_registry', $this->migrations );
+		$this->migrations = apply_filters( 'ffc_migrations_registry', $this->migrations );
 	}
 
 	/**

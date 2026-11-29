@@ -142,10 +142,10 @@ describe('ffc-already-submitted-notice', () => {
 		expect(document.querySelector('[data-ffc-notice="already-submitted"]')).toBeNull();
 	});
 
-	it('uses custom strings from window.ffc_already_submitted', async () => {
+	it('uses custom strings from window.ffcAlreadySubmitted', async () => {
 		installForm(88);
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify([88]));
-		window.ffc_already_submitted = {
+		window.ffcAlreadySubmitted = {
 			strings: { title: 'Custom T', body: 'Custom B', dismiss: 'OK!' },
 		};
 		await loadOnReady();
@@ -153,7 +153,7 @@ describe('ffc-already-submitted-notice', () => {
 		expect(notice.querySelector('.ffc-notice-title').textContent).toBe('Custom T');
 		expect(notice.querySelector('.ffc-notice-text').textContent).toBe('Custom B');
 		expect(notice.querySelector('.ffc-already-submitted-dismiss').textContent).toBe('OK!');
-		delete window.ffc_already_submitted;
+		delete window.ffcAlreadySubmitted;
 	});
 
 	it('places the notice above the title, after the notices already there (#1842)', async () => {
@@ -176,14 +176,14 @@ describe('ffc-already-submitted-notice', () => {
 	it('writes the strings as text, never as markup', async () => {
 		installForm(62);
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify([62]));
-		window.ffc_already_submitted = {
+		window.ffcAlreadySubmitted = {
 			strings: { title: '<img src=x onerror=alert(1)>', body: '<b>B</b>', dismiss: '<i>D</i>' },
 		};
 		await loadOnReady();
 		const notice = document.querySelector('[data-ffc-notice="already-submitted"]');
 		expect(notice.querySelector('img, b, i')).toBeNull();
 		expect(notice.querySelector('.ffc-notice-title').textContent).toBe('<img src=x onerror=alert(1)>');
-		delete window.ffc_already_submitted;
+		delete window.ffcAlreadySubmitted;
 	});
 
 	it('inserts the notice directly above the form when there is no wrapper', async () => {

@@ -163,7 +163,7 @@ class FormEditor {
 
 		wp_localize_script(
 			'ffc-geofence-admin',
-			'ffc_geofence_admin',
+			'ffcGeofenceAdmin',
 			array(
 				'alert_message' => __( 'At least one geolocation method (GPS or IP) must be enabled when geolocation is active.', 'ffcertificate' ),
 			)

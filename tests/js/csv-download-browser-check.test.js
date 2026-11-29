@@ -22,7 +22,7 @@ function mount() {
 }
 
 async function load(preflight) {
-	window.ffc_csv_download = { strings: {}, preflight };
+	window.ffcCsvDownload = { strings: {}, preflight };
 	loadScript('assets/js/ffc-csv-download.js');
 	await new Promise((r) => setTimeout(r, 0));
 }

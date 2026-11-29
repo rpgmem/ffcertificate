@@ -547,7 +547,7 @@
 			// stays away without a secure context or the library. With both
 			// in place, its absence means its script or the library's was
 			// stopped before it ran: a blocker (#2062).
-			if (!window.ffc_device_config) {
+			if (!window.ffcDeviceConfig) {
 				set('device', 'info', text('deviceOff', 'Not used on this site: the device limit is off.'));
 			} else if (!window.crypto || !window.crypto.subtle) {
 				set('device', 'warn', text('deviceNone', 'Not available in this browser: it needs a secure connection and a recent browser.'), 'helpDeviceNone');
@@ -1030,7 +1030,7 @@
 		// with.
 		lines.push(text('summaryVersion', 'Plugin version: %s').replace('%s', (window.ffcCoreConfig && window.ffcCoreConfig.version) || '?'));
 		lines.push(text('summaryCaptcha', 'Captcha mode: %s').replace('%s', captchaMode(cfg.captcha)));
-		lines.push(text('summaryDeviceLimit', 'Device limit: %s').replace('%s', window.ffc_device_config ? text('summaryOn', 'on') : text('summaryOff', 'off')));
+		lines.push(text('summaryDeviceLimit', 'Device limit: %s').replace('%s', window.ffcDeviceConfig ? text('summaryOn', 'on') : text('summaryOff', 'off')));
 		lines.push('User agent: ' + ((window.FFC && window.FFC.Platform && window.FFC.Platform.ua()) || ''));
 		lines.push(new Date().toISOString());
 		return lines.join('\n');

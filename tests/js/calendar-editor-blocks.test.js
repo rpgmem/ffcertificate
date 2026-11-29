@@ -25,7 +25,7 @@ beforeAll(async () => {
 			},
 		},
 	};
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	document.body.innerHTML = `
 		<div class="ffc-blocked-dates" data-post-id="20">
