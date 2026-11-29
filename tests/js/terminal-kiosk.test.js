@@ -1459,6 +1459,11 @@ describe('event queue', () => {
 		const { e } = paired({ schedule: SCHEDULE });
 		el.querySelector('[data-ffc-terminal-part="lock"]').click();
 		expect(visible(el)).toEqual(['unlock']);
+		// The footer keeps its place, out of sight, so the frame keeps its size (#3017).
+		const foot = el.querySelector('[data-ffc-terminal-part="foot"]');
+		expect(foot.hidden).toBe(false);
+		expect(foot.classList.contains('is-held')).toBe(true);
+		expect(foot.getAttribute('aria-hidden')).toBe('true');
 		expect(text('unlock-wait')).toBe('back in 30 s');
 		expect(document.activeElement).toBe(el.querySelector('[data-ffc-terminal-part="reading"]'));
 		el.querySelector('[data-ffc-terminal-part="unlock-cancel"]').click();
@@ -2471,12 +2476,15 @@ describe('on-site sign-up code (#2968)', () => {
 		node('join-open').click();
 		await vi.waitFor(() => expect(node('join-qr').innerHTML).toContain('<svg'));
 		expect(visible(el)).toEqual(['join']);
+		expect(node('foot').classList.contains('is-held')).toBe(true);
 		expect(node('join-left').textContent).toBe('back in 1:00');
 		const close = e.timeouts.find((t) => 60000 === t[1]);
 		expect(close).toBeTruthy();
 		close[0]();
 		expect(visible(el)).toEqual(['ready']);
 		expect(node('join-qr').innerHTML).toBe('');
+		expect(node('foot').classList.contains('is-held')).toBe(false);
+		expect(node('foot').hasAttribute('aria-hidden')).toBe(false);
 	});
 
 	it('offers no code for an event that does not take sign-up, or a key the site does not hold', async () => {

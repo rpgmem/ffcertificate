@@ -201,6 +201,10 @@
 
 /* A screen: centred, the main thing large. */
 .ffc-terminal-view {
+	/* Its own size is what a screen lays out in (#3017): the reading frame
+	   reads it, so the frame grows and shrinks with whatever is left between
+	   the header and the footer, on any tablet and either way round. */
+	container-type: size;
 	display: flex;
 	flex: 1;
 	flex-direction: column;
@@ -258,6 +262,14 @@
 	color: var(--ffc-terminal-mark);
 }
 
+/* The drawing grows with its box (#3017), so a large frame does not hold a
+   small icon. */
+.ffc-terminal-art svg,
+.ffc-terminal-badge svg {
+	width: 45%;
+	height: auto;
+}
+
 .ffc-terminal-art[hidden] {
 	display: none;
 }
@@ -267,9 +279,10 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 180px;
-	max-width: min(36vw, 22.5vh);
-	max-width: min(36vw, 22.5dvh);
+	/* A share of the screen's free area (#3017), like the reading frame;
+	   the vh line where container units are not known. */
+	width: min(36vw, 22.5vh);
+	width: min(40cqw, 32cqh);
 	aspect-ratio: 1;
 	border-radius: var(--ffc-radius-full);
 	background: var(--ffc-text);
@@ -306,6 +319,11 @@
 .ffc-terminal[data-ffc-terminal-tone="warning"] .ffc-terminal-badge-ok,
 .ffc-terminal[data-ffc-terminal-tone="refused"] .ffc-terminal-badge-refused {
 	display: flex;
+	/* The whole badge, so the drawing centres in it (#3017). */
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
 }
 
 .ffc-terminal-count {
@@ -361,6 +379,13 @@
    they stack; held landscape they are two columns, the reading frame on the
    left and the text and buttons on the right, camera on or off. */
 .ffc-terminal-read-layout {
+	/* The frame's size, the one on every screen that reads: the camera, the
+	   illustration that holds its place and the sign-up code (#3017). It is a
+	   share of the screen's free area, never a fixed number: upright, most of
+	   the width and half the height, leaving the other half to the text;
+	   landscape, under half the width and all the height. The vh values
+	   are the fallback where container units are not known. */
+	--ffc-terminal-frame: min(80vw, 45vh);
 	display: flex;
 	flex-direction: column;
 	gap: var(--ffc-spacing-xl);
@@ -369,6 +394,7 @@
 
 @media (orientation: landscape) {
 	.ffc-terminal-read-layout {
+		--ffc-terminal-frame: min(44vw, 62vh);
 		flex-direction: row;
 		align-self: stretch;
 		gap: var(--ffc-spacing-2xl);
@@ -392,15 +418,33 @@
 	}
 }
 
+@supports (width: 1cqw) {
+	.ffc-terminal-read-layout {
+		--ffc-terminal-frame: min(86cqw, 50cqh);
+	}
+
+	@media (orientation: landscape) {
+		.ffc-terminal-read-layout {
+			--ffc-terminal-frame: min(44cqw, 100cqh);
+		}
+	}
+}
+
 /* With the camera off, the illustration holds the viewfinder's place at
    its size, so the text keeps its column when the camera turns on
    (#3017). */
 .ffc-terminal-read-layout .ffc-terminal-art {
 	flex: none;
 	box-sizing: border-box;
-	width: 460px;
-	max-width: min(80vw, 62vh);
-	max-width: min(80vw, 62dvh);
+	width: var(--ffc-terminal-frame);
+	max-width: none;
+}
+
+/* The slot the camera moves into is not a box of its own (#3017): an
+   empty one took a gap in the row and moved the illustration off the
+   camera's place. */
+.ffc-terminal-camera-slot {
+	display: contents;
 }
 
 .ffc-terminal-read-layout-text {
@@ -412,24 +456,10 @@
 	max-width: 40em;
 }
 
-/* The on-site sign-up code (#2968): what to do beside the code, whose SVG
-   carries its own white ground, so a phone reads it off the dark screen. */
-.ffc-terminal-join {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--ffc-spacing-2xl);
-	align-items: center;
-	justify-content: center;
-}
-
-.ffc-terminal-join-text {
-	display: flex;
-	flex: 1 1 320px;
-	flex-direction: column;
-	gap: var(--ffc-spacing-lg);
-	max-width: 32em;
-}
-
+/* The on-site sign-up code (#2968) takes the reading frame's place and
+   size (#3017), so a person without the app finds it where the camera was.
+   Its SVG carries its own white ground, so a phone reads it off the dark
+   screen. */
 .ffc-terminal-join-steps {
 	display: flex;
 	flex-direction: column;
@@ -437,21 +467,15 @@
 	margin: 0;
 	padding-left: var(--ffc-spacing-2xl);
 	font-size: var(--ffc-font-size-xl);
-}
-
-.ffc-terminal-join-code {
-	display: flex;
-	flex-direction: column;
-	gap: var(--ffc-spacing-md);
-	align-items: center;
+	text-align: left;
 }
 
 .ffc-terminal-join-qr {
-	width: min(320px, 70vw);
+	flex: none;
+	width: var(--ffc-terminal-frame);
 	aspect-ratio: 1;
-	max-width: 100%;
 	overflow: hidden;
-	border-radius: var(--ffc-radius-md);
+	border-radius: var(--ffc-radius-lg);
 }
 
 .ffc-terminal-join-qr svg {
@@ -508,14 +532,12 @@
 }
 
 /* The camera, mirrored like a mirror, under a reading frame and scan line.
-   One size on every screen that reads, beside its text, and it follows the
-   screen's height so a short display never scrolls (#2822, #3015). */
+   One size on every screen that reads, beside its text: the frame the read
+   layout sizes from the screen's free area (#2822, #3015, #3017). */
 .ffc-terminal-viewfinder {
 	position: relative;
 	flex: none;
-	width: 460px;
-	max-width: min(80vw, 62vh);
-	max-width: min(80vw, 62dvh);
+	width: var(--ffc-terminal-frame, min(80vw, 62vh));
 	aspect-ratio: 1;
 	overflow: hidden;
 	border-radius: var(--ffc-radius-lg);
@@ -757,6 +779,11 @@
 
 .ffc-terminal-foot[hidden] {
 	display: none;
+}
+
+/* Its place held, its content out of sight and out of reach (#3017). */
+.ffc-terminal-foot.is-held {
+	visibility: hidden;
 }
 
 .ffc-terminal-conn {

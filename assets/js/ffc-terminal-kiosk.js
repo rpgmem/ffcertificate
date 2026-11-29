@@ -380,7 +380,18 @@
             }
             el.setAttribute('data-ffc-terminal-tone', tone || 'neutral');
             el.setAttribute('data-ffc-terminal-screen', view);
-            part('foot').hidden = !('ready' === view || 'between' === view || 'idle' === view || 'unpaired' === view || 'ticket' === view || 'paused' === view);
+            // The footer keeps its place, empty, on the other screens that
+            // read (#3017): the reading frame sizes from the space left, so
+            // it stays the same size going from presence to the operator area
+            // or the sign-up code.
+            var footHeld = 'unlock' === view || 'join' === view;
+            part('foot').hidden = !(footHeld || 'ready' === view || 'between' === view || 'idle' === view || 'unpaired' === view || 'ticket' === view || 'paused' === view);
+            part('foot').classList.toggle('is-held', footHeld);
+            if (footHeld) {
+                part('foot').setAttribute('aria-hidden', 'true');
+            } else {
+                part('foot').removeAttribute('aria-hidden');
+            }
             part('help').hidden = 'unpaired' === view;
             part('help-operator').hidden = 'unpaired' !== view;
             if ('unpaired' === view || 'setup' === view) {

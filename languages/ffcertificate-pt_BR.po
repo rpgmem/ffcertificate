@@ -38021,8 +38021,8 @@ msgid "I don't have the app"
 msgstr "Não tenho o aplicativo"
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
-msgid "Point the camera at the code beside this text."
-msgstr "Aponte a câmera para o código ao lado deste texto."
+msgid "Point your phone's camera at the code on this screen."
+msgstr "Aponte a câmera do celular para o código nesta tela."
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
 msgid "Read this code with your phone's camera"
