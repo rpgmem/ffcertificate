@@ -53,6 +53,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - ⚠ **No `window.ffc*` global is left** (#2996): `ffcGeneratePDF` and `ffcPdfGenerator` are `FFC.PdfGenerator`, `ffcCalendarFrontend`, `ffcQuizLeave`, `ffcRoleEditorInit` and `ffcUserPermissionsInit` live under `FFC`, and `ffcUtils` is gone (`FFC.Frontend` holds its helpers). The public recruitment filters apply on a Filter or View button instead of on change.
 - The module-boundary guard freezes the pairs of modules that depend on each other in their own register, so a new cycle fails even after the edge baseline is regenerated (#3025).
+- Three more module cycles are gone: the dashboard takes its Recruitment tab from the `ffc_dashboard_recruitment_html` filter, the link resend moved from the SMTP adapter to `Submissions\SubmissionLinkResender`, and the cycle register now holds only the five cycles kept on purpose, each with its reason (#3029).
 ### Removed
 
 - ⚠ **Forms API: the date fields deprecated in 6.44.0 are gone, which is why this release is a major version** (#2987). `submission_date` and `revoked_at` (unix seconds), the appointment's `created_at` and the form's `date` and `modified` (site-local, no offset) left the REST responses; read their `_iso` twins, in ISO 8601 with the site's offset.
@@ -66,6 +67,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - ⚠ `API\ReadRateLimitGuardTrait` is `Security\ReadRateLimitGuardTrait` and `SelfScheduling\CalendarSessions` is `Scheduling\CalendarSessions`, which breaks four module cycles; the old names resolve, with a deprecation notice, until 7.2.0 (#3026).
 - ⚠ `Admin\AdminUI` is `Core\AdminUI`, and the settings autosave widget is enqueued by one helper, `AdminUI::enqueue_settings_autosave()`, instead of four copies, which breaks four more module cycles; the old name resolves, with a deprecation notice, until 7.2.0 (#3027).
 - ⚠ `Settings\SettingsReader`, `RequiredData`, `RateLimitSettingsReader` and `GeolocationSettingsReader` are in `Core`, so Core depends on no feature module but Reregistration and two more cycles are gone; the old names resolve, with a deprecation notice, until 7.2.0 (#3028).
+- ⚠ `EmailHandler::resend_link()` and `resend_unsent_links()` forward to `Submissions\SubmissionLinkResender`, and the unused `DateBlockingService::is_audience_holiday()` to `AudienceEnvironmentRepository::is_holiday()`, each with a deprecation notice until 7.2.0 (#3029).
 
 ### Security
 

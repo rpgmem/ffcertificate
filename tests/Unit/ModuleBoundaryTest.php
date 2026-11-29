@@ -92,11 +92,21 @@ final class ModuleBoundaryTest extends TestCase {
 	/**
 	 * Cycles kept on purpose, each with the reason breaking it costs more than it saves.
 	 *
-	 * Every other entry of the cycle register is debt with an issue behind it
-	 * (#3026 to #3029). An entry here must still be in the register, so a cycle
-	 * that was broken cannot leave a stale justification behind.
+	 * The debt the register started with was broken in #3026 to #3029, so the
+	 * register and this list are now the same set, compared exactly: a new
+	 * cycle cannot enter without its reason here, and a cycle that is broken
+	 * cannot leave a stale reason behind.
 	 */
 	private const ACCEPTED_CYCLES = array(
+		'Admin<->Settings'          => 'Both are the admin screens: Settings holds the settings pages Admin wires, and its tabs reuse '
+			. 'Admin endpoints and the certificate-template screens. Neither sits below the other and no lower module '
+			. 'depends on either, so separating them moves a dozen classes for no layer gained.',
+		'Maintenance<->Migrations'  => 'Both are data-repair tooling over the same tables: a migration strategy reads the identity '
+			. 'conflicts Maintenance finds, and a maintenance export reads the foreign-key migration status. Only a shared '
+			. 'query home would break it, worth building on a trigger, not on spec.',
+		'Services<->UserDashboard'  => 'UserService merges the profile UserDashboard stores and decrypts (UserManager, '
+			. 'UserProfileFieldMap); breaking it moves PII decryption code for no caller that needs it. Revisit when a '
+			. 'module needs the profile without UserDashboard.',
 		'Core<->Reregistration'     => 'SensitiveFieldRegistry pulls the sensitive custom-field keys through the autoloader. '
 			. 'Inverting it with a filter would return, and cache, an empty set to any caller that runs '
 			. 'before Loader::init_plugin() (an activation request), silently dropping PII handling.',
@@ -371,10 +381,13 @@ final class ModuleBoundaryTest extends TestCase {
 			. "\nRegenerate: FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary"
 		);
 
+		$accepted = array_keys( self::ACCEPTED_CYCLES );
+		sort( $accepted );
 		$this->assertSame(
-			array(),
-			array_values( array_diff( array_keys( self::ACCEPTED_CYCLES ), $baseline ) ),
-			'An accepted cycle is no longer in the register: delete its justification from ACCEPTED_CYCLES.'
+			$baseline,
+			$accepted,
+			'Every cycle in the register carries its reason in ACCEPTED_CYCLES, and every reason names a cycle that exists: '
+			. 'add the reason with the cycle, or delete the one whose cycle was broken.'
 		);
 	}
 

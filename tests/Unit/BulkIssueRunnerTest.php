@@ -6,7 +6,7 @@ namespace FreeFormCertificate\Tests\Unit;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Core\Encryption;
-use FreeFormCertificate\Integrations\EmailHandler;
+use FreeFormCertificate\Submissions\SubmissionLinkResender;
 use FreeFormCertificate\Repositories\SubmissionRepository;
 use FreeFormCertificate\Submissions\BulkIssueActivator;
 use FreeFormCertificate\Submissions\BulkIssueRepository;
@@ -36,14 +36,14 @@ class BulkIssueRunnerTest extends TestCase {
 	/** @var Mockery\MockInterface&SubmissionRepository */
 	private $submissions;
 
-	/** @var EmailHandler&\Mockery\MockInterface Sends the link e-mails of lines marked to get one. */
+	/** @var SubmissionLinkResender&\Mockery\MockInterface Sends the link e-mails of lines marked to get one. */
 	private $email;
 
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
 
-		$this->email = Mockery::mock( EmailHandler::class );
+		$this->email = Mockery::mock( SubmissionLinkResender::class );
 
 		global $wpdb;
 		$wpdb         = Mockery::mock( 'wpdb' );
@@ -203,7 +203,7 @@ class BulkIssueRunnerTest extends TestCase {
 	public function test_a_line_marked_to_get_its_link_gets_it_once_it_is_issued(): void {
 		$this->seed_pending_rows( array( $this->row( 11, 'Ana', 'cpf', 'North', null, true ) ) );
 		$this->handler->shouldReceive( 'process_submission' )->once()->andReturn( 91 );
-		$this->email->shouldReceive( 'resend_link' )->once()->with( 91 )->andReturn( true );
+		$this->email->shouldReceive( 'resend' )->once()->with( 91 )->andReturn( true );
 
 		$this->expect_row_update( 11, BulkIssueRepository::ROW_ISSUED );
 		$this->expect_job_finished();
@@ -214,7 +214,7 @@ class BulkIssueRunnerTest extends TestCase {
 	public function test_a_line_not_marked_to_get_its_link_is_issued_without_one(): void {
 		$this->seed_pending_rows( array( $this->row( 11, 'Ana' ) ) );
 		$this->handler->shouldReceive( 'process_submission' )->once()->andReturn( 91 );
-		$this->email->shouldNotReceive( 'resend_link' );
+		$this->email->shouldNotReceive( 'resend' );
 
 		$this->expect_row_update( 11, BulkIssueRepository::ROW_ISSUED );
 		$this->expect_job_finished();

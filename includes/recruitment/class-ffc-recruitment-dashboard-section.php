@@ -90,6 +90,18 @@ final class RecruitmentDashboardSection {
 	}
 
 	/**
+	 * The dashboard's Recruitment tab body, on its filter (#3029).
+	 *
+	 * @param mixed $html    The body so far ('' unless another callback set one).
+	 * @param mixed $user_id Effective user id the dashboard resolved.
+	 * @return string
+	 */
+	public static function dashboard_html( $html, $user_id ): string {
+		unset( $html );
+		return self::render_for_user( is_numeric( $user_id ) ? (int) $user_id : 0 );
+	}
+
+	/**
 	 * Shortcode callback. Resolves the effective user via the dashboard's
 	 * "view as user" override (admins only, gated by nonce + cap inside
 	 * {@see DashboardViewMode::get_view_as_user_id()}) so the section

@@ -685,6 +685,12 @@ class DashboardShortcodeTest extends TestCase {
 				'score'        => '7.5',
 			),
 		);
+		// The Recruitment module adds this callback when it loads (#3029);
+		// Brain Monkey runs no callback by itself, so the test wires the real one.
+		Monkey\Filters\expectApplied( DashboardShortcode::RECRUITMENT_SECTION_FILTER )
+			->zeroOrMoreTimes()
+			->andReturnUsing( static fn ( $html, $user_id ) => \FreeFormCertificate\Recruitment\RecruitmentDashboardSection::dashboard_html( $html, $user_id ) );
+
 		$this->recruitment_rows = array(
 			'wp_ffc_recruitment_notice'    => array(
 				3 => (object) array( 'id' => '3', 'code' => 'ED-01', 'name' => 'Teacher Call', 'status' => 'definitive' ),
@@ -738,6 +744,30 @@ class DashboardShortcodeTest extends TestCase {
 		$output = DashboardShortcode::render();
 
 		$this->assertMatchesRegularExpression( '#class="ffc-tab is-active"\s+data-tab="profile"#', $output );
+	}
+
+	/**
+	 * The Recruitment tab body comes through its filter (#3029): a callback
+	 * that answers something other than a string draws no tab.
+	 */
+	public function test_recruitment_html_is_empty_when_the_filter_answers_a_non_string(): void {
+		Monkey\Filters\expectApplied( DashboardShortcode::RECRUITMENT_SECTION_FILTER )
+			->once()
+			->with( '', 5 )
+			->andReturn( array( 'not html' ) );
+
+		$this->assertSame( '', DashboardShortcode::recruitment_html( 5 ) );
+	}
+
+	/**
+	 * With the module off the dashboard does not ask the filter at all, so a
+	 * callback left behind by another plugin cannot draw the tab.
+	 */
+	public function test_recruitment_html_does_not_ask_the_filter_when_the_module_is_off(): void {
+		$this->settings['module_recruitment_enabled'] = 0;
+		Monkey\Filters\expectApplied( DashboardShortcode::RECRUITMENT_SECTION_FILTER )->never();
+
+		$this->assertSame( '', DashboardShortcode::recruitment_html( 5 ) );
 	}
 
 	/**

@@ -19,7 +19,6 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Submissions;
 
 use FreeFormCertificate\Core\ActivityLog;
-use FreeFormCertificate\Integrations\EmailHandler;
 use FreeFormCertificate\Repositories\FormRepository;
 use FreeFormCertificate\Repositories\SubmissionRepository;
 
@@ -57,14 +56,14 @@ final class BulkIssueRunner {
 	 * Wires the runner to the handler that writes certificates and the
 	 * repository that reports what was already issued.
 	 *
-	 * @param SubmissionHandler    $handler     Writes each certificate.
-	 * @param SubmissionRepository $submissions Looks up certificates already issued to a participant.
-	 * @param EmailHandler|null    $email       Sends the link e-mails; built on first use when null.
+	 * @param SubmissionHandler           $handler     Writes each certificate.
+	 * @param SubmissionRepository        $submissions Looks up certificates already issued to a participant.
+	 * @param SubmissionLinkResender|null $resender    Sends the link e-mails; built on first use when null.
 	 */
 	public function __construct(
 		private SubmissionHandler $handler,
 		private SubmissionRepository $submissions,
-		private ?EmailHandler $email = null
+		private ?SubmissionLinkResender $resender = null
 	) {
 	}
 
@@ -227,7 +226,7 @@ final class BulkIssueRunner {
 			// The link goes out after the certificate exists, and a refused mail
 			// does not undo the issue: the list action sends it again later.
 			if ( ! empty( $data['send_link'] ) ) {
-				$this->email_handler()->resend_link( (int) $result );
+				$this->resender()->resend( (int) $result );
 			}
 		}
 
@@ -257,12 +256,12 @@ final class BulkIssueRunner {
 	 * The mailer the link e-mails go through. Built on first use, so a batch that
 	 * sends no link never constructs it.
 	 *
-	 * @return EmailHandler
+	 * @return SubmissionLinkResender
 	 */
-	private function email_handler(): EmailHandler {
-		$this->email ??= new EmailHandler();
+	private function resender(): SubmissionLinkResender {
+		$this->resender ??= new SubmissionLinkResender();
 
-		return $this->email;
+		return $this->resender;
 	}
 
 	/**
