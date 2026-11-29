@@ -1333,7 +1333,7 @@ class RecordGeneratorTest extends TestCase {
 		$this->assertSame(array(), $deprecated, 'A deprecated alias is back -- the 6.28.0 removal was reverted.');
 
 		foreach (array('data', 'html', 'filename') as $hook) {
-			$this->assertArrayHasKey("ffcertificate_record_{$hook}", $seen, "The `{$hook}` hook stopped firing.");
+			$this->assertArrayHasKey("ffc_record_{$hook}", $seen, "The `{$hook}` hook stopped firing.");
 		}
 
 		// `record_html` is the second seeding case: its removed alias supplied

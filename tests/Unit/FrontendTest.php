@@ -734,19 +734,19 @@ class FrontendTest extends TestCase {
 		$frontend->frontend_assets();
 
 		$this->assertContains( 'ffc-preflight', $deps['ffc-csv-download'] );
-		$this->assertTrue( $localized['ffc_csv_download']['preflight']['browserCheck'] );
-		$this->assertArrayHasKey( 'inAppTitle', $localized['ffc_csv_download']['preflight']['strings'] );
+		$this->assertTrue( $localized['ffcCsvDownload']['preflight']['browserCheck'] );
+		$this->assertArrayHasKey( 'inAppTitle', $localized['ffcCsvDownload']['preflight']['strings'] );
 		// #2341 — this page downloads a file; it issues nothing.
-		$gate = $localized['ffc_csv_download']['preflight']['strings'];
+		$gate = $localized['ffcCsvDownload']['preflight']['strings'];
 		$this->assertStringContainsString( 'download the file', $gate['browserFeaturesBody'] );
 		$this->assertStringContainsString( 'this page', $gate['browserFeaturesTitle'] );
 		// #2341 — the CPF/RF messages ffc-frontend-helpers.js reads come
 		// from one list, so the CSV screen carries the same three.
-		$strings = $localized['ffc_csv_download']['strings'];
+		$strings = $localized['ffcCsvDownload']['strings'];
 		$this->assertSame( 'Invalid CPF', $strings['cpfInvalid'] );
 		$this->assertSame( 'Enter a valid CPF (11 digits) or RF (7 digits)', $strings['enterValidCpfRf'] );
 		$this->assertSame( 'The ID must have exactly 7 digits (RF) or 11 digits (CPF).', $strings['idMustHaveDigits'] );
 		$this->assertStringNotContainsString( 'certificate', implode( ' ', $gate ) );
-		$this->assertSame( 'csv_download', $localized['ffc_csv_download']['preflight']['telemetry']['type'] );
+		$this->assertSame( 'csv_download', $localized['ffcCsvDownload']['preflight']['telemetry']['type'] );
 	}
 }
