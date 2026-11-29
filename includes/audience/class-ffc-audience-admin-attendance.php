@@ -15,6 +15,7 @@ namespace FreeFormCertificate\Audience;
 use FreeFormCertificate\Admin\AdminUI;
 use FreeFormCertificate\Core\AssetHelper;
 use FreeFormCertificate\Core\Capabilities;
+use FreeFormCertificate\Core\CheckoutRule;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\RecordAutosave;
 use FreeFormCertificate\Core\RequestInput;
@@ -303,7 +304,7 @@ class AudienceAdminAttendance {
 				// The operator may record the check-out of everyone still
 				// pending, at a time they choose (#2974).
 				if ( AudienceCheckoutPolicy::required( $booking ) && '1' === RequestInput::get_post_string( 'checkout_pending' ) ) {
-					$at = AudienceCheckoutPolicy::moment( $date, RequestInput::get_post_string( 'checkout_time' ) );
+					$at = CheckoutRule::moment( $date, RequestInput::get_post_string( 'checkout_time' ) );
 					if ( null === $at ) {
 						return 'checkout_time_invalid';
 					}
@@ -331,7 +332,7 @@ class AudienceAdminAttendance {
 				}
 				// The operator's judgment stands in for the rule: a check-out
 				// by hand is recorded at the time they give.
-				$at = AudienceCheckoutPolicy::moment( $date, RequestInput::get_post_string( 'checkout_time' ) );
+				$at = CheckoutRule::moment( $date, RequestInput::get_post_string( 'checkout_time' ) );
 				if ( null === $at ) {
 					return 'checkout_time_invalid';
 				}

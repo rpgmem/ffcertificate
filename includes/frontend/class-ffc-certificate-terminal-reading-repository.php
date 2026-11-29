@@ -403,6 +403,34 @@ final class CertificateTerminalReadingRepository {
 	}
 
 	/**
+	 * The readings of a form still owed a check-out, oldest first, at most
+	 * 500 (#2981): who the operator checks out at once.
+	 *
+	 * @param int $form_id Form id.
+	 * @return list<ReadingRow>
+	 */
+	public static function pending_checkouts( int $form_id ): array {
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE form_id = %d AND result = %s AND checked_out_at IS NULL AND user_id IS NOT NULL ORDER BY read_at ASC, id ASC LIMIT 500',
+				CertificateTerminalActivator::table(),
+				$form_id,
+				self::AWAITING_CHECKOUT
+			),
+			ARRAY_A
+		);
+		$out  = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			if ( is_array( $row ) ) {
+				$out[] = self::shape( $row );
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Record a person's check-out on their reading of a form (#2974), once.
 	 *
 	 * @param int $reading_id Reading id.

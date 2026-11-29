@@ -59,7 +59,7 @@ final class AudiencePresenceAttestation {
 	/**
 	 * The longest display name, in bytes.
 	 */
-	public const NAME_BYTES = 48;
+	public const NAME_BYTES = \FreeFormCertificate\Core\ShortName::BYTES;
 
 	/**
 	 * What the signature covers ahead of the body.
@@ -90,12 +90,7 @@ final class AudiencePresenceAttestation {
 	 * @return string At most {@see self::NAME_BYTES} bytes.
 	 */
 	public static function display_name( \WP_User $user ): string {
-		$words   = preg_split( '/\s+/u', trim( (string) $user->display_name ) );
-		$words   = is_array( $words ) ? array_values( array_filter( $words, static fn( string $word ): bool => '' !== $word ) ) : array();
-		$first   = (string) ( $words[0] ?? '' );
-		$last    = count( $words ) > 1 ? (string) end( $words ) : '';
-		$initial = '' === $last ? '' : ' ' . mb_strtoupper( mb_substr( $last, 0, 1 ) ) . '.';
-		return mb_strcut( trim( $first . $initial ), 0, self::NAME_BYTES, 'UTF-8' );
+		return \FreeFormCertificate\Core\ShortName::of( $user );
 	}
 
 	/**

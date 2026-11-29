@@ -38534,3 +38534,31 @@ msgstr "FFC Leituras do terminal"
 #: includes/privacy/class-ffc-privacy-exporters.php
 msgid "Read at"
 msgstr "Lido em"
+
+msgid "Check-out still pending"
+msgstr "Saída ainda pendente"
+
+#. translators: %s: number of people
+msgid "%s person checked in and has not checked out."
+msgid_plural "%s people checked in and have not checked out."
+msgstr[0] "%s pessoa fez check-in e não registrou a saída."
+msgstr[1] "%s pessoas fizeram check-in e não registraram a saída."
+
+msgid "Register check-out for everyone pending"
+msgstr "Registrar saída de todos os pendentes"
+
+msgid "Register the check-out of everyone pending at this time? Each person receives their certificate as at the terminal."
+msgstr "Registrar a saída de todos os pendentes neste horário? Cada pessoa recebe o certificado como no terminal."
+
+#. translators: %s: number of people
+msgid "Check-out recorded for %s person."
+msgid_plural "Check-out recorded for %s people."
+msgstr[0] "Saída registrada para %s pessoa."
+msgstr[1] "Saída registrada para %s pessoas."
+
+#. translators: 1: number of people checked out, 2: number of people left pending
+msgid "Check-out recorded for %1$s; %2$s could not take that time, usually because it comes before their check-in. Register them one by one below."
+msgstr "Saída registrada para %1$s; %2$s não puderam receber esse horário, em geral porque ele vem antes do check-in. Registre-as uma a uma abaixo."
+
+msgid "While anyone still owes a check-out, the readings screen shows Check-out still pending, with Register check-out for everyone pending: one time of day, applied on each person's own check-in day, as an event's list does when check-in closes. Each person receives the certificate as at the terminal; anyone whose check-in comes after that time stays pending, to be registered one by one."
+msgstr "Enquanto alguém ainda deve a saída, a tela de leituras mostra Saída ainda pendente, com Registrar saída de todos os pendentes: um horário, aplicado no dia do check-in de cada pessoa, como a lista de um evento faz ao encerrar o check-in. Cada pessoa recebe o certificado como no terminal; quem fez check-in depois desse horário continua pendente, para ser registrado um a um."

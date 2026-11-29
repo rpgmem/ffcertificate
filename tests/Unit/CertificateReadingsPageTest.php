@@ -29,6 +29,9 @@ class CertificateReadingsPageTest extends TestCase {
 	/** @var list<array<string, mixed>> Reading rows the list query returns. */
 	private array $readings = array();
 
+	/** @var list<array<string, mixed>> Readings still owed a check-out. */
+	private array $pending = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
@@ -144,6 +147,10 @@ class CertificateReadingsPageTest extends TestCase {
 				}
 				if ( false !== strpos( $sql, 'LEFT JOIN' ) ) {
 					return $this->readings;
+				}
+				// Everyone still owed a check-out (#2981).
+				if ( false !== strpos( $sql, 'checked_out_at IS NULL AND user_id IS NOT NULL' ) ) {
+					return $this->pending;
 				}
 				$this->fail( 'Unexpected get_results(): ' . $sql );
 			}
@@ -271,11 +278,35 @@ class CertificateReadingsPageTest extends TestCase {
 		$this->assertStringContainsString( 'Register check-out', $html );
 	}
 
+	// Everyone still pending at once (#2981): the card shows only while
+	// someone is pending, with its own nonce and a confirmation.
+	public function test_the_screen_offers_the_check_out_of_everyone_pending(): void {
+		Functions\when( 'wp_nonce_field' )->alias(
+			static function ( $action ) {
+				echo '<input type="hidden" name="_wpnonce" value="' . $action . '">';
+			}
+		);
+		$this->caps = array( CertificateReadingsPage::CAP );
+		$this->assertStringNotContainsString( CertificateReadingsPage::CHECKOUT_ALL_ACTION, $this->render(), 'nobody pending, no card' );
+
+		$this->pending = array(
+			$this->reading( array( 'result' => 'awaiting_checkout', 'checked_out_at' => null ) ),
+			$this->reading( array( 'id' => 2, 'user_id' => 8, 'result' => 'awaiting_checkout', 'checked_out_at' => null ) ),
+		);
+		$html = $this->render();
+
+		$this->assertStringContainsString( 'name="action" value="' . CertificateReadingsPage::CHECKOUT_ALL_ACTION . '"', $html );
+		$this->assertStringContainsString( 'value="' . CertificateReadingsPage::CHECKOUT_ALL_ACTION . '_12"', $html, 'the nonce names the form' );
+		$this->assertStringContainsString( '2 people checked in and have not checked out.', $html );
+		$this->assertStringContainsString( 'Register check-out for everyone pending', $html );
+		$this->assertStringContainsString( 'data-confirm=', $html );
+	}
+
 	public function test_a_typed_check_out_time_lands_on_the_day_of_the_check_in(): void {
 		$in = gmmktime( 9, 15, 0, 1, 15, 2027 );
-		$this->assertSame( gmmktime( 11, 40, 0, 1, 15, 2027 ), CertificateReadingsPage::checkout_moment( $in, '11:40' ) );
-		$this->assertNull( CertificateReadingsPage::checkout_moment( $in, '25:00' ) );
-		$this->assertNull( CertificateReadingsPage::checkout_moment( $in, '' ) );
+		$this->assertSame( gmmktime( 11, 40, 0, 1, 15, 2027 ), CertificateReadingsPage::on_checkin_day( $in, '11:40' ) );
+		$this->assertNull( CertificateReadingsPage::on_checkin_day( $in, '25:00' ) );
+		$this->assertNull( CertificateReadingsPage::on_checkin_day( $in, '' ) );
 	}
 
 	public function test_the_pii_cap_adds_the_audited_reveal(): void {
