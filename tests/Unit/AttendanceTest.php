@@ -90,6 +90,53 @@ class AttendanceTest extends TestCase {
 	}
 
 	/**
+	 * One target per type for the request (#2981): a sync builds it once,
+	 * a new registration builds it again and a reset forgets it.
+	 */
+	public function test_the_registry_builds_each_target_once_until_it_is_registered_again(): void {
+		$built   = 0;
+		$factory = function () use ( &$built ) {
+			++$built;
+			return $this->spy( 'event' );
+		};
+		AttendanceTargetRegistry::register( 'event', $factory );
+
+		$first = AttendanceTargetRegistry::get( 'event' );
+		$this->assertSame( $first, AttendanceTargetRegistry::get( 'event' ) );
+		$this->assertSame( 1, $built );
+
+		AttendanceTargetRegistry::register( 'event', $factory );
+		$this->assertNotSame( $first, AttendanceTargetRegistry::get( 'event' ) );
+		$this->assertSame( 2, $built );
+
+		AttendanceTargetRegistry::reset();
+		$this->assertNull( AttendanceTargetRegistry::get( 'event' ) );
+	}
+
+	/**
+	 * A mis-built target is remembered as missing, not rebuilt on every
+	 * call, and the terminal list holds only targets a terminal reads.
+	 */
+	public function test_the_terminal_list_holds_only_terminal_targets(): void {
+		$built = 0;
+		AttendanceTargetRegistry::register(
+			'broken',
+			static function () use ( &$built ) {
+				++$built;
+				return new \stdClass();
+			}
+		);
+		AttendanceTargetRegistry::register( 'event', fn() => $this->spy( 'event' ) );
+		AttendanceTargetRegistry::register( AudienceAttendanceTarget::TYPE, static fn() => new AudienceAttendanceTarget() );
+
+		$this->assertNull( AttendanceTargetRegistry::get( 'broken' ) );
+		$terminals = AttendanceTargetRegistry::terminals();
+
+		$this->assertSame( array( AudienceAttendanceTarget::TYPE ), array_map( static fn( $t ) => $t->type(), $terminals ) );
+		$this->assertSame( 1, $built );
+	}
+
+	/**
 	 * @dataProvider bad_arguments
 	 */
 	public function test_bad_arguments_never_reach_the_target( int $id, int $user, int $at, string $method ): void {

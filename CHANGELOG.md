@@ -101,6 +101,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - The device test is reachable from the app's Preferences and opens inside the app; it gains a Mode row (installed app or browser tab), and a blocked location's help names the app's own settings there (#2956).
 - Inside the app, the device test no longer ends with a link back to the verification page; the app's own Back returns to Preferences (#2958).
 - The app's Reregistration screen no longer draws the date and search filter above a person's few campaigns; the site's dashboard keeps it (#2966).
+- **The terminal asks each target what it offers** (#2981). The pairing list and the sign-up note reach certificate forms and bookings through their shared contract, and the registry builds each target once per request instead of once per reading.
 
 ### Security
 

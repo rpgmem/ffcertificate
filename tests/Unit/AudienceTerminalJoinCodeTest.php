@@ -97,6 +97,12 @@ class AudienceTerminalJoinCodeTest extends TestCase {
 			public function terminal_title( int $target_id ): string {
 				return 'Workshop ' . $target_id;
 			}
+			public function terminal_join_note( int $target_id ): string {
+				return '';
+			}
+			public function terminal_offered( int $now, int $days ): array {
+				return array();
+			}
 			public function terminal_join_form( int $target_id ): int {
 				return $this->join_form;
 			}

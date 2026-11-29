@@ -19,7 +19,6 @@ use FreeFormCertificate\Core\ClientIpResolver;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\IpAddress;
 use FreeFormCertificate\Core\TerminalTargetKey;
-use FreeFormCertificate\Frontend\CertificateFormTarget;
 use FreeFormCertificate\Security\GeofenceLocationRegistry;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -562,25 +561,29 @@ class AudienceTerminalRestController {
 				'full'         => $held >= $limit,
 			);
 		}
-		foreach ( CertificateFormTarget::offered( $now, AudienceTerminalPairing::DAYS_AHEAD ) as $form ) {
-			$key      = TerminalTargetKey::of( CertificateFormTarget::TYPE, $form['id'] );
-			$held     = count( AudienceTerminalReader::holding( $active, $key ) );
-			$names    = array_map( static fn( array $location ): string => (string) ( $location['name'] ?? '' ), GeofenceLocationRegistry::get_by_ids( $form['location_ids'] ) );
-			$events[] = array(
-				'id'           => $key,
-				'kind'         => 'form',
-				'description'  => $form['title'],
-				'place'        => implode( ', ', array_filter( $names ) ),
-				'place_id'     => 0,
-				'location_ids' => $form['location_ids'],
-				/* translators: 1: day, 2: opening time, 3: closing time */
-				'when'         => sprintf( __( '%1$s, %2$s–%3$s', 'ffcertificate' ), DateFormatter::format_date( $form['opens'] ), DateFormatter::format_time( $form['opens'] ), DateFormatter::format_time( $form['closes'] ) ),
-				'starts'       => $form['opens'],
-				'ends'         => $form['closes'],
-				'ends_time'    => DateFormatter::format_time( $form['closes'] ),
-				'terminals'    => $held,
-				'full'         => $held >= $limit,
-			);
+		// What other targets offer by GPS location: today, the certificate
+		// forms (#2900), read through their contract (#2981).
+		foreach ( AttendanceTargetRegistry::terminals() as $target ) {
+			foreach ( $target->terminal_offered( $now, AudienceTerminalPairing::DAYS_AHEAD ) as $offer ) {
+				$key      = TerminalTargetKey::of( $target->type(), $offer['id'] );
+				$held     = count( AudienceTerminalReader::holding( $active, $key ) );
+				$names    = array_map( static fn( array $location ): string => (string) ( $location['name'] ?? '' ), GeofenceLocationRegistry::get_by_ids( $offer['location_ids'] ) );
+				$events[] = array(
+					'id'           => $key,
+					'kind'         => 'form',
+					'description'  => $offer['title'],
+					'place'        => implode( ', ', array_filter( $names ) ),
+					'place_id'     => 0,
+					'location_ids' => $offer['location_ids'],
+					/* translators: 1: day, 2: opening time, 3: closing time */
+					'when'         => sprintf( __( '%1$s, %2$s–%3$s', 'ffcertificate' ), DateFormatter::format_date( $offer['opens'] ), DateFormatter::format_time( $offer['opens'] ), DateFormatter::format_time( $offer['closes'] ) ),
+					'starts'       => $offer['opens'],
+					'ends'         => $offer['closes'],
+					'ends_time'    => DateFormatter::format_time( $offer['closes'] ),
+					'terminals'    => $held,
+					'full'         => $held >= $limit,
+				);
+			}
 		}
 		usort( $events, static fn( array $a, array $b ): int => $a['starts'] <=> $b['starts'] );
 		return $events;

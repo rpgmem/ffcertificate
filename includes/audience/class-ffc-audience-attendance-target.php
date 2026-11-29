@@ -128,6 +128,34 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 	}
 
 	/**
+	 * Why the booking offers no on-site sign-up (#2968): no certificate form
+	 * is linked to it, which is what the sign-up is. A booking whose switch
+	 * is off by choice needs no note.
+	 *
+	 * @param int $target_id Booking id.
+	 * @return string
+	 */
+	public function terminal_join_note( int $target_id ): string {
+		$booking = AudienceBookingReader::get_by_id( $target_id );
+		if ( null === $booking || AudienceCheckinPolicy::join_form( $booking ) > 0 ) {
+			return '';
+		}
+		return __( 'No certificate form is linked to this event, so the terminal offers no sign-up for people without the app.', 'ffcertificate' );
+	}
+
+	/**
+	 * None: a booking is offered by its environment, with the place and the
+	 * hours the terminal module lists itself.
+	 *
+	 * @param int $now  Unix time.
+	 * @param int $days How many days ahead.
+	 * @return list<array{id: int, title: string, location_ids: list<string>, opens: int, closes: int}>
+	 */
+	public function terminal_offered( int $now, int $days ): array {
+		return array();
+	}
+
+	/**
 	 * Whether the booking counts a day only once the person checks out.
 	 *
 	 * @param int $target_id Booking id.

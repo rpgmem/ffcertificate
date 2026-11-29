@@ -472,6 +472,26 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertNotSame( '', $data['bookings'][0]['when'] );
 	}
 
+	/**
+	 * The plan explains a booking without sign-up through its target (#2981):
+	 * no linked form is said, a linked form or a missing booking says nothing,
+	 * and a form target never needs the note.
+	 */
+	public function test_the_join_note_is_the_targets_to_say(): void {
+		$day = gmdate( 'Y-m-d', time() + DAY_IN_SECONDS );
+		$this->booking( 21, $day );
+		$this->booking( 22, $day );
+		$this->bookings[22]->post_event_custom  = 1;
+		$this->bookings[22]->post_event_form_id = 900;
+		$target                                 = new \FreeFormCertificate\Audience\AudienceAttendanceTarget();
+
+		$this->assertStringContainsString( 'No certificate form is linked', $target->terminal_join_note( 21 ) );
+		$this->assertSame( '', $target->terminal_join_note( 22 ) );
+		$this->assertSame( '', $target->terminal_join_note( 999 ) );
+		$this->assertSame( '', ( new \FreeFormCertificate\Frontend\CertificateFormTarget() )->terminal_join_note( 900 ) );
+		$this->assertSame( array(), $target->terminal_offered( time(), 7 ), 'bookings are listed with their place by the terminal module' );
+	}
+
 	public function test_the_list_offers_certificate_forms_beside_events_in_time_order(): void {
 		$now = time();
 		Functions\when( 'wp_parse_args' )->alias( static fn( $args, $defaults ) => array_merge( $defaults, $args ) );
@@ -504,6 +524,9 @@ class AudienceTerminalPairingTest extends TestCase {
 				)
 				: ''
 		);
+
+		// The forms reach the list through their registered target (#2981).
+		\FreeFormCertificate\Core\AttendanceTargetRegistry::register( \FreeFormCertificate\Frontend\CertificateFormTarget::TYPE, static fn() => new \FreeFormCertificate\Frontend\CertificateFormTarget() );
 
 		$data = ( new AudienceTerminalRestController() )->list_bookings()->get_data();
 
@@ -916,6 +939,12 @@ class AudienceTerminalPairingTest extends TestCase {
 			}
 			public function terminal_title( int $target_id ): string {
 				return 'Form ' . $target_id;
+			}
+			public function terminal_join_note( int $target_id ): string {
+				return '';
+			}
+			public function terminal_offered( int $now, int $days ): array {
+				return array();
 			}
 			public function terminal_join_form( int $target_id ): int {
 				return 0;
@@ -1354,6 +1383,12 @@ class AudienceTerminalPairingTest extends TestCase {
 			}
 			public function terminal_title( int $target_id ): string {
 				return 'Form ' . $target_id;
+			}
+			public function terminal_join_note( int $target_id ): string {
+				return '';
+			}
+			public function terminal_offered( int $now, int $days ): array {
+				return array();
 			}
 			public function terminal_join_form( int $target_id ): int {
 				return 0;
