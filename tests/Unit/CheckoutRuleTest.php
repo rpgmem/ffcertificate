@@ -81,4 +81,23 @@ class CheckoutRuleTest extends TestCase {
 		$this->assertSame( 15, AudienceCheckoutPolicy::settings( $booking )['opens_before'] );
 		$this->assertFalse( AudienceCheckoutPolicy::required( (object) array() ), 'A booking from before the columns requires none.' );
 	}
+
+	/**
+	 * A check-out time typed by hand, for a booking and a form alike (#2981):
+	 * on the day given, in the site's timezone, and nothing that is not a time.
+	 */
+	public function test_a_typed_time_is_a_moment_on_its_day_in_the_site_timezone(): void {
+		\Brain\Monkey\setUp();
+		try {
+			\Brain\Monkey\Functions\when( 'wp_timezone' )->justReturn( new \DateTimeZone( 'America/Sao_Paulo' ) );
+
+			$this->assertSame( gmmktime( 14, 40, 0, 1, 15, 2027 ), CheckoutRule::moment( '2027-01-15', '11:40' ) );
+			$this->assertNull( CheckoutRule::moment( '2027-01-15', '24:00' ) );
+			$this->assertNull( CheckoutRule::moment( '2027-01-15', '9:40' ) );
+			$this->assertNull( CheckoutRule::moment( '15/01/2027', '11:40' ) );
+			$this->assertNull( CheckoutRule::moment( '2027-01-15', '' ) );
+		} finally {
+			\Brain\Monkey\tearDown();
+		}
+	}
 }

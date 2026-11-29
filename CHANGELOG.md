@@ -69,6 +69,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Operators set and record the check-out** (#2974). The Check-in tab of an event and the Terminal tab of a form switch on "Requires check-out" with a minimum stay (recommended) or a window at the end; the participant list shows pending check-outs and records one by hand, and closing check-in can record every pending check-out at a chosen time.
 - **The terminal's operator menu lists pending check-outs** (#2974). It names, by short name and check-in time, who still owes a check-out at each open event that requires one, with those who checked out folded under each event; the list is fetched on opening and dropped when the menu locks.
 - **On-site sign-up is a check-in when the event requires a check-out** (#2974). The form creates or reaches the account and issues no certificate: a stand-alone form issues it at the check-out, from what was typed (kept encrypted until then), and a booking's day waits on the check-out. The readings screen records a check-out by hand, with its time.
+- **A form's readings screen registers the check-out of everyone pending at once** (#2981), at one time on each person's check-in day, as an event's list does when check-in closes; anyone whose check-in comes later stays pending.
 
 ### Changed
 
@@ -102,6 +103,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - Inside the app, the device test no longer ends with a link back to the verification page; the app's own Back returns to Preferences (#2958).
 - The app's Reregistration screen no longer draws the date and search filter above a person's few campaigns; the site's dashboard keeps it (#2966).
 - **The terminal asks each target what it offers** (#2981). The pairing list and the sign-up note reach certificate forms and bookings through their shared contract, and the registry builds each target once per request instead of once per reading.
+- A check-out time typed by hand is read by one parser for bookings and forms, and a form's check-out by hand carries the short name the terminal shows (#2981).
 
 ### Security
 

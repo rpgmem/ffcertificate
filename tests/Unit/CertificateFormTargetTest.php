@@ -766,6 +766,7 @@ class CertificateFormTargetTest extends TestCase {
 
 		$out = $this->target()->check_out_by_hand( self::FORM, self::USER, self::NOW + 600, 9 );
 		$this->assertSame( TerminalVerdict::RECORDED, $out['status'], 'the operator\'s time stands in for the minimum stay' );
+		$this->assertSame( 'maria S.', $out['name'] ?? null, 'the short name a reading carries at the terminal (#2981)' );
 		$this->assertCount( 1, $this->saved );
 		$this->assertSame( self::NOW + 600, CertificateTerminalReadingRepository::for_person( self::FORM, self::USER )['checked_out_at'] );
 		$log = $this->logged( 'terminal_checked_out' );
@@ -773,6 +774,34 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertSame( 9, $log[0]['context']['marked_by'] );
 
 		$this->assertSame( 'ffc_checkout_not_pending', $this->target()->check_out_by_hand( self::FORM, self::USER, self::NOW + 700, 9 )['code'], 'once' );
+	}
+
+	/**
+	 * Everyone still pending at once (#2981): each at the typed time on their
+	 * own check-in day, and a time before someone's check-in left for them
+	 * alone.
+	 */
+	public function test_the_operator_checks_out_everyone_pending_at_one_time(): void {
+		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array(
+			'enabled'           => '1',
+			'checkout'          => '1',
+			'checkout_rule'     => 'stay',
+			'checkout_min_stay' => '60',
+		);
+		$this->target()->terminal_read( self::FORM, $this->reading() );
+		$late            = $this->reading();
+		$late['at']      = self::NOW + 1800;
+		$late['user_id'] = self::USER + 1;
+		$this->target()->terminal_read( self::FORM, $late );
+		$time = gmdate( 'H:i', self::NOW + 900 );
+
+		$tally = $this->target()->check_out_pending_by_hand( self::FORM, $time, 9 );
+
+		$this->assertSame( array( 'done' => 1, 'left' => 1 ), $tally, 'the time comes before the second check-in' );
+		$this->assertSame( strtotime( gmdate( 'Y-m-d', self::NOW ) . ' ' . $time . ' UTC' ), CertificateTerminalReadingRepository::for_person( self::FORM, self::USER )['checked_out_at'] );
+		$this->assertNull( CertificateTerminalReadingRepository::for_person( self::FORM, self::USER + 1 )['checked_out_at'] );
+		$this->assertSame( array( 'done' => 0, 'left' => 1 ), $this->target()->check_out_pending_by_hand( self::FORM, $time, 9 ), 'a second run finds only who is left' );
+		$this->assertSame( array( 'done' => 0, 'left' => 0 ), $this->target()->check_out_pending_by_hand( self::FORM + 1, $time, 9 ), 'another form owes nothing' );
 	}
 
 	public function test_a_check_out_after_the_form_closes_is_refused(): void {
@@ -1267,6 +1296,15 @@ class CertificateFormTargetTest extends TestCase {
 					foreach ( $this->rows as $row ) {
 						if ( (int) $row['form_id'] === (int) $m[1] && (int) $row['read_at'] >= (int) $m[2] && (int) $row['read_at'] <= (int) $m[3]
 							&& ( $row['result'] === $m[4] || null !== ( $row['checked_out_at'] ?? null ) ) ) {
+							$out[] = $row;
+						}
+					}
+					return $out;
+				}
+				// Everyone still owed a check-out on a form (#2981).
+				if ( 1 === preg_match( '/form_id = (\d+) AND result = \'(\w+)\' AND checked_out_at IS NULL AND user_id IS NOT NULL/', $sql, $m ) ) {
+					foreach ( $this->rows as $row ) {
+						if ( (int) $row['form_id'] === (int) $m[1] && $row['result'] === $m[2] && null === ( $row['checked_out_at'] ?? null ) && null !== ( $row['user_id'] ?? null ) ) {
 							$out[] = $row;
 						}
 					}

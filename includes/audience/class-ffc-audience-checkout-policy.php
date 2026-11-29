@@ -112,22 +112,6 @@ final class AudienceCheckoutPolicy {
 	}
 
 	/**
-	 * A time of day an operator typed, as a moment on one day in the site's
-	 * timezone, or null when it is not a time.
-	 *
-	 * @param string $date Day (Y-m-d).
-	 * @param string $time `H:i`.
-	 * @return int|null
-	 */
-	public static function moment( string $date, string $time ): ?int {
-		if ( 1 !== preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $time ) || 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
-			return null;
-		}
-		$moment = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i', $date . ' ' . $time, wp_timezone() );
-		return false === $moment ? null : $moment->getTimestamp();
-	}
-
-	/**
 	 * When the check-out opens for a person on one day.
 	 *
 	 * @param object $booking       Booking row.

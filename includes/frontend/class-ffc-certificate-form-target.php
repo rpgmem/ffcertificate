@@ -1167,6 +1167,34 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	}
 
 	/**
+	 * Record the check-out of everyone still pending on a form, at one time
+	 * of day on each person's own check-in day (#2981), each as
+	 * {@see self::check_out_by_hand()} does it.
+	 *
+	 * @param int    $form_id  Form id.
+	 * @param string $time     `H:i`.
+	 * @param int    $operator Who recorded it.
+	 * @return array{done: int, left: int} How many were recorded, and how many could not take that time.
+	 */
+	public function check_out_pending_by_hand( int $form_id, string $time, int $operator ): array {
+		$done = 0;
+		$left = 0;
+		foreach ( CertificateTerminalReadingRepository::pending_checkouts( $form_id ) as $reading ) {
+			$at      = CheckoutRule::moment( (string) wp_date( 'Y-m-d', $reading['read_at'] ), $time );
+			$verdict = null === $at || null === $reading['user_id'] ? null : $this->check_out_by_hand( $form_id, $reading['user_id'], $at, $operator );
+			if ( null !== $verdict && TerminalVerdict::REFUSED !== $verdict['status'] ) {
+				++$done;
+			} else {
+				++$left;
+			}
+		}
+		return array(
+			'done' => $done,
+			'left' => $left,
+		);
+	}
+
+	/**
 	 * Record by hand the check-out of a person whose reading waits on one
 	 * (#2974), at a time the operator gives, and issue the certificate as
 	 * the terminal would. The operator's judgment stands in for the rule,
@@ -1203,7 +1231,8 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		$user         = get_userdata( $user_id );
 		$reading      = array(
 			'user_id'     => $user_id,
-			'name'        => $user instanceof \WP_User ? (string) $user->display_name : '',
+			// The short name a reading carries at the terminal (#2981).
+			'name'        => $user instanceof \WP_User ? \FreeFormCertificate\Core\ShortName::of( $user ) : '',
 			'ticket'      => false,
 			'at'          => $at,
 			'terminal_id' => $previous['terminal_id'],
