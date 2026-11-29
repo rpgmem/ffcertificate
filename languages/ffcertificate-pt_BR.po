@@ -38133,8 +38133,8 @@ msgid "Opens only from the terminal"
 msgstr "Abre somente pelo totem"
 
 #: includes/admin/class-ffc-form-editor-terminal-metabox.php
-msgid "Place the form on a published page: it is where the phone is sent."
-msgstr "Coloque o formulário em uma página publicada: é para ela que o celular é enviado."
+msgid "The form sits on no page, so the phone opens it on the Event Sign-up page the plugin manages."
+msgstr "O formulário não está em nenhuma página, então o celular o abre na página Cadastro no evento, gerenciada pelo plugin."
 
 #: includes/admin/class-ffc-form-editor-terminal-metabox.php
 msgid "Sign-up at the event"
@@ -38197,10 +38197,6 @@ msgid "No certificate form is linked to this event, so the terminal offers no si
 msgstr "Nenhum formulário de certificado está vinculado a este evento, então o totem não oferece cadastro para quem não tem o app."
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
-msgid "Place the linked certificate form on a published page: it is where the phone is sent."
-msgstr "Coloque o formulário de certificado vinculado em uma página publicada: é para ela que o celular é enviado."
-
-#: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "The linked certificate form needs a CPF/RF field and an e-mail field: they are what the account is made from."
 msgstr "O formulário de certificado vinculado precisa de um campo de CPF/RF e de um campo de e-mail: é deles que a conta é criada."
 
@@ -38209,8 +38205,8 @@ msgid "The terminal also shows a code for people without the app: their phone op
 msgstr "O totem também mostra um código para quem não tem o app: o celular abre o formulário de certificado vinculado, e o envio cria a conta, registra a presença e inscreve a pessoa no evento se ela não estava inscrita."
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "Accepts on-site sign-up, under the terminal path and off by default, lets a person without the app sign up from the terminal's code: their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking. The switch stays locked, with the reason, until that form exists, asks for a CPF/RF and an e-mail and sits on a published page; the terminal's operator menu also says when an event has no linked form."
-msgstr "Aceita cadastro no local, sob o caminho do totem e desligado por padrão, permite que quem não tem o app se cadastre pelo código do totem: o celular abre o formulário de certificado vinculado na aba Formulário pós-evento, e o envio cria a conta, registra a presença e inscreve a pessoa se ela não estava no agendamento. A chave fica travada, com o motivo, até que esse formulário exista, peça CPF/RF e e-mail e esteja em uma página publicada; o menu do operador do totem também avisa quando um evento não tem formulário vinculado."
+msgid "Accepts on-site sign-up, under the terminal path and off by default, lets a person without the app sign up from the terminal's code: their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking. The switch stays locked, with the reason, until that form exists and asks for a CPF/RF and an e-mail; a form on no page opens on the Event Sign-up page the plugin manages; the terminal's operator menu also says when an event has no linked form."
+msgstr "Aceita cadastro no local, sob o caminho do totem e desligado por padrão, permite que quem não tem o app se cadastre pelo código do totem: o celular abre o formulário de certificado vinculado na aba Formulário pós-evento, e o envio cria a conta, registra a presença e inscreve a pessoa se ela não estava no agendamento. A chave fica travada, com o motivo, até que esse formulário exista e peça CPF/RF e e-mail; um formulário que não está em nenhuma página abre na página Cadastro no evento, gerenciada pelo plugin; o menu do operador do totem também avisa quando um evento não tem formulário vinculado."
 
 #: includes/admin/class-ffc-submissions-list.php
 msgid "Any"
@@ -38229,8 +38225,8 @@ msgid "Signed up at the event"
 msgstr "Cadastrou-se no evento"
 
 #: includes/settings/views/documentation/forms-terminal.php
-msgid "The form must ask for a CPF/RF and an e-mail and sit on a published page; the tab says what is missing. Opens only from the terminal hides the form from anyone who arrives without the code. A certificate issued this way is marked Terminal in the submissions list, the readings screen shows it as Signed up at the event, and the activity log records it; to undo one, move the submission to the trash."
-msgstr "O formulário precisa pedir CPF/RF e e-mail e estar em uma página publicada; a aba diz o que falta. Abre somente pelo totem esconde o formulário de quem chega sem o código. Um certificado emitido assim aparece marcado como Terminal na lista de submissões, a tela de leituras o mostra como Cadastrou-se no evento e ele fica no registro de atividades; para desfazer, mova a submissão para a lixeira."
+msgid "The form must ask for a CPF/RF and an e-mail; the tab says what is missing. A form on a published page of its own sends the phone there; any other form opens on the Event Sign-up page the plugin manages, which shows a form only to a phone that came from the terminal's code. Opens only from the terminal hides the form from anyone who arrives without the code. A certificate issued this way is marked Terminal in the submissions list, the readings screen shows it as Signed up at the event, and the activity log records it; to undo one, move the submission to the trash."
+msgstr "O formulário precisa pedir CPF/RF e e-mail; a aba diz o que falta. Um formulário com página publicada própria envia o celular para ela; qualquer outro abre na página Cadastro no evento, gerenciada pelo plugin, que só mostra um formulário ao celular que veio do código do totem. Abre somente pelo totem esconde o formulário de quem chega sem o código. Um certificado emitido assim aparece marcado como Terminal na lista de submissões, a tela de leituras o mostra como Cadastrou-se no evento e ele fica no registro de atividades; para desfazer, mova a submissão para a lixeira."
 
 #: includes/settings/views/documentation/forms-terminal.php
 msgid "With Accepts on-site sign-up on, the terminal also offers a code to people without the app, under \"I don't have the app\". Their phone reads it and opens this form on its page, with a pass that lasts 15 minutes. The form adds a password and its confirmation, and submitting it issues the certificate as usual: the form's own limits, area and hours still apply. A new account takes the chosen password and is signed in, with no \"set your password\" e-mail; an account that already exists for the CPF/RF or the e-mail keeps its password, and its owner receives a link to set a new one, at most once a day. The result leads to the certificate in the app; the certificate e-mail follows the form's own setting."
@@ -38628,3 +38624,19 @@ msgstr "Este totem foi pareado antes de poder provar que é ele mesmo. Pareie-o 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "At pairing the terminal's browser also makes a key that cannot be copied out of it and registers its public half, and every request the terminal makes is signed with it, with the site's time and a single-use number. A token copied from the tablet therefore works nowhere else, a captured request cannot be sent again, and a terminal whose key is lost (site data cleared, another browser) keeps its unsent readings and asks to be paired again."
 msgstr "No pareamento, o navegador do totem também cria uma chave que não pode ser copiada para fora dele e registra a metade pública, e cada requisição do totem é assinada com ela, com a hora do site e um número de uso único. Assim, um token copiado do tablet não funciona em nenhum outro lugar, uma requisição capturada não pode ser reenviada, e um totem que perde a chave (dados do site apagados, outro navegador) guarda as leituras não enviadas e pede para ser pareado de novo."
+
+#: includes/frontend/class-ffc-event-sign-up-page.php
+msgid "Event Sign-up"
+msgstr "Cadastro no evento"
+
+#: includes/frontend/class-ffc-event-sign-up-page.php
+msgid "This sign-up opens from the code on the event's terminal: read it with your phone's camera."
+msgstr "Este cadastro abre pelo código do totem do evento: leia-o com a câmera do celular."
+
+#: includes/settings/views/documentation/reference-shortcodes.php
+msgid "Shows the certificate form a terminal's on-site sign-up code names, on the Event Sign-up page the plugin manages; without the code it shows only a notice. It takes no attributes and is not meant for a page of your own."
+msgstr "Mostra o formulário de certificado indicado pelo código de cadastro no local do totem, na página Cadastro no evento que o plugin gerencia; sem o código, mostra só um aviso. Não aceita atributos e não é para uma página sua."
+
+#: includes/settings/views/documentation/reference-shortcodes.php
+msgid "A third page, Event Sign-up at /event-sign-up holding [ffc_event_sign_up], is created the first time a terminal offers on-site sign-up for a form that sits on no page of its own, and again if it is deleted or unpublished. Search engines are told not to index it, it is left out of the sitemap and it is never cached."
+msgstr "Uma terceira página, Cadastro no evento em /event-sign-up, com [ffc_event_sign_up], é criada na primeira vez que um totem oferece cadastro no local para um formulário que não está em nenhuma página própria, e de novo se for excluída ou despublicada. Os buscadores são avisados para não indexá-la, ela fica fora do sitemap e nunca é guardada em cache."

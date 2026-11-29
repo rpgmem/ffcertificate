@@ -396,10 +396,25 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertNull( $page(), 'no CPF/RF, no account' );
 		$this->meta[ self::FORM ]['_ffc_form_fields'] = $fields;
 
+		// A form on no published page opens on the plugin's Event Sign-up
+		// page (#3005), made the first time it is needed.
 		Functions\when( 'get_post_status' )->justReturn( 'draft' );
 		Functions\when( 'set_transient' )->justReturn( true );
 		Functions\when( 'get_posts' )->justReturn( array() );
-		$this->assertNull( $page(), 'a form on no published page' );
+		Functions\when( 'get_page_by_path' )->justReturn( null );
+		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'wp_insert_post' )->justReturn( 501 );
+		Functions\when( 'update_post_meta' )->justReturn( true );
+		Functions\when( 'update_option' )->justReturn( true );
+		Functions\when( 'get_permalink' )->alias( static fn( $id ) => 'https://example.com/?page_id=' . $id );
+		$this->assertSame(
+			array(
+				'form_id' => self::FORM,
+				'url'     => 'https://example.com/?page_id=501',
+			),
+			$page(),
+			'a form on no published page'
+		);
 
 		$this->meta[ self::FORM ]['_ffc_form_config'][ CertificateFormTarget::CONFIG_KEY ] = array( 'enabled' => '', 'join' => '1', 'only' => '1' );
 		$this->assertFalse( CertificateFormTarget::opens_only_from_terminal( self::FORM ), 'a form the terminal does not serve stays open on the site' );

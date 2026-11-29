@@ -16,6 +16,7 @@ return array(
 	'DashboardShortcodeTest.php' => 1,
 	'EncryptionKeyHealthNoticeTest.php' => 1,
 	'EncryptionTest.php' => 9,
+	'EventSignUpPageTest.php' => 1,
 	'FormCacheThirdPartyPurgeTest.php' => 7,
 	'IdentityIndexBackfillMigrationStrategyTest.php' => 1,
 	'KeyRotationMigrationStrategyTest.php' => 1,

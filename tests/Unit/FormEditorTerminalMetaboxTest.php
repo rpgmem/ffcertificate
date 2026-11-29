@@ -181,7 +181,7 @@ class FormEditorTerminalMetaboxTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/id="ffc_terminal_join"/', $html );
 		$this->assertDoesNotMatchRegularExpression( '/id="ffc_terminal_join"[^>]*checked/', $html, 'off by default' );
 		$this->assertDoesNotMatchRegularExpression( '/id="ffc_terminal_only"[^>]*checked/', $html, 'off by default' );
-		$this->assertStringContainsString( 'Place the form on a published page', $html );
+		$this->assertStringContainsString( 'The form sits on no page, so the phone opens it on the Event Sign-up page', $html );
 		$this->assertStringNotContainsString( 'The form needs a CPF/RF field', $html );
 
 		$this->meta['_ffc_form_fields'] = array_slice( $this->meta['_ffc_form_fields'], 0, 2 );
