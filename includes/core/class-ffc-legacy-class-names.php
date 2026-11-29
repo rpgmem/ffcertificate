@@ -44,8 +44,8 @@ final class LegacyClassNames {
 	 * @var array<string, string>
 	 */
 	public const MAP = array(
-		'FreeFormCertificate\\Admin\\AdminUI'                   => 'FreeFormCertificate\\Core\\AdminUI',
-		'FreeFormCertificate\\API\\ReadRateLimitGuardTrait'     => 'FreeFormCertificate\\Security\\ReadRateLimitGuardTrait',
+		'FreeFormCertificate\\Admin\\AdminUI' => 'FreeFormCertificate\\Core\\AdminUI',
+		'FreeFormCertificate\\API\\ReadRateLimitGuardTrait' => 'FreeFormCertificate\\Security\\ReadRateLimitGuardTrait',
 		'FreeFormCertificate\\SelfScheduling\\CalendarSessions' => 'FreeFormCertificate\\Scheduling\\CalendarSessions',
 	);
 
