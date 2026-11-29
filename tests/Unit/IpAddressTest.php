@@ -141,6 +141,18 @@ class IpAddressTest extends TestCase {
 		$this->assertNotSame( IpAddress::fingerprint( '203.0.113.7' ), IpAddress::fingerprint( '203.0.113.8' ) );
 	}
 
+	public function test_a_network_fingerprint_names_the_network_not_the_address(): void {
+		$net = IpAddress::network_fingerprint( '203.0.113.7' );
+		$this->assertMatchesRegularExpression( '/^[0-9a-f]{16}$/', $net );
+		$this->assertSame( $net, IpAddress::network_fingerprint( '203.0.113.200' ), 'one /24' );
+		$this->assertSame( $net, IpAddress::network_fingerprint( '::ffff:203.0.113.9' ) );
+		$this->assertNotSame( $net, IpAddress::network_fingerprint( '203.0.114.7' ) );
+		$this->assertSame( IpAddress::network_fingerprint( '2804:14c:1:2::1' ), IpAddress::network_fingerprint( '2804:14c:1:ffff::9' ), 'one /48' );
+		$this->assertNotSame( IpAddress::network_fingerprint( '2804:14c:1:2::1' ), IpAddress::network_fingerprint( '2804:14c:2:2::1' ) );
+		$this->assertSame( '', IpAddress::network_fingerprint( 'unknown' ) );
+		$this->assertNotSame( substr( IpAddress::fingerprint( '203.0.113.7' ), 0, 16 ), $net );
+	}
+
 	public function test_a_fingerprint_is_keyed_not_a_plain_digest_of_the_address(): void {
 		$fingerprint = IpAddress::fingerprint( '203.0.113.7' );
 

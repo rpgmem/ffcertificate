@@ -224,6 +224,10 @@ final class FakeTerminalTables extends \wpdb {
 					'previous_token_hash' => null,
 					'token_rotated_at'    => null,
 					'ended_reason'        => '',
+					'network_hash'        => null,
+					'network_changed_at'  => null,
+					'network_switches'    => 0,
+					'network_alert_at'    => null,
 				),
 				$data
 			);
@@ -266,6 +270,16 @@ final class FakeTerminalTables extends \wpdb {
 			}
 			$this->terminals[ (int) $args[3] ]['revoked_at']   = (int) $args[1];
 			$this->terminals[ (int) $args[3] ]['ended_reason'] = $args[2];
+			return 1;
+		}
+		if ( 0 === strpos( $query, 'UPDATE %i SET network_hash = %s, network_changed_at = %d, network_switches = %d, network_alert_at = %d WHERE id = %d' ) ) {
+			if ( ! isset( $this->terminals[ (int) $args[5] ] ) ) {
+				return 0;
+			}
+			$this->terminals[ (int) $args[5] ]['network_hash']       = $args[1];
+			$this->terminals[ (int) $args[5] ]['network_changed_at'] = (int) $args[2];
+			$this->terminals[ (int) $args[5] ]['network_switches']   = (int) $args[3];
+			$this->terminals[ (int) $args[5] ]['network_alert_at']   = (int) $args[4];
 			return 1;
 		}
 		if ( 0 === strpos( $query, 'UPDATE %i SET next_token_hash = %s WHERE id = %d AND token_hash = %s AND revoked_at IS NULL' ) ) {

@@ -173,6 +173,31 @@ class AudienceTerminalWriter {
 	}
 
 	/**
+	 * Record the network a terminal called from (#3000).
+	 *
+	 * @param int      $id         Terminal id.
+	 * @param string   $hash       Keyed hash of its network.
+	 * @param int|null $changed_at When it last changed network.
+	 * @param int      $switches   Changes in a row, each soon after the one before.
+	 * @param int|null $alert_at   When the screen was last told.
+	 * @return bool
+	 */
+	public static function note_network( int $id, string $hash, ?int $changed_at, int $switches, ?int $alert_at ): bool {
+		$wpdb = self::db();
+		return self::run(
+			$wpdb->prepare(
+				'UPDATE %i SET network_hash = %s, network_changed_at = %d, network_switches = %d, network_alert_at = %d WHERE id = %d',
+				AudienceTerminalReader::terminals_table(),
+				$hash,
+				(int) $changed_at,
+				$switches,
+				(int) $alert_at,
+				$id
+			)
+		) > 0;
+	}
+
+	/**
 	 * Offer a terminal its next token (#3000), while it still calls with the
 	 * one the offer is made for.
 	 *

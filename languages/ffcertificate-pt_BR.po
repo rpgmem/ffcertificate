@@ -38662,3 +38662,77 @@ msgstr "Este totem foi encerrado porque o token dele foi usado de dois lugares. 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Every six hours the site gives the terminal a new token, which it keeps at once; the old one works until the new one is first used, and for two more minutes. A request that later comes with the old token and is signed with the terminal's key can only come from a copy of the tablet: the terminal is ended, the activity log records it, and Scheduling → Terminals says so above the list. Pair the tablet again once you have checked it."
 msgstr "A cada seis horas o site entrega ao totem um token novo, que ele guarda na hora; o antigo vale até o novo ser usado pela primeira vez, e por mais dois minutos. Uma requisição que chegue depois com o token antigo e assinada com a chave do totem só pode vir de uma cópia do tablet: o totem é encerrado, o registro de atividades anota e Agendamento → Terminais avisa acima da lista. Pareie o tablet de novo depois de verificá-lo."
+
+#. translators: 1: terminal name, 2: date and time
+#: includes/audience/class-ffc-audience-admin-terminals.php
+#, php-format
+msgid "%1$s kept switching between networks around %2$s, each change within minutes of the one before. A tablet on a weak Wi-Fi can do this; two copies of the same terminal do it too. If the tablet stayed on one network, revoke it and pair it again."
+msgstr "%1$s ficou trocando de rede por volta de %2$s, cada troca poucos minutos depois da anterior. Um tablet num Wi-Fi fraco pode fazer isso; duas cópias do mesmo terminal também fazem. Se o tablet ficou numa rede só, revogue-o e pareie-o de novo."
+
+#: templates/admin/audience/checkin-tab.php
+msgid "A terminal that follows a place lasts"
+msgstr "Um terminal que segue um local dura"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A terminal that follows a place moves its end forward each time it follows the place, but never past the lifetime set on Scheduling → Settings → Check-in (7, 14, 28, 56 or 91 days, 28 by default), counted from its pairing; it is then paired again."
+msgstr "Um terminal que segue um local adia o próprio fim cada vez que acompanha o local, mas nunca além da duração definida em Agendamento → Configurações → Check-in (7, 14, 28, 56 ou 91 dias, 28 por padrão), contada a partir do pareamento; depois disso, ele é pareado de novo."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Connect it to a network of its own, apart from the one visitors use."
+msgstr "Conecte-o a uma rede própria, separada da que os visitantes usam."
+
+#: templates/admin/audience/checkin-tab.php
+msgid "Counted from its pairing; it is then paired again."
+msgstr "Contado a partir do pareamento; depois disso, ele é pareado de novo."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Fix it in a locked mount that leaves no USB port within reach; a keyboard-wedge reader connects inside the mount or by Bluetooth."
+msgstr "Prenda-o num suporte trancado que não deixe nenhuma porta USB ao alcance; o leitor que funciona como teclado se conecta dentro do suporte ou por Bluetooth."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Keep the bootloader locked and the storage encrypted, as a tablet ships."
+msgstr "Mantenha o bootloader bloqueado e o armazenamento criptografado, como o tablet vem de fábrica."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Leave automatic updates on, for the system and for the browser."
+msgstr "Deixe as atualizações automáticas ligadas, do sistema e do navegador."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Opening the operator menu with an operator QR code is written to the activity log in that operator's name, as is each change made there: events added or removed, a place followed, the terminal ended."
+msgstr "Abrir o menu do operador com um QR de operador fica no registro de atividades em nome desse operador, assim como cada mudança feita ali: eventos adicionados ou removidos, um local seguido, o terminal encerrado."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Preparing the terminal's tablet"
+msgstr "Preparando o tablet do terminal"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Put a label on it with the terminal's name, the one Scheduling → Terminals shows, so a revoked or replaced tablet is easy to find."
+msgstr "Cole nele uma etiqueta com o nome do terminal, o que aparece em Agendamento → Terminais, para achar fácil um tablet revogado ou substituído."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Run it in the device's dedicated mode (kiosk mode or a managed device), or at least Screen pinning on Android or Guided Access on iPad, with a PIN to leave it."
+msgstr "Use-o no modo dedicado do aparelho (modo quiosque ou aparelho gerenciado) ou, no mínimo, com a Fixação de tela no Android ou o Acesso Guiado no iPad, com um PIN para sair."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Sign in with no personal account, and turn cloud backup off, so the browser's data is never copied elsewhere."
+msgstr "Não entre com nenhuma conta pessoal e desligue o backup na nuvem, para que os dados do navegador nunca sejam copiados para outro lugar."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Terminal Alternating Between Networks"
+msgstr "Terminal alternando entre redes"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Terminal Menu Unlocked"
+msgstr "Menu do terminal desbloqueado"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The site notes which network each request comes from, as a keyed hash of the address's range and never the address. A terminal that switches networks three times or more, each change within 15 minutes of the one before, is written to the activity log and shown above the list on Scheduling → Terminals for a day: a weak Wi-Fi can do this, and so can two copies of the same terminal. Nothing is ended on its own."
+msgstr "O site anota de qual rede vem cada requisição, como um hash com chave da faixa do endereço, e nunca o endereço. Um terminal que troca de rede três vezes ou mais, cada troca até 15 minutos depois da anterior, vai para o registro de atividades e aparece acima da lista em Agendamento → Terminais por um dia: um Wi-Fi fraco pode fazer isso, e duas cópias do mesmo terminal também. Nada é encerrado sozinho."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The terminal's key cannot be copied out of the browser, but whoever handles an unlocked tablet can still use it. Before an event, prepare the tablet once:"
+msgstr "A chave do terminal não pode ser copiada para fora do navegador, mas quem pega um tablet desbloqueado ainda consegue usá-lo. Antes de um evento, prepare o tablet uma vez:"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Turn off developer options and USB debugging, and the installation of apps from unknown sources."
+msgstr "Desligue as opções do desenvolvedor e a depuração USB, e a instalação de aplicativos de fontes desconhecidas."

@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '30';
+	public const SCHEMA_REVISION = '31';
 
 	/**
 	 * Option holding the revision last applied.
@@ -652,6 +652,10 @@ class AudienceActivator {
             previous_token_hash char(64) DEFAULT NULL,
             token_rotated_at bigint(20) unsigned DEFAULT NULL,
             ended_reason varchar(32) NOT NULL DEFAULT '',
+            network_hash char(16) DEFAULT NULL,
+            network_changed_at bigint(20) unsigned DEFAULT NULL,
+            network_switches smallint(5) unsigned NOT NULL DEFAULT 0,
+            network_alert_at bigint(20) unsigned DEFAULT NULL,
             revoked_at bigint(20) unsigned DEFAULT NULL,
             revoked_by bigint(20) unsigned DEFAULT NULL,
             PRIMARY KEY (id),
@@ -1256,10 +1260,16 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'previous_token_hash', 'char(64) DEFAULT NULL', 'next_token_hash' );
 		self::add_column_if_missing( $table_name, 'token_rotated_at', 'bigint(20) unsigned DEFAULT NULL', 'previous_token_hash' );
 		self::add_column_if_missing( $table_name, 'ended_reason', "varchar(32) NOT NULL DEFAULT ''", 'token_rotated_at' );
+		// The network the terminal last called from, as a keyed hash, and how
+		// often it alternated between networks, for the Terminals screen (#3000).
+		self::add_column_if_missing( $table_name, 'network_hash', 'char(16) DEFAULT NULL', 'ended_reason' );
+		self::add_column_if_missing( $table_name, 'network_changed_at', 'bigint(20) unsigned DEFAULT NULL', 'network_hash' );
+		self::add_column_if_missing( $table_name, 'network_switches', 'smallint(5) unsigned NOT NULL DEFAULT 0', 'network_changed_at' );
+		self::add_column_if_missing( $table_name, 'network_alert_at', 'bigint(20) unsigned DEFAULT NULL', 'network_switches' );
 		self::add_index_if_missing( $table_name, 'idx_next_token', '(next_token_hash)' );
 		self::add_index_if_missing( $table_name, 'idx_previous_token', '(previous_token_hash)' );
 
-		return self::has_columns( $table_name, array( 'removed', 'queued', 'readings', 'auto_end_hours', 'refused_after_revocation', 'location_id', 'join_public_key', 'join_key_at', 'next_token_hash', 'previous_token_hash', 'token_rotated_at', 'ended_reason' ) );
+		return self::has_columns( $table_name, array( 'removed', 'queued', 'readings', 'auto_end_hours', 'refused_after_revocation', 'location_id', 'join_public_key', 'join_key_at', 'next_token_hash', 'previous_token_hash', 'token_rotated_at', 'ended_reason', 'network_hash', 'network_changed_at', 'network_switches', 'network_alert_at' ) );
 	}
 
 	/**

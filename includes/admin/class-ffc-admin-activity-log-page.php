@@ -389,6 +389,8 @@ class AdminActivityLogPage {
 			'terminal_pairing_locked'                      => __( 'Terminal Pairing Locked Out', 'ffcertificate' ),
 			'terminal_revoked'                             => __( 'Terminal Ended', 'ffcertificate' ),
 			'terminal_token_reused'                        => __( 'Terminal Token Used Twice', 'ffcertificate' ),
+			'terminal_networks_alternating'                => __( 'Terminal Alternating Between Networks', 'ffcertificate' ),
+			'terminal_menu_unlocked'                       => __( 'Terminal Menu Unlocked', 'ffcertificate' ),
 			'terminal_readings_refused'                    => __( 'Terminal Readings Refused on Sync', 'ffcertificate' ),
 			'terminal_events_changed'                      => __( 'Terminal Events Changed', 'ffcertificate' ),
 			'terminal_certificate_issued'                  => __( 'Certificate Issued at the Terminal', 'ffcertificate' ),

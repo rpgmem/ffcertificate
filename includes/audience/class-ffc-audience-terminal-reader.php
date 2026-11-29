@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Read operations for terminals and the pairing codes that create them.
  *
- * @phpstan-type TerminalRow array{id: int, token_hash: string, device_hash: string, label: string, targets: list<int|string>, removed: array<int|string, int>, paired_by: int|null, paired_at: int, expires_at: int, last_seen_at: int|null, queued: int, readings: int, auto_end_hours: int|null, refused_after_revocation: int, location_id: string, join_public_key: string, join_key_at: int|null, next_token_hash: string|null, previous_token_hash: string|null, token_rotated_at: int|null, ended_reason: string, revoked_at: int|null, revoked_by: int|null}
+ * @phpstan-type TerminalRow array{id: int, token_hash: string, device_hash: string, label: string, targets: list<int|string>, removed: array<int|string, int>, paired_by: int|null, paired_at: int, expires_at: int, last_seen_at: int|null, queued: int, readings: int, auto_end_hours: int|null, refused_after_revocation: int, location_id: string, join_public_key: string, join_key_at: int|null, next_token_hash: string|null, previous_token_hash: string|null, token_rotated_at: int|null, ended_reason: string, network_hash: string|null, network_changed_at: int|null, network_switches: int, network_alert_at: int|null, revoked_at: int|null, revoked_by: int|null}
  * @phpstan-type PairingRow array{id: int, code_hash: string, targets: list<int|string>, label: string, created_by: int|null, created_at: int, expires_at: int, used_at: int|null, terminal_id: int|null, auto_end_hours: int|null, location_id: string}
  *
  * @since 7.0.0
@@ -251,6 +251,11 @@ class AudienceTerminalReader {
 			'token_rotated_at'         => self::nullable_int( $row, 'token_rotated_at' ),
 			// Why the site ended the terminal itself, '' otherwise (#3000).
 			'ended_reason'             => ArrayValue::string( $row, 'ended_reason' ),
+			// The network it last called from, keyed, and how often it alternated (#3000).
+			'network_hash'             => self::nullable_string( $row, 'network_hash' ),
+			'network_changed_at'       => self::nullable_int( $row, 'network_changed_at' ),
+			'network_switches'         => ArrayValue::int( $row, 'network_switches' ),
+			'network_alert_at'         => self::nullable_int( $row, 'network_alert_at' ),
 			'revoked_at'               => self::nullable_int( $row, 'revoked_at' ),
 			'revoked_by'               => self::nullable_int( $row, 'revoked_by' ),
 		);
