@@ -36,6 +36,8 @@ final class FileNamingTest extends TestCase {
 
 	private const ROOT = __DIR__ . '/../../includes';
 
+	private const TESTS = __DIR__ . '/..';
+
 	/**
 	 * Every non-view PHP file declares exactly one class, trait, interface or
 	 * enum, and the autoloader resolves that declaration to the file itself.
@@ -131,6 +133,45 @@ final class FileNamingTest extends TestCase {
 
 	private static function names_a_class_file( string $literal ): bool {
 		return 1 === preg_match( '#(?:^[\'"]|/)(?:class|interface)-ffc-[a-z0-9-]+\.php[\'"]$#', $literal );
+	}
+
+	/**
+	 * Every PHP file under `tests/` declares a class, trait or interface
+	 * named after the file. PHPUnit runs a test class whose name does not
+	 * match its file, so a mismatch fails nothing on its own: one ran for
+	 * releases as `RecruitmentRecruitmentAdjutancyRepositoryTest` (#2992).
+	 * A file may also declare helpers (a stub, a spy) beside that class.
+	 * `bootstrap.php` and the data under `fixtures/` declare nothing.
+	 */
+	public function test_every_test_file_declares_the_class_it_is_named_for(): void {
+		$failures = array();
+		foreach ( self::test_files() as $path ) {
+			$expected = basename( $path, '.php' );
+			if ( ! in_array( $expected, self::declarations( (string) file_get_contents( $path ) )['names'], true ) ) {
+				$failures[] = substr( $path, strlen( (string) realpath( self::TESTS ) ) - strlen( 'tests' ) ) . " declares no {$expected}.";
+			}
+		}
+
+		$this->assertSame( array(), $failures, "Name the class after its file:\n" . implode( "\n", $failures ) );
+		$this->assertContains( 'FileNamingTest.php', array_map( 'basename', self::test_files() ), 'The tests/ scan no longer reaches this file.' );
+	}
+
+	/**
+	 * Every PHP file under `tests/` except the bootstrap and the fixtures.
+	 *
+	 * @return list<string>
+	 */
+	private static function test_files(): array {
+		$root  = (string) realpath( self::TESTS );
+		$files = array();
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$path = $file->getPathname();
+			if ( 'php' !== $file->getExtension() || $root . '/bootstrap.php' === $path || 0 === strpos( $path, $root . '/fixtures/' ) ) {
+				continue;
+			}
+			$files[] = $path;
+		}
+		return $files;
 	}
 
 	/**

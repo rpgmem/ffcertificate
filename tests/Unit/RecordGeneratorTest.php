@@ -1001,9 +1001,9 @@ class RecordGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function test_the_default_ficha_template_prints_the_auth_code_line(): void {
+	public function test_the_default_record_template_prints_the_auth_code_line(): void {
 		$template = (string) file_get_contents(
-			dirname(__DIR__, 2) . '/templates/documents/default_ficha_template.html'
+			dirname(__DIR__, 2) . '/templates/documents/default_record_template.html'
 		);
 
 		$this->assertStringContainsString('{{auth_code_line}}', $template);
@@ -1136,7 +1136,7 @@ class RecordGeneratorTest extends TestCase {
 	}
 
 	public function test_the_default_template_reads_the_new_placeholders(): void {
-		$template = (string) file_get_contents(dirname(__DIR__, 2) . '/templates/documents/default_ficha_template.html');
+		$template = (string) file_get_contents(dirname(__DIR__, 2) . '/templates/documents/default_record_template.html');
 
 		foreach (array('{{acumulo_details}}', '{{email_institucional_edu}}', '{{endereco_complemento}}', 'CIN/CPF:', 'RG:') as $needle) {
 			$this->assertStringContainsString($needle, $template);
@@ -1301,7 +1301,7 @@ class RecordGeneratorTest extends TestCase {
 		$this->assertArrayHasKey('ffcertificate_record_template_html', $seen, 'The pool-resolver hook stopped firing.');
 		$this->assertSame('', $seen['ffcertificate_record_template_html'], 'It must receive the empty default the removed alias used to seed.');
 		$this->assertArrayHasKey('ffcertificate_record_template_file', $seen, 'The template-file hook stopped firing.');
-		$this->assertStringContainsString('default_ficha_template.html', (string) $seen['ffcertificate_record_template_file']);
+		$this->assertStringContainsString('default_record_template.html', (string) $seen['ffcertificate_record_template_file']);
 	}
 
 	/**
@@ -1346,9 +1346,9 @@ class RecordGeneratorTest extends TestCase {
 		// #865: the record + appointment-receipt defaults moved out of the
 		// update-fragile html/ folder to the versioned templates/documents/.
 		$root = dirname(__DIR__, 2);
-		$this->assertFileExists($root . '/templates/documents/default_ficha_template.html');
+		$this->assertFileExists($root . '/templates/documents/default_record_template.html');
 		$this->assertFileExists($root . '/templates/documents/default_appointment_receipt_1.html');
-		$this->assertFileDoesNotExist($root . '/html/default_ficha_template.html');
+		$this->assertFileDoesNotExist($root . '/html/default_record_template.html');
 		$this->assertFileDoesNotExist($root . '/html/default_appointment_receipt_1.html');
 	}
 }
