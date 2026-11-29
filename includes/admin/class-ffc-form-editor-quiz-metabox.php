@@ -48,7 +48,7 @@ class FormEditorQuizMetabox {
 				<th><label><?php esc_html_e( 'Enable Quiz Mode', 'ffcertificate' ); ?></label></th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_config[quiz_enabled]',
 							'id'      => 'ffc_quiz_enabled',
@@ -80,7 +80,7 @@ class FormEditorQuizMetabox {
 				<td>
 					<div class="ffc-restriction-label">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_config[quiz_show_score]',
 								'id'      => 'ffc_config_quiz_show_score',
@@ -93,7 +93,7 @@ class FormEditorQuizMetabox {
 					</div>
 					<div class="ffc-restriction-label">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_config[quiz_show_correct]',
 								'id'      => 'ffc_config_quiz_show_correct',
@@ -110,7 +110,7 @@ class FormEditorQuizMetabox {
 				<th><label><?php esc_html_e( 'Leaving the Window', 'ffcertificate' ); ?></label></th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_steps(
+					\FreeFormCertificate\Core\AdminUI::render_steps(
 						array(
 							'name'         => 'ffc_config[quiz_reset_on_leave]',
 							'id'           => 'ffc_quiz_reset_on_leave',

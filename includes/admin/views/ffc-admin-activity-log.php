@@ -66,7 +66,7 @@ $ffcertificate_base_url = admin_url( 'admin.php?page=ffc-settings&tab=activity_l
 				<input type="date" id="filter-date-to" name="date_to" value="<?php echo esc_attr( $date_to ); ?>">
 
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Filter', 'ffcertificate' ),
 						'icon'  => 'filter',
@@ -76,7 +76,7 @@ $ffcertificate_base_url = admin_url( 'admin.php?page=ffc-settings&tab=activity_l
 				// Always printed and shown while a filter is set, so it works
 				// after a filter applied in place (#2340). `ffc-log-clear` is
 				// the hook ffc-admin-activity-log.js resets the filters on.
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Clear Filters', 'ffcertificate' ),
 						'icon'  => 'eraser',
@@ -115,7 +115,7 @@ $ffcertificate_base_url = admin_url( 'admin.php?page=ffc-settings&tab=activity_l
 				<label for="ffc-log-search" class="screen-reader-text"><?php esc_html_e( 'Search activity logs', 'ffcertificate' ); ?></label>
 				<input type="search" id="ffc-log-search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Search logs...', 'ffcertificate' ); ?>">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Search', 'ffcertificate' ),
 						'icon'  => 'search',
@@ -130,7 +130,7 @@ $ffcertificate_base_url = admin_url( 'admin.php?page=ffc-settings&tab=activity_l
 			// is clicked, and only a holder of the export capability sees it
 			// (#2340).
 			if ( $can_export ) :
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Export CSV', 'ffcertificate' ),
 						'icon'  => 'download',

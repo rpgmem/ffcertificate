@@ -101,7 +101,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 				<th scope="row"><?php esc_html_e( 'Purge page caches', 'ffcertificate' ); ?></th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Purge page caches', 'ffcertificate' ),
 							'category' => 'caution',
@@ -208,7 +208,7 @@ if ( $ffcertificate_cf_behind ) :
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[qr_cache_enabled]',
 								'id'      => 'qr_cache_enabled',
@@ -283,7 +283,7 @@ if ( $ffcertificate_cf_behind ) :
 						?>
 						<?php
 						// The question is ffc-core's delegated `[data-confirm]`, asked in the plugin's dialog (#2535).
-						$ffcertificate_clear_qr_button = \FreeFormCertificate\Admin\AdminUI::button(
+						$ffcertificate_clear_qr_button = \FreeFormCertificate\Core\AdminUI::button(
 							array(
 								'label'    => __( 'Clear All QR Code Cache', 'ffcertificate' ),
 								'category' => 'caution',
@@ -307,7 +307,7 @@ if ( $ffcertificate_cf_behind ) :
 		</table>
 </div>
 
-	<?php \FreeFormCertificate\Admin\AdminUI::render_save_button(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
 </form>
 
 

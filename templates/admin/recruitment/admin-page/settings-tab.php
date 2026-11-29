@@ -47,7 +47,7 @@ echo '<table class="form-table"><tbody>';
 $email_mode = (string) $settings['email_mode'];
 // An ordered scale, from never sending to always sending, so steps (#1757).
 echo '<tr><th>' . esc_html__( 'Send mode', 'ffcertificate' ) . '</th><td>';
-\FreeFormCertificate\Admin\AdminUI::render_steps(
+\FreeFormCertificate\Core\AdminUI::render_steps(
 	array(
 		'name'         => $opt . '[email_mode]',
 		'id'           => 'ffc-recruitment-email-mode',
@@ -167,7 +167,7 @@ $reason_required_rows = array(
 );
 foreach ( $reason_required_rows as $field => $label ) {
 	echo '<tr><th>' . esc_html( $label ) . '</th><td>';
-	\FreeFormCertificate\Admin\AdminUI::render_toggle(
+	\FreeFormCertificate\Core\AdminUI::render_toggle(
 		array(
 			'name'    => $opt . '[' . $field . ']',
 			'id'      => 'ffc-rs-' . $field,
@@ -219,7 +219,7 @@ echo '</tbody></table>';
 echo '</div>';
 
 if ( $can_edit ) {
-	\FreeFormCertificate\Admin\AdminUI::render_save_button( '', array( 'value' => __( 'Save Changes', 'ffcertificate' ) ) );
+	\FreeFormCertificate\Core\AdminUI::render_save_button( '', array( 'value' => __( 'Save Changes', 'ffcertificate' ) ) );
 } else {
 	echo '</fieldset>';
 }

@@ -162,7 +162,7 @@ final class RecruitmentNoticeEditPageRenderer {
 				// value=1 so the save handler always sees the mandatory
 				// column as on.
 				$html .= '<input type="hidden" name="public_columns[' . esc_attr( $key ) . ']" value="1">';
-				$html .= \FreeFormCertificate\Admin\AdminUI::get_toggle(
+				$html .= \FreeFormCertificate\Core\AdminUI::get_toggle(
 					array(
 						'name'     => 'public_columns[' . $key . ']',
 						'id'       => $id_attr,
@@ -173,7 +173,7 @@ final class RecruitmentNoticeEditPageRenderer {
 				);
 				$html .= ' <em class="ffc-rec-mandatory-note">(' . esc_html__( 'mandatory', 'ffcertificate' ) . ')</em>';
 			} else {
-				$html .= \FreeFormCertificate\Admin\AdminUI::get_toggle(
+				$html .= \FreeFormCertificate\Core\AdminUI::get_toggle(
 					array(
 						'name'    => 'public_columns[' . $key . ']',
 						'id'      => $id_attr,

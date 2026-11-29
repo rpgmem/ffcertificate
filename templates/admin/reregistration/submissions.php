@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</h1>
 		<?php
 		// The screen's actions beside the title (#2498).
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Back to campaigns', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -37,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		// window.FFC.BatchedExport engine through the unified dispatcher. The
 		// applied filters ride along (#2242), so the file holds the rows
 		// listed here -- every page of them, not only this one.
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Export CSV', 'ffcertificate' ),
 				'icon'  => 'download',
@@ -76,7 +76,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				}
 				$ffc_look = $ffc_rereg_stat_look[ $status ] ?? array( 'info', 'neutral' );
 				// Each card is a filter (#2242): its link lists that status.
-				echo \FreeFormCertificate\Admin\AdminUI::get_stat_card(
+				echo \FreeFormCertificate\Core\AdminUI::get_stat_card(
 					array(
 						'label' => ReregistrationSubmissionReader::get_status_label( (string) $status ),
 						'value' => (int) $count,
@@ -87,7 +87,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					)
 				);
 			}
-			echo \FreeFormCertificate\Admin\AdminUI::get_stat_card(
+			echo \FreeFormCertificate\Core\AdminUI::get_stat_card(
 				array(
 					'label' => __( 'Total', 'ffcertificate' ),
 					'value' => (int) $stats['total'],
@@ -133,7 +133,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 				<div class="ffc-list-filters__actions">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Filter', 'ffcertificate' ),
 							'icon'  => 'filter',
@@ -141,7 +141,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						)
 					);
 					if ( null !== $status_filter || '' !== (string) $search || $audience_id > 0 ) {
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Clear', 'ffcertificate' ),
 								'icon'  => 'eraser',
@@ -172,7 +172,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<option value="send_reminder"><?php esc_html_e( 'Send Reminder', 'ffcertificate' ); ?></option>
 					</select>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Apply', 'ffcertificate' ),
 								'icon'  => 'checkmark',

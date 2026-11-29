@@ -102,7 +102,7 @@ $all_post_types = get_post_types( array( 'public' => true ), 'objects' );
 		<td>
 			<?php
 			// Three kinds with no order between them: a segmented control (#2337).
-			\FreeFormCertificate\Admin\AdminUI::render_segmented(
+			\FreeFormCertificate\Core\AdminUI::render_segmented(
 				array(
 					'name'         => 'ffc_settings[url_shortener_redirect_type]',
 					'id'           => 'url_shortener_redirect_type',
@@ -131,7 +131,7 @@ $all_post_types = get_post_types( array( 'public' => true ), 'objects' );
 		</th>
 		<td>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_toggle(
+			\FreeFormCertificate\Core\AdminUI::render_toggle(
 				array(
 					'name'    => 'ffc_settings[url_shortener_auto_create]',
 					'id'      => 'url_shortener_auto_create',
@@ -169,7 +169,7 @@ $all_post_types = get_post_types( array( 'public' => true ), 'objects' );
 						<td class="ffc-col-center">
 							<?php
 							// Named per row: a switch in a table cell has no visible label (#2337).
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'        => 'ffc_settings[url_shortener_post_types][]',
 									'id'          => 'ffc-shorten-' . $pt->name,
@@ -184,7 +184,7 @@ $all_post_types = get_post_types( array( 'public' => true ), 'objects' );
 						</td>
 						<td class="ffc-col-center">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'        => 'ffc_settings[url_shortener_expose_post_types][]',
 									'id'          => 'ffc-expose-' . $pt->name,
@@ -212,7 +212,7 @@ $all_post_types = get_post_types( array( 'public' => true ), 'objects' );
 		<th scope="row"><?php esc_html_e( 'Existing pages', 'ffcertificate' ); ?></th>
 		<td>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'Generate missing short URLs', 'ffcertificate' ),
 					'category' => 'create',
@@ -231,7 +231,7 @@ $all_post_types = get_post_types( array( 'public' => true ), 'objects' );
 		</tbody>
 	</table>
 
-		<?php \FreeFormCertificate\Admin\AdminUI::render_save_button(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
 	</form>
 </div>
 

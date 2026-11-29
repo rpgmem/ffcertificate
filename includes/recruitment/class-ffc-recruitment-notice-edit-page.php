@@ -129,7 +129,7 @@ final class RecruitmentNoticeEditPage {
 			esc_html__( 'Edit notice — %s', 'ffcertificate' ),
 			'<code>' . esc_html( (string) $notice->code ) . '</code>'
 		) . '</h1>';
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Back to Notices', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -148,9 +148,9 @@ final class RecruitmentNoticeEditPage {
 		$active = in_array( $active, array_column( $tabs, 'key' ), true ) ? $active : 'classifications';
 
 		echo '<div class="ffc-editor"><div class="ffc-editor__main">';
-		\FreeFormCertificate\Admin\AdminUI::vertical_tabs_open( $tabs, $active, extra_class: 'ffc-editor__tabs' );
+		\FreeFormCertificate\Core\AdminUI::vertical_tabs_open( $tabs, $active, extra_class: 'ffc-editor__tabs' );
 		foreach ( $tabs as $tab ) {
-			\FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_open( $tab, $active );
+			\FreeFormCertificate\Core\AdminUI::vertical_tab_panel_open( $tab, $active );
 			switch ( $tab['key'] ) {
 				case 'classifications':
 					RecruitmentNoticeEditPageRenderer::render_classifications_section( $notice );
@@ -170,9 +170,9 @@ final class RecruitmentNoticeEditPage {
 				default:
 					RecruitmentNoticeEditPageRenderer::render_csv_import_section( $notice );
 			}
-			\FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close();
+			\FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close();
 		}
-		\FreeFormCertificate\Admin\AdminUI::vertical_tabs_close();
+		\FreeFormCertificate\Core\AdminUI::vertical_tabs_close();
 		echo '</div><div class="ffc-editor__side">';
 		RecruitmentNoticeEditPageRenderer::render_shortcode_section( $notice );
 		RecruitmentNoticeEditPageRenderer::render_summary( $notice );

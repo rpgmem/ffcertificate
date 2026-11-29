@@ -184,7 +184,7 @@ class FormEditorBuilderMetabox {
 				'warning',
 				'<p>' . esc_html__( 'This form lacks required fields:', 'ffcertificate' ) . ' '
 					. implode( ', ', array_map( static fn( array $row ): string => '<code>' . esc_html( $row['name'] ) . '</code>', $missing ) ) . '</p>'
-					. '<p>' . \FreeFormCertificate\Admin\AdminUI::button(
+					. '<p>' . \FreeFormCertificate\Core\AdminUI::button(
 						array(
 							'label'    => __( 'Add the required fields', 'ffcertificate' ),
 							'category' => 'create',
@@ -200,7 +200,7 @@ class FormEditorBuilderMetabox {
 		</div>
 		<div class="ffc-builder-actions ffc-mt-2xl">
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'Add New Field', 'ffcertificate' ),
 					'category' => 'create',
@@ -302,7 +302,7 @@ class FormEditorBuilderMetabox {
 					<?php endif; ?>
 				</span>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Remove', 'ffcertificate' ),
 						'category' => 'danger',
@@ -362,7 +362,7 @@ class FormEditorBuilderMetabox {
 					<?php
 					// A locked field is always required; its toggle is shown on
 					// and disabled, and the save handler stores it as required.
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'        => 'ffc_fields[' . $index . '][required]',
 							'id'          => 'ffc_field_required_' . $index,
@@ -448,7 +448,7 @@ class FormEditorBuilderMetabox {
 								<span aria-hidden="true"><?php esc_html_e( 'pts', 'ffcertificate' ); ?></span>
 							</label>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'     => __( 'Remove option', 'ffcertificate' ),
 									'category'  => 'danger',
@@ -462,7 +462,7 @@ class FormEditorBuilderMetabox {
 					<?php endforeach; ?>
 				</ol>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Add option', 'ffcertificate' ),
 						'category' => 'create',
@@ -473,7 +473,7 @@ class FormEditorBuilderMetabox {
 				?>
 				<div class="ffc-field-settings">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_fields[' . $index . '][shuffle]',
 							'id'      => 'ffc_field_shuffle_' . $index,
@@ -568,7 +568,7 @@ class FormEditorBuilderMetabox {
 			<input type="hidden" name="<?php echo esc_attr( $base ); ?>[quiz_block]" value="1">
 			<div class="ffc-field-quiz-head">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'        => $base . '[quiz_scored]',
 						'id'          => 'ffc_field_quiz_scored_' . $index,

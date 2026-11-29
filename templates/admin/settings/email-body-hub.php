@@ -134,7 +134,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 					<p>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Restore Default Text', 'ffcertificate' ),
 								'category' => 'caution',
@@ -153,7 +153,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endforeach; ?>
 		<?php endforeach; ?>
 
-		<?php \FreeFormCertificate\Admin\AdminUI::render_save_button( __( 'Save email texts', 'ffcertificate' ) ); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_save_button( __( 'Save email texts', 'ffcertificate' ) ); ?>
 	</form>
 </div>
 <?php

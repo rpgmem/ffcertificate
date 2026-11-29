@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Admin;
 
 use WP_Post;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -97,21 +98,21 @@ class FormEditorLayoutMetabox {
 						<div class="ffc-action-group">
 							<input type="file" id="ffc_import_html_file" accept=".html,.txt" class="ffc-hidden">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Import HTML', 'ffcertificate' ),
 									'icon'  => 'upload',
 									'id'    => 'ffc_btn_import_html',
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Background Image', 'ffcertificate' ),
 									'icon'  => 'image',
 									'id'    => 'ffc_btn_media_lib',
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'    => __( 'Insert Image', 'ffcertificate' ),
 									'category' => 'create',
@@ -119,14 +120,14 @@ class FormEditorLayoutMetabox {
 									'id'       => 'ffc_btn_insert_image',
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Preview', 'ffcertificate' ),
 									'icon'  => 'eye',
 									'id'    => 'ffc_btn_preview',
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'    => __( 'Save as model', 'ffcertificate' ),
 									'category' => 'create',
@@ -140,7 +141,7 @@ class FormEditorLayoutMetabox {
 						<?php if ( $templates ) : ?>
 						<div class="ffc-template-loader">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Load', 'ffcertificate' ),
 									'icon'  => 'template-load',
@@ -188,7 +189,7 @@ class FormEditorLayoutMetabox {
 						<textarea name="ffc_config[pdf_layout]" id="ffc_pdf_layout" class="ffc-w100" rows="12"><?php echo esc_textarea( $layout ); ?></textarea>
 					</div>
 					<p class="description">
-						<?php echo \FreeFormCertificate\Admin\AdminUI::get_required_tags_line(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
+						<?php echo \FreeFormCertificate\Core\AdminUI::get_required_tags_line(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
 					</p>
 
 					<div class="ffc-input-group ffc-mt-xl">

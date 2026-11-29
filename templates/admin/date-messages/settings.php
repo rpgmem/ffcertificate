@@ -57,7 +57,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_view_settings' ) ) : ?>
 			<p>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Change it in Scheduled Tasks', 'ffcertificate' ),
 						'icon'  => 'clock',
@@ -90,7 +90,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				);
 			}
 			// An ordered scale of days, so steps (#1745).
-			\FreeFormCertificate\Admin\AdminUI::render_steps(
+			\FreeFormCertificate\Core\AdminUI::render_steps(
 				array(
 					'name'     => 'ffc_date_messages_notice_days',
 					'id'       => 'ffc-date-messages-notice-days',
@@ -110,7 +110,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<th scope="row"><?php esc_html_e( 'Messages from disabled rules', 'ffcertificate' ); ?></th>
 		<td>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_toggle(
+			\FreeFormCertificate\Core\AdminUI::render_toggle(
 				array(
 					'name'     => 'ffc_date_messages_hide_disabled_rules',
 					'id'       => 'ffc-date-messages-hide-disabled-rules',

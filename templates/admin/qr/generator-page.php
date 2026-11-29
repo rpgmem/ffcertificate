@@ -168,7 +168,7 @@ $ffc_qr_vcard_fields = array(
 							<th scope="row"><?php esc_html_e( 'Hidden network', 'ffcertificate' ); ?></th>
 							<td>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'  => 'ffc_qr_wifi_hidden',
 										'id'    => 'ffc-qr-wifi-hidden',
@@ -275,7 +275,7 @@ $ffc_qr_vcard_fields = array(
 								<th scope="row"><?php esc_html_e( 'Short URL', 'ffcertificate' ); ?></th>
 								<td>
 									<?php
-									\FreeFormCertificate\Admin\AdminUI::render_toggle(
+									\FreeFormCertificate\Core\AdminUI::render_toggle(
 										array(
 											'name'    => 'ffc_qr_short',
 											'id'      => 'ffc-qr-short',
@@ -369,7 +369,7 @@ $ffc_qr_vcard_fields = array(
 				<div class="ffc-qr-generator__design-head">
 					<h2 class="ffc-icon-palette"><?php esc_html_e( 'Design', 'ffcertificate' ); ?></h2>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Reset to default', 'ffcertificate' ),
 							'category' => 'caution',
@@ -428,7 +428,7 @@ $ffc_qr_vcard_fields = array(
 				</div>
 				<div class="ffc-qr-generator__actions">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Download', 'ffcertificate' ),
 							'category' => 'primary',
@@ -439,7 +439,7 @@ $ffc_qr_vcard_fields = array(
 						)
 					);
 					// The contact card itself, for an e-mail or an import (#2374).
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Download .vcf', 'ffcertificate' ),
 							'icon'     => 'id',
@@ -449,7 +449,7 @@ $ffc_qr_vcard_fields = array(
 							'attrs'    => array( 'hidden' => 'hidden' ),
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'     => __( 'Print', 'ffcertificate' ),
 							'icon'      => 'print',
@@ -487,7 +487,7 @@ $ffc_qr_vcard_fields = array(
 				<label class="screen-reader-text" for="ffc-qr-short-saved-url"><?php esc_html_e( 'Short URL', 'ffcertificate' ); ?></label>
 				<input type="text" id="ffc-qr-short-saved-url" class="ffc-qr-saved__url" readonly>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Copy', 'ffcertificate' ),
 						'category' => 'primary',
@@ -500,14 +500,14 @@ $ffc_qr_vcard_fields = array(
 			<p class="ffc-qr-saved__copied" id="ffc-qr-short-saved-copied" role="status" aria-live="polite"></p>
 			<p class="ffc-qr-saved__actions">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Open the Short URLs list', 'ffcertificate' ),
 						'icon'  => 'list',
 						'href'  => admin_url( 'admin.php?page=ffc-short-urls' ),
 					)
 				);
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Close', 'ffcertificate' ),
 						'icon'  => 'cross',

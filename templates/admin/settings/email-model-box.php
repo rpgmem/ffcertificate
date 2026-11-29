@@ -112,7 +112,7 @@ $ffc_font_options  = array(
 								<input type="text" class="regular-text" id="<?php echo esc_attr( $ffc_id ); ?>" name="<?php echo esc_attr( $ffc_name ); ?>" value="<?php echo esc_attr( $ffc_value ); ?>" data-ffc-model-field="<?php echo esc_attr( $ffc_key ); ?>" placeholder="https://…">
 								<?php // Shared media picker (assets/js/ffc-branding-media.js), enqueued page-wide on the settings screen; writes the chosen URL into this input and fires `change`, which refreshes the live preview. ?>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => __( 'Select image', 'ffcertificate' ),
 										'category' => 'neutral',
@@ -121,7 +121,7 @@ $ffc_font_options  = array(
 										'attrs'    => array( 'data-ffc-media-target' => '#' . $ffc_id ),
 									)
 								);
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => __( 'Clear', 'ffcertificate' ),
 										'category' => 'danger',
@@ -148,7 +148,7 @@ $ffc_font_options  = array(
 
 		<p class="ffc-email-model-actions">
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'Save Email Model', 'ffcertificate' ),
 					'category' => 'primary',
@@ -157,7 +157,7 @@ $ffc_font_options  = array(
 					'name'     => 'submit',
 				)
 			);
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'Restore Defaults', 'ffcertificate' ),
 					'category' => 'caution',

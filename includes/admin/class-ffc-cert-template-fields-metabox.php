@@ -15,6 +15,7 @@ namespace FreeFormCertificate\Admin;
 
 use FreeFormCertificate\Core\CertificateTemplateLink;
 use FreeFormCertificate\Core\TemplateFields;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Admin;
 
+use FreeFormCertificate\Core\AdminUI;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -276,7 +278,7 @@ class FormListColumns {
 
 		echo '<div class="ffc-features-cell">';
 		foreach ( $features as $feature => $label ) {
-			\FreeFormCertificate\Admin\AdminUI::render_toggle(
+			\FreeFormCertificate\Core\AdminUI::render_toggle(
 				array(
 					'name'     => 'ffc_features_' . $feature . '_' . $post_id,
 					'id'       => 'ffc_features_' . $feature . '_' . $post_id,

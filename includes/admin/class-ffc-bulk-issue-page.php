@@ -29,6 +29,7 @@ use FreeFormCertificate\Submissions\BulkIssueRepository;
 use FreeFormCertificate\Submissions\BulkIssueRunner;
 use FreeFormCertificate\Submissions\SubmissionHandler;
 use FreeFormCertificate\Repositories\SubmissionRepository;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

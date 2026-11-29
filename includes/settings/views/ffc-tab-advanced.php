@@ -45,7 +45,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'     => 'ffc_settings[enable_activity_log]',
 								'id'       => 'enable_activity_log',
@@ -65,7 +65,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 							<?php if ( $ffcertificate_log_on ) : ?>
 								<br>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => __( 'View Activity Logs', 'ffcertificate' ),
 										'category' => 'neutral',
@@ -183,7 +183,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_frontend]',
 								'id'      => 'debug_frontend',
@@ -204,7 +204,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_geofence]',
 								'id'      => 'debug_geofence',
@@ -225,7 +225,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_qrcode]',
 								'id'      => 'debug_qrcode',
@@ -246,7 +246,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_browser_env]',
 								'id'      => 'debug_browser_env',
@@ -276,7 +276,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_form_processor]',
 								'id'      => 'debug_form_processor',
@@ -297,7 +297,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_pdf_generator]',
 								'id'      => 'debug_pdf_generator',
@@ -318,7 +318,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_email_handler]',
 								'id'      => 'debug_email_handler',
@@ -339,7 +339,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_encryption]',
 								'id'      => 'debug_encryption',
@@ -361,7 +361,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_rest_api]',
 								'id'      => 'debug_rest_api',
@@ -382,7 +382,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_user_manager]',
 								'id'      => 'debug_user_manager',
@@ -412,7 +412,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_admin]',
 								'id'      => 'debug_admin',
@@ -433,7 +433,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_self_scheduling]',
 								'id'      => 'debug_self_scheduling',
@@ -454,7 +454,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_audience]',
 								'id'      => 'debug_audience',
@@ -475,7 +475,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_migrations]',
 								'id'      => 'debug_migrations',
@@ -496,7 +496,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[debug_activity_log]',
 								'id'      => 'debug_activity_log',
@@ -540,7 +540,7 @@ $ffcertificate_get_option = \Closure::fromCallable( array( $settings, 'get_optio
 		</table>
 </div>
 
-	<?php \FreeFormCertificate\Admin\AdminUI::render_save_button(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
 </form>
 
 <!-- Encryption Key Health Card (#839 S7a) -->
@@ -778,7 +778,7 @@ $ffc_kh_label = $ffc_kh_labels[ $ffc_kh_status ] ?? $ffc_kh_status;
 			?>
 			<p>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Go to Encryption Key Rotation', 'ffcertificate' ),
 						'category' => 'neutral',
@@ -829,7 +829,7 @@ $ffc_kh_label = $ffc_kh_labels[ $ffc_kh_status ] ?? $ffc_kh_status;
 			</p>
 			<p>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Generate another', 'ffcertificate' ),
 						'category' => 'caution',
@@ -837,7 +837,7 @@ $ffc_kh_label = $ffc_kh_labels[ $ffc_kh_status ] ?? $ffc_kh_status;
 						'class'    => 'ffc-key-suggest-regenerate',
 					)
 				);
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Copy', 'ffcertificate' ),
 						'category' => 'neutral',
@@ -900,7 +900,7 @@ $ffc_kh_label = $ffc_kh_labels[ $ffc_kh_status ] ?? $ffc_kh_status;
 				</p>
 				<p>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Generate another', 'ffcertificate' ),
 							'category' => 'caution',
@@ -908,7 +908,7 @@ $ffc_kh_label = $ffc_kh_labels[ $ffc_kh_status ] ?? $ffc_kh_status;
 							'class'    => 'ffc-key-suggest-regenerate',
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Copy', 'ffcertificate' ),
 							'category' => 'neutral',
@@ -940,7 +940,7 @@ $ffc_kh_label = $ffc_kh_labels[ $ffc_kh_status ] ?? $ffc_kh_status;
 					$ffcertificate_delete_on_uninstall = '1' === (string) ( $ffcertificate_get_option( 'delete_data_on_uninstall', '0' ) );
 					// Arming the purge is a Danger Zone action (#2343): an
 					// account without that capability sees the state, not the switch.
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'     => 'ffc_settings[delete_data_on_uninstall]',
 							'id'       => 'ffc_delete_data_on_uninstall',
@@ -1016,7 +1016,7 @@ $ffc_kh_label = $ffc_kh_labels[ $ffc_kh_status ] ?? $ffc_kh_status;
 						<div class="ffc-checkbox-group">
 							<?php
 							$ffcertificate_reset_counter_default = (bool) (int) (string) $ffcertificate_get_option( 'dangerzone_reset_counter_default', '1' );
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'reset_counter',
 									'id'      => 'ffc_reset_counter',
@@ -1039,7 +1039,7 @@ $ffc_kh_label = $ffc_kh_labels[ $ffc_kh_status ] ?? $ffc_kh_status;
 							// The dialog (ffc-danger-zone.js) names the target and its
 							// count, asks for the typed word and counts down; the server
 							// refuses a submit without the word (#2338).
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'    => __( 'Delete Data Permanently', 'ffcertificate' ),
 									'category' => 'danger',

@@ -18,6 +18,7 @@ namespace FreeFormCertificate\Admin;
 use FreeFormCertificate\Core\RequestInput;
 
 use FreeFormCertificate\Submissions\SubmissionHandler;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -635,7 +636,7 @@ class AdminSubmissionEditPage {
 			? \FreeFormCertificate\Core\DateFormatter::format_datetime( $this->sub_array['submission_date'] )
 			: __( 'Unknown', 'ffcertificate' );
 
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title' => __( 'System Information', 'ffcertificate' ),
 				'icon'  => 'info',
@@ -658,7 +659,7 @@ class AdminSubmissionEditPage {
 			);
 		}
 		echo '</dl>';
-		\FreeFormCertificate\Admin\AdminUI::render_section_close();
+		\FreeFormCertificate\Core\AdminUI::render_section_close();
 	}
 
 	/**
@@ -841,7 +842,7 @@ class AdminSubmissionEditPage {
 			: '';
 		$consent_ip   = $this->stored_ip();
 
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title' => __( 'LGPD Consent Status', 'ffcertificate' ),
 				'icon'  => $consent_given ? 'check' : 'warning',
@@ -885,7 +886,7 @@ class AdminSubmissionEditPage {
 			<?php endif; ?>
 		</div>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_close();
+		\FreeFormCertificate\Core\AdminUI::render_section_close();
 	}
 
 	/**
@@ -900,7 +901,7 @@ class AdminSubmissionEditPage {
 	 * Reveal sits on its value's row (#1760).
 	 */
 	private function render_participant_data_section(): void {
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title' => __( 'Participant Data', 'ffcertificate' ),
 				'icon'  => 'user',
@@ -950,7 +951,7 @@ class AdminSubmissionEditPage {
 		?>
 		</dl>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_close();
+		\FreeFormCertificate\Core\AdminUI::render_section_close();
 	}
 
 	/**
@@ -1031,7 +1032,7 @@ class AdminSubmissionEditPage {
 		$grading   = $this->shows_grading();
 		$pending   = $grading && ! $this->can_regrade();
 
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title' => __( 'Form answers', 'ffcertificate' ),
 				'icon'  => 'list',
@@ -1108,7 +1109,7 @@ class AdminSubmissionEditPage {
 		if ( $grading ) {
 			$this->render_grading_footer();
 		}
-		\FreeFormCertificate\Admin\AdminUI::render_section_close();
+		\FreeFormCertificate\Core\AdminUI::render_section_close();
 	}
 
 	/**

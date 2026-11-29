@@ -79,7 +79,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Type', 'ffcertificate' ); ?></th>
 							<td>
-								<?php \FreeFormCertificate\Admin\AdminUI::render_segmented( \FreeFormCertificate\Scheduling\ClosedDateKind::control_args( 'global_holiday_kind' ) ); ?>
+								<?php \FreeFormCertificate\Core\AdminUI::render_segmented( \FreeFormCertificate\Scheduling\ClosedDateKind::control_args( 'global_holiday_kind' ) ); ?>
 							</td>
 						</tr>
 						<tr>
@@ -96,7 +96,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<th></th>
 							<td>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => __( 'Add Holiday', 'ffcertificate' ),
 										'category' => 'create',
@@ -147,7 +147,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 										'delete_global_holiday_' . $holiday['date'],
 										'ffc_global_holiday_nonce'
 									);
-									\FreeFormCertificate\Admin\AdminUI::render_button(
+									\FreeFormCertificate\Core\AdminUI::render_button(
 										array(
 											'label'    => __( 'Edit', 'ffcertificate' ),
 											'category' => 'neutral',
@@ -330,7 +330,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</tbody>
 				</table>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'        => 'calendar_show_closed_label',
 						'checked'     => $ffc_appearance['show_closed_label'],
@@ -343,7 +343,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				?>
 				<p class="submit">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Save Colors and Labels', 'ffcertificate' ),
 							'category' => 'primary',
@@ -351,7 +351,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							'type'     => 'submit',
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Restore Defaults', 'ffcertificate' ),
 							'category' => 'caution',

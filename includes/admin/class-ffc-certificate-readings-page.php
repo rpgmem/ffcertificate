@@ -26,6 +26,7 @@ use FreeFormCertificate\Core\RequestInput;
 use FreeFormCertificate\Core\TerminalTargetKey;
 use FreeFormCertificate\Frontend\CertificateFormTarget;
 use FreeFormCertificate\Frontend\CertificateTerminalReadingRepository as Readings;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

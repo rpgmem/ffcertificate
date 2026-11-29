@@ -648,7 +648,7 @@ class AppointmentsListTable extends \WP_List_Table {
 
 		<div class="ffc-list-filters__actions">
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Filter', 'ffcertificate' ),
 				'icon'  => 'filter',
@@ -658,7 +658,7 @@ class AppointmentsListTable extends \WP_List_Table {
 			)
 		);
 		// Today's agenda: one click to the day, keeping the calendar chosen.
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Today', 'ffcertificate' ),
 				'icon'  => 'calendar',
@@ -676,7 +676,7 @@ class AppointmentsListTable extends \WP_List_Table {
 			)
 		);
 		if ( $filtered ) {
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label' => __( 'Clear', 'ffcertificate' ),
 					'icon'  => 'eraser',

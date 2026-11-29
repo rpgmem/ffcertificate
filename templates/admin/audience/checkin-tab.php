@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Audience\AudienceCheckinSettings;
 
 $ffc_disabled = empty( $can_edit ) ? ' disabled' : '';

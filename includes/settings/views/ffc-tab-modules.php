@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use FreeFormCertificate\Settings\SettingsReader;
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\PluginAreas;
 
 // Human-facing label + one-line description per module slug. Keys must match

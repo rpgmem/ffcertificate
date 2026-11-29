@@ -19,6 +19,7 @@ use FreeFormCertificate\Core\TerminalTargetKey;
 use FreeFormCertificate\Frontend\CertificateFormTarget;
 use FreeFormCertificate\Frontend\CertificateTerminalReadingRepository;
 use WP_Post;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

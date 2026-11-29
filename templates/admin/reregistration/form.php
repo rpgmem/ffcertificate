@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 		<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Back to Reregistrations', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -71,13 +71,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 		?>
 		<div class="ffc-editor">
 		<div class="ffc-editor__main">
-		<?php \FreeFormCertificate\Admin\AdminUI::vertical_tabs_open( $ffc_rereg_tabs, $ffc_rereg_active, extra_class: 'ffc-editor__tabs' ); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::vertical_tabs_open( $ffc_rereg_tabs, $ffc_rereg_active, extra_class: 'ffc-editor__tabs' ); ?>
 		<form method="post" action="" class="ffc-form" id="ffc-rereg-form">
 			<?php wp_nonce_field( 'save_reregistration', 'ffc_reregistration_nonce' ); ?>
 			<input type="hidden" name="reregistration_id" value="<?php echo esc_attr( (string) $id ); ?>">
 			<input type="hidden" name="ffc_action" value="save_reregistration">
 
-			<?php \FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_open( $ffc_rereg_tabs[0], $ffc_rereg_active ); ?>
+			<?php \FreeFormCertificate\Core\AdminUI::vertical_tab_panel_open( $ffc_rereg_tabs[0], $ffc_rereg_active ); ?>
 			<table class="form-table" role="presentation"><tbody>
 				<tr>
 					<th scope="row"><label for="rereg_title"><?php esc_html_e( 'Title', 'ffcertificate' ); ?> <span class="ffc-required" aria-hidden="true">*</span></label></th>
@@ -114,7 +114,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<th scope="row"><?php esc_html_e( 'Approval', 'ffcertificate' ); ?></th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'rereg_auto_approve',
 								'checked' => ! empty( $item->auto_approve ),
@@ -126,9 +126,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</td>
 				</tr>
 			</tbody></table>
-			<?php \FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close(); ?>
+			<?php \FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close(); ?>
 
-			<?php \FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_open( $ffc_rereg_tabs[1], $ffc_rereg_active ); ?>
+			<?php \FreeFormCertificate\Core\AdminUI::vertical_tab_panel_open( $ffc_rereg_tabs[1], $ffc_rereg_active ); ?>
 			<table class="form-table" role="presentation"><tbody>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Messages', 'ffcertificate' ); ?></th>
@@ -143,7 +143,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<div class="ffc-rereg-email-toggles">
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'    => 'rereg_email_invitation',
 										'checked' => ! empty( $item->email_invitation_enabled ),
@@ -155,7 +155,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							</p>
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'    => 'rereg_email_reminder',
 										'checked' => ! empty( $item->email_reminder_enabled ),
@@ -167,7 +167,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							</p>
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'    => 'rereg_email_confirmation',
 										'checked' => ! empty( $item->email_confirmation_enabled ),
@@ -189,7 +189,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</td>
 				</tr>
 			</tbody></table>
-			<?php \FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close(); ?>
+			<?php \FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close(); ?>
 		</form>
 
 		<?php
@@ -201,7 +201,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		 * submissions to invite.
 		 */
 		foreach ( array_slice( $ffc_rereg_tabs, 2 ) as $ffc_rereg_tab ) :
-			\FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_open( $ffc_rereg_tab, $ffc_rereg_active );
+			\FreeFormCertificate\Core\AdminUI::vertical_tab_panel_open( $ffc_rereg_tab, $ffc_rereg_active );
 			if ( 'import' === $ffc_rereg_tab['key'] ) :
 				include FFC_PLUGIN_DIR . 'templates/admin/reregistration/import-panel.php';
 			else :
@@ -211,7 +211,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php esc_html_e( 'Sends the invitation now, without waiting for the daily run, to whoever has not received one yet. Pressing it twice sends nothing the second time. If the deadline was extended, it also reaches everyone who has not finished.', 'ffcertificate' ); ?>
 			</p>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Send invitations', 'ffcertificate' ),
 						'icon'  => 'send',
@@ -226,9 +226,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 				<?php
 			endif;
-			\FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close();
+			\FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close();
 		endforeach;
-		\FreeFormCertificate\Admin\AdminUI::vertical_tabs_close();
+		\FreeFormCertificate\Core\AdminUI::vertical_tabs_close();
 		?>
 		</div>
 		<div class="ffc-editor__side">
@@ -237,7 +237,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<p class="description"><?php esc_html_e( 'Campaign and Email Notifications are saved together.', 'ffcertificate' ); ?></p>
 				<?php
 				$ffc_rereg_save = $id > 0 ? __( 'Update Reregistration', 'ffcertificate' ) : __( 'Create Reregistration', 'ffcertificate' );
-				\FreeFormCertificate\Admin\AdminUI::render_save_button(
+				\FreeFormCertificate\Core\AdminUI::render_save_button(
 					$ffc_rereg_save,
 					array(
 						'icon'  => $id > 0 ? 'save' : 'plus',

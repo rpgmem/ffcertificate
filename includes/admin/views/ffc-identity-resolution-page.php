@@ -38,7 +38,7 @@
 // runs -- and PHPStan cannot see it, because `phpstan.neon.dist` excludes
 // `includes/admin/views` as markup. `ViewClassImportTest` is what watches
 // this list now.
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Admin\IdentityResolutionScreen;
 
 if ( ! defined( 'ABSPATH' ) ) {

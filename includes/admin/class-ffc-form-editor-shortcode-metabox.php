@@ -41,7 +41,7 @@ class FormEditorShortcodeMetabox {
 			<div class="ffc-shortcode-copy">
 				<input type="text" readonly id="ffc-form-shortcode" class="ffc-shortcode-display code" value="<?php echo esc_attr( '[ffc_form id="' . $post->ID . '"]' ); ?>">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Copy', 'ffcertificate' ),
 						'icon'  => 'copy',

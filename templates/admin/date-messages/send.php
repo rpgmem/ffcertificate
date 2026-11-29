@@ -92,7 +92,7 @@ $ffc_dm_first_ann = array() !== $ffc_dm_sendable && $ffc_dm_sendable[0]->is_anno
 			</table>
 			<p>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Preview recipients', 'ffcertificate' ),
 						'icon'  => 'users',
@@ -100,7 +100,7 @@ $ffc_dm_first_ann = array() !== $ffc_dm_sendable && $ffc_dm_sendable[0]->is_anno
 					)
 				);
 				if ( $can_send ) {
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Send now', 'ffcertificate' ),
 							'category' => 'primary',

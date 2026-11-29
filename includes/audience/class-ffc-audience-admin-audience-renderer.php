@@ -58,7 +58,7 @@ final class AudienceAdminAudienceRenderer {
 		<h1 class="wp-heading-inline"><?php esc_html_e( 'Audiences', 'ffcertificate' ); ?></h1>
 		<?php
 		if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'New audience', 'ffcertificate' ),
 					'category' => 'create',
@@ -89,7 +89,7 @@ final class AudienceAdminAudienceRenderer {
 				</div>
 				<div class="ffc-list-filters__actions">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Filter', 'ffcertificate' ),
 							'icon'  => 'filter',
@@ -97,7 +97,7 @@ final class AudienceAdminAudienceRenderer {
 						)
 					);
 					if ( '' !== $status || '' !== $search ) {
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Clear', 'ffcertificate' ),
 								'icon'  => 'eraser',
@@ -259,7 +259,7 @@ final class AudienceAdminAudienceRenderer {
 				<div class="ffc-row-buttons">
 					<?php
 					if ( $can_manage ) {
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Edit', 'ffcertificate' ),
 								'icon'  => 'edit',
@@ -267,7 +267,7 @@ final class AudienceAdminAudienceRenderer {
 							)
 						);
 					}
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Members', 'ffcertificate' ),
 							'icon'  => 'users',
@@ -278,7 +278,7 @@ final class AudienceAdminAudienceRenderer {
 						if ( AudienceBookingReader::count_for_audience_tree( (int) $audience->id ) > 0 ) {
 							echo '<span class="description">' . esc_html__( 'Has bookings, kept', 'ffcertificate' ) . '</span>';
 						} else {
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'    => __( 'Delete', 'ffcertificate' ),
 									'category' => 'danger',
@@ -369,7 +369,7 @@ final class AudienceAdminAudienceRenderer {
 		<h1 class="wp-heading-inline"><?php echo esc_html( $page_title ); ?></h1>
 		<?php
 		// Back is a button beside the title on every editor (#2486).
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Back to Audiences', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -466,7 +466,7 @@ final class AudienceAdminAudienceRenderer {
 						?>
 						<input type="hidden" name="audience_status" value="inactive">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'audience_status',
 								'id'      => 'audience_status',
@@ -508,7 +508,7 @@ final class AudienceAdminAudienceRenderer {
 							<?php endif; ?>
 							<div class="ffc-self-join-own">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'audience_self_join',
 									'id'      => 'audience_self_join',
@@ -541,7 +541,7 @@ final class AudienceAdminAudienceRenderer {
 								<?php // Posted when no option is checked, so the save knows the choice was offered and left alone. ?>
 								<input type="hidden" name="audience_self_join_scope" value="">
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_segmented(
+								\FreeFormCertificate\Core\AdminUI::render_segmented(
 									array(
 										'name'         => 'audience_self_join_scope',
 										'id'           => 'audience_self_join_scope',
@@ -629,7 +629,7 @@ final class AudienceAdminAudienceRenderer {
 								<input type="hidden" name="audience_tree_access" value="1">
 								<div class="ffc-control-toggle-stack">
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'        => 'audience_members_only',
 										'id'          => 'audience_members_only',
@@ -639,7 +639,7 @@ final class AudienceAdminAudienceRenderer {
 										'data'        => \FreeFormCertificate\Core\RecordAutosave::attrs( 'audience', $id, 'members_only' ),
 									)
 								);
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'        => 'audience_require_membership',
 										'id'          => 'audience_require_membership',
@@ -664,7 +664,7 @@ final class AudienceAdminAudienceRenderer {
 			<?php if ( $can_manage ) : ?>
 				<?php
 				$save_label = $id > 0 ? __( 'Update Audience', 'ffcertificate' ) : __( 'Create Audience', 'ffcertificate' );
-				\FreeFormCertificate\Admin\AdminUI::render_save_button(
+				\FreeFormCertificate\Core\AdminUI::render_save_button(
 					$save_label,
 					array(
 						'icon'  => $id > 0 ? 'save' : 'plus',
@@ -833,7 +833,7 @@ final class AudienceAdminAudienceRenderer {
 			<?php if ( $can_edit_fields ) : ?>
 			<p>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Add Field', 'ffcertificate' ),
 						'category' => 'create',
@@ -841,7 +841,7 @@ final class AudienceAdminAudienceRenderer {
 						'id'       => 'ffc-add-custom-field',
 					)
 				);
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Save Fields', 'ffcertificate' ),
 						'category' => 'primary',
@@ -852,7 +852,7 @@ final class AudienceAdminAudienceRenderer {
 				if ( $has_children ) {
 					// Caution, not danger (#1904): it rewrites the children's option
 					// lists from this audience's; no field, member or record is deleted.
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Replicate lists to children', 'ffcertificate' ),
 							'category' => 'caution',
@@ -894,7 +894,7 @@ final class AudienceAdminAudienceRenderer {
 						// classes stay on the inner <input> (input_class) because
 						// ffc-custom-fields-admin.js serialises each row via those selectors.
 						// Unique ids via the {{data.index}} mustache so cloned rows don't collide.
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'        => 'ffc_aud_field_required_{{data.index}}',
 								'input_class' => 'ffc-field-required',
@@ -902,7 +902,7 @@ final class AudienceAdminAudienceRenderer {
 								'label'       => __( 'Required', 'ffcertificate' ),
 							)
 						);
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'        => 'ffc_aud_field_active_{{data.index}}',
 								'input_class' => 'ffc-field-active',
@@ -911,7 +911,7 @@ final class AudienceAdminAudienceRenderer {
 								'checked'     => true,
 							)
 						);
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'        => 'ffc_aud_field_sensitive_{{data.index}}',
 								'input_class' => 'ffc-field-sensitive',
@@ -1059,7 +1059,7 @@ final class AudienceAdminAudienceRenderer {
 						<?php endforeach; ?>
 					</select>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'        => 'ffc_aud_field_required_' . (string) $field->id,
 							'input_class' => 'ffc-field-required',
@@ -1068,7 +1068,7 @@ final class AudienceAdminAudienceRenderer {
 							'checked'     => ! empty( $field->is_required ),
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'        => 'ffc_aud_field_active_' . (string) $field->id,
 							'input_class' => 'ffc-field-active',
@@ -1077,7 +1077,7 @@ final class AudienceAdminAudienceRenderer {
 							'checked'     => ! empty( $field->is_active ),
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'        => 'ffc_aud_field_sensitive_' . (string) $field->id,
 							'input_class' => 'ffc-field-sensitive',
@@ -1131,7 +1131,7 @@ final class AudienceAdminAudienceRenderer {
 										<div class="ffc-ds-division-head">
 											<input type="text" class="ffc-ds-division-name regular-text" value="<?php echo esc_attr( (string) $ds_division ); ?>" placeholder="<?php esc_attr_e( 'Division name', 'ffcertificate' ); ?>">
 											<?php
-											\FreeFormCertificate\Admin\AdminUI::render_button(
+											\FreeFormCertificate\Core\AdminUI::render_button(
 												array(
 													'label' => __( 'Remove division', 'ffcertificate' ),
 													'category' => 'danger',
@@ -1160,7 +1160,7 @@ final class AudienceAdminAudienceRenderer {
 											<?php endforeach; ?>
 										</div>
 										<?php
-										\FreeFormCertificate\Admin\AdminUI::render_button(
+										\FreeFormCertificate\Core\AdminUI::render_button(
 											array(
 												'label'    => __( 'Add Department', 'ffcertificate' ),
 												'category' => 'create',
@@ -1174,7 +1174,7 @@ final class AudienceAdminAudienceRenderer {
 							</div>
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => __( 'Add Division', 'ffcertificate' ),
 										'category' => 'create',
@@ -1282,7 +1282,7 @@ final class AudienceAdminAudienceRenderer {
 	 * @return void
 	 */
 	private static function render_inheritance_button( string $operation, int $field_id, string $label, string $category, string $icon ): void {
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'    => $label,
 				'category' => $category,
@@ -1375,7 +1375,7 @@ final class AudienceAdminAudienceRenderer {
 	 * @return void
 	 */
 	private static function render_field_actions( bool $removable ): void {
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'     => __( 'Toggle details', 'ffcertificate' ),
 				'icon'      => 'settings',
@@ -1384,7 +1384,7 @@ final class AudienceAdminAudienceRenderer {
 			)
 		);
 		if ( $removable ) {
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'     => __( 'Remove', 'ffcertificate' ),
 					'category'  => 'danger',
@@ -1430,7 +1430,7 @@ final class AudienceAdminAudienceRenderer {
 				<input type="hidden" name="user_ids" id="selected_user_ids" value="">
 				<div id="selected_users" class="ffc-selected-users"></div>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Add Selected Members', 'ffcertificate' ),
 						'category' => 'create',

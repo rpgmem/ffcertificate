@@ -11,7 +11,7 @@
  * @since   6.44.0
  */
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Recruitment\RecruitmentAdminPage;
 use FreeFormCertificate\Recruitment\RecruitmentAdminPageRenderer;
 use FreeFormCertificate\Recruitment\RecruitmentDashboard;

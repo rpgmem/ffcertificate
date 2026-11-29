@@ -14,7 +14,7 @@
  * @since   6.44.0
  */
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Admin\IdentityResolutionLabels;
 
 if ( ! defined( 'ABSPATH' ) ) {

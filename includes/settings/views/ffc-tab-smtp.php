@@ -54,7 +54,7 @@ $ffcertificate_emails_enabled  = ! $ffcertificate_emails_disabled;
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'emails_enabled',
 								'id'      => 'emails_enabled',
@@ -118,7 +118,7 @@ $ffcertificate_emails_enabled  = ! $ffcertificate_emails_disabled;
 						<td>
 							<input type="hidden" name="ffc_settings[<?php echo esc_attr( $ffcertificate_key ); ?>]" value="0">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'ffc_settings[' . $ffcertificate_key . ']',
 									'id'      => $ffcertificate_key,
@@ -214,7 +214,7 @@ $ffcertificate_emails_enabled  = ! $ffcertificate_emails_disabled;
 									<div class="ffc-secret-row" id="ffc-smtp-pass-saved">
 										<span class="ffc-pill ffc-secret-saved ffc-icon-lock"><?php esc_html_e( 'Password saved', 'ffcertificate' ); ?></span>
 										<?php
-										\FreeFormCertificate\Admin\AdminUI::render_button(
+										\FreeFormCertificate\Core\AdminUI::render_button(
 											array(
 												'label'    => __( 'Change password', 'ffcertificate' ),
 												'category' => 'neutral',
@@ -235,7 +235,7 @@ $ffcertificate_emails_enabled  = ! $ffcertificate_emails_disabled;
 										<input type="password" name="ffc_settings[smtp_pass]" id="smtp_pass" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo esc_attr( $ffcertificate_pass_saved ? __( 'New password', 'ffcertificate' ) : '' ); ?>">
 										<?php
 										if ( $ffcertificate_pass_saved ) {
-											\FreeFormCertificate\Admin\AdminUI::render_button(
+											\FreeFormCertificate\Core\AdminUI::render_button(
 												array(
 													'label' => __( 'Cancel', 'ffcertificate' ),
 													'category' => 'neutral',
@@ -292,7 +292,7 @@ $ffcertificate_emails_enabled  = ! $ffcertificate_emails_disabled;
 			</div>
 		</div>
 		
-		<?php \FreeFormCertificate\Admin\AdminUI::render_save_button(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
 	</form>
 </div>
 
@@ -337,7 +337,7 @@ $ffcertificate_emails_enabled  = ! $ffcertificate_emails_disabled;
 	\FreeFormCertificate\Core\AdminNotice::callout(
 		'info',
 		'<p>' . esc_html__( 'For queued sending with automatic retries and true multipart (HTML + plain-text) delivery, install the total-mail-queue plugin. Every email this plugin sends already goes through wp_mail(), so it is picked up automatically once activated — no extra configuration.', 'ffcertificate' ) . '</p>'
-		. '<p>' . \FreeFormCertificate\Admin\AdminUI::button(
+		. '<p>' . \FreeFormCertificate\Core\AdminUI::button(
 			array(
 				'label' => __( 'Learn more about total-mail-queue', 'ffcertificate' ),
 				'icon'  => 'external',

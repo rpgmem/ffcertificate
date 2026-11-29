@@ -8,10 +8,6 @@
  */
 
 return array(
-	'Admin<->Audience',
-	'Admin<->DateMessages',
-	'Admin<->Recruitment',
-	'Admin<->Reregistration',
 	'Admin<->Settings',
 	'Audience<->Reregistration',
 	'Audience<->Scheduling',

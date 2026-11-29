@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\ActivityLog;
 use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\DateFormatter;

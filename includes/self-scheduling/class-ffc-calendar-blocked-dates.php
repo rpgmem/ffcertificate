@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\SelfScheduling;
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\RequestInput;
 use FreeFormCertificate\Repositories\AppointmentRepository;

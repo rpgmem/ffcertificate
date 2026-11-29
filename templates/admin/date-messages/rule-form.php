@@ -121,7 +121,7 @@ $ffc_dm_tabs = array(
 	),
 );
 $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs ): void {
-	\FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_open( $ffc_dm_tabs[ $key ], 'rule' );
+	\FreeFormCertificate\Core\AdminUI::vertical_tab_panel_open( $ffc_dm_tabs[ $key ], 'rule' );
 	if ( '' !== $hint ) {
 		echo '<p class="description">' . esc_html( $hint ) . '</p>';
 	}
@@ -135,7 +135,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 <div class="ffc-editor">
 <div class="ffc-editor__main">
 	<?php
-	\FreeFormCertificate\Admin\AdminUI::vertical_tabs_open( array_values( $ffc_dm_tabs ), 'rule', extra_class: 'ffc-editor__tabs' );
+	\FreeFormCertificate\Core\AdminUI::vertical_tabs_open( array_values( $ffc_dm_tabs ), 'rule', extra_class: 'ffc-editor__tabs' );
 	$ffc_dm_tab( 'rule', __( 'What the message is, who receives it and when.', 'ffcertificate' ) );
 	?>
 
@@ -179,7 +179,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 			</tr>
 		<?php endif; ?>
 	</table>
-	<?php \FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close(); ?>
 
 	<?php
 	$ffc_dm_tab( 'message', __( 'The subject and the body. The header and footer come from the Email Model.', 'ffcertificate' ) );
@@ -205,7 +205,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 				?>
 				<p>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Restore Default Text', 'ffcertificate' ),
 							'category' => 'caution',
@@ -232,7 +232,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 			</td>
 		</tr>
 	</table>
-	<?php \FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close(); ?>
 
 	<?php
 	$ffc_dm_tab( 'appearance', __( 'The background and the text area of the body only.', 'ffcertificate' ) );
@@ -250,7 +250,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 				</p>
 				<p>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Choose image', 'ffcertificate' ),
 							'icon'  => 'image',
@@ -261,7 +261,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 							),
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Remove', 'ffcertificate' ),
 							'category' => 'danger',
@@ -310,7 +310,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 			<td>
 				<?php
 				// No order between the three, so segmented (#1757).
-				\FreeFormCertificate\Admin\AdminUI::render_segmented(
+				\FreeFormCertificate\Core\AdminUI::render_segmented(
 					array(
 						'name'    => 'rule[appearance][position]',
 						'id'      => 'ffc-dm-appearance-position',
@@ -336,7 +336,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 				foreach ( \FreeFormCertificate\Core\EmailBodyAppearance::WIDTHS as $ffc_dm_width ) {
 					$ffc_dm_widths[ (string) $ffc_dm_width ] = $ffc_dm_width . '%';
 				}
-				\FreeFormCertificate\Admin\AdminUI::render_steps(
+				\FreeFormCertificate\Core\AdminUI::render_steps(
 					array(
 						'name'    => 'rule[appearance][text_width]',
 						'id'      => 'ffc-dm-appearance-text-width',
@@ -352,7 +352,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 		</tr>
 	</table>
 	</div>
-	<?php \FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close(); ?>
 
 	<?php
 	$ffc_dm_tab( 'sending', __( 'Who gets it and when.', 'ffcertificate' ) );
@@ -368,7 +368,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 				<?php
 				// The toggle switch every other FFC setting uses; still a
 				// checkbox named as before, so the save handler is unchanged.
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'        => 'rule[send_to_user]',
 						'id'          => 'ffc-dm-send-to-user',
@@ -415,7 +415,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 			<th scope="row"><?php esc_html_e( 'Announcements', 'ffcertificate' ); ?></th>
 			<td>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'        => 'rule[force_opt_out]',
 						'id'          => 'ffc-dm-force-opt-out',
@@ -428,7 +428,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 			</td>
 		</tr>
 			</table>
-	<?php \FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close(); ?>
 
 	<?php
 	$ffc_dm_tab( 'summary', __( 'An optional summary of each run for the people who manage the messages.', 'ffcertificate' ) );
@@ -438,7 +438,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 			<th scope="row"><?php esc_html_e( 'Summary', 'ffcertificate' ); ?></th>
 			<td>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'    => 'rule[digest_enabled]',
 						'id'      => 'ffc-dm-digest-enabled',
@@ -469,7 +469,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 			</td>
 		</tr>
 	</table>
-	<?php \FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close(); ?>
 
 	<?php
 	// The panel's own first line says what the check uses.
@@ -488,14 +488,14 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 			?>
 			hidden<?php endif; ?>><?php esc_html_e( 'To', 'ffcertificate' ); ?> <input type="date" class="ffc-dm-to" value="<?php echo esc_attr( $ffc_dm_target ); ?>"></label>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Preview recipients', 'ffcertificate' ),
 				'icon'  => 'users',
 				'class' => 'ffc-dm-preview-button',
 			)
 		);
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Preview message', 'ffcertificate' ),
 				'icon'  => 'eye',
@@ -503,7 +503,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 			)
 		);
 		if ( $can_test ) {
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label' => __( 'Send test to me', 'ffcertificate' ),
 					'icon'  => 'send',
@@ -529,7 +529,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 				<span class="ffc-dm-message-sizes">
 					<?php
 					// A pressed state, not a category: the chosen width is `aria-pressed`.
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Computer', 'ffcertificate' ),
 							'icon'  => 'monitor',
@@ -540,7 +540,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 							),
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Phone', 'ffcertificate' ),
 							'icon'  => 'phone',
@@ -559,8 +559,8 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 		</div>
 	</div>
 	<?php
-	\FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close();
-	\FreeFormCertificate\Admin\AdminUI::vertical_tabs_close();
+	\FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close();
+	\FreeFormCertificate\Core\AdminUI::vertical_tabs_close();
 	?>
 </div>
 <div class="ffc-editor__side">
@@ -569,7 +569,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 		<?php
 		// The switch saves on its own the moment it flips, as it did in the
 		// first section (#1757); the Save below writes every tab.
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'rule[is_active]',
 				'id'      => 'ffc-dm-is-active',
@@ -584,7 +584,7 @@ $ffc_dm_tab  = static function ( string $key, string $hint ) use ( $ffc_dm_tabs 
 		<p class="description" data-ffc-dm-kind-only="announcement"<?php echo $ffc_dm_hidden( 'announcement' ) ? ' hidden' : ''; ?>><?php esc_html_e( 'It goes out once, at its send time or from Send now; inactive, it is never sent. Activating it takes the right to send.', 'ffcertificate' ); ?></p>
 		<?php
 		if ( $can_manage ) {
-			\FreeFormCertificate\Admin\AdminUI::render_save_button(
+			\FreeFormCertificate\Core\AdminUI::render_save_button(
 				__( 'Save rule', 'ffcertificate' ),
 				array( 'value' => __( 'Save rule', 'ffcertificate' ) )
 			);

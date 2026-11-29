@@ -404,7 +404,7 @@ class AudienceShortcode {
 							<?php
 							// One day or several: the end date and the range options
 							// belong to the second, so they show only with it (#2008).
-							\FreeFormCertificate\Admin\AdminUI::render_segmented(
+							\FreeFormCertificate\Core\AdminUI::render_segmented(
 								array(
 									'name'    => 'booking_span',
 									'id'      => 'booking-span',
@@ -440,7 +440,7 @@ class AudienceShortcode {
 
 							<div class="ffc-booking-field" id="booking-all-day-group">
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'        => 'is_all_day',
 										'id'          => 'booking-all-day',
@@ -484,7 +484,7 @@ class AudienceShortcode {
 									</label>
 								</fieldset>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'        => 'skip_blocked',
 										'id'          => 'booking-skip-blocked',
@@ -514,7 +514,7 @@ class AudienceShortcode {
 							// Only someone who may book for named people sees the choice
 							// (#2243); without it the booking is for audiences.
 							if ( AudienceBookingRules::can_book_individuals() ) :
-								\FreeFormCertificate\Admin\AdminUI::render_segmented(
+								\FreeFormCertificate\Core\AdminUI::render_segmented(
 									array(
 										'name'    => 'booking_type',
 										'id'      => 'booking-type',

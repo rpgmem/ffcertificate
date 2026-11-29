@@ -275,7 +275,7 @@ class AudienceLoader {
 		// Environments tab — print the shortcode copy button (#1814). Its
 		// styles live in ffc-admin.css, which every `?page=ffc-*` screen loads.
 		if ( 'ffc-scheduling-calendars' === $page ) {
-			\FreeFormCertificate\Admin\AdminUI::enqueue_shortcode_copy();
+			\FreeFormCertificate\Core\AdminUI::enqueue_shortcode_copy();
 		}
 		// The holiday colours (#2202) use the picker the Email Model uses.
 		if ( 'ffc-scheduling-settings' === $page ) {
@@ -321,16 +321,8 @@ class AudienceLoader {
 		// Autosave infra so the "Create users…" toggle on the CSV import tab
 		// (and any future autosave-keyed input on scheduling pages) binds
 		// to SettingsAjaxEndpoint. Mirrors SettingsTab::enqueue_autosave_infra().
-		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-js', 'ffc-admin-autosave', 'ffc-section-collapse' );
-		wp_localize_script(
-			'ffc-admin-autosave',
-			'ffcAdminAutosave',
-			array(
-				'nonce'   => wp_create_nonce( \FreeFormCertificate\Admin\SettingsAjaxEndpoint::AJAX_ACTION ),
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'strings' => \FreeFormCertificate\Admin\AdminUI::autosave_strings(),
-			)
-		);
+		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-js', 'ffc-section-collapse' );
+		\FreeFormCertificate\Core\AdminUI::enqueue_settings_autosave();
 		// The calendar and audience edit screens save their toggles per record (#1757).
 		\FreeFormCertificate\Core\RecordAutosave::enqueue();
 	}

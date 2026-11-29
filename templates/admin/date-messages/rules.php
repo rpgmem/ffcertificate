@@ -107,7 +107,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<?php
 							// On/off is a state, not an action: the toggle saves the rule's
 							// `is_active` the moment it flips, as on the rule editor (#1904).
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'       => 'ffc_dm_rule_active_' . $ffc_dm_rule->id,
 									'id'         => 'ffc-dm-rule-active-' . $ffc_dm_rule->id,
@@ -141,7 +141,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 									<input type="hidden" name="action" value="<?php echo esc_attr( $ffc_dm_action ); ?>">
 									<input type="hidden" name="rule_id" value="<?php echo esc_attr( (string) $ffc_dm_rule->id ); ?>">
 									<?php
-									\FreeFormCertificate\Admin\AdminUI::render_button(
+									\FreeFormCertificate\Core\AdminUI::render_button(
 										array(
 											'label'    => $ffc_dm_button[0],
 											'category' => $ffc_dm_button[1],
