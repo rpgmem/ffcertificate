@@ -12,16 +12,16 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 #### Event attendance: presence and the check-in terminal
 
 - **One attendance write path** (#2740). `Core\Attendance::record()` routes a reading through `AttendanceTargetRegistry` to the module that stores it; bookings and certificate forms are the targets. A new `terminal` method shows on the attendance screen and in the privacy export.
-- **Presence devices** (#2741, #2743, #2782, #2799, #2815, #2879). A phone's non-extractable P-256 key is bound to the account by a 7-day site-signed attestation: one active device, a phone reserved 30 days, 3 changes in 30 days. Scheduling → Presence devices reviews and releases them, logged and gated by the new `ffc_manage_audiences_presence`.
+- **Presence devices** (#2741, #2743, #2782, #2799, #2815, #2826, #2879, #2985). A phone's non-extractable P-256 key is bound to the account by a 7-day site-signed attestation: one active device, a phone reserved 30 days, 3 changes in 30 days. Scheduling → Presence devices reviews and releases them, logged and gated by the new `ffc_manage_audiences_presence`, and covered by the privacy exporter and eraser.
 - **The presence code** (#2742, #2797). A QR drawn every 15 s, offline, signed by the phone's key and carrying the attestation, the event and the booking's ticket; `AudiencePresenceCode` verifies it within ±15 s of the site's clock. Nayuki's encoder is vendored as `libs/js/qrcodegen-1.8.0.js`.
-- **The terminal reads it** (#2744, #2745, #2746, #2747, #2780, #2786, #2794). A tablet at `/terminal/` reads with a keyboard-wedge reader or its camera and records attendance, showing the short name for five seconds; an operator QR opens a menu that changes its events, checks the device and ends it. Crossing check-in windows cannot share a terminal.
-- **Offline and all day** (#2745, #2775, #2783, #2802, #2809, #2838). It checks codes with the site's keys and revocation list, queues readings with their own time and syncs later, each re-judged as of its moment and never recorded twice; a worker keeps the page shell, the screen stays on and the camera rests when idle.
-- **Set up on the terminal itself** (#2890, #2900, #2907, #2813). An operator shows their operator QR and picks events or a place; a terminal tied to a GPS location picks up its events and forms for the next 7 days. `/terminal/install/` installs it in one tap.
+- **The terminal reads it** (#2744, #2745, #2746, #2747, #2780, #2786, #2794, #2954). A tablet at `/terminal/` reads with a keyboard-wedge reader or its camera and records attendance, showing the short name for five seconds; an operator QR opens a menu that changes its events, checks the device and ends it. Crossing check-in windows cannot share a terminal.
+- **Offline and all day** (#2745, #2775, #2783, #2802, #2809, #2832, #2834, #2836, #2838, #2910, #2912, #2918). It checks codes with the site's keys and revocation list, queues readings with their own time and syncs later, each re-judged as of its moment and never recorded twice; a worker keeps the page shell, the screen stays on, the camera rests when idle, and a script that cannot start says why.
+- **Set up on the terminal itself** (#2813, #2818, #2820, #2822, #2824, #2890, #2900, #2907, #2956, #2958). An operator shows their operator QR and picks events or a place; a terminal tied to a GPS location picks up its events and forms for the next 7 days. `/terminal/install/` installs it in one tap, it fits and turns with the tablet, and the app's device test checks it first.
 - **Run from wp-admin** (#2748, #2782). Scheduling → Terminals lists terminals, readings and unsent queues, with Edit queue and Revoke; Settings → Check-in sets the paths, limits, auto-end and the camera; an event's Check-in tab sets who may check in, by which paths, and the window.
 - **Certificates at the terminal** (#2889, #2891, #2892, #2893, #2894). A one-day form without a quiz issues its certificate from the profile when the participant's QR is read, applying its lists, ticket and limits and recording consent. The form's Terminal tab turns it on; View readings lists what was read, with an audited Reveal and a CSV export, gated by the new `ffc_checkin_certificates`.
 - **Completing what the terminal could not issue** (#2932, #2936, #2938, #2939). A reading that lacks profile data keeps the attendance and reserves the certificate code; a 7-day link opens the form in the app, filled from the profile, and the certificate keeps that code and the reading's time.
 - **On-site sign-up for people without the app** (#2968, #2973). The terminal shows a sign-up QR it signs itself; a form that accepts it opens with a 15-minute pass and creates the account, and a booking takes sign-up through its linked form. Such certificates are marked Terminal; refused attempts are logged.
-- **Check-out** (#2974, #2981). An event or form can require a check-out after a minimum stay or within a window at the day's end; the second reading checks out, and a stand-alone form issues the certificate then. The operator menu lists who still owes one, and the admin screens record it by hand or for everyone pending.
+- **Check-out** (#2974, #2981). An event or form can require a check-out after a minimum stay or within a window at the day's end; the second reading checks out, and a stand-alone form issues the certificate then. The operator menu lists who still owes one, and the admin screens record it by hand or for everyone pending. Terminal readings reach the privacy exporter and eraser (#2981).
 
 #### The installable app (Site PWA)
 
@@ -56,14 +56,6 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The audience calendar fits a phone** (#2840, #2843, #2856, #2887): week grids no longer widen past the screen, the event list stacks under the calendar, and a day's name and badge stay inside its square.
 - **Reregistration on a phone** (#2964): working-hours rows stack when the section is narrow, and a `{{key}}` in the acknowledgment shows the member's value.
 - The QR round-trip test loads the encoder it calls, so it passes in any order (#2811).
-
-#### Reworked during the batch, before any release
-
-Found and fixed on `develop`, in features this release introduces; listed so every issue stays cited. Nothing to do on upgrade.
-
-- Terminal (#2818, #2820, #2822, #2824, #2832, #2834, #2836, #2910, #2912, #2918, #2954, #2956, #2958): installing without a site icon, fitting and turning with the tablet, uncached reads and scripts, event days west of UTC, a note when its script cannot start, and asking before the camera.
-- Presence and privacy (#2826, #2985): no Activate card on a phone already active; presence devices reach the privacy exporter and eraser.
-- Integrations (#2981): a check-out is issued only by the request that recorded it, terminal readings reach the privacy tools, expired pairing codes are purged, and the hot paths read less.
 
 ## [6.45.0] (2026-11-22) — `05300f6`
 - **The app's Agenda shows certificate forms to a person in no audience group** (#2930). It now offers them, and its Presence link, by the Presence screen's own conditions rather than the audience tab; a form open to the end of the day reads 23:59 instead of 00:00.
