@@ -16,6 +16,7 @@ namespace FreeFormCertificate\SelfScheduling;
 
 use FreeFormCertificate\Core\ArrayValue;
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Scheduling\CalendarSessions;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

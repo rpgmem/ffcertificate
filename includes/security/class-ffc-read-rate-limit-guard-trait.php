@@ -19,13 +19,13 @@
  * specific endpoint is disabled (so adoption stays opt-in per
  * endpoint).
  *
- * @package FreeFormCertificate\API
+ * @package FreeFormCertificate\Security
  * @since   6.6.2
  */
 
 declare(strict_types=1);
 
-namespace FreeFormCertificate\API;
+namespace FreeFormCertificate\Security;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

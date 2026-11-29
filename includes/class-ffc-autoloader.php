@@ -28,6 +28,13 @@ class FFC_Autoloader {
 	private const NAMESPACE_PREFIX = 'FreeFormCertificate\\';
 
 	/**
+	 * Class that resolves the names of moved classes (#3026).
+	 *
+	 * @var string
+	 */
+	private const LEGACY_BRIDGE = 'FreeFormCertificate\\Core\\LegacyClassNames';
+
+	/**
 	 * Base directory for the namespace
 	 *
 	 * @var string
@@ -80,6 +87,14 @@ class FFC_Autoloader {
 
 		if ( $file && file_exists( $file ) ) {
 			require_once $file;
+			return;
+		}
+
+		// No file: the class may have moved to another module (#3026). The
+		// bridge's own name is excluded so a missing bridge file is a plain
+		// "not found", never a recursive autoload of the bridge itself.
+		if ( self::LEGACY_BRIDGE !== $class && class_exists( self::LEGACY_BRIDGE ) ) {
+			\FreeFormCertificate\Core\LegacyClassNames::bridge( $class );
 		}
 	}
 

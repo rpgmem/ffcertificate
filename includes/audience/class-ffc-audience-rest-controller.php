@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class AudienceRestController {
 
-	use \FreeFormCertificate\API\ReadRateLimitGuardTrait;
+	use \FreeFormCertificate\Security\ReadRateLimitGuardTrait;
 
 	/**
 	 * Namespace for REST routes

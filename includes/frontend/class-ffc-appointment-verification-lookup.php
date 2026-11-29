@@ -90,9 +90,9 @@ class AppointmentVerificationLookup {
 			if ( $calendar ) {
 				$data['calendar_title'] = $calendar['title'] ?? '';
 				// The session the appointment was booked in (#2405).
-				$data['session_name'] = \FreeFormCertificate\SelfScheduling\CalendarSessions::name_of_appointment( $calendar, $appointment );
+				$data['session_name'] = \FreeFormCertificate\Scheduling\CalendarSessions::name_of_appointment( $calendar, $appointment );
 				// The calendar's word for a session (#2413).
-				$data['session_label'] = \FreeFormCertificate\SelfScheduling\CalendarSessions::label( $calendar );
+				$data['session_label'] = \FreeFormCertificate\Scheduling\CalendarSessions::label( $calendar );
 			}
 		}
 

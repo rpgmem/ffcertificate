@@ -32,6 +32,7 @@ use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\RequestInput;
 use FreeFormCertificate\Repositories\AppointmentRepository;
 use FreeFormCertificate\Repositories\CalendarRepository;
+use FreeFormCertificate\Scheduling\CalendarSessions;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

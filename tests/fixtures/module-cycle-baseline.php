@@ -8,8 +8,6 @@
  */
 
 return array(
-	'API<->Audience',
-	'API<->SelfScheduling',
 	'Admin<->Audience',
 	'Admin<->DateMessages',
 	'Admin<->Recruitment',
@@ -19,8 +17,6 @@ return array(
 	'Audience<->Scheduling',
 	'Core<->Reregistration',
 	'Core<->Settings',
-	'Frontend<->SelfScheduling',
-	'Generators<->SelfScheduling',
 	'Integrations<->Submissions',
 	'Maintenance<->Migrations',
 	'Recruitment<->Shortcodes',
