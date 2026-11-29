@@ -615,18 +615,18 @@ class CertTemplateEditor {
 			'duplicate' => array( __( 'Duplicate', 'ffcertificate' ), 'replicate-down' ),
 		);
 		$keys     = array(
-			'] / ['               => __( 'Select the next or previous element', 'ffcertificate' ),
-			'Ctrl + A'            => __( 'Select every element', 'ffcertificate' ),
-			'Esc'                 => __( 'Clear the selection', 'ffcertificate' ),
+			'] / ['                                     => __( 'Select the next or previous element', 'ffcertificate' ),
+			'Ctrl + A'                                  => __( 'Select every element', 'ffcertificate' ),
+			'Esc'                                       => __( 'Clear the selection', 'ffcertificate' ),
 			__( 'Drag over the page', 'ffcertificate' ) => __( 'Select what the rectangle touches; with Shift, add it', 'ffcertificate' ),
-			__( 'Arrows', 'ffcertificate' ) => __( 'Move 1 px; with Shift, 10 px', 'ffcertificate' ),
-			'Alt + ' . __( 'arrows', 'ffcertificate' ) => __( 'Resize from the right and bottom edges', 'ffcertificate' ),
-			'R / Shift + R'       => __( 'Rotate 15° clockwise or back; with Alt, 1°', 'ffcertificate' ),
-			'Ctrl + ↑ / ↓'        => __( 'Bring forward or send backward', 'ffcertificate' ),
-			'L'                   => __( 'Lock or unlock', 'ffcertificate' ),
-			'Delete'              => __( 'Remove', 'ffcertificate' ),
-			'Ctrl + Z / Ctrl + Y' => __( 'Undo or redo', 'ffcertificate' ),
-			'Ctrl + C / V / D'    => __( 'Copy, paste or duplicate', 'ffcertificate' ),
+			__( 'Arrows', 'ffcertificate' )             => __( 'Move 1 px; with Shift, 10 px', 'ffcertificate' ),
+			'Alt + ' . __( 'arrows', 'ffcertificate' )  => __( 'Resize from the right and bottom edges', 'ffcertificate' ),
+			'R / Shift + R'                             => __( 'Rotate 15° clockwise or back; with Alt, 1°', 'ffcertificate' ),
+			'Ctrl + ↑ / ↓'                              => __( 'Bring forward or send backward', 'ffcertificate' ),
+			'L'                                         => __( 'Lock or unlock', 'ffcertificate' ),
+			'Delete'                                    => __( 'Remove', 'ffcertificate' ),
+			'Ctrl + Z / Ctrl + Y'                       => __( 'Undo or redo', 'ffcertificate' ),
+			'Ctrl + C / V / D'                          => __( 'Copy, paste or duplicate', 'ffcertificate' ),
 		);
 		include FFC_PLUGIN_DIR . 'templates/admin/certificates/visual-canvas.php';
 	}

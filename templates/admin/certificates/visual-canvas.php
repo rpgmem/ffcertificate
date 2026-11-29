@@ -71,13 +71,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<h3 class="ffc-ve-group-title ffc-icon-plus"><?php esc_html_e( 'Insert', 'ffcertificate' ); ?></h3>
 						<div class="ffc-ve-buttons">
 							<?php
-							foreach ( $types as $type => $button ) {
+							foreach ( $types as $element_type => $button ) {
 								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => $button[0],
 										'icon'     => $button[1],
 										'category' => 'create',
-										'attrs'    => array( 'data-ffc-ve-insert' => $type ),
+										'attrs'    => array( 'data-ffc-ve-insert' => $element_type ),
 									)
 								);
 							}
@@ -120,13 +120,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<p class="description"><?php esc_html_e( 'One element aligns to the page; several align to each other. Shift-click adds an element to the selection.', 'ffcertificate' ); ?></p>
 						<div class="ffc-ve-buttons">
 							<?php
-							foreach ( $aligns as $mode => $button ) {
+							foreach ( $aligns as $align_mode => $button ) {
 								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'     => $button[0],
 										'icon'      => $button[1],
 										'icon_only' => true,
-										'attrs'     => array( 'data-ffc-ve-align' => $mode ),
+										'attrs'     => array( 'data-ffc-ve-align' => $align_mode ),
 									)
 								);
 							}
