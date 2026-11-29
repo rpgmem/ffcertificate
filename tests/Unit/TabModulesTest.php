@@ -7,10 +7,10 @@ use Brain\Monkey;
 use Brain\Monkey\Functions;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
-use FreeFormCertificate\Settings\Tabs\TabModulos;
+use FreeFormCertificate\Settings\Tabs\TabModules;
 
 /**
- * Tests for TabModulos: the Modules settings tab scaffold.
+ * Tests for TabModules: the Modules settings tab scaffold.
  *
  * Covers init() tab metadata and both branches of render() (the real view
  * include on success, the error notice when the view file is missing).
@@ -19,13 +19,13 @@ use FreeFormCertificate\Settings\Tabs\TabModulos;
  * against a fixture that shadowed `Admin\AdminUI` for the rest of a process
  * (#1432); that fixture is gone.
  *
- * @covers \FreeFormCertificate\Settings\Tabs\TabModulos
+ * @covers \FreeFormCertificate\Settings\Tabs\TabModules
  */
-class TabModulosTest extends TestCase {
+class TabModulesTest extends TestCase {
 
 	use MockeryPHPUnitIntegration;
 
-	/** @var TabModulos */
+	/** @var TabModules */
 	private $tab;
 
 	protected function setUp(): void {
@@ -46,7 +46,7 @@ class TabModulosTest extends TestCase {
 		// file-level guard require_once's wp-includes/formatting.php when the
 		// function is undefined, fataling under the WP-less test ABSPATH.
 		Functions\when( 'wp_kses_post' )->returnArg();
-		class_exists( '\\FreeFormCertificate\\Settings\\Tabs\\TabModulos' );
+		class_exists( '\\FreeFormCertificate\\Settings\\Tabs\\TabModules' );
 
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'esc_html__' )->returnArg();
@@ -57,7 +57,7 @@ class TabModulosTest extends TestCase {
 		// (→ get_option) and renders a toggle per module via AdminUI.
 		Functions\when( 'get_option' )->justReturn( array() );
 
-		$this->tab = new TabModulos();
+		$this->tab = new TabModules();
 	}
 
 	protected function tearDown(): void {
@@ -69,8 +69,34 @@ class TabModulosTest extends TestCase {
 	// init() — tab properties
 	// ==================================================================
 
-	public function test_tab_id_is_modulos(): void {
-		$this->assertSame( 'modulos', $this->tab->get_id() );
+	public function test_tab_id_is_modules(): void {
+		$this->assertSame( 'modules', $this->tab->get_id() );
+	}
+
+	/**
+	 * The tab was `modulos` until #2990, and a bookmarked `?tab=modulos` still
+	 * opens it rather than falling back to the first tab.
+	 */
+	public function test_the_old_slug_still_opens_the_tab(): void {
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'sanitize_key' )->returnArg();
+
+		$settings = ( new \ReflectionClass( \FreeFormCertificate\Admin\Settings::class ) )->newInstanceWithoutConstructor();
+		$resolve  = new \ReflectionMethod( \FreeFormCertificate\Admin\Settings::class, 'resolve_active_tab' );
+		$resolve->setAccessible( true );
+		$visible = array(
+			'general' => new \stdClass(),
+			'modules' => $this->tab,
+		);
+
+		$_GET['tab'] = 'modulos';
+		try {
+			$this->assertSame( 'modules', $resolve->invoke( $settings, $visible ) );
+			$_GET['tab'] = 'modules';
+			$this->assertSame( 'modules', $resolve->invoke( $settings, $visible ) );
+		} finally {
+			unset( $_GET['tab'] );
+		}
 	}
 
 	public function test_tab_title_is_modules(): void {
@@ -118,7 +144,7 @@ class TabModulosTest extends TestCase {
 		// Brain\Monkey cannot name an anonymous class's hook callback, so the
 		// subclass's init() registration is stubbed.
 		Functions\when( 'add_action' )->justReturn( true );
-		$tab = new class() extends TabModulos {
+		$tab = new class() extends TabModules {
 			protected function view_path( string $file ): string {
 				return sys_get_temp_dir() . '/ffc-missing-view-' . $file;
 			}

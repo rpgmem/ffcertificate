@@ -26,13 +26,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Modules settings tab.
  */
-class TabModulos extends SettingsTab {
+class TabModules extends SettingsTab {
 
 	/**
 	 * Init.
 	 */
 	protected function init(): void {
-		$this->tab_id    = 'modulos';
+		$this->tab_id    = 'modules';
 		$this->tab_group = 'general';
 		$this->tab_title = __( 'Modules', 'ffcertificate' );
 		$this->tab_icon  = 'ffc-icon-grid';
@@ -58,7 +58,7 @@ class TabModulos extends SettingsTab {
 	 * Render.
 	 */
 	public function render(): void {
-		$view_file = $this->view_path( 'ffc-tab-modulos.php' );
+		$view_file = $this->view_path( 'ffc-tab-modules.php' );
 
 		if ( file_exists( $view_file ) ) {
 			$settings = $this;

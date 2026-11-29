@@ -41,10 +41,12 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **Developer instructions and the Site PWA contract** (#2858, #2860, #2863, #2865, #2867, #2869, #2871, #2875, #2877). `CLAUDE.md` keeps the rules, with their history in `docs/engineering/` and path-scoped rules in `.claude/rules/` held together by `ClaudeRulesReferenceTest`; the Site PWA contract lives in `.claude/rules/pwa-contract.md`, pinned by `SitePwaContractTest` and checked with both plugins running.
 - The testes deploy purges the host's caches, and its smoke fails when a visitor gets an asset that differs from the deployed file (#2915).
+- **Every class file has the one name the autoloader looks for** (#2990): 31 files renamed, the autoloader's four fallback names and the manual `require_once`/`include` loads removed, and the Modules tab is `?tab=modules` (an old `?tab=modulos` link still opens it). `FileNamingTest` and `TemplateLoaderTest` hold both at zero, and ESLint's `no-unused-vars` is now an error.
 
 ### Removed
 
 - ⚠ **Forms API: the date fields deprecated in 6.44.0 are gone, which is why this release is a major version** (#2987). `submission_date` and `revoked_at` (unix seconds), the appointment's `created_at` and the form's `date` and `modified` (site-local, no offset) left the REST responses; read their `_iso` twins, in ISO 8601 with the site's offset.
+- ⚠ `window.FFCRateLimit` is gone; it duplicated `FFC.Frontend.RateLimit`, which stays (#2990).
 
 ### Security
 

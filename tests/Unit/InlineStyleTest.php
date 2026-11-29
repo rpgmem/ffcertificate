@@ -329,7 +329,7 @@ final class InlineStyleTest extends TestCase {
 		'includes/scheduling/class-ffc-calendar-appearance.php' => array(
 			'wp_add_inline_style: wp_add_inline_style( $handle' => array( 1, self::GENERATED ),
 		),
-		'includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php' => array(
+		'includes/self-scheduling/class-ffc-appointment-email-handler.php' => array(
 			'style=: style="margin: 20px 0;'                                    => array( 2, self::EMAIL_BODY ),
 			'style=: style="margin: 0 0 5px 0; font-weight: bold; color: #666;' => array( 2, self::EMAIL_BODY ),
 			'style=: style="margin: 0; color: #333;'                            => array( 2, self::EMAIL_BODY ),

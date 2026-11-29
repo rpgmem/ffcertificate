@@ -169,14 +169,6 @@ class SubmissionHandler {
 		$user_id            = null;
 		$this->join_account = null;
 		if ( ( ! empty( $cpf_hash ) || ! empty( $rf_hash ) ) && ! empty( $user_email ) ) {
-			// Load User Manager if not already loaded.
-			if ( ! class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-				$user_manager_file = FFC_PLUGIN_DIR . 'includes/user-dashboard/class-ffc-user-manager.php';
-				if ( file_exists( $user_manager_file ) ) {
-					require_once $user_manager_file;
-				}
-			}
-
 			if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
 				// A sign-up at the event (#2968) is told apart from an
 				// account that already exists before anything is written.

@@ -26,6 +26,37 @@ if ( ! defined( 'ABSPATH' ) ) {
 class MigrationStatusCalculator {
 
 	/**
+	 * The strategy class of each built-in migration, by migration key.
+	 *
+	 * The autoloader loads each one the first time it is built. Until #2990
+	 * every key had a case that included its strategy, the strategy interface
+	 * and the database helper trait by path, which the autoloader already did.
+	 *
+	 * @var array<string, class-string<Strategies\MigrationStrategyInterface>>
+	 */
+	private const STRATEGIES = array(
+		'activity_log_encrypt_ip'         => Strategies\ActivityLogEncryptIpMigrationStrategy::class,
+		'rate_limit_logs_encrypt_ip'      => Strategies\RateLimitLogsEncryptIpMigrationStrategy::class,
+		'rate_limit_keyed_identifiers'    => Strategies\RateLimitKeyedIdentifiersMigrationStrategy::class,
+		'activity_log_location_cleanup'   => Strategies\ActivityLogLocationCleanupMigrationStrategy::class,
+		'activity_log_access_denied_ip'   => Strategies\ActivityLogAccessDeniedIpMigrationStrategy::class,
+		'key_rotation'                    => Strategies\KeyRotationMigrationStrategy::class,
+		'key_rotation_remaining'          => Strategies\KeyRotationRemainingMigrationStrategy::class,
+		'identity_normalization'          => Strategies\IdentityNormalizationMigrationStrategy::class,
+		'identity_index_backfill'         => Strategies\IdentityIndexBackfillMigrationStrategy::class,
+		'certificate_capability_backfill' => Strategies\CertificateCapabilityBackfillMigrationStrategy::class,
+		'display_name_backfill'           => Strategies\DisplayNameBackfillMigrationStrategy::class,
+		'name_parts_backfill'             => Strategies\NamePartsBackfillMigrationStrategy::class,
+		'custom_field_answers'            => Strategies\CustomFieldAnswersMigrationStrategy::class,
+		'event_date_from_layout'          => Strategies\EventDateFromLayoutMigrationStrategy::class,
+		'certificate_signing_backfill'    => Strategies\CertificateSigningBackfillMigrationStrategy::class,
+		'shared_template_from_layout'     => Strategies\SharedTemplateMigrationStrategy::class,
+		'birth_date_backfill'             => Strategies\BirthDateBackfillMigrationStrategy::class,
+		'rereg_draft_encryption'          => Strategies\ReregistrationDraftEncryptionMigrationStrategy::class,
+		'recruitment_pcd_per_notice'      => Strategies\RecruitmentPcdPerNoticeMigrationStrategy::class,
+	);
+
+	/**
 	 * Registry.
 	 *
 	 * @var MigrationRegistry
@@ -82,321 +113,14 @@ class MigrationStatusCalculator {
 			return;
 		}
 
+		$class = self::STRATEGIES[ $migration_key ] ?? null;
+		if ( null === $class ) {
+			return;
+		}
+
 		try {
-			switch ( $migration_key ) {
-				case 'activity_log_encrypt_ip':
-					$strategy_dir = __DIR__ . '/strategies/';
-					$core_dir     = dirname( __DIR__ ) . '/core/';
-
-					if ( ! trait_exists( '\\FreeFormCertificate\\Core\\DatabaseHelperTrait', false ) ) {
-						include $core_dir . 'class-ffc-database-helper-trait.php';
-					}
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\ActivityLogEncryptIpMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-activity-log-encrypt-ip-migration-strategy.php';
-					}
-
-					$this->strategies['activity_log_encrypt_ip'] = new \FreeFormCertificate\Migrations\Strategies\ActivityLogEncryptIpMigrationStrategy();
-					unset( $this->strategy_errors['activity_log_encrypt_ip'] );
-					break;
-
-				case 'rate_limit_logs_encrypt_ip':
-					$strategy_dir = __DIR__ . '/strategies/';
-					$core_dir     = dirname( __DIR__ ) . '/core/';
-
-					if ( ! trait_exists( '\\FreeFormCertificate\\Core\\DatabaseHelperTrait', false ) ) {
-						include $core_dir . 'class-ffc-database-helper-trait.php';
-					}
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\RateLimitLogsEncryptIpMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-rate-limit-logs-encrypt-ip-migration-strategy.php';
-					}
-
-					$this->strategies['rate_limit_logs_encrypt_ip'] = new \FreeFormCertificate\Migrations\Strategies\RateLimitLogsEncryptIpMigrationStrategy();
-					unset( $this->strategy_errors['rate_limit_logs_encrypt_ip'] );
-					break;
-
-				case 'rate_limit_keyed_identifiers':
-					$strategy_dir = __DIR__ . '/strategies/';
-					$core_dir     = dirname( __DIR__ ) . '/core/';
-
-					if ( ! trait_exists( '\\FreeFormCertificate\\Core\\DatabaseHelperTrait', false ) ) {
-						include $core_dir . 'class-ffc-database-helper-trait.php';
-					}
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\RateLimitKeyedIdentifiersMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-rate-limit-keyed-identifiers-migration-strategy.php';
-					}
-
-					$this->strategies['rate_limit_keyed_identifiers'] = new \FreeFormCertificate\Migrations\Strategies\RateLimitKeyedIdentifiersMigrationStrategy();
-					unset( $this->strategy_errors['rate_limit_keyed_identifiers'] );
-					break;
-
-				case 'activity_log_location_cleanup':
-					$strategy_dir = __DIR__ . '/strategies/';
-					$core_dir     = dirname( __DIR__ ) . '/core/';
-
-					if ( ! trait_exists( '\\FreeFormCertificate\\Core\\DatabaseHelperTrait', false ) ) {
-						include $core_dir . 'class-ffc-database-helper-trait.php';
-					}
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\ActivityLogLocationCleanupMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-activity-log-location-cleanup-migration-strategy.php';
-					}
-
-					$this->strategies['activity_log_location_cleanup'] = new \FreeFormCertificate\Migrations\Strategies\ActivityLogLocationCleanupMigrationStrategy();
-					unset( $this->strategy_errors['activity_log_location_cleanup'] );
-					break;
-
-				case 'activity_log_access_denied_ip':
-					$strategy_dir = __DIR__ . '/strategies/';
-					$core_dir     = dirname( __DIR__ ) . '/core/';
-
-					if ( ! trait_exists( '\\FreeFormCertificate\\Core\\DatabaseHelperTrait', false ) ) {
-						include $core_dir . 'class-ffc-database-helper-trait.php';
-					}
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\ActivityLogAccessDeniedIpMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-activity-log-access-denied-ip-migration-strategy.php';
-					}
-
-					$this->strategies['activity_log_access_denied_ip'] = new \FreeFormCertificate\Migrations\Strategies\ActivityLogAccessDeniedIpMigrationStrategy();
-					unset( $this->strategy_errors['activity_log_access_denied_ip'] );
-					break;
-
-				case 'key_rotation':
-					$strategy_dir = __DIR__ . '/strategies/';
-					$core_dir     = dirname( __DIR__ ) . '/core/';
-
-					if ( ! trait_exists( '\\FreeFormCertificate\\Core\\DatabaseHelperTrait', false ) ) {
-						include $core_dir . 'class-ffc-database-helper-trait.php';
-					}
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\KeyRotationMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-key-rotation-migration-strategy.php';
-					}
-
-					$this->strategies['key_rotation'] = new \FreeFormCertificate\Migrations\Strategies\KeyRotationMigrationStrategy();
-					unset( $this->strategy_errors['key_rotation'] );
-					break;
-
-				case 'key_rotation_remaining':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\KeyRotationRemainingMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-key-rotation-remaining-migration-strategy.php';
-					}
-
-					$this->strategies['key_rotation_remaining'] = new \FreeFormCertificate\Migrations\Strategies\KeyRotationRemainingMigrationStrategy();
-					unset( $this->strategy_errors['key_rotation_remaining'] );
-					break;
-
-				case 'identity_normalization':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\IdentityNormalizationMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-identity-normalization-migration-strategy.php';
-					}
-
-					$this->strategies['identity_normalization'] = new \FreeFormCertificate\Migrations\Strategies\IdentityNormalizationMigrationStrategy();
-					unset( $this->strategy_errors['identity_normalization'] );
-					break;
-
-				case 'identity_index_backfill':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					// The backfill's `can_run()` asks the canonicalisation card
-					// for its pending count, so that class has to be loadable
-					// too -- here rather than by autoload chance.
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\IdentityNormalizationMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-identity-normalization-migration-strategy.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\IdentityIndexBackfillMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-identity-index-backfill-migration-strategy.php';
-					}
-
-					$this->strategies['identity_index_backfill'] = new \FreeFormCertificate\Migrations\Strategies\IdentityIndexBackfillMigrationStrategy();
-					unset( $this->strategy_errors['identity_index_backfill'] );
-					break;
-
-				case 'certificate_capability_backfill':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\CertificateCapabilityBackfillMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-certificate-capability-backfill-migration-strategy.php';
-					}
-
-					$this->strategies['certificate_capability_backfill'] = new \FreeFormCertificate\Migrations\Strategies\CertificateCapabilityBackfillMigrationStrategy();
-					unset( $this->strategy_errors['certificate_capability_backfill'] );
-					break;
-
-				case 'display_name_backfill':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\DisplayNameBackfillMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-display-name-backfill-migration-strategy.php';
-					}
-
-					$this->strategies['display_name_backfill'] = new \FreeFormCertificate\Migrations\Strategies\DisplayNameBackfillMigrationStrategy();
-					unset( $this->strategy_errors['display_name_backfill'] );
-					break;
-
-				case 'name_parts_backfill':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\NamePartsBackfillMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-name-parts-backfill-migration-strategy.php';
-					}
-
-					$this->strategies['name_parts_backfill'] = new \FreeFormCertificate\Migrations\Strategies\NamePartsBackfillMigrationStrategy();
-					unset( $this->strategy_errors['name_parts_backfill'] );
-					break;
-
-				case 'custom_field_answers':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\CustomFieldAnswersMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-custom-field-answers-migration-strategy.php';
-					}
-
-					$this->strategies['custom_field_answers'] = new \FreeFormCertificate\Migrations\Strategies\CustomFieldAnswersMigrationStrategy();
-					unset( $this->strategy_errors['custom_field_answers'] );
-					break;
-
-				case 'event_date_from_layout':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\EventDateFromLayoutMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-event-date-from-layout-migration-strategy.php';
-					}
-
-					$this->strategies['event_date_from_layout'] = new \FreeFormCertificate\Migrations\Strategies\EventDateFromLayoutMigrationStrategy();
-					unset( $this->strategy_errors['event_date_from_layout'] );
-					break;
-
-				case 'certificate_signing_backfill':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\CertificateSigningBackfillMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-certificate-signing-backfill-migration-strategy.php';
-					}
-
-					$this->strategies['certificate_signing_backfill'] = new \FreeFormCertificate\Migrations\Strategies\CertificateSigningBackfillMigrationStrategy();
-					unset( $this->strategy_errors['certificate_signing_backfill'] );
-					break;
-
-				case 'shared_template_from_layout':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\SharedTemplateMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-shared-template-migration-strategy.php';
-					}
-
-					$this->strategies['shared_template_from_layout'] = new \FreeFormCertificate\Migrations\Strategies\SharedTemplateMigrationStrategy();
-					unset( $this->strategy_errors['shared_template_from_layout'] );
-					break;
-
-				case 'birth_date_backfill':
-					$strategy_dir = __DIR__ . '/strategies/';
-
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\BirthDateBackfillMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-birth-date-backfill-migration-strategy.php';
-					}
-
-					$this->strategies['birth_date_backfill'] = new \FreeFormCertificate\Migrations\Strategies\BirthDateBackfillMigrationStrategy();
-					unset( $this->strategy_errors['birth_date_backfill'] );
-					break;
-
-				case 'rereg_draft_encryption':
-					$strategy_dir = __DIR__ . '/strategies/';
-					$core_dir     = dirname( __DIR__ ) . '/core/';
-
-					if ( ! trait_exists( '\\FreeFormCertificate\\Core\\DatabaseHelperTrait', false ) ) {
-						include $core_dir . 'class-ffc-database-helper-trait.php';
-					}
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\ReregistrationDraftEncryptionMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-reregistration-draft-encryption-migration-strategy.php';
-					}
-
-					$this->strategies['rereg_draft_encryption'] = new \FreeFormCertificate\Migrations\Strategies\ReregistrationDraftEncryptionMigrationStrategy();
-					unset( $this->strategy_errors['rereg_draft_encryption'] );
-					break;
-
-				case 'recruitment_pcd_per_notice':
-					$strategy_dir = __DIR__ . '/strategies/';
-					$core_dir     = dirname( __DIR__ ) . '/core/';
-
-					if ( ! trait_exists( '\\FreeFormCertificate\\Core\\DatabaseHelperTrait', false ) ) {
-						include $core_dir . 'class-ffc-database-helper-trait.php';
-					}
-					if ( ! interface_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface', false ) ) {
-						include $strategy_dir . 'interface-ffc-migration-strategy-interface.php';
-					}
-					if ( ! class_exists( '\\FreeFormCertificate\\Migrations\\Strategies\\RecruitmentPcdPerNoticeMigrationStrategy', false ) ) {
-						include $strategy_dir . 'class-ffc-recruitment-pcd-per-notice-migration-strategy.php';
-					}
-
-					$this->strategies['recruitment_pcd_per_notice'] = new \FreeFormCertificate\Migrations\Strategies\RecruitmentPcdPerNoticeMigrationStrategy();
-					unset( $this->strategy_errors['recruitment_pcd_per_notice'] );
-					break;
-
-			}
+			$this->strategies[ $migration_key ] = new $class();
+			unset( $this->strategy_errors[ $migration_key ] );
 		} catch ( \Throwable $e ) {
 			$this->strategy_errors[ $migration_key ] = $e->getMessage();
 			if ( class_exists( '\\FreeFormCertificate\\Core\\Utils' ) ) {

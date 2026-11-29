@@ -1622,6 +1622,6 @@ class IdentityResolutionPage {
 			count( $ffc_identity_orphans )
 		);
 
-		require __DIR__ . '/views/identity-resolution-page.php';
+		require __DIR__ . '/views/ffc-identity-resolution-page.php';
 	}
 }

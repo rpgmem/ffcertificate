@@ -185,8 +185,6 @@
         });
     }
 
-    window.FFC.Admin.applyFragments = applyFragments;
-
     /**
      * Attach auto-save behaviour to a field.
      *

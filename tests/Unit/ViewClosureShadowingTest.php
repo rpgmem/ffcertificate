@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * else can see it: `phpstan.neon.dist` excludes `includes/admin/views` as
  * markup, so level 8 never reads these files.
  *
- * `identity-resolution-page.php` is 2,500 lines with twelve closures and warns
+ * `ffc-identity-resolution-page.php` is 2,500 lines with twelve closures and warns
  * about this trap in two separate comments. Writing #1532's accepted panel hit
  * it anyway, twice in one change -- once on a loop variable the outer panel
  * loop owned, and once on `$ffc_identity_ack`, which is a closure three cards

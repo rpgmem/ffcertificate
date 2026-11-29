@@ -61,7 +61,7 @@ export default [
 		rules: {
 			// Real-bug rules (strict).
 			'no-undef': 'error',
-			'no-unused-vars': ['warn', {
+			'no-unused-vars': ['error', {
 				argsIgnorePattern: '^_',
 				varsIgnorePattern: '^_',
 				caughtErrors: 'none',

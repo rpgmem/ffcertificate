@@ -37,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Shared permission + error-envelope helpers for recruitment REST controllers.
  */
-trait RecruitmentRestSupport {
+trait RecruitmentRestSupportTrait {
 
 	/**
 	 * Permission gate for every admin endpoint.

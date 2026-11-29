@@ -568,13 +568,6 @@ class UserCreator {
 			return $user_id;
 		}
 
-		if ( ! class_exists( '\FreeFormCertificate\Integrations\EmailHandler' ) ) {
-			$email_handler_file = FFC_PLUGIN_DIR . 'includes/integrations/class-ffc-email-handler.php';
-			if ( file_exists( $email_handler_file ) ) {
-				require_once $email_handler_file;
-			}
-		}
-
 		if ( class_exists( '\FreeFormCertificate\Integrations\EmailHandler' ) ) {
 			$email_context = CapabilityManager::CONTEXT_APPOINTMENT === $context ? 'appointment' : 'submission';
 			$email_handler = new \FreeFormCertificate\Integrations\EmailHandler();

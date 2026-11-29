@@ -75,7 +75,7 @@ class SelfSchedulingAdmin {
 		);
 
 		try {
-			require_once plugin_dir_path( __FILE__ ) . 'views/appointments-list.php';
+			require_once plugin_dir_path( __FILE__ ) . 'views/ffc-appointments-list.php';
 		} catch ( \Throwable $e ) {
 			echo '<div class="wrap ffc-admin-page ffc-page-appointments">';
 			\FreeFormCertificate\Core\AdminNotice::render(
@@ -151,7 +151,7 @@ class SelfSchedulingAdmin {
 
 		// Row "Cancel" action handler + the batched CSV export button handler for
 		// the appointments list (extracted from an inline onclick in
-		// views/appointments-list.php).
+		// views/ffc-appointments-list.php).
 		wp_enqueue_script(
 			'ffc-self-scheduling-admin-appointments',
 			plugins_url( "assets/js/ffc-self-scheduling-admin-appointments{$s}.js", dirname( __DIR__, 1 ) ),

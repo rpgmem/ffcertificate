@@ -21,14 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-ffc-recruitment-rest-support-trait.php';
-
 /**
  * REST controller for the recruitment adjutancies + reasons catalog slice.
  */
 final class RecruitmentAdjutanciesRestController {
 
-	use RecruitmentRestSupport;
+	use RecruitmentRestSupportTrait;
 
 	/** Namespace for all admin + candidate-self routes. */
 	private const NAMESPACE = 'ffcertificate/v1';

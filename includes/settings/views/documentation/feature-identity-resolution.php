@@ -5,7 +5,7 @@
  * Certificate → Identities: the queue that works the identity audit's
  * findings (wrong CPF/RF, two accounts on one number, records with no login),
  * the actions it offers and the capabilities that gate them. Documented
- * against IdentityResolutionPage / identity-resolution-page.php and the
+ * against IdentityResolutionPage / ffc-identity-resolution-page.php and the
  * includes/maintenance/class-ffc-identity-*.php services.
  *
  * @package FreeFormCertificate\Settings
