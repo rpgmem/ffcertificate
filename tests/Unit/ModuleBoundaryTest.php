@@ -60,6 +60,17 @@
  * Review the diff — new edges mean new coupling (justify it); removed edges
  * mean coupling was eliminated (good — lock it in).
  *
+ * CYCLES HAVE THEIR OWN REGISTER (#3025). The edge baseline cannot tell an edge
+ * that closes a cycle from one that does not: regenerating it adds `'Foo>Bar',`
+ * and the reviewer has no way to see that `'Bar>Foo'` is already there. So the
+ * pairs of modules that depend on each other are derived from the same scan and
+ * frozen in `tests/fixtures/module-cycle-baseline.php`, compared exactly both
+ * ways -- a new cycle fails even when the edge baseline was regenerated, and a
+ * cycle that is gone fails until the register is tightened. Its self-check is
+ * the edge baseline's: a non-empty frozen register compared with `assertSame`.
+ * Regenerate after an INTENTIONAL change:
+ *   FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary
+ *
  * @package FreeFormCertificate\Tests\Unit
  */
 
@@ -75,6 +86,23 @@ use PHPUnit\Framework\TestCase;
 final class ModuleBoundaryTest extends TestCase {
 
 	private const BASELINE_FILE = __DIR__ . '/../fixtures/module-boundary-baseline.php';
+
+	private const CYCLE_BASELINE_FILE = __DIR__ . '/../fixtures/module-cycle-baseline.php';
+
+	/**
+	 * Cycles kept on purpose, each with the reason breaking it costs more than it saves.
+	 *
+	 * Every other entry of the cycle register is debt with an issue behind it
+	 * (#3026 to #3029). An entry here must still be in the register, so a cycle
+	 * that was broken cannot leave a stale justification behind.
+	 */
+	private const ACCEPTED_CYCLES = array(
+		'Core<->Reregistration'     => 'SensitiveFieldRegistry pulls the sensitive custom-field keys through the autoloader. '
+			. 'Inverting it with a filter would return, and cache, an empty set to any caller that runs '
+			. 'before Loader::init_plugin() (an activation request), silently dropping PII handling.',
+		'Audience<->Reregistration' => 'Custom fields are scoped by audience and edited from the audience screens. '
+			. 'Only a CustomFields module of their own breaks it, which is worth doing on a trigger, not on spec.',
+	);
 
 	/**
 	 * Compute the current set of cross-module edges.
@@ -238,6 +266,102 @@ final class ModuleBoundaryTest extends TestCase {
 			. "\nRegenerate: FFC_UPDATE_BOUNDARY_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary"
 		);
 	}
+	/**
+	 * The pairs of modules that depend on each other, in either direction.
+	 *
+	 * @param array<string, true> $edges Set keyed by "Source>Target", as compute_edges() returns.
+	 * @return list<string> Sorted "A<->B" pairs, A before B in byte order.
+	 */
+	public static function cycles( array $edges ): array {
+		$cycles = array();
+
+		foreach ( array_keys( $edges ) as $edge ) {
+			list( $from, $to ) = explode( '>', $edge, 2 );
+			if ( strcmp( $from, $to ) < 0 && isset( $edges[ $to . '>' . $from ] ) ) {
+				$cycles[] = $from . '<->' . $to;
+			}
+		}
+
+		sort( $cycles );
+		return $cycles;
+	}
+
+	/**
+	 * No pair of modules may start depending on each other.
+	 */
+	public function test_no_new_module_cycle(): void {
+		$current = self::cycles( self::compute_edges() );
+
+		if ( getenv( 'FFC_UPDATE_CYCLE_BASELINE' ) ) {
+			// An empty list is a scan that read nothing, until the day the last
+			// cycle is broken; that day the guard is rewritten, not regenerated.
+			$this->assertNotEmpty(
+				$current,
+				'Refusing to write an empty cycle register: the scan found no cycle at all, '
+				. 'which is a scan that failed far more often than a graph that is clean.'
+			);
+
+			$body = "<?php\n/**\n * Module-cycle register (#3025) — generated.\n"
+				. " * Regenerate: FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary\n"
+				. " * Each entry is a pair of modules that depend on each other. The guard fails\n"
+				. " * on a pair NOT listed here (a new cycle) and on a listed pair that no longer\n"
+				. " * exists (a cycle broken — tighten the register).\n */\n\nreturn array(\n";
+			foreach ( $current as $cycle ) {
+				$body .= "\t'" . $cycle . "',\n";
+			}
+			$body .= ");\n";
+			file_put_contents( self::CYCLE_BASELINE_FILE, $body );
+			$this->markTestSkipped( 'Cycle register regenerated (' . count( $current ) . ' cycles).' );
+		}
+
+		$this->assertFileExists( self::CYCLE_BASELINE_FILE, 'Run with FFC_UPDATE_CYCLE_BASELINE=1 to generate the cycle register.' );
+		/** @var list<string> $baseline */
+		$baseline = require self::CYCLE_BASELINE_FILE;
+
+		$this->assertSame(
+			array(),
+			array_values( array_diff( $current, $baseline ) ),
+			"Two modules now depend on each other (not in the cycle register):\n  "
+			. implode( "\n  ", array_diff( $current, $baseline ) )
+			. "\nBreak the cycle (move the shared class down, or invert the dependency). If it is "
+			. "intentional, regenerate:\n  FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary"
+		);
+
+		$this->assertSame(
+			array(),
+			array_values( array_diff( $baseline, $current ) ),
+			"A module cycle was broken — tighten the register to lock it in:\n  "
+			. implode( "\n  ", array_diff( $baseline, $current ) )
+			. "\nRegenerate: FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary"
+		);
+
+		$this->assertSame(
+			array(),
+			array_values( array_diff( array_keys( self::ACCEPTED_CYCLES ), $baseline ) ),
+			'An accepted cycle is no longer in the register: delete its justification from ACCEPTED_CYCLES.'
+		);
+	}
+
+	/**
+	 * What a cycle is: two edges in opposite directions, counted once.
+	 *
+	 * Without it, a cycles() that returned nothing would agree with a register
+	 * regenerated by that same broken function, and the guard would go quiet.
+	 */
+	public function test_a_cycle_is_two_opposite_edges_counted_once(): void {
+		$edges = array_fill_keys(
+			array( 'Alpha>Beta', 'Beta>Alpha', 'Beta>Gamma', 'Delta>Alpha', 'Gamma>Delta' ),
+			true
+		);
+
+		$this->assertSame(
+			array( 'Alpha<->Beta' ),
+			self::cycles( $edges ),
+			'A>B plus B>A is one cycle, written once in byte order; a one-way edge is not a cycle, '
+			. 'and neither is a longer loop, which this register does not claim to see.'
+		);
+	}
+
 	/**
 	 * A class named only by a pointer is documentation, not coupling.
 	 *

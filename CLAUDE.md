@@ -248,7 +248,7 @@ Two properties they share, and both are load-bearing. Every one carries a **self
 
 **What each guard enforces** — the rule only. How each scan works, its traps, its self-check and how to regenerate its register are in `.claude/rules/guards.md`, which loads with any file under `tests/` or `.github/scripts/`; **read the guard's entry there before changing its scan or its register, or when it fails**.
 
-- **Module-boundary guard** (`ModuleBoundaryTest`) — the cross-module dependency graph of `includes/` only shrinks; a new edge is justified or routed through a facade.
+- **Module-boundary guard** (`ModuleBoundaryTest`) — the cross-module dependency graph of `includes/` only shrinks; a new edge is justified or routed through a facade, and two modules that depend on each other are a cycle frozen in their own register, which only shrinks too (#3025).
 - **Fresh-install gate** (CI job `fresh-install`) — activation into an empty database creates exactly what `uninstall.php` declares, both ways, and uninstall leaves nothing. **Never run the job's uninstall step against a symlinked checkout**: it deletes the repository.
 - **dbDelta idempotence gate** (same job) — every `CREATE TABLE` replays through `dbDelta()` with no change: write display widths (`int(10) unsigned`), declare `longtext` never `json`, and declare the index the code actually creates. It blocks at zero.
 - **Schema-agreement guard** (`SchemaAgreementTest`) — a table's `CREATE TABLE` and its `add_columns_if_missing()`, and every class declaring the same table, name the same columns and keys.
