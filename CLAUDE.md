@@ -66,6 +66,8 @@ Don't poll CI manually after step 2 unless the user asks. The webhook subscripti
 
 **`Closes #NNN` does not auto-close in this workflow — close feature issues by hand.** GitHub auto-closes a linked issue only when the PR merges into the repository's **default branch**, which is deliberately `main`, not `develop`. Close the issue manually, with the checkbox reconciliation above, as soon as its work lands on `develop`; do **not** wait for the release PR. Genuinely-future work (a removal scheduled releases out) correctly stays open.
 
+**Agent tooling for this workflow lives in `.claude/`.** The `ship` skill runs the steps below in order, from the issue to the close-out; the `steward` skill holds this repository's conventions for CI failures, conflicts and the merge queue, and is read on every PR event; the `i18n-string` skill covers a translatable string end to end. The `pre-push-check` agent runs the checks a diff needs and returns only the failures, so long test output stays out of the main conversation; it never edits.
+
 ### Issues, pull requests and the merge queue
 
 The shape of an issue and a PR lives in the templates — `.github/ISSUE_TEMPLATE/` (bug, feature, task) and `.github/PULL_REQUEST_TEMPLATE.md` (plus `PULL_REQUEST_TEMPLATE/release.md`, reached with `?template=release.md`). They are the layout; this section is the rules around them, and it is not repeated there. The same standard holds in Total Mail Queue, Email Signature Generator and Institutional Email.
