@@ -67,11 +67,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</td>
 			</tr>
 			<tr>
-				<td><code>[user_dashboard_personal]</code></td>
+				<td><code>[ffc_user_dashboard]</code></td>
 				<td>
 					<?php esc_html_e( 'Displays dashboard page.', 'ffcertificate' ); ?><br>
 					<strong><?php esc_html_e( 'Usage:', 'ffcertificate' ); ?></strong> <?php esc_html_e( 'Logged-in users will be able to view all certificates generated for their own CPF/RF (Brazilian tax identification number).', 'ffcertificate' ); ?><br>
-					<code>tabs</code> — <?php esc_html_e( 'Optional. Shows only the tabs named, separated by commas: certificates, appointments, audience, reregistrations, recruitment, messages, profile. A narrowed dashboard leaves out the summary cards and the Log Out link, and shows its tab bar only with two tabs or more.', 'ffcertificate' ); ?> <code>[user_dashboard_personal tabs="appointments,audience"]</code>
+					<code>tabs</code> — <?php esc_html_e( 'Optional. Shows only the tabs named, separated by commas: certificates, appointments, audience, reregistrations, recruitment, messages, profile. A narrowed dashboard leaves out the summary cards and the Log Out link, and shows its tab bar only with two tabs or more.', 'ffcertificate' ); ?> <code>[ffc_user_dashboard tabs="appointments,audience"]</code><br>
+					<?php esc_html_e( 'Its name until 7.0.0, [user_dashboard_personal], still works, so pages built before the rename need no change.', 'ffcertificate' ); ?>
 				</td>
 			</tr>
 			<tr>
@@ -112,5 +113,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</tr>
 		</tbody>
 	</table>
-	<p class="description"><?php esc_html_e( 'Activation creates two pages when none exists at their address: Certificate Verification at /valid, holding [ffc_verification], and My Dashboard at /dashboard, holding [user_dashboard_personal]. Their titles follow the site language, the account that activated the plugin is their author, and a notice at the top of the admin names them, with a link to edit each, until it is dismissed.', 'ffcertificate' ); ?> <?php esc_html_e( 'A page already at either address is used only when it is published and holds that shortcode; any other page there, a draft or one of the site\'s own, is left alone and the plugin\'s page is created beside it under the address WordPress gives it.', 'ffcertificate' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Activation creates two pages when none exists at their address: Certificate Verification at /valid, holding [ffc_verification], and My Dashboard at /dashboard, holding [ffc_user_dashboard]. Their titles follow the site language, the account that activated the plugin is their author, and a notice at the top of the admin names them, with a link to edit each, until it is dismissed.', 'ffcertificate' ); ?> <?php esc_html_e( 'A page already at either address is used only when it is published and holds that shortcode; any other page there, a draft or one of the site\'s own, is left alone and the plugin\'s page is created beside it under the address WordPress gives it.', 'ffcertificate' ); ?></p>
 </div>

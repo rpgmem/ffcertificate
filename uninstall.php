@@ -543,7 +543,7 @@ $ffcertificate_managed_pages = get_posts(
 );
 foreach ( $ffcertificate_managed_pages as $ffcertificate_page ) {
 	$ffcertificate_body = trim( (string) preg_replace( '/<!--\s*\/?wp:[^>]*-->/', '', (string) $ffcertificate_page->post_content ) );
-	if ( in_array( $ffcertificate_body, array( '[ffc_verification]', '[user_dashboard_personal]' ), true ) ) {
+	if ( in_array( $ffcertificate_body, array( '[ffc_verification]', '[ffc_user_dashboard]', '[user_dashboard_personal]' ), true ) ) {
 		wp_delete_post( (int) $ffcertificate_page->ID, true );
 	}
 }

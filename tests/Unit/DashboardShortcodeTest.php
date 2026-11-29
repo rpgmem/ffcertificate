@@ -403,7 +403,8 @@ class DashboardShortcodeTest extends TestCase {
 
 		DashboardShortcode::init();
 
-		$this->assertContains( 'user_dashboard_personal', $shortcodes );
+		$this->assertContains( 'ffc_user_dashboard', $shortcodes );
+		$this->assertContains( 'user_dashboard_personal', $shortcodes, 'The name before 7.0.0 stays registered: pages built under it keep working.' );
 		$this->assertContains( 'template_redirect', $actions );
 	}
 
@@ -1064,5 +1065,13 @@ class DashboardShortcodeTest extends TestCase {
 		$this->assertStringContainsString( $this->recordButton( 40 ), $output );
 		$this->assertStringNotContainsString( 'data-reregistration-id="40"', $output, 'No form to open: it is not the actionable banner.' );
 		$this->assertSame( 1, $this->preparedWith( "r.status = 'expired'" )[0][3] ?? null, 'The expired source is read for the current user.' );
+	}
+
+	public function test_the_page_check_accepts_both_names(): void {
+		Functions\when( 'has_shortcode' )->alias( static fn( $content, $tag ) => false !== strpos( (string) $content, '[' . $tag ) );
+
+		$this->assertTrue( DashboardShortcode::is_on( '[ffc_user_dashboard]' ) );
+		$this->assertTrue( DashboardShortcode::is_on( '<p>x</p>[user_dashboard_personal tabs="profile"]' ) );
+		$this->assertFalse( DashboardShortcode::is_on( '[ffc_form id="1"]' ) );
 	}
 }

@@ -129,7 +129,7 @@ final class RecruitmentLoader {
 	/**
 	 * Register the candidate-self dashboard section shortcode
 	 * `[ffc_recruitment_my_calls]`. Meant to live on the user-dashboard
-	 * page alongside `[user_dashboard_personal]`.
+	 * page alongside `[ffc_user_dashboard]`.
 	 *
 	 * @return void
 	 */

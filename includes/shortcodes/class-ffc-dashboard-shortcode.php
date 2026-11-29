@@ -2,7 +2,7 @@
 /**
  * DashboardShortcode
  *
- * Renders the user dashboard via [user_dashboard_personal] shortcode
+ * Renders the user dashboard via the [ffc_user_dashboard] shortcode
  *
  * @package FreeFormCertificate\Shortcodes
  * @since 3.1.0
@@ -30,10 +30,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 class DashboardShortcode {
 
 	/**
+	 * The shortcode's name.
+	 */
+	public const TAG = 'ffc_user_dashboard';
+
+	/**
+	 * The name it had until 7.0.0 (#2994). It stays registered for good: it
+	 * sits in the content of every page an install already built, and page
+	 * builders keep that content in their own stored formats, where no
+	 * migration can safely rewrite it.
+	 */
+	public const LEGACY_TAG = 'user_dashboard_personal';
+
+	/**
 	 * Register shortcode and cache exclusion hook
 	 */
 	public static function init(): void {
-		add_shortcode( 'user_dashboard_personal', array( __CLASS__, 'render' ) );
+		add_shortcode( self::TAG, array( __CLASS__, 'render' ) );
+		add_shortcode( self::LEGACY_TAG, array( __CLASS__, 'render' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'send_nocache_headers' ) );
 		// The dashboard's screens in the installable app (#2750); a no-op
 		// unless the Site PWA plugin fires its registration action.
@@ -58,11 +72,21 @@ class DashboardShortcode {
 			return;
 		}
 
-		if ( ! has_shortcode( $post->post_content, 'user_dashboard_personal' ) ) {
+		if ( ! self::is_on( (string) $post->post_content ) ) {
 			return;
 		}
 
 		\FreeFormCertificate\Core\NoCache::send( 'dashboard page requires user-specific content' );
+	}
+
+	/**
+	 * Whether content carries the dashboard shortcode, under either name.
+	 *
+	 * @param string $content Post content.
+	 * @return bool
+	 */
+	public static function is_on( string $content ): bool {
+		return has_shortcode( $content, self::TAG ) || has_shortcode( $content, self::LEGACY_TAG );
 	}
 
 	/**

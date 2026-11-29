@@ -156,7 +156,7 @@ Elas rodam no WP-Cron, que só dispara quando o site recebe visitas. Para horár
 Sim. O plugin tem compatibilidade com cache embutida:
 
 * **Formulários (captcha e nonces):** Um sistema de "Fragmentos dinâmicos" renova os desafios do captcha e os nonces de segurança por AJAX depois que a página carrega, então os formulários funcionam mesmo quando o HTML vem de um cache de página inteira.
-* **Páginas do painel:** O shortcode `[user_dashboard_personal]` define a constante `DONOTCACHEPAGE`, envia os cabeçalhos padrão de não armazenar em cache e aciona os ganchos de exclusão do LiteSpeed, para que dados específicos do usuário nunca fiquem em cache.
+* **Páginas do painel:** O shortcode `[ffc_user_dashboard]` define a constante `DONOTCACHEPAGE`, envia os cabeçalhos padrão de não armazenar em cache e aciona os ganchos de exclusão do LiteSpeed, para que dados específicos do usuário nunca fiquem em cache.
 * **Endpoints AJAX:** As submissões de formulário e as buscas de dados usam o `admin-ajax.php`, que os principais plugins de cache já excluem por padrão.
 * **Diagnóstico:** Configurações → Cache mostra um cartão "Compatibilidade do Cache de Página" com o estado de cada recurso ligado ao cache e o plugin de cache detectado.
 
@@ -230,10 +230,11 @@ Mostra o calendário de agendamento de público-alvo para agendamentos de grupos
 
 Exemplo: `[ffc_audience]`
 
-= [user_dashboard_personal] =
+= [ffc_user_dashboard] =
 Mostra o painel pessoal do usuário, com certificados, agendamentos, agendamentos de grupo, recadastramento e perfil.
 
-Exemplo: `[user_dashboard_personal]`
+Exemplo: `[ffc_user_dashboard]`
+O nome usado até a 7.0.0, `[user_dashboard_personal]`, continua funcionando.
 
 = [ffc_recruitment_queue] =
 Mostra a fila pública de candidatos de um edital, dividida em listas de convocados e não convocados.
