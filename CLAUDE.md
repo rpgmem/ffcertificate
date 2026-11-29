@@ -330,7 +330,7 @@ A few `includes/` modules are small, single-purpose service buckets whose names 
 
 - **`services/` (`\Services`)** — user-centric query/identity services only (`UserService`, `UserIdentifiersQueryService`). A service that isn't about users belongs in its own domain module, not here.
 - **`integrations/` (`\Integrations`)** — adapters to *external* systems (`EmailHandler` → SMTP, `IpGeolocation` → geolocation API). A class with no outbound/external dependency is not an integration.
-- **`scheduling/` (`\Scheduling`)** — cross-cutting scheduling-domain services shared by the self-scheduling and audience features (`DateBlockingService`, `WorkingHoursService`, `IcsGenerator`, `SchedulingMailer`). Distinct from the `self-scheduling/` and `audience/` feature modules and from the "Scheduling" admin menu: feature UI/handlers go in those modules; only shared scheduling logic lives here.
+- **`scheduling/` (`\Scheduling`)** — cross-cutting scheduling-domain services shared by the self-scheduling and audience features (`DateBlockingService`, `WorkingHoursService`, `IcsGenerator`, `SchedulingMailer`, and `CalendarSessions`, which the receipts, the verification page and the REST API read too). Distinct from the `self-scheduling/` and `audience/` feature modules and from the "Scheduling" admin menu: feature UI/handlers go in those modules; only shared scheduling logic lives here.
 
 ### Form settings come from post meta — no plugin cache in front (#2241)
 
@@ -580,6 +580,8 @@ A shim in the log above is retired by **evidence**; a *deprecation cycle* is ret
 **And prose cannot be the source.** `until 6.24.0` in a docblock is a live promise or a finished story depending on the tense of a verb several clauses away, and no classifier tells those apart reliably. History in the past tense is *correct* and stays; it simply is not a field.
 
 Two mechanics worth not re-deriving. The scan reads **comment tokens**, never raw lines, so a version inside a string literal or a piece of markup can never be mistaken for a marker. And it resolves `T_NAME_FULLY_QUALIFIED` beside `T_STRING`, because `\_deprecated_function(` is one token carrying the backslash — the #1284 trap, pinned here by a canary over synthetic source rather than by what the tree happens to contain.
+
+**A class moved to another module keeps its old name through `Core\LegacyClassNames`** (#3026). The autoloader hands it a name it found no file for; the bridge loads the new class, aliases the old name to it and calls `_deprecated_class()`, under the same `@removal` marker. The move's PR adds the entry, and `LegacyClassNamesTest` fails when an old name still has a file or a new one does not load. The map writes names with doubled backslashes, so `ModuleBoundaryTest` does not read a bridge entry as Core depending on the module.
 
 #### How a shim is retired — evidence or a deprecation cycle
 

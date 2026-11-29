@@ -14,15 +14,13 @@
  * session therefore stays in the list, flagged, so the appointments it
  * already holds keep its name and no new session takes its id.
  *
- * @package FreeFormCertificate\SelfScheduling
+ * @package FreeFormCertificate\Scheduling
  * @since 6.44.0
  */
 
 declare(strict_types=1);
 
-namespace FreeFormCertificate\SelfScheduling;
-
-use FreeFormCertificate\Scheduling\CalendarAppearance;
+namespace FreeFormCertificate\Scheduling;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

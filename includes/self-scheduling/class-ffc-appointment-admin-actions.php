@@ -106,7 +106,7 @@ class AppointmentAdminActions {
 			// the slot holds it while the active rows number at most
 			// $capacity, which is what a limit of $capacity + 1 asks.
 			// A session counts its own places (#2405).
-			$session = \FreeFormCertificate\SelfScheduling\CalendarSessions::scope_of_appointment( $calendar, $appointment );
+			$session = \FreeFormCertificate\Scheduling\CalendarSessions::scope_of_appointment( $calendar, $appointment );
 			if ( $capacity <= 0 || ! $this->appointments->isSlotAvailable( (int) $appointment['calendar_id'], $date, $start, $capacity + 1, true, $session ) ) {
 				$this->appointments->rollback();
 				return new \WP_Error( 'slot_full', __( 'The slot is already full, so the appointment cannot be confirmed.', 'ffcertificate' ) );
@@ -260,7 +260,7 @@ class AppointmentAdminActions {
 		}
 		try {
 			// The marked row is not one of the active rows the count reads.
-			$session = \FreeFormCertificate\SelfScheduling\CalendarSessions::scope_of_appointment( $calendar, $appointment );
+			$session = \FreeFormCertificate\Scheduling\CalendarSessions::scope_of_appointment( $calendar, $appointment );
 			if ( $capacity <= 0 || ! $this->appointments->isSlotAvailable( (int) $appointment['calendar_id'], $date, $time, $capacity, true, $session ) ) {
 				$this->appointments->rollback();
 				return new \WP_Error( 'slot_full', __( 'The slot was booked again since the mark, so the mark cannot be undone.', 'ffcertificate' ) );

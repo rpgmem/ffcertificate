@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class CalendarRestController {
 
-	use ReadRateLimitGuardTrait;
+	use \FreeFormCertificate\Security\ReadRateLimitGuardTrait;
 
 
 	/**
@@ -118,7 +118,7 @@ class CalendarRestController {
 	 * thresholds in `settings['read']['endpoints']`) so a scraper that
 	 * never submits forms doesn't bypass the protection.
 	 *
-	 * Logic lives in {@see ReadRateLimitGuardTrait::guard_read()} —
+	 * Logic lives in {@see \FreeFormCertificate\Security\ReadRateLimitGuardTrait::guard_read()} —
 	 * the three calendar endpoints just pass their endpoint key.
 	 *
 	 * @since 6.4.1

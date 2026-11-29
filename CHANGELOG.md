@@ -63,6 +63,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - ⚠ **Every hook the plugin fires starts with `ffc_`, the prefix its options, tables, AJAX actions, capabilities and cron hooks already used** (#2994). The 70 `ffcertificate_*` hooks still fire for their listeners, with a deprecation notice under `WP_DEBUG`, until 7.2.0. Six localized objects took camelCase (`ffc_ajax` is now `ffcAjax`).
 - The Recruitment REST routes moved from `ffcertificate/v1` to `ffc/v1`, beside every other route; the old namespace answers them until 7.2.0 (#2994).
+- ⚠ `API\ReadRateLimitGuardTrait` is `Security\ReadRateLimitGuardTrait` and `SelfScheduling\CalendarSessions` is `Scheduling\CalendarSessions`, which breaks four module cycles; the old names resolve, with a deprecation notice, until 7.2.0 (#3026).
 
 ### Security
 

@@ -179,7 +179,7 @@ class ReadRateLimitTest extends TestCase {
 		Functions\when( 'sanitize_text_field' )->returnArg();
 
 		$guard = new class() {
-			use \FreeFormCertificate\API\ReadRateLimitGuardTrait;
+			use \FreeFormCertificate\Security\ReadRateLimitGuardTrait;
 
 			public function run( bool $count ): ?\WP_Error {
 				return $this->guard_read( 'calendar_slots', $count );
@@ -226,7 +226,7 @@ class ReadRateLimitTest extends TestCase {
 		);
 
 		$guard = new class() {
-			use \FreeFormCertificate\API\ReadRateLimitGuardTrait;
+			use \FreeFormCertificate\Security\ReadRateLimitGuardTrait;
 
 			public function run(): ?\WP_Error {
 				return $this->guard_read( 'calendar_slots' );

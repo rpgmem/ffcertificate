@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\SelfScheduling;
 
+use FreeFormCertificate\Scheduling\CalendarSessions;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

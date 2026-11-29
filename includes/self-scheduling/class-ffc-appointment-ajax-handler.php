@@ -29,7 +29,7 @@ class AppointmentAjaxHandler {
 
 	// The public read limit the REST calendar endpoints use (#2244): the
 	// booking form's slot and month reads count against the same pool.
-	use \FreeFormCertificate\API\ReadRateLimitGuardTrait;
+	use \FreeFormCertificate\Security\ReadRateLimitGuardTrait;
 
 	use \FreeFormCertificate\Core\AjaxTrait;
 
