@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Admin\CertTemplateAdminScreen;
 use FreeFormCertificate\Admin\CertTemplateCpt;
 use FreeFormCertificate\Admin\CertTemplateEditor;
+use FreeFormCertificate\Admin\CertTemplatePreview;
 use FreeFormCertificate\Admin\CertTemplateVisualCopy;
 
 /**
@@ -16,6 +17,7 @@ use FreeFormCertificate\Admin\CertTemplateVisualCopy;
  *
  * @covers \FreeFormCertificate\Admin\CertTemplateAdminScreen
  * @covers \FreeFormCertificate\Admin\CertTemplateEditor
+ * @covers \FreeFormCertificate\Admin\CertTemplatePreview
  * @covers \FreeFormCertificate\Admin\CertTemplateVisualCopy
  */
 class CertTemplateAdminScreenTest extends TestCase {
@@ -796,7 +798,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		);
 
 		$_GET['post'] = '5';
-		$screen       = new TestableCertTemplateAdminScreen();
+		$screen       = new TestableCertTemplatePreview();
 		try {
 			$screen->handle_preview();
 		} catch ( \RuntimeException $e ) {
@@ -825,7 +827,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		);
 
 		$_GET['post'] = '5';
-		$screen       = new TestableCertTemplateAdminScreen();
+		$screen       = new TestableCertTemplatePreview();
 		try {
 			$screen->handle_preview();
 		} catch ( \RuntimeException $e ) {
@@ -845,7 +847,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		);
 
 		$this->expectException( \RuntimeException::class );
-		( new CertTemplateAdminScreen() )->handle_preview();
+		( new CertTemplatePreview() )->handle_preview();
 	}
 
 	public function test_enqueue_preview_assets_gated_to_pool_list(): void {
@@ -865,7 +867,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'get_option' )->justReturn( array( 'dark_mode' => 'on' ) );
 
 		// Wrong hook → never reaches the screen check, no enqueue.
-		( new CertTemplateAdminScreen() )->enqueue_preview_assets( 'post.php' );
+		( new CertTemplatePreview() )->enqueue_preview_assets( 'post.php' );
 		$this->assertSame( array(), $enqueued );
 
 		// Right hook + our CPT screen → enqueues the overlay script.
@@ -873,7 +875,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$screen->post_type = CertTemplateCpt::POST_TYPE;
 		Functions\when( 'get_current_screen' )->justReturn( $screen );
 
-		( new CertTemplateAdminScreen() )->enqueue_preview_assets( 'edit.php' );
+		( new CertTemplatePreview() )->enqueue_preview_assets( 'edit.php' );
 		$this->assertContains( 'ffc-cert-template-preview', $enqueued );
 
 		// The list is a post screen AdminAssetsManager never reaches, so it
@@ -1250,7 +1252,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'get_post' )->justReturn( null );
 		$this->die_throws();
 
-		$screen       = new TestableCertTemplateAdminScreen();
+		$screen       = new TestableCertTemplatePreview();
 		$_GET['post'] = '404';
 		$this->assertStringContainsString( 'Template not found', $this->stop_message( fn() => $screen->handle_preview() ) );
 		$this->assertSame( '', $screen->preview_body );
@@ -1267,7 +1269,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 			}
 		);
 
-		( new CertTemplateAdminScreen() )->enqueue_preview_assets( 'edit.php' );
+		( new CertTemplatePreview() )->enqueue_preview_assets( 'edit.php' );
 
 		$this->assertSame( array(), $enqueued );
 	}
@@ -1629,7 +1631,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$reply = &$this->preview_stubs();
 		Functions\when( 'current_user_can' )->justReturn( false );
 
-		$this->stop_message( fn() => ( new TestableCertTemplateAdminScreen() )->ajax_preview_visual_layout() );
+		$this->stop_message( fn() => ( new TestableCertTemplatePreview() )->ajax_preview_visual_layout() );
 
 		$this->assertFalse( $reply['success'] );
 		$this->assertSame( 403, $reply['status'] );
@@ -1639,7 +1641,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$reply           = &$this->preview_stubs();
 		$_POST['layout'] = '{"version":1,"elements":[{"type":"marquee"}]}';
 
-		$this->stop_message( fn() => ( new TestableCertTemplateAdminScreen() )->ajax_preview_visual_layout() );
+		$this->stop_message( fn() => ( new TestableCertTemplatePreview() )->ajax_preview_visual_layout() );
 		unset( $_POST['layout'] );
 
 		$this->assertFalse( $reply['success'] );
@@ -1653,7 +1655,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$_POST['post_id']  = '5';
 		$_POST['bg_image'] = 'https://example.test/bg.png';
 		$_POST['title']    = 'Draft';
-		$screen            = new TestableCertTemplateAdminScreen();
+		$screen            = new TestableCertTemplatePreview();
 
 		$this->stop_message( fn() => $screen->ajax_preview_visual_layout() );
 		unset( $_POST['layout'], $_POST['post_id'], $_POST['bg_image'], $_POST['title'] );
@@ -2121,17 +2123,25 @@ class TestableCertTemplateAdminScreen extends CertTemplateAdminScreen {
 	/** @var string */
 	public string $emitted_body = '';
 
-	/** @var string */
-	public string $preview_title = '';
-
-	/** @var string */
-	public string $preview_body = '';
-
 	protected function emit_download( string $filename, string $body ): void {
 		$this->emitted_filename = $filename;
 		$this->emitted_body     = $body;
 		throw new \RuntimeException( 'emit' );
 	}
+}
+
+/**
+ * Subclass that stubs the render pipeline and intercepts the terminal preview
+ * page, so the preview handlers can be asserted without emitting real headers
+ * or calling exit (#3044).
+ */
+class TestableCertTemplatePreview extends CertTemplatePreview {
+
+	/** @var string */
+	public string $preview_title = '';
+
+	/** @var string */
+	public string $preview_body = '';
 
 	protected function render_sample( string $template_html, string $title ): string {
 		// Stub the real PdfHtmlRenderer/CertificatePreviewSamples pipeline.

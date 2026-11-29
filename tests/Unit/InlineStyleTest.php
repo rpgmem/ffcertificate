@@ -228,7 +228,7 @@ final class InlineStyleTest extends TestCase {
 			'style=: style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover'          => array( 1, self::OWN_DOCUMENT ),
 			'style=: style="'                                                                                 => array( 1, self::OWN_DOCUMENT ),
 		),
-		'includes/admin/class-ffc-cert-template-admin-screen.php' => array(
+		'includes/admin/class-ffc-cert-template-preview.php' => array(
 			'<style>: <style' => array( 1, self::OWN_DOCUMENT ),
 		),
 		'includes/admin/class-ffc-submissions-list.php' => array(
