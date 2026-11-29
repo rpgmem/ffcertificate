@@ -914,8 +914,6 @@ class AudienceAdminAttendance {
 			$reason = __( 'Link a certificate form to this event on the Post-event form tab first: that form is where a person signs up.', 'ffcertificate' );
 		} elseif ( ! \FreeFormCertificate\Frontend\CertificateFormTarget::makes_account( $form_id ) ) {
 			$reason = __( 'The linked certificate form needs a CPF/RF field and an e-mail field: they are what the account is made from.', 'ffcertificate' );
-		} elseif ( '' === \FreeFormCertificate\Core\ShortcodePage::url( 'ffc_form', $form_id ) ) {
-			$reason = __( 'Place the linked certificate form on a published page: it is where the phone is sent.', 'ffcertificate' );
 		}
 		AdminUI::render_toggle(
 			array(

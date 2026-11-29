@@ -97,12 +97,12 @@ final class FormEditorTerminalMetabox {
 
 		<h4><?php esc_html_e( 'Sign-up at the event', 'ffcertificate' ); ?></h4>
 		<?php
-		$join_missing = array();
+		$join_notes = array();
 		if ( ! CertificateFormTarget::makes_account( $form_id ) ) {
-			$join_missing[] = __( 'The form needs a CPF/RF field and an e-mail field: they are what the account is made from.', 'ffcertificate' );
+			$join_notes[] = __( 'The form needs a CPF/RF field and an e-mail field: they are what the account is made from.', 'ffcertificate' );
 		}
 		if ( '' === \FreeFormCertificate\Core\ShortcodePage::url( 'ffc_form', $form_id ) ) {
-			$join_missing[] = __( 'Place the form on a published page: it is where the phone is sent.', 'ffcertificate' );
+			$join_notes[] = __( 'The form sits on no page, so the phone opens it on the Event Sign-up page the plugin manages.', 'ffcertificate' );
 		}
 		AdminUI::render_toggle(
 			array(
@@ -112,7 +112,7 @@ final class FormEditorTerminalMetabox {
 				'label'       => __( 'Accepts on-site sign-up', 'ffcertificate' ),
 				'description' => trim(
 					__( 'The terminal also shows a code for people without the app: their phone opens this form, and submitting it creates their account with the password they choose. Someone who already has an account receives a link to set a new password instead.', 'ffcertificate' )
-					. ' ' . implode( ' ', $join_missing )
+					. ' ' . implode( ' ', $join_notes )
 				),
 			)
 		);

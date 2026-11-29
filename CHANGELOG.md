@@ -23,6 +23,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **On-site sign-up for people without the app** (#2968, #2973). The terminal shows a sign-up QR it signs itself; a form that accepts it opens with a 15-minute pass and creates the account, and a booking takes sign-up through its linked form. Such certificates are marked Terminal; refused attempts are logged.
 - **Check-out** (#2974, #2981). An event or form can require a check-out after a minimum stay or within a window at the day's end; the second reading checks out, and a stand-alone form issues the certificate then. The operator menu lists who still owes one, and the admin screens record it by hand or for everyone pending. Terminal readings reach the privacy exporter and eraser (#2981).
 - **Releases reach an open terminal** (#3001). Every terminal answer names the shell version; the kiosk reloads after 15 minutes without a reading or a touch, with a daily early-morning reload as fallback, and My terminals in the app says when each last synced.
+- **On-site sign-up for a form on no page** (#3005). The terminal's code opens the plugin's Event Sign-up page (`/event-sign-up`, `[ffc_event_sign_up]`), made on demand, which draws the form the pass names and nothing without one; it is noindex, out of the sitemap and never cached. A form with its own page keeps it.
 
 #### The installable app (Site PWA)
 

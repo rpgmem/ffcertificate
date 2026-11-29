@@ -103,6 +103,8 @@ class Frontend {
 		add_filter( 'site_pwa_post_actions', array( $this, 'app_post_actions' ), 10, 2 );
 
 		add_shortcode( 'ffc_form', array( $this->shortcodes, 'render_form' ) );
+		// The page a terminal's sign-up code opens for a form on no page (#3005).
+		EventSignUpPage::init();
 		add_shortcode( 'ffc_verification', array( $this->shortcodes, 'render_verification_page' ) );
 
 		add_action( 'wp_ajax_ffc_submit_form', array( $this->form_processor, 'handle_submission_ajax' ) );

@@ -38055,7 +38055,7 @@ msgid "Opens only from the terminal"
 msgstr ""
 
 #: includes/admin/class-ffc-form-editor-terminal-metabox.php
-msgid "Place the form on a published page: it is where the phone is sent."
+msgid "The form sits on no page, so the phone opens it on the Event Sign-up page the plugin manages."
 msgstr ""
 
 #: includes/admin/class-ffc-form-editor-terminal-metabox.php
@@ -38119,10 +38119,6 @@ msgid "No certificate form is linked to this event, so the terminal offers no si
 msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
-msgid "Place the linked certificate form on a published page: it is where the phone is sent."
-msgstr ""
-
-#: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "The linked certificate form needs a CPF/RF field and an e-mail field: they are what the account is made from."
 msgstr ""
 
@@ -38131,7 +38127,7 @@ msgid "The terminal also shows a code for people without the app: their phone op
 msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "Accepts on-site sign-up, under the terminal path and off by default, lets a person without the app sign up from the terminal's code: their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking. The switch stays locked, with the reason, until that form exists, asks for a CPF/RF and an e-mail and sits on a published page; the terminal's operator menu also says when an event has no linked form."
+msgid "Accepts on-site sign-up, under the terminal path and off by default, lets a person without the app sign up from the terminal's code: their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking. The switch stays locked, with the reason, until that form exists and asks for a CPF/RF and an e-mail; a form on no page opens on the Event Sign-up page the plugin manages; the terminal's operator menu also says when an event has no linked form."
 msgstr ""
 
 #: includes/admin/class-ffc-submissions-list.php
@@ -38151,7 +38147,7 @@ msgid "Signed up at the event"
 msgstr ""
 
 #: includes/settings/views/documentation/forms-terminal.php
-msgid "The form must ask for a CPF/RF and an e-mail and sit on a published page; the tab says what is missing. Opens only from the terminal hides the form from anyone who arrives without the code. A certificate issued this way is marked Terminal in the submissions list, the readings screen shows it as Signed up at the event, and the activity log records it; to undo one, move the submission to the trash."
+msgid "The form must ask for a CPF/RF and an e-mail; the tab says what is missing. A form on a published page of its own sends the phone there; any other form opens on the Event Sign-up page the plugin manages, which shows a form only to a phone that came from the terminal's code. Opens only from the terminal hides the form from anyone who arrives without the code. A certificate issued this way is marked Terminal in the submissions list, the readings screen shows it as Signed up at the event, and the activity log records it; to undo one, move the submission to the trash."
 msgstr ""
 
 #: includes/settings/views/documentation/forms-terminal.php
@@ -38521,4 +38517,20 @@ msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "An open terminal takes a new release by itself: every answer from the site names the version it serves, and a terminal that opened with another one reloads once it has gone 15 minutes without a reading or a touch, never during a reading, a result or the operator menu. Until then it keeps working on the version it has. Readings waiting to be sent are kept on the tablet and go out after the reload. A terminal that has run for most of a day also reloads once in the early morning when no one is using it, in case no answer reached it. In the app, More → My terminals shows when each terminal last synced."
+msgstr ""
+
+#: includes/frontend/class-ffc-event-sign-up-page.php
+msgid "Event Sign-up"
+msgstr ""
+
+#: includes/frontend/class-ffc-event-sign-up-page.php
+msgid "This sign-up opens from the code on the event's terminal: read it with your phone's camera."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-shortcodes.php
+msgid "Shows the certificate form a terminal's on-site sign-up code names, on the Event Sign-up page the plugin manages; without the code it shows only a notice. It takes no attributes and is not meant for a page of your own."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-shortcodes.php
+msgid "A third page, Event Sign-up at /event-sign-up holding [ffc_event_sign_up], is created the first time a terminal offers on-site sign-up for a form that sits on no page of its own, and again if it is deleted or unpublished. Search engines are told not to index it, it is left out of the sitemap and it is never cached."
 msgstr ""
