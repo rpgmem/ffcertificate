@@ -25,6 +25,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Releases reach an open terminal** (#3001). Every terminal answer names the shell version; the kiosk reloads after 15 minutes without a reading or a touch, with a daily early-morning reload as fallback, and My terminals in the app says when each last synced.
 - **On-site sign-up for a form on no page** (#3005). The terminal's code opens the plugin's Event Sign-up page (`/event-sign-up`, `[ffc_event_sign_up]`), made on demand, which draws the form the pass names and nothing without one; it is noindex, out of the sitemap and never cached. A form with its own page keeps it.
 - **A copied token works nowhere else** (#3000). Pairing registers the terminal's non-extractable browser key, and every terminal request is signed with it over method, route, body, the site's time and a single-use nonce; a terminal with no key keeps its queue and asks to be paired again.
+- **A replaced token ends the copy** (#3000). Every six hours an answer hands the terminal its next token, which it keeps at once; a replaced token that calls again, signed with the terminal's key, ends the terminal, logs it and warns on Scheduling → Terminals.
 
 #### The installable app (Site PWA)
 

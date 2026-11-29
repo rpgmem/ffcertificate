@@ -89,8 +89,13 @@ final class FakeTerminalTables extends \wpdb {
 		if ( false !== strpos( $query, 'WHERE code_hash = %s' ) ) {
 			return $this->find( $this->pairings, 'code_hash', $args[1] );
 		}
-		if ( false !== strpos( $query, 'WHERE token_hash = %s' ) ) {
-			return $this->find( $this->terminals, 'token_hash', $args[1] );
+		if ( false !== strpos( $query, 'WHERE token_hash = %s OR next_token_hash = %s OR previous_token_hash = %s' ) ) {
+			foreach ( $this->terminals as $row ) {
+				if ( in_array( $args[1], array( $row['token_hash'], $row['next_token_hash'], $row['previous_token_hash'] ), true ) ) {
+					return $row;
+				}
+			}
+			return null;
 		}
 		if ( false !== strpos( $query, 'SELECT * FROM %i WHERE id = %d LIMIT 1' ) ) {
 			return $this->terminals[ (int) $args[1] ] ?? null;
@@ -215,6 +220,10 @@ final class FakeTerminalTables extends \wpdb {
 					'refused_after_revocation' => 0,
 					'revoked_at'   => null,
 					'revoked_by'   => null,
+					'next_token_hash'     => null,
+					'previous_token_hash' => null,
+					'token_rotated_at'    => null,
+					'ended_reason'        => '',
 				),
 				$data
 			);
@@ -248,6 +257,34 @@ final class FakeTerminalTables extends \wpdb {
 			}
 			$this->terminals[ (int) $args[3] ]['revoked_at'] = (int) $args[1];
 			$this->terminals[ (int) $args[3] ]['revoked_by'] = (int) $args[2];
+			return 1;
+		}
+		if ( 0 === strpos( $query, 'UPDATE %i SET revoked_at = %d, ended_reason = %s WHERE id = %d AND revoked_at IS NULL' ) ) {
+			$row = $this->terminals[ (int) $args[3] ] ?? null;
+			if ( null === $row || null !== $row['revoked_at'] ) {
+				return 0;
+			}
+			$this->terminals[ (int) $args[3] ]['revoked_at']   = (int) $args[1];
+			$this->terminals[ (int) $args[3] ]['ended_reason'] = $args[2];
+			return 1;
+		}
+		if ( 0 === strpos( $query, 'UPDATE %i SET next_token_hash = %s WHERE id = %d AND token_hash = %s AND revoked_at IS NULL' ) ) {
+			$row = $this->terminals[ (int) $args[2] ] ?? null;
+			if ( null === $row || null !== $row['revoked_at'] || $row['token_hash'] !== $args[3] ) {
+				return 0;
+			}
+			$this->terminals[ (int) $args[2] ]['next_token_hash'] = $args[1];
+			return 1;
+		}
+		if ( 0 === strpos( $query, 'UPDATE %i SET previous_token_hash = token_hash, token_hash = next_token_hash, next_token_hash = NULL, token_rotated_at = %d WHERE id = %d AND next_token_hash = %s AND revoked_at IS NULL' ) ) {
+			$row = $this->terminals[ (int) $args[2] ] ?? null;
+			if ( null === $row || null !== $row['revoked_at'] || $row['next_token_hash'] !== $args[3] ) {
+				return 0;
+			}
+			$this->terminals[ (int) $args[2] ]['previous_token_hash'] = $row['token_hash'];
+			$this->terminals[ (int) $args[2] ]['token_hash']          = $row['next_token_hash'];
+			$this->terminals[ (int) $args[2] ]['next_token_hash']     = null;
+			$this->terminals[ (int) $args[2] ]['token_rotated_at']    = (int) $args[1];
 			return 1;
 		}
 		if ( 0 === strpos( $query, 'UPDATE %i SET bookings = %s, removed = %s, expires_at = %d WHERE id = %d AND revoked_at IS NULL' ) ) {

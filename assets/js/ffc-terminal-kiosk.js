@@ -27,6 +27,7 @@
 
     var DEVICE_KEY = 'ffcTerminalDevice';
     var STATE_KEY = 'ffcTerminal';
+    var NEXT_TOKEN_HEADER = 'X-FFC-Terminal-Token-Next';
     var LOCK_KEY = 'ffcTerminalLock';
     var ID_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
     var OPERATOR_PREFIX = 'FFO1';
@@ -860,6 +861,24 @@
             expire(strings.pairAgain || strings.expired, true);
         }
 
+        // Every few hours an answer offers the terminal its next token (#3000).
+        // It is kept at once, so the next request uses it; the one before
+        // keeps working until then, so an answer that never arrives loses
+        // nothing. The stored state is read again first: another request may
+        // have taken the token already, or the terminal may have ended.
+        function takeNextToken(response, sent) {
+            var next = response && response.headers && 'function' === typeof response.headers.get ? response.headers.get(NEXT_TOKEN_HEADER) : null;
+            if (!next || !/^[a-f0-9]{64}$/.test(next)) {
+                return;
+            }
+            var state = current();
+            if (!state || state.token !== sent || state.token === next) {
+                return;
+            }
+            state.token = next;
+            store.set(STATE_KEY, JSON.stringify(state));
+        }
+
         function terminalRequest(method, path, body, retried) {
             var state = current();
             if (!state) {
@@ -897,6 +916,7 @@
                     address += (address.indexOf('?') >= 0 ? '&' : '?') + '_ffc=' + env.now();
                 }
                 return fetchClock(address, options).then(function (response) {
+                    takeNextToken(response, state.token);
                     return response.json().catch(function () { return {}; }).then(function (data) {
                         var code = data && data.code ? data.code : '';
                         if (401 === response.status && 'ffc_terminal_clock' === code && !retried) {

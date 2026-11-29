@@ -14,6 +14,7 @@ use FreeFormCertificate\Audience\AudienceTerminalLocation;
 use FreeFormCertificate\Audience\AudienceTerminalPairing;
 use FreeFormCertificate\Audience\AudienceTerminalReader;
 use FreeFormCertificate\Audience\AudienceTerminalSchedule;
+use FreeFormCertificate\Audience\AudienceTerminalTokenRotation;
 use FreeFormCertificate\Audience\AudienceTerminalRestController;
 use FreeFormCertificate\Audience\AudienceTerminalWriter;
 use FreeFormCertificate\Core\Base45;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Audience\AudienceTerminalRestController
  * @covers \FreeFormCertificate\Audience\AudienceTerminalSchedule
  * @covers \FreeFormCertificate\Audience\AudienceAdminTerminals
+ * @covers \FreeFormCertificate\Audience\AudienceTerminalTokenRotation
  */
 class AudienceTerminalPairingTest extends TestCase {
 
@@ -513,6 +515,110 @@ class AudienceTerminalPairingTest extends TestCase {
 		$again->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
 		SignedTerminalRequest::sign( $again, 'POST', '/ffc/v1/terminal/readings', '{}' );
 		$this->assertSame( 'ffc_terminal_pair_again', $controller->check_terminal_permission( $again )->get_error_code(), 'a terminal paired with no key' );
+	}
+
+	/**
+	 * A request from the paired tablet, signed by its key, carrying a token.
+	 *
+	 * @param string $token Token.
+	 * @return \Mockery\MockInterface
+	 */
+	private function signed_with( string $token ) {
+		$request = \Mockery::mock( 'WP_REST_Request' );
+		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturn( $token );
+		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
+		return SignedTerminalRequest::sign( $request, 'POST', '/ffc/v1/terminal/readings', '{}' );
+	}
+
+	/**
+	 * The next token an answer to a request offers, or null.
+	 *
+	 * @param \Mockery\MockInterface $request Request.
+	 * @return string|null
+	 */
+	private function offered( $request ): ?string {
+		$response = new class() {
+			/** @var array<string, string> */
+			public array $headers = array();
+			public function header( string $name, string $value ): void {
+				$this->headers[ $name ] = $value;
+			}
+		};
+		AudienceTerminalTokenRotation::add_header( $response, null, $request );
+		return $response->headers[ AudienceTerminalTokenRotation::HEADER ] ?? null;
+	}
+
+	// Every six hours the token is replaced in two steps (#3000): the answer
+	// offers the next token, the old one works until the next is used, and a
+	// copy of the old one that calls later ends the terminal.
+	public function test_an_old_token_is_replaced_and_a_copy_of_it_ends_the_terminal(): void {
+		$paired     = $this->paired( array( 11 ), self::DEVICE );
+		$id         = $paired['terminal_id'];
+		$controller = new AudienceTerminalRestController();
+
+		$young = $this->signed_with( $paired['token'] );
+		$this->tables->terminals[ $id ]['paired_at'] = time() - 60;
+		$this->assertTrue( $controller->check_terminal_permission( $young ) );
+		$this->assertNull( $this->offered( $young ), 'a young token is offered nothing' );
+
+		$this->tables->terminals[ $id ]['paired_at'] = time() - AudienceTerminalTokenRotation::INTERVAL - 10;
+		$first = $this->signed_with( $paired['token'] );
+		$this->assertTrue( $controller->check_terminal_permission( $first ) );
+		$next = $this->offered( $first );
+		$this->assertMatchesRegularExpression( '/^[a-f0-9]{64}$/', (string) $next );
+		$this->assertNotSame( $paired['token'], $next );
+		$this->assertSame( hash( 'sha256', (string) $next ), $this->tables->terminals[ $id ]['next_token_hash'] );
+
+		$again = $this->signed_with( $paired['token'] );
+		$this->assertTrue( $controller->check_terminal_permission( $again ), 'the old token works until the next is used' );
+		$this->assertSame( $next, $this->offered( $again ), 'every answer offers the same token' );
+
+		$this->assertTrue( $controller->check_terminal_permission( $this->signed_with( (string) $next ) ) );
+		$row = $this->tables->terminals[ $id ];
+		$this->assertSame( hash( 'sha256', (string) $next ), $row['token_hash'] );
+		$this->assertSame( hash( 'sha256', $paired['token'] ), $row['previous_token_hash'] );
+		$this->assertNull( $row['next_token_hash'] );
+
+		$this->assertTrue( $controller->check_terminal_permission( $this->signed_with( $paired['token'] ) ), 'what the tablet sent before it switched still passes' );
+
+		$this->tables->terminals[ $id ]['token_rotated_at'] = time() - AudienceTerminalTokenRotation::GRACE - 1;
+		$unsigned = \Mockery::mock( 'WP_REST_Request' );
+		$unsigned->shouldReceive( 'get_header' )->andReturnUsing( static fn( $name ) => 'X-FFC-Terminal' === $name ? $paired['token'] : '' );
+		$unsigned->shouldReceive( 'get_method' )->andReturn( 'POST' );
+		$unsigned->shouldReceive( 'get_route' )->andReturn( '/ffc/v1/terminal/readings' );
+		$unsigned->shouldReceive( 'get_body' )->andReturn( '{}' );
+		$this->assertSame( 'ffc_terminal_proof', $controller->check_terminal_permission( $unsigned )->get_error_code() );
+		$this->assertNull( $this->tables->terminals[ $id ]['revoked_at'], 'an old token alone cannot end the terminal' );
+
+		$reused = $controller->check_terminal_permission( $this->signed_with( $paired['token'] ) );
+		$this->assertInstanceOf( \WP_Error::class, $reused );
+		$this->assertSame( 'ffc_terminal_reused', $reused->get_error_code() );
+		$this->assertSame( 401, $reused->get_error_data()['status'] );
+		$this->assertNotNull( $this->tables->terminals[ $id ]['revoked_at'] );
+		$this->assertSame( AudienceTerminalTokenRotation::REASON_REUSE, $this->tables->terminals[ $id ]['ended_reason'] );
+		$last = ActivityLogBuffer::contexts()[ count( ActivityLogBuffer::contexts() ) - 1 ];
+		$this->assertSame( 'terminal_token_reused', $last['action'] );
+		$this->assertSame( 'ffc_terminal_unknown', $controller->check_terminal_permission( $this->signed_with( (string) $next ) )->get_error_code(), 'the tablet is ended too' );
+	}
+
+	// The Terminals screen says which terminal the site ended for a reused
+	// token, and why.
+	public function test_the_terminals_screen_names_a_terminal_ended_for_a_reused_token(): void {
+		Functions\when( 'esc_html' )->returnArg();
+		Functions\when( 'esc_attr' )->returnArg();
+		Functions\when( 'wp_kses_post' )->returnArg();
+		$paired = $this->paired( array( 11 ), self::DEVICE );
+		$row    = $this->tables->terminals[ $paired['terminal_id'] ];
+		$this->assertSame( '', AudienceAdminTerminals::reuse_notices( array( AudienceTerminalReader::terminal( $paired['terminal_id'] ) ) ) );
+
+		$this->tables->terminals[ $paired['terminal_id'] ]['revoked_at']   = self::NOW + 50;
+		$this->tables->terminals[ $paired['terminal_id'] ]['ended_reason'] = AudienceTerminalTokenRotation::REASON_REUSE;
+		$terminal = AudienceTerminalReader::terminal( $paired['terminal_id'] );
+		$this->assertNotNull( $terminal );
+		$this->assertSame( 'Ended: token used twice', AudienceAdminTerminals::state_text( $terminal, AudienceAdminTerminals::STATE_REVOKED ) );
+		$notice = AudienceAdminTerminals::reuse_notices( array( $terminal ) );
+		$this->assertStringContainsString( 'a copy of that tablet exists', $notice );
+		$this->assertStringContainsString( '' !== $row['label'] ? $row['label'] : 'Terminal ' . $paired['terminal_id'], $notice );
 	}
 
 	public function test_pairing_needs_a_key_the_site_can_use(): void {

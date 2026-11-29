@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '29';
+	public const SCHEMA_REVISION = '30';
 
 	/**
 	 * Option holding the revision last applied.
@@ -648,10 +648,16 @@ class AudienceActivator {
             location_id varchar(64) NOT NULL DEFAULT '',
             join_public_key varchar(100) NOT NULL DEFAULT '',
             join_key_at bigint(20) unsigned DEFAULT NULL,
+            next_token_hash char(64) DEFAULT NULL,
+            previous_token_hash char(64) DEFAULT NULL,
+            token_rotated_at bigint(20) unsigned DEFAULT NULL,
+            ended_reason varchar(32) NOT NULL DEFAULT '',
             revoked_at bigint(20) unsigned DEFAULT NULL,
             revoked_by bigint(20) unsigned DEFAULT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY uq_token (token_hash),
+            KEY idx_next_token (next_token_hash),
+            KEY idx_previous_token (previous_token_hash),
             KEY idx_paired_by (paired_by),
             KEY idx_expires (expires_at)
         ) {$charset_collate};";
@@ -1244,8 +1250,16 @@ class AudienceActivator {
 		// (#2968), base64url of the raw P-256 point, and when it was set.
 		self::add_column_if_missing( $table_name, 'join_public_key', "varchar(100) NOT NULL DEFAULT ''", 'location_id' );
 		self::add_column_if_missing( $table_name, 'join_key_at', 'bigint(20) unsigned DEFAULT NULL', 'join_public_key' );
+		// The token the site offered next, the one it replaced, when that
+		// happened, and why the terminal ended when the site ended it (#3000).
+		self::add_column_if_missing( $table_name, 'next_token_hash', 'char(64) DEFAULT NULL', 'join_key_at' );
+		self::add_column_if_missing( $table_name, 'previous_token_hash', 'char(64) DEFAULT NULL', 'next_token_hash' );
+		self::add_column_if_missing( $table_name, 'token_rotated_at', 'bigint(20) unsigned DEFAULT NULL', 'previous_token_hash' );
+		self::add_column_if_missing( $table_name, 'ended_reason', "varchar(32) NOT NULL DEFAULT ''", 'token_rotated_at' );
+		self::add_index_if_missing( $table_name, 'idx_next_token', '(next_token_hash)' );
+		self::add_index_if_missing( $table_name, 'idx_previous_token', '(previous_token_hash)' );
 
-		return self::has_columns( $table_name, array( 'removed', 'queued', 'readings', 'auto_end_hours', 'refused_after_revocation', 'location_id', 'join_public_key', 'join_key_at' ) );
+		return self::has_columns( $table_name, array( 'removed', 'queued', 'readings', 'auto_end_hours', 'refused_after_revocation', 'location_id', 'join_public_key', 'join_key_at', 'next_token_hash', 'previous_token_hash', 'token_rotated_at', 'ended_reason' ) );
 	}
 
 	/**

@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Read operations for terminals and the pairing codes that create them.
  *
- * @phpstan-type TerminalRow array{id: int, token_hash: string, device_hash: string, label: string, targets: list<int|string>, removed: array<int|string, int>, paired_by: int|null, paired_at: int, expires_at: int, last_seen_at: int|null, queued: int, readings: int, auto_end_hours: int|null, refused_after_revocation: int, location_id: string, join_public_key: string, join_key_at: int|null, revoked_at: int|null, revoked_by: int|null}
+ * @phpstan-type TerminalRow array{id: int, token_hash: string, device_hash: string, label: string, targets: list<int|string>, removed: array<int|string, int>, paired_by: int|null, paired_at: int, expires_at: int, last_seen_at: int|null, queued: int, readings: int, auto_end_hours: int|null, refused_after_revocation: int, location_id: string, join_public_key: string, join_key_at: int|null, next_token_hash: string|null, previous_token_hash: string|null, token_rotated_at: int|null, ended_reason: string, revoked_at: int|null, revoked_by: int|null}
  * @phpstan-type PairingRow array{id: int, code_hash: string, targets: list<int|string>, label: string, created_by: int|null, created_at: int, expires_at: int, used_at: int|null, terminal_id: int|null, auto_end_hours: int|null, location_id: string}
  *
  * @since 7.0.0
@@ -81,18 +81,35 @@ class AudienceTerminalReader {
 	}
 
 	/**
-	 * A terminal by the SHA-256 of its token.
+	 * A terminal by the SHA-256 of any token it holds or held (#3000), and
+	 * which one: `current`, the token it calls with; `next`, the token the
+	 * site offered and the terminal has not used yet; `previous`, the token
+	 * the last rotation retired.
 	 *
 	 * @param string $token_hash Hash.
-	 * @return TerminalRow|null
+	 * @return array{terminal: TerminalRow, slot: string}|null
 	 */
-	public static function terminal_by_token_hash( string $token_hash ): ?array {
+	public static function terminal_by_any_token_hash( string $token_hash ): ?array {
 		$wpdb = self::db();
 		$row  = $wpdb->get_row(
-			$wpdb->prepare( 'SELECT * FROM %i WHERE token_hash = %s LIMIT 1', self::terminals_table(), $token_hash ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE token_hash = %s OR next_token_hash = %s OR previous_token_hash = %s LIMIT 1', self::terminals_table(), $token_hash, $token_hash, $token_hash ),
 			ARRAY_A
 		);
-		return is_array( $row ) ? self::shape_terminal( $row ) : null;
+		if ( ! is_array( $row ) ) {
+			return null;
+		}
+		$terminal = self::shape_terminal( $row );
+		if ( $terminal['token_hash'] === $token_hash ) {
+			$slot = 'current';
+		} elseif ( $terminal['next_token_hash'] === $token_hash ) {
+			$slot = 'next';
+		} else {
+			$slot = 'previous';
+		}
+		return array(
+			'terminal' => $terminal,
+			'slot'     => $slot,
+		);
 	}
 
 	/**
@@ -228,6 +245,12 @@ class AudienceTerminalReader {
 			// Base64url of the raw P-256 point its sign-up codes are signed with (#2968).
 			'join_public_key'          => ArrayValue::string( $row, 'join_public_key' ),
 			'join_key_at'              => self::nullable_int( $row, 'join_key_at' ),
+			// The token the site offered next, the one it replaced, and when (#3000).
+			'next_token_hash'          => self::nullable_string( $row, 'next_token_hash' ),
+			'previous_token_hash'      => self::nullable_string( $row, 'previous_token_hash' ),
+			'token_rotated_at'         => self::nullable_int( $row, 'token_rotated_at' ),
+			// Why the site ended the terminal itself, '' otherwise (#3000).
+			'ended_reason'             => ArrayValue::string( $row, 'ended_reason' ),
 			'revoked_at'               => self::nullable_int( $row, 'revoked_at' ),
 			'revoked_by'               => self::nullable_int( $row, 'revoked_by' ),
 		);
@@ -294,5 +317,17 @@ class AudienceTerminalReader {
 	 */
 	private static function nullable_int( array $row, string $key ): ?int {
 		return null === ( $row[ $key ] ?? null ) ? null : ArrayValue::int( $row, $key );
+	}
+
+	/**
+	 * A nullable string column: null when empty too.
+	 *
+	 * @param array<string, mixed> $row Raw row.
+	 * @param string               $key Column.
+	 * @return string|null
+	 */
+	private static function nullable_string( array $row, string $key ): ?string {
+		$value = ArrayValue::string( $row, $key );
+		return '' === $value ? null : $value;
 	}
 }
