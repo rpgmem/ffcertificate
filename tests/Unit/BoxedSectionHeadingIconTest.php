@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Every section heading the plugin draws in wp-admin carries an icon.
  *
- * The pattern (CLAUDE.md "Icons"): a screen opens with a `.card` whose h2
+ * The pattern (`.claude/rules/components.md` "Icons"): a screen opens with a `.card` whose h2
  * carries the tab's icon, and every other section names its subject with an
  * icon. This guard used to read a fixed list of files, and that is how the
  * recruitment editors, the scheduling dashboard and four settings cards kept

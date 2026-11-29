@@ -3,7 +3,7 @@
  * Template: the page a dead short URL answers with (#2337).
  *
  * A document of its own, outside the theme, so it renders the same on every
- * site: its CSS is inline for that reason (CLAUDE.md "Inline CSS"). The meta
+ * site: its CSS is inline for that reason (`.claude/rules/components.md` "Inline CSS"). The meta
  * refresh goes home after the countdown without JavaScript; the script only
  * ticks the number.
  *

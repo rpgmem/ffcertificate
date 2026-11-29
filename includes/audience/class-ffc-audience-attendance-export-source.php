@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * One row per participant, one column per counted day.
  *
- * Synchronous on purpose (CLAUDE.md "CSV export architecture"): the rows are
+ * Synchronous on purpose (`.claude/rules/csv-export.md` "CSV export architecture"): the rows are
  * one booking's participants, which the attendance screen already loads
  * whole, so the size is bounded by what that screen draws, and streaming
  * keeps the list off disk. The file names people, never their e-mail or

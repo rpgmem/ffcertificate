@@ -31,7 +31,7 @@ class RoleNamingTest extends TestCase {
 	/**
 	 * The two modules of the Scheduling area. `PluginAreas` names the AREA
 	 * (one top-level menu); its roles are per module, and the menu calls the
-	 * modules by these names (CLAUDE.md "Icons", the area's two modules).
+	 * modules by these names (`.claude/rules/components.md` "Icons", the area's two modules).
 	 */
 	private const SCHEDULING_MODULES = array( 'Personal Calendars', 'Audience Calendars' );
 
