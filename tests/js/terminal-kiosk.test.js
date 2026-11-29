@@ -1459,6 +1459,11 @@ describe('event queue', () => {
 		const { e } = paired({ schedule: SCHEDULE });
 		el.querySelector('[data-ffc-terminal-part="lock"]').click();
 		expect(visible(el)).toEqual(['unlock']);
+		// The footer keeps its place, out of sight, so the frame keeps its size (#3017).
+		const foot = el.querySelector('[data-ffc-terminal-part="foot"]');
+		expect(foot.hidden).toBe(false);
+		expect(foot.classList.contains('is-held')).toBe(true);
+		expect(foot.getAttribute('aria-hidden')).toBe('true');
 		expect(text('unlock-wait')).toBe('back in 30 s');
 		expect(document.activeElement).toBe(el.querySelector('[data-ffc-terminal-part="reading"]'));
 		el.querySelector('[data-ffc-terminal-part="unlock-cancel"]').click();
@@ -2471,12 +2476,15 @@ describe('on-site sign-up code (#2968)', () => {
 		node('join-open').click();
 		await vi.waitFor(() => expect(node('join-qr').innerHTML).toContain('<svg'));
 		expect(visible(el)).toEqual(['join']);
+		expect(node('foot').classList.contains('is-held')).toBe(true);
 		expect(node('join-left').textContent).toBe('back in 1:00');
 		const close = e.timeouts.find((t) => 60000 === t[1]);
 		expect(close).toBeTruthy();
 		close[0]();
 		expect(visible(el)).toEqual(['ready']);
 		expect(node('join-qr').innerHTML).toBe('');
+		expect(node('foot').classList.contains('is-held')).toBe(false);
+		expect(node('foot').hasAttribute('aria-hidden')).toBe(false);
 	});
 
 	it('offers no code for an event that does not take sign-up, or a key the site does not hold', async () => {
@@ -2680,5 +2688,63 @@ describe('self-update (#3001)', () => {
 		clock.now = start.getTime() + 24 * hour;
 		daily();
 		expect(reload).toHaveBeenCalledTimes(1); // the next 03:15
+	});
+});
+
+describe('fitHeight (#3017)', () => {
+	const fakeView = (innerHeight, viewportHeight) => {
+		const handlers = {};
+		const docHandlers = {};
+		const vvHandlers = {};
+		const style = document.createElement('div').style;
+		const view = {
+			innerHeight,
+			visualViewport: undefined === viewportHeight ? undefined : {
+				height: viewportHeight,
+				addEventListener: (type, fn) => { vvHandlers[type] = fn; },
+			},
+			addEventListener: (type, fn) => { handlers[type] = fn; },
+			setTimeout: (fn) => fn(),
+			document: {
+				documentElement: { style },
+				addEventListener: (type, fn) => { docHandlers[type] = fn; },
+			},
+		};
+		return { view, style, handlers, docHandlers, vvHandlers };
+	};
+
+	it('writes the window height and measures it again on every change of size', () => {
+		const { view, style, handlers, docHandlers, vvHandlers } = fakeView(600);
+		expect(T().fitHeight(view)()).toBe(600);
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('600px');
+
+		view.innerHeight = 552;
+		handlers.resize();
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('552px');
+
+		view.innerHeight = 640;
+		docHandlers.fullscreenchange();
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('640px');
+
+		expect(typeof handlers.orientationchange).toBe('function');
+		expect(typeof docHandlers.visibilitychange).toBe('function');
+		expect(vvHandlers).toEqual({});
+	});
+
+	it('takes the visual viewport when it is shorter than the window', () => {
+		const { view, style, vvHandlers } = fakeView(800, 744);
+		T().fitHeight(view);
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('744px');
+
+		view.visualViewport.height = 700;
+		vvHandlers.resize();
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('700px');
+	});
+
+	it('writes nothing it did not measure', () => {
+		const { view, style } = fakeView(0);
+		expect(T().fitHeight(view)()).toBe(0);
+		expect(style.getPropertyValue('--ffc-terminal-height')).toBe('');
+		expect(T().fitHeight(null)()).toBe(0);
 	});
 });

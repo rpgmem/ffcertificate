@@ -196,6 +196,11 @@ final class InlineStyleTest extends TestCase {
 		'assets/js/ffc-screenshots.js' => array(
 			'.style.x =: .style.transform = "translate(" + x + "px, " + y + "px) scale(" + sca' => array( 1, self::RUNTIME_VALUE ),
 		),
+		// The window's measured height (#3017): `dvh` goes stale under
+		// Android's fullscreen bars, so the terminal sizes from it.
+		'assets/js/ffc-terminal-kiosk.js' => array(
+			'.style.setProperty: .style.setProperty("--ffc-terminal-height", height + "px"' => array( 1, self::RUNTIME_VALUE ),
+		),
 		'assets/js/ffc-user-dashboard-audience-join.js' => array(
 			'style=: style="background-color:' => array( 1, self::OPERATOR_COLOUR ),
 		),

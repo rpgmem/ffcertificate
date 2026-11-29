@@ -37943,7 +37943,7 @@ msgid "I don't have the app"
 msgstr ""
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php
-msgid "Point the camera at the code beside this text."
+msgid "Point your phone's camera at the code on this screen."
 msgstr ""
 
 #: includes/audience/class-ffc-audience-terminal-join-code.php

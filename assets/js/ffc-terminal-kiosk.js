@@ -380,7 +380,18 @@
             }
             el.setAttribute('data-ffc-terminal-tone', tone || 'neutral');
             el.setAttribute('data-ffc-terminal-screen', view);
-            part('foot').hidden = !('ready' === view || 'between' === view || 'idle' === view || 'unpaired' === view || 'ticket' === view || 'paused' === view);
+            // The footer keeps its place, empty, on the other screens that
+            // read (#3017): the reading frame sizes from the space left, so
+            // it stays the same size going from presence to the operator area
+            // or the sign-up code.
+            var footHeld = 'unlock' === view || 'join' === view;
+            part('foot').hidden = !(footHeld || 'ready' === view || 'between' === view || 'idle' === view || 'unpaired' === view || 'ticket' === view || 'paused' === view);
+            part('foot').classList.toggle('is-held', footHeld);
+            if (footHeld) {
+                part('foot').setAttribute('aria-hidden', 'true');
+            } else {
+                part('foot').removeAttribute('aria-hidden');
+            }
             part('help').hidden = 'unpaired' === view;
             part('help-operator').hidden = 'unpaired' !== view;
             if ('unpaired' === view || 'setup' === view) {
@@ -2593,8 +2604,59 @@
         }
     }
 
+    /**
+     * Keeps the terminal exactly as tall as the window (#3017). Run
+     * fullscreen on Android, Chrome does not always recompute `dvh` when
+     * the system bars come and go, so the page stayed taller than the
+     * screen and the footer sat below it. The measured height is written
+     * to `--ffc-terminal-height`, which the stylesheet reads before its
+     * `100dvh` fallback, and is measured again on every change of size.
+     *
+     * @param {Window} view The window.
+     * @returns {function(): number} Measures and writes the height again.
+     */
+    function fitHeight(view) {
+        var docEl = view && view.document && view.document.documentElement;
+        if (!docEl || !docEl.style) {
+            return function () { return 0; };
+        }
+        var fit = function () {
+            var viewport = view.visualViewport;
+            var height = Math.round(Number(view.innerHeight) || 0);
+            if (viewport && Number(viewport.height) > 0 && Number(viewport.height) < height) {
+                height = Math.round(Number(viewport.height));
+            }
+            if (height > 0) {
+                docEl.style.setProperty('--ffc-terminal-height', height + 'px');
+            }
+            return height;
+        };
+        // Some of these fire before the new size is known; measuring again
+        // a moment later catches the settled one.
+        var later = function () {
+            fit();
+            if ('function' === typeof view.setTimeout) {
+                view.setTimeout(fit, 250);
+            }
+        };
+        if ('function' === typeof view.addEventListener) {
+            view.addEventListener('resize', later);
+            view.addEventListener('orientationchange', later);
+        }
+        if (view.visualViewport && 'function' === typeof view.visualViewport.addEventListener) {
+            view.visualViewport.addEventListener('resize', later);
+        }
+        if ('function' === typeof view.document.addEventListener) {
+            view.document.addEventListener('fullscreenchange', later);
+            view.document.addEventListener('visibilitychange', later);
+        }
+        fit();
+        return fit;
+    }
+
     root.FFC = root.FFC || {};
     root.FFC.Terminal = {
+        fitHeight: fitHeight,
         registerShell: registerShell,
         cleanReading: cleanReading,
         cleanTargetKey: cleanTargetKey,
@@ -2616,6 +2678,7 @@
             if (!el) {
                 return;
             }
+            fitHeight(root);
             start(el, root.ffcTerminal, {
                 now: function () { return Date.now(); },
                 fetch: root.fetch.bind(root),
