@@ -492,7 +492,7 @@ describe('ffc-admin-pdf.js — preview button', () => {
 		expect(document.querySelector('#ffc-preview-modal')).toBeNull();
 	});
 
-	// The preview is rendered by the server and captured by FFCLayoutPreview; the
+	// The preview is rendered by the server and captured by FFC.LayoutPreview; the
 	// script only asks for the page and shows the image that comes back.
 	const answer = (payload) => ({
 		done(cb) { cb(payload); return this; },
@@ -506,13 +506,14 @@ describe('ffc-admin-pdf.js — preview button', () => {
 	const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 	beforeEach(() => {
-		window.FFCLayoutPreview = {
+		window.FFC = window.FFC || {};
+		window.FFC.LayoutPreview = {
 			capture: vi.fn(() => Promise.resolve('data:image/png;base64,AAAA')),
 		};
 	});
 
 	afterEach(() => {
-		delete window.FFCLayoutPreview;
+		if (window.FFC) { delete window.FFC.LayoutPreview; }
 	});
 
 	it('asks the server to render the layout with the title and the unsaved background', () => {
@@ -577,7 +578,7 @@ describe('ffc-admin-pdf.js — preview button', () => {
 
 		window.$('#ffc_btn_preview').trigger('click');
 
-		expect(window.FFCLayoutPreview.capture).toHaveBeenCalledWith('<div>page</div>', 1123, 794);
+		expect(window.FFC.LayoutPreview.capture).toHaveBeenCalledWith('<div>page</div>', 1123, 794);
 		post.mockRestore();
 	});
 
@@ -601,7 +602,7 @@ describe('ffc-admin-pdf.js — preview button', () => {
 		window.$('#ffc_btn_preview').trigger('click');
 		await flush();
 
-		expect(window.FFCLayoutPreview.capture).not.toHaveBeenCalled();
+		expect(window.FFC.LayoutPreview.capture).not.toHaveBeenCalled();
 		post.mockRestore();
 	});
 
@@ -618,7 +619,7 @@ describe('ffc-admin-pdf.js — preview button', () => {
 	});
 
 	it('closes the preview when the capture fails', async () => {
-		window.FFCLayoutPreview.capture = vi.fn(() => Promise.reject(new Error('tainted')));
+		window.FFC.LayoutPreview.capture = vi.fn(() => Promise.reject(new Error('tainted')));
 		const post = vi.spyOn(window.$, 'post').mockReturnValue(answer(page));
 		document.querySelector('#ffc_pdf_layout').value = '<p>x</p>';
 
@@ -1006,14 +1007,15 @@ describe('ffc-admin-pdf.js — preview closing', () => {
 			'<button id="ffc_btn_preview">Preview</button>' +
 			'<textarea id="ffc_pdf_layout"><p>x</p></textarea>';
 		window.ffcAjax = {};
-		window.FFCLayoutPreview = { capture: vi.fn(() => new Promise(() => {})) };
+		window.FFC = window.FFC || {};
+		window.FFC.LayoutPreview = { capture: vi.fn(() => new Promise(() => {})) };
 		freshLoad();
 	});
 
 	afterEach(() => {
 		vi.restoreAllMocks();
 		window.$(document).off('keydown.ffcPreview');
-		delete window.FFCLayoutPreview;
+		if (window.FFC) { delete window.FFC.LayoutPreview; }
 		reset();
 	});
 
@@ -1046,7 +1048,7 @@ describe('ffc-admin-pdf.js — preview closing', () => {
 
 		window.$('#ffc_btn_preview').trigger('click');
 
-		expect(window.FFCLayoutPreview.capture).not.toHaveBeenCalled();
+		expect(window.FFC.LayoutPreview.capture).not.toHaveBeenCalled();
 		expect(window.FFC.Admin.notify).toHaveBeenLastCalledWith(
 			'The preview could not be rendered.',
 			'error',
@@ -1055,7 +1057,7 @@ describe('ffc-admin-pdf.js — preview closing', () => {
 	});
 
 	it('fails when the capture module is not loaded', () => {
-		delete window.FFCLayoutPreview;
+		if (window.FFC) { delete window.FFC.LayoutPreview; }
 		window.$.post = vi.fn(() => jqAnswer({ success: true, data: { html: 'h', width: 1, height: 1 } }));
 
 		window.$('#ffc_btn_preview').trigger('click');

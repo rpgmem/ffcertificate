@@ -1,4 +1,4 @@
-// More unit tests for `window.FFCGeofence` defined in
+// More unit tests for `window.FFC.Geofence` defined in
 // `assets/js/ffc-geofence-frontend.js` — covers the pure helpers and DOM-
 // manipulation methods left at 0% after #160. Sprint A of #168.
 //
@@ -36,13 +36,13 @@ beforeEach(() => {
 	window.localStorage.clear();
 });
 
-const G = () => window.FFCGeofence;
+const G = () => window.FFC.Geofence;
 
 // ----------------------------------------------------------------------
 // getString — i18n lookup with fallback
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.getString', () => {
+describe('FFC.Geofence.getString', () => {
 	it('returns the translated value when the key exists', () => {
 		expect(G().getString('someKey', 'fallback')).toBe('translated-some-key');
 	});
@@ -66,7 +66,7 @@ describe('FFCGeofence.getString', () => {
 // Pure formatters — formatDate / formatTime / escapeHtml
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.formatDate', () => {
+describe('FFC.Geofence.formatDate', () => {
 	it('zero-pads single-digit month and day', () => {
 		expect(G().formatDate(new Date(2026, 0, 5))).toBe('2026-01-05');  // Jan = month 0
 	});
@@ -76,7 +76,7 @@ describe('FFCGeofence.formatDate', () => {
 	});
 });
 
-describe('FFCGeofence.formatTime', () => {
+describe('FFC.Geofence.formatTime', () => {
 	it('zero-pads single-digit hour and minute', () => {
 		expect(G().formatTime(new Date(2026, 0, 1, 7, 5))).toBe('07:05');
 	});
@@ -86,7 +86,7 @@ describe('FFCGeofence.formatTime', () => {
 	});
 });
 
-describe('FFCGeofence.escapeHtml', () => {
+describe('FFC.Geofence.escapeHtml', () => {
 	it('escapes <, >, &, and quote characters', () => {
 		const out = G().escapeHtml('<script>alert("x&y")</script>');
 		// Implementation uses textContent → innerHTML, so the encoded form
@@ -107,7 +107,7 @@ describe('FFCGeofence.escapeHtml', () => {
 // Haversine distance — calculateDistance / deg2rad
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.calculateDistance', () => {
+describe('FFC.Geofence.calculateDistance', () => {
 	it('returns 0 for identical coordinates', () => {
 		expect(G().calculateDistance(0, 0, 0, 0)).toBe(0);
 	});
@@ -128,7 +128,7 @@ describe('FFCGeofence.calculateDistance', () => {
 	});
 });
 
-describe('FFCGeofence.deg2rad', () => {
+describe('FFC.Geofence.deg2rad', () => {
 	it('converts 180° to π', () => {
 		expect(G().deg2rad(180)).toBeCloseTo(Math.PI, 10);
 	});
@@ -146,7 +146,7 @@ describe('FFCGeofence.deg2rad', () => {
 // Browser detection — FFC.Platform.webkit()
 // ----------------------------------------------------------------------
 
-describe('FFC.Platform.webkit (was FFCGeofence.isSafari)', () => {
+describe('FFC.Platform.webkit (was FFC.Geofence.isSafari)', () => {
 	const origUA = navigator.userAgent;
 	const origMaxTouch = navigator.maxTouchPoints;
 
@@ -189,7 +189,7 @@ describe('FFC.Platform.webkit (was FFCGeofence.isSafari)', () => {
 // Location cache — localStorage roundtrip with TTL
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.getLocationCache / setLocationCache', () => {
+describe('FFC.Geofence.getLocationCache / setLocationCache', () => {
 	it('round-trips a pass token under the same formId', () => {
 		G().setLocationCache('ffc-form-42', 600);
 		expect(G().getLocationCache('ffc-form-42')).toBe(true);
@@ -230,7 +230,7 @@ describe('FFCGeofence.getLocationCache / setLocationCache', () => {
 // Blocked-message rendering — handleBlocked / showBlockedMessage
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.handleBlocked', () => {
+describe('FFC.Geofence.handleBlocked', () => {
 	function wrapper() { return window.jQuery('#ffc-form-1'); }
 
 	it("hides the form entirely when hideMode === 'hide'", () => {
@@ -259,7 +259,7 @@ describe('FFCGeofence.handleBlocked', () => {
 	});
 });
 
-describe('FFCGeofence.showAdminBypassMessages', () => {
+describe('FFC.Geofence.showAdminBypassMessages', () => {
 	function wrapper() { return window.jQuery('#ffc-form-1'); }
 
 	it('renders a generic bypass message when bypassInfo is null', () => {
@@ -287,7 +287,7 @@ describe('FFCGeofence.showAdminBypassMessages', () => {
 // Form show / reset — class toggling
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.showForm / resetForm', () => {
+describe('FFC.Geofence.showForm / resetForm', () => {
 	function wrapper() { return window.jQuery('#ffc-form-1'); }
 
 	it("adds 'ffc-validated' class on showForm", () => {
@@ -311,7 +311,7 @@ describe('FFCGeofence.showForm / resetForm', () => {
 // Loading-message lifecycle
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.show/update/hideLoadingMessage', () => {
+describe('FFC.Geofence.show/update/hideLoadingMessage', () => {
 	function wrapper() { return window.jQuery('#ffc-form-1'); }
 
 	it('show appends a loading message with a spinner', () => {
@@ -359,7 +359,7 @@ describe('FFCGeofence.show/update/hideLoadingMessage', () => {
 // applyGpsFallback — allow vs block branches
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.applyGpsFallback', () => {
+describe('FFC.Geofence.applyGpsFallback', () => {
 	function wrapper() { return window.jQuery('#ffc-form-1'); }
 
 	it("shows the form when gpsFallback === 'allow'", () => {

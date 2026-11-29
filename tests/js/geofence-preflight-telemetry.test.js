@@ -81,7 +81,7 @@ describe('telemetry ping on banner render (#361)', () => {
 		setupForm(42);
 		const spy = spyOnFFCRequest();
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 
 		expect(spy).toHaveBeenCalledWith('ffc_log_preflight_bail', {
 			type: 'form',
@@ -103,7 +103,7 @@ describe('telemetry ping on banner render (#361)', () => {
 		setupForm(42, { enabled: true, gpsEnabled: true });
 		const spy = spyOnFFCRequest();
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		for (let i = 0; i < 6; i++) {
 			await Promise.resolve();
 		}
@@ -126,7 +126,7 @@ describe('telemetry ping on banner render (#361)', () => {
 		setupForm(42, { enabled: true, gpsEnabled: true });
 		const spy = spyOnFFCRequest();
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await Promise.resolve();
 		await Promise.resolve();
 
@@ -139,7 +139,7 @@ describe('telemetry ping on banner render (#361)', () => {
 		setupForm(42);
 		const spy = spyOnFFCRequest();
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await Promise.resolve();
 
 		const calls = spy.mock.calls.filter(c => c[0] === 'ffc_log_preflight_bail');
@@ -153,7 +153,7 @@ describe('telemetry ping on banner render (#361)', () => {
 		window.FFC.request = vi.fn(() => Promise.reject(new Error('network')));
 
 		// Should not throw.
-		expect(() => window.FFCGeofence.init()).not.toThrow();
+		expect(() => window.FFC.Geofence.init()).not.toThrow();
 	});
 
 	it('does not ping when the wrapper id has no parseable form id', () => {

@@ -11,7 +11,7 @@
 (function ($) {
     'use strict';
 
-    var helpers = FFCDashboard.helpers;
+    var helpers = FFC.Dashboard.helpers;
     var esc = helpers.esc;
     // Attribute-safe escape (encodes the double quote esc() leaves through) for
     // values interpolated into value="…"/style="…" attributes — #837 S12.
@@ -71,7 +71,7 @@
     }
 
     function revealButton(field) {
-        var profile = FFCDashboard.panels.profile.state;
+        var profile = FFC.Dashboard.panels.profile.state;
         if (!field || !isMasked(profile, field) || !profile.can_reveal) {
             return '';
         }
@@ -85,7 +85,7 @@
     }
 
     function revealField(field, $btn, onRevealed) {
-        var panel = FFCDashboard.panels.profile;
+        var panel = FFC.Dashboard.panels.profile;
         var url = ffcDashboard.restUrl + 'user/profile/reveal';
         if (ffcDashboard.viewAsUserId) url += '?viewAsUserId=' + ffcDashboard.viewAsUserId;
 
@@ -215,7 +215,7 @@
 
     function showEditForm() {
         var $container = $('#ffc-tabpanel-profile');
-        var profile = FFCDashboard.panels.profile.state;
+        var profile = FFC.Dashboard.panels.profile.state;
         if (!profile) return;
         var s = ffcDashboard.strings;
 
@@ -315,8 +315,8 @@
 
         FFC.rest(url, { method: 'PUT', data: data, nonce: ffcDashboard.nonce })
             .then(function (response) {
-                FFCDashboard.panels.profile.state = null;
-                FFCDashboard.panels.profile.render(response);
+                FFC.Dashboard.panels.profile.state = null;
+                FFC.Dashboard.panels.profile.render(response);
             })
             .catch(function (err) {
                 var msg = (ffcDashboard.strings.saveError || 'Error saving profile');
@@ -429,8 +429,8 @@
 
         FFC.rest(url, { method: 'PUT', data: { preferences: prefs }, nonce: ffcDashboard.nonce })
             .then(function (response) {
-                if (response.preferences && FFCDashboard.panels.profile.state) {
-                    FFCDashboard.panels.profile.state.preferences = response.preferences;
+                if (response.preferences && FFC.Dashboard.panels.profile.state) {
+                    FFC.Dashboard.panels.profile.state.preferences = response.preferences;
                 }
                 setStatus($status, ffcDashboard.strings.notifSaved || 'Saved', 'success').show();
                 setTimeout(function () { $status.fadeOut(); }, 2000);
@@ -440,7 +440,7 @@
             });
     }
 
-    FFCDashboard.panels.profile = {
+    FFC.Dashboard.panels.profile = {
         state: null,
 
         bindEvents: function () {
@@ -489,8 +489,8 @@
             $(document).on('click', '.ffc-profile-save-btn', function (e) { e.preventDefault(); saveProfile(); });
             $(document).on('click', '.ffc-profile-cancel-btn', function (e) {
                 e.preventDefault();
-                var profile = FFCDashboard.panels.profile.state;
-                if (profile) FFCDashboard.panels.profile.render(profile);
+                var profile = FFC.Dashboard.panels.profile.state;
+                if (profile) FFC.Dashboard.panels.profile.render(profile);
             });
 
             $(document).on('click', '.ffc-password-save-btn', function (e) { e.preventDefault(); changePassword(); });
@@ -613,8 +613,8 @@
 
             // Audience self-join section — populated by ffc-user-dashboard-audience-join.js.
             html += '<div class="ffc-audience-join-section" id="ffc-audience-join-section"></div>';
-            if (FFCDashboard.audienceJoin && typeof FFCDashboard.audienceJoin.load === 'function') {
-                setTimeout(function () { FFCDashboard.audienceJoin.load(); }, 0);
+            if (FFC.Dashboard.audienceJoin && typeof FFC.Dashboard.audienceJoin.load === 'function') {
+                setTimeout(function () { FFC.Dashboard.audienceJoin.load(); }, 0);
             }
 
             // In the app the toggles live in Preferences (site-pwa#66).

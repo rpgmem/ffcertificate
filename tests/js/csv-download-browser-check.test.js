@@ -32,7 +32,7 @@ const formDisplay = () => window.$('.ffc-verification-form').css('display');
 
 beforeAll(() => {
 	loadScript('assets/js/ffc-core.js');
-	delete window.FFC.Preflight;
+	if (window.FFC) { delete window.FFC.Preflight; }
 	loadScript('assets/js/ffc-preflight.js');
 	window.FFC.request = () => Promise.resolve({});
 });

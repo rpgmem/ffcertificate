@@ -142,7 +142,7 @@ class AdminAssetsManager {
 	 * and the shared initializer script {@see assets/js/ffc-code-editor-core.js}
 	 * (which owns the `{{placeholder}}` overlay + change/submit sync). Returns the
 	 * resolved editor settings so a caller can init one *or many* textareas via
-	 * `window.FFCCodeEditor.init()` — the single-textarea path
+	 * `window.FFC.CodeEditor.init()` — the single-textarea path
 	 * ({@see self::enqueue_code_editor_for()}) and the multi-editor receipt tab
 	 * (#945) both build on this, so the CodeMirror wiring lives in one place.
 	 *
@@ -463,7 +463,7 @@ class AdminAssetsManager {
 		// button in ffc-admin.js. Also enqueued on the public download page.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-batched-export' );
 		// Shared progress-overlay modal styles (#786): the batched-export driver
-		// renders window.FFCProgressOverlay, identical to the public download.
+		// renders window.FFC.ProgressOverlay, identical to the public download.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-progress-overlay' );
 
 		// 3. Main admin script (depends on modules)

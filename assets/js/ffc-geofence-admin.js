@@ -79,7 +79,7 @@ jQuery(document).ready(function($) {
         // analyzeDateTimeOrder lives in ffc-geofence-validation.js (loaded
         // as a script dependency of this file) so it's also unit-testable
         // without going through this jQuery-bound IIFE.
-        var errors = window.FFCGeofenceValidation.analyzeDateTimeOrder(values);
+        var errors = window.FFC.GeofenceValidation.analyzeDateTimeOrder(values);
 
         // The field-message standard (#1844): each input that breaks the
         // order rule takes the invalid state, and one message under Date

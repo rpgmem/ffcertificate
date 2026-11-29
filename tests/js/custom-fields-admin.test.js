@@ -115,7 +115,7 @@ beforeEach(async () => {
 	window.$.fx.off = true;
 	// Script binds directly on #ffc-add-custom-field + #ffc-save-custom-fields
 	// at $(document).ready, so we must reload it AFTER the fixture mount.
-	if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+	if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 	loadScript('assets/js/ffc-custom-fields-admin.js');
 	// Wait for the $(document).ready microtask so direct binds attach.
 	await new Promise((r) => setTimeout(r, 0));
@@ -547,7 +547,7 @@ describe('custom-fields-admin — replicateFieldOptions', () => {
 			</div>
 		`;
 		window.$.fx.off = true;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-custom-fields-admin.js');
 		return new Promise((r) => setTimeout(r, 0));
 	}
@@ -628,7 +628,7 @@ describe('custom-fields-admin — global list and inheritance', () => {
 			</div>
 		`;
 		window.$.fx.off = true;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-custom-fields-admin.js');
 		return new Promise((r) => setTimeout(r, 0));
 	}

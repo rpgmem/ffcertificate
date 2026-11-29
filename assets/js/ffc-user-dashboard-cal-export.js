@@ -4,7 +4,7 @@
  * ICS / Google Calendar / Outlook export utilities and the export-button
  * UI dropdown. Used by the appointments and audience-bookings panels.
  *
- * Exposes `FFCDashboard.calExport.buildButton(event)` which returns the
+ * Exposes `FFC.Dashboard.calExport.buildButton(event)` which returns the
  * dropdown HTML for a single event, and self-binds the global click
  * handlers (toggle, ICS download, click-outside-to-close) on parse.
  *
@@ -14,7 +14,7 @@
 (function ($) {
     'use strict';
 
-    var pad2 = FFCDashboard.helpers.pad2;
+    var pad2 = FFC.Dashboard.helpers.pad2;
 
     // Icons come from the plugin's registry (`Core\Icons`, #1826) as
     // `.ffc-icon-*` mask classes in `currentColor`, so each takes the colour of
@@ -187,7 +187,7 @@
         return html;
     }
 
-    FFCDashboard.calExport = { buildButton: buildButton };
+    FFC.Dashboard.calExport = { buildButton: buildButton };
 
     // Self-bind at parse time. $(document).on(...) registers delegated handlers
     // that don't require the DOM to exist yet, so this is safe regardless of

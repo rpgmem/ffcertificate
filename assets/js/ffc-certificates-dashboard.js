@@ -4,7 +4,7 @@
  * Renders a monthly calendar of forms keyed by GeoFence start date (with a
  * fallback to post_date) and a side list of forms for the selected day.
  *
- * Depends on FFCCalendarCore (assets/js/ffc-calendar-core.js).
+ * Depends on FFC.CalendarCore (assets/js/ffc-calendar-core.js).
  *
  * @since 6.4.0
  */
@@ -12,7 +12,7 @@
 (function ($) {
     'use strict';
 
-    if (typeof FFCCalendarCore === 'undefined' || typeof window.ffcCertificatesDashboard === 'undefined') {
+    if (typeof FFC === 'undefined' || typeof FFC.CalendarCore === 'undefined' || typeof window.ffcCertificatesDashboard === 'undefined') {
         return;
     }
 
@@ -192,7 +192,7 @@
             }
         }
 
-        calendarInstance = new FFCCalendarCore($container, {
+        calendarInstance = new FFC.CalendarCore($container, {
             showLegend: true,
             showTodayButton: true,
             showFilters: false,

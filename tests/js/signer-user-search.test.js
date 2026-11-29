@@ -155,7 +155,7 @@ describe('ffc-signer-user-search', () => {
 	it('boots once per box', () => {
 		const root = document.querySelector('[data-ffc-signer-user-search]');
 		const first = root.ffcSignerUserSearch;
-		window.FFCSignerUserSearch.boot();
+		window.FFC.SignerUserSearch.boot();
 		expect(root.ffcSignerUserSearch).toBe(first);
 	});
 });

@@ -335,7 +335,7 @@ $ffcertificate_dashboard_url     = \FreeFormCertificate\Core\PasswordInvite::das
 				printf(
 					/* translators: %s: Shortcode */
 					esc_html__( 'Users can access their certificates via the dashboard page using the %s shortcode.', 'ffcertificate' ),
-					'<code>[user_dashboard_personal]</code>'
+					'<code>[ffc_user_dashboard]</code>'
 				);
 				?>
 			</p>

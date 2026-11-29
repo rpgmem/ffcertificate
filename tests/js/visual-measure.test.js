@@ -68,14 +68,14 @@ beforeEach(() => {
 	document.body.innerHTML = '';
 });
 
-describe('FFCVisualMeasure.read', () => {
+describe('FFC.VisualMeasure.read', () => {
 	it('turns text blocks into text and field elements with their computed style', () => {
 		const content = page(
 			'<p data-r="100,50,600,40" data-s=\'{"fontSize":"32px","fontWeight":"700","color":"rgb(138, 109, 29)","textAlign":"center","letterSpacing":"6px","textTransform":"uppercase","lineHeight":"40px","fontFamily":"\\"EB Garamond\\", serif"}\'>Certificate</p>'
 			+ '<p class="ffc-fit" data-r="100,120,600,50" data-s=\'{"fontSize":"48px","lineHeight":"60px"}\'>{{name}}</p>'
 			+ '<p data-r="100,200,600,40">Line one<br>  Line   two</p>'
 		);
-		const { layout, report } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout, report } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 
 		expect(layout.page.orientation).toBe('landscape');
 		const [title, name, two] = layout.elements;
@@ -90,7 +90,7 @@ describe('FFCVisualMeasure.read', () => {
 			'<div data-r="10,10,200,100" data-s=\'{"backgroundColor":"rgb(250, 250, 250)","borderTopWidth":"2px","borderRightWidth":"2px","borderBottomWidth":"2px","borderLeftWidth":"2px","borderTopStyle":"dashed","borderRightStyle":"dashed","borderBottomStyle":"dashed","borderLeftStyle":"dashed","borderTopColor":"rgb(1, 2, 3)","borderRightColor":"rgb(1, 2, 3)","borderBottomColor":"rgb(1, 2, 3)","borderLeftColor":"rgb(1, 2, 3)","borderTopLeftRadius":"8px"}\'></div>'
 			+ '<p data-r="300,10,400,60" data-s=\'{"borderBottomWidth":"1px","borderBottomStyle":"solid","borderBottomColor":"rgb(201, 162, 39)","paddingBottom":"9px"}\'>Name</p>'
 		);
-		const { layout } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 
 		expect(layout.elements[0]).toMatchObject({ type: 'frame', x: 10, y: 10, w: 200, h: 100, border_width: 2, border_style: 'dashed', border_color: '#010203', radius: 8, fill: '#fafafa' });
 		// The bottom border alone is a 1 px strip at the box's foot.
@@ -101,7 +101,7 @@ describe('FFCVisualMeasure.read', () => {
 
 	it('splits a block whose lines differ into one text per line', () => {
 		const content = page('<p data-r="0,600,500,40" data-run="0,600,500,20" data-s=\'{"color":"rgb(62, 76, 89)"}\'>has completed<br><strong data-r="0,620,500,20" data-s=\'{"fontSize":"24px","fontWeight":"700"}\'>{{form_title}}</strong></p>');
-		const { layout, report } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout, report } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 
 		expect(layout.elements.map((e) => e.type)).toEqual(['text', 'field']);
 		expect(layout.elements[0]).toMatchObject({ text: 'has completed', color: '#3e4c59', y: 600, h: 20 });
@@ -111,7 +111,7 @@ describe('FFCVisualMeasure.read', () => {
 
 	it('merges the styles inside one line and says so', () => {
 		const content = page('<p data-r="0,700,600,20">Verify with code <strong data-r="300,700,80,20" data-s=\'{"fontWeight":"700"}\'>{{auth_code}}</strong><br>next</p>');
-		const { layout, report } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout, report } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 
 		expect(layout.elements[0]).toMatchObject({ type: 'text', text: 'Verify with code {{auth_code}}', font_weight: 400 });
 		expect(report.filter((r) => r.status === 'dropped').map((r) => r.label)).toEqual(['Styles inside one line merged: Verify with code {{auth_code}}']);
@@ -119,7 +119,7 @@ describe('FFCVisualMeasure.read', () => {
 
 	it('keeps an underlined block as HTML, styles the save would keep', () => {
 		const content = page('<p data-r="0,600,500,40" data-s=\'{"color":"rgb(62, 76, 89)","textDecorationLine":"underline"}\' style="color: rgb(62, 76, 89)">has <strong style="font-size: 18pt; color: #1b2a41">{{form_title}}</strong></p>');
-		const { layout, report } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout, report } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 
 		const block = layout.elements[0];
 		expect(block.type).toBe('html');
@@ -131,13 +131,13 @@ describe('FFCVisualMeasure.read', () => {
 	});
 
 	it('reads the held QR code, a signature and other images', () => {
-		const held = window.FFCVisualMeasure.holdQr('<p data-r="0,0,10,10">x</p>{{qr_code:size=50:margin=2}}');
+		const held = window.FFC.VisualMeasure.holdQr('<p data-r="0,0,10,10">x</p>{{qr_code:size=50:margin=2}}');
 		const content = page(held.replace('<div ', '<div data-r="536,700,50,50" ')
 			+ '<img src="{{signer2:signature}}" data-r="100,600,150,50" data-s=\'{"objectFit":"cover"}\'>'
 			+ '<img src="https://example.test/logo.png" data-r="20,20,80,80">'
 			+ '<img src="https://example.test/wp-content/plugins/ffcertificate/assets/img/certificate-defaults/sig.png?ver=1" data-r="20,200,80,40">');
 		window.ffcVisualMeasure.pluginUrl = 'https://example.test/wp-content/plugins/ffcertificate/';
-		const { layout } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 		delete window.ffcVisualMeasure.pluginUrl;
 		const types = layout.elements.map((e) => e.type);
 
@@ -158,7 +158,7 @@ describe('FFCVisualMeasure.read', () => {
 			+ '<p data-r="100,200,300,40" data-s=\'{"textShadow":"1px 1px #000"}\'>Shadowed</p>'
 			+ '</div>'
 		);
-		const result = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const result = window.FFC.VisualMeasure.read(content, 'landscape', env());
 
 		expect(result.bg_color).toBe('#fdfbf5');
 		expect(result.layout.elements.some((e) => e.type === 'frame')).toBe(false);
@@ -172,7 +172,7 @@ describe('FFCVisualMeasure.read', () => {
 			'<div data-r="10,10,100,30" data-s=\'{"transform":"matrix(0, 1, -1, 0, 0, 0)"}\' style="position:absolute;left:10px;top:10px">Turned</div>'
 			+ '<p data-r="10,100,400,30">Workload  ·  done</p>'
 		);
-		const { layout } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 
 		expect(layout.elements[0].type).toBe('html');
 		expect(layout.elements[0].html).toContain('position:static');
@@ -180,7 +180,7 @@ describe('FFCVisualMeasure.read', () => {
 	});
 });
 
-describe('FFCVisualMeasure.read with its own readers', () => {
+describe('FFC.VisualMeasure.read with its own readers', () => {
 	it('measures runs and lines through ranges when no reader is given', () => {
 		const content = page('<p data-r="0,700,600,60">Issued <em>here</em> · <span data-ffc-qr="{{qr_code:size=50}}" data-r="275,720,50,50"></span> · Verify <strong data-s=\'{"fontWeight":"700"}\'>{{auth_code}}</strong></p>');
 		const realRange = document.createRange;
@@ -192,7 +192,7 @@ describe('FFCVisualMeasure.read with its own readers', () => {
 		});
 		const e = env();
 		try {
-			const { layout, report } = window.FFCVisualMeasure.read(content, 'landscape', { rect: e.rect, style: e.style });
+			const { layout, report } = window.FFC.VisualMeasure.read(content, 'landscape', { rect: e.rect, style: e.style });
 			expect(layout.elements.map((x) => x.type)).toEqual(['text', 'qr', 'text']);
 			expect(layout.elements[0]).toMatchObject({ text: 'Issued here ·', y: 700, h: 20 });
 			expect(layout.elements[2].text).toBe('· Verify {{auth_code}}');
@@ -208,7 +208,7 @@ describe('FFCVisualMeasure.read with its own readers', () => {
 			+ '<div data-r="0,100,300,80">loose words<div data-r="0,140,300,40">inner</div></div>'
 			+ '<img src="x.png" data-r="5000,0,10,10">'
 		);
-		const { layout, report } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout, report } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 		expect(layout.elements[0]).toMatchObject({ type: 'frame', fill: '#010203', border_width: 0 });
 		expect(layout.elements[1]).toMatchObject({ type: 'frame', h: 1, fill: '#090909' });
 		expect(layout.elements[2].type).toBe('html');
@@ -217,7 +217,7 @@ describe('FFCVisualMeasure.read with its own readers', () => {
 	});
 
 	it('tells a data tag from text', () => {
-		const read = (text) => window.FFCVisualMeasure.read(page('<p data-r="0,0,100,20">' + text + '</p>'), 'landscape', env()).layout.elements[0].type;
+		const read = (text) => window.FFC.VisualMeasure.read(page('<p data-r="0,0,100,20">' + text + '</p>'), 'landscape', env()).layout.elements[0].type;
 		expect(read('{{issue_date:format=d/m/Y H:i}}')).toBe('field');
 		expect(read('{{a:b}}')).toBe('field');
 		expect(read('{{Not A Tag}}')).toBe('text');
@@ -226,7 +226,7 @@ describe('FFCVisualMeasure.read with its own readers', () => {
 	});
 });
 
-describe('FFCVisualMeasure.measure', () => {
+describe('FFC.VisualMeasure.measure', () => {
 	it('turns to portrait when the page box is taller than a landscape page', async () => {
 		const real = window.HTMLElement.prototype.getBoundingClientRect;
 		window.HTMLElement.prototype.getBoundingClientRect = function () {
@@ -236,7 +236,7 @@ describe('FFCVisualMeasure.measure', () => {
 			return real.call(this);
 		};
 		try {
-			const result = await window.FFCVisualMeasure.measure('<div data-tall="1"><p>{{name}}</p></div>');
+			const result = await window.FFC.VisualMeasure.measure('<div data-tall="1"><p>{{name}}</p></div>');
 			expect(result.layout.page.orientation).toBe('portrait');
 			expect(document.querySelector('.ffc-pdf-wrapper')).toBeNull();
 		} finally {
@@ -245,9 +245,9 @@ describe('FFCVisualMeasure.measure', () => {
 	});
 });
 
-describe('FFCVisualMeasure gradients', () => {
+describe('FFC.VisualMeasure gradients', () => {
 	it('reads a plain linear gradient and refuses what a frame cannot draw', () => {
-		const read = window.FFCVisualMeasure.readGradient;
+		const read = window.FFC.VisualMeasure.readGradient;
 		expect(read('linear-gradient(rgb(11, 37, 69) 0%, rgb(19, 49, 92) 45%, rgb(47, 128, 237) 100%)')).toEqual({
 			angle: 180,
 			stops: [{ color: '#0b2545', at: 0 }, { color: '#13315c', at: 45 }, { color: '#2f80ed', at: 100 }],
@@ -274,14 +274,14 @@ describe('FFCVisualMeasure gradients', () => {
 			+ tri('300,0,190,190', Object.assign({}, side('Top', 'rgb(1, 1, 1)'), side('Bottom', 'rgba(0, 0, 0, 0)')))
 			+ tri('600,0,190,190', Object.assign({}, side('Top', 'rgb(1, 1, 1)'), side('Right', 'rgb(2, 2, 2)')))
 		);
-		const { layout } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 		const [a, b, ...rest] = layout.elements;
 		expect(a).toMatchObject({ type: 'frame', x: 0, y: 0, w: 190, h: 190, fill: '', gradient: { angle: 135 } });
 		expect(a.gradient.stops).toEqual([{ color: '#0b2545', at: 0 }, { color: '#0b2545', at: 50 }, { color: 'transparent', at: 50 }, { color: 'transparent', at: 100 }]);
 		expect(b).toMatchObject({ x: 933, y: 604, gradient: { angle: 315 } });
 		expect(rest.every((e) => !e.gradient)).toBe(true);
-		expect(window.FFCVisualMeasure.readGradient('linear-gradient(135deg, rgb(0, 0, 0) 50%, rgba(0, 0, 0, 0) 50%)').stops[1]).toEqual({ color: 'transparent', at: 50 });
-		expect(window.FFCVisualMeasure.readGradient('linear-gradient(rgb(0, 0, 0), transparent)').stops[1].color).toBe('transparent');
+		expect(window.FFC.VisualMeasure.readGradient('linear-gradient(135deg, rgb(0, 0, 0) 50%, rgba(0, 0, 0, 0) 50%)').stops[1]).toEqual({ color: 'transparent', at: 50 });
+		expect(window.FFC.VisualMeasure.readGradient('linear-gradient(rgb(0, 0, 0), transparent)').stops[1].color).toBe('transparent');
 	});
 
 	it('draws a box with a gradient as a frame, its first colour the fallback', () => {
@@ -290,26 +290,26 @@ describe('FFCVisualMeasure gradients', () => {
 			+ '<div data-r="100,0,200,100" data-s=\'{"backgroundImage":"linear-gradient(90deg, rgb(0, 0, 0), rgb(255, 255, 255))","backgroundColor":"rgb(9, 9, 9)","borderTopWidth":"1px","borderRightWidth":"1px","borderBottomWidth":"1px","borderLeftWidth":"1px","borderTopStyle":"solid","borderRightStyle":"solid","borderBottomStyle":"solid","borderLeftStyle":"solid"}\'></div>'
 			+ '<div data-r="400,0,100,100" data-s=\'{"backgroundImage":"radial-gradient(rgb(0, 0, 0), rgb(255, 255, 255))"}\'></div>'
 		);
-		const { layout } = window.FFCVisualMeasure.read(content, 'landscape', env());
+		const { layout } = window.FFC.VisualMeasure.read(content, 'landscape', env());
 		expect(layout.elements.map((e) => e.type)).toEqual(['frame', 'frame', 'html']);
 		expect(layout.elements[0]).toMatchObject({ fill: '#0b2545', border_width: 0, gradient: { angle: 180 } });
 		expect(layout.elements[1]).toMatchObject({ fill: '#090909', border_width: 1, gradient: { angle: 90 } });
 	});
 });
 
-describe('FFCVisualMeasure helpers', () => {
+describe('FFC.VisualMeasure helpers', () => {
 	it('holds and releases QR tags', () => {
-		const held = window.FFCVisualMeasure.holdQr('a {{qr_code}} b');
+		const held = window.FFC.VisualMeasure.holdQr('a {{qr_code}} b');
 		expect(held).toContain('data-ffc-qr="{{qr_code}}"');
 		expect(held).toContain('width:200px;height:200px');
-		expect(window.FFCVisualMeasure.releaseQr(held)).toBe('a {{qr_code}} b');
+		expect(window.FFC.VisualMeasure.releaseQr(held)).toBe('a {{qr_code}} b');
 	});
 
 	it('writes colours as hex and transparent as nothing', () => {
-		expect(window.FFCVisualMeasure.hex('rgb(255, 0, 16)')).toBe('#ff0010');
-		expect(window.FFCVisualMeasure.hex('rgba(0, 0, 0, 0)')).toBe('');
-		expect(window.FFCVisualMeasure.hex('#ABCDEF')).toBe('#abcdef');
-		expect(window.FFCVisualMeasure.hex('transparent')).toBe('');
+		expect(window.FFC.VisualMeasure.hex('rgb(255, 0, 16)')).toBe('#ff0010');
+		expect(window.FFC.VisualMeasure.hex('rgba(0, 0, 0, 0)')).toBe('');
+		expect(window.FFC.VisualMeasure.hex('#ABCDEF')).toBe('#abcdef');
+		expect(window.FFC.VisualMeasure.hex('transparent')).toBe('');
 	});
 });
 

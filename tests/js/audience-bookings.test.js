@@ -1,7 +1,7 @@
 // Deep coverage for assets/js/ffc-audience-bookings.js — the day modal,
 // day-bookings list rendering (active/cancelled/all-day/timed, audience
 // tags, cancel action gating) and the cancel-booking flow. Drives the
-// methods registered back on window.FFCAudience by the module.
+// methods registered back on window.FFC.Audience by the module.
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
@@ -31,7 +31,7 @@ beforeAll(() => {
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-audience.js');
 	loadScript('assets/js/ffc-audience-bookings.js');
-	api = window.FFCAudience;
+	api = window.FFC.Audience;
 });
 
 function dayModalFixture() {

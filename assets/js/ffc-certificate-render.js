@@ -167,7 +167,8 @@
 		});
 	}
 
-	window.FFCCertificateRender = {
+	window.FFC = window.FFC || {};
+	window.FFC.CertificateRender = {
 		FONT_WAIT_MS: FONT_WAIT_MS,
 		FIT_FLOOR: FIT_FLOOR,
 		waitForFonts: waitForFonts,

@@ -28,7 +28,7 @@ function mountContainer() {
 }
 
 async function loadAndReady() {
-	if (! window.FFC) {
+	if (! window.FFC || ! window.FFC.request) {
 		window.ffcAjax = window.ffcAjax || { ajax_url: '/wp-admin/admin-ajax.php', nonce: '', strings: {} };
 		loadScript('assets/js/ffc-core.js');
 	}
@@ -48,7 +48,7 @@ async function loadAndReady() {
 async function prepare(status) {
 	mountContainer();
 	await loadAndReady();
-	const api = window.FFCCsv;
+	const api = window.FFC.Csv;
 	api.$container = window.$('.ffc-public-csv-download');
 	api.$form = api.$container.find('form');
 	api.$container.data('ffc-last-info', { status });

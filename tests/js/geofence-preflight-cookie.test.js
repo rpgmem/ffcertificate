@@ -97,7 +97,7 @@ describe('handleCookieBlocked banner', () => {
 		// Force the cookie check to fail.
 		Object.defineProperty(navigator, 'cookieEnabled', { configurable: true, value: false });
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 
 		const banner = document.querySelector('[data-ffc-notice="preflight-cookies"]');
 		expect(banner).not.toBeNull();
@@ -121,7 +121,7 @@ describe('handleCookieBlocked banner', () => {
 		Object.defineProperty(navigator, 'cookieEnabled', { configurable: true, value: false });
 		setupGeofenceForm(42, { datetime: { enabled: false }, geo: { enabled: false } });
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 
 		expect(document.querySelector('.ffc-notice-text + .ffc-notice-text').textContent).toBe('iOS instructions here');
 	});
@@ -135,7 +135,7 @@ describe('handleCookieBlocked banner', () => {
 			geo: { enabled: false },
 		});
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 
 		expect(document.querySelector('[data-ffc-notice^="preflight"]')).toBeNull();
 	});
@@ -148,7 +148,7 @@ describe('handleCookieBlocked banner', () => {
 			geo: { enabled: false }, // No geo → processGeoOrShow falls through to showForm.
 		});
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		expect(document.querySelector('[data-ffc-notice^="preflight"]')).not.toBeNull();
 
 		// Click "Try anyway".
@@ -188,7 +188,7 @@ describe('handleCookieBlocked banner', () => {
 			geo: { enabled: false },
 		});
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		expect(document.querySelector('[data-ffc-notice^="preflight"]')).not.toBeNull();
 
 		// Drop the per-form config so the try-anyway handler takes its
@@ -218,7 +218,7 @@ describe('handleCookieBlocked banner', () => {
 			geo: { enabled: false },
 		});
 
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 
 		// Datetime banner fires; cookie banner does NOT.
 		expect(document.querySelector('[data-ffc-notice="preflight-cookies"]')).toBeNull();

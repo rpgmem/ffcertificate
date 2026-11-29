@@ -12617,7 +12617,7 @@ msgid "Page {current} of {total}"
 msgstr ""
 
 #: includes/settings/views/ffc-tab-cache.php:71
-msgid "Pages with [user_dashboard_personal], and a form page opened with a schedule exception or an invitation link, are automatically excluded from page cache via DONOTCACHEPAGE constant, no-cache headers, and LiteSpeed-specific hooks."
+msgid "Pages with [ffc_user_dashboard], and a form page opened with a schedule exception or an invitation link, are automatically excluded from page cache via DONOTCACHEPAGE constant, no-cache headers, and LiteSpeed-specific hooks."
 msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php:106
@@ -18167,9 +18167,6 @@ msgstr ""
 msgid "Two linked dropdowns (e.g. Division → Sector); the second list depends on the first choice."
 msgstr ""
 
-#: includes/settings/views/documentation/developer-hooks-api.php:81
-msgid "Two namespaces: most endpoints live under"
-msgstr ""
 
 #: includes/settings/views/documentation/forms-schedule.php:49
 msgid "Two one-shot actions let a trusted operator adjust the window without logging into WordPress:"
@@ -19404,9 +19401,6 @@ msgstr ""
 msgid "While disabled, the daily expired-ticket cleanup is paused — unredeemed ticket codes of ended forms are no longer purged until the module is re-enabled."
 msgstr ""
 
-#: includes/settings/views/documentation/developer-hooks-api.php:81
-msgid "while the Recruitment module lives under"
-msgstr ""
 
 #: includes/settings/views/ffc-tab-rate-limit.php:457
 msgid "Whitelist"
@@ -29505,7 +29499,7 @@ msgstr ""
 msgid "reveal a submitter's email on the submissions list, open View Details, which shows the decrypted CPF, RF and RG, and download the Record. Without it the email stays masked and neither View Details nor the Record is offered, even to someone who can manage campaigns. Existing managers received it automatically on update."
 msgstr ""
 
-msgid "There is no separate reregistration shortcode. Active campaigns appear as a banner on the member's personal dashboard (the user_dashboard_personal shortcode); the form loads and submits there over AJAX. Members are targeted by audience membership, not by matching a CPF/RF. On submit, the plugin syncs mapped fields to the user profile and sends the confirmation email. The authentication code is issued on approval: Reject deletes it, Return to draft keeps it stored but hidden, and approving again brings back the same code, so a printed Record still matches."
+msgid "There is no separate reregistration shortcode. Active campaigns appear as a banner on the member's personal dashboard (the ffc_user_dashboard shortcode); the form loads and submits there over AJAX. Members are targeted by audience membership, not by matching a CPF/RF. On submit, the plugin syncs mapped fields to the user profile and sends the confirmation email. The authentication code is issued on approval: Reject deletes it, Return to draft keeps it stored but hidden, and approving again brings back the same code, so a printed Record still matches."
 msgstr ""
 
 msgid "A row that matches a staff account fails the file."
@@ -31626,7 +31620,7 @@ msgid "Account deletion anonymises the link so records stay verifiable; it delib
 msgstr ""
 
 #: includes/settings/views/documentation/reference-shortcodes.php:111
-msgid "Activation creates two pages when none exists at their address: Certificate Verification at /valid, holding [ffc_verification], and My Dashboard at /dashboard, holding [user_dashboard_personal]. Their titles follow the site language, the account that activated the plugin is their author, and a notice at the top of the admin names them, with a link to edit each, until it is dismissed."
+msgid "Activation creates two pages when none exists at their address: Certificate Verification at /valid, holding [ffc_verification], and My Dashboard at /dashboard, holding [ffc_user_dashboard]. Their titles follow the site language, the account that activated the plugin is their author, and a notice at the top of the admin names them, with a link to edit each, until it is dismissed."
 msgstr ""
 
 #: includes/class-ffc-activator.php:862
@@ -38511,4 +38505,16 @@ msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php:21
 msgid "Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php:123
+msgid "Every endpoint lives under"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php:123
+msgid "The Recruitment routes lived under ffcertificate/v1 until 7.0.0; that namespace still answers them until 7.2.0. Move an integration to ffc/v1."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-shortcodes.php
+msgid "Its name until 7.0.0, [user_dashboard_personal], still works, so pages built before the rename need no change."
 msgstr ""

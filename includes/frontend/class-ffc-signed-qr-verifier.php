@@ -62,7 +62,7 @@ final class SignedQrVerifier {
 	}
 
 	/**
-	 * The result strings, keyed as `FFCSignedQr.describe()` reads them.
+	 * The result strings, keyed as `FFC.SignedQr.describe()` reads them.
 	 *
 	 * @return array<string, string>
 	 */

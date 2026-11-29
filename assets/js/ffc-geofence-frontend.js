@@ -1,7 +1,7 @@
 /**
  * FFC Geofence Frontend — shared core (orchestration + UI + helpers).
  *
- * Owns the `window.FFCGeofence` object and the boot. The validation flows
+ * Owns the `window.FFC.Geofence` object and the boot. The validation flows
  * live in sibling files that extend the same object via Object.assign, so
  * every `this.method()` call still resolves against the single instance:
  *  - ffc-geofence-datetime.js  → date/time window validation
@@ -450,7 +450,8 @@
         }
     };
 
-    window.FFCGeofence = FFCGeofence;
+    window.FFC = window.FFC || {};
+    window.FFC.Geofence = FFCGeofence;
 
     /*
      * The pre-flight steps that are geofence's (#2030). They run in the

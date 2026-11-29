@@ -87,10 +87,10 @@ class UrlShortenerAdminPage {
 
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-url-shortener-admin-css' );
 		// Shared batched-export driver (#772): the CSV export button drives the
-		// unified `ffc_export_*` dispatcher through window.FFCBatchedExport.
+		// unified `ffc_export_*` dispatcher through window.FFC.BatchedExport.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-batched-export' );
 		// Shared progress-overlay modal styles (#786): the batched-export driver
-		// renders window.FFCProgressOverlay, identical to the public download.
+		// renders window.FFC.ProgressOverlay, identical to the public download.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-progress-overlay' );
 		// Saving and rasterising QR images, shared with the manual generator (#1563).
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-qr-raster' );

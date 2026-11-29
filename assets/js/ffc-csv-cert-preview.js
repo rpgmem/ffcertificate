@@ -2,9 +2,9 @@
  * Public CSV Download — certificate preview modal.
  *
  * Posts ffc_public_cert_preview, which returns the page the PDF prints with
- * sample data, captures it as an image (FFCLayoutPreview: html2canvas, stopping
+ * sample data, captures it as an image (FFC.LayoutPreview: html2canvas, stopping
  * before the PDF) and shows that image in a modal. Reads shared state/helpers
- * from window.FFCCsv (ffc-csv-download.js) and registers
+ * from window.FFC.Csv (ffc-csv-download.js) and registers
  * `api.onCertPreviewClick`.
  *
  * @since 5.2.0 (split out of ffc-csv-download.js)
@@ -12,7 +12,7 @@
 (function ($) {
 	'use strict';
 
-	var api     = window.FFCCsv;
+	var api     = window.FFC.Csv;
 	var strings = api.strings;
 	var esc     = api.esc;
 
@@ -22,7 +22,7 @@
 
 		FFC.request('ffc_public_cert_preview', api.formData)
 			.then(function (data) {
-				return window.FFCLayoutPreview.capture(data.html, data.width, data.height);
+				return window.FFC.LayoutPreview.capture(data.html, data.width, data.height);
 			})
 			.then(function (src) {
 				$btn.prop('disabled', false).text(strings.previewCertificate || 'Preview Certificate');

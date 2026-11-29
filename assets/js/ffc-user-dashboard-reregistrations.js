@@ -10,7 +10,7 @@
 (function ($) {
     'use strict';
 
-    var helpers = FFCDashboard.helpers;
+    var helpers = FFC.Dashboard.helpers;
 
     /**
      * Fetches one submission's answers into the row beneath it (#2227).
@@ -98,7 +98,7 @@
         downloadRecord($(this));
     });
 
-    FFCDashboard.panels.reregistrations = {
+    FFC.Dashboard.panels.reregistrations = {
         state: null,
 
         bindEvents: function () {

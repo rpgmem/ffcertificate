@@ -3,7 +3,7 @@
  * DashboardAppScreens
  *
  * The participant's dashboard inside the installable app (#2750). Each
- * screen the app shows draws one part of `[user_dashboard_personal]`
+ * screen the app shows draws one part of `[ffc_user_dashboard]`
  * through its `tabs` attribute, inside the app's own frame.
  *
  * Registration goes through the `site_pwa_register_screens` action of the

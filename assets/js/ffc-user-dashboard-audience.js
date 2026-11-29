@@ -11,7 +11,7 @@
 (function ($) {
     'use strict';
 
-    var helpers = FFCDashboard.helpers;
+    var helpers = FFC.Dashboard.helpers;
 
     var SECTION_ORDER = ['upcoming', 'past', 'cancelled'];
 
@@ -86,7 +86,7 @@
         html += '<td>';
         if (booking.audiences && booking.audiences.length > 0) {
             booking.audiences.forEach(function (audience) {
-                html += FFCDashboard.helpers.rowColorTag('ffc-audience-tag', audience);
+                html += FFC.Dashboard.helpers.rowColorTag('ffc-audience-tag', audience);
             });
         }
         html += '</td>';
@@ -107,14 +107,14 @@
                 startTime: booking.start_time,
                 endTime: booking.end_time || booking.start_time
             };
-            html += FFCDashboard.calExport.buildButton(bookingEvent);
+            html += FFC.Dashboard.calExport.buildButton(bookingEvent);
         }
         html += postEventHtml(booking.post_event);
         html += '</td></tr>';
         return html;
     }
 
-    FFCDashboard.panels.audience = {
+    FFC.Dashboard.panels.audience = {
         state: null,
 
         load: function () {

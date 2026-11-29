@@ -292,11 +292,11 @@ class AudienceLoader {
 		}
 
 		// Bookings page: the batched CSV export button drives the shared
-		// window.FFCBatchedExport engine (#772) via the unified dispatcher.
+		// window.FFC.BatchedExport engine (#772) via the unified dispatcher.
 		if ( 'ffc-scheduling-bookings' === $page ) {
 			\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-batched-export' );
 			// Shared progress-overlay modal styles (#786): the batched-export
-			// driver renders window.FFCProgressOverlay, identical to the public
+			// driver renders window.FFC.ProgressOverlay, identical to the public
 			// download.
 			\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-progress-overlay' );
 		}

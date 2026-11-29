@@ -4,8 +4,8 @@
 // answered in five places with slightly different patterns:
 //
 //   1. ffc-frontend.js — the success card's "where is my file" line;
-//   2. FFCGeofence.detectPlatformFamily — the pre-flight banners' how-to;
-//   3. FFCGeofence.isSafari — the GPS timeouts and messages;
+//   2. FFC.Geofence.detectPlatformFamily — the pre-flight banners' how-to;
+//   3. FFC.Geofence.isSafari — the GPS timeouts and messages;
 //
 // Since #2030 PR 3 the five read FFC.Platform; entries 2 and 3 are read
 // from what replaced them there (os() and webkit()), and the fixture is

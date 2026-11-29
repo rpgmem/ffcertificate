@@ -846,7 +846,8 @@
 			});
 	}
 
-	window.FFCVisualMeasure = { measure: measure, read: read, holdQr: holdQr, releaseQr: releaseQr, hex: hex, readGradient: readGradient };
+	window.FFC = window.FFC || {};
+	window.FFC.VisualMeasure = { measure: measure, read: read, holdQr: holdQr, releaseQr: releaseQr, hex: hex, readGradient: readGradient };
 
 	if (!window.__ffcVisualMeasureBound) {
 		window.__ffcVisualMeasureBound = true;

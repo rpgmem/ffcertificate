@@ -163,8 +163,8 @@ final class RecruitmentAdminAssetsManager {
 			'ffc-recruitment-candidate-edit',
 			'ffcRecruitmentCandidateEdit',
 			array(
-				'revealRoot' => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/candidates/' ) ),
-				'classRoot'  => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/classifications/' ) ),
+				'revealRoot' => esc_url_raw( rest_url( 'ffc/v1/recruitment/candidates/' ) ),
+				'classRoot'  => esc_url_raw( rest_url( 'ffc/v1/recruitment/classifications/' ) ),
 				'nonce'      => wp_create_nonce( 'wp_rest' ),
 				'strings'    => array(
 					'hide'   => __( 'Hide', 'ffcertificate' ),
@@ -192,7 +192,7 @@ final class RecruitmentAdminAssetsManager {
 			'ffc-recruitment-candidates-import',
 			'ffcRecruitmentCandidatesImport',
 			array(
-				'noticesRoot' => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/notices/' ) ),
+				'noticesRoot' => esc_url_raw( rest_url( 'ffc/v1/recruitment/notices/' ) ),
 				'nonce'       => wp_create_nonce( 'wp_rest' ),
 				'strings'     => array(
 					'bothLists'    => __( 'Both lists are available for this notice.', 'ffcertificate' ),
@@ -229,7 +229,7 @@ final class RecruitmentAdminAssetsManager {
 			'ffc-recruitment-notice-edit',
 			'ffcRecruitmentNoticeEdit',
 			array(
-				'restRoot'       => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/' ) ),
+				'restRoot'       => esc_url_raw( rest_url( 'ffc/v1/recruitment/' ) ),
 				// The definitive list and calls CSV (#2245) run through the
 				// batched export dispatcher.
 				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
@@ -330,7 +330,7 @@ final class RecruitmentAdminAssetsManager {
 			self::HANDLE_JS,
 			'ffcRecruitmentAdmin',
 			array(
-				'restRoot'            => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/' ) ),
+				'restRoot'            => esc_url_raw( rest_url( 'ffc/v1/recruitment/' ) ),
 				'nonce'               => wp_create_nonce( 'wp_rest' ),
 				// Where a create dialog lands once the record exists, by the
 				// name its form carries in `data-ffc-create-open` (#2486). The

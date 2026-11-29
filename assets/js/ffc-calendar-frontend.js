@@ -889,7 +889,7 @@
          * Initialize calendar core component using config from PHP
          */
         initCalendarCore: function() {
-        if (typeof ffcCalendar === 'undefined' || typeof FFCCalendarCore === 'undefined') {
+        if (typeof ffcCalendar === 'undefined' || typeof FFC === 'undefined' || typeof FFC.CalendarCore === 'undefined') {
             return;
         }
 
@@ -1014,7 +1014,7 @@
         // Initialize shared calendar component
         var $container = $('#ffc-calendar-container-' + calendarId);
         var calendarTitle = config.calendarTitle || '';
-        var calendar = new FFCCalendarCore($container, {
+        var calendar = new FFC.CalendarCore($container, {
             showLegend: true,
             showTodayButton: true,
             showFilters: !!calendarTitle,

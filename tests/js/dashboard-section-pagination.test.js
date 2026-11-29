@@ -33,7 +33,7 @@ beforeAll(() => {
 	loadPanel('appointments');
 	loadPanel('audience');
 	loadPanel('certificates');
-	window.FFCDashboard.bindEvents();
+	window.FFC.Dashboard.bindEvents();
 });
 
 beforeEach(() => {
@@ -43,7 +43,7 @@ beforeEach(() => {
 	window.localStorage.setItem('ffc_page_size', '10');
 });
 
-const helpers = () => window.FFCDashboard.helpers;
+const helpers = () => window.FFC.Dashboard.helpers;
 const FAR_PAST = '2000-01-01';
 const FAR_FUTURE = '2999-12-31';
 
@@ -116,7 +116,7 @@ function click(tab, key, page) {
 	window.$(section(tab, key)).find('.ffc-section-page-btn[data-page="' + page + '"]').not(':disabled').first().trigger('click');
 }
 
-describe('FFCDashboard.helpers section pager', () => {
+describe('FFC.Dashboard.helpers section pager', () => {
 	it('declares the fixed page sizes Upcoming 5, Past 3, Cancelled 2, and the Messages groups 3 (#2503)', () => {
 		expect(helpers().SECTION_PAGE_SIZES).toEqual({ upcoming: 5, past: 3, cancelled: 2, messagesCurrent: 3, messagesEarlier: 3 });
 		expect(helpers().sectionPageSize('past')).toBe(3);
@@ -172,7 +172,7 @@ describe('FFCDashboard.helpers section pager', () => {
 });
 
 Object.keys(TABS).forEach((tab) => {
-	const panel = () => window.FFCDashboard.panels[tab];
+	const panel = () => window.FFC.Dashboard.panels[tab];
 
 	describe(tab + ' tab: per-section pagination', () => {
 		it('shows 5 upcoming, 3 past and 2 cancelled rows on the first page', () => {
@@ -224,7 +224,7 @@ Object.keys(TABS).forEach((tab) => {
 		it('moves with previous and next and ignores a disabled button', () => {
 			panel().render(TABS[tab].data(), 1);
 			const prev = section(tab, 'cancelled').querySelector('.ffc-section-page-btn[data-page="0"]');
-			window.FFCDashboard.handleSectionPage({ preventDefault() {}, currentTarget: prev });
+			window.FFC.Dashboard.handleSectionPage({ preventDefault() {}, currentTarget: prev });
 			expect(rows(tab, 'cancelled')).toEqual(['C1', 'C2']);
 
 			const buttons = section(tab, 'cancelled').querySelectorAll('.ffc-section-page-btn');
@@ -278,7 +278,7 @@ describe('certificates tab keeps its global pager', () => {
 				magic_link: 'https://example.com/cert/A' + i,
 			});
 		}
-		window.FFCDashboard.panels.certificates.render(certs, 1);
+		window.FFC.Dashboard.panels.certificates.render(certs, 1);
 		const container = document.getElementById('ffc-tabpanel-certificates');
 		expect(container.querySelectorAll('tbody tr').length).toBe(10);
 		expect(container.querySelector('.ffc-pagination .ffc-page-size-select')).not.toBeNull();

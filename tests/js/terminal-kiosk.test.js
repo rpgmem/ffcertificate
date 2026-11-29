@@ -21,7 +21,7 @@ beforeAll(() => {
 	loadScript('assets/js/ffc-terminal-kiosk.js');
 });
 
-const T = () => window.FFCTerminal;
+const T = () => window.FFC.Terminal;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const settle = async () => { for (let i = 0; i < 10; i++) { await flush(); } };
 
@@ -1097,7 +1097,7 @@ describe('offline queue', () => {
 		const e = env({
 			storage,
 			subtle: webcrypto.subtle,
-			verifier: window.FFCPresenceVerifier,
+			verifier: window.FFC.PresenceVerifier,
 			online: () => online,
 			fetch: (url, options) => {
 				const path = url.replace(CONFIG.rest, '');
@@ -1138,7 +1138,7 @@ describe('offline queue', () => {
 	});
 
 	it('refuses offline what the site would refuse: a replaced phone or another event', async () => {
-		const verified = await window.FFCPresenceVerifier.verify(CODE, { now: NOW, keys: { p1: SITE_KEY }, revoked: [], subtle: webcrypto.subtle });
+		const verified = await window.FFC.PresenceVerifier.verify(CODE, { now: NOW, keys: { p1: SITE_KEY }, revoked: [], subtle: webcrypto.subtle });
 		let run = offline({ extra: { ffcTerminalRevoked: JSON.stringify({ revoked: [verified.keyId] }) } });
 		await run.controls.read(CODE);
 		expect(refused()).toBe('phone replaced');
@@ -2346,7 +2346,7 @@ describe('on-site sign-up code (#2968)', () => {
 			online: () => true,
 			subtle: webcrypto.subtle,
 			indexedDB: memoryIndexedDB(),
-			join: window.FFCTerminalJoin,
+			join: window.FFC.TerminalJoin,
 			qrcodegen: window.qrcodegen,
 			fetch: (url, options) => {
 				const path = url.replace(CONFIG.rest, '');

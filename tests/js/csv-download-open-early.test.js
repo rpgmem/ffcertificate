@@ -62,7 +62,7 @@ function infoWithEarlyOpen(overrides = {}) {
 async function loadAndReady() {
 	// ffc-csv-download.js was migrated to FFC.request — load ffc-core.js
 	// so window.FFC is defined when the subject IIFE evaluates.
-	if (! window.FFC) {
+	if (! window.FFC || ! window.FFC.request) {
 		window.ffcAjax = window.ffcAjax || {
 			ajax_url: window.ffcCsvDownload && window.ffcCsvDownload.ajax_url,
 			nonce: '',
@@ -70,7 +70,7 @@ async function loadAndReady() {
 		};
 		loadScript('assets/js/ffc-core.js');
 	}
-	// Core (window.FFCCsv) first, then the flow modules that extend it.
+	// Core (window.FFC.Csv) first, then the flow modules that extend it.
 	loadScript('assets/js/ffc-csv-download.js');
 	loadScript('assets/js/ffc-csv-info-screen.js');
 	loadScript('assets/js/ffc-csv-cert-preview.js');

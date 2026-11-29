@@ -26,14 +26,15 @@ describe('Export CSV on the readings screen', () => {
 			nonce: 'n1',
 			strings: { preparing: 'P', exporting: 'E', done: 'D', error: 'X' },
 		};
-		window.FFCBatchedExport = { run: vi.fn() };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: vi.fn() };
 	});
 
 	it('exports the form with the filters the screen was drawn with', () => {
 		const { icon } = button();
 		icon.click();
 
-		const run = window.FFCBatchedExport.run;
+		const run = window.FFC.BatchedExport.run;
 		expect(run).toHaveBeenCalledTimes(1);
 		const cfg = run.mock.calls[0][0];
 		expect(cfg.type).toBe('certificate_readings');
@@ -46,23 +47,24 @@ describe('Export CSV on the readings screen', () => {
 
 	it('sends empty filters when the screen has none', () => {
 		const { el } = button({ 'data-result': '', 'data-search': '' });
-		expect(window.FFCCertificateReadings.startData(el)).toEqual({ form_id: '12', result: '', s: '' });
+		expect(window.FFC.CertificateReadings.startData(el)).toEqual({ form_id: '12', result: '', s: '' });
 	});
 
 	it('does nothing without the export engine or a nonce', () => {
 		const { el } = button();
-		delete window.FFCBatchedExport;
-		expect(window.FFCCertificateReadings.exportCsv(el)).toBe(false);
+		if (window.FFC) { delete window.FFC.BatchedExport; }
+		expect(window.FFC.CertificateReadings.exportCsv(el)).toBe(false);
 
-		window.FFCBatchedExport = { run: vi.fn() };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: vi.fn() };
 		window.ffcCertificateReadings.nonce = '';
-		expect(window.FFCCertificateReadings.exportCsv(el)).toBe(false);
-		expect(window.FFCBatchedExport.run).not.toHaveBeenCalled();
+		expect(window.FFC.CertificateReadings.exportCsv(el)).toBe(false);
+		expect(window.FFC.BatchedExport.run).not.toHaveBeenCalled();
 	});
 
 	it('ignores clicks elsewhere', () => {
 		document.body.innerHTML = '<button id="other">x</button>';
 		document.getElementById('other').click();
-		expect(window.FFCBatchedExport.run).not.toHaveBeenCalled();
+		expect(window.FFC.BatchedExport.run).not.toHaveBeenCalled();
 	});
 });

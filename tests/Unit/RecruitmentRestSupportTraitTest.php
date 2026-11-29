@@ -12,7 +12,7 @@ use FreeFormCertificate\Recruitment\RecruitmentRestSupportTrait;
 /**
  * Tests for the RecruitmentRestSupportTrait trait — permission gates + WP_Error
  * envelope helpers shared by every domain REST controller under
- * ffcertificate/v1/recruitment. The messages come from the real
+ * ffc/v1/recruitment. The messages come from the real
  * RecruitmentErrorMessages (#2119).
  *
  * @covers \FreeFormCertificate\Recruitment\RecruitmentRestSupportTrait

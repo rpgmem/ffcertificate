@@ -37,7 +37,7 @@ function card({ locked = false } = {}) {
 				<button type="submit" id="ffc-danger-zone-delete" disabled>Delete Data Permanently</button>
 			</fieldset>
 		</form>`;
-	window.FFCDangerZone.init();
+	window.FFC.DangerZone.init();
 	return {
 		form: document.getElementById('ffc-danger-zone-form'),
 		select: document.getElementById('ffc_delete_target'),
@@ -182,8 +182,8 @@ describe('the Danger Zone confirmation', () => {
 
 describe('the placeholder filler', () => {
 	it('fills positional and plain placeholders', () => {
-		expect(window.FFCDangerZone.fill('%2$s of %1$s', ['a', 'b'])).toBe('b of a');
-		expect(window.FFCDangerZone.fill('%s and %s', ['x', 'y'])).toBe('x and y');
-		expect(window.FFCDangerZone.fill('%s', [])).toBe('%s');
+		expect(window.FFC.DangerZone.fill('%2$s of %1$s', ['a', 'b'])).toBe('b of a');
+		expect(window.FFC.DangerZone.fill('%s and %s', ['x', 'y'])).toBe('x and y');
+		expect(window.FFC.DangerZone.fill('%s', [])).toBe('%s');
 	});
 });

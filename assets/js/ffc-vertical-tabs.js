@@ -303,8 +303,8 @@
 				// sync may not have run yet depending on handler order. Guarded
 				// so this progressive-enhancement guard never itself blocks the
 				// submit if the shared editor helper isn't present.
-				if ( window.FFCCodeEditor ) {
-					window.FFCCodeEditor.flush( $layout );
+				if ( window.FFC && window.FFC.CodeEditor ) {
+					window.FFC.CodeEditor.flush( $layout );
 				}
 				var content = String( $layout.val() || '' );
 				var missing = cfg.tags.filter( function ( tag ) {

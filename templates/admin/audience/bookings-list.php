@@ -36,7 +36,7 @@ $ffc_env_label   = $schedule_id > 0
 	<?php if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_export_audiences' ) ) : ?>
 		<?php
 		// Batched CSV export (#772): the button drives the shared
-		// window.FFCBatchedExport engine through the unified dispatcher —
+		// window.FFC.BatchedExport engine through the unified dispatcher —
 		// current filters ride along via data-* so the export matches the
 		// on-screen query. No admin-post form; the job nonce is localized.
 		\FreeFormCertificate\Admin\AdminUI::render_button(

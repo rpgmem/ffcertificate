@@ -28,7 +28,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { loadScript } from './helpers.js';
 import { bookingModalHtml } from './booking-modal-fixture.js';
 
-// The former monolith was split into a core (window.FFCAudience) plus three
+// The former monolith was split into a core (window.FFC.Audience) plus three
 // flow modules; load them in dependency order so the namespace is complete
 // before $(document).ready fires init().
 function loadAudience() {

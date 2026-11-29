@@ -541,7 +541,7 @@
 		if (!row('device')) {
 			return;
 		}
-		var collector = window.FFCDeviceSignals;
+		var collector = window.FFC && window.FFC.DeviceSignals;
 		if (!collector) {
 			// The collector loads only where the device limit is on, and
 			// stays away without a secure context or the library. With both
@@ -1117,5 +1117,6 @@
 		init();
 	}
 
-	window.FFCDeviceCheck = { summary: summary, browserName: browserName };
+	window.FFC = window.FFC || {};
+	window.FFC.DeviceCheck = { summary: summary, browserName: browserName };
 })();

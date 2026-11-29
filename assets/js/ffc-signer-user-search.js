@@ -194,7 +194,8 @@
 		}
 	}
 
-	window.FFCSignerUserSearch = { boot: boot };
+	window.FFC = window.FFC || {};
+	window.FFC.SignerUserSearch = { boot: boot };
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', boot);

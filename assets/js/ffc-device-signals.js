@@ -255,7 +255,8 @@
 
 	// The device test reads the same signals the forms send, without
 	// creating the persistent id (#2054).
-	window.FFCDeviceSignals = {
+	window.FFC = window.FFC || {};
+	window.FFC.DeviceSignals = {
 		enabled: enabled.slice(),
 		collect: function () {
 			return collectSignals( true );

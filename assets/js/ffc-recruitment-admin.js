@@ -6,7 +6,7 @@
  * uniform markup contracts described below.
  *
  * Localized data lives on `window.ffcRecruitmentAdmin`:
- *   - restRoot: '…/wp-json/ffcertificate/v1/recruitment/'
+ *   - restRoot: '…/wp-json/ffc/v1/recruitment/'
  *   - nonce:    'XXXXXX' (wp_rest)
  *
  * Markup contracts handled here:

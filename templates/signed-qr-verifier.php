@@ -83,13 +83,13 @@ echo $verifier_script; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNot
 
 	form.addEventListener('submit', function (event) {
 		event.preventDefault();
-		var signed = window.FFCSignedQr.signedFrom(document.getElementById('ffc-verifier-link').value.trim());
+		var signed = window.FFC.SignedQr.signedFrom(document.getElementById('ffc-verifier-link').value.trim());
 		if (!signed) {
 			show('info', noPayload[0], [noPayload[1]]);
 			return;
 		}
-		window.FFCSignedQr.verify(signed, data.keys).then(function (result) {
-			var d = window.FFCSignedQr.describe(result, data.strings, '', data.dates);
+		window.FFC.SignedQr.verify(signed, data.keys).then(function (result) {
+			var d = window.FFC.SignedQr.describe(result, data.strings, '', data.dates);
 			show(d.tone, d.title, d.lines);
 		});
 	});

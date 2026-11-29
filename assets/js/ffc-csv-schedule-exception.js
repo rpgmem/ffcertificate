@@ -7,7 +7,7 @@
  * that opens the form URL in a new tab — the click preserves the user
  * gesture so popup blockers don't fire.
  *
- * Reads shared state/helpers from window.FFCCsv (ffc-csv-download.js) and
+ * Reads shared state/helpers from window.FFC.Csv (ffc-csv-download.js) and
  * registers `api.onScheduleExceptionClick`.
  *
  * @since 6.x (split out of ffc-csv-download.js)
@@ -15,7 +15,7 @@
 (function ($) {
 	'use strict';
 
-	var api     = window.FFCCsv;
+	var api     = window.FFC.Csv;
 	var strings = api.strings;
 	var esc     = api.esc;
 

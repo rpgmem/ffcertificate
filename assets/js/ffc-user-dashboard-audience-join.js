@@ -11,7 +11,7 @@
  * each such tree; the panel says which, in a notice above the list.
  *
  * Not a full panel (no tab, no pagination). Exposed at
- * `FFCDashboard.audienceJoin.load()` and called by the profile panel's
+ * `FFC.Dashboard.audienceJoin.load()` and called by the profile panel's
  * render after the section container exists in the DOM.
  *
  * @since 6.5.2
@@ -20,7 +20,7 @@
 (function ($) {
     'use strict';
 
-    var esc = FFCDashboard.helpers.esc;
+    var esc = FFC.Dashboard.helpers.esc;
 
     // The last payload rendered, read by "Leave all groups" and the switch.
     var lastData = null;
@@ -213,12 +213,12 @@
                 // The group's bookings already made are now the member's
                 // too (#2243): say so before the panel redraws.
                 if (response && response.upcoming > 0 && response.message) {
-                    FFCDashboard.helpers.flash('info', response.message);
+                    FFC.Dashboard.helpers.flash('info', response.message);
                 }
-                FFCDashboard.panels.profile.reload();
+                FFC.Dashboard.panels.profile.reload();
             })
             .catch(function (err) {
-                FFCDashboard.helpers.flash('danger', FFCDashboard.helpers.errorMessage(err));
+                FFC.Dashboard.helpers.flash('danger', FFC.Dashboard.helpers.errorMessage(err));
                 $btn.prop('disabled', false).text(ffcDashboard.strings.joinGroup || 'Join');
             });
     }
@@ -254,9 +254,9 @@
         if (ffcDashboard.viewAsUserId) url += '?viewAsUserId=' + ffcDashboard.viewAsUserId;
 
         FFC.rest(url, { method: 'POST', data: { group_id: groupId }, nonce: ffcDashboard.nonce })
-            .then(function () { FFCDashboard.panels.profile.reload(); })
+            .then(function () { FFC.Dashboard.panels.profile.reload(); })
             .catch(function (err) {
-                FFCDashboard.helpers.flash('danger', FFCDashboard.helpers.errorMessage(err));
+                FFC.Dashboard.helpers.flash('danger', FFC.Dashboard.helpers.errorMessage(err));
                 $btn.prop('disabled', false).text(ffcDashboard.strings.leaveGroup || 'Leave');
             });
     }
@@ -270,9 +270,9 @@
         if (ffcDashboard.viewAsUserId) url += '?viewAsUserId=' + ffcDashboard.viewAsUserId;
 
         FFC.rest(url, { method: 'POST', data: { from_group_id: fromId, group_id: toId }, nonce: ffcDashboard.nonce })
-            .then(function () { FFCDashboard.panels.profile.reload(); })
+            .then(function () { FFC.Dashboard.panels.profile.reload(); })
             .catch(function (err) {
-                FFCDashboard.helpers.flash('danger', FFCDashboard.helpers.errorMessage(err));
+                FFC.Dashboard.helpers.flash('danger', FFC.Dashboard.helpers.errorMessage(err));
                 $btn.prop('disabled', false);
             });
     }
@@ -318,7 +318,7 @@
     }
 
     function leaveAllGroups() {
-        var profile = FFCDashboard.panels.profile.state;
+        var profile = FFC.Dashboard.panels.profile.state;
         var groups = profile && profile.audience_groups;
         var count = groups ? groups.length : 0;
         if (!count) return;
@@ -352,15 +352,15 @@
             .then(function (res) {
                 var kept = (res && res.kept) || [];
                 pendingKept = kept.length > 0 ? keptLines(kept) : null;
-                FFCDashboard.panels.profile.reload();
+                FFC.Dashboard.panels.profile.reload();
             })
             .catch(function (err) {
-                FFCDashboard.helpers.flash('danger', FFCDashboard.helpers.errorMessage(err));
+                FFC.Dashboard.helpers.flash('danger', FFC.Dashboard.helpers.errorMessage(err));
                 $btn.prop('disabled', false).text(ffcDashboard.strings.leaveAllGroups || 'Leave all groups');
             });
     }
 
-    FFCDashboard.audienceJoin = {
+    FFC.Dashboard.audienceJoin = {
         load: function () {
             var $section = $('#ffc-audience-join-section');
             if ($section.length === 0) return;

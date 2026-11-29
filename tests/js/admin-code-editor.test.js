@@ -1,5 +1,5 @@
 // Tests for `assets/js/ffc-admin-code-editor.js` — the thin wrapper that
-// delegates to the shared `window.FFCCodeEditor.init()`
+// delegates to the shared `window.FFC.CodeEditor.init()`
 // (`assets/js/ffc-code-editor-core.js`), loaded here alongside it so the
 // end-to-end behaviour is exercised through the wrapper.
 //
@@ -19,12 +19,12 @@ import { loadScript } from './helpers.js';
 function reset() {
 	document.body.innerHTML = '';
 	delete window.ffcCodeEditor;
-	delete window.FFCCodeEditor;
+	if (window.FFC) { delete window.FFC.CodeEditor; }
 	delete window.wp;
 }
 
 async function loadOnReady() {
-	// The core defines window.FFCCodeEditor; the wrapper calls it.
+	// The core defines window.FFC.CodeEditor; the wrapper calls it.
 	loadScript('assets/js/ffc-code-editor-core.js');
 	loadScript('assets/js/ffc-admin-code-editor.js');
 	// $( handler ) defers to a microtask in jQuery 4 even when ready.

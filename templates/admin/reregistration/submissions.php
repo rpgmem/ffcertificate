@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			)
 		);
 		// Batched CSV export (#772): the button drives the shared
-		// window.FFCBatchedExport engine through the unified dispatcher. The
+		// window.FFC.BatchedExport engine through the unified dispatcher. The
 		// applied filters ride along (#2242), so the file holds the rows
 		// listed here -- every page of them, not only this one.
 		\FreeFormCertificate\Admin\AdminUI::render_button(

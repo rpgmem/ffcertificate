@@ -15,7 +15,7 @@
 import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
-const REST_ROOT = 'https://example.test/wp-json/ffcertificate/v1/recruitment/';
+const REST_ROOT = 'https://example.test/wp-json/ffc/v1/recruitment/';
 const NONCE = 'test-nonce-XYZ';
 const NOTICE_ID = 7;
 

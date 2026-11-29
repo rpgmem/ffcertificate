@@ -449,7 +449,7 @@ $ffcertificate_table->prepare_items();
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'Appointments', 'ffcertificate' ); ?></h1>
 	<?php
 	// Export CSV — batched engine (#772): the button drives the shared
-	// window.FFCBatchedExport engine through the unified dispatcher. Only shown
+	// window.FFC.BatchedExport engine through the unified dispatcher. Only shown
 	// to holders of the dedicated export cap (a view-only operator sees the list
 	// but cannot bulk-extract the attendee dataset). The current calendar/status
 	// filters ride along via data-* so the export matches the on-screen query.

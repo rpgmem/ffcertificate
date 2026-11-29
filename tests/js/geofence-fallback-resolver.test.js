@@ -69,7 +69,7 @@ afterEach(() => {
 // shouldAllow — direct
 // ----------------------------------------------------------------------
 
-describe('FFCGeofence.shouldAllow', () => {
+describe('FFC.Geofence.shouldAllow', () => {
 	it('returns the matching case flag when gpsFallback is an object', () => {
 		const config = {
 			gpsFallback: {
@@ -80,28 +80,28 @@ describe('FFCGeofence.shouldAllow', () => {
 				safetyTimer: false,
 			},
 		};
-		expect(window.FFCGeofence.shouldAllow(config, 'permissionDenied')).toBe(true);
-		expect(window.FFCGeofence.shouldAllow(config, 'noApi')).toBe(true);
-		expect(window.FFCGeofence.shouldAllow(config, 'positionUnavailable')).toBe(false);
-		expect(window.FFCGeofence.shouldAllow(config, 'timeout')).toBe(false);
-		expect(window.FFCGeofence.shouldAllow(config, 'safetyTimer')).toBe(false);
+		expect(window.FFC.Geofence.shouldAllow(config, 'permissionDenied')).toBe(true);
+		expect(window.FFC.Geofence.shouldAllow(config, 'noApi')).toBe(true);
+		expect(window.FFC.Geofence.shouldAllow(config, 'positionUnavailable')).toBe(false);
+		expect(window.FFC.Geofence.shouldAllow(config, 'timeout')).toBe(false);
+		expect(window.FFC.Geofence.shouldAllow(config, 'safetyTimer')).toBe(false);
 	});
 
 	it('falls back to the legacy "allow" / "block" string semantics when gpsFallback is a string', () => {
-		expect(window.FFCGeofence.shouldAllow({ gpsFallback: 'allow' }, 'timeout')).toBe(true);
-		expect(window.FFCGeofence.shouldAllow({ gpsFallback: 'block' }, 'timeout')).toBe(false);
-		expect(window.FFCGeofence.shouldAllow({ gpsFallback: 'allow' }, 'permissionDenied')).toBe(true);
+		expect(window.FFC.Geofence.shouldAllow({ gpsFallback: 'allow' }, 'timeout')).toBe(true);
+		expect(window.FFC.Geofence.shouldAllow({ gpsFallback: 'block' }, 'timeout')).toBe(false);
+		expect(window.FFC.Geofence.shouldAllow({ gpsFallback: 'allow' }, 'permissionDenied')).toBe(true);
 	});
 
 	it('treats missing gpsFallback as block-by-default', () => {
-		expect(window.FFCGeofence.shouldAllow({}, 'timeout')).toBe(false);
-		expect(window.FFCGeofence.shouldAllow({ gpsFallback: null }, 'permissionDenied')).toBe(false);
-		expect(window.FFCGeofence.shouldAllow(null, 'timeout')).toBe(false);
+		expect(window.FFC.Geofence.shouldAllow({}, 'timeout')).toBe(false);
+		expect(window.FFC.Geofence.shouldAllow({ gpsFallback: null }, 'permissionDenied')).toBe(false);
+		expect(window.FFC.Geofence.shouldAllow(null, 'timeout')).toBe(false);
 	});
 
 	it('treats an unknown case key as block', () => {
 		const config = { gpsFallback: { permissionDenied: true } };
-		expect(window.FFCGeofence.shouldAllow(config, 'somethingElse')).toBe(false);
+		expect(window.FFC.Geofence.shouldAllow(config, 'somethingElse')).toBe(false);
 	});
 });
 
@@ -118,7 +118,7 @@ describe('validateGeolocation — honours per-case fallback map', () => {
 		});
 		const $w = mountForm(3001);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [{ lat: 0, lng: 0, radius: 1 }],
 			gpsFallback: { noApi: true, permissionDenied: false, positionUnavailable: false, timeout: false, safetyTimer: false },
@@ -137,7 +137,7 @@ describe('validateGeolocation — honours per-case fallback map', () => {
 		});
 		const $w = mountForm(3002);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [],
 			gpsFallback: { noApi: false },
@@ -160,7 +160,7 @@ describe('validateGeolocation — honours per-case fallback map', () => {
 		});
 		const $w = mountForm(3003);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [],
 			gpsFallback: { permissionDenied: true, positionUnavailable: false, timeout: false, safetyTimer: false, noApi: false },
@@ -182,7 +182,7 @@ describe('validateGeolocation — honours per-case fallback map', () => {
 		});
 		const $w = mountForm(3004);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [],
 			gpsFallback: { permissionDenied: false },
@@ -207,7 +207,7 @@ describe('validateGeolocation — honours per-case fallback map', () => {
 		});
 		const $w = mountForm(3005);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [],
 			gpsFallback: { timeout: true, permissionDenied: false, positionUnavailable: false, safetyTimer: false, noApi: false },
@@ -229,7 +229,7 @@ describe('validateGeolocation — honours per-case fallback map', () => {
 		});
 		const $w = mountForm(3006);
 
-		window.FFCGeofence.validateGeolocation($w, {
+		window.FFC.Geofence.validateGeolocation($w, {
 			hideMode: 'message',
 			areas: [],
 			gpsFallback: { positionUnavailable: false },
@@ -248,7 +248,7 @@ describe('validateGeolocation — honours per-case fallback map', () => {
 describe('applyGpsFallback — honours safetyTimer case', () => {
 	it('safetyTimer=allow: shows the form', () => {
 		const $w = mountForm(4001);
-		window.FFCGeofence.applyGpsFallback($w, {
+		window.FFC.Geofence.applyGpsFallback($w, {
 			hideMode: 'message',
 			gpsFallback: { safetyTimer: true },
 		});
@@ -257,7 +257,7 @@ describe('applyGpsFallback — honours safetyTimer case', () => {
 
 	it('safetyTimer=block: blocks with the safety-timeout message + Reload button', () => {
 		const $w = mountForm(4002);
-		window.FFCGeofence.applyGpsFallback($w, {
+		window.FFC.Geofence.applyGpsFallback($w, {
 			hideMode: 'message',
 			gpsFallback: { safetyTimer: false },
 		});
@@ -273,7 +273,7 @@ describe('applyGpsFallback — honours safetyTimer case', () => {
 describe('Reload page button', () => {
 	it('renders inside [data-ffc-notice="geofence-blocked"] when handleBlocked is called with showReload=true', () => {
 		const $w = mountForm(5001);
-		window.FFCGeofence.handleBlocked($w, 'message', 'Test error', true);
+		window.FFC.Geofence.handleBlocked($w, 'message', 'Test error', true);
 
 		expect($w.find('.ffc-geofence-reload-btn').length).toBe(1);
 		expect($w.find('.ffc-geofence-reload-btn').text()).toBe('Reload page');
@@ -281,14 +281,14 @@ describe('Reload page button', () => {
 
 	it('does NOT render when handleBlocked is called without showReload', () => {
 		const $w = mountForm(5002);
-		window.FFCGeofence.handleBlocked($w, 'message', 'Test error');
+		window.FFC.Geofence.handleBlocked($w, 'message', 'Test error');
 		expect($w.find('.ffc-geofence-reload-btn').length).toBe(0);
 	});
 
 	it('calls window.location.reload() on click', () => {
 		const restoreLoc = installLocationHttps();
 		const $w = mountForm(5003);
-		window.FFCGeofence.handleBlocked($w, 'message', 'Test error', true);
+		window.FFC.Geofence.handleBlocked($w, 'message', 'Test error', true);
 
 		window.$('.ffc-geofence-reload-btn').trigger('click');
 
@@ -299,7 +299,7 @@ describe('Reload page button', () => {
 	it('uses the localised label from ffcGeofenceConfig._global.strings.reloadPageBtn when present', () => {
 		window.ffcGeofenceConfig = { _global: { strings: { reloadPageBtn: 'Recarregar página' } } };
 		const $w = mountForm(5004);
-		window.FFCGeofence.handleBlocked($w, 'message', 'Test', true);
+		window.FFC.Geofence.handleBlocked($w, 'message', 'Test', true);
 		expect($w.find('.ffc-geofence-reload-btn').text()).toBe('Recarregar página');
 		window.ffcGeofenceConfig = undefined;
 	});

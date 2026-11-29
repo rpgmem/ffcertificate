@@ -368,7 +368,8 @@
         });
     }
 
-    root.FFCAppAgenda = { boot: boot, wallDate: wallDate };
+    root.FFC = root.FFC || {};
+    root.FFC.AppAgenda = { boot: boot, wallDate: wallDate };
 
     if ('loading' === root.document.readyState) {
         root.document.addEventListener('DOMContentLoaded', function () { boot(); });

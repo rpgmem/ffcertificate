@@ -13,7 +13,7 @@ beforeAll(() => {
 	loadScript('assets/js/ffc-terminal-operator.js');
 });
 
-const O = () => window.FFCTerminalOperator;
+const O = () => window.FFC.TerminalOperator;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const settle = async () => { for (let i = 0; i < 10; i++) { await flush(); } };
 
@@ -245,7 +245,7 @@ describe('failures and the page boot', () => {
 		const el = screen('qr');
 		const realFetch = window.fetch;
 		window.fetch = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ code: 'FFO1BOOT', expires_at: Math.floor(Date.now() / 1000) + 120 }) });
-		window.FFCPresence = { qrSvg: (text) => ({ svg: '<svg data-text="' + text + '"></svg>' }) };
+		window.FFC.Presence = { qrSvg: (text) => ({ svg: '<svg data-text="' + text + '"></svg>' }) };
 		window.ffcTerminalOperator = CONFIG;
 		try {
 			loadScript('assets/js/ffc-terminal-operator.js');
@@ -254,7 +254,7 @@ describe('failures and the page boot', () => {
 		} finally {
 			window.fetch = realFetch;
 			delete window.ffcTerminalOperator;
-			delete window.FFCPresence;
+			delete window.FFC.Presence;
 		}
 	});
 });

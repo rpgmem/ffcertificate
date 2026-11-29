@@ -16,7 +16,7 @@ loadScript('assets/js/ffc-recruitment-import-batched.js');
 const SCRIPT = 'assets/js/ffc-recruitment-candidates-import.js';
 
 const CFG = {
-	noticesRoot: 'https://example.com/wp-json/ffcertificate/v1/recruitment/notices/',
+	noticesRoot: 'https://example.com/wp-json/ffc/v1/recruitment/notices/',
 	nonce: 'rest-nonce',
 	strings: {
 		bothLists: 'BOTH',

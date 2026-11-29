@@ -35,8 +35,8 @@ describe('ffc-audience — config bootstrap fallbacks', () => {
 		expect(window.ffcAudience.strings.holiday).toBe('Holiday');
 	});
 
-	it('registers the window.FFCAudience singleton with its helpers', () => {
-		expect(window.FFCAudience).toBeDefined();
-		expect(typeof window.FFCAudience.formatDate).toBe('function');
+	it('registers the window.FFC.Audience singleton with its helpers', () => {
+		expect(window.FFC.Audience).toBeDefined();
+		expect(typeof window.FFC.Audience.formatDate).toBe('function');
 	});
 });

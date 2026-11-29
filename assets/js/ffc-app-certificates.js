@@ -231,7 +231,8 @@
         });
     }
 
-    root.FFCAppCertificates = { boot: boot };
+    root.FFC = root.FFC || {};
+    root.FFC.AppCertificates = { boot: boot };
 
     if ('loading' === root.document.readyState) {
         root.document.addEventListener('DOMContentLoaded', function () { boot(); });

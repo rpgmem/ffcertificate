@@ -1,6 +1,6 @@
 // The range fields of the booking modal (#1946, #2008): "Several days" shows
 // the last day and the range options and hides the all-day switch; "One day"
-// restores a single day. Drives the functions registered on window.FFCAudience.
+// restores a single day. Drives the functions registered on window.FFC.Audience.
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { loadScript } from './helpers.js';
 import { bookingModalHtml } from './booking-modal-fixture.js';
@@ -20,7 +20,7 @@ beforeAll(() => {
 	loadScript('assets/js/ffc-audience.js');
 	loadScript('assets/js/ffc-audience-calendar.js');
 	loadScript('assets/js/ffc-audience-booking-form.js');
-	api = window.FFCAudience;
+	api = window.FFC.Audience;
 });
 
 function rangeFixture() {

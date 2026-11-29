@@ -23,7 +23,7 @@ beforeAll(() => {
 		cancelAppointment: 'Cancel',
 	});
 	loadDashboardCore();
-	loadPanel('cal-export'); // dependency — appointments uses FFCDashboard.calExport.buildButton
+	loadPanel('cal-export'); // dependency — appointments uses FFC.Dashboard.calExport.buildButton
 	loadPanel('appointments');
 });
 
@@ -32,7 +32,7 @@ beforeEach(() => {
 	window.localStorage.setItem('ffc_page_size', '25');
 });
 
-const panel = () => window.FFCDashboard.panels.appointments;
+const panel = () => window.FFC.Dashboard.panels.appointments;
 
 const FAR_PAST   = '2000-01-01';
 const FAR_FUTURE = '2999-12-31';
@@ -53,7 +53,7 @@ function makeAppt(over = {}) {
 	}, over);
 }
 
-describe('FFCDashboard.panels.appointments.render', () => {
+describe('FFC.Dashboard.panels.appointments.render', () => {
 	it('renders the empty state when there are no appointments', () => {
 		panel().render([], 1);
 		const container = document.getElementById('ffc-tabpanel-appointments');
@@ -192,7 +192,7 @@ describe('FFCDashboard.panels.appointments.render', () => {
 	});
 });
 
-describe('FFCDashboard.panels.appointments — escaping (#2246)', () => {
+describe('FFC.Dashboard.panels.appointments — escaping (#2246)', () => {
 	it('prints every value as text and keeps the status class to class characters', () => {
 		panel().render([makeAppt({
 			appointment_date: '<i>d</i>',

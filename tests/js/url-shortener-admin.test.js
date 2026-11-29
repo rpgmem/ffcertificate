@@ -52,7 +52,7 @@ afterEach(() => {
 });
 
 async function loadAdmin() {
-	if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+	if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 	loadScript('assets/js/ffc-qr-raster.js');
 	// The admin's one toast (#1843); ffc-admin.js provides it on the page.
 	window.FFC.Admin = window.FFC.Admin || {};

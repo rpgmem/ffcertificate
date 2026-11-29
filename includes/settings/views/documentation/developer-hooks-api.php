@@ -120,7 +120,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<div class="ffc-doc-example">
 		<h4><?php esc_html_e( 'REST API', 'ffcertificate' ); ?></h4>
-		<p><?php esc_html_e( 'Two namespaces: most endpoints live under', 'ffcertificate' ); ?> <code>ffc/v1</code>, <?php esc_html_e( 'while the Recruitment module lives under', 'ffcertificate' ); ?> <code>ffcertificate/v1</code>. <?php esc_html_e( 'Auth ranges from public, to logged-in, to capability-gated.', 'ffcertificate' ); ?></p>
+		<p><?php esc_html_e( 'Every endpoint lives under', 'ffcertificate' ); ?> <code>ffc/v1</code>. <?php esc_html_e( 'Auth ranges from public, to logged-in, to capability-gated.', 'ffcertificate' ); ?></p>
+		<?php // @removal 7.2.0 -- the sentence below names the release that drops the ffcertificate/v1 alias. ?>
+		<p><?php esc_html_e( 'The Recruitment routes lived under ffcertificate/v1 until 7.0.0; that namespace still answers them until 7.2.0. Move an integration to ffc/v1.', 'ffcertificate' ); ?></p>
 		<table class="widefat striped">
 			<thead>
 				<tr>
@@ -143,8 +145,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<tr><td><code>GET /ffc/v1/submissions</code> · <code>…/{id}</code> · <code>GET /ffc/v1/certificates/calendar</code></td><td><?php esc_html_e( 'ffc_view_certificates. Personal data stays masked unless the caller may reveal it and sends reveal=1, a read written to the activity log. The list takes page, per_page (1–100), status (publish or a quiz status) and search, and sends X-WP-Total and X-WP-TotalPages; the calendar takes year and month.', 'ffcertificate' ); ?></td></tr>
 					<tr><td><code>POST /ffc/v1/operator/certificates</code> · <code>GET .../{id}/pdf</code></td><td><?php esc_html_e( 'Operator — issuing needs an Application Password + ffc_manage_certificates. The PDF route needs only a login: the certificate\'s owner, or a holder of ffc_view_certificates_pii (audited).', 'ffcertificate' ); ?></td></tr>
 				<tr><td><code>GET /ffc/v1/short-urls/{code}/qr</code></td><td><?php esc_html_e( 'Read tier — Application Password + ffc_view_url_shortener. Returns the short URL\'s QR Code as base64 (png/svg).', 'ffcertificate' ); ?></td></tr>
-				<tr><td><code>…/ffcertificate/v1/recruitment/*</code></td><td><?php esc_html_e( 'Recruitment capabilities (manage / import / call / delete).', 'ffcertificate' ); ?></td></tr>
-				<tr><td><code>GET /ffcertificate/v1/recruitment/me/recruitment</code></td><td><?php esc_html_e( 'Logged-in — the current candidate\'s own recruitment data.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>…/ffc/v1/recruitment/*</code></td><td><?php esc_html_e( 'Recruitment capabilities (manage / import / call / delete).', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>GET /ffc/v1/recruitment/me/recruitment</code></td><td><?php esc_html_e( 'Logged-in — the current candidate\'s own recruitment data.', 'ffcertificate' ); ?></td></tr>
 			</tbody>
 		</table>
 	</div>

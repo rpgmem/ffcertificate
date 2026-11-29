@@ -8,7 +8,7 @@
  *
  * Public API:
  *
- *   window.FFCGeofenceValidation.analyzeDateTimeOrder( values ): { fieldName → message }
+ *   window.FFC.GeofenceValidation.analyzeDateTimeOrder( values ): { fieldName → message }
  *
  * where `values` is an object with optional `date_start`, `date_end`,
  * `time_start`, `time_end`, `time_mode` ('daily' | 'span', default
@@ -92,7 +92,8 @@
     }
 
     if (typeof window !== 'undefined') {
-        window.FFCGeofenceValidation = window.FFCGeofenceValidation || {};
-        window.FFCGeofenceValidation.analyzeDateTimeOrder = analyzeDateTimeOrder;
+        window.FFC = window.FFC || {};
+        window.FFC.GeofenceValidation = window.FFC.GeofenceValidation || {};
+        window.FFC.GeofenceValidation.analyzeDateTimeOrder = analyzeDateTimeOrder;
     }
 })();

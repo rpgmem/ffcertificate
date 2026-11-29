@@ -19,7 +19,7 @@ beforeEach(() => {
 			<li class="ffc-settings-tabs__group"><span class="ffc-settings-tabs__group-label">System</span></li>
 			<li><a href="#c" id="c" class="ffc-settings-tabs__tab">C</a></li>
 		</ul></nav>`;
-	window.FFCSettingsNav.init();
+	window.FFC.SettingsNav.init();
 });
 
 function press(id, key) {
@@ -63,7 +63,7 @@ describe('the Settings section list', () => {
 	});
 
 	it('binds once', () => {
-		window.FFCSettingsNav.init();
+		window.FFC.SettingsNav.init();
 		press('a', 'ArrowDown');
 		expect(document.activeElement.id).toBe('b');
 	});

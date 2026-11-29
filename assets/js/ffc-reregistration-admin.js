@@ -56,13 +56,13 @@
 
     /**
      * Batched CSV export (#772). The "Export CSV" button drives the unified
-     * ffc_export_* dispatcher via the shared window.FFCBatchedExport driver,
+     * ffc_export_* dispatcher via the shared window.FFC.BatchedExport driver,
      * carrying the campaign id and the applied filters. Export order is
      * id-DESC (a stable keyset).
      */
     function initCsvExport() {
         $(document).on('click', '#ffc-rereg-export-btn', function () {
-            if (!window.FFCBatchedExport) { return; }
+            if (!(window.FFC && window.FFC.BatchedExport)) { return; }
             var cfg = window.ffcReregistrationAdmin || {};
             var s = cfg.strings || {};
             var exportNonce = cfg.exportNonce || '';
@@ -70,10 +70,10 @@
 
             var $btn = $(this);
 
-            // Progress is shown through the shared FFCProgressOverlay modal,
+            // Progress is shown through the shared FFC.ProgressOverlay modal,
             // driven by the driver itself (overlay: true) — same UI as the
             // public download (#786).
-            window.FFCBatchedExport.run({
+            window.FFC.BatchedExport.run({
                 type: 'reregistration',
                 ajaxUrl: cfg.ajaxUrl,
                 nonce: exportNonce,

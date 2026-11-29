@@ -344,7 +344,7 @@ class UserDashboardActivatorTest extends TestCase {
 		$this->assertStringContainsString( 'ffc_user_profiles', $ddl[0] );
 		$this->assertStringContainsString( 'ffc_custom_fields', $ddl[1] );
 		$this->assertIsArray( $inserted );
-		$this->assertSame( '[user_dashboard_personal]', $inserted['post_content'] );
+		$this->assertSame( '[ffc_user_dashboard]', $inserted['post_content'] );
 		$this->assertSame( 'dashboard', $inserted['post_name'] );
 	}
 

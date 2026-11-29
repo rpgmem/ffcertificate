@@ -23,8 +23,8 @@ beforeAll(() => {
 	window.ffcDashboard.nonce = 'rest-nonce';
 	loadDashboardCore();
 	loadPanel('certificates');
-	// FFCDashboard.init() normally binds the panel's delegated handlers.
-	window.FFCDashboard.panels.certificates.bindEvents();
+	// FFC.Dashboard.init() normally binds the panel's delegated handlers.
+	window.FFC.Dashboard.panels.certificates.bindEvents();
 });
 
 beforeEach(() => {
@@ -35,7 +35,7 @@ beforeEach(() => {
 	window.localStorage.setItem('ffc_page_size', '10');
 });
 
-const panel = () => window.FFCDashboard.panels.certificates;
+const panel = () => window.FFC.Dashboard.panels.certificates;
 
 function makeCert(over = {}) {
 	return Object.assign({
@@ -50,7 +50,7 @@ function makeCert(over = {}) {
 	}, over);
 }
 
-describe('FFCDashboard.panels.certificates.render', () => {
+describe('FFC.Dashboard.panels.certificates.render', () => {
 	it('renders the empty state when there are no certificates', () => {
 		panel().render([], 1);
 		const container = document.getElementById('ffc-tabpanel-certificates');
@@ -162,7 +162,7 @@ describe('FFCDashboard.panels.certificates.render', () => {
 // load() — guard / AJAX flow
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.panels.certificates — filters (#2246)', () => {
+describe('FFC.Dashboard.panels.certificates — filters (#2246)', () => {
 	it('says when a filter matches nothing, with a button to clear it', () => {
 		const certs = [makeCert({ submission_day: '2026-01-01' })];
 		panel().render(certs, 1);
@@ -188,7 +188,7 @@ describe('FFCDashboard.panels.certificates — filters (#2246)', () => {
 	});
 });
 
-describe('FFCDashboard.panels.certificates.load', () => {
+describe('FFC.Dashboard.panels.certificates.load', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		panel().state = null;
@@ -311,7 +311,7 @@ describe('FFCDashboard.panels.certificates.load', () => {
 // The e-mail column is masked, with a Reveal button per row (#1897)
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.panels.certificates — reveal', () => {
+describe('FFC.Dashboard.panels.certificates — reveal', () => {
 	beforeEach(() => {
 		window.ffcDashboard.strings.reveal = 'Reveal';
 		window.ffcDashboard.strings.revealError = 'Unable to reveal this value.';

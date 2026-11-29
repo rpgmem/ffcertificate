@@ -11,9 +11,9 @@
  *   what pairs a terminal, on the terminal itself (#2900).
  *
  * Every date arrives formatted by the site. The QR is drawn by the presence
- * screen's encoder (`FFCPresence.qrSvg`).
+ * screen's encoder (`FFC.Presence.qrSvg`).
  *
- * Exposes window.FFCTerminalOperator; `start` takes its clock and network so
+ * Exposes window.FFC.TerminalOperator; `start` takes its clock and network so
  * the tests can drive it.
  */
 (function (root) {
@@ -373,7 +373,8 @@
         };
     }
 
-    root.FFCTerminalOperator = {
+    root.FFC = root.FFC || {};
+    root.FFC.TerminalOperator = {
         clock: clock,
         fill: fill,
         fresh: fresh,
@@ -391,7 +392,7 @@
                     clearInterval: root.clearInterval.bind(root),
                     setTimeout: root.setTimeout.bind(root),
                     clearTimeout: root.clearTimeout.bind(root),
-                    qrSvg: root.FFCPresence && root.FFCPresence.qrSvg
+                    qrSvg: root.FFC.Presence && root.FFC.Presence.qrSvg
                 });
             });
         };

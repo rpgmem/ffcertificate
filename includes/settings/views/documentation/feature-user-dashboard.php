@@ -2,7 +2,7 @@
 /**
  * Documentation partial — Feature: User Dashboard & Access.
  *
- * Documents the front-end personal dashboard ([user_dashboard_personal]) and
+ * Documents the front-end personal dashboard ([ffc_user_dashboard]) and
  * its access control — the reorganization from #674.
  *
  * @package FreeFormCertificate\Settings
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="ffc-doc-example">
 		<h4><?php esc_html_e( 'Adding the dashboard', 'ffcertificate' ); ?></h4>
 		<p><?php esc_html_e( 'Place the shortcode on any page (for example a "My Account" page):', 'ffcertificate' ); ?></p>
-		<pre><code>[user_dashboard_personal]</code></pre>
+		<pre><code>[ffc_user_dashboard]</code></pre>
 		<p><?php esc_html_e( 'The page is excluded from full-page caching automatically, because it renders user-specific data that must never be served from a shared cache.', 'ffcertificate' ); ?></p>
 	</div>
 

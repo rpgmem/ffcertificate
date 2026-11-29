@@ -305,13 +305,13 @@ async function run(s) {
 		window.ffcGeofenceConfig = { [FORM_ID]: config, _global: { strings: {} } };
 	}
 	if (s.cached) {
-		window.FFCGeofence.cacheGeofencePass($w, config.geo);
+		window.FFC.Geofence.cacheGeofencePass($w, config.geo);
 	}
 
 	if (s.target === 'content') {
-		window.FFCGeofence.processContent($w);
+		window.FFC.Geofence.processContent($w);
 	} else {
-		window.FFCGeofence.processForm(String(FORM_ID), config);
+		window.FFC.Geofence.processForm(String(FORM_ID), config);
 	}
 	await vi.advanceTimersByTimeAsync(0);
 	const first = snapshot($w);

@@ -164,7 +164,7 @@ They run on WP-Cron, which only fires when the site gets visits. For reliable ti
 Yes. The plugin includes built-in cache compatibility:
 
 * **Forms (captcha & nonces):** A "Dynamic Fragments" system refreshes captcha challenges and security nonces via AJAX after page load, so forms work even when the HTML is served from a full-page cache.
-* **Dashboard pages:** The `[user_dashboard_personal]` shortcode sets the `DONOTCACHEPAGE` constant, sends standard no-cache headers, and triggers LiteSpeed-specific exclusion hooks, so user-specific data is never cached.
+* **Dashboard pages:** The `[ffc_user_dashboard]` shortcode sets the `DONOTCACHEPAGE` constant, sends standard no-cache headers, and triggers LiteSpeed-specific exclusion hooks, so user-specific data is never cached.
 * **AJAX endpoints:** Form submissions and data fetching use `admin-ajax.php`, which major cache plugins exclude by default.
 * **Diagnostics:** Settings → Cache shows a "Page Cache Compatibility" card with the status of each cache-related feature and the cache plugin detected.
 
@@ -238,10 +238,11 @@ Displays the audience scheduling calendar for group bookings.
 
 Example: `[ffc_audience]`
 
-= [user_dashboard_personal] =
+= [ffc_user_dashboard] =
 Displays the user's personal dashboard with certificates, appointments, audience bookings, reregistration and profile.
 
-Example: `[user_dashboard_personal]`
+Example: `[ffc_user_dashboard]`
+Its name until 7.0.0, `[user_dashboard_personal]`, still works.
 
 = [ffc_recruitment_queue] =
 Displays the public candidate queue for a tender notice, split into called and uncalled lists.

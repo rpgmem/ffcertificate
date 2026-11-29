@@ -1,15 +1,16 @@
 // Tests for `assets/js/ffc-user-dashboard-cal-export.js`.
 //
-// The file exposes `FFCDashboard.calExport.buildButton(event)` and binds
+// The file exposes `FFC.Dashboard.calExport.buildButton(event)` and binds
 // the dropdown click handlers (toggle, ICS download, click-outside). It
-// depends on a minimal `FFCDashboard.helpers.pad2` shim + global
+// depends on a minimal `FFC.Dashboard.helpers.pad2` shim + global
 // `ffcDashboard` localized strings, both of which we install before
 // loading the script.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
 function installDeps() {
-	window.FFCDashboard = {
+	window.FFC = window.FFC || {};
+	window.FFC.Dashboard = {
 		helpers: {
 			pad2(n) {
 				return n < 10 ? '0' + n : '' + n;
@@ -51,12 +52,12 @@ describe('ffc-user-dashboard-cal-export — buildButton', () => {
 		loadScript('assets/js/ffc-user-dashboard-cal-export.js');
 	});
 
-	it('exposes calExport.buildButton on FFCDashboard', () => {
-		expect(typeof window.FFCDashboard.calExport.buildButton).toBe('function');
+	it('exposes calExport.buildButton on FFC.Dashboard', () => {
+		expect(typeof window.FFC.Dashboard.calExport.buildButton).toBe('function');
 	});
 
 	it('renders a wrapping div with .ffc-cal-export-wrap and a dropdown', () => {
-		const html = window.FFCDashboard.calExport.buildButton(makeEvent());
+		const html = window.FFC.Dashboard.calExport.buildButton(makeEvent());
 		const tmp = document.createElement('div');
 		tmp.innerHTML = html;
 
@@ -66,7 +67,7 @@ describe('ffc-user-dashboard-cal-export — buildButton', () => {
 	});
 
 	it('builds a Google Calendar URL with required params + ctz timezone', () => {
-		const html = window.FFCDashboard.calExport.buildButton(makeEvent());
+		const html = window.FFC.Dashboard.calExport.buildButton(makeEvent());
 		const tmp = document.createElement('div');
 		tmp.innerHTML = html;
 
@@ -86,7 +87,7 @@ describe('ffc-user-dashboard-cal-export — buildButton', () => {
 	});
 
 	it('builds an Outlook URL with rru=addevent and ISO-like local time', () => {
-		const html = window.FFCDashboard.calExport.buildButton(makeEvent());
+		const html = window.FFC.Dashboard.calExport.buildButton(makeEvent());
 		const tmp = document.createElement('div');
 		tmp.innerHTML = html;
 
@@ -102,7 +103,7 @@ describe('ffc-user-dashboard-cal-export — buildButton', () => {
 	});
 
 	it('escapes quotes in the embedded JSON so the data attribute parses safely', () => {
-		const html = window.FFCDashboard.calExport.buildButton(
+		const html = window.FFC.Dashboard.calExport.buildButton(
 			makeEvent({ summary: "Quoted 'title' & more" })
 		);
 		// JSON `"` quotes are entity-encoded so they don't break the host
@@ -124,13 +125,13 @@ describe('ffc-user-dashboard-cal-export — buildButton', () => {
 		window.ffcDashboard.strings.exportToCalendar = 'Salvar no calendário';
 		// Re-evaluating the script picks up the new strings via the closure.
 		loadScript('assets/js/ffc-user-dashboard-cal-export.js');
-		const html = window.FFCDashboard.calExport.buildButton(makeEvent());
+		const html = window.FFC.Dashboard.calExport.buildButton(makeEvent());
 		expect(html).toContain('Salvar no calendário');
 	});
 
 	it('falls back to English labels when the localized strings are missing', () => {
 		window.ffcDashboard.strings = {};
-		const html = window.FFCDashboard.calExport.buildButton(makeEvent());
+		const html = window.FFC.Dashboard.calExport.buildButton(makeEvent());
 		const tmp = document.createElement('div');
 		tmp.innerHTML = html;
 		expect(tmp.querySelector('.ffc-cal-export-btn').textContent).toBe('Export to Calendar');
@@ -140,7 +141,7 @@ describe('ffc-user-dashboard-cal-export — buildButton', () => {
 	// #1826: every icon is a registry class drawn in currentColor; no inline
 	// SVG, and no colour of its own to break the dark theme or a light accent.
 	it('draws every icon from the registry classes, with no inline SVG or colour', () => {
-		const html = window.FFCDashboard.calExport.buildButton(makeEvent());
+		const html = window.FFC.Dashboard.calExport.buildButton(makeEvent());
 		const tmp = document.createElement('div');
 		tmp.innerHTML = html;
 
@@ -167,7 +168,7 @@ describe('ffc-user-dashboard-cal-export — dropdown interactions', () => {
 		document.body.innerHTML = '';
 		installDeps();
 		loadScript('assets/js/ffc-user-dashboard-cal-export.js');
-		document.body.innerHTML = window.FFCDashboard.calExport.buildButton(
+		document.body.innerHTML = window.FFC.Dashboard.calExport.buildButton(
 			makeEvent()
 		);
 	});
@@ -196,7 +197,7 @@ describe('ffc-user-dashboard-cal-export — dropdown interactions', () => {
 		// Add a second, already-open dropdown so the "close siblings" path runs.
 		document.body.insertAdjacentHTML(
 			'beforeend',
-			window.FFCDashboard.calExport.buildButton(makeEvent({ uid: 'evt-2' }))
+			window.FFC.Dashboard.calExport.buildButton(makeEvent({ uid: 'evt-2' }))
 		);
 		const wraps = document.querySelectorAll('.ffc-cal-export-wrap');
 		// Force the second one open.
@@ -215,7 +216,7 @@ describe('ffc-user-dashboard-cal-export — dropdown interactions', () => {
 	});
 
 	it('places the open menu under its button, fixed, so no table clips it', () => {
-		document.body.insertAdjacentHTML('beforeend', window.FFCDashboard.calExport.buildButton(makeEvent()));
+		document.body.insertAdjacentHTML('beforeend', window.FFC.Dashboard.calExport.buildButton(makeEvent()));
 		const btn = document.querySelector('.ffc-cal-export-btn');
 		btn.getBoundingClientRect = () => ({ top: 100, bottom: 130, left: 300, right: 460 });
 		const h = vi.spyOn(window.$.fn, 'outerHeight').mockReturnValue(120);
@@ -232,7 +233,7 @@ describe('ffc-user-dashboard-cal-export — dropdown interactions', () => {
 	});
 
 	it('opens the menu above its button near the bottom of the screen', () => {
-		document.body.insertAdjacentHTML('beforeend', window.FFCDashboard.calExport.buildButton(makeEvent()));
+		document.body.insertAdjacentHTML('beforeend', window.FFC.Dashboard.calExport.buildButton(makeEvent()));
 		const btn = document.querySelector('.ffc-cal-export-btn');
 		btn.getBoundingClientRect = () => ({ top: 700, bottom: 730, left: 300, right: 460 });
 		const h = vi.spyOn(window.$.fn, 'outerHeight').mockReturnValue(120);
@@ -247,7 +248,7 @@ describe('ffc-user-dashboard-cal-export — dropdown interactions', () => {
 	});
 
 	it('closes an open menu when the page scrolls, since a fixed menu does not follow its button', () => {
-		document.body.insertAdjacentHTML('beforeend', window.FFCDashboard.calExport.buildButton(makeEvent()));
+		document.body.insertAdjacentHTML('beforeend', window.FFC.Dashboard.calExport.buildButton(makeEvent()));
 		const menu = document.querySelector('.ffc-cal-export-dropdown');
 		menu.classList.add('is-open');
 
@@ -257,7 +258,7 @@ describe('ffc-user-dashboard-cal-export — dropdown interactions', () => {
 	});
 
 	it('handles an ICS download for an event with an empty summary (escapeIcsText empty-string guard)', () => {
-		document.body.innerHTML = window.FFCDashboard.calExport.buildButton(
+		document.body.innerHTML = window.FFC.Dashboard.calExport.buildButton(
 			makeEvent({ summary: '', description: '', location: '' })
 		);
 		window.URL.createObjectURL = vi.fn(() => 'blob:fake');
@@ -287,7 +288,7 @@ describe('ffc-user-dashboard-cal-export — booking ranges (#1946)', () => {
 		window.URL.createObjectURL = vi.fn(() => 'blob:fake');
 		window.URL.revokeObjectURL = vi.fn();
 		const clickSpy = vi.spyOn(window.HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-		document.body.innerHTML = window.FFCDashboard.calExport.buildButton(event);
+		document.body.innerHTML = window.FFC.Dashboard.calExport.buildButton(event);
 		window.$('.ffc-cal-export-ics').trigger('click');
 		clickSpy.mockRestore();
 		window.Blob = RealBlob;
@@ -338,7 +339,7 @@ describe('ffc-user-dashboard-cal-export — booking ranges (#1946)', () => {
 	});
 
 	it('carries the range to the Google and Outlook links', () => {
-		const html = window.FFCDashboard.calExport.buildButton(makeEvent({
+		const html = window.FFC.Dashboard.calExport.buildButton(makeEvent({
 			date: '2026-05-20',
 			endDate: '2026-05-22',
 			rrule: 'FREQ=DAILY;UNTIL=20260522T235959',

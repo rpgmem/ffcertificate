@@ -225,11 +225,11 @@
      * @return {Promise|null}
      */
     function startSignedCheck() {
-        if (!window.FFCSignedQr || !window.ffcSignedQr) {
+        if (!(window.FFC && window.FFC.SignedQr) || !window.ffcSignedQr) {
             return null;
         }
-        var signed = window.FFCSignedQr.signedFrom(window.location.hash);
-        return signed ? window.FFCSignedQr.verify(signed, window.ffcSignedQr.keys) : null;
+        var signed = window.FFC.SignedQr.signedFrom(window.location.hash);
+        return signed ? window.FFC.SignedQr.verify(signed, window.ffcSignedQr.keys) : null;
     }
 
     /**
@@ -244,7 +244,7 @@
             return;
         }
         check.then(function (result) {
-            var d = window.FFCSignedQr.describe(result, window.ffcSignedQr.strings, currentHash || '', window.ffcSignedQr.dates);
+            var d = window.FFC.SignedQr.describe(result, window.ffcSignedQr.strings, currentHash || '', window.ffcSignedQr.dates);
             $container.find('[data-ffc-notice="signed-qr"]').remove();
             $container.prepend(FFC.notice(d.tone, d.icon, d.lines, d.title, { role: 'note', hook: 'signed-qr' }));
         });
@@ -599,8 +599,8 @@
 
             // The GPS reading goes with the submission: the server decides
             // the area by it (#2040).
-            var geoFields = window.FFCGeofence && typeof window.FFCGeofence.submissionFields === 'function'
-                ? window.FFCGeofence.submissionFields($form)
+            var geoFields = window.FFC && window.FFC.Geofence && typeof window.FFC.Geofence.submissionFields === 'function'
+                ? window.FFC.Geofence.submissionFields($form)
                 : Promise.resolve('');
 
             geoFields

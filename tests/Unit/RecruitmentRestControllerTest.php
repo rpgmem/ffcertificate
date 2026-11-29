@@ -106,7 +106,7 @@ class RecruitmentRestControllerTest extends TestCase {
 
 		// Every registered route should be under the recruitment namespace.
 		foreach ( $registered as $reg ) {
-			$this->assertSame( 'ffcertificate/v1', $reg['namespace'] );
+			$this->assertSame( 'ffc/v1', $reg['namespace'] );
 			$this->assertStringStartsWith( '/recruitment', $reg['route'] );
 		}
 	}

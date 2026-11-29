@@ -18,7 +18,7 @@ function device(read) {
 
 beforeAll(() => {
 	loadScript('assets/js/ffc-core.js');
-	delete window.FFC.Preflight;
+	if (window.FFC) { delete window.FFC.Preflight; }
 	loadScript('assets/js/ffc-preflight.js');
 });
 

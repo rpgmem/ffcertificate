@@ -90,11 +90,11 @@ describe('ffc-csv-download — load-side', () => {
 		`;
 		// ffc-csv-download.js was migrated to FFC.request — load
 		// ffc-core.js so window.FFC is defined.
-		if (! window.FFC) {
+		if (! window.FFC || ! window.FFC.request) {
 			window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: '', strings: {} };
 			loadScript('assets/js/ffc-core.js');
 		}
-		// Core owns window.FFCCsv + the form-submit binding; info-screen
+		// Core owns window.FFC.Csv + the form-submit binding; info-screen
 		// registers api.onSubmitInfo (the submit handler under test).
 		loadScript('assets/js/ffc-csv-download.js');
 		await loadOnReady('assets/js/ffc-csv-info-screen.js');

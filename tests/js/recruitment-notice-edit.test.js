@@ -15,7 +15,7 @@ loadScript('assets/js/ffc-core.js');
 const SCRIPT = 'assets/js/ffc-recruitment-notice-edit.js';
 
 const CFG = {
-	restRoot: 'https://example.com/wp-json/ffcertificate/v1/recruitment/',
+	restRoot: 'https://example.com/wp-json/ffc/v1/recruitment/',
 	nonce: 'rest-nonce',
 	reasonRequired: { denied: true, granted: false, appeal_denied: false, appeal_granted: false },
 	importStrings: { ingesting: 'Ingesting…' },
@@ -389,7 +389,8 @@ describe('definitive list and calls CSV (#2245)', () => {
 	it('runs the batched export with the button kind and notice', () => {
 		document.body.innerHTML = '<p><button type="button" data-ffc-rec-export="calls" data-notice-id="12"><span>Export</span></button></p>';
 		const run = vi.fn();
-		window.FFCBatchedExport = { run };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run };
 		window.ffcRecruitmentNoticeEdit = { ...CFG, ajaxUrl: '/ajax', exportNonce: 'EXN' };
 		loadScript(SCRIPT);
 
@@ -401,13 +402,14 @@ describe('definitive list and calls CSV (#2245)', () => {
 		expect(cfg.ajaxUrl).toBe('/ajax');
 		expect(cfg.nonce).toBe('EXN');
 		expect(cfg.startData).toEqual({ notice_id: 12, kind: 'calls' });
-		delete window.FFCBatchedExport;
+		if (window.FFC) { delete window.FFC.BatchedExport; }
 	});
 
 	it('defaults an unknown kind to the list and does nothing without a nonce', () => {
 		document.body.innerHTML = '<button type="button" data-ffc-rec-export="bogus" data-notice-id="3">x</button>';
 		const run = vi.fn();
-		window.FFCBatchedExport = { run };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run };
 		window.ffcRecruitmentNoticeEdit = { ...CFG, exportNonce: 'EXN' };
 		loadScript(SCRIPT);
 		document.querySelector('button').click();
@@ -421,7 +423,7 @@ describe('definitive list and calls CSV (#2245)', () => {
 		// The listener of the earlier load still holds its nonce, so only the
 		// newly loaded one may stay silent: at most the earlier one ran.
 		expect(run.mock.calls.every((c) => c[0].nonce === 'EXN')).toBe(true);
-		delete window.FFCBatchedExport;
+		if (window.FFC) { delete window.FFC.BatchedExport; }
 	});
 });
 

@@ -337,5 +337,6 @@
 	// `registerStrings` is exposed so the store can be re-seeded after the
 	// widget bundle loads late, and so a test can exercise it without
 	// re-running this module and stacking a second set of listeners.
-	window.FFCCaptcha = { reset: resetAll, registerStrings: registerStrings, installFetch: installFetch };
+	window.FFC = window.FFC || {};
+	window.FFC.Captcha = { reset: resetAll, registerStrings: registerStrings, installFetch: installFetch };
 })();

@@ -336,8 +336,8 @@
 				}
 			}
 
-			if (typeof window.FFCGeofence !== 'undefined' && typeof window.FFCGeofence.recheck === 'function') {
-				window.FFCGeofence.recheck();
+			if (window.FFC && typeof window.FFC.Geofence !== 'undefined' && typeof window.FFC.Geofence.recheck === 'function') {
+				window.FFC.Geofence.recheck();
 			}
 		}
 	}

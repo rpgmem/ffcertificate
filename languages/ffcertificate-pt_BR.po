@@ -12634,8 +12634,8 @@ msgid "Page {current} of {total}"
 msgstr "Página {current} de {total}"
 
 #: includes/settings/views/ffc-tab-cache.php:71
-msgid "Pages with [user_dashboard_personal], and a form page opened with a schedule exception or an invitation link, are automatically excluded from page cache via DONOTCACHEPAGE constant, no-cache headers, and LiteSpeed-specific hooks."
-msgstr "As páginas com [user_dashboard_personal], e a página de um formulário aberta com uma exceção de horário ou um link de convite, são automaticamente excluídas do cache de páginas por meio da constante DONOTCACHEPAGE, cabeçalhos no-cache e hooks específicos do LiteSpeed."
+msgid "Pages with [ffc_user_dashboard], and a form page opened with a schedule exception or an invitation link, are automatically excluded from page cache via DONOTCACHEPAGE constant, no-cache headers, and LiteSpeed-specific hooks."
+msgstr "As páginas com [ffc_user_dashboard], e a página de um formulário aberta com uma exceção de horário ou um link de convite, são automaticamente excluídas do cache de páginas por meio da constante DONOTCACHEPAGE, cabeçalhos no-cache e hooks específicos do LiteSpeed."
 
 #: includes/settings/views/documentation/developer-hooks-api.php:106
 msgid "paginated list (use"
@@ -18219,9 +18219,6 @@ msgstr "dois"
 msgid "Two linked dropdowns (e.g. Division → Sector); the second list depends on the first choice."
 msgstr "Duas listas suspensas condicionais (ex.: Divisão → Setor); a segunda lista depende da primeira escolha."
 
-#: includes/settings/views/documentation/developer-hooks-api.php:81
-msgid "Two namespaces: most endpoints live under"
-msgstr "Dois namespaces: a maioria dos endpoints reside em"
 
 #: includes/settings/views/documentation/forms-schedule.php:49
 msgid "Two one-shot actions let a trusted operator adjust the window without logging into WordPress:"
@@ -19457,9 +19454,6 @@ msgstr "Qual modelo cada recurso está usando agora. Os modelos são editados aq
 msgid "While disabled, the daily expired-ticket cleanup is paused — unredeemed ticket codes of ended forms are no longer purged until the module is re-enabled."
 msgstr "Enquanto estiver desativada, a limpeza diária de bilhetes expirados é pausada — códigos de bilhetes não resgatados de formulários encerrados não são mais removidos até que o módulo seja reativado."
 
-#: includes/settings/views/documentation/developer-hooks-api.php:81
-msgid "while the Recruitment module lives under"
-msgstr "enquanto o módulo de Recrutamento reside em"
 
 #: includes/settings/views/ffc-tab-rate-limit.php:457
 msgid "Whitelist"
@@ -29584,8 +29578,8 @@ msgstr "criar/editar campanhas, aprovar/recusar. Editar as definições de campo
 msgid "reveal a submitter's email on the submissions list, open View Details, which shows the decrypted CPF, RF and RG, and download the Record. Without it the email stays masked and neither View Details nor the Record is offered, even to someone who can manage campaigns. Existing managers received it automatically on update."
 msgstr "revelar o e-mail de quem enviou na lista de submissões, abrir Ver detalhes, que mostra CPF, RF e RG decifrados, e baixar a ficha. Sem ela o e-mail fica mascarado e nem Ver detalhes nem a ficha são oferecidos, mesmo a quem gerencia campanhas. Os gestores existentes a receberam automaticamente na atualização."
 
-msgid "There is no separate reregistration shortcode. Active campaigns appear as a banner on the member's personal dashboard (the user_dashboard_personal shortcode); the form loads and submits there over AJAX. Members are targeted by audience membership, not by matching a CPF/RF. On submit, the plugin syncs mapped fields to the user profile and sends the confirmation email. The authentication code is issued on approval: Reject deletes it, Return to draft keeps it stored but hidden, and approving again brings back the same code, so a printed Record still matches."
-msgstr "Não existe um shortcode separado para o recadastramento. Campanhas ativas aparecem como um banner no painel pessoal do membro (o shortcode `user_dashboard_personal`); o formulário é carregado e enviado nesse local via AJAX. A segmentação dos membros baseia-se na participação em públicos-alvo, e não na correspondência de CPF/RF. No envio, o plugin sincroniza os campos mapeados com o perfil do usuário e envia o e-mail de confirmação. O código de autenticação é emitido na aprovação: Recusar o apaga, Devolver para rascunho o mantém guardado mas oculto, e aprovar de novo traz de volta o mesmo código, para que uma ficha impressa continue valendo."
+msgid "There is no separate reregistration shortcode. Active campaigns appear as a banner on the member's personal dashboard (the ffc_user_dashboard shortcode); the form loads and submits there over AJAX. Members are targeted by audience membership, not by matching a CPF/RF. On submit, the plugin syncs mapped fields to the user profile and sends the confirmation email. The authentication code is issued on approval: Reject deletes it, Return to draft keeps it stored but hidden, and approving again brings back the same code, so a printed Record still matches."
+msgstr "Não existe um shortcode separado para o recadastramento. Campanhas ativas aparecem como um banner no painel pessoal do membro (o shortcode `ffc_user_dashboard`); o formulário é carregado e enviado nesse local via AJAX. A segmentação dos membros baseia-se na participação em públicos-alvo, e não na correspondência de CPF/RF. No envio, o plugin sincroniza os campos mapeados com o perfil do usuário e envia o e-mail de confirmação. O código de autenticação é emitido na aprovação: Recusar o apaga, Devolver para rascunho o mantém guardado mas oculto, e aprovar de novo traz de volta o mesmo código, para que uma ficha impressa continue valendo."
 
 msgid "A row that matches a staff account fails the file."
 msgstr "Uma linha que corresponde a uma conta da equipe reprova o arquivo."
@@ -31705,8 +31699,8 @@ msgid "Account deletion anonymises the link so records stay verifiable; it delib
 msgstr "A exclusão da conta anonimiza o vínculo para que os registros continuem verificáveis; ela deixa de propósito intactos os dados pessoais criptografados dos registros mantidos. Para atender a um pedido real de apagamento, execute primeiro Apagar dados pessoais e só depois exclua a conta: sem a conta, o apagador ainda encontra os certificados e agendamentos cujo e-mail armazenado coincide, mas não mais as entradas do registro de atividades, as linhas de presença e os envios de mensagens de data, que ele só alcança pela conta."
 
 #: includes/settings/views/documentation/reference-shortcodes.php:111
-msgid "Activation creates two pages when none exists at their address: Certificate Verification at /valid, holding [ffc_verification], and My Dashboard at /dashboard, holding [user_dashboard_personal]. Their titles follow the site language, the account that activated the plugin is their author, and a notice at the top of the admin names them, with a link to edit each, until it is dismissed."
-msgstr "A ativação cria duas páginas quando não há nenhuma no endereço delas: Verificação de Certificados em /valid, com [ffc_verification], e Meu Painel em /dashboard, com [user_dashboard_personal]. Os títulos seguem o idioma do site, a conta que ativou o plugin é a autora, e um aviso no topo do painel administrativo as nomeia, com um link para editar cada uma, até ser dispensado."
+msgid "Activation creates two pages when none exists at their address: Certificate Verification at /valid, holding [ffc_verification], and My Dashboard at /dashboard, holding [ffc_user_dashboard]. Their titles follow the site language, the account that activated the plugin is their author, and a notice at the top of the admin names them, with a link to edit each, until it is dismissed."
+msgstr "A ativação cria duas páginas quando não há nenhuma no endereço delas: Verificação de Certificados em /valid, com [ffc_verification], e Meu Painel em /dashboard, com [ffc_user_dashboard]. Os títulos seguem o idioma do site, a conta que ativou o plugin é a autora, e um aviso no topo do painel administrativo as nomeia, com um link para editar cada uma, até ser dispensado."
 
 #: includes/class-ffc-activator.php:862
 msgid "Certificate Verification"
@@ -38590,3 +38584,15 @@ msgstr "Um dispositivo de presença revogado há pouco é mantido até não pode
 #: includes/settings/views/documentation/developer-hooks-api.php:21
 msgid "Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name."
 msgstr "Todo hook começa com ffc_. Até a 7.0.0 o plugin os disparava como ffcertificate_*; um listener no nome antigo continua sendo executado, com um aviso de depreciação sob WP_DEBUG, até a 7.2.0. Mude-o para o nome ffc_."
+
+#: includes/settings/views/documentation/developer-hooks-api.php:123
+msgid "Every endpoint lives under"
+msgstr "Todo endpoint fica em"
+
+#: includes/settings/views/documentation/developer-hooks-api.php:123
+msgid "The Recruitment routes lived under ffcertificate/v1 until 7.0.0; that namespace still answers them until 7.2.0. Move an integration to ffc/v1."
+msgstr "As rotas do Recrutamento ficavam em ffcertificate/v1 até a 7.0.0; esse namespace continua respondendo a elas até a 7.2.0. Mude a integração para ffc/v1."
+
+#: includes/settings/views/documentation/reference-shortcodes.php
+msgid "Its name until 7.0.0, [user_dashboard_personal], still works, so pages built before the rename need no change."
+msgstr "O nome usado até a 7.0.0, [user_dashboard_personal], continua funcionando; as páginas criadas antes da mudança não precisam de alteração."

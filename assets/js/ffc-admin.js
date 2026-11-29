@@ -199,7 +199,7 @@
         // Start export job via the shared batched-export driver (#772). The
         // admin path is capability-gated, so it reuses a single `nonce` for
         // start + batch + the download URL (the public path uses a per-job
-        // nonce instead). Progress is shown through the shared FFCProgressOverlay
+        // nonce instead). Progress is shown through the shared FFC.ProgressOverlay
         // modal, driven by the driver itself (overlay: true) \u2014 same UI as the
         // public download (#786).
         var startData = { status: status };
@@ -207,7 +207,7 @@
             startData.form_ids = formIds;
         }
 
-        window.FFCBatchedExport.run({
+        window.FFC.BatchedExport.run({
             type: 'submissions',
             ajaxUrl: ajaxurl,
             nonce: nonce,

@@ -120,7 +120,7 @@ class DashboardAssetManager {
 		// Enqueue JavaScript. The dashboard is split across 8 files since 6.5.2:
 		// `ffc-dashboard` is the core (handle preserved for backwards-compat with
 		// external dependents like ffc-reregistration-frontend); the 7 sibling
-		// files self-register panels into FFCDashboard.panels.
+		// files self-register panels into FFC.Dashboard.panels.
 		wp_enqueue_script( 'ffc-dashboard', FFC_PLUGIN_URL . "assets/js/ffc-user-dashboard-core{$s}.js", array( 'jquery', 'ffc-core' ), FFC_VERSION, true );
 		wp_enqueue_script( 'ffc-dashboard-cal-export', FFC_PLUGIN_URL . "assets/js/ffc-user-dashboard-cal-export{$s}.js", array( 'ffc-dashboard' ), FFC_VERSION, true );
 		wp_enqueue_script( 'ffc-dashboard-certificates', FFC_PLUGIN_URL . "assets/js/ffc-user-dashboard-certificates{$s}.js", array( 'ffc-dashboard' ), FFC_VERSION, true );

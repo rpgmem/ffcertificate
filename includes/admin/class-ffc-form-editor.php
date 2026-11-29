@@ -82,7 +82,7 @@ class FormEditor {
 
 		$s = \FreeFormCertificate\Core\AssetHelper::asset_suffix();
 
-		// Pure validator (`window.FFCGeofenceValidation.analyzeDateTimeOrder`)
+		// Pure validator (`window.FFC.GeofenceValidation.analyzeDateTimeOrder`)
 		// — no jQuery dep, loaded first so the admin script can read it on
 		// every input change.
 		wp_enqueue_script(

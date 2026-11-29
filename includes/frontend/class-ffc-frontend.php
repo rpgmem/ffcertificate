@@ -528,7 +528,7 @@ class Frontend {
 				// exposes window.FFC.Frontend.Masks.applyCpfRf() — used to
 				// mask the optional CPF input rendered when
 				// _ffc_csv_public_cpf_mode is set. 'ffc-batched-export' owns
-				// window.FFCProgressOverlay, which this core's overlay helpers
+				// window.FFC.ProgressOverlay, which this core's overlay helpers
 				// (used by the info screen's "Validating…" step) delegate to (#786).
 				// 'ffc-preflight' runs the browser check before the form (#2030).
 				array( 'jquery', 'ffc-core', 'ffc-rate-limit', 'ffc-batched-export', 'ffc-preflight' ),
@@ -542,7 +542,7 @@ class Frontend {
 			\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-batched-export' );
 
 			// Flow modules split out of the former monolith. Each depends on
-			// 'ffc-csv-download' (the shared core that owns window.FFCCsv) and
+			// 'ffc-csv-download' (the shared core that owns window.FFC.Csv) and
 			// reads the localized config from it — no per-file localize needed.
 			// The batched download flow additionally needs the shared driver.
 			foreach (

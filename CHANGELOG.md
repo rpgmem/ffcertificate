@@ -42,6 +42,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Developer instructions and the Site PWA contract** (#2858, #2860, #2863, #2865, #2867, #2869, #2871, #2875, #2877). `CLAUDE.md` keeps the rules, with their history in `docs/engineering/` and path-scoped rules in `.claude/rules/` held together by `ClaudeRulesReferenceTest`; the Site PWA contract lives in `.claude/rules/pwa-contract.md`, pinned by `SitePwaContractTest` and checked with both plugins running.
 - The testes deploy purges the host's caches, and its smoke fails when a visitor gets an asset that differs from the deployed file (#2915).
 - **Every class file has the one name the autoloader looks for** (#2990): 31 files renamed, the autoloader's four fallback names and the manual `require_once`/`include` loads removed, and the Modules tab is `?tab=modules` (an old `?tab=modulos` link still opens it). `FileNamingTest` and `TemplateLoaderTest` hold both at zero, and ESLint's `no-unused-vars` is now an error.
+- ⚠ **The plugin has one browser global, `window.FFC`** (#2994): the 29 scripts that exposed `window.FFCName` now expose `window.FFC.Name` (`FFCBatchedExport` is `FFC.BatchedExport`), and the dashboard shortcode is `[ffc_user_dashboard]`, with `[user_dashboard_personal]` still working. `NamingConventionTest` also holds the REST namespace, localized objects, shortcodes and meta keys to the prefix.
 
 ### Removed
 
@@ -52,6 +53,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Deprecated
 
 - ⚠ **Every hook the plugin fires starts with `ffc_`, the prefix its options, tables, AJAX actions, capabilities and cron hooks already used** (#2994). The 70 `ffcertificate_*` hooks still fire for their listeners, with a deprecation notice under `WP_DEBUG`, until 7.2.0. Six localized objects took camelCase (`ffc_ajax` is now `ffcAjax`).
+- The Recruitment REST routes moved from `ffcertificate/v1` to `ffc/v1`, beside every other route; the old namespace answers them until 7.2.0 (#2994).
 
 ### Security
 

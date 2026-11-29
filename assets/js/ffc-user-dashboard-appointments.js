@@ -11,7 +11,7 @@
 (function ($) {
     'use strict';
 
-    var helpers = FFCDashboard.helpers;
+    var helpers = FFC.Dashboard.helpers;
 
     var MODAL_ID = 'ffc-cancel-appointment-modal';
 
@@ -105,7 +105,7 @@
      * @param {boolean}       [reschedule] Open in reschedule mode.
      */
     function openCancelDialog(appointmentId, reschedule) {
-        var rows = FFCDashboard.panels.appointments.state || [];
+        var rows = FFC.Dashboard.panels.appointments.state || [];
         var apt = null;
         for (var i = 0; i < rows.length; i++) {
             if (String(rows[i].id) === String(appointmentId)) {
@@ -152,7 +152,7 @@
                     return;
                 }
                 helpers.flash('success', ffcDashboard.strings.cancelSuccess);
-                var panel = FFCDashboard.panels.appointments;
+                var panel = FFC.Dashboard.panels.appointments;
                 panel.state = null;
                 $('#ffc-tabpanel-appointments').html('<div class="ffc-loading" role="status">' + ffcDashboard.strings.loading + '</div>');
                 panel.load();
@@ -247,14 +247,14 @@
                 // parseable HH:MM, and raw avoids any locale/TZ formatting.
                 endTime: apt.end_time_raw || apt.start_time_raw
             };
-            html += ' ' + FFCDashboard.calExport.buildButton(aptEvent);
+            html += ' ' + FFC.Dashboard.calExport.buildButton(aptEvent);
         }
 
         html += '</td></tr>';
         return html;
     }
 
-    FFCDashboard.panels.appointments = {
+    FFC.Dashboard.panels.appointments = {
         state: null,
 
         bindEvents: function () {
@@ -271,7 +271,7 @@
             $(document).on('click', '#' + MODAL_ID + ' .ffc-reschedule-confirm', function (e) {
                 e.preventDefault();
                 var id = $(this).data('id');
-                var rows = FFCDashboard.panels.appointments.state || [];
+                var rows = FFC.Dashboard.panels.appointments.state || [];
                 var next = '';
                 for (var i = 0; i < rows.length; i++) {
                     if (String(rows[i].id) === String(id)) {

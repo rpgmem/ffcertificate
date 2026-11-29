@@ -3,21 +3,21 @@
  *
  * Steps 3–5: creates the export job, processes batches recursively, then
  * serves the file via a hidden iframe. Reads shared state/helpers from
- * window.FFCCsv (ffc-csv-download.js) and registers `api.onDownloadClick`.
+ * window.FFC.Csv (ffc-csv-download.js) and registers `api.onDownloadClick`.
  *
  * @since 5.2.0 (split out of ffc-csv-download.js)
  */
 (function ($) {
 	'use strict';
 
-	var api     = window.FFCCsv;
+	var api     = window.FFC.Csv;
 	var strings = api.strings;
 
 	var MIN_DISPLAY = api.cfg.min_display_ms || 1500;
 	var SAFETY_MS   = 300000; // 5 min hard timeout
 
 	// Progress state — local to this flow (never read by other modules).
-	// The job id + per-job nonce are owned by window.FFCBatchedExport now.
+	// The job id + per-job nonce are owned by window.FFC.BatchedExport now.
 	var total, startTime;
 
 	// ── Download CSV (triggers existing export flow) ────────────
@@ -113,7 +113,7 @@
 		// export module (#772). The public path is anonymous: the page nonce
 		// travels inside api.formData and start returns a per-job nonce_batch,
 		// so no capability nonce is passed here.
-		window.FFCBatchedExport.run({
+		window.FFC.BatchedExport.run({
 			type: 'public_forms',
 			ajaxUrl: api.cfg.ajax_url,
 			startData: api.downloadPayload(),

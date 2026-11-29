@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 async function loadOnReady() {
-	if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+	if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 	loadScript('assets/js/ffc-admin-submission-edit.js');
 	await new Promise((r) => setTimeout(r, 0));
 }

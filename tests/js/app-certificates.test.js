@@ -53,7 +53,7 @@ describe('app certificates screen', () => {
 	it('features the newest, lists the rest with a chevron, and marks a recent one as new', async () => {
 		const el = markup();
 		const fetch = vi.fn(() => reply(200, { certificates: CERTS }));
-		window.FFCAppCertificates.boot({ fetch, now: () => NOW * 1000 });
+		window.FFC.AppCertificates.boot({ fetch, now: () => NOW * 1000 });
 		await settle();
 		expect(fetch.mock.calls[0][0]).toBe(window.ffcAppCertificates.rest);
 		expect(fetch.mock.calls[0][1].headers['X-WP-Nonce']).toBe('n');
@@ -74,7 +74,7 @@ describe('app certificates screen', () => {
 
 	it('filters by course or by code, and says when nothing matches', async () => {
 		const el = markup();
-		window.FFCAppCertificates.boot({ fetch: () => reply(200, { certificates: CERTS }), now: () => NOW * 1000 });
+		window.FFC.AppCertificates.boot({ fetch: () => reply(200, { certificates: CERTS }), now: () => NOW * 1000 });
 		await settle();
 		const search = el.querySelector('[data-ffc-app-part="search"]');
 		search.value = 'b1111';
@@ -93,7 +93,7 @@ describe('app certificates screen', () => {
 
 	it('offers the PDF and no way to share its address', async () => {
 		const el = markup();
-		window.FFCAppCertificates.boot({ fetch: () => reply(200, { certificates: CERTS }), now: () => NOW * 1000 });
+		window.FFC.AppCertificates.boot({ fetch: () => reply(200, { certificates: CERTS }), now: () => NOW * 1000 });
 		await settle();
 		expect(el.querySelector('.ffc-app-certificate-card a.ffc-icon-download')).not.toBeNull();
 		expect(el.querySelector('.ffc-icon-share'), 'the certificate travels as the file').toBeNull();
@@ -103,7 +103,7 @@ describe('app certificates screen', () => {
 		window.ffcAppCertificates.verify = { page: 'https://example.org/v/', app: 'https://example.org/app/?p=9' };
 		const certs = [{ ...CERTS[0], pdf_url: 'https://example.org/v/#token=abc' }, { ...CERTS[1], pdf_url: 'https://example.org/v/#token=def' }];
 		const el = markup();
-		window.FFCAppCertificates.boot({ fetch: () => reply(200, { certificates: certs }), now: () => NOW * 1000 });
+		window.FFC.AppCertificates.boot({ fetch: () => reply(200, { certificates: certs }), now: () => NOW * 1000 });
 		await settle();
 		const open = el.querySelector('.ffc-app-certificate-card a.ffc-btn-primary');
 		expect(open.getAttribute('href')).toBe('https://example.org/app/?p=9#token=abc');
@@ -114,7 +114,7 @@ describe('app certificates screen', () => {
 	it('keeps the site address when the app cannot draw the verification page', async () => {
 		window.ffcAppCertificates.verify = { page: 'https://example.org/v/', app: 'https://example.org/v/' };
 		const el = markup();
-		window.FFCAppCertificates.boot({ fetch: () => reply(200, { certificates: CERTS }), now: () => NOW * 1000 });
+		window.FFC.AppCertificates.boot({ fetch: () => reply(200, { certificates: CERTS }), now: () => NOW * 1000 });
 		await settle();
 		const open = el.querySelector('.ffc-app-certificate-card a.ffc-btn-primary');
 		expect(open.getAttribute('href')).toBe('https://example.org/v/3');
@@ -123,16 +123,16 @@ describe('app certificates screen', () => {
 
 	it('says when there is nothing, and when the site does not answer', async () => {
 		let el = markup();
-		window.FFCAppCertificates.boot({ fetch: () => reply(200, { certificates: [] }), now: () => NOW * 1000 });
+		window.FFC.AppCertificates.boot({ fetch: () => reply(200, { certificates: [] }), now: () => NOW * 1000 });
 		await settle();
 		expect(el.querySelector('[data-ffc-app-part="status"]').textContent).toBe('empty');
 
 		el = markup();
-		window.FFCAppCertificates.boot({ fetch: () => reply(500, null), now: () => NOW * 1000 });
+		window.FFC.AppCertificates.boot({ fetch: () => reply(500, null), now: () => NOW * 1000 });
 		await settle();
 		expect(el.querySelector('[data-ffc-app-part="status"]').textContent).toBe('failed');
 
 		delete window.ffcAppCertificates;
-		expect(window.FFCAppCertificates.boot()).toEqual([]);
+		expect(window.FFC.AppCertificates.boot()).toEqual([]);
 	});
 });

@@ -5,7 +5,7 @@
 // Pinned behavior:
 //   - Toggle OFF (default) → console silent on script load
 //   - Toggle ON → both [FFC Diagnostics] lines emit
-//   - Module no longer fires from FFCGeofence.init (regression guard
+//   - Module no longer fires from FFC.Geofence.init (regression guard
 //     against re-introducing the always-on behavior in geofence module)
 //
 // Notes on test isolation:
@@ -27,7 +27,7 @@ import { loadScript } from './helpers.js';
 beforeEach(() => {
 	delete window.ffcAjax;
 	delete window.ffcGeofenceConfig;
-	delete window.FFCGeofence;
+	if (window.FFC) { delete window.FFC.Geofence; }
 	document.body.innerHTML = '';
 });
 
@@ -149,7 +149,7 @@ describe('browser-env diagnostic log gating (#361)', () => {
 		expect(infoSpy).toHaveBeenCalledWith('[FFC Diagnostics] Clipboard write permission: not queryable');
 	});
 
-	it('FFCGeofence.init no longer fires the diagnostic log (regression guard)', async () => {
+	it('FFC.Geofence.init no longer fires the diagnostic log (regression guard)', async () => {
 		// The function was MOVED out of geofence-frontend.js. Loading
 		// just the geofence module — even with toggle ON in ffcAjax —
 		// must NOT emit the diagnostics. The new home is ffc-frontend.js.
@@ -166,7 +166,7 @@ describe('browser-env diagnostic log gating (#361)', () => {
 		loadScript('assets/js/ffc-geofence-gps.js');
 		loadScript('assets/js/ffc-geofence-permission.js');
 		window.ffcGeofenceConfig = { _global: { debug: false } };
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await Promise.resolve();
 		await Promise.resolve();
 

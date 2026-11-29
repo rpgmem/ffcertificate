@@ -255,7 +255,8 @@
         });
     }
 
-    root.FFCTerminalInstall = {
+    root.FFC = root.FFC || {};
+    root.FFC.TerminalInstall = {
         isStandalone: isStandalone,
         iosShare: iosShare,
         isQuiet: isQuiet,

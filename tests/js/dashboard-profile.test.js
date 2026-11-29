@@ -47,7 +47,7 @@ beforeEach(() => {
 	document.getElementById('ffc-tabpanel-profile').innerHTML = '';
 });
 
-const panel = () => window.FFCDashboard.panels.profile;
+const panel = () => window.FFC.Dashboard.panels.profile;
 
 function makeProfile(over = {}) {
 	return Object.assign({
@@ -67,7 +67,7 @@ function makeProfile(over = {}) {
 	}, over);
 }
 
-describe('FFCDashboard.panels.profile.render', () => {
+describe('FFC.Dashboard.panels.profile.render', () => {
 	it('renders the profile container', () => {
 		panel().render(makeProfile());
 		expect(document.querySelector('#ffc-tabpanel-profile .ffc-profile-info')).not.toBeNull();

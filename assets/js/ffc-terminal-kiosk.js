@@ -13,14 +13,14 @@
  * seconds later. An operator code opens the operator menu instead, which
  * locks again after two minutes unused.
  *
- * Offline, the page checks the code itself with `FFCPresenceVerifier`, the
+ * Offline, the page checks the code itself with `FFC.PresenceVerifier`, the
  * site's keys from the pairing and the revocation list it refreshes every
  * ten minutes, and keeps the reading in a queue with the moment it read it.
  * The queue is sent every 30 seconds, when the connection returns, and from
  * the operator menu; the site checks every reading again as of its own
  * moment, so the queue decides nothing on its own.
  *
- * Exposes window.FFCTerminal; the pure helpers are there for the tests.
+ * Exposes window.FFC.Terminal; the pure helpers are there for the tests.
  */
 (function (root) {
     'use strict';
@@ -2447,7 +2447,8 @@
         }
     }
 
-    root.FFCTerminal = {
+    root.FFC = root.FFC || {};
+    root.FFC.Terminal = {
         registerShell: registerShell,
         cleanReading: cleanReading,
         cleanTargetKey: cleanTargetKey,
@@ -2479,8 +2480,8 @@
                 setTimeout: root.setTimeout.bind(root),
                 clearTimeout: root.clearTimeout.bind(root),
                 subtle: root.crypto && root.crypto.subtle,
-                verifier: root.FFCPresenceVerifier,
-                join: root.FFCTerminalJoin,
+                verifier: root.FFC.PresenceVerifier,
+                join: root.FFC.TerminalJoin,
                 qrcodegen: root.qrcodegen,
                 indexedDB: (function () { try { return root.indexedDB; } catch (e) { return null; } })(),
                 online: function () { return false !== root.navigator.onLine; },
