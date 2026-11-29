@@ -52,6 +52,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - ⚠ **The Recruitment screens print no inline event handler** (#2996): their twelve `window.ffcRecruitment*` / `window.ffcAttachAdjutancy` functions are now `FFC.RecruitmentNoticeEdit`, `FFC.RecruitmentCandidatesImport` and `FFC.RecruitmentImportBatched`, run by delegated listeners on `data-ffc-rec-*` attributes. `InlineEventHandlerTest` freezes the handlers left.
 
 - ⚠ **No `window.ffc*` global is left** (#2996): `ffcGeneratePDF` and `ffcPdfGenerator` are `FFC.PdfGenerator`, `ffcCalendarFrontend`, `ffcQuizLeave`, `ffcRoleEditorInit` and `ffcUserPermissionsInit` live under `FFC`, and `ffcUtils` is gone (`FFC.Frontend` holds its helpers). The public recruitment filters apply on a Filter or View button instead of on change.
+- The module-boundary guard freezes the pairs of modules that depend on each other in their own register, so a new cycle fails even after the edge baseline is regenerated (#3025).
 ### Removed
 
 - ⚠ **Forms API: the date fields deprecated in 6.44.0 are gone, which is why this release is a major version** (#2987). `submission_date` and `revoked_at` (unix seconds), the appointment's `created_at` and the form's `date` and `modified` (site-local, no offset) left the REST responses; read their `_iso` twins, in ISO 8601 with the site's offset.
