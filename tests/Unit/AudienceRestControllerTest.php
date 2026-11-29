@@ -29,6 +29,10 @@ use FreeFormCertificate\Tests\Support\ActivityLogBuffer;
  * exception and would otherwise turn it into a 500.
  *
  * @covers \FreeFormCertificate\Audience\AudienceRestController
+ * @covers \FreeFormCertificate\Audience\AudienceBookingService
+ * @covers \FreeFormCertificate\Audience\AudienceConflictService
+ * @covers \FreeFormCertificate\Audience\AudienceBookingOutcome
+ * @covers \FreeFormCertificate\Audience\AudienceBookingSeries::create
  */
 class AudienceRestControllerTest extends TestCase {
 
@@ -1412,6 +1416,104 @@ class AudienceRestControllerTest extends TestCase {
 			array( array( 'booking_id' => 42, 'audience_id' => 1 ) ),
 			$this->written( 'insert', 'wp_ffc_audience_booking_audiences' )
 		);
+	}
+
+	// ------------------------------------------------------------------
+	// update_booking() — it had no test before the booking logic moved
+	// to AudienceBookingService (#3031)
+	// ------------------------------------------------------------------
+
+	public function test_update_booking_reports_a_booking_that_does_not_exist(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+
+		$result = ( new AudienceRestController() )->update_booking( $this->make_request( array( 'id' => 404 ) ) );
+
+		$this->assertSame( 404, $result->get_status() );
+		$this->assertFalse( $result->get_data()['success'] );
+		$this->assertSame( array(), $this->writes, 'Nothing is written.' );
+	}
+
+	public function test_update_booking_with_the_same_description_changes_nothing(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20 );
+		$this->booking( 7, 10, '2026-04-01', '09:00', '10:00', array( 'description' => 'A description long enough to keep' ) );
+
+		$result = ( new AudienceRestController() )->update_booking(
+			$this->make_request(
+				array(
+					'id'          => 7,
+					'description' => 'A description long enough to keep',
+				)
+			)
+		);
+
+		$this->assertSame( 200, $result->get_status() );
+		$this->assertFalse( $result->get_data()['changed'] );
+		$this->assertSame( array(), $this->writes, 'An unchanged description is not written again.' );
+	}
+
+	public function test_update_booking_changes_the_description_and_tells_the_listeners(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$actions = CallLog::record( 'do_action' );
+		$this->environment( 10, 20 );
+		$this->booking( 7, 10, '2026-04-01', '09:00', '10:00' );
+
+		$result = ( new AudienceRestController() )->update_booking(
+			$this->make_request(
+				array(
+					'id'          => 7,
+					'description' => 'A new description that is long enough',
+				)
+			)
+		);
+
+		$this->assertSame( 200, $result->get_status() );
+		$this->assertTrue( $result->get_data()['changed'] );
+		$updates = $this->written( 'update', 'wp_ffc_audience_bookings' );
+		$this->assertSame( 'A new description that is long enough', $updates[0]['data']['description'] ?? null );
+		$this->assertContains( 'ffc_audience_booking_changed', array_column( $actions->calls(), 0 ), 'The participants are told through the changed hook.' );
+	}
+
+	public function test_update_booking_refuses_a_short_description(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20 );
+		$this->booking( 7, 10, '2026-04-01', '09:00', '10:00' );
+
+		$result = ( new AudienceRestController() )->update_booking(
+			$this->make_request(
+				array(
+					'id'          => 7,
+					'description' => 'Too short',
+				)
+			)
+		);
+
+		$this->assertSame( 400, $result->get_status() );
+		$this->assertSame( array(), $this->writes, 'Nothing is written.' );
+	}
+
+	public function test_update_booking_keeps_the_date_of_a_booking_that_has_started(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		Functions\when( 'current_time' )->justReturn( '2026-04-02' );
+		$this->environment( 10, 20 );
+		$this->booking( 7, 10, '2026-04-01', '09:00', '10:00' );
+
+		$result = ( new AudienceRestController() )->update_booking(
+			$this->make_request(
+				array(
+					'id'             => 7,
+					'environment_id' => 10,
+					'booking_date'   => '2026-04-10',
+					'start_time'     => '09:00',
+					'end_time'       => '10:00',
+					'description'    => 'A sufficiently long description for booking',
+				)
+			)
+		);
+
+		$this->assertSame( 400, $result->get_status() );
+		$this->assertSame( 'booking_started', $result->get_data()['code'] ?? null );
+		$this->assertSame( array(), $this->writes, 'Nothing is written.' );
 	}
 
 	// ------------------------------------------------------------------
