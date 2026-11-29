@@ -44,6 +44,7 @@ final class DatabaseTransaction {
 	 * Start a transaction, or join the one already open.
 	 *
 	 * @param object|null $db Connection; the global `$wpdb` when null.
+	 * @phpstan-param \wpdb|null $db
 	 * @return bool False when the database refused to open it.
 	 */
 	public static function begin( ?object $db = null ): bool {
@@ -66,6 +67,7 @@ final class DatabaseTransaction {
 	 * Commit the transaction, or leave it to the outer level.
 	 *
 	 * @param object|null $db Connection; the global `$wpdb` when null.
+	 * @phpstan-param \wpdb|null $db
 	 * @return bool False when the database refused, or when an inner level
 	 *              rolled back and the commit became a rollback.
 	 */
@@ -100,6 +102,7 @@ final class DatabaseTransaction {
 	 * Roll the transaction back, or mark the outer level to roll back.
 	 *
 	 * @param object|null $db Connection; the global `$wpdb` when null.
+	 * @phpstan-param \wpdb|null $db
 	 * @return bool False when the database refused the statement.
 	 */
 	public static function rollback( ?object $db = null ): bool {
@@ -128,6 +131,7 @@ final class DatabaseTransaction {
 	 * How many levels are open on a connection.
 	 *
 	 * @param object|null $db Connection; the global `$wpdb` when null.
+	 * @phpstan-param \wpdb|null $db
 	 * @return int
 	 */
 	public static function depth( ?object $db = null ): int {
@@ -138,7 +142,9 @@ final class DatabaseTransaction {
 	 * The connection a call acts on.
 	 *
 	 * @param object|null $db Connection given, or null for the global one.
+	 * @phpstan-param \wpdb|null $db
 	 * @return object
+	 * @phpstan-return \wpdb
 	 */
 	private static function connection( ?object $db ): object {
 		if ( null !== $db ) {
@@ -155,8 +161,7 @@ final class DatabaseTransaction {
 	 * @return array{depth: int, rollback_only: bool}
 	 */
 	private static function state( object $db ): array {
-		self::$state ??= new \WeakMap();
-		return self::$state[ $db ] ?? array(
+		return self::map()[ $db ] ?? array(
 			'depth'         => 0,
 			'rollback_only' => false,
 		);
@@ -165,13 +170,24 @@ final class DatabaseTransaction {
 	/**
 	 * Store the state of a connection.
 	 *
-	 * @param object                                  $db    Connection.
+	 * @param object                                 $db    Connection.
 	 * @param array{depth: int, rollback_only: bool} $state State.
 	 * @return void
 	 */
 	private static function store( object $db, array $state ): void {
-		self::$state ??= new \WeakMap();
-		self::$state[ $db ] = $state;
+		self::map()[ $db ] = $state;
+	}
+
+	/**
+	 * The per-connection states, created on first use.
+	 *
+	 * @return \WeakMap<object, array{depth: int, rollback_only: bool}>
+	 */
+	private static function map(): \WeakMap {
+		if ( null === self::$state ) {
+			self::$state = new \WeakMap();
+		}
+		return self::$state;
 	}
 
 	/**
@@ -179,6 +195,7 @@ final class DatabaseTransaction {
 	 *
 	 * @param object $db        Connection.
 	 * @param string $statement `START TRANSACTION`, `COMMIT` or `ROLLBACK`.
+	 * @phpstan-param \wpdb $db
 	 * @return bool
 	 */
 	private static function run( object $db, string $statement ): bool {
