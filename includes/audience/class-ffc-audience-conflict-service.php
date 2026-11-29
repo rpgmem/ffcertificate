@@ -34,7 +34,7 @@ final class AudienceConflictService {
 	 * @param callable             $readable_schedule_ids Returns the calendars the caller may read, or null for all;
 	 *                                                    asked only once the request is valid, as before.
 	 * @param int                  $user_id               The caller.
-	 * @phpstan-param callable(): (list<int>|null) $readable_schedule_ids
+	 * @phpstan-param callable(): (array<int>|null) $readable_schedule_ids
 	 * @return AudienceBookingOutcome
 	 */
 	public static function check( array $params, callable $readable_schedule_ids, int $user_id ): AudienceBookingOutcome {
