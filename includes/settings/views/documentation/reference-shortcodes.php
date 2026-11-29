@@ -76,6 +76,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</td>
 			</tr>
 			<tr>
+				<td><code>[ffc_event_sign_up]</code></td>
+				<td>
+					<?php esc_html_e( 'Shows the certificate form a terminal\'s on-site sign-up code names, on the Event Sign-up page the plugin manages; without the code it shows only a notice. It takes no attributes and is not meant for a page of your own.', 'ffcertificate' ); ?>
+				</td>
+			</tr>
+			<tr>
 				<td><code>[ffc_self_scheduling id="456"]</code></td>
 				<td>
 					<?php esc_html_e( 'Displays a personal calendar with appointment booking.', 'ffcertificate' ); ?><br>
@@ -113,5 +119,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</tr>
 		</tbody>
 	</table>
-	<p class="description"><?php esc_html_e( 'Activation creates two pages when none exists at their address: Certificate Verification at /valid, holding [ffc_verification], and My Dashboard at /dashboard, holding [ffc_user_dashboard]. Their titles follow the site language, the account that activated the plugin is their author, and a notice at the top of the admin names them, with a link to edit each, until it is dismissed.', 'ffcertificate' ); ?> <?php esc_html_e( 'A page already at either address is used only when it is published and holds that shortcode; any other page there, a draft or one of the site\'s own, is left alone and the plugin\'s page is created beside it under the address WordPress gives it.', 'ffcertificate' ); ?></p>
+	<p class="description"><?php esc_html_e( 'Activation creates two pages when none exists at their address: Certificate Verification at /valid, holding [ffc_verification], and My Dashboard at /dashboard, holding [ffc_user_dashboard]. Their titles follow the site language, the account that activated the plugin is their author, and a notice at the top of the admin names them, with a link to edit each, until it is dismissed.', 'ffcertificate' ); ?> <?php esc_html_e( 'A third page, Event Sign-up at /event-sign-up holding [ffc_event_sign_up], is created the first time a terminal offers on-site sign-up for a form that sits on no page of its own, and again if it is deleted or unpublished. Search engines are told not to index it, it is left out of the sitemap and it is never cached.', 'ffcertificate' ); ?> <?php esc_html_e( 'A page already at either address is used only when it is published and holds that shortcode; any other page there, a draft or one of the site\'s own, is left alone and the plugin\'s page is created beside it under the address WordPress gives it.', 'ffcertificate' ); ?></p>
 </div>

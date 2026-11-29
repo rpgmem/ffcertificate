@@ -75,14 +75,8 @@ final class TerminalJoinPass {
 	 * @return array{terminal_id: int, target_type: string, target_id: int}|null
 	 */
 	public static function read( string $pass, int $form_id, int $now ): ?array {
-		if ( 1 !== preg_match( '/^([1-9]\d{0,9})\.([a-z_]{1,40})\.([1-9]\d{0,9})\.([1-9]\d{0,9})\.(\d{1,12})\.([0-9a-f]{64})$/', $pass, $parts ) ) {
-			return null;
-		}
-		$body = $parts[1] . '.' . $parts[2] . '.' . $parts[3] . '.' . $parts[4] . '.' . $parts[5];
-		if ( ! hash_equals( self::sign( $body ), $parts[6] ) ) {
-			return null;
-		}
-		if ( (int) $parts[4] !== $form_id || (int) $parts[5] <= $now ) {
+		$parts = self::parts( $pass, $now );
+		if ( null === $parts || (int) $parts[4] !== $form_id ) {
 			return null;
 		}
 		return array(
@@ -90,6 +84,37 @@ final class TerminalJoinPass {
 			'target_type' => $parts[2],
 			'target_id'   => (int) $parts[3],
 		);
+	}
+
+	/**
+	 * The form an authentic, unexpired pass is for, or 0 (#3005): what the
+	 * Event Sign-up page reads to know which form to draw.
+	 *
+	 * @param string $pass The pass.
+	 * @param int    $now  Unix time.
+	 * @return int
+	 */
+	public static function form_of( string $pass, int $now ): int {
+		$parts = self::parts( $pass, $now );
+		return null === $parts ? 0 : (int) $parts[4];
+	}
+
+	/**
+	 * The fields of an authentic, unexpired pass, or null.
+	 *
+	 * @param string $pass The pass.
+	 * @param int    $now  Unix time.
+	 * @return array<int, string>|null
+	 */
+	private static function parts( string $pass, int $now ): ?array {
+		if ( 1 !== preg_match( '/^([1-9]\d{0,9})\.([a-z_]{1,40})\.([1-9]\d{0,9})\.([1-9]\d{0,9})\.(\d{1,12})\.([0-9a-f]{64})$/', $pass, $parts ) ) {
+			return null;
+		}
+		$body = $parts[1] . '.' . $parts[2] . '.' . $parts[3] . '.' . $parts[4] . '.' . $parts[5];
+		if ( ! hash_equals( self::sign( $body ), $parts[6] ) || (int) $parts[5] <= $now ) {
+			return null;
+		}
+		return $parts;
 	}
 
 	/**

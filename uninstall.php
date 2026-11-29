@@ -211,6 +211,7 @@ $ffcertificate_options = array(
 	'ffc_db_version',
 	'ffc_verification_page_id',
 	'ffc_dashboard_page_id',
+	'ffc_event_sign_up_page_id', // Written when a terminal first needs the page (#3005).
 	'ffc_geolocation_settings',
 	'ffc_rate_limit_settings',
 	'ffc_captcha_mode_notice_dismissed',
@@ -527,23 +528,23 @@ foreach ( array( 'ffc_form', 'ffc_self_scheduling', 'ffc_cert_template' ) as $ff
 	}
 }
 
-// The verification and dashboard pages the activation created (#2343), only
-// while they are still what it created: the `_ffc_managed_page` marker and a
-// body that is nothing but the plugin's shortcode. A page someone edited is
-// theirs now and stays. Block markup around the shortcode does not count as
+// The verification, dashboard and Event Sign-up pages the plugin created
+// (#2343, #3005), only while they are still what it created: the
+// `_ffc_managed_page` marker and a body that is nothing but the plugin's
+// shortcode. A page someone edited is theirs now and stays. Block markup around the shortcode does not count as
 // an edit -- the block editor wraps it on the first save.
 $ffcertificate_managed_pages = get_posts(
 	array(
 		'post_type'      => 'page',
 		'post_status'    => 'any',
 		'posts_per_page' => -1,
-		'meta_key'       => '_ffc_managed_page', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Uninstall-time lookup of at most two pages.
-		'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Uninstall-time lookup of at most two pages.
+		'meta_key'       => '_ffc_managed_page', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Uninstall-time lookup of at most three pages.
+		'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Uninstall-time lookup of at most three pages.
 	)
 );
 foreach ( $ffcertificate_managed_pages as $ffcertificate_page ) {
 	$ffcertificate_body = trim( (string) preg_replace( '/<!--\s*\/?wp:[^>]*-->/', '', (string) $ffcertificate_page->post_content ) );
-	if ( in_array( $ffcertificate_body, array( '[ffc_verification]', '[ffc_user_dashboard]', '[user_dashboard_personal]' ), true ) ) {
+	if ( in_array( $ffcertificate_body, array( '[ffc_verification]', '[ffc_user_dashboard]', '[user_dashboard_personal]', '[ffc_event_sign_up]' ), true ) ) {
 		wp_delete_post( (int) $ffcertificate_page->ID, true );
 	}
 }

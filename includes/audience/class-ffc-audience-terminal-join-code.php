@@ -14,7 +14,6 @@ namespace FreeFormCertificate\Audience;
 
 use FreeFormCertificate\Core\AttendanceTargetRegistry;
 use FreeFormCertificate\Core\EcdsaP256;
-use FreeFormCertificate\Core\ShortcodePage;
 use FreeFormCertificate\Core\TerminalTargetKey;
 use FreeFormCertificate\Frontend\CertificateFormTarget;
 
@@ -138,10 +137,10 @@ final class AudienceTerminalJoinCode {
 
 	/**
 	 * Where a person signs up for a target (#2968): the certificate form the
-	 * target names and the page that carries it. Null when the target takes
-	 * no sign-up, the form makes no account (no CPF/RF or no e-mail field)
-	 * or the form is on no published page, since then there is nowhere to
-	 * send the phone.
+	 * target names and the page that carries it: the form's own published
+	 * page, or the plugin's Event Sign-up page (#3005). Null when the target
+	 * takes no sign-up, the form makes no account (no CPF/RF or no e-mail
+	 * field) or no page could be made.
 	 *
 	 * @param \FreeFormCertificate\Core\TerminalTargetInterface $target    The target.
 	 * @param int                                               $target_id Id within the type.
@@ -152,7 +151,7 @@ final class AudienceTerminalJoinCode {
 		if ( $form_id <= 0 || ! CertificateFormTarget::makes_account( $form_id ) ) {
 			return null;
 		}
-		$url = ShortcodePage::url( 'ffc_form', $form_id );
+		$url = \FreeFormCertificate\Frontend\EventSignUpPage::url_for( $form_id );
 		return '' === $url ? null : array(
 			'form_id' => $form_id,
 			'url'     => $url,
