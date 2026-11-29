@@ -96,4 +96,74 @@ class LegacyClassNamesTest extends TestCase {
 			'A class with no file and no map entry must stay unknown.'
 		);
 	}
+
+	/**
+	 * No plugin code still names a class by the name it had before it moved.
+	 *
+	 * The bridge keeps an old name working for a third party; inside the plugin
+	 * an old name is a reference the move missed, which only shows up as a
+	 * deprecation notice on whatever screen reaches it. Templates are code
+	 * too -- the first miss was one.
+	 */
+	public function test_no_plugin_code_names_a_class_by_its_old_name(): void {
+		$root     = dirname( __DIR__, 2 );
+		$bridge   = realpath( $root . '/includes/core/class-ffc-legacy-class-names.php' );
+		$scanned  = 0;
+		$stale    = array();
+		$patterns = array();
+		foreach ( array_keys( LegacyClassNames::MAP ) as $old_name ) {
+			// The name as PHP source writes it: one backslash between segments.
+			$patterns[ $old_name ] = '/(?<![A-Za-z0-9_\\\\])\\\\?' . preg_quote( $old_name, '/' ) . '(?![A-Za-z0-9_])/';
+		}
+
+		foreach ( array( 'includes', 'templates' ) as $dir ) {
+			$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $dir, \FilesystemIterator::SKIP_DOTS ) );
+			foreach ( $files as $file ) {
+				if ( 'php' !== $file->getExtension() || realpath( $file->getPathname() ) === $bridge ) {
+					continue;
+				}
+				++$scanned;
+				$code = '';
+				foreach ( token_get_all( (string) file_get_contents( $file->getPathname() ) ) as $token ) {
+					if ( is_array( $token ) && in_array( $token[0], array( T_COMMENT, T_DOC_COMMENT ), true ) ) {
+						continue;
+					}
+					$code .= is_array( $token ) ? $token[1] : $token;
+				}
+				foreach ( $patterns as $old_name => $pattern ) {
+					if ( preg_match( $pattern, $code ) ) {
+						$stale[] = substr( $file->getPathname(), strlen( $root ) + 1 ) . ' names ' . $old_name;
+					}
+				}
+			}
+		}
+
+		// Self-check: an independent recount by another traversal, so a scan that
+		// stopped reading files cannot report the tree clean.
+		$recount = static function ( string $dir ) use ( &$recount, $bridge ): int {
+			$count = 0;
+			foreach ( (array) scandir( $dir ) as $entry ) {
+				if ( '.' === $entry || '..' === $entry ) {
+					continue;
+				}
+				$path = $dir . '/' . $entry;
+				if ( is_dir( $path ) ) {
+					$count += $recount( $path );
+				} elseif ( str_ends_with( $entry, '.php' ) && realpath( $path ) !== $bridge ) {
+					++$count;
+				}
+			}
+			return $count;
+		};
+		$this->assertSame( $recount( $root . '/includes' ) + $recount( $root . '/templates' ), $scanned, 'The scan must read every PHP file under includes/ and templates/.' );
+
+		// Canary: the pattern finds a qualified and a fully qualified use, and
+		// leaves a longer name that merely starts with the old one alone.
+		$canary = $patterns['FreeFormCertificate\\SelfScheduling\\CalendarSessions'];
+		$this->assertSame( 1, preg_match( $canary, '<?php echo \\FreeFormCertificate\\SelfScheduling\\CalendarSessions::MAX_NAME;' ) );
+		$this->assertSame( 1, preg_match( $canary, '<?php use FreeFormCertificate\\SelfScheduling\\CalendarSessions;' ) );
+		$this->assertSame( 0, preg_match( $canary, '<?php \\FreeFormCertificate\\SelfScheduling\\CalendarSessionsHelper::x();' ) );
+
+		$this->assertSame( array(), $stale, 'Use the class\'s new name; the old one is for code outside the plugin.' );
+	}
 }
