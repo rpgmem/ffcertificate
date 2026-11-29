@@ -2,18 +2,15 @@
 /**
  * No inline event handler in the plugin's markup (#2996).
  *
- * The `window.ffc*` globals the Recruitment screens kept were there because
- * the PHP printed `onclick="ffcX(this)"`; retiring them meant naming each
- * action in a `data-ffc-*` attribute and running it from one delegated
- * listener. This guard keeps the markup that way: a file that prints a new
- * handler fails, and so does a frozen one whose count changed.
- *
- * `FROZEN` holds what is left, with the reason each stays for now. It is a
- * ratchet both ways, and while it holds entries the exact comparison is its
- * own self-check: a scan that loses a file loses an entry. The injection
- * test below is the self-check that survives the register reaching zero.
- * It sees presence, never truth: a delegated listener that does the wrong
- * thing passes.
+ * The `window.ffc*` globals the plugin kept were there because the PHP
+ * printed `onclick="ffcX(this)"`; retiring them meant naming each action in
+ * a `data-ffc-*` attribute and running it from one delegated listener, and
+ * the three public recruitment filters gained a visible submit button
+ * instead of submitting on change. It was a per-file ratchet while that
+ * moved and blocks at zero now, so its self-check is explicit: the scan must
+ * find a handler injected into real files of each kind it reads. It sees
+ * presence, never truth: a delegated listener that does the wrong thing
+ * passes.
  *
  * @package FreeFormCertificate\Tests\Unit
  */
@@ -32,41 +29,20 @@ use PHPUnit\Framework\TestCase;
 final class InlineEventHandlerTest extends TestCase {
 
 	/**
-	 * File => inline handlers it still prints, with the reason.
-	 *
-	 * @var array<string, array{0: int, 1: string}>
+	 * No script, PHP class or template prints an inline event handler.
 	 */
-	private const FROZEN = array(
-		'templates/public/recruitment/adjutancy-filter.php'    => array( 1, 'Public filter submits on change; the public recruitment page loads no plugin script, so the listener needs one, or the filter a submit button.' ),
-		'templates/public/recruitment/notice-picker.php'       => array( 1, 'Public filter submits on change; the public recruitment page loads no plugin script, so the listener needs one, or the filter a submit button.' ),
-		'templates/public/recruitment/subscription-filter.php' => array( 1, 'Public filter submits on change; the public recruitment page loads no plugin script, so the listener needs one, or the filter a submit button.' ),
-	);
-
-	/**
-	 * The handlers the plugin prints are exactly the frozen ones.
-	 */
-	public function test_no_file_prints_a_new_inline_handler(): void {
-		$frozen = array_map( static fn( array $entry ): int => $entry[0], self::FROZEN );
-		ksort( $frozen );
-		$found = InlineHandlers::found();
-		ksort( $found );
+	public function test_no_file_prints_an_inline_handler(): void {
+		$found = array();
+		foreach ( InlineHandlers::found() as $file => $count ) {
+			$found[] = sprintf( '%s x%d', $file, $count );
+		}
 
 		$this->assertSame(
-			$frozen,
+			array(),
 			$found,
-			"The inline event handlers changed.\n\n"
-			. "A new one: name the action in a data-ffc-* attribute and run it from a delegated listener.\n"
-			. 'One gone from a frozen file: drop its entry from FROZEN to lock the win in.'
+			"An inline event handler was added:\n  " . implode( "\n  ", $found )
+			. "\n\nName the action in a data-ffc-* attribute and run it from a delegated listener."
 		);
-	}
-
-	/**
-	 * Every frozen entry says why it stays.
-	 */
-	public function test_every_frozen_entry_has_a_reason(): void {
-		foreach ( self::FROZEN as $file => $entry ) {
-			$this->assertGreaterThan( 20, strlen( $entry[1] ), $file . ' needs a reason.' );
-		}
 	}
 
 	/**

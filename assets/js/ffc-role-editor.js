@@ -322,5 +322,6 @@
 	}
 
 	// Exposed so unit tests can re-init after injecting fresh markup.
-	window.ffcRoleEditorInit = init;
+	window.FFC = window.FFC || {};
+	window.FFC.RoleEditor = { init: init };
 })();

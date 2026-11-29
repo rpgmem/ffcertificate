@@ -50,7 +50,7 @@ function answer(form) {
 describe('leaving a reset quiz', () => {
 	it('clears the scored answers, keeps the rest, counts the exit and opens the dialog', () => {
 		const form = page(['q1', 'q2', 'q3', 'q4']);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 
 		setVisibility('hidden');
@@ -70,7 +70,7 @@ describe('leaving a reset quiz', () => {
 
 		// Start again reloads, so shuffled options are shuffled again (#1745),
 		// and the unload that follows is not another departure.
-		const reload = vi.spyOn(window.ffcQuizLeave, 'reload').mockImplementation(() => {});
+		const reload = vi.spyOn(window.FFC.QuizLeave, 'reload').mockImplementation(() => {});
 		overlay.querySelector('.ffc-quiz-leave-restart').click();
 		expect(reload).toHaveBeenCalledTimes(1);
 		setVisibility('hidden');
@@ -80,7 +80,7 @@ describe('leaving a reset quiz', () => {
 
 	it('does nothing before the participant starts', () => {
 		const form = page(['q1']);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 
 		setVisibility('hidden');
 		setVisibility('visible');
@@ -91,7 +91,7 @@ describe('leaving a reset quiz', () => {
 
 	it('keeps the count across a reload of the page', () => {
 		const form = page(['q1']);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 		setVisibility('hidden');
 		expect(window.sessionStorage.getItem('ffc_quiz_leaves_7')).toBe('1');
@@ -99,13 +99,13 @@ describe('leaving a reset quiz', () => {
 		// A reload is a new document: a fresh form reads the stored count.
 		const reloaded = page(['q1']);
 		reloaded.querySelector('.ffc-quiz-focus-losses').value = '0';
-		window.ffcQuizLeave.watch(reloaded);
+		window.FFC.QuizLeave.watch(reloaded);
 		expect(reloaded.querySelector('.ffc-quiz-focus-losses').value).toBe('1');
 	});
 
 	it('stops watching a form that is gone and forgets its count', () => {
 		const form = page(['q1']);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 		setVisibility('hidden');
 		document.body.innerHTML = '';
@@ -117,14 +117,14 @@ describe('leaving a reset quiz', () => {
 
 	it('binds a form once', () => {
 		const form = page(['q1']);
-		expect(window.ffcQuizLeave.watch(form)).toBeTypeOf('function');
-		expect(window.ffcQuizLeave.watch(form)).toBeNull();
+		expect(window.FFC.QuizLeave.watch(form)).toBeTypeOf('function');
+		expect(window.FFC.QuizLeave.watch(form)).toBeNull();
 	});
 
 	it('reads a broken question list as none', () => {
 		const form = page([]);
 		form.setAttribute('data-ffc-quiz-leave', 'not json');
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 		setVisibility('hidden');
 		setVisibility('visible');
@@ -134,7 +134,7 @@ describe('leaving a reset quiz', () => {
 
 	it('init finds the forms that ask for it', () => {
 		const form = page(['q1']);
-		window.ffcQuizLeave.init();
+		window.FFC.QuizLeave.init();
 		expect(form.getAttribute('data-ffc-quiz-leave-bound')).toBe('1');
 	});
 });
@@ -156,7 +156,7 @@ describe('the strict level (#1745)', () => {
 
 	it('counts a lost focus that outlasts the grace, and clears on return', () => {
 		const form = strict(1000);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 
 		window.dispatchEvent(new Event('blur'));
@@ -170,7 +170,7 @@ describe('the strict level (#1745)', () => {
 
 	it('ignores a lost focus shorter than the grace', () => {
 		const form = strict(1000);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 
 		window.dispatchEvent(new Event('blur'));
@@ -184,7 +184,7 @@ describe('the strict level (#1745)', () => {
 
 	it('counts every loss at once when the grace is zero', () => {
 		const form = strict(0);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 
 		window.dispatchEvent(new Event('blur'));
@@ -195,7 +195,7 @@ describe('the strict level (#1745)', () => {
 		const form = strict(0);
 		const frame = document.createElement('iframe');
 		form.appendChild(frame);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 
 		vi.spyOn(document, 'activeElement', 'get').mockReturnValue(frame);
@@ -207,7 +207,7 @@ describe('the strict level (#1745)', () => {
 
 	it('counts one departure when the tab also hides', () => {
 		const form = strict(1000);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 
 		window.dispatchEvent(new Event('blur'));
@@ -222,7 +222,7 @@ describe('the strict level (#1745)', () => {
 
 	it('does nothing before the participant starts', () => {
 		const form = strict(0);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 
 		window.dispatchEvent(new Event('blur'));
 		window.dispatchEvent(new Event('focus'));
@@ -231,7 +231,7 @@ describe('the strict level (#1745)', () => {
 
 	it('leaves the window alone at the moderate level', () => {
 		const form = page(['q1'], 'data-ffc-quiz-leave-level="1"', nextId++);
-		window.ffcQuizLeave.watch(form);
+		window.FFC.QuizLeave.watch(form);
 		answer(form);
 
 		window.dispatchEvent(new Event('blur'));

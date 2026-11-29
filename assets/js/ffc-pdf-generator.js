@@ -9,6 +9,9 @@
 (function($, window) {
     'use strict';
 
+    // The element focus returns to when the overlay closes.
+    var overlayReturnFocus = null;
+
     function checkPDFLibraries() {
         if (typeof html2canvas === 'undefined') {
             console.error('[FFC PDF] html2canvas library not loaded');
@@ -81,9 +84,9 @@
         // Window scope is fine: only one overlay can exist at a time
         // (the guard above enforces that), so it doubles as the slot.
         try {
-            window.__ffcPdfOverlayReturnFocus = document.activeElement;
+            overlayReturnFocus = document.activeElement;
         } catch (e) {
-            window.__ffcPdfOverlayReturnFocus = null;
+            overlayReturnFocus = null;
         }
 
         var overlay = $('<div id="ffc-pdf-overlay"></div>').css({
@@ -316,8 +319,8 @@
             // opened the overlay (download button, success card, etc.).
             // Falls back silently if the element is no longer in the
             // DOM or if it can't take focus.
-            var prev = window.__ffcPdfOverlayReturnFocus;
-            window.__ffcPdfOverlayReturnFocus = null;
+            var prev = overlayReturnFocus;
+            overlayReturnFocus = null;
             if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
                 try {
                     prev.focus();
@@ -1010,9 +1013,8 @@
         }
     }
 
-    window.ffcGeneratePDF = generateAndDownloadPDF;
-
-    window.ffcPdfGenerator = {
+    window.FFC = window.FFC || {};
+    window.FFC.PdfGenerator = {
         generatePDF: generateAndDownloadPDF,
         checkLibraries: checkPDFLibraries,
         // Fetches the PDF libraries when they are not on the page (#2241);

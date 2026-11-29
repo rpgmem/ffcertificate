@@ -26,12 +26,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 	?>
 	<label>
 		<?php esc_html_e( 'Notice', 'ffcertificate' ); ?>
-		<select name="<?php echo esc_attr( $param ); ?>" onchange="this.form.submit()">
+		<select name="<?php echo esc_attr( $param ); ?>">
 			<option value=""<?php selected( '', $selected ); ?>><?php esc_html_e( 'Select a notice', 'ffcertificate' ); ?></option>
 			<?php foreach ( $options as $ffc_code => $ffc_label ) : ?>
 				<option value="<?php echo esc_attr( (string) $ffc_code ); ?>"<?php selected( (string) $ffc_code, $selected ); ?>><?php echo esc_html( $ffc_label ); ?></option>
 			<?php endforeach; ?>
 		</select>
 	</label>
-	<noscript><button type="submit" class="ffc-recruitment-search-btn"><?php esc_html_e( 'View', 'ffcertificate' ); ?></button></noscript>
+	<?php
+	// A visible button instead of submitting on change, so choosing a
+	// notice never moves the page by itself (WCAG 3.2.2, #2996).
+	\FreeFormCertificate\Core\Button::render(
+		array(
+			'label' => __( 'View', 'ffcertificate' ),
+			'icon'  => 'eye',
+			'type'  => 'submit',
+		)
+	);
+	?>
 </form>

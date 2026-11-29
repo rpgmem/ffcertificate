@@ -1,6 +1,6 @@
 // Tests for `assets/js/ffc-calendar-frontend.js`.
 //
-// Exposes `window.ffcCalendarFrontend` — the booking-flow controller for
+// Exposes `window.FFC.CalendarFrontend` — the booking-flow controller for
 // the self-scheduling shortcode. The file is 696 LoC; this suite covers
 // the discrete, deterministic methods (formatDate, renderTimeSlots,
 // selectTimeSlot, openModal/closeModal, resetCalendar, validateForm,
@@ -64,7 +64,7 @@ function installGlobals() {
 
 function reset() {
 	document.body.innerHTML = '';
-	delete window.ffcCalendarFrontend;
+	delete window.FFC.CalendarFrontend;
 	delete window.ffcCalendar;
 	delete window.FFC;
 	if (window.FFC) { delete window.FFC.CalendarCore; }
@@ -77,17 +77,17 @@ describe('ffc-calendar-frontend.js — module shape', () => {
 		loadScript('assets/js/ffc-calendar-frontend.js');
 	});
 
-	it('exposes ffcCalendarFrontend on the window with init/bindEvents', () => {
-		expect(typeof window.ffcCalendarFrontend).toBe('object');
-		expect(typeof window.ffcCalendarFrontend.init).toBe('function');
-		expect(typeof window.ffcCalendarFrontend.bindEvents).toBe('function');
-		expect(typeof window.ffcCalendarFrontend.loadTimeSlots).toBe('function');
+	it('exposes FFC.CalendarFrontend with init/bindEvents', () => {
+		expect(typeof window.FFC.CalendarFrontend).toBe('object');
+		expect(typeof window.FFC.CalendarFrontend.init).toBe('function');
+		expect(typeof window.FFC.CalendarFrontend.bindEvents).toBe('function');
+		expect(typeof window.FFC.CalendarFrontend.loadTimeSlots).toBe('function');
 	});
 
 	it('initial state has no date / time selected', () => {
-		expect(window.ffcCalendarFrontend.selectedDate).toBeNull();
-		expect(window.ffcCalendarFrontend.selectedTime).toBeNull();
-		expect(window.ffcCalendarFrontend.calendarId).toBeNull();
+		expect(window.FFC.CalendarFrontend.selectedDate).toBeNull();
+		expect(window.FFC.CalendarFrontend.selectedTime).toBeNull();
+		expect(window.FFC.CalendarFrontend.calendarId).toBeNull();
 	});
 });
 
@@ -99,20 +99,20 @@ describe('ffc-calendar-frontend.js — formatDate', () => {
 	});
 
 	it('formats YYYY-MM-DD using the localized month name', () => {
-		expect(window.ffcCalendarFrontend.formatDate('2026-05-20')).toBe(
+		expect(window.FFC.CalendarFrontend.formatDate('2026-05-20')).toBe(
 			'20 May 2026'
 		);
 	});
 
 	it('falls back to the raw month number when months array is short', () => {
 		window.ffcCalendar.strings.months = ['Jan'];
-		expect(window.ffcCalendarFrontend.formatDate('2026-05-20')).toBe(
+		expect(window.FFC.CalendarFrontend.formatDate('2026-05-20')).toBe(
 			'20 05 2026'
 		);
 	});
 
 	it('returns the input verbatim when the format is not YYYY-MM-DD', () => {
-		expect(window.ffcCalendarFrontend.formatDate('invalid')).toBe('invalid');
+		expect(window.FFC.CalendarFrontend.formatDate('invalid')).toBe('invalid');
 	});
 });
 
@@ -125,14 +125,14 @@ describe('ffc-calendar-frontend.js — renderTimeSlots', () => {
 	});
 
 	it('renders an empty-state message when slots is empty', () => {
-		window.ffcCalendarFrontend.renderTimeSlots([]);
+		window.FFC.CalendarFrontend.renderTimeSlots([]);
 		expect(
 			document.querySelector('#ffc-timeslots-container .ffc-no-slots')
 		).not.toBeNull();
 	});
 
 	it('renders one .ffc-timeslot per slot with the time data attribute', () => {
-		window.ffcCalendarFrontend.renderTimeSlots([
+		window.FFC.CalendarFrontend.renderTimeSlots([
 			{ time: '09:00', display: '09:00', available: 3, total: 5 },
 			{ time: '09:30', display: '09:30', available: 0, total: 5 },
 		]);
@@ -148,7 +148,7 @@ describe('ffc-calendar-frontend.js — renderTimeSlots', () => {
 	});
 
 	it('prints a slot label as text, never as markup (#2689)', () => {
-		window.ffcCalendarFrontend.renderTimeSlots([
+		window.FFC.CalendarFrontend.renderTimeSlots([
 			{ time: '09:00"><b id="x', display: '<img src=x onerror=alert(1)>9h', available: 1, total: 2 },
 		]);
 
@@ -160,7 +160,7 @@ describe('ffc-calendar-frontend.js — renderTimeSlots', () => {
 	});
 
 	it('renders a full slot with waitlist_available as a selectable waitlist option (#941)', () => {
-		window.ffcCalendarFrontend.renderTimeSlots([
+		window.FFC.CalendarFrontend.renderTimeSlots([
 			{ time: '09:00', display: '09:00', available: 0, total: 5, waitlist_available: true },
 		]);
 
@@ -174,7 +174,7 @@ describe('ffc-calendar-frontend.js — renderTimeSlots', () => {
 	});
 
 	it('renders a full slot without a waitlist as a disabled full cell (#941)', () => {
-		window.ffcCalendarFrontend.renderTimeSlots([
+		window.FFC.CalendarFrontend.renderTimeSlots([
 			{ time: '09:00', display: '09:00', available: 0, total: 5, waitlist_available: false },
 		]);
 
@@ -209,11 +209,11 @@ describe('ffc-calendar-frontend.js — selectTimeSlot', () => {
 
 	it('marks the clicked slot as selected and stores the time', () => {
 		const $slot = window.$('.ffc-timeslot[data-time="09:00"]');
-		window.ffcCalendarFrontend.selectedDate = '2026-05-20';
+		window.FFC.CalendarFrontend.selectedDate = '2026-05-20';
 
-		window.ffcCalendarFrontend.selectTimeSlot($slot);
+		window.FFC.CalendarFrontend.selectTimeSlot($slot);
 
-		expect(window.ffcCalendarFrontend.selectedTime).toBe('09:00');
+		expect(window.FFC.CalendarFrontend.selectedTime).toBe('09:00');
 		expect($slot.hasClass('is-selected')).toBe(true);
 		expect($slot.attr('aria-selected')).toBe('true');
 		// Sibling that was previously selected gets cleared.
@@ -224,9 +224,9 @@ describe('ffc-calendar-frontend.js — selectTimeSlot', () => {
 
 	it('switches view from time-slots to the booking form', () => {
 		const $slot = window.$('.ffc-timeslot[data-time="09:00"]');
-		window.ffcCalendarFrontend.selectedDate = '2026-05-20';
+		window.FFC.CalendarFrontend.selectedDate = '2026-05-20';
 
-		window.ffcCalendarFrontend.selectTimeSlot($slot);
+		window.FFC.CalendarFrontend.selectTimeSlot($slot);
 
 		expect(
 			window.getComputedStyle(
@@ -255,7 +255,7 @@ describe('ffc-calendar-frontend.js — waitlist and e-mail notices (#1842)', () 
 	});
 
 	it('prepends one neutral waitlist notice and hides it for a normal slot', () => {
-		const ctl = window.ffcCalendarFrontend;
+		const ctl = window.FFC.CalendarFrontend;
 		window.ffcCalendar.strings.waitlistNotice = '<b>Full</b>, you join the queue.';
 		ctl.selectedWaitlist = true;
 		ctl.showBookingForm();
@@ -278,7 +278,7 @@ describe('ffc-calendar-frontend.js — waitlist and e-mail notices (#1842)', () 
 	});
 
 	it('shows the chosen time as the slot displays it, never the raw HH:MM:SS (#2526)', () => {
-		const ctl = window.ffcCalendarFrontend;
+		const ctl = window.FFC.CalendarFrontend;
 		window.$.fn.animate = function () { return this; };
 		const $slot = window.$('<div class="ffc-timeslot" data-time="14:00:00"><span class="ffc-timeslot-time">14h00</span></div>').appendTo(document.body);
 		ctl.selectedDate = '2026-05-20';
@@ -292,7 +292,7 @@ describe('ffc-calendar-frontend.js — waitlist and e-mail notices (#1842)', () 
 	});
 
 	it('reveals the e-mail notice only when the server says it was sent', () => {
-		const ctl = window.ffcCalendarFrontend;
+		const ctl = window.FFC.CalendarFrontend;
 		window.$.fn.animate = function () { return this; };
 		ctl.selectedDate = '2026-05-20';
 		ctl.selectedTime = '09:00';
@@ -305,7 +305,7 @@ describe('ffc-calendar-frontend.js — waitlist and e-mail notices (#1842)', () 
 	// Either receipt control is the same action, so both are the family's
 	// primary button with the download icon (#1874).
 	it('draws the receipt as the primary download button, as a button or as a link', () => {
-		const ctl = window.ffcCalendarFrontend;
+		const ctl = window.FFC.CalendarFrontend;
 		window.$.fn.animate = function () { return this; };
 		window.ffcCalendar.strings.downloadReceipt = 'Download receipt';
 		ctl.selectedDate = '2026-05-20';
@@ -343,7 +343,7 @@ describe('ffc-calendar-frontend.js — modal open/close', () => {
 	});
 
 	it('openModal shows the modal and locks body scroll', () => {
-		window.ffcCalendarFrontend.openModal();
+		window.FFC.CalendarFrontend.openModal();
 
 		const modal = document.querySelector('#ffc-self-scheduling-modal');
 		expect(window.getComputedStyle(modal).display).not.toBe('none');
@@ -352,15 +352,15 @@ describe('ffc-calendar-frontend.js — modal open/close', () => {
 
 	it('closeModal hides the modal, restores scroll, and clears selection', () => {
 		// Pre-open so the close path has state to reverse.
-		window.ffcCalendarFrontend.openModal();
-		window.ffcCalendarFrontend.selectedTime = '09:00';
+		window.FFC.CalendarFrontend.openModal();
+		window.FFC.CalendarFrontend.selectedTime = '09:00';
 
-		window.ffcCalendarFrontend.closeModal();
+		window.FFC.CalendarFrontend.closeModal();
 
 		const modal = document.querySelector('#ffc-self-scheduling-modal');
 		expect(window.getComputedStyle(modal).display).toBe('none');
 		expect(document.body.style.overflow).toBe('');
-		expect(window.ffcCalendarFrontend.selectedTime).toBeNull();
+		expect(window.FFC.CalendarFrontend.selectedTime).toBeNull();
 		expect(document.querySelector('.ffc-timeslot.is-selected')).toBeNull();
 	});
 });
@@ -386,7 +386,7 @@ describe('ffc-calendar-frontend.js — loadTimeSlots / FFC.request', () => {
 	it('invokes FFC.request with the calendar id, date, and nonce options', async () => {
 		window.FFC.request.mockResolvedValue({ slots: [] });
 
-		window.ffcCalendarFrontend.loadTimeSlots(42, '2026-05-20');
+		window.FFC.CalendarFrontend.loadTimeSlots(42, '2026-05-20');
 
 		expect(window.FFC.request).toHaveBeenCalledWith(
 			'ffc_get_available_slots',
@@ -397,8 +397,8 @@ describe('ffc-calendar-frontend.js — loadTimeSlots / FFC.request', () => {
 			})
 		);
 		// Stores selection ahead of the AJAX resolve.
-		expect(window.ffcCalendarFrontend.calendarId).toBe(42);
-		expect(window.ffcCalendarFrontend.selectedDate).toBe('2026-05-20');
+		expect(window.FFC.CalendarFrontend.calendarId).toBe(42);
+		expect(window.FFC.CalendarFrontend.selectedDate).toBe('2026-05-20');
 	});
 
 	it('renders the slots payload on resolve', async () => {
@@ -406,7 +406,7 @@ describe('ffc-calendar-frontend.js — loadTimeSlots / FFC.request', () => {
 			slots: [{ time: '10:00', display: '10:00', available: 2, total: 3 }],
 		});
 
-		window.ffcCalendarFrontend.loadTimeSlots(7, '2026-05-21');
+		window.FFC.CalendarFrontend.loadTimeSlots(7, '2026-05-21');
 		await Promise.resolve();
 		await Promise.resolve();
 
@@ -418,7 +418,7 @@ describe('ffc-calendar-frontend.js — loadTimeSlots / FFC.request', () => {
 	it('renders an error message when FFC.request rejects', async () => {
 		window.FFC.request.mockRejectedValue(new Error('boom'));
 
-		window.ffcCalendarFrontend.loadTimeSlots(7, '2026-05-21');
+		window.FFC.CalendarFrontend.loadTimeSlots(7, '2026-05-21');
 		await Promise.resolve();
 		await Promise.resolve();
 
@@ -451,7 +451,7 @@ describe('ffc-calendar-frontend.js — validateForm', () => {
 
 	it('fails when consent is not checked', () => {
 		document.querySelector('#name').value = 'Jane';
-		const ok = window.ffcCalendarFrontend.validateForm(
+		const ok = window.FFC.CalendarFrontend.validateForm(
 			window.$('#ffc-self-scheduling-form')
 		);
 		expect(ok).toBe(false);
@@ -468,7 +468,7 @@ describe('ffc-calendar-frontend.js — validateForm', () => {
 
 	it('fails when a required field is empty (consent checked)', () => {
 		document.querySelector('#ffc-booking-consent').checked = true;
-		const ok = window.ffcCalendarFrontend.validateForm(
+		const ok = window.FFC.CalendarFrontend.validateForm(
 			window.$('#ffc-self-scheduling-form')
 		);
 		expect(ok).toBe(false);
@@ -482,11 +482,11 @@ describe('ffc-calendar-frontend.js — validateForm', () => {
 	});
 
 	it('withdraws the required message once the field is filled', () => {
-		window.ffcCalendarFrontend.validateForm(window.$('#ffc-self-scheduling-form'));
+		window.FFC.CalendarFrontend.validateForm(window.$('#ffc-self-scheduling-form'));
 		expect(document.getElementById('ffc-msg-name')).not.toBeNull();
 		document.querySelector('#name').value = 'Jane';
 		document.querySelector('#ffc-booking-consent').checked = true;
-		expect(window.ffcCalendarFrontend.validateForm(window.$('#ffc-self-scheduling-form'))).toBe(true);
+		expect(window.FFC.CalendarFrontend.validateForm(window.$('#ffc-self-scheduling-form'))).toBe(true);
 		expect(document.querySelector('.ffc-field-message')).toBeNull();
 		expect(document.querySelector('#name').hasAttribute('aria-invalid')).toBe(false);
 	});
@@ -494,7 +494,7 @@ describe('ffc-calendar-frontend.js — validateForm', () => {
 	it('passes when consent + all required fields are filled', () => {
 		document.querySelector('#ffc-booking-consent').checked = true;
 		document.querySelector('#name').value = 'Jane';
-		const ok = window.ffcCalendarFrontend.validateForm(
+		const ok = window.FFC.CalendarFrontend.validateForm(
 			window.$('#ffc-self-scheduling-form')
 		);
 		expect(ok).toBe(true);
@@ -528,7 +528,7 @@ describe('ffc-calendar-frontend.js — submitBooking nonce plumbing', () => {
 		// Never resolves — we only assert on the outgoing request.
 		window.FFC.request.mockReturnValue(new Promise(() => {}));
 
-		window.ffcCalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
+		window.FFC.CalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
 
 		expect(window.FFC.request).toHaveBeenCalledTimes(1);
 		const [action, payload, options] = window.FFC.request.mock.calls[0];
@@ -573,7 +573,7 @@ describe('ffc-calendar-frontend.js — captcha refresh delegates to the shared U
 	 * code that owns it lives. What is left to check here is the delegation.
 	 */
 	it('no longer carries a private copy', () => {
-		expect(window.ffcCalendarFrontend.refreshCaptcha).toBeUndefined();
+		expect(window.FFC.CalendarFrontend.refreshCaptcha).toBeUndefined();
 	});
 
 	it('reaches the shared implementation with the server payload', () => {
@@ -623,13 +623,13 @@ describe('ffc-calendar-frontend.js — the bypass override warning (#1859)', () 
 	}
 
 	it('asks for the reasons first and submits with the confirmation once agreed', async () => {
-		window.ffcCalendarFrontend.config = { canBypass: true };
+		window.FFC.CalendarFrontend.config = { canBypass: true };
 		window.FFC.overrideConfirm = vi.fn().mockResolvedValue(true);
 		window.FFC.request
 			.mockResolvedValueOnce({ reasons: [{ code: 'too_far', message: 'Too far.' }] })
 			.mockReturnValueOnce(new Promise(() => {}));
 
-		window.ffcCalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
+		window.FFC.CalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
 		await flush();
 
 		expect(window.FFC.request.mock.calls[0][0]).toBe('ffc_check_booking_override');
@@ -641,11 +641,11 @@ describe('ffc-calendar-frontend.js — the bypass override warning (#1859)', () 
 	});
 
 	it('submits nothing when the warning is cancelled', async () => {
-		window.ffcCalendarFrontend.config = { canBypass: true };
+		window.FFC.CalendarFrontend.config = { canBypass: true };
 		window.FFC.overrideConfirm = vi.fn().mockResolvedValue(false);
 		window.FFC.request.mockResolvedValueOnce({ reasons: ['x'] });
 
-		window.ffcCalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
+		window.FFC.CalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
 		await flush();
 
 		expect(window.FFC.request).toHaveBeenCalledTimes(1);
@@ -653,13 +653,13 @@ describe('ffc-calendar-frontend.js — the bypass override warning (#1859)', () 
 	});
 
 	it('submits straight away when nothing is broken, or without the bypass', async () => {
-		window.ffcCalendarFrontend.config = { canBypass: true };
+		window.FFC.CalendarFrontend.config = { canBypass: true };
 		window.FFC.overrideConfirm = vi.fn();
 		window.FFC.request
 			.mockResolvedValueOnce({ reasons: [] })
 			.mockReturnValueOnce(new Promise(() => {}));
 
-		window.ffcCalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
+		window.FFC.CalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
 		await flush();
 
 		expect(window.FFC.overrideConfirm).not.toHaveBeenCalled();
@@ -667,14 +667,14 @@ describe('ffc-calendar-frontend.js — the bypass override warning (#1859)', () 
 	});
 
 	it('shows the reasons the server returned when the rules changed after the check', async () => {
-		window.ffcCalendarFrontend.config = { canBypass: false };
+		window.FFC.CalendarFrontend.config = { canBypass: false };
 		window.FFC.overrideConfirm = vi.fn().mockResolvedValue(false);
 		const err = new Error('confirm');
 		err.fromServer = true;
 		err.data = { code: 'override_confirmation_required', reasons: [{ code: 'daily_limit', message: 'Full.' }] };
 		window.FFC.request.mockRejectedValueOnce(err);
 
-		window.ffcCalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
+		window.FFC.CalendarFrontend.submitBooking(window.$('#ffc-self-scheduling-form'));
 		await flush();
 
 		expect(window.FFC.overrideConfirm).toHaveBeenCalledTimes(1);
@@ -703,7 +703,7 @@ describe('ffc-calendar-frontend.js — a closed day names itself (#2218)', () =>
 
 	it('draws the closed cell name, escaped', () => {
 		window.ffcCalendar.strings.closedCell = 'Encerrado <b>';
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		const html = options.getDayContent('2026-06-14', new Date(2026, 5, 14), false, true);
 		const $badge = window.$('<div>').html(html).find('.ffc-day-badge.ffc-badge-closed');
 		expect($badge.text()).toBe('Encerrado <b>');
@@ -714,11 +714,11 @@ describe('ffc-calendar-frontend.js — a closed day names itself (#2218)', () =>
 		const monday = new Date();
 		monday.setDate(monday.getDate() + ((8 - monday.getDay()) % 7 || 7));
 		const dateStr = monday.toISOString().slice(0, 10);
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		expect(options.getDayContent(dateStr, monday, false, false)).toBe('');
 
 		window.ffcCalendar.strings.availableCell = 'Livre <i>';
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		const $badge = window.$('<div>').html(options.getDayContent(dateStr, monday, false, false)).find('.ffc-badge-available');
 		expect($badge.text()).toBe('Livre <i>');
 		expect($badge.find('i').length).toBe(0);
@@ -731,7 +731,7 @@ describe('ffc-calendar-frontend.js — a closed day names itself (#2218)', () =>
 	it('draws nothing when the switch is off, and a holiday stays a holiday', () => {
 		window.ffcCalendar.strings.closedCell = 'Fechado';
 		window.ffcCalendar.strings.showClosedLabel = false;
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		expect(options.getDayContent('2026-06-14', new Date(2026, 5, 14), false, true)).toBe('');
 		expect(options.getDayContent('2026-06-15', new Date(2026, 5, 15), true, false)).toContain('ffc-badge-holiday');
 	});
@@ -744,7 +744,7 @@ describe('ffc-calendar-frontend.js — a closed day names itself (#2218)', () =>
 			workingDays: [1, 2, 3, 4, 5],
 			labels: { closedCell: 'Sem atendimento', showClosedLabel: true, bookings: 'sessões' },
 		});
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 
 		expect(options.getDayContent('2026-06-14', new Date(2026, 5, 14), false, true)).toContain('Sem atendimento');
 		expect(options.legendItems[1].label).toBe('Ocupado');
@@ -827,8 +827,8 @@ async function loadWithEvents() {
 		// Earlier loads' document-ready inits reach the same global mock.
 		masks.applyCpfRf.mockClear();
 	}
-	window.ffcCalendarFrontend.bindEvents();
-	return window.ffcCalendarFrontend;
+	window.FFC.CalendarFrontend.bindEvents();
+	return window.FFC.CalendarFrontend;
 }
 
 describe('ffc-calendar-frontend.js — delegated events', () => {
@@ -1032,18 +1032,19 @@ describe('ffc-calendar-frontend.js — delegated events', () => {
 
 	it('downloads the receipt from the manual button, straight away without a pre-flight', async () => {
 		await loadWithEvents();
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 		document.querySelector('.ffc-appointment-details').innerHTML =
 			'<div class="ffc-receipt-actions"><button class="ffc-download-receipt-btn">Get</button></div>';
 		const $btn = window.$('.ffc-download-receipt-btn');
 
 		$btn.trigger('click');
-		expect(window.ffcGeneratePDF).not.toHaveBeenCalled();
+		expect(window.FFC.PdfGenerator.generatePDF).not.toHaveBeenCalled();
 
 		$btn.data('pdfData', { html: '<p>r</p>' }).data('appointmentId', 9);
 		$btn.trigger('click');
-		expect(window.ffcGeneratePDF).toHaveBeenCalledWith({ html: '<p>r</p>' }, 'appointment_receipt.pdf');
-		delete window.ffcGeneratePDF;
+		expect(window.FFC.PdfGenerator.generatePDF).toHaveBeenCalledWith({ html: '<p>r</p>' }, 'appointment_receipt.pdf');
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 	});
 });
 
@@ -1053,7 +1054,8 @@ describe('ffc-calendar-frontend.js — downloadReceipt and the pre-flight (#2040
 		installGlobals();
 		document.body.innerHTML = '<div class="ffc-receipt-actions"></div>';
 		loadScript('assets/js/ffc-calendar-frontend.js');
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 	});
 
 	it('hands the download to the pre-flight, which runs it with the receipt filename', () => {
@@ -1062,9 +1064,9 @@ describe('ffc-calendar-frontend.js — downloadReceipt and the pre-flight (#2040
 		window.ffcCalendar.preflight = { browserCheck: true, strings: { title: 'Switch browser' } };
 		const $actions = window.$('.ffc-receipt-actions');
 
-		window.ffcCalendarFrontend.downloadReceipt($actions, { filename: 'r-9.pdf' }, 9);
+		window.FFC.CalendarFrontend.downloadReceipt($actions, { filename: 'r-9.pdf' }, 9);
 
-		expect(window.ffcGeneratePDF).not.toHaveBeenCalled();
+		expect(window.FFC.PdfGenerator.generatePDF).not.toHaveBeenCalled();
 		expect(beforeDownload).toHaveBeenCalledTimes(1);
 		const args = beforeDownload.mock.calls[0][0];
 		expect(args.wrapper).toBe($actions);
@@ -1074,14 +1076,14 @@ describe('ffc-calendar-frontend.js — downloadReceipt and the pre-flight (#2040
 		expect(args.strings).toEqual({ title: 'Switch browser' });
 
 		args.go();
-		expect(window.ffcGeneratePDF).toHaveBeenCalledWith({ filename: 'r-9.pdf' }, 'r-9.pdf');
+		expect(window.FFC.PdfGenerator.generatePDF).toHaveBeenCalledWith({ filename: 'r-9.pdf' }, 'r-9.pdf');
 	});
 
 	it('passes an empty pre-flight config when the page localised none', () => {
 		const beforeDownload = vi.fn();
 		window.FFC.Preflight = { beforeDownload };
 
-		window.ffcCalendarFrontend.downloadReceipt(window.$('.ffc-receipt-actions'), {}, 3);
+		window.FFC.CalendarFrontend.downloadReceipt(window.$('.ffc-receipt-actions'), {}, 3);
 
 		expect(beforeDownload.mock.calls[0][0].browserCheck).toBeUndefined();
 		expect(beforeDownload.mock.calls[0][0].strings).toBeUndefined();
@@ -1114,7 +1116,7 @@ describe('ffc-calendar-frontend.js — showConfirmation details', () => {
 		};
 		document.body.innerHTML = MODAL_FIXTURE;
 		loadScript('assets/js/ffc-calendar-frontend.js');
-		const ctl = window.ffcCalendarFrontend;
+		const ctl = window.FFC.CalendarFrontend;
 		ctl.selectedDate = '2026-05-20';
 		ctl.selectedTime = '09:00';
 	});
@@ -1125,7 +1127,7 @@ describe('ffc-calendar-frontend.js — showConfirmation details', () => {
 
 	it('escapes the visitor name and the validation code, and prints the code block', () => {
 		document.getElementById('ffc-booking-name').value = '<img src=x onerror="1">&\'';
-		window.ffcCalendarFrontend.showConfirmation({ validation_code: '<b>AB-12</b>' });
+		window.FFC.CalendarFrontend.showConfirmation({ validation_code: '<b>AB-12</b>' });
 
 		expect(details().querySelector('img')).toBeNull();
 		expect(details().textContent).toContain('Name: <img src=x onerror="1">&\'');
@@ -1140,7 +1142,7 @@ describe('ffc-calendar-frontend.js — showConfirmation details', () => {
 	});
 
 	it('names the status: waitlisted wins over approval, approval over confirmed', () => {
-		const ctl = window.ffcCalendarFrontend;
+		const ctl = window.FFC.CalendarFrontend;
 		ctl.showConfirmation({ waitlisted: true, requires_approval: true });
 		expect(details().textContent).toContain('Status: On waitlist');
 
@@ -1153,7 +1155,7 @@ describe('ffc-calendar-frontend.js — showConfirmation details', () => {
 		window.$('#ffc-self-scheduling-modal').show();
 		document.body.style.overflow = 'hidden';
 
-		window.ffcCalendarFrontend.showConfirmation({});
+		window.FFC.CalendarFrontend.showConfirmation({});
 
 		expect(display('#ffc-self-scheduling-modal')).toBe('none');
 		expect(document.body.style.overflow).toBe('');
@@ -1168,15 +1170,16 @@ describe('ffc-calendar-frontend.js — showConfirmation details', () => {
 	it('downloads the receipt by itself half a second after confirming', () => {
 		vi.useFakeTimers();
 		try {
-			window.ffcGeneratePDF = vi.fn();
-			window.ffcCalendarFrontend.showConfirmation({ pdf_data: { filename: 'rcpt.pdf' }, appointment_id: 5 });
-			expect(window.ffcGeneratePDF).not.toHaveBeenCalled();
+			window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
+			window.FFC.CalendarFrontend.showConfirmation({ pdf_data: { filename: 'rcpt.pdf' }, appointment_id: 5 });
+			expect(window.FFC.PdfGenerator.generatePDF).not.toHaveBeenCalled();
 			vi.advanceTimersByTime(500);
-			expect(window.ffcGeneratePDF).toHaveBeenCalledWith({ filename: 'rcpt.pdf' }, 'rcpt.pdf');
+			expect(window.FFC.PdfGenerator.generatePDF).toHaveBeenCalledWith({ filename: 'rcpt.pdf' }, 'rcpt.pdf');
 			expect(window.$('.ffc-download-receipt-btn').data('appointmentId')).toBe(5);
 		} finally {
 			vi.useRealTimers();
-			delete window.ffcGeneratePDF;
+			if (window.FFC) { delete window.FFC.PdfGenerator; }
 		}
 	});
 });
@@ -1213,7 +1216,7 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 		document.querySelector('.ffc-form-messages').innerHTML = '<p>keep</p>';
 		$btn().data('submitting', true);
 
-		window.ffcCalendarFrontend.submitBooking($form());
+		window.FFC.CalendarFrontend.submitBooking($form());
 
 		expect(window.FFC.request).not.toHaveBeenCalled();
 		expect(message()).toBe('keep');
@@ -1222,7 +1225,7 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 	it('does not send an invalid form', () => {
 		document.getElementById('ffc-booking-name').value = '';
 
-		window.ffcCalendarFrontend.submitBooking($form());
+		window.FFC.CalendarFrontend.submitBooking($form());
 
 		expect(window.FFC.request).not.toHaveBeenCalled();
 		expect(window.FFC.fieldMessage).toHaveBeenCalledWith(document.getElementById('ffc-booking-name'), 'error', 'Required.');
@@ -1231,12 +1234,12 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 	});
 
 	it('still submits, unconfirmed, when the override check itself fails', async () => {
-		window.ffcCalendarFrontend.config = { canBypass: true };
+		window.FFC.CalendarFrontend.config = { canBypass: true };
 		window.FFC.request
 			.mockRejectedValueOnce(new Error('network'))
 			.mockReturnValueOnce(new Promise(() => {}));
 
-		window.ffcCalendarFrontend.submitBooking($form());
+		window.FFC.CalendarFrontend.submitBooking($form());
 		await flushPromises();
 
 		expect(window.FFC.request).toHaveBeenCalledTimes(2);
@@ -1245,7 +1248,7 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 	});
 
 	it('shows the confirmation on success and clears the in-flight flag', async () => {
-		const ctl = window.ffcCalendarFrontend;
+		const ctl = window.FFC.CalendarFrontend;
 		const show = vi.spyOn(ctl, 'showConfirmation').mockImplementation(() => {});
 		window.FFC.request.mockResolvedValueOnce({ appointment_id: 3 });
 		$btn().data('submitting', true);
@@ -1259,7 +1262,7 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 	});
 
 	it('refreshes the captcha and asks again when the server wants the override confirmed', async () => {
-		const ctl = window.ffcCalendarFrontend;
+		const ctl = window.FFC.CalendarFrontend;
 		window.FFC.overrideConfirm = vi.fn().mockResolvedValue(false);
 		const data = { code: 'override_confirmation_required', refresh_captcha: true, new_hash: 'h2', reasons: [{ code: 'closed' }] };
 		window.FFC.request.mockRejectedValueOnce(serverError(data));
@@ -1281,7 +1284,7 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 		window.FFC.overrideConfirm = vi.fn().mockReturnValue(new Promise(() => {}));
 		window.FFC.request.mockRejectedValueOnce(serverError({ code: 'override_confirmation_required' }));
 
-		window.ffcCalendarFrontend.sendBooking($form(), false);
+		window.FFC.CalendarFrontend.sendBooking($form(), false);
 		await flushPromises();
 
 		expect(refreshCaptcha).not.toHaveBeenCalled();
@@ -1295,7 +1298,7 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 			serverError({ code: 'override_confirmation_required', refresh_captcha: true }, 'Slot taken.')
 		);
 
-		window.ffcCalendarFrontend.sendBooking($form(), true);
+		window.FFC.CalendarFrontend.sendBooking($form(), true);
 		await flushPromises();
 
 		expect(window.FFC.request.mock.calls[0][1]).toContain('confirm_override=1');
@@ -1309,7 +1312,7 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 	it('falls back to the generic error for a server error without a message', async () => {
 		window.FFC.request.mockRejectedValueOnce(serverError({ code: 'x' }));
 
-		window.ffcCalendarFrontend.sendBooking($form(), false);
+		window.FFC.CalendarFrontend.sendBooking($form(), false);
 		await flushPromises();
 
 		expect(refreshCaptcha).not.toHaveBeenCalled();
@@ -1324,7 +1327,7 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 	])('names %s', async (_label, err, expected) => {
 		window.FFC.request.mockRejectedValueOnce(err);
 
-		window.ffcCalendarFrontend.sendBooking($form(), false);
+		window.FFC.CalendarFrontend.sendBooking($form(), false);
 		await flushPromises();
 
 		expect(message()).toBe(expected);
@@ -1339,12 +1342,12 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 			.mockRejectedValueOnce({ xhr: { statusText: 'timeout' } })
 			.mockRejectedValueOnce({ xhr: { status: 0 } });
 
-		window.ffcCalendarFrontend.sendBooking($form(), false);
+		window.FFC.CalendarFrontend.sendBooking($form(), false);
 		await flushPromises();
 		expect(message()).toBe('Connection timeout. Please try again.');
 		expect($btn().text()).toBe('Book Appointment');
 
-		window.ffcCalendarFrontend.sendBooking($form(), false);
+		window.FFC.CalendarFrontend.sendBooking($form(), false);
 		await flushPromises();
 		expect(message()).toBe('Network error. Please check your connection and try again.');
 	});
@@ -1361,7 +1364,7 @@ describe('ffc-calendar-frontend.js — loadTimeSlots without a slot list', () =>
 	it('says there are no slots when the payload carries none', async () => {
 		window.FFC.request.mockResolvedValue({});
 
-		window.ffcCalendarFrontend.loadTimeSlots(7, '2026-05-21');
+		window.FFC.CalendarFrontend.loadTimeSlots(7, '2026-05-21');
 		expect(document.querySelector('.ffc-modal-title').textContent).toBe('Available Times — 21 May 2026');
 		await flushPromises();
 
@@ -1424,16 +1427,16 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 
 	it('builds nothing without a config tag, or with a config that is not JSON', () => {
 		document.getElementById('ffc-calendar-config-7').textContent = '{not json';
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		expect(instances).toHaveLength(0);
 
 		document.getElementById('ffc-calendar-config-7').remove();
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		expect(instances).toHaveLength(0);
 	});
 
 	it('disables the non-working weekdays, defaults the window to 30 days and stores the instance', () => {
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 
 		expect(instances).toHaveLength(1);
 		expect(options.disabledDays).toEqual([0, 6]);
@@ -1443,7 +1446,7 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 		expect(ymd(options.maxDate)).toBe(ymd(expectedMax));
 		expect(options.maxDate.getHours()).toBe(23);
 		expect(window.$('#ffc-calendar-container-7').data('calendar')).toBe(instances[0]);
-		expect(window.ffcCalendarFrontend.config.calendarId).toBe(7);
+		expect(window.FFC.CalendarFrontend.config.calendarId).toBe(7);
 	});
 
 	it('pushes the first bookable day out by the minimum notice', () => {
@@ -1452,14 +1455,14 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 		expected.setHours(expected.getHours() + 48);
 		expected.setHours(0, 0, 0, 0);
 
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 
 		expect(options.minDate.getTime()).toBe(expected.getTime());
 	});
 
 	it('in custom mode disables no weekday and extends the range to the last configured date (#941)', () => {
 		setConfig({ calendarId: 7, workingDays: [1], scheduleType: 'custom', enabledDates: ['2026-12-01', '2027-03-15'] });
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 
 		expect(options.disabledDays).toEqual([]);
 		expect(options.enabledDates).toEqual(['2026-12-01', '2027-03-15']);
@@ -1468,7 +1471,7 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 
 	it('keeps the default range when the last custom date cannot be read', () => {
 		setConfig({ calendarId: 7, workingDays: [1], scheduleType: 'custom', enabledDates: ['not-a-date'] });
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 
 		const expectedMax = new Date();
 		expectedMax.setDate(expectedMax.getDate() + 30);
@@ -1477,7 +1480,7 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 
 	it('prints the calendar title, escaped, in the filters area', () => {
 		setConfig({ calendarId: 7, workingDays: [1], calendarTitle: 'Room <b>A</b>' });
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 
 		expect(options.showFilters).toBe(true);
 		const title = document.querySelector('#ffc-calendar-container-7 .ffc-calendar-filters .ffc-calendar-title');
@@ -1486,8 +1489,8 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 	});
 
 	it('opens the slots for a clicked day', () => {
-		window.ffcCalendarFrontend.initCalendarCore();
-		const load = vi.spyOn(window.ffcCalendarFrontend, 'loadTimeSlots').mockImplementation(() => {});
+		window.FFC.CalendarFrontend.initCalendarCore();
+		const load = vi.spyOn(window.FFC.CalendarFrontend, 'loadTimeSlots').mockImplementation(() => {});
 
 		options.onDayClick('2026-06-10', null);
 
@@ -1496,7 +1499,7 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 	});
 
 	it('marks a working day in the window as available, and not a weekend or a past day', () => {
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		const day = nextWeekday();
 		const sunday = new Date(day);
 		while (sunday.getDay() !== 0) {
@@ -1511,7 +1514,7 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 
 	it('fetches the month, then draws booking counts and holidays and refreshes', async () => {
 		window.ffcCalendar.strings.closedDateKinds = { optional: { label: 'Optional holiday', short: 'Opt.' } };
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		const day = nextWeekday();
 		const holiday = new Date(day);
 		holiday.setDate(holiday.getDate() + 7);
@@ -1555,7 +1558,7 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 
 	it('uses the calendar labels for the counts', async () => {
 		setConfig({ calendarId: 7, workingDays: [1], labels: { booking: 'sessão', bookings: 'sessões' } });
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		window.FFC.request.mockResolvedValueOnce({ counts: { '2026-06-10': 1, '2026-06-11': 3 } });
 
 		options.onMonthChange(2026, 6);
@@ -1566,7 +1569,7 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 	});
 
 	it('drops a stale month answer and still refreshes when the fetch fails', async () => {
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		const first = deferred();
 		const second = deferred();
 		window.FFC.request.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
@@ -1624,7 +1627,7 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 	});
 
 	it('names the month and lists the days with free places and the holidays, in date order', () => {
-		window.ffcCalendarFrontend.renderPanel(
+		window.FFC.CalendarFrontend.renderPanel(
 			2032,
 			3,
 			{ days: { '2032-03-15': { free: 1, slots: 1 }, '2032-03-08': { free: 3, slots: 2 } }, mine: [] },
@@ -1642,7 +1645,7 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 	});
 
 	it("shows the visitor's own bookings first, with their status", () => {
-		window.ffcCalendarFrontend.renderPanel(
+		window.FFC.CalendarFrontend.renderPanel(
 			2032,
 			3,
 			{ days: {}, mine: [{ date: '2032-03-08', start: '09:00', end: '09:30', status: 'pending' }] },
@@ -1670,7 +1673,7 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 		it('collapses the ones before today, closed, and marks today', () => {
 			vi.useFakeTimers({ toFake: ['Date'] });
 			vi.setSystemTime(new Date(2032, 2, 8, 12, 0, 0));
-			window.ffcCalendarFrontend.renderPanel(2032, 3, { days: { '2032-03-08': { free: 2, slots: 2 } }, mine: mine }, {}, s());
+			window.FFC.CalendarFrontend.renderPanel(2032, 3, { days: { '2032-03-08': { free: 2, slots: 2 } }, mine: mine }, {}, s());
 
 			const group = document.querySelector('#ffc-event-list-content > details.ffc-past-days');
 			expect(group).not.toBeNull();
@@ -1688,7 +1691,7 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 		it('leaves a past month open', () => {
 			vi.useFakeTimers({ toFake: ['Date'] });
 			vi.setSystemTime(new Date(2032, 4, 8, 12, 0, 0));
-			window.ffcCalendarFrontend.renderPanel(2032, 3, { days: {}, mine: mine }, {}, s());
+			window.FFC.CalendarFrontend.renderPanel(2032, 3, { days: {}, mine: mine }, {}, s());
 
 			expect(document.querySelector('.ffc-past-days')).toBeNull();
 			expect(document.querySelectorAll('#ffc-event-list-content > .ffc-event-list-mine').length).toBe(3);
@@ -1697,7 +1700,7 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 		it('leaves a future month open', () => {
 			vi.useFakeTimers({ toFake: ['Date'] });
 			vi.setSystemTime(new Date(2032, 0, 8, 12, 0, 0));
-			window.ffcCalendarFrontend.renderPanel(2032, 3, { days: {}, mine: mine }, {}, s());
+			window.FFC.CalendarFrontend.renderPanel(2032, 3, { days: {}, mine: mine }, {}, s());
 
 			expect(document.querySelector('.ffc-past-days')).toBeNull();
 			expect(document.querySelector('.ffc-event-list-today')).toBeNull();
@@ -1705,7 +1708,7 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 	});
 
 	it('says so when the month has nothing to list', () => {
-		window.ffcCalendarFrontend.renderPanel(2032, 3, null, {}, strings());
+		window.FFC.CalendarFrontend.renderPanel(2032, 3, null, {}, strings());
 
 		expect(items()).toEqual(['Nenhuma vaga.']);
 	});
@@ -1726,7 +1729,7 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 		document.body.innerHTML = panelHtml +
 			'<div id="ffc-calendar-container-7"></div>' +
 			'<script type="application/json" id="ffc-calendar-config-7">{"calendarId":7,"workingDays":[1],"showPanel":true}</script>';
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 
 		options.onMonthChange(2032, 3);
 		await Promise.resolve();
@@ -1735,9 +1738,9 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 		expect(document.querySelector('#ffc-event-list-panel h3').textContent).toContain('March 2032');
 		expect(document.querySelectorAll('#ffc-event-list-content .ffc-event-list-free').length).toBe(1);
 
-		const spy = vi.spyOn(window.ffcCalendarFrontend, 'renderPanel');
+		const spy = vi.spyOn(window.FFC.CalendarFrontend, 'renderPanel');
 		document.getElementById('ffc-calendar-config-7').textContent = '{"calendarId":7,"workingDays":[1]}';
-		window.ffcCalendarFrontend.initCalendarCore();
+		window.FFC.CalendarFrontend.initCalendarCore();
 		options.onMonthChange(2032, 4);
 		await Promise.resolve();
 		await Promise.resolve();
@@ -1788,7 +1791,7 @@ describe('ffc-calendar-frontend.js — the session step (#2405)', () => {
 			],
 		});
 
-		window.ffcCalendarFrontend.loadTimeSlots(7, '2032-03-08');
+		window.FFC.CalendarFrontend.loadTimeSlots(7, '2032-03-08');
 		await settle();
 
 		const choices = document.querySelectorAll('#ffc-session-step .ffc-session-choice');
@@ -1803,7 +1806,7 @@ describe('ffc-calendar-frontend.js — the session step (#2405)', () => {
 
 	it('loads the chosen session times, with a way back, and books in it', async () => {
 		window.FFC.request.mockResolvedValueOnce({ sessions: [{ id: 4, name: 'Room A', free: 1, slots: 1 }] });
-		window.ffcCalendarFrontend.loadTimeSlots(7, '2032-03-08');
+		window.FFC.CalendarFrontend.loadTimeSlots(7, '2032-03-08');
 		await settle();
 
 		window.FFC.request.mockResolvedValueOnce({ slots: [{ time: '09:00', display: '09:00', available: 1, total: 1 }] });
@@ -1815,21 +1818,21 @@ describe('ffc-calendar-frontend.js — the session step (#2405)', () => {
 		expect(document.querySelector('#ffc-session-step').textContent).toContain('Session: Room A');
 		expect(document.querySelector('#ffc-session-step .ffc-session-back')).not.toBeNull();
 
-		window.ffcCalendarFrontend.selectedTime = '09:00';
-		window.ffcCalendarFrontend.showBookingForm();
+		window.FFC.CalendarFrontend.selectedTime = '09:00';
+		window.FFC.CalendarFrontend.showBookingForm();
 		expect(document.getElementById('ffc-form-session').value).toBe('4');
 
 		window.FFC.request.mockResolvedValueOnce({ sessions: [{ id: 4, name: 'Room A', free: 1, slots: 1 }] });
 		document.querySelector('.ffc-session-back').click();
 		await settle();
 		expect(window.FFC.request.mock.calls[2][1]).toEqual({ calendar_id: 7, date: '2032-03-08' });
-		expect(window.ffcCalendarFrontend.selectedSession).toBeNull();
+		expect(window.FFC.CalendarFrontend.selectedSession).toBeNull();
 	});
 
 	it('names the step with the calendar\'s own word for a session (#2413)', async () => {
-		window.ffcCalendarFrontend.config = { labels: { chooseSession: 'Rooms', changeSession: 'Rooms', session: 'Room' } };
+		window.FFC.CalendarFrontend.config = { labels: { chooseSession: 'Rooms', changeSession: 'Rooms', session: 'Room' } };
 		window.FFC.request.mockResolvedValueOnce({ sessions: [{ id: 4, name: 'Room A', free: 1, slots: 1 }] });
-		window.ffcCalendarFrontend.loadTimeSlots(7, '2032-03-08');
+		window.FFC.CalendarFrontend.loadTimeSlots(7, '2032-03-08');
 		await settle();
 		expect(document.querySelector('#ffc-session-step .ffc-session-step-title').textContent).toBe('Rooms');
 
@@ -1838,16 +1841,16 @@ describe('ffc-calendar-frontend.js — the session step (#2405)', () => {
 		await settle();
 		expect(document.querySelector('#ffc-session-step').textContent).toContain('Room: Room A');
 		expect(document.querySelector('#ffc-session-step .ffc-session-back').textContent).toContain('Rooms');
-		window.ffcCalendarFrontend.config = undefined;
+		window.FFC.CalendarFrontend.config = undefined;
 	});
 
 	it('leaves a calendar without sessions as it was', async () => {
 		window.FFC.request.mockResolvedValue({ slots: [{ time: '09:00', display: '09:00', available: 1, total: 1 }] });
 
-		window.ffcCalendarFrontend.loadTimeSlots(7, '2032-03-08');
+		window.FFC.CalendarFrontend.loadTimeSlots(7, '2032-03-08');
 		await settle();
-		window.ffcCalendarFrontend.selectedTime = '09:00';
-		window.ffcCalendarFrontend.showBookingForm();
+		window.FFC.CalendarFrontend.selectedTime = '09:00';
+		window.FFC.CalendarFrontend.showBookingForm();
 
 		expect(document.getElementById('ffc-session-step').hidden).toBe(true);
 		expect(document.getElementById('ffc-form-session').value).toBe('');
@@ -1864,7 +1867,7 @@ describe('ffc-calendar-frontend.js — the panel with sessions (#2405)', () => {
 
 	it("lists each session's places and names the visitor's session", () => {
 		const strings = Object.assign({}, window.ffcCalendar.strings, { panelFreeMany: '%d free', panelFreeOne: '1 free', panelTimesMany: '%d times', panelTimesOne: '1 time', sessionFull: 'Full', confirmed: 'Confirmed' });
-		window.ffcCalendarFrontend.renderPanel(2032, 3, {
+		window.FFC.CalendarFrontend.renderPanel(2032, 3, {
 			days: { '2032-03-08': { free: 3, slots: 2, sessions: [{ name: 'Room A', free: 3, slots: 2 }, { name: 'Room B', free: 0, slots: 0 }] } },
 			mine: [{ date: '2032-03-08', start: '09:00', end: '09:30', status: 'confirmed', session: 'Room A' }],
 		}, {}, strings);

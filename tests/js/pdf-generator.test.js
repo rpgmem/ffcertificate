@@ -1,6 +1,6 @@
 // Tests for `assets/js/ffc-pdf-generator.js`.
 //
-// The file exposes `window.ffcGeneratePDF` and `window.ffcPdfGenerator`.
+// The file exposes `window.FFC.PdfGenerator.generatePDF` and `window.FFC.PdfGenerator`.
 // Full PDF generation pulls in html2canvas + jsPDF and a long async
 // chain that's out of scope here; we cover the load-time contract and
 // the library-availability guard.
@@ -12,8 +12,7 @@ loadScript('assets/js/ffc-core.js');
 
 function reset() {
 	document.body.innerHTML = '';
-	delete window.ffcGeneratePDF;
-	delete window.ffcPdfGenerator;
+	if (window.FFC) { delete window.FFC.PdfGenerator; }
 	delete window.html2canvas;
 	delete window.jspdf;
 	delete window.ffcAjax;
@@ -24,18 +23,15 @@ function reset() {
 describe('ffc-pdf-generator.js — public API', () => {
 	beforeEach(reset);
 
-	it('exposes ffcGeneratePDF and ffcPdfGenerator on the window', () => {
+	it('exposes FFC.PdfGenerator and nothing else on the window (#2996)', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
-		expect(typeof window.ffcGeneratePDF).toBe('function');
-		expect(typeof window.ffcPdfGenerator).toBe('object');
-		expect(typeof window.ffcPdfGenerator.generatePDF).toBe('function');
-		expect(typeof window.ffcPdfGenerator.checkLibraries).toBe('function');
-	});
-
-	it('ffcPdfGenerator.generatePDF and window.ffcGeneratePDF are the same function', () => {
-		loadScript('assets/js/ffc-pdf-generator.js');
-		expect(window.ffcPdfGenerator.generatePDF).toBe(window.ffcGeneratePDF);
+		expect(typeof window.FFC.PdfGenerator.generatePDF).toBe('function');
+		expect(typeof window.FFC.PdfGenerator.checkLibraries).toBe('function');
+		expect(typeof window.FFC.PdfGenerator.load).toBe('function');
+		expect(window.ffcGeneratePDF).toBeUndefined();
+		expect(window.ffcPdfGenerator).toBeUndefined();
+		expect(window.__ffcPdfOverlayReturnFocus).toBeUndefined();
 	});
 });
 
@@ -46,7 +42,7 @@ describe('ffc-pdf-generator.js — checkLibraries()', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 		const err = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		const ok = window.ffcPdfGenerator.checkLibraries();
+		const ok = window.FFC.PdfGenerator.checkLibraries();
 
 		expect(ok).toBe(false);
 		expect(err).toHaveBeenCalledWith(expect.stringContaining('html2canvas'));
@@ -58,7 +54,7 @@ describe('ffc-pdf-generator.js — checkLibraries()', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 		const err = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		const ok = window.ffcPdfGenerator.checkLibraries();
+		const ok = window.FFC.PdfGenerator.checkLibraries();
 
 		expect(ok).toBe(false);
 		expect(err).toHaveBeenCalledWith(expect.stringContaining('jsPDF'));
@@ -70,7 +66,7 @@ describe('ffc-pdf-generator.js — checkLibraries()', () => {
 		window.jspdf = { jsPDF: function () {} };
 		loadScript('assets/js/ffc-pdf-generator.js');
 
-		expect(window.ffcPdfGenerator.checkLibraries()).toBe(true);
+		expect(window.FFC.PdfGenerator.checkLibraries()).toBe(true);
 	});
 });
 
@@ -81,7 +77,7 @@ describe('ffc-pdf-generator.js — generateAndDownloadPDF guard', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 		const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		const result = window.ffcGeneratePDF({ html: '<p>hi</p>' }, 'doc.pdf');
+		const result = window.FFC.PdfGenerator.generatePDF({ html: '<p>hi</p>' }, 'doc.pdf');
 
 		expect(result).toBeUndefined();
 		// 6.6.2 Sprint 3: overlay opens + error panel paints (no native alert).
@@ -103,7 +99,7 @@ describe('ffc-pdf-generator.js — generateAndDownloadPDF guard', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		window.ffcGeneratePDF({}, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({}, 'x.pdf');
 
 		expect(document.querySelector('#ffc-pdf-overlay').textContent).toContain(
 			'Erro: bibliotecas PDF indisponíveis.'
@@ -181,7 +177,7 @@ describe('ffc-pdf-generator.js — desktop fallback link (Sprint 2)', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>cert</p>', orientation: 'landscape' }, 'cert.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>', orientation: 'landscape' }, 'cert.pdf');
 		// Advance past minDisplayTime (800ms) + the inner 300ms gate +
 		// html2canvas microtask flush, but stop short of the 6000ms
 		// hideOverlay() auto-dismiss that would tear down the link.
@@ -216,7 +212,7 @@ describe('ffc-pdf-generator.js — desktop fallback link (Sprint 2)', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>cert</p>', bg_image: 'https://x.test/a.png" onerror="window.__ffcPdfXss=1' }, 'cert.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>', bg_image: 'https://x.test/a.png" onerror="window.__ffcPdfXss=1' }, 'cert.pdf');
 		// jsdom never loads the image, so the 10 s image wait has to run out.
 		await vi.advanceTimersByTimeAsync(12000);
 		vi.useRealTimers();
@@ -244,7 +240,7 @@ describe('ffc-pdf-generator.js — desktop fallback link (Sprint 2)', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>cert</p>', orientation: 'landscape' }, 'cert.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>', orientation: 'landscape' }, 'cert.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		vi.useRealTimers();
 
@@ -275,7 +271,7 @@ describe('ffc-pdf-generator.js — desktop fallback link (Sprint 2)', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>cert</p>' }, 'cert.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>' }, 'cert.pdf');
 		await vi.runAllTimersAsync();
 		vi.useRealTimers();
 
@@ -382,7 +378,7 @@ describe('ffc-pdf-generator.js — actionable error panel (Sprint 3)', () => {
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>cert</p>' }, 'cert.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>' }, 'cert.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		vi.useRealTimers();
 
@@ -408,7 +404,7 @@ describe('ffc-pdf-generator.js — actionable error panel (Sprint 3)', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>cert</p>' }, 'cert.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>' }, 'cert.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		vi.useRealTimers();
 
@@ -435,7 +431,7 @@ describe('ffc-pdf-generator.js — actionable error panel (Sprint 3)', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>cert</p>' }, 'cert.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>' }, 'cert.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		vi.useRealTimers();
 
@@ -451,7 +447,7 @@ describe('ffc-pdf-generator.js — actionable error panel (Sprint 3)', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>cert</p>' }, 'cert.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>' }, 'cert.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 
 		// First failure → retry button present.
@@ -475,7 +471,7 @@ describe('ffc-pdf-generator.js — actionable error panel (Sprint 3)', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		window.ffcGeneratePDF({}, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({}, 'x.pdf');
 		expect(document.querySelector('#ffc-pdf-overlay')).not.toBeNull();
 
 		const close = document.querySelector('.ffc-pdf-error-close');
@@ -534,8 +530,8 @@ describe('ffc-pdf-generator.js — load()', () => {
 		const urls = serveScripts('ok');
 		loadScript('assets/js/ffc-pdf-generator.js');
 
-		const first = window.ffcPdfGenerator.load();
-		const second = window.ffcPdfGenerator.load();
+		const first = window.FFC.PdfGenerator.load();
+		const second = window.FFC.PdfGenerator.load();
 
 		expect(await first).toBe(true);
 		expect(await second).toBe(true);
@@ -549,7 +545,7 @@ describe('ffc-pdf-generator.js — load()', () => {
 		const urls = serveScripts('ok');
 		loadScript('assets/js/ffc-pdf-generator.js');
 
-		expect(await window.ffcPdfGenerator.load()).toBe(true);
+		expect(await window.FFC.PdfGenerator.load()).toBe(true);
 		expect(urls).toEqual([]);
 	});
 
@@ -558,8 +554,8 @@ describe('ffc-pdf-generator.js — load()', () => {
 		const urls = serveScripts('fail');
 		loadScript('assets/js/ffc-pdf-generator.js');
 
-		expect(await window.ffcPdfGenerator.load()).toBe(false);
-		expect(await window.ffcPdfGenerator.load()).toBe(false);
+		expect(await window.FFC.PdfGenerator.load()).toBe(false);
+		expect(await window.FFC.PdfGenerator.load()).toBe(false);
 		expect(urls).toHaveLength(4);
 	});
 
@@ -570,7 +566,7 @@ describe('ffc-pdf-generator.js — load()', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>hi</p>' }, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>hi</p>' }, 'x.pdf');
 
 		// The overlay opens at once; no "libraries failed" error.
 		expect(document.querySelector('#ffc-pdf-overlay')).not.toBeNull();
@@ -586,7 +582,7 @@ describe('ffc-pdf-generator.js — load()', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>hi</p>' }, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>hi</p>' }, 'x.pdf');
 		await vi.advanceTimersByTimeAsync(5);
 
 		expect(document.querySelector('#ffc-pdf-overlay').textContent).toMatch(/PDF libraries/i);
@@ -691,7 +687,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>', orientation: 'portrait', bg_color: '#123456' });
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>', orientation: 'portrait', bg_color: '#123456' });
 		const wrapper = document.querySelector('.ffc-pdf-temp-container .ffc-pdf-wrapper');
 		expect(wrapper.getAttribute('style')).toContain('background-color:#123456;');
 		expect(document.querySelector('.ffc-pdf-temp-container').style.width).toBe('794px');
@@ -725,7 +721,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' });
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' });
 		await vi.advanceTimersByTimeAsync(2000);
 
 		expect(prepared).toHaveLength(1);
@@ -747,7 +743,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(document.querySelector('a.ffc-pdf-desktop-fallback').getAttribute('href')).toBe('blob:fake-url');
 
@@ -768,7 +764,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(revoke).not.toHaveBeenCalled();
 
@@ -781,7 +777,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(document.querySelector('a.ffc-pdf-desktop-fallback')).not.toBeNull();
 
@@ -801,7 +797,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 
 		expect(libs.calls[0].scale).toBe(1.5);
@@ -816,7 +812,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 
 		expect(overlay().querySelector('h3').textContent).toBe('Salvo em Downloads.');
@@ -830,7 +826,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		expect(window.open).toHaveBeenCalledWith('about:blank', '_blank');
 		expect(tab.document.title).toBe('Generating your certificate…');
 		expect(tab.document.body.innerHTML).toContain('Please do not close this tab.');
@@ -851,7 +847,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		expect(tab.document.title).toBe('Gerando…');
 		expect(tab.document.body.innerHTML).toBe('<h2 style="font-weight:600;margin:0 0 12px">Gerando…</h2><p>Aguarde.</p>');
 		// This first generation is not followed; its pending steps go with the fake clock.
@@ -863,7 +859,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		window.open.mockReturnValue(throwing);
 		loadScript('assets/js/ffc-pdf-generator.js');
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		// The tab still works as the target.
 		expect(throwing.location.href).toBe('blob:fake-url');
@@ -876,7 +872,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' });
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' });
 		await vi.advanceTimersByTimeAsync(2000);
 
 		const cta = document.querySelector('a.ffc-pdf-fallback-btn');
@@ -909,7 +905,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'mine.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'mine.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 
 		const cta = document.querySelector('a.ffc-pdf-fallback-btn');
@@ -925,7 +921,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 
 		expect(document.querySelector('a.ffc-pdf-fallback-btn')).not.toBeNull();
@@ -939,7 +935,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 
 		expect(tab.close).toHaveBeenCalledTimes(1);
@@ -954,7 +950,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 
 		expect(tab.close).toHaveBeenCalled();
@@ -977,7 +973,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 
 		expect(overlay().textContent).toContain('cross-origin restriction');
@@ -989,7 +985,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(libs.calls).toHaveLength(1);
 
@@ -1002,7 +998,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		reset();
 		install('blank');
 		loadScript('assets/js/ffc-pdf-generator.js');
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'b.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'b.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(overlay().textContent).toContain('The certificate came out blank');
 		expect(overlay().textContent).toContain("Couldn't generate the certificate");
@@ -1019,7 +1015,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		document.querySelector('.ffc-pdf-temp-container .ffc-pdf-wrapper').remove();
 		await vi.advanceTimersByTimeAsync(2000);
 
@@ -1041,7 +1037,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		overlay().remove();
 		await vi.advanceTimersByTimeAsync(2000);
 
@@ -1056,7 +1052,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<img src="https://x.test/logo.png"><img src="https://x.test/seal.png">' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<img src="https://x.test/logo.png"><img src="https://x.test/seal.png">' }, 'a.pdf');
 		const imgs = document.querySelectorAll('.ffc-pdf-temp-container img');
 		expect(imgs[0].getAttribute('data-ffc-original-src')).toBe('https://x.test/logo.png');
 		expect(imgs[0].getAttribute('loading')).toBe('eager');
@@ -1082,7 +1078,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		try {
 			loadScript('assets/js/ffc-pdf-generator.js');
 			vi.useFakeTimers();
-			window.ffcGeneratePDF({ html: '<img src="data:image/png;base64,AAA"><img src="data:image/png;base64,BBB">' }, 'a.pdf');
+			window.FFC.PdfGenerator.generatePDF({ html: '<img src="data:image/png;base64,AAA"><img src="data:image/png;base64,BBB">' }, 'a.pdf');
 			await vi.advanceTimersByTimeAsync(2000);
 
 			expect(decode).toHaveBeenCalledTimes(2);
@@ -1099,7 +1095,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<img src="data:image/png;base64,AAA"><img src="data:image/png;base64,BBB">' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<img src="data:image/png;base64,AAA"><img src="data:image/png;base64,BBB">' }, 'a.pdf');
 		const imgs = document.querySelectorAll('.ffc-pdf-temp-container img');
 		window.$(imgs[0]).trigger('load');
 		window.$(imgs[1]).trigger('error');
@@ -1119,7 +1115,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		try {
 			loadScript('assets/js/ffc-pdf-generator.js');
 			vi.useFakeTimers();
-			window.ffcGeneratePDF({ html: '<img src="data:image/png;base64,AAA"><img src="https://x.test/a.png">' }, 'a.pdf');
+			window.FFC.PdfGenerator.generatePDF({ html: '<img src="data:image/png;base64,AAA"><img src="https://x.test/a.png">' }, 'a.pdf');
 			// Only the minimum display time and the capture gate remain.
 			await vi.advanceTimersByTimeAsync(1200);
 			expect(libs.save).toHaveBeenCalledWith('a.pdf');
@@ -1134,7 +1130,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({
+		window.FFC.PdfGenerator.generatePDF({
 			html: '<img id="a" src="https://x.test/a.png"><img id="b" src="https://x.test/b.png">',
 		}, 'a.pdf');
 		const a = document.querySelector('.ffc-pdf-temp-container #a');
@@ -1155,7 +1151,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<img id="a" src="https://x.test/a.png">' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<img id="a" src="https://x.test/a.png">' }, 'a.pdf');
 		document.querySelector('.ffc-pdf-temp-container #a').setAttribute('src', 'about:blank');
 		await vi.advanceTimersByTimeAsync(12000);
 
@@ -1170,7 +1166,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		loadScript('assets/js/ffc-pdf-generator.js');
 
 		vi.useFakeTimers();
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		await vi.advanceTimersByTimeAsync(2000);
 
 		const retry = document.querySelector('.ffc-pdf-error-retry');
@@ -1209,7 +1205,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		vi.spyOn(document.head, 'appendChild').mockImplementation((node) => node);
 		loadScript('assets/js/ffc-pdf-generator.js');
 
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		const $ov = window.$(overlay());
 		expect(overlay().getAttribute('aria-busy')).toBe('true');
 		expect(overlay().getAttribute('role')).toBe('dialog');
@@ -1229,7 +1225,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		window.ffcCalendar = { strings: { generatingPdf: 'Calendar title', pleaseWait: 'Calendar wait' } };
 		try {
 			loadScript('assets/js/ffc-pdf-generator.js');
-			window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+			window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 			expect(document.getElementById('ffc-pdf-overlay-title').textContent).toBe('Calendar title');
 			expect(document.getElementById('ffc-pdf-overlay-message').textContent).toBe('Calendar wait');
 		} finally {
@@ -1242,7 +1238,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		// without a localized title the overlay falls back to its own text.
 		window.ffcAjax = { strings: { pdfDontCloseTab: 'Não feche.' } };
 		loadScript('assets/js/ffc-pdf-generator.js');
-		window.ffcGeneratePDF({ html: '<p>c</p>' }, 'a.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>c</p>' }, 'a.pdf');
 		expect(document.getElementById('ffc-pdf-overlay-title').textContent).toBe('Generating PDF...');
 		expect(document.getElementById('ffc-pdf-overlay-message').textContent).toBe('Please wait, this may take a few seconds...');
 		expect(document.querySelector('.ffc-pdf-dont-close').textContent).toBe('Não feche.');
@@ -1252,11 +1248,10 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		Object.defineProperty(document, 'activeElement', { configurable: true, get() { throw new Error('denied'); } });
 		try {
 			loadScript('assets/js/ffc-pdf-generator.js');
-			window.ffcGeneratePDF({}, 'x.pdf');
+			window.FFC.PdfGenerator.generatePDF({}, 'x.pdf');
 		} finally {
 			delete document.activeElement;
 		}
-		expect(window.__ffcPdfOverlayReturnFocus).toBeNull();
 		expect(overlay()).not.toBeNull();
 	});
 
@@ -1273,7 +1268,7 @@ describe('ffc-pdf-generator.js — pipeline branches', () => {
 		};
 		try {
 			loadScript('assets/js/ffc-pdf-generator.js');
-			window.ffcGeneratePDF({}, 'x.pdf');
+			window.FFC.PdfGenerator.generatePDF({}, 'x.pdf');
 		} finally {
 			proto.focus = realFocus;
 		}

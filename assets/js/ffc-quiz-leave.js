@@ -257,10 +257,12 @@
         Array.prototype.forEach.call(document.querySelectorAll('form[data-ffc-quiz-leave]'), watch);
     }
 
-    // Not on window.FFC: this file may load before ffc-core.js (#1739).
+    // This file may load before ffc-core.js, which keeps what is already
+    // on window.FFC when it arrives (#1739).
     api.init = init;
     api.watch = watch;
-    window.ffcQuizLeave = api;
+    window.FFC = window.FFC || {};
+    window.FFC.QuizLeave = api;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);

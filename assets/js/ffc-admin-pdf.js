@@ -8,7 +8,7 @@
  * - jQuery
  * - WordPress Media API (wp.media)
  * - FFC Core (for notifications via window.FFC.Admin.notify)
- * - window.ffcGeneratePDF() - Shared PDF generator module
+ * - window.FFC.PdfGenerator.generatePDF() - Shared PDF generator module
  *
  * @since 3.1.0
  */

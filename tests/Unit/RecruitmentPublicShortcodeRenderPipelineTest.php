@@ -465,6 +465,10 @@ class RecruitmentPublicShortcodeRenderPipelineTest extends TestCase {
 		$this->assertStringNotContainsString( '<input type="hidden" name="q"', $out );
 		$this->assertStringNotContainsString( '<input type="hidden" name="adjutancy"', $out );
 		$this->assertStringContainsString( '<select name="adjutancy"', $out, 'Two attached adjutancies draw the dropdown.' );
+		// The selects apply on a visible button, never on change (#2996).
+		$this->assertMatchesRegularExpression( '/<button type="submit" class="[^"]*ffc-recruitment-filter-btn[^"]*">/', $out );
+		$this->assertStringContainsString( 'Filter', $out );
+		$this->assertStringNotContainsString( 'onchange', $out );
 	}
 
 	public function test_render_filters_bar_locked_omits_adjutancy_select(): void {

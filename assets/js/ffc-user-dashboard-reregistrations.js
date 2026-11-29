@@ -80,10 +80,10 @@
         return FFC.rest(url, { nonce: ffcDashboard.nonce })
             .then(function (response) {
                 var pdf = response && response.pdf_data;
-                if (!pdf || typeof window.ffcGeneratePDF !== 'function') {
+                if (!pdf || !(window.FFC && window.FFC.PdfGenerator && typeof window.FFC.PdfGenerator.generatePDF === 'function')) {
                     throw new Error('record');
                 }
-                window.ffcGeneratePDF(pdf, pdf.filename || 'record.pdf');
+                window.FFC.PdfGenerator.generatePDF(pdf, pdf.filename || 'record.pdf');
             })
             .catch(function () {
                 $btn.after(FFC.notice('danger', 'error', s.error, '', { role: 'alert' }));

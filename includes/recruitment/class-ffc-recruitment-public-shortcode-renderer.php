@@ -329,10 +329,24 @@ final class RecruitmentPublicShortcodeRenderer {
 			$preserved .= '<input type="hidden" name="' . esc_attr( $key_str ) . '" value="' . esc_attr( wp_unslash( (string) $value ) ) . '">';
 		}
 
+		// The selects apply on a button, never on change, so a choice does
+		// not move the page by itself (WCAG 3.2.2, #2996).
+		$filter_button = ( '' === $adjutancy_html && '' === $subscription_html )
+			? ''
+			: \FreeFormCertificate\Core\Button::html(
+				array(
+					'label' => __( 'Filter', 'ffcertificate' ),
+					'icon'  => 'filter',
+					'type'  => 'submit',
+					'class' => 'ffc-recruitment-filter-btn',
+				)
+			);
+
 		return '<form class="ffc-recruitment-filters" method="get">'
 			. $preserved
 			. $adjutancy_html
 			. $subscription_html
+			. $filter_button
 			. $search_html
 			. '</form>';
 	}

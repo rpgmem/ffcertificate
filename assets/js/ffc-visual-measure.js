@@ -847,10 +847,12 @@
 	}
 
 	window.FFC = window.FFC || {};
-	window.FFC.VisualMeasure = { measure: measure, read: read, holdQr: holdQr, releaseQr: releaseQr, hex: hex, readGradient: readGradient };
+	// Bound once per page however many times the file is loaded: the flag
+	// rides on the module object a second load replaces.
+	var bound = !!(window.FFC.VisualMeasure && window.FFC.VisualMeasure.bound);
+	window.FFC.VisualMeasure = { measure: measure, read: read, holdQr: holdQr, releaseQr: releaseQr, hex: hex, readGradient: readGradient, bound: true };
 
-	if (!window.__ffcVisualMeasureBound) {
-		window.__ffcVisualMeasureBound = true;
+	if (!bound) {
 		document.addEventListener('click', onClick);
 	}
 })(window, document);

@@ -2,7 +2,7 @@
 //
 //   - assets/js/ffc-device-signals.js   — bails when crypto.subtle or
 //     ThumbmarkJS is unavailable, disables thumbmark telemetry on load.
-//   - assets/js/ffc-frontend.js         — leaves window.ffcUtils as the helpers published it
+//   - assets/js/ffc-frontend.js         — publishes nothing on window but FFC
 //     load + wires the alert helper.
 //
 // Both files have heavy real-runtime dependencies (SubtleCrypto, the
@@ -95,15 +95,12 @@ describe('ffc-frontend — load-side', () => {
 		loadScript('assets/js/ffc-frontend-helpers.js');
 	});
 
-	it('keeps one window.ffcUtils carrying both sets of names (#2344)', () => {
-		const before = window.ffcUtils;
+	it('publishes the helpers on FFC.Frontend only (#2996)', () => {
 		loadScript('assets/js/ffc-frontend.js');
-		// ffc-frontend.js no longer overwrites it with a different shape.
-		expect(window.ffcUtils).toBe(before);
-		expect(window.ffcUtils.applyCpfRf).toBe(window.FFC.Frontend.Masks.applyCpfRf);
-		expect(window.ffcUtils.applyCpfRfMask).toBe(window.FFC.Frontend.Masks.applyCpfRf);
-		expect(typeof window.ffcUtils.validateCPF).toBe('function');
-		expect(typeof window.ffcUtils.showFormError).toBe('function');
+		expect(window.ffcUtils).toBeUndefined();
+		expect(typeof window.FFC.Frontend.Masks.applyCpfRf).toBe('function');
+		expect(typeof window.FFC.Frontend.Validation.validateCPF).toBe('function');
+		expect(typeof window.FFC.Frontend.UI.showFormError).toBe('function');
 	});
 
 	it('does not throw when loaded against a page that has no forms', () => {

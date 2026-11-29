@@ -146,7 +146,7 @@ async function pdfPath() {
 	document.body.innerHTML = '';
 	loadScript('assets/js/ffc-pdf-generator.js');
 	vi.useFakeTimers();
-	window.ffcGeneratePDF({ html: '<p>cert</p>', orientation: 'landscape' }, 'cert.pdf');
+	window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>', orientation: 'landscape' }, 'cert.pdf');
 	await vi.advanceTimersByTimeAsync(2000);
 	vi.useRealTimers();
 	const preOpen = open.mock.calls.some((c) => c[0] === 'about:blank');
