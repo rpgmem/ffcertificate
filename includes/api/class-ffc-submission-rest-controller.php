@@ -213,8 +213,6 @@ class SubmissionRestController {
 					'id'                  => (int) $item['id'],
 					'form_id'             => (int) $item['form_id'],
 					'auth_code'           => \FreeFormCertificate\Core\DocumentFormatter::format_auth_code( $item['auth_code'], \FreeFormCertificate\Core\DocumentFormatter::PREFIX_CERTIFICATE ),
-					// @removal 6.46.0 -- `submission_date` as raw unix seconds; `submission_date_iso` replaces it (#2342).
-					'submission_date'     => $item['submission_date'],
 					'submission_date_iso' => \FreeFormCertificate\Core\DateFormatter::iso8601( $item['submission_date'] ),
 					'status'              => $item['status'],
 					'email'               => $pii['email'],
@@ -325,8 +323,6 @@ class SubmissionRestController {
 				'form_id'             => (int) $submission['form_id'],
 				'form_title'          => $form_title,
 				'auth_code'           => \FreeFormCertificate\Core\DocumentFormatter::format_auth_code( $submission['auth_code'], \FreeFormCertificate\Core\DocumentFormatter::PREFIX_CERTIFICATE ),
-				// @removal 6.46.0 -- `submission_date` as raw unix seconds; `submission_date_iso` replaces it (#2342).
-				'submission_date'     => $submission['submission_date'],
 				'submission_date_iso' => \FreeFormCertificate\Core\DateFormatter::iso8601( $submission['submission_date'] ),
 				'status'              => $submission['status'],
 				'email'               => $pii['email'],
@@ -411,8 +407,6 @@ class SubmissionRestController {
 					\FreeFormCertificate\Frontend\VerificationHandler::revoked_message( $revoked_at ),
 					array(
 						'status'         => 410,
-						// @removal 6.46.0 -- `revoked_at` as unix seconds; `revoked_at_iso` replaces it (#2342).
-						'revoked_at'     => $revoked_at > 0 ? $revoked_at : null,
 						'revoked_at_iso' => \FreeFormCertificate\Core\DateFormatter::iso8601( $revoked_at ),
 					)
 				);
@@ -435,8 +429,6 @@ class SubmissionRestController {
 					'id'                  => (int) $submission['id'],
 					'form_id'             => (int) $submission['form_id'],
 					'form_title'          => $form_title,
-					// @removal 6.46.0 -- `submission_date` as raw unix seconds; `submission_date_iso` replaces it (#2342).
-					'submission_date'     => $submission['submission_date'],
 					'submission_date_iso' => \FreeFormCertificate\Core\DateFormatter::iso8601( $submission['submission_date'] ),
 					'status'              => $submission['status'],
 					// #838 S3 — this endpoint is public: the decrypted `data` blob

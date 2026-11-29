@@ -31294,7 +31294,7 @@ msgid "Body: date (Y-m-d), time (H:i), name, email, cpf_rf and consent (true), p
 msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php
-msgid "Dates come with an _iso twin in ISO 8601 with the site's offset (submission_date_iso, created_at_iso, date_iso, modified_iso, revoked_at_iso); the original fields are deprecated and will be removed. A refused request (429) sends Retry-After."
+msgid "Dates are in ISO 8601 with the site's offset (submission_date_iso, created_at_iso, date_iso, modified_iso, revoked_at_iso). The unix-seconds and site-local fields they replaced were removed in 7.0.0. A refused request (429) sends Retry-After."
 msgstr ""
 
 #. includes/settings/views/documentation/reference-privacy.php
