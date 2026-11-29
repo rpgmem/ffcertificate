@@ -21,7 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// phpcs:disable WordPress.DB.DirectDatabaseQuery -- The one query reads the plugin's own ffc_recruitment_* tables, which WordPress exposes no API for; accounts are resolved through UserCreator, never by SQL.
 /**
  * Account creation for recruitment candidates, out of the import (#2245).
  *
@@ -44,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * one while a full batch came back, so the job ends whatever the accounts
  * resolve to: termination rides the cursor, never the count of links made.
  *
- * @phpstan-type LinkRow \stdClass&object{id: numeric-string, name: string|null, cpf_hash: string|null, rf_hash: string|null, email_encrypted: string|null}
+ * @phpstan-import-type LinkRow from RecruitmentCandidateReader
  */
 final class RecruitmentAccountLinker {
 
@@ -122,28 +121,8 @@ final class RecruitmentAccountLinker {
 			return 0;
 		}
 
-		global $wpdb;
-		/**
-		 * The columns the SELECT names, as wpdb returns them.
-		 *
-		 * @var list<LinkRow>|null $rows
-		 */
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT DISTINCT c.id, c.name, c.cpf_hash, c.rf_hash, c.email_encrypted
-				 FROM %i c
-				 INNER JOIN %i cl ON cl.candidate_id = c.id
-				 WHERE cl.notice_id = %d AND c.user_id IS NULL AND c.account_unlinked = 0 AND c.id > %d
-				 ORDER BY c.id
-				 LIMIT %d',
-				RecruitmentCandidateReader::get_table_name(),
-				RecruitmentClassificationRepository::get_table_name(),
-				$notice_id,
-				$after,
-				self::BATCH_SIZE
-			)
-		);
-		if ( ! is_array( $rows ) || array() === $rows ) {
+		$rows = RecruitmentCandidateReader::unlinked_for_notice( $notice_id, $after, self::BATCH_SIZE );
+		if ( array() === $rows ) {
 			return 0;
 		}
 

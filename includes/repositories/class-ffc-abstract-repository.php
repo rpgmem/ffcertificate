@@ -526,13 +526,17 @@ abstract class AbstractRepository {
 	}
 
 	/**
-	 * Start a database transaction.
+	 * Start a database transaction, or join the one already open.
+	 *
+	 * Counted with the static services' transactions on the same connection
+	 * (`Core\DatabaseTransaction`, #3030), so a nested call cannot commit an
+	 * outer transaction by opening another.
 	 *
 	 * @since 4.6.10
 	 * @return bool
 	 */
 	public function begin_transaction(): bool {
-		return $this->wpdb->query( 'START TRANSACTION' ) !== false;
+		return \FreeFormCertificate\Core\DatabaseTransaction::begin( $this->wpdb );
 	}
 
 	/**
@@ -542,7 +546,7 @@ abstract class AbstractRepository {
 	 * @return bool
 	 */
 	public function commit(): bool {
-		return $this->wpdb->query( 'COMMIT' ) !== false;
+		return \FreeFormCertificate\Core\DatabaseTransaction::commit( $this->wpdb );
 	}
 
 	/**
@@ -552,7 +556,7 @@ abstract class AbstractRepository {
 	 * @return bool
 	 */
 	public function rollback(): bool {
-		return $this->wpdb->query( 'ROLLBACK' ) !== false;
+		return \FreeFormCertificate\Core\DatabaseTransaction::rollback( $this->wpdb );
 	}
 
 	/**

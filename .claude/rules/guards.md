@@ -48,6 +48,10 @@ Three rules it enforces, each the opposite of what it looks like:
 
 **The way to prove a guard test is real is to delete the check it guards and confirm the test now fails**; a test that asserts the right thing for the wrong reason passes any static checker. Two things to know. `Functions\expect( 'wp_mail' )->once()` and `shouldNotReceive()` are real assertions, so the guard's expectation list must stay in sync with the idioms in use. And it sees presence, never strength: an assertion against a mock that supplies the very value under test passes it.
 
+## Data-layer ratchet (#3030)
+
+`tests/Unit/DataLayerWpdbTest.php` freezes, per file, every file under `includes/` outside the data layer that uses `$wpdb`, in `tests/fixtures/direct-wpdb-baseline.php`, compared exactly both ways: a new file fails, and one that stopped fails until the register is tightened (`FFC_UPDATE_DIRECT_WPDB_BASELINE=1 vendor/bin/phpunit --filter DataLayerWpdb`, which refuses to write an empty register). The data layer is named by what a file is — a `*Reader`, `*Writer`, `*Repository`, `*Query` or `*Activator`, anything under `includes/migrations/`, and `DatabaseTransaction`, `DatabaseHelperTrait` and `StaticRepositoryTrait` — never by a list of exceptions. A use is the `$wpdb` variable followed by `->` in code, interpolation included; a comment or a single-quoted string is not one, and a canary pins both sides. It sees presence, never truth: a class reaching the connection through `self::db()` does not count, which is how the data layer reaches it on purpose. When it fails, move the query to the module's Reader or Writer; a transaction that spans several Writers goes through `Core\DatabaseTransaction`.
+
 ## AJAX wiring guard
 
 `tests/Unit/AjaxWiringTest.php` cross-checks, statically, that every registered `wp_ajax_*` handler is referenced somewhere other than its own registrar, that every `action` the client asks for is registered (on `wp_ajax_*`, `admin_post_*` or `admin_action_*`), and that every `get_option( 'ffc_*' )` key has a write path. It targets the "built but never wired" class (#935, #936).
