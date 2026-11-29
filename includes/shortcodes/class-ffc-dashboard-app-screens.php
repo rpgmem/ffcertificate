@@ -417,9 +417,7 @@ final class DashboardAppScreens {
 	 */
 	public static function visible_tabs( int $user_id ): array {
 		$visible = array_keys( array_filter( DashboardAssetManager::tab_permissions( $user_id ) ) );
-		if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'recruitment' )
-			&& class_exists( '\FreeFormCertificate\Recruitment\RecruitmentDashboardSection' )
-			&& '' !== \FreeFormCertificate\Recruitment\RecruitmentDashboardSection::render_for_user( $user_id ) ) {
+		if ( '' !== DashboardShortcode::recruitment_html( $user_id ) ) {
 			$visible[] = 'recruitment';
 		}
 		$visible[] = 'profile';

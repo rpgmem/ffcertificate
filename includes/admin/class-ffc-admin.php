@@ -204,7 +204,7 @@ class Admin {
 					$this->redirect_with_msg( 'bulk_done' );
 				} elseif ( 'bulk_send_link' === $bulk_action ) {
 					// The manage-capability gate above covers this branch.
-					$counts = ( new \FreeFormCertificate\Integrations\EmailHandler() )->resend_unsent_links( $ids );
+					$counts = ( new \FreeFormCertificate\Submissions\SubmissionLinkResender() )->resend_unsent( $ids );
 					$this->redirect_with_extra_args(
 						array(
 							'msg'          => 'link_sent',

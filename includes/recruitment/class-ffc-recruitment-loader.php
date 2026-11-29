@@ -48,6 +48,10 @@ final class RecruitmentLoader {
 		add_action( 'admin_init', array( $this, 'register_settings' ), 10 );
 		add_action( 'init', array( $this, 'register_shortcode' ), 10 );
 		add_action( 'init', array( $this, 'register_dashboard_section' ), 10 );
+		// Added here, not on `init`, so the filter is in place before any
+		// screen asks the dashboard for its tabs, the app's included (#3029).
+		// Priority 10: it is the only callback, so nothing to order against.
+		add_filter( \FreeFormCertificate\Shortcodes\DashboardShortcode::RECRUITMENT_SECTION_FILTER, array( RecruitmentDashboardSection::class, 'dashboard_html' ), 10, 2 );
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ), 10 );
 		RecruitmentAccountLinker::register();
 		RecruitmentCallMailQueue::register();

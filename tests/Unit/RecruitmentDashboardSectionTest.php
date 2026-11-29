@@ -149,6 +149,18 @@ class RecruitmentDashboardSectionTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The dashboard's filter callback (#3029) renders for the id it is
+	 * handed, and an id that is not one renders nothing and reads nothing.
+	 */
+	public function test_dashboard_html_renders_nothing_for_an_id_that_is_not_one(): void {
+		$this->wpdb->shouldNotReceive( 'get_results' );
+		$this->wpdb->shouldNotReceive( 'get_row' );
+
+		$this->assertSame( '', RecruitmentDashboardSection::dashboard_html( '', 'not-an-id' ) );
+		$this->assertSame( '', RecruitmentDashboardSection::dashboard_html( '<p>other</p>', 0 ) );
+	}
+
 	public function test_render_returns_empty_for_anonymous(): void {
 		Functions\when( 'is_user_logged_in' )->justReturn( false );
 		// wpdb must NOT be queried at all.

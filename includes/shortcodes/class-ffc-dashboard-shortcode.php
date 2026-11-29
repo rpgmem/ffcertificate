@@ -97,6 +97,30 @@ class DashboardShortcode {
 	public const TABS = array( 'certificates', 'appointments', 'audience', 'reregistrations', 'recruitment', 'messages', 'profile' );
 
 	/**
+	 * Filter that supplies the Recruitment tab's body for a user (#3029).
+	 *
+	 * Receives `''` and the effective user id (already resolved for "view
+	 * as"), and returns the section's HTML, or `''` when the user has nothing
+	 * to see. The Recruitment module adds the callback when it loads, so the
+	 * dashboard names no Recruitment class and a disabled module answers `''`.
+	 */
+	public const RECRUITMENT_SECTION_FILTER = 'ffc_dashboard_recruitment_html';
+
+	/**
+	 * The Recruitment tab's body for a user, or '' when there is none.
+	 *
+	 * @param int $user_id Effective user id.
+	 * @return string
+	 */
+	public static function recruitment_html( int $user_id ): string {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::module_enabled( 'recruitment' ) ) {
+			return '';
+		}
+		$html = apply_filters( self::RECRUITMENT_SECTION_FILTER, '', $user_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- self::RECRUITMENT_SECTION_FILTER is 'ffc_dashboard_recruitment_html', prefixed.
+		return is_string( $html ) ? $html : '';
+	}
+
+	/**
 	 * Render dashboard
 	 *
 	 * The `tabs` attribute narrows the dashboard to some of its tabs, as a
@@ -152,14 +176,10 @@ class DashboardShortcode {
 		// gate fails), so we render it once and reuse the result both as
 		// the gate signal AND the tab body — avoiding a second pass over
 		// the repository layer.
-		$recruitment_html = '';
-		if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'recruitment' )
-			&& class_exists( '\FreeFormCertificate\Recruitment\RecruitmentDashboardSection' ) ) {
-			// Pass the already-resolved (view-as-aware) $user_id explicitly
-			// so the recruitment section renders for the impersonated user
-			// when an admin is in view-as mode — not the admin's own row.
-			$recruitment_html = \FreeFormCertificate\Recruitment\RecruitmentDashboardSection::render_for_user( (int) $user_id );
-		}
+		// Pass the already-resolved (view-as-aware) $user_id explicitly so the
+		// recruitment section renders for the impersonated user when an admin
+		// is in view-as mode — not the admin's own row.
+		$recruitment_html     = self::recruitment_html( (int) $user_id );
 		$can_view_recruitment = '' !== $recruitment_html;
 
 		// Get current tab - default to first available tab.

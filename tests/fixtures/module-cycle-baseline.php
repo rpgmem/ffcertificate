@@ -10,10 +10,7 @@
 return array(
 	'Admin<->Settings',
 	'Audience<->Reregistration',
-	'Audience<->Scheduling',
 	'Core<->Reregistration',
-	'Integrations<->Submissions',
 	'Maintenance<->Migrations',
-	'Recruitment<->Shortcodes',
 	'Services<->UserDashboard',
 );

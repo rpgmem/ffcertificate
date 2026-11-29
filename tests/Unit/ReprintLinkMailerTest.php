@@ -8,7 +8,7 @@ use Brain\Monkey\Functions;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
-use FreeFormCertificate\Integrations\EmailHandler;
+use FreeFormCertificate\Submissions\SubmissionLinkResender;
 use FreeFormCertificate\Submissions\ReprintLinkMailer;
 
 /**
@@ -55,8 +55,8 @@ class ReprintLinkMailerTest extends TestCase {
 	}
 
 	public function test_sends_once_a_day_and_throttles_until_local_midnight(): void {
-		$email = Mockery::mock( EmailHandler::class );
-		$email->shouldReceive( 'resend_link' )->once()->with( 42 )->andReturn( true );
+		$email = Mockery::mock( SubmissionLinkResender::class );
+		$email->shouldReceive( 'resend' )->once()->with( 42 )->andReturn( true );
 		$mailer = new ReprintLinkMailer( $email );
 
 		$before = ( new \DateTimeImmutable( 'tomorrow', new \DateTimeZone( 'America/Sao_Paulo' ) ) )->getTimestamp() - time();
@@ -74,8 +74,8 @@ class ReprintLinkMailerTest extends TestCase {
 	}
 
 	public function test_a_certificate_with_no_address_sends_nothing(): void {
-		$email = Mockery::mock( EmailHandler::class );
-		$email->shouldNotReceive( 'resend_link' );
+		$email = Mockery::mock( SubmissionLinkResender::class );
+		$email->shouldNotReceive( 'resend' );
 
 		$result = ( new ReprintLinkMailer( $email ) )->send( 42, '  ' );
 
@@ -84,8 +84,8 @@ class ReprintLinkMailerTest extends TestCase {
 	}
 
 	public function test_a_refused_send_is_not_throttled(): void {
-		$email = Mockery::mock( EmailHandler::class );
-		$email->shouldReceive( 'resend_link' )->twice()->andReturn( new \WP_Error( 'ffc_link_not_sent', 'x' ) );
+		$email = Mockery::mock( SubmissionLinkResender::class );
+		$email->shouldReceive( 'resend' )->twice()->andReturn( new \WP_Error( 'ffc_link_not_sent', 'x' ) );
 		$mailer = new ReprintLinkMailer( $email );
 
 		$this->assertSame( 'failed', $mailer->send( 42, 'fulano@example.com' )['status'] );
