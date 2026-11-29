@@ -11,7 +11,7 @@ import { loadScript } from './helpers.js';
 
 beforeAll(() => {
 	// Core helper must exist (the audience module uses FFC.rest/request).
-	window.ffc_ajax = { ajax_url: '/wp/wp-admin/admin-ajax.php', nonce: '', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp/wp-admin/admin-ajax.php', nonce: '', strings: {} };
 	// ffc-core is always localized with the AJAX URL (#2600).
 	window.ffcCoreConfig = { ajaxUrl: '/wp/wp-admin/admin-ajax.php' };
 	loadScript('assets/js/ffc-core.js');

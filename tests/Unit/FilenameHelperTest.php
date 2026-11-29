@@ -187,7 +187,7 @@ class FilenameHelperTest extends TestCase {
 		// already been normalised (uppercase + virtual prefix attached)
 		// by the time the filter fires.
 		Functions\when( 'apply_filters' )->alias( function ( $hook, $value, $type = null, $entity_id = null, $code = null ) {
-			if ( 'ffcertificate_pdf_filename' === $hook ) {
+			if ( 'ffc_pdf_filename' === $hook ) {
 				$stable = array(
 					'certificate'         => 'certificate',
 					'appointment_receipt' => 'receipt',

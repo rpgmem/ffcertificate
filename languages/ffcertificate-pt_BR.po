@@ -23287,8 +23287,8 @@ msgstr "Imagens aceitam"
 msgid "Manager digest"
 msgstr "Resumo para gestores"
 
-msgid "Only the tags above survive, each with a fixed set of attributes: style and class work on almost every tag, and style blocks are not allowed — use inline styles. Developers can widen the list with the ffcertificate_allowed_html_tags filter."
-msgstr "Só as tags acima são mantidas, cada uma com um conjunto fixo de atributos: style e class funcionam em quase todas as tags, e blocos style não são permitidos — use estilos inline. Desenvolvedores podem ampliar a lista com o filtro ffcertificate_allowed_html_tags."
+msgid "Only the tags above survive, each with a fixed set of attributes: style and class work on almost every tag, and style blocks are not allowed — use inline styles. Developers can widen the list with the ffc_allowed_html_tags filter."
+msgstr "Só as tags acima são mantidas, cada uma com um conjunto fixo de atributos: style e class funcionam em quase todas as tags, e blocos style não são permitidos — use estilos inline. Desenvolvedores podem ampliar a lista com o filtro ffc_allowed_html_tags."
 
 msgid "Sent to each person on a date in their profile — each rule carries its own subject and body; the hub above holds the text a new rule starts from."
 msgstr "Enviado a cada pessoa em uma data do seu perfil — cada regra tem o próprio assunto e corpo; o hub acima guarda o texto com que uma nova regra começa."
@@ -23792,8 +23792,8 @@ msgstr "FFCertificate — Calendários Pessoais"
 msgid "FFCertificate — Reregistration"
 msgstr "FFCertificate — Recadastramento"
 
-msgid "Filter the to / subject / body of the audience, reregistration and date-message emails. Personal Calendars appointment emails do not pass through it (use ffcertificate_email)."
-msgstr "Filtra os campos para / assunto / corpo dos e-mails de público-alvo, recadastramento e mensagens por data. Os e-mails de agendamento dos Calendários Pessoais não passam por ele (use ffcertificate_email)."
+msgid "Filter the to / subject / body of the audience, reregistration and date-message emails. Personal Calendars appointment emails do not pass through it (use ffc_email)."
+msgstr "Filtra os campos para / assunto / corpo dos e-mails de público-alvo, recadastramento e mensagens por data. Os e-mails de agendamento dos Calendários Pessoais não passam por ele (use ffc_email)."
 
 msgid "General scheduling settings that apply to both Personal Calendars and Audience Calendars."
 msgstr "Configurações gerais de agendamento que se aplicam tanto aos Calendários Pessoais quanto aos Calendários de Público-alvo."
@@ -38586,3 +38586,7 @@ msgstr "Decidido em"
 
 msgid "A recently revoked presence device is kept until it can no longer judge an offline reading; ask again in two weeks to remove it."
 msgstr "Um dispositivo de presença revogado há pouco é mantido até não poder mais julgar uma leitura feita offline; peça de novo em duas semanas para removê-lo."
+
+#: includes/settings/views/documentation/developer-hooks-api.php:21
+msgid "Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name."
+msgstr "Todo hook começa com ffc_. Até a 7.0.0 o plugin os disparava como ffcertificate_*; um listener no nome antigo continua sendo executado, com um aviso de depreciação sob WP_DEBUG, até a 7.2.0. Mude-o para o nome ffc_."

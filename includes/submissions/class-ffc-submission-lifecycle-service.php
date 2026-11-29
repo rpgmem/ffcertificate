@@ -71,7 +71,7 @@ class SubmissionLifecycleService {
 			 *
 			 * @since 4.6.4
 			 */
-			do_action( 'ffcertificate_submission_trashed', $id );
+			do_action( 'ffc_submission_trashed', $id );
 		}
 
 		return (bool) $result;
@@ -92,7 +92,7 @@ class SubmissionLifecycleService {
 			 *
 			 * @since 4.6.4
 			 */
-			do_action( 'ffcertificate_submission_restored', $id );
+			do_action( 'ffc_submission_restored', $id );
 		}
 
 		return (bool) $result;
@@ -110,7 +110,7 @@ class SubmissionLifecycleService {
 		 *
 		 * @since 4.6.4
 		 */
-		do_action( 'ffcertificate_before_submission_delete', $id );
+		do_action( 'ffc_before_submission_delete', $id );
 
 		$result = $this->repository()->delete( $id );
 
@@ -120,7 +120,7 @@ class SubmissionLifecycleService {
 			 *
 			 * @since 4.6.4
 			 */
-			do_action( 'ffcertificate_after_submission_delete', $id );
+			do_action( 'ffc_after_submission_delete', $id );
 		}
 
 		return (bool) $result;

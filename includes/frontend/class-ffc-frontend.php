@@ -373,7 +373,7 @@ class Frontend {
 				wp_enqueue_script( 'ffc-already-submitted-notice', FFC_PLUGIN_URL . "assets/js/ffc-already-submitted-notice{$s}.js", array( 'jquery', 'ffc-core' ), FFC_VERSION, true );
 				wp_localize_script(
 					'ffc-already-submitted-notice',
-					'ffc_already_submitted',
+					'ffcAlreadySubmitted',
 					array(
 						'strings' => array(
 							'title'   => __( 'You may have already submitted this form', 'ffcertificate' ),
@@ -425,7 +425,7 @@ class Frontend {
 					wp_enqueue_script( 'ffc-device-signals', FFC_PLUGIN_URL . "assets/js/ffc-device-signals{$s}.js", array( 'ffc-thumbmark' ), FFC_VERSION, true );
 					wp_localize_script(
 						'ffc-device-signals',
-						'ffc_device_config',
+						'ffcDeviceConfig',
 						array(
 							'signals' => array_values( (array) ( $rl_settings['device']['signals_enabled'] ?? array() ) ),
 						)
@@ -449,7 +449,7 @@ class Frontend {
 
 			wp_localize_script(
 				'ffc-frontend-js',
-				'ffc_ajax',
+				'ffcAjax',
 				array(
 					'ajax_url'          => admin_url( 'admin-ajax.php' ),
 					'nonce'             => wp_create_nonce( 'ffc_frontend_nonce' ),
@@ -565,7 +565,7 @@ class Frontend {
 			}
 			wp_localize_script(
 				'ffc-csv-download',
-				'ffc_csv_download',
+				'ffcCsvDownload',
 				array(
 					'ajax_url'                => admin_url( 'admin-ajax.php' ),
 					'min_display_ms'          => 1500,
@@ -744,7 +744,7 @@ class Frontend {
 	 * The CPF / RF validation messages `ffc-frontend-helpers.js` reads.
 	 *
 	 * The helpers read them from whichever localized object the page carries
-	 * (`ffc_ajax` on a form, `ffc_csv_download` on the CSV screen), so both
+	 * (`ffcAjax` on a form, `ffcCsvDownload` on the CSV screen), so both
 	 * merge this one list instead of each keeping a copy (#2341).
 	 *
 	 * @return array<string, string>

@@ -42,6 +42,10 @@ require_once FFC_PLUGIN_DIR . 'includes/class-ffc-autoloader.php';
 $ffc_autoloader = new FFC_Autoloader( FFC_PLUGIN_DIR . 'includes' );
 $ffc_autoloader->register();
 
+// The hooks were `ffcertificate_*` before 7.0.0; keep the old names firing for
+// their listeners, before anything below can fire a hook (#2994).
+\FreeFormCertificate\Core\LegacyHookNames::register();
+
 /**
  * Register activation hook
  *

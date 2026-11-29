@@ -1,6 +1,6 @@
 <?php
 /**
- * The PDF overlay's texts reach every page that prints `ffc_ajax`.
+ * The PDF overlay's texts reach every page that prints `ffcAjax`.
  *
  * @package FreeFormCertificate\Tests
  */
@@ -18,9 +18,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * PDF overlay strings (#2526).
  *
- * `ffc-pdf-generator.js` reads its texts from `ffc_ajax.strings`. The
+ * `ffc-pdf-generator.js` reads its texts from `ffcAjax.strings`. The
  * personal calendar, the appointment receipt and the audience check-in
- * localized `ffc_ajax` through `BrowserGate::request_config()`, which carried
+ * localized `ffcAjax` through `BrowserGate::request_config()`, which carried
  * no strings, so the overlay fell back to its English literals there.
  *
  * @covers \FreeFormCertificate\Frontend\PdfOverlayStrings
@@ -42,13 +42,13 @@ class PdfOverlayStringsTest extends TestCase {
 	}
 
 	/**
-	 * Every `ffc_ajax.strings.<key>` the overlay script reads.
+	 * Every `ffcAjax.strings.<key>` the overlay script reads.
 	 *
 	 * @return list<string>
 	 */
 	private static function keys_the_script_reads(): array {
 		$js = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/ffc-pdf-generator.js' );
-		preg_match_all( '/ffc_ajax\.strings\.([A-Za-z0-9_]+)/', $js, $m );
+		preg_match_all( '/ffcAjax\.strings\.([A-Za-z0-9_]+)/', $js, $m );
 		$keys = array_values( array_unique( $m[1] ) );
 		sort( $keys );
 		return $keys;

@@ -190,13 +190,13 @@ class AppointmentHandler {
 		 * Fired before the transaction opens (#2343), so a listener never runs
 		 * while the slot's rows are locked. `status` is the one requested: a
 		 * full slot with a waitlist turns the booking into `waitlist` under the
-		 * lock, which `ffcertificate_after_appointment_create` reports.
+		 * lock, which `ffc_after_appointment_create` reports.
 		 *
 		 * @since 4.6.4
 		 * @param array<string, mixed> $data     Appointment data.
 		 * @param array<string, mixed> $calendar Calendar configuration.
 		 */
-		do_action( 'ffcertificate_before_appointment_create', array_diff_key( $data, array_flip( array( 'confirm_override', 'booked_by' ) ) ), $calendar );
+		do_action( 'ffc_before_appointment_create', array_diff_key( $data, array_flip( array( 'confirm_override', 'booked_by' ) ) ), $calendar );
 
 		// === BEGIN TRANSACTION: Atomic validate + insert ===.
 		// Without a transaction the FOR UPDATE locks below hold nothing, and two
@@ -324,7 +324,7 @@ class AppointmentHandler {
 			 * @param array $data           Appointment data.
 			 * @param array<string, mixed> $calendar       Calendar configuration.
 			 */
-			do_action( 'ffcertificate_after_appointment_create', $appointment_id, $data, $calendar );
+			do_action( 'ffc_after_appointment_create', $appointment_id, $data, $calendar );
 
 			// Get appointment for email (outside transaction — read-only).
 			$appointment = $this->appointment_repository->findById( $appointment_id );
@@ -704,7 +704,7 @@ class AppointmentHandler {
 		 * @param string $date         Date string (Y-m-d).
 		 * @param array<string, mixed>  $calendar     Calendar configuration.
 		 */
-		return apply_filters( 'ffcertificate_available_slots', $slots, $calendar_id, $date, $calendar );
+		return apply_filters( 'ffc_available_slots', $slots, $calendar_id, $date, $calendar );
 	}
 
 	/**
@@ -767,7 +767,7 @@ class AppointmentHandler {
 		}
 
 		/** This filter is documented in self::get_available_slots(). */
-		return apply_filters( 'ffcertificate_available_slots', $slots, $calendar_id, $date, $calendar );
+		return apply_filters( 'ffc_available_slots', $slots, $calendar_id, $date, $calendar );
 	}
 
 	/**
@@ -993,7 +993,7 @@ class AppointmentHandler {
 		 * @param string $reason         Cancellation reason.
 		 * @param int|null $cancelled_by User ID who cancelled (null for guest).
 		 */
-		do_action( 'ffcertificate_appointment_cancelled', $appointment_id, $appointment, $reason, $cancelled_by );
+		do_action( 'ffc_appointment_cancelled', $appointment_id, $appointment, $reason, $cancelled_by );
 
 		// Send cancellation emails. The row read above predates the cancel,
 		// so the reason is carried in (#2244): without it a person who
@@ -1043,22 +1043,22 @@ class AppointmentHandler {
 		switch ( $event ) {
 			case 'created':
 				if ( ! empty( $email_config['send_user_confirmation'] ) ) {
-					do_action( 'ffcertificate_self_scheduling_appointment_created_email', $appointment, $calendar );
+					do_action( 'ffc_self_scheduling_appointment_created_email', $appointment, $calendar );
 				}
 				if ( ! empty( $email_config['send_admin_notification'] ) ) {
-					do_action( 'ffcertificate_self_scheduling_appointment_admin_notification', $appointment, $calendar );
+					do_action( 'ffc_self_scheduling_appointment_admin_notification', $appointment, $calendar );
 				}
 				break;
 
 			case 'confirmed':
 				if ( ! empty( $email_config['send_approval_notification'] ) ) {
-					do_action( 'ffcertificate_self_scheduling_appointment_confirmed_email', $appointment, $calendar );
+					do_action( 'ffc_self_scheduling_appointment_confirmed_email', $appointment, $calendar );
 				}
 				break;
 
 			case 'cancelled':
 				if ( ! empty( $email_config['send_cancellation_notification'] ) ) {
-					do_action( 'ffcertificate_self_scheduling_appointment_cancelled_email', $appointment, $calendar );
+					do_action( 'ffc_self_scheduling_appointment_cancelled_email', $appointment, $calendar );
 				}
 				break;
 
@@ -1067,16 +1067,16 @@ class AppointmentHandler {
 			// waitlist joins and promotions.
 			case 'waitlisted':
 				if ( ! empty( $email_config['send_user_confirmation'] ) ) {
-					do_action( 'ffcertificate_self_scheduling_appointment_waitlisted_email', $appointment, $calendar );
+					do_action( 'ffc_self_scheduling_appointment_waitlisted_email', $appointment, $calendar );
 				}
 				if ( ! empty( $email_config['send_admin_notification'] ) ) {
-					do_action( 'ffcertificate_self_scheduling_appointment_admin_notification', $appointment, $calendar );
+					do_action( 'ffc_self_scheduling_appointment_admin_notification', $appointment, $calendar );
 				}
 				break;
 
 			case 'promoted':
 				if ( ! empty( $email_config['send_user_confirmation'] ) ) {
-					do_action( 'ffcertificate_self_scheduling_appointment_promoted_email', $appointment, $calendar );
+					do_action( 'ffc_self_scheduling_appointment_promoted_email', $appointment, $calendar );
 				}
 				break;
 		}

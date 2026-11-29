@@ -165,7 +165,7 @@ class CepLookupEndpointTest extends TestCase {
 		CepLookupEndpoint::init();
 
 		$this->assertSame( array( 'wp_ajax_ffc_cep_lookup', 'wp_ajax_ffc_cep_lookup_test' ), $actions );
-		$this->assertSame( array( 'ffcertificate_cep_lookup_script_config' ), $filters );
+		$this->assertSame( array( 'ffc_cep_lookup_script_config' ), $filters );
 	}
 
 	public function test_a_lookup_answers_the_address(): void {

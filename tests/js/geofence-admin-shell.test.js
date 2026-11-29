@@ -50,7 +50,7 @@ function mountMetabox() {
 
 beforeEach(() => {
 	document.body.innerHTML = '';
-	window.ffc_geofence_admin = { alert_message: 'Pick at least one method.' };
+	window.ffcGeofenceAdmin = { alert_message: 'Pick at least one method.' };
 	// jsdom lacks layout, so jQuery's slide animations never complete on
 	// their own. Disable the FX queue so slideUp/slideDown apply display
 	// immediately and tests can assert on css('display').

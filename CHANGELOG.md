@@ -49,6 +49,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - ⚠ `window.FFCRateLimit` is gone; it duplicated `FFC.Frontend.RateLimit`, which stays (#2990).
 - ⚠ The default record template file is `templates/documents/default_record_template.html`; a `ffcertificate_record_template_file` callback that compared the old `default_ficha_template.html` path no longer matches (#2992).
 
+### Deprecated
+
+- ⚠ **Every hook the plugin fires starts with `ffc_`, the prefix its options, tables, AJAX actions, capabilities and cron hooks already used** (#2994). The 70 `ffcertificate_*` hooks still fire for their listeners, with a deprecation notice under `WP_DEBUG`, until 7.2.0. Six localized objects took camelCase (`ffc_ajax` is now `ffcAjax`).
+
 ### Security
 
 - **Verification refuses a code whose prefix names no document**, before any lookup and with the answer a wrong code gets, on the page, without JavaScript and in the REST `verify` route, so a credential with another prefix never reaches the lookups (#2739).

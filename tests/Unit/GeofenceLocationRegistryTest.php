@@ -469,7 +469,7 @@ class GeofenceLocationRegistryTest extends TestCase {
 	public function test_a_location_an_environment_names_is_not_deleted(): void {
 		Functions\when( 'get_posts' )->justReturn( array() );
 		Functions\when( '__' )->returnArg();
-		\Brain\Monkey\Filters\expectApplied( 'ffcertificate_geofence_location_users' )
+		\Brain\Monkey\Filters\expectApplied( 'ffc_geofence_location_users' )
 			->once()
 			->with( array(), 'loc_c' )
 			->andReturn( array( 'Room 3', 'Auditorium' ) );

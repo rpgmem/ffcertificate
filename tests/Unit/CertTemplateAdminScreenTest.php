@@ -882,7 +882,7 @@ class CertTemplateAdminScreenTest extends TestCase {
 		$scripts = array();
 		Functions\when( 'wp_enqueue_style' )->justReturn( true );
 		Functions\when( 'wp_enqueue_media' )->justReturn( true ); // image-tools path (non-default) mounts wp.media.
-		Functions\when( 'wp_create_nonce' )->justReturn( 'nonce' ); // ffc_ajax localization in enqueue_image_tools().
+		Functions\when( 'wp_create_nonce' )->justReturn( 'nonce' ); // ffcAjax localization in enqueue_image_tools().
 		Functions\when( 'wp_enqueue_script' )->alias(
 			static function ( $handle ) use ( &$scripts ) {
 				$scripts[] = $handle;

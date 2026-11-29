@@ -7,7 +7,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { loadScript } from './helpers.js';
 
 beforeAll(() => {
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	window.ffcCoreConfig = { version: 'x', strings: { confirmTitle: 'Are you sure?', confirm: 'Confirm', cancel: 'Cancel' } };
 	loadScript('assets/js/ffc-core.js');
 });

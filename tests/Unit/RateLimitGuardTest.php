@@ -355,7 +355,7 @@ class RateLimitGuardTest extends TestCase {
 		$captured = null;
 		Functions\expect( 'add_action' )->once()->andReturnUsing(
 			function ( $hook, $cb ) use ( &$captured ) {
-				$this->assertSame( 'ffcertificate_after_submission_save', $hook );
+				$this->assertSame( 'ffc_after_submission_save', $hook );
 				$captured = $cb;
 				return true;
 			}

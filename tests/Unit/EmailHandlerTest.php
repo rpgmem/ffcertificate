@@ -146,7 +146,7 @@ class EmailHandlerTest extends TestCase {
 		);
 		Functions\when( 'apply_filters' )->alias(
 			static function ( $tag, $value ) {
-				return 'ffcertificate_mail_queue_active' === $tag ? true : $value;
+				return 'ffc_mail_queue_active' === $tag ? true : $value;
 			}
 		);
 
@@ -577,7 +577,7 @@ class EmailHandlerTest extends TestCase {
 		$this->assertTrue( $result );
 		$this->assertCount( 1, $this->sent_emails );
 		$this->assertSame( 'user@example.com', $this->sent_emails[0]['to'] );
-		$this->assertSame( array( array( 'ffcertificate_link_sent', array( 77 ) ) ), $recorded );
+		$this->assertSame( array( array( 'ffc_link_sent', array( 77 ) ) ), $recorded );
 	}
 
 	public function test_resend_sends_only_the_user_mail_even_when_the_staff_notice_is_on(): void {

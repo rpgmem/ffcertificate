@@ -27,7 +27,7 @@ const names = () => Array.from(document.querySelectorAll('#ffc-sessions-list inp
 
 beforeAll(async () => {
 	window.ffcSelfSchedulingEditor = { strings: { remove: 'Remove', sessionName: 'Session name' } };
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	window.ffcCoreConfig = { strings: { moveUp: 'Move up', moveDown: 'Move down' } };
 	document.body.innerHTML = fixture;
 	loadScript('assets/js/ffc-core.js');

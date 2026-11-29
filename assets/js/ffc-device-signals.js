@@ -25,7 +25,7 @@
  * needs an `api_key` this plugin never sets.
  *
  * The set of signals to collect is provided server-side via
- * `wp_localize_script` as `ffc_device_config.signals` (e.g. ["cookie",
+ * `wp_localize_script` as `ffcDeviceConfig.signals` (e.g. ["cookie",
  * "ua", "screen", "tz", "concurrency", "memory", "canvas", "audio",
  * "webgl", "fonts", "plugins", "permissions", "mediaqueries", "math"]).
  * Disabled signals are simply not collected.
@@ -59,7 +59,7 @@
 	// regression and asserted by DeviceSignalsLoggingOffTest.
 	window.ThumbmarkJS.setOption( 'logging', false );
 
-	var config = window.ffc_device_config || {};
+	var config = window.ffcDeviceConfig || {};
 	var enabled = Array.isArray( config.signals ) ? config.signals : [];
 
 	function isEnabled( name ) {

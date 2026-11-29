@@ -503,13 +503,13 @@ class FrontendTest extends TestCase {
 
 		$frontend->frontend_assets();
 
-		// ffc_ajax localization should contain ajax_url and nonce
-		$this->assertArrayHasKey( 'ffc_ajax', $localized );
-		$this->assertArrayHasKey( 'ajax_url', $localized['ffc_ajax'] );
-		$this->assertArrayHasKey( 'nonce', $localized['ffc_ajax'] );
-		$this->assertArrayHasKey( 'strings', $localized['ffc_ajax'] );
+		// ffcAjax localization should contain ajax_url and nonce
+		$this->assertArrayHasKey( 'ffcAjax', $localized );
+		$this->assertArrayHasKey( 'ajax_url', $localized['ffcAjax'] );
+		$this->assertArrayHasKey( 'nonce', $localized['ffcAjax'] );
+		$this->assertArrayHasKey( 'strings', $localized['ffcAjax'] );
 		foreach ( array( 'cpfInvalid', 'enterValidCpfRf', 'idMustHaveDigits' ) as $key ) {
-			$this->assertArrayHasKey( $key, $localized['ffc_ajax']['strings'], "The form carries the shared CPF/RF message {$key}." );
+			$this->assertArrayHasKey( $key, $localized['ffcAjax']['strings'], "The form carries the shared CPF/RF message {$key}." );
 		}
 
 		// Geofence config should be localized

@@ -217,7 +217,7 @@ class AudienceEnvironmentRepository {
 
 	/**
 	 * The environments that name a GPS location, for the registry's in-use
-	 * check (filter `ffcertificate_geofence_location_users`).
+	 * check (filter `ffc_geofence_location_users`).
 	 *
 	 * @param mixed $names       Names already collected.
 	 * @param mixed $location_id GPS location id.

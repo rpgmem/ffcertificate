@@ -75,7 +75,7 @@ class AudienceBookingSeries {
 		);
 		foreach ( $cancelled as $booking_id ) {
 			/** This action is documented in includes/audience/class-ffc-audience-rest-controller.php */
-			do_action( 'ffcertificate_audience_booking_cancelled', $booking_id, $reason, $context );
+			do_action( 'ffc_audience_booking_cancelled', $booking_id, $reason, $context );
 		}
 
 		return $cancelled;

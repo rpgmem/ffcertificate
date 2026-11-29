@@ -87,11 +87,11 @@ final class CertificateCompletionLink {
 		// A certificate saved through the form's own page, without the link,
 		// ends the wait too. Default priority: nothing here depends on the
 		// order of the other listeners.
-		add_action( 'ffcertificate_after_submission_save', array( self::class, 'on_saved' ), 10, 4 );
+		add_action( 'ffc_after_submission_save', array( self::class, 'on_saved' ), 10, 4 );
 	}
 
 	/**
-	 * The `ffcertificate_after_submission_save` callback: a certificate the
+	 * The `ffc_after_submission_save` callback: a certificate the
 	 * person saved for a form a terminal left waiting marks that reading
 	 * issued, so the link closes.
 	 *
@@ -144,7 +144,7 @@ final class CertificateCompletionLink {
 	}
 
 	/**
-	 * The `ffcertificate_form_invite` callback.
+	 * The `ffc_form_invite` callback.
 	 *
 	 * @param mixed $answer  What an earlier callback answered.
 	 * @param mixed $form_id Form post ID.

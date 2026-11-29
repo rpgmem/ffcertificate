@@ -43,7 +43,7 @@ class EmailHandler {
 	 * Constructor.
 	 */
 	public function __construct() {
-		add_action( 'ffcertificate_process_submission_hook', array( $this, 'async_process_submission' ), 10, 8 );
+		add_action( 'ffc_process_submission_hook', array( $this, 'async_process_submission' ), 10, 8 );
 		add_action( 'phpmailer_init', array( $this, 'configure_custom_smtp' ) );
 	}
 
@@ -82,7 +82,7 @@ class EmailHandler {
 	/**
 	 * Process submission and send emails asynchronously
 	 *
-	 * Called via WP-Cron hook 'ffcertificate_process_submission_hook'
+	 * Called via WP-Cron hook 'ffc_process_submission_hook'
 	 *
 	 * @param int                  $submission_id Submission ID.
 	 * @param int                  $form_id Form ID.
@@ -103,7 +103,7 @@ class EmailHandler {
 		 * @param int    $form_id        Form ID.
 		 * @param array  $form_config    Form configuration.
 		 */
-		do_action( 'ffcertificate_before_email_send', $submission_id, $user_email, $form_id, $form_config );
+		do_action( 'ffc_before_email_send', $submission_id, $user_email, $form_id, $form_config );
 
 		// Send user email if enabled. Loose check — the flag persists as '1'
 		// (string) from the metabox but callers may pass int 1; `! empty()`
@@ -143,7 +143,7 @@ class EmailHandler {
 			 *
 			 * @param int $submission_id Submission ID.
 			 */
-			do_action( 'ffcertificate_link_sent', $submission_id );
+			do_action( 'ffc_link_sent', $submission_id );
 		}
 
 		return $sent;
@@ -322,7 +322,7 @@ class EmailHandler {
 		 * @param string $form_title  Form title.
 		 * @param array  $form_config Form configuration.
 		 */
-		$subject = apply_filters( 'ffcertificate_user_email_subject', $subject, $form_title, $form_config );
+		$subject = apply_filters( 'ffc_user_email_subject', $subject, $form_title, $form_config );
 
 		/**
 		 * Filters the user email recipient.
@@ -332,7 +332,7 @@ class EmailHandler {
 		 * @param string $form_title      Form title.
 		 * @param array  $submission_data Submission data.
 		 */
-		$to = apply_filters( 'ffcertificate_user_email_recipients', $to, $form_title, $submission_data );
+		$to = apply_filters( 'ffc_user_email_recipients', $to, $form_title, $submission_data );
 
 		// The editable body is the "email body" (translatable, per-form editable);
 		// the shared chrome is wrapped around it below. A real per-form Custom
@@ -365,7 +365,7 @@ class EmailHandler {
 		 * @param string $form_title      Form title.
 		 * @param array  $submission_data Submission data.
 		 */
-		$body = apply_filters( 'ffcertificate_user_email_body', $body, $to, $form_title, $submission_data );
+		$body = apply_filters( 'ffc_user_email_body', $body, $to, $form_title, $submission_data );
 
 		// Wrap the editable body ("email body") in the single configurable chrome
 		// (the "Email Model") like every other plugin email (#662 PR-7). The
@@ -400,7 +400,7 @@ class EmailHandler {
 		 * @param string $form_title Form title.
 		 * @param array  $data       Submission data.
 		 */
-		$admins = apply_filters( 'ffcertificate_admin_email_recipients', $admins, $form_title, $data );
+		$admins = apply_filters( 'ffc_admin_email_recipients', $admins, $form_title, $data );
 
 		// Email subject.
 		/* translators: %s: form title */

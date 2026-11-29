@@ -10,7 +10,7 @@
  *
  * Security:
  *   - nonce verified against the action name (matches the FFC.request
- *     helper which passes `nonce: window.ffc_ajax.nonce`).
+ *     helper which passes `nonce: window.ffcAjax.nonce`).
  *   - capability gated on `ffc_manage_settings` (matches the settings page).
  *   - keys live in a hardcoded allowlist; no arbitrary option writes.
  *   - each allowlisted key has its own value type + sanitisation.
@@ -660,7 +660,7 @@ class SettingsAjaxEndpoint {
 	 * promises with the supplied `message` surfacing in the rejection.
 	 */
 	public static function handle(): void {
-		// Nonce — FFC.request passes window.ffc_ajax.nonce, which is
+		// Nonce — FFC.request passes window.ffcAjax.nonce, which is
 		// the same nonce admin pages use; check against the AJAX action.
 		check_ajax_referer( self::AJAX_ACTION, 'nonce' );
 

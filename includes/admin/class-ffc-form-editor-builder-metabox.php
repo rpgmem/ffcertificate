@@ -84,7 +84,7 @@ class FormEditorBuilderMetabox {
 	/**
 	 * Human-facing, translated labels for each certificate field type. The
 	 * single source of truth shared by the server-rendered `<select>` and the
-	 * JS builder (localized via `ffc_ajax.fieldTypes`), so both render the same
+	 * JS builder (localized via `ffcAjax.fieldTypes`), so both render the same
 	 * label per slug. Kept in sync with `FIELD_TYPES` by
 	 * `FormEditorFieldTypesTest`.
 	 *

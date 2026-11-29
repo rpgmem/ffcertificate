@@ -220,22 +220,22 @@
          *
          * 6.6.3 — `nonce` and `strings` were captured once at IIFE load
          * time, which broke on full-page-cached sites: `ffc-dynamic-fragments.js`
-         * refreshes `window.ffc_ajax.nonce` to the per-visitor session
+         * refreshes `window.ffcAjax.nonce` to the per-visitor session
          * value AFTER the cached HTML lands, but `FFC.config.nonce` kept
          * the stale snapshot from the cached HTML. `FFC.request` then
          * sent the stale nonce and the server rejected with "Security
          * check failed. Please refresh the page." even on a fresh
          * reload (the cache served the same stale HTML again).
          *
-         * Getters here resolve `window.ffc_ajax` on every read, so the
+         * Getters here resolve `window.ffcAjax` on every read, so the
          * dynamic-fragments refresh propagates without callers needing
          * to know about it.
          *
          * `ajaxUrl` is a getter for a second reason (#2600): on the public
-         * pages `ffc_ajax` is localized onto scripts that load after this
+         * pages `ffcAjax` is localized onto scripts that load after this
          * one, so a value read here fell back to the root path and every
          * request 404'd on a WordPress installed in a subdirectory. It reads
-         * `ffc_ajax`, then `ffcCoreConfig` (always localized onto this
+         * `ffcAjax`, then `ffcCoreConfig` (always localized onto this
          * script), then core's `ajaxurl`; an assigned URL wins over all three.
          */
         config: {
@@ -243,14 +243,14 @@
             _ajaxUrl: '',
             get ajaxUrl() {
                 return this._ajaxUrl
-                    || (window.ffc_ajax && window.ffc_ajax.ajax_url)
+                    || (window.ffcAjax && window.ffcAjax.ajax_url)
                     || (window.ffcCoreConfig && window.ffcCoreConfig.ajaxUrl)
                     || window.ajaxurl
                     || '';
             },
             set ajaxUrl(url) { this._ajaxUrl = url || ''; },
-            get nonce() { return (window.ffc_ajax && window.ffc_ajax.nonce) || ''; },
-            get strings() { return (window.ffc_ajax && window.ffc_ajax.strings) || {}; }
+            get nonce() { return (window.ffcAjax && window.ffcAjax.nonce) || ''; },
+            get strings() { return (window.ffcAjax && window.ffcAjax.strings) || {}; }
         },
         
         
@@ -387,12 +387,12 @@
             // Nonce resolution order: explicit options.nonce wins (used
             // by the locations CRUD style callers); a nonce baked into
             // `data` wins next (used by callers localized via their own
-            // wp_localize_script that don't go through ffc_ajax — eg.
+            // wp_localize_script that don't go through ffcAjax — eg.
             // ffc-form-list-features.js, ffc-admin-autosave.js); the
-            // global ffc_ajax nonce is the last-resort default.
+            // global ffcAjax nonce is the last-resort default.
             //
             // Live-read pattern: `this.config.nonce` is a getter that
-            // resolves `window.ffc_ajax.nonce` every read (6.6.2 fix),
+            // resolves `window.ffcAjax.nonce` every read (6.6.2 fix),
             // so the inner send() below picks up a mid-flight refresh.
             var self = this;
             // The stale-nonce retry sends the nonce the server handed back,
@@ -453,7 +453,7 @@
                                 // server it now returns refresh_nonce + a
                                 // fresh new_nonce bound to the visitor's
                                 // current session cookie. Push the new
-                                // value into window.ffc_ajax.nonce (the
+                                // value into window.ffcAjax.nonce (the
                                 // FFC.config.nonce getter reads it live)
                                 // and re-issue from inside the same outer
                                 // Promise so callers see exactly one
@@ -471,8 +471,8 @@
                                     && err.data.refresh_nonce
                                     && err.data.new_nonce
                                 ) {
-                                    if (typeof window.ffc_ajax !== 'undefined' && window.ffc_ajax) {
-                                        window.ffc_ajax.nonce = err.data.new_nonce;
+                                    if (typeof window.ffcAjax !== 'undefined' && window.ffcAjax) {
+                                        window.ffcAjax.nonce = err.data.new_nonce;
                                     }
                                     if (typeof console !== 'undefined' && console.warn) {
                                         console.warn('[FFC] Stale nonce auto-recovered; retrying ' + action);
@@ -1977,7 +1977,7 @@
             if (!node) { return; }
             var $source = jQuery(node);
             var text = $source.val();
-            var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+            var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
             var copiedText = strings.copied || 'Copied!';
             var copyFailedText = strings.copyFailed || 'Copy failed';
             var done = function(ok) {

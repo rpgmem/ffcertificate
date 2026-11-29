@@ -56,7 +56,7 @@ function page(savedRows, extra) {
 }
 
 beforeAll(() => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		strings: { chooseFieldType: 'Choose Field Type:', confirmDeleteField: 'Remove this field?' },
 		fieldTypes: [
 			{ value: 'checkbox', label: 'Checkbox' },
@@ -355,7 +355,7 @@ describe('Add the required fields (#1741)', () => {
 	}
 
 	beforeEach(() => {
-		window.ffc_ajax.strings.requiredField = 'Required field';
+		window.ffcAjax.strings.requiredField = 'Required field';
 		page([0], notice(JSON.stringify(missing)));
 		FB().init();
 	});

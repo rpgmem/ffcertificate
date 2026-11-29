@@ -58,13 +58,13 @@ class WaitlistPromoter {
 	/**
 	 * Register the cancellation listener.
 	 *
-	 * Every cancel path fires `ffcertificate_appointment_cancelled`, so a single
+	 * Every cancel path fires `ffc_appointment_cancelled`, so a single
 	 * hook here covers self-service, REST and admin cancellations.
 	 *
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'ffcertificate_appointment_cancelled', array( $this, 'on_appointment_cancelled' ), 10, 2 );
+		add_action( 'ffc_appointment_cancelled', array( $this, 'on_appointment_cancelled' ), 10, 2 );
 	}
 
 	/**
@@ -214,7 +214,7 @@ class WaitlistPromoter {
 
 		$appointment = $this->appointment_repository->findById( $appointment_id );
 		if ( is_array( $appointment ) ) {
-			do_action( 'ffcertificate_self_scheduling_appointment_promoted_email', $appointment, $calendar );
+			do_action( 'ffc_self_scheduling_appointment_promoted_email', $appointment, $calendar );
 		}
 	}
 }

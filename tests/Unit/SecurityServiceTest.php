@@ -431,7 +431,7 @@ class SecurityServiceTest extends TestCase {
 		);
 
 		$this->assertIsString( $result );
-		$this->assertContains( 'ffcertificate_captcha_failed', $fired );
+		$this->assertContains( 'ffc_captcha_failed', $fired );
 	}
 
 	/**

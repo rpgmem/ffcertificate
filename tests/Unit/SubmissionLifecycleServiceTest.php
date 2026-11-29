@@ -120,7 +120,7 @@ class SubmissionLifecycleServiceTest extends TestCase {
 
 		$fired = false;
 		Functions\when( 'do_action' )->alias( function ( $hook, $id = null ) use ( &$fired ) {
-			if ( 'ffcertificate_submission_trashed' === $hook ) {
+			if ( 'ffc_submission_trashed' === $hook ) {
 				$fired = true;
 			}
 		} );

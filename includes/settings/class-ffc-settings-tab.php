@@ -334,7 +334,7 @@ abstract class SettingsTab {
 		// `data-ffc-section` so the standard "hide subsections when the
 		// master toggle is off" UX works on every tab without bespoke JS.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-section-collapse' );
-		// Endpoint-specific nonce — the global ffc_ajax.nonce is created
+		// Endpoint-specific nonce — the global ffcAjax.nonce is created
 		// for `ffc_admin_pdf_nonce` and won't verify against
 		// `SettingsAjaxEndpoint::AJAX_ACTION` (`ffc_update_setting`).
 		// The autosave script reads this object and passes the nonce in

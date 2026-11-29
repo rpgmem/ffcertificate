@@ -148,7 +148,7 @@ class AppointmentAdminActionsTest extends TestCase {
 		} );
 
 		$this->assertTrue( $this->actions->cancel( 5, 1, 'r' ) );
-		$this->assertSame( array( 'ffcertificate_appointment_cancelled' ), $fired );
+		$this->assertSame( array( 'ffc_appointment_cancelled' ), $fired );
 	}
 
 	public function test_bulk_no_show_marks_only_confirmed_appointments_whose_date_has_come(): void {

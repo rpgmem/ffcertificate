@@ -255,7 +255,7 @@ class AdminAssetsManagerTest extends TestCase {
 		Functions\when('admin_url')->justReturn('https://example.com/wp-admin/admin-ajax.php');
 		Functions\when('wp_create_nonce')->justReturn('test_nonce');
 		Functions\when('wp_localize_script')->alias(static function ($handle, $name, $data) use (&$captured) {
-			if ('ffc_ajax' === $name) {
+			if ('ffcAjax' === $name) {
 				$captured = $data;
 			}
 			return true;
@@ -670,8 +670,8 @@ class AdminAssetsManagerTest extends TestCase {
 		$this->assertTrue($media_called, 'wp.media must be loaded for the picker');
 		$this->assertContains('ffc-core', $scripts);
 		$this->assertContains('ffc-admin-pdf', $scripts);
-		$this->assertArrayHasKey('ffc_ajax', $localized);
-		$this->assertSame('test_nonce', $localized['ffc_ajax']['nonce']);
-		$this->assertArrayHasKey('chooseBackgroundImage', $localized['ffc_ajax']['strings']);
+		$this->assertArrayHasKey('ffcAjax', $localized);
+		$this->assertSame('test_nonce', $localized['ffcAjax']['nonce']);
+		$this->assertArrayHasKey('chooseBackgroundImage', $localized['ffcAjax']['strings']);
 	}
 }

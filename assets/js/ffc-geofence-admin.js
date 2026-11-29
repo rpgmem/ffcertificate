@@ -172,7 +172,7 @@ jQuery(document).ready(function($) {
         if (geoEnabled && !gpsEnabled && !ipEnabled) {
             $(this).prop('checked', true);
             // Say why the switch came back on, beside the switches (#2535).
-            FFC.say(geoMethodsNotice(), 'warning', ffc_geofence_admin.alert_message);
+            FFC.say(geoMethodsNotice(), 'warning', ffcGeofenceAdmin.alert_message);
         }
     });
 });

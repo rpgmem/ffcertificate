@@ -258,7 +258,7 @@ class DeviceLimiter {
 	/**
 	 * Persist the collected device signal hashes for a successful submission.
 	 *
-	 * Called from the ffcertificate_after_submission_save hook so that the
+	 * Called from the ffc_after_submission_save hook so that the
 	 * submission_id FK is already known. No-op if the device subsystem is
 	 * disabled.
 	 *

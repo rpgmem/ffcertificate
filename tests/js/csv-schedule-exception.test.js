@@ -29,7 +29,7 @@ function mountContainer() {
 
 async function loadAndReady() {
 	if (! window.FFC) {
-		window.ffc_ajax = window.ffc_ajax || { ajax_url: '/wp-admin/admin-ajax.php', nonce: '', strings: {} };
+		window.ffcAjax = window.ffcAjax || { ajax_url: '/wp-admin/admin-ajax.php', nonce: '', strings: {} };
 		loadScript('assets/js/ffc-core.js');
 	}
 	loadScript('assets/js/ffc-csv-download.js');
@@ -63,7 +63,7 @@ const BASELINE = {
 };
 
 beforeEach(() => {
-	window.ffc_csv_download = {
+	window.ffcCsvDownload = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		min_display_ms: 1,
 		strings: {

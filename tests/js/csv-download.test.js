@@ -81,14 +81,14 @@ function defaultInfo(overrides = {}) {
 
 async function loadAndReady() {
 	// FFC.request — the migration target — lives on window.FFC, which is
-	// initialised from window.ffc_ajax. Seed it from ffc_csv_download
+	// initialised from window.ffcAjax. Seed it from ffcCsvDownload
 	// so the helper's ajaxUrl matches what the test expects, then load
 	// ffc-core before the subject script.
 	if (! window.FFC) {
-		window.ffc_ajax = window.ffc_ajax || {
-			ajax_url: window.ffc_csv_download.ajax_url,
+		window.ffcAjax = window.ffcAjax || {
+			ajax_url: window.ffcCsvDownload.ajax_url,
 			nonce: '',
-			strings: window.ffc_csv_download.strings || {},
+			strings: window.ffcCsvDownload.strings || {},
 		};
 		loadScript('assets/js/ffc-core.js');
 	}
@@ -105,7 +105,7 @@ async function loadAndReady() {
 }
 
 beforeEach(() => {
-	window.ffc_csv_download = {
+	window.ffcCsvDownload = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		// The IIFE reads min_display_ms via `|| 1500` so 0 falls back to
 		// the default. Use 1 to keep the wait essentially instant.

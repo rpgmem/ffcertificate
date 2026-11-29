@@ -54,10 +54,10 @@ class AudienceNotificationHandler {
 	 * @return void
 	 */
 	public static function init(): void {
-		add_action( 'ffcertificate_audience_booking_created', array( __CLASS__, 'queue_booking_created' ) );
-		add_action( 'ffcertificate_audience_booking_cancelled', array( __CLASS__, 'queue_booking_cancelled' ), 10, 3 );
-		add_action( 'ffcertificate_audience_booking_changed', array( __CLASS__, 'queue_booking_changed' ), 10, 2 );
-		add_action( 'ffcertificate_audience_booking_overridden', array( __CLASS__, 'queue_booking_overridden' ), 10, 4 );
+		add_action( 'ffc_audience_booking_created', array( __CLASS__, 'queue_booking_created' ) );
+		add_action( 'ffc_audience_booking_cancelled', array( __CLASS__, 'queue_booking_cancelled' ), 10, 3 );
+		add_action( 'ffc_audience_booking_changed', array( __CLASS__, 'queue_booking_changed' ), 10, 2 );
+		add_action( 'ffc_audience_booking_overridden', array( __CLASS__, 'queue_booking_overridden' ), 10, 4 );
 		add_action( self::BATCH_HOOK, array( __CLASS__, 'run_batch' ) );
 	}
 

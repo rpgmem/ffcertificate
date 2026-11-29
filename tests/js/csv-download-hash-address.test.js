@@ -5,8 +5,8 @@ import { FakeCredentials } from './fake-credentials.js';
 import { loadScript } from './helpers.js';
 
 beforeEach(() => {
-	window.ffc_csv_download = { ajax_url: '/x', strings: {} };
-	window.ffc_ajax = { ajax_url: '/x', nonce: '', strings: {} };
+	window.ffcCsvDownload = { ajax_url: '/x', strings: {} };
+	window.ffcAjax = { ajax_url: '/x', nonce: '', strings: {} };
 	document.body.innerHTML = '<div class="ffc-public-csv-download"><form><input name="hash" value="abc"></form></div>';
 });
 

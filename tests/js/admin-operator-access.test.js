@@ -28,7 +28,7 @@ function fixture() {
 
 describe('Public Operator Access buttons', () => {
 	beforeAll(() => {
-		window.ffc_ajax = { nonce: 'x', strings: {} };
+		window.ffcAjax = { nonce: 'x', strings: {} };
 		window.ajaxurl = '/wp-admin/admin-ajax.php';
 		document.body.innerHTML = '';
 		if (!window.FFC) {

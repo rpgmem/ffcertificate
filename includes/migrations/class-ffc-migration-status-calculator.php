@@ -96,7 +96,7 @@ class MigrationStatusCalculator {
 	 */
 	private function initialize_strategies(): void {
 		// Allow plugins to register custom strategies.
-		$this->strategies = apply_filters( 'ffcertificate_migration_strategies', $this->strategies );
+		$this->strategies = apply_filters( 'ffc_migration_strategies', $this->strategies );
 	}
 
 	/**

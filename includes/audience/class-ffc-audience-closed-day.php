@@ -149,7 +149,7 @@ class AudienceClosedDay {
 			++$cancelled;
 
 			/** This action is documented in includes/audience/class-ffc-audience-rest-controller.php */
-			do_action( 'ffcertificate_audience_booking_cancelled', $booking_id, $reason );
+			do_action( 'ffc_audience_booking_cancelled', $booking_id, $reason );
 		}
 
 		return $cancelled;

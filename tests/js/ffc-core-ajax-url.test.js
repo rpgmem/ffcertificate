@@ -1,6 +1,6 @@
 // FFC.config.ajaxUrl resolves on every read (#2600).
 //
-// On the public pages `ffc_ajax` is localized onto scripts that load after
+// On the public pages `ffcAjax` is localized onto scripts that load after
 // ffc-core, so a URL read when ffc-core ran fell back to the root path and
 // every request 404'd on a WordPress installed in a subdirectory.
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -10,15 +10,15 @@ import { loadScript } from './helpers.js';
 
 beforeEach(() => {
 	delete window.FFC;
-	delete window.ffc_ajax;
+	delete window.ffcAjax;
 	delete window.ffcCoreConfig;
 	delete window.ajaxurl;
 });
 
 describe('FFC.config.ajaxUrl', () => {
-	it('reads ffc_ajax localized after ffc-core ran', () => {
+	it('reads ffcAjax localized after ffc-core ran', () => {
 		loadScript('assets/js/ffc-core.js');
-		window.ffc_ajax = { ajax_url: 'https://example.org/wp/wp-admin/admin-ajax.php' };
+		window.ffcAjax = { ajax_url: 'https://example.org/wp/wp-admin/admin-ajax.php' };
 		expect(window.FFC.config.ajaxUrl).toBe('https://example.org/wp/wp-admin/admin-ajax.php');
 	});
 
@@ -32,7 +32,7 @@ describe('FFC.config.ajaxUrl', () => {
 	});
 
 	it('keeps a URL assigned by a caller', () => {
-		window.ffc_ajax = { ajax_url: '/a/wp-admin/admin-ajax.php' };
+		window.ffcAjax = { ajax_url: '/a/wp-admin/admin-ajax.php' };
 		loadScript('assets/js/ffc-core.js');
 		window.FFC.config.ajaxUrl = '/custom.php';
 		expect(window.FFC.config.ajaxUrl).toBe('/custom.php');
@@ -42,7 +42,7 @@ describe('FFC.config.ajaxUrl', () => {
 
 	it('FFC.request posts to the late-localized URL', async () => {
 		loadScript('assets/js/ffc-core.js');
-		window.ffc_ajax = { ajax_url: '/wp/wp-admin/admin-ajax.php', nonce: 'n' };
+		window.ffcAjax = { ajax_url: '/wp/wp-admin/admin-ajax.php', nonce: 'n' };
 		let url = '';
 		const orig = window.jQuery.post;
 		window.jQuery.post = (u) => { url = u; return window.jQuery.Deferred().resolve({ success: true, data: {} }).promise(); };

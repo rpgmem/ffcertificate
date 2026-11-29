@@ -28,7 +28,7 @@ use FreeFormCertificate\Tests\Support\CallLog;
  * the identity-audit export source, and the email pipeline down to a stubbed
  * `wp_mail()` — over a `$wpdb` double that answers each query by its SQL text
  * and fails on any it does not know. A migration strategy comes in through the
- * `ffcertificate_migration_strategies` filter, the extension point the status
+ * `ffc_migration_strategies` filter, the extension point the status
  * calculator offers; posts come from the bootstrap's WP_Query queue and post
  * meta from a stub. A tool that "fails" is a real tool whose storage throws.
  *
@@ -287,7 +287,7 @@ class SettingsActionHandlerTest extends TestCase {
 	}
 
 	/**
-	 * A migration strategy the `ffcertificate_migration_strategies` filter adds.
+	 * A migration strategy the `ffc_migration_strategies` filter adds.
 	 *
 	 * @param string $key       Migration key it registers under.
 	 * @param array  $execute   What execute() returns.
@@ -322,7 +322,7 @@ class SettingsActionHandlerTest extends TestCase {
 				return $this->rearm;
 			}
 		};
-		Filters\expectApplied( 'ffcertificate_migration_strategies' )
+		Filters\expectApplied( 'ffc_migration_strategies' )
 			->once()
 			->andReturnUsing( static fn( $strategies ) => array( $key => $strategy ) + $strategies );
 		return $strategy;
@@ -1020,7 +1020,7 @@ class SettingsActionHandlerTest extends TestCase {
 		$this->mock_current_user_email( 'admin@example.com' );
 		$sent = $this->capture_mail();
 		// The source travels as headers when the mail queue asks for them.
-		Filters\expectApplied( 'ffcertificate_emit_source_headers' )
+		Filters\expectApplied( 'ffc_emit_source_headers' )
 			->once()
 			->with( false, EmailSource::ADMIN )
 			->andReturn( true );

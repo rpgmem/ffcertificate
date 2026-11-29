@@ -24,7 +24,7 @@ jQuery(document).ready(function($) {
         $temp.remove();
 
         var originalText = $btn.text();
-        $btn.text(ffc_submission_edit.copied_text).prop('disabled', true);
+        $btn.text(ffcSubmissionEdit.copied_text).prop('disabled', true);
 
         setTimeout(function() {
             $btn.text(originalText).prop('disabled', false);
@@ -145,7 +145,7 @@ jQuery(document).ready(function($) {
         var searchTerm = $searchInput.val().trim();
 
         if (searchTerm.length < 2) {
-            displayNoResults(ffc_submission_edit.search_min_chars || 'Please enter at least 2 characters.');
+            displayNoResults(ffcSubmissionEdit.search_min_chars || 'Please enter at least 2 characters.');
             return;
         }
 
@@ -159,15 +159,15 @@ jQuery(document).ready(function($) {
                 if (data && data.users) {
                     displaySearchResults(data.users);
                 } else {
-                    displayNoResults(ffc_submission_edit.no_users_found || 'No users found.');
+                    displayNoResults(ffcSubmissionEdit.no_users_found || 'No users found.');
                 }
             })
             .catch(function (err) {
                 $spinner.removeClass('is-active');
                 if (err && err.fromServer) {
-                    displayNoResults(err.message || ffc_submission_edit.no_users_found || 'No users found.');
+                    displayNoResults(err.message || ffcSubmissionEdit.no_users_found || 'No users found.');
                 } else {
-                    displayNoResults(ffc_submission_edit.search_error || 'Error searching for users. Please try again.');
+                    displayNoResults(ffcSubmissionEdit.search_error || 'Error searching for users. Please try again.');
                 }
             });
     }
@@ -210,7 +210,7 @@ jQuery(document).ready(function($) {
         previewHtml += '<span class="ffc-user-email">(' + escapeHtml(email) + ')</span> ';
         previewHtml += '<span class="ffc-user-id">ID: ' + userId + '</span>';
         previewHtml += '</div>';
-        previewHtml += '<span class="ffc-clear-selection">' + (ffc_submission_edit.clear_selection || 'Clear') + '</span>';
+        previewHtml += '<span class="ffc-clear-selection">' + (ffcSubmissionEdit.clear_selection || 'Clear') + '</span>';
 
         $selectedPreview.html(previewHtml).removeClass('ffc-hidden');
         $resultsContainer.addClass('ffc-hidden');

@@ -14,7 +14,7 @@ import { loadScript } from './helpers.js';
 let realNotice;
 let realCore;
 beforeAll(() => {
-	window.ffc_ajax = window.ffc_ajax || { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = window.ffcAjax || { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	realNotice = window.FFC.notice;
 	realCore = window.FFC;

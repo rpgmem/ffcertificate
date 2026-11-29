@@ -330,7 +330,7 @@
                 return false;
             }
             // The settings path posts to the URL the screen localized, so a
-            // screen that never received `ffc_ajax` does not fall back to a
+            // screen that never received `ffcAjax` does not fall back to a
             // root-relative admin-ajax.php that a WordPress in a subdirectory
             // does not have (#2503).
             var request = config.request || (autosaveCfg && autosaveCfg.ajaxUrl ? { ajaxUrl: autosaveCfg.ajaxUrl } : undefined);

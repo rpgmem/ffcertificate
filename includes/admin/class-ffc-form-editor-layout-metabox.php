@@ -37,7 +37,7 @@ class FormEditorLayoutMetabox {
 		$bg_color = \FreeFormCertificate\Core\FormBackground::normalize_color( (string) ( $config['bg_color'] ?? '' ) );
 
 		// The Load button opens a modal built from the same DB-backed pool
-		// (#865), localized as `ffc_ajax.templates`; it is drawn only when the
+		// (#865), localized as `ffcAjax.templates`; it is drawn only when the
 		// pool has something to offer. A hidden <select> once sat beside it
 		// that no script read (#1625).
 		$templates = CertTemplateReader::list_for_editor();

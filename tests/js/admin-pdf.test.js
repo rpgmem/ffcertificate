@@ -37,7 +37,7 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 function reset() {
 	document.body.innerHTML = '';
 	delete window.FFC;
-	delete window.ffc_ajax;
+	delete window.ffcAjax;
 	if (window.fetch && window.fetch.mockRestore) {
 		window.fetch.mockRestore();
 	}
@@ -72,7 +72,7 @@ describe('ffc-admin-pdf.js — load-template button', () => {
 		installFFC();
 		document.body.innerHTML =
 			'<button id="ffc_load_template_btn">Load</button>';
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			strings: {
 				selectTemplate: 'Choose a template',
 				cancel: 'Cancel',
@@ -102,7 +102,7 @@ describe('ffc-admin-pdf.js — load-template button', () => {
 		);
 	});
 
-	it('lists the localized template catalog from ffc_ajax.templates keyed by id', () => {
+	it('lists the localized template catalog from ffcAjax.templates keyed by id', () => {
 		window.$('#ffc_load_template_btn').trigger('click');
 
 		// loadScript is re-evaluated in each beforeEach, so additional click
@@ -121,7 +121,7 @@ describe('ffc-admin-pdf.js — loadTemplate (ajax path)', () => {
 		reset();
 		installFFC();
 		document.body.innerHTML = '<textarea id="ffc_pdf_layout"></textarea>';
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			ajax_url: '/wp-admin/admin-ajax.php',
 			nonce: 'test-nonce',
 			strings: {
@@ -264,7 +264,7 @@ describe('ffc-admin-pdf.js — save as model', () => {
 		document.body.innerHTML =
 			'<button id="ffc_save_as_model_btn">Save as model</button>' +
 			'<textarea id="ffc_pdf_layout"><div>{{name}}</div></textarea>';
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			ajax_url: '/wp-admin/admin-ajax.php',
 			nonce: 'test-nonce',
 			strings: { saveModelPrompt: 'Name?', templateSaved: 'Saved!' },
@@ -372,7 +372,7 @@ describe('ffc-admin-pdf.js — inline image insert', () => {
 			'<button id="ffc_btn_insert_image">Insert Image</button>' +
 			'<button id="ffc_btn_media_lib">Media Library</button>' +
 			'<textarea id="ffc_pdf_layout"><p>{{name}}</p></textarea>';
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			strings: {
 				insertImageTitle: 'Insert Image',
 				insertImageButton: 'Insert into layout',
@@ -474,7 +474,7 @@ describe('ffc-admin-pdf.js — preview button', () => {
 			<input id="title" value="Test Form" />
 			<div id="ffc-fields-container"></div>
 		`;
-		window.ffc_ajax = {};
+		window.ffcAjax = {};
 		// The preview click is delegated on document, which survives reset();
 		// without unbinding, every beforeEach stacks another handler and one
 		// click posts N times.
@@ -606,7 +606,7 @@ describe('ffc-admin-pdf.js — preview button', () => {
 	});
 
 	it('reports the failure in the localized words', async () => {
-		window.ffc_ajax = { strings: { previewError: 'A pré-visualização falhou.' } };
+		window.ffcAjax = { strings: { previewError: 'A pré-visualização falhou.' } };
 		const post = vi.spyOn(window.$, 'post').mockReturnValue(failure());
 		document.querySelector('#ffc_pdf_layout').value = '<p>x</p>';
 
@@ -665,7 +665,7 @@ describe('ffc-admin-pdf.js — template modal interactions', () => {
 		document.body.innerHTML =
 			'<button id="ffc_load_template_btn">Load</button>' +
 			'<textarea id="ffc_pdf_layout"></textarea>';
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			ajax_url: '/ajax',
 			nonce: 'n',
 			strings: { confirmLoadTemplate: 'Replace with "%s"?' },
@@ -736,7 +736,7 @@ describe('ffc-admin-pdf.js — template modal interactions', () => {
 	});
 
 	it('falls back to the English confirmation without a localized one', async () => {
-		window.ffc_ajax.strings = {};
+		window.ffcAjax.strings = {};
 		const confirmSpy = answer(false);
 
 		window.$('.ffc-template-option').last().trigger('click');
@@ -750,7 +750,7 @@ describe('ffc-admin-pdf.js — loadTemplate failures', () => {
 	beforeEach(() => {
 		reset();
 		installFFC();
-		window.ffc_ajax = { ajax_url: '/ajax', strings: {} };
+		window.ffcAjax = { ajax_url: '/ajax', strings: {} };
 		freshLoad();
 	});
 
@@ -784,7 +784,7 @@ describe('ffc-admin-pdf.js — save as model outcomes', () => {
 		document.body.innerHTML =
 			'<button id="ffc_save_as_model_btn">Save</button>' +
 			'<textarea id="ffc_pdf_layout"><p>x</p></textarea>';
-		window.ffc_ajax = { ajax_url: '/ajax', strings: {} };
+		window.ffcAjax = { ajax_url: '/ajax', strings: {} };
 		freshLoad();
 	});
 
@@ -846,7 +846,7 @@ describe('ffc-admin-pdf.js — import HTML', () => {
 	beforeEach(() => {
 		reset();
 		installFFC();
-		window.ffc_ajax = { strings: {} };
+		window.ffcAjax = { strings: {} };
 		freshLoad();
 	});
 
@@ -1005,7 +1005,7 @@ describe('ffc-admin-pdf.js — preview closing', () => {
 		document.body.innerHTML =
 			'<button id="ffc_btn_preview">Preview</button>' +
 			'<textarea id="ffc_pdf_layout"><p>x</p></textarea>';
-		window.ffc_ajax = {};
+		window.ffcAjax = {};
 		window.FFCLayoutPreview = { capture: vi.fn(() => new Promise(() => {})) };
 		freshLoad();
 	});
@@ -1092,7 +1092,7 @@ describe('ffc-admin-pdf.js — media frames', () => {
 	beforeEach(() => {
 		reset();
 		installFFC();
-		window.ffc_ajax = { strings: {} };
+		window.ffcAjax = { strings: {} };
 		freshLoad();
 	});
 
@@ -1186,7 +1186,7 @@ describe('ffc-admin-pdf.js — update an earlier default layout (#2577)', () => 
 		document.body.innerHTML =
 			'<textarea id="ffc_pdf_layout">old</textarea>' +
 			'<button id="ffc_update_default_layout_btn" data-template-id="9" data-template-name="Certificate model 1">Update layout</button>';
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			ajax_url: '/wp-admin/admin-ajax.php',
 			nonce: 'test-nonce',
 			strings: { confirmUpdateLayout: 'Replace with "%s"?', updateLayout: 'Update layout' },
@@ -1258,7 +1258,7 @@ describe('ffc-admin-pdf.js — layout source (#2581)', () => {
 			</div>
 			<input id="title" value="Form">
 		`;
-		window.ffc_ajax = {};
+		window.ffcAjax = {};
 		window.$(document).off('click', '#ffc_btn_preview, .ffc-btn-preview-template');
 		window.$(document).off('change', 'input[name="ffc_layout_source"], #ffc_layout_template_id');
 		loadScript('assets/js/ffc-code-editor-core.js');

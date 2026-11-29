@@ -29,7 +29,7 @@ beforeAll(() => {
 		locale: 'pt_BR',
 		strings: { booking: 'booking', bookings: 'bookings', environmentLabel: 'Environment' },
 	};
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-audience.js');
 	// The dialog's own behaviour (#2008) lives in the booking-form module;

@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the link_sent_at listener of SubmissionHandler (#1967).
  *
- * The e-mail handler fires `ffcertificate_link_sent` after a link e-mail is
+ * The e-mail handler fires `ffc_link_sent` after a link e-mail is
  * handed to the mailer; the handler stores the instant through its repository.
  *
  * @covers \FreeFormCertificate\Submissions\SubmissionHandler
@@ -63,7 +63,7 @@ class SubmissionLinkSentTest extends TestCase {
 	public function test_the_listener_is_registered_on_the_link_sent_hook(): void {
 		Functions\expect( 'add_action' )
 			->once()
-			->with( 'ffcertificate_link_sent', Mockery::type( 'array' ), 10, 1 );
+			->with( 'ffc_link_sent', Mockery::type( 'array' ), 10, 1 );
 
 		( new SubmissionHandler() )->register_async_pipeline();
 

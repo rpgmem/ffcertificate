@@ -182,7 +182,7 @@ class ClientIpResolver {
 				 *
 				 * @since 6.44.0
 				 */
-				do_action( 'ffcertificate_ip_header_disagrees' );
+				do_action( 'ffc_ip_header_disagrees' );
 			}
 		}
 

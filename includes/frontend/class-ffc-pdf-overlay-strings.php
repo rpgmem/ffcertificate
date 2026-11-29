@@ -3,12 +3,12 @@
  * PdfOverlayStrings
  *
  * The texts of the PDF overlay that `assets/js/ffc-pdf-generator.js` reads
- * from `ffc_ajax.strings` (#2526).
+ * from `ffcAjax.strings` (#2526).
  *
- * The certificate form localized them with its own `ffc_ajax`; the personal
+ * The certificate form localized them with its own `ffcAjax`; the personal
  * calendar, the appointment receipt and the audience check-in localized
- * `ffc_ajax` with only the AJAX URL and the nonce, so the overlay fell back to
- * its English literals there. Every page that prints `ffc_ajax` now carries
+ * `ffcAjax` with only the AJAX URL and the nonce, so the overlay fell back to
+ * its English literals there. Every page that prints `ffcAjax` now carries
  * them, from this one list.
  *
  * @package FreeFormCertificate\Frontend

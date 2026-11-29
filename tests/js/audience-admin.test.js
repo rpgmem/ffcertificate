@@ -58,7 +58,7 @@ beforeAll(() => {
 	// ffc-audience-admin.js was migrated to FFC.request — load
 	// ffc-core.js so window.FFC is defined when the audience-admin IIFE
 	// evaluates inside each test's reload() call.
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: window.ajaxurl,
 		nonce: window.ffcAudienceAdmin.adminNonce,
 		strings: window.ffcAudienceAdmin.strings,

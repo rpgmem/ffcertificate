@@ -333,7 +333,7 @@ class UrlShortenerLoader {
 		 * @param string $target_url    The target URL.
 		 * @param int    $redirect_type HTTP status code.
 		 */
-		do_action( 'ffcertificate_before_short_redirect', $record, $target_url, $redirect_type );
+		do_action( 'ffc_before_short_redirect', $record, $target_url, $redirect_type );
 
 		// The redirect is decided here on every visit: a cache that kept it
 		// would go on sending visitors to a link after it is switched off.

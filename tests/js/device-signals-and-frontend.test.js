@@ -17,14 +17,14 @@ import { loadScript } from './helpers.js';
 // Save originals once.
 const ORIG_CRYPTO     = window.crypto;
 const ORIG_THUMBMARK  = window.ThumbmarkJS;
-const ORIG_FFC_CONFIG = window.ffc_device_config;
+const ORIG_FFC_CONFIG = window.ffcDeviceConfig;
 
 beforeEach(() => {
 	// window.crypto is a non-writable property in jsdom — use
 	// defineProperty to swap it.
 	Object.defineProperty(window, 'crypto', { value: ORIG_CRYPTO, configurable: true });
 	window.ThumbmarkJS = ORIG_THUMBMARK;
-	window.ffc_device_config = ORIG_FFC_CONFIG;
+	window.ffcDeviceConfig = ORIG_FFC_CONFIG;
 	document.body.innerHTML = '';
 });
 
@@ -85,7 +85,7 @@ describe('ffc-frontend — load-side', () => {
 	beforeEach(() => {
 		// frontend.js touches window.FFC.Frontend.Masks at module scope;
 		// load the helpers module first so that namespace exists.
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			ajax_url: '/wp-admin/admin-ajax.php',
 			nonce: 'test-nonce',
 			strings: {},

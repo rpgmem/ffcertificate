@@ -34,7 +34,7 @@
 		return div.innerHTML;
 	}
 
-	var cfg     = window.ffc_csv_download || {};
+	var cfg     = window.ffcCsvDownload || {};
 	var strings = cfg.strings || {};
 
 	// Shared singleton. Flow modules read config + helpers and read/write the
@@ -325,7 +325,7 @@
 			if (!preflight || typeof preflight.run !== 'function') {
 				return;
 			}
-			var cfg = (window.ffc_csv_download && window.ffc_csv_download.preflight) || {};
+			var cfg = (window.ffcCsvDownload && window.ffcCsvDownload.preflight) || {};
 			var strings = cfg.strings || {};
 			preflight.register('csv-download-form', {
 				run: function (ctx) {

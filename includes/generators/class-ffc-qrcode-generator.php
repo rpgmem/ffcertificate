@@ -147,7 +147,7 @@ class QRCodeGenerator {
 
 		if ( QrDesign::applies_to( 'certificate' ) ) {
 			/** This filter is documented below. */
-			$url    = apply_filters( 'ffcertificate_qrcode_url', $url, $submission_id, $params );
+			$url    = apply_filters( 'ffc_qrcode_url', $url, $submission_id, $params );
 			$design = QrDesign::from_settings();
 			// A frame makes the document taller than wide, so the height comes
 			// from the renderer rather than repeating the width.
@@ -164,12 +164,12 @@ class QRCodeGenerator {
 			$drawn = null === $level ? array( 'svg' => '' ) : QrSvgRenderer::render_sized( $url, $design, $level, $params['margin'], $params['size'] );
 			if ( '' === $drawn['svg'] ) {
 				/** This filter is documented below. */
-				return apply_filters( 'ffcertificate_qrcode_html', $this->format_fallback( $readable, $params['size'] ), $url, $submission_id );
+				return apply_filters( 'ffc_qrcode_html', $this->format_fallback( $readable, $params['size'] ), $url, $submission_id );
 			}
 			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- benign: encoding SVG markup for a data URI.
 			$img_html = $this->format_as_img_tag( base64_encode( $drawn['svg'] ), $params['size'], 'image/svg+xml', $drawn['height'] );
 			/** This filter is documented below. */
-			return apply_filters( 'ffcertificate_qrcode_html', $img_html, $url, $submission_id );
+			return apply_filters( 'ffc_qrcode_html', $img_html, $url, $submission_id );
 		}
 
 		// Check cache if enabled and submission_id provided.
@@ -194,7 +194,7 @@ class QRCodeGenerator {
 		 * @param int    $submission_id  Submission ID (0 if not provided).
 		 * @param array  $params        QR code parameters (size, margin, error_level).
 		 */
-		$url = apply_filters( 'ffcertificate_qrcode_url', $url, $submission_id, $params );
+		$url = apply_filters( 'ffc_qrcode_url', $url, $submission_id, $params );
 
 		// Generate QR Code.
 		$qr_base64 = $this->generate( $url, $params );
@@ -208,7 +208,7 @@ class QRCodeGenerator {
 				)
 			);
 			/** This filter is documented below. */
-			return apply_filters( 'ffcertificate_qrcode_html', $this->format_fallback( $readable, $params['size'] ), $url, $submission_id );
+			return apply_filters( 'ffc_qrcode_html', $this->format_fallback( $readable, $params['size'] ), $url, $submission_id );
 		}
 
 		// Cache if enabled.
@@ -232,7 +232,7 @@ class QRCodeGenerator {
 		 * @param string $url           Target URL.
 		 * @param int    $submission_id  Submission ID.
 		 */
-		return apply_filters( 'ffcertificate_qrcode_html', $img_html, $url, $submission_id );
+		return apply_filters( 'ffc_qrcode_html', $img_html, $url, $submission_id );
 	}
 
 	/**

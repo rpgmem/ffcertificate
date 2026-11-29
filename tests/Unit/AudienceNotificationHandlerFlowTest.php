@@ -309,23 +309,23 @@ class AudienceNotificationHandlerFlowTest extends TestCase {
 	public function test_init_registers_booking_hooks(): void {
 		// The request only queues (#2243); the batch hook sends.
 		Functions\expect( 'add_action' )->once()->with(
-			'ffcertificate_audience_booking_created',
+			'ffc_audience_booking_created',
 			array( AudienceNotificationHandler::class, 'queue_booking_created' )
 		);
 		Functions\expect( 'add_action' )->once()->with(
-			'ffcertificate_audience_booking_cancelled',
+			'ffc_audience_booking_cancelled',
 			array( AudienceNotificationHandler::class, 'queue_booking_cancelled' ),
 			10,
 			3
 		);
 		Functions\expect( 'add_action' )->once()->with(
-			'ffcertificate_audience_booking_changed',
+			'ffc_audience_booking_changed',
 			array( AudienceNotificationHandler::class, 'queue_booking_changed' ),
 			10,
 			2
 		);
 		Functions\expect( 'add_action' )->once()->with(
-			'ffcertificate_audience_booking_overridden',
+			'ffc_audience_booking_overridden',
 			array( AudienceNotificationHandler::class, 'queue_booking_overridden' ),
 			10,
 			4

@@ -704,7 +704,7 @@ class FrontendShortcodesTest extends TestCase {
 
 	public function test_an_invitation_fills_and_locks_name_and_email_and_carries_the_code(): void {
 		$_GET['ffc_invite'] = '5.7.abc';
-		Filters\expectApplied( 'ffcertificate_form_invite' )->once()->with( null, 7, '5.7.abc', null )->andReturn(
+		Filters\expectApplied( 'ffc_form_invite' )->once()->with( null, 7, '5.7.abc', null )->andReturn(
 			array(
 				'booking_id' => 5,
 				'user_id'    => 7,
@@ -724,7 +724,7 @@ class FrontendShortcodesTest extends TestCase {
 
 	public function test_a_refused_invitation_on_an_invite_only_form_says_why_and_whom_to_ask(): void {
 		$_GET['ffc_invite'] = 'bad';
-		Filters\expectApplied( 'ffcertificate_form_invite' )->andReturn( new \WP_Error( 'closed', 'The period to fill in this form has ended.' ) );
+		Filters\expectApplied( 'ffc_form_invite' )->andReturn( new \WP_Error( 'closed', 'The period to fill in this form has ended.' ) );
 
 		$html = $this->render_invite_form( true );
 
@@ -737,7 +737,7 @@ class FrontendShortcodesTest extends TestCase {
 		// #2341: a form open to everyone does not need the link, so an old
 		// one shows the form as anyone else sees it, with a notice.
 		$_GET['ffc_invite'] = 'bad';
-		Filters\expectApplied( 'ffcertificate_form_invite' )->andReturn( new \WP_Error( 'invalid', 'This invitation link is not valid.' ) );
+		Filters\expectApplied( 'ffc_form_invite' )->andReturn( new \WP_Error( 'invalid', 'This invitation link is not valid.' ) );
 
 		$html = $this->render_invite_form( false );
 
@@ -1129,7 +1129,7 @@ class FrontendShortcodesTest extends TestCase {
 		}
 
 		$_GET['ffc_invite'] = '5.7.abc';
-		Filters\expectApplied( 'ffcertificate_form_invite' )->andReturn(
+		Filters\expectApplied( 'ffc_form_invite' )->andReturn(
 			array(
 				'booking_id' => 5,
 				'user_id'    => 7,

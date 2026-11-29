@@ -362,7 +362,7 @@ class AppointmentsListViewTest extends TestCase {
 		$this->assertSame( 'confirmed', $this->updates[0][1]['status'] );
 		$this->assertSame( 1, $this->updates[0][1]['approved_by'] );
 		$this->assertSame( array( 'START TRANSACTION', 'COMMIT' ), $this->queries );
-		$this->assertSame( array( 'ffcertificate_self_scheduling_appointment_confirmed_email' ), array_column( $this->actions, 0 ) );
+		$this->assertSame( array( 'ffc_self_scheduling_appointment_confirmed_email' ), array_column( $this->actions, 0 ) );
 	}
 
 	public function test_confirm_respects_the_approval_notice_switch(): void {
@@ -446,8 +446,8 @@ class AppointmentsListViewTest extends TestCase {
 		$this->assertSame( 1, $this->updates[0][1]['cancelled_by'] );
 		$this->assertSame( 'Admin closed slot', $this->updates[0][1]['cancellation_reason'] );
 
-		$this->assertSame( array( 'ffcertificate_appointment_cancelled', 5, $row, 'Admin closed slot', 1 ), $this->actions[0] );
-		$this->assertSame( 'ffcertificate_self_scheduling_appointment_cancelled_email', $this->actions[1][0] );
+		$this->assertSame( array( 'ffc_appointment_cancelled', 5, $row, 'Admin closed slot', 1 ), $this->actions[0] );
+		$this->assertSame( 'ffc_self_scheduling_appointment_cancelled_email', $this->actions[1][0] );
 		$this->assertSame( 'Admin closed slot', $this->actions[1][1]['cancellation_reason'], 'The e-mail carries the reason.' );
 		$this->assertSame( 'cancelled', $this->actions[1][1]['status'] );
 		$this->assertCount( 2, $this->actions );
@@ -469,7 +469,7 @@ class AppointmentsListViewTest extends TestCase {
 
 		$this->run_admin_action( 'cancel' );
 
-		$this->assertSame( array( 'ffcertificate_appointment_cancelled' ), array_column( $this->actions, 0 ) );
+		$this->assertSame( array( 'ffc_appointment_cancelled' ), array_column( $this->actions, 0 ) );
 	}
 
 	/** @return array<string, array{string, string}> */

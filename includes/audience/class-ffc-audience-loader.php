@@ -119,7 +119,7 @@ class AudienceLoader {
 	public function register_capabilities(): void {
 		// Capabilities are added per-user via schedule permissions.
 		// This hook is for future global capability registration if needed.
-		do_action( 'ffcertificate_audience_register_capabilities' );
+		do_action( 'ffc_audience_register_capabilities' );
 	}
 
 	/**
@@ -134,7 +134,7 @@ class AudienceLoader {
 		// A GPS location an environment names cannot be deleted under it
 		// (#2900). Only admin screens delete a location, so the filter is
 		// needed on admin requests only.
-		add_filter( 'ffcertificate_geofence_location_users', array( AudienceEnvironmentRepository::class, 'location_users' ), 10, 2 );
+		add_filter( 'ffc_geofence_location_users', array( AudienceEnvironmentRepository::class, 'location_users' ), 10, 2 );
 
 		// Load admin page handler.
 		if ( class_exists( '\FreeFormCertificate\Audience\AudienceAdminPage' ) ) {

@@ -119,7 +119,7 @@ class FormEditorLayoutMetaboxTest extends TestCase {
 	}
 
 	public function test_load_button_renders_without_a_template_select_when_the_pool_has_templates(): void {
-		// #1625: the Load button opens the modal built from `ffc_ajax.templates`;
+		// #1625: the Load button opens the modal built from `ffcAjax.templates`;
 		// the hidden <select> that once sat beside it was read by no script.
 		$default_post             = new \WP_Post();
 		$default_post->ID         = 10;
