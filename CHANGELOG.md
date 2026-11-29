@@ -58,6 +58,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - The audience bookings REST controller reads the request and answers; creating, editing, moving and cancelling a booking live in `AudienceBookingService`, the conflict check in `AudienceConflictService` and the weekly series in `AudienceBookingSeries`, all answering with an `AudienceBookingOutcome`, and editing a booking has tests (#3031).
 - The certificate template screen keeps its list, actions and preview; its edit boxes, visual canvas and save live in `CertTemplateEditor`, and the visual copy of an HTML template in `CertTemplateVisualCopy` (#3032).
 - The certificate template editor's markup (the HTML body, the properties panel, the visual canvas and the layout field) moved to `templates/admin/certificates/`; the class prepares the values and the output is unchanged (#3040).
+- An audience booking whose write the database refuses (create, a description change, a move, every date of a series) is now tested to answer 500, roll back and tell no listener (#3042).
 ### Removed
 
 - ⚠ **Forms API: the date fields deprecated in 6.44.0 are gone, which is why this release is a major version** (#2987). `submission_date` and `revoked_at` (unix seconds), the appointment's `created_at` and the form's `date` and `modified` (site-local, no offset) left the REST responses; read their `_iso` twins, in ISO 8601 with the site's offset.

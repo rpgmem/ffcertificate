@@ -96,6 +96,9 @@ class AudienceRestControllerTest extends TestCase {
 	/** @var bool Whether the database refuses the write to the bookings table. */
 	private bool $refuse_booking_update = false;
 
+	/** @var bool Whether the database refuses to insert into the bookings table (#3042). */
+	private bool $refuse_booking_insert = false;
+
 	/** @var bool Whether another request cancels the booking just before this one's write. */
 	private bool $cancelled_by_another_request = false;
 
@@ -299,6 +302,9 @@ class AudienceRestControllerTest extends TestCase {
 		$this->wpdb->shouldReceive( 'insert' )->andReturnUsing(
 			function ( $table, $data ) {
 				$this->writes[] = array( 'insert', $table, $data );
+				if ( 'wp_ffc_audience_bookings' === $table && $this->refuse_booking_insert ) {
+					return false;
+				}
 				if ( 'wp_ffc_audience_bookings' === $table ) {
 					$id                    = $this->next_booking_id++;
 					$this->bookings[ $id ] = (object) ( array( 'id' => $id ) + $data );
@@ -1514,6 +1520,105 @@ class AudienceRestControllerTest extends TestCase {
 		$this->assertSame( 400, $result->get_status() );
 		$this->assertSame( 'booking_started', $result->get_data()['code'] ?? null );
 		$this->assertSame( array(), $this->writes, 'Nothing is written.' );
+	}
+
+	// ------------------------------------------------------------------
+	// Write failures (#3042): a write the database refuses answers 500,
+	// leaves the transaction rolled back and tells no listener.
+	// ------------------------------------------------------------------
+
+	/**
+	 * The hooks a request fired, by name.
+	 *
+	 * @param CallLog $actions The recorded do_action() calls.
+	 * @return list<string>
+	 */
+	private function fired( CallLog $actions ): array {
+		return array_values( array_map( 'strval', array_column( $actions->calls(), 0 ) ) );
+	}
+
+	public function test_create_booking_returns_500_when_the_database_refuses_the_insert(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		Functions\when( 'current_time' )->justReturn( '2026-03-01' );
+		$this->environment( 10, 20 );
+		$this->refuse_booking_insert = true;
+		$actions                     = CallLog::record( 'do_action' );
+
+		$result = ( new AudienceRestController() )->create_booking(
+			$this->make_request(
+				array(
+					'environment_id' => 10,
+					'booking_date'   => '2026-04-01',
+					'start_time'     => '09:00',
+					'end_time'       => '10:00',
+					'booking_type'   => 'audience',
+					'description'    => 'A sufficiently long description for booking',
+					'is_all_day'     => false,
+					'audience_ids'   => array( 1 ),
+					'user_ids'       => array(),
+				)
+			)
+		);
+
+		$this->assertSame( 500, $result->get_status() );
+		$this->assertFalse( $result->get_data()['success'] );
+		$this->assertSame( 'Failed to create booking.', $result->get_data()['message'] );
+		$this->assertCount( 1, $this->written( 'insert', 'wp_ffc_audience_bookings' ), 'The insert was tried once.' );
+		$this->assertSame( array(), $this->written( 'insert', 'wp_ffc_audience_booking_audiences' ), 'No audience is tied to a booking that does not exist.' );
+		$this->assertContains( 'ROLLBACK', $this->ran );
+		$this->assertNotContains( 'ffc_audience_booking_created', $this->fired( $actions ) );
+	}
+
+	public function test_update_booking_returns_500_when_the_database_refuses_the_description(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20 );
+		$this->booking( 7, 10, '2026-04-01', '09:00', '10:00', array( 'description' => 'The description as it was saved' ) );
+		$this->refuse_booking_update = true;
+		$fired                       = $this->change_hooks();
+
+		$result = ( new AudienceRestController() )->update_booking(
+			$this->make_request(
+				array(
+					'id'          => 7,
+					'description' => 'A new description that is long enough',
+				)
+			)
+		);
+
+		$this->assertSame( 500, $result->get_status() );
+		$this->assertSame( 'Failed to change booking.', $result->get_data()['message'] );
+		$this->assertSame( 'The description as it was saved', $this->bookings[7]->description );
+		$this->assertCount( 0, $fired, 'A change that was not saved is not announced.' );
+	}
+
+	public function test_moving_a_booking_returns_500_when_the_database_refuses_the_write(): void {
+		$this->given_a_booking_to_edit();
+		$this->refuse_booking_update = true;
+		$fired                       = $this->change_hooks();
+
+		$result = ( new AudienceRestController() )->update_booking( $this->move_request() );
+
+		$this->assertSame( 500, $result->get_status(), 'An active booking whose write failed is a failure, not a refusal.' );
+		$this->assertSame( 'Failed to change booking.', $result->get_data()['message'] );
+		$this->assertSame( '2026-04-01', $this->bookings[1]->booking_date );
+		$this->assertSame( 10, (int) $this->bookings[1]->environment_id );
+		$this->assertContains( 'ROLLBACK', $this->ran );
+		$this->assertCount( 0, $fired );
+	}
+
+	public function test_a_series_returns_500_when_every_date_fails_to_write(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20 );
+		$this->refuse_booking_insert = true;
+		$actions                     = CallLog::record( 'do_action' );
+
+		$result = ( new AudienceRestController() )->create_booking( $this->series_request() );
+
+		$this->assertSame( 500, $result->get_status() );
+		$this->assertSame( 'Failed to create booking.', $result->get_data()['message'] );
+		$this->assertCount( 4, $this->written( 'insert', 'wp_ffc_audience_bookings' ), 'Each of the four dates was tried.' );
+		$this->assertSame( array(), $this->written( 'series', 'wp_ffc_audience_bookings' ), 'No series is tied together.' );
+		$this->assertNotContains( 'ffc_audience_booking_created', $this->fired( $actions ) );
 	}
 
 	// ------------------------------------------------------------------
