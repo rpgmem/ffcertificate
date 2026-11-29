@@ -1466,6 +1466,8 @@ class Loader {
 		// module turned off must not keep its abandoned rows.
 		add_action( 'ffc_daily_cleanup', array( \FreeFormCertificate\Reregistration\ReregistrationImportStagingService::class, 'sweep_stale_jobs' ) );
 		add_action( 'ffc_daily_cleanup', array( \FreeFormCertificate\Recruitment\CsvStagingService::class, 'sweep_stale_jobs' ) );
+		// #2985: expired terminal pairing codes, which nothing reads again.
+		add_action( 'ffc_daily_cleanup', array( \FreeFormCertificate\Audience\AudienceTerminalWriter::class, 'purge_expired_pairings' ) );
 		// #2339: a captcha that does not verify counts against the caller's
 		// address, so guessing it spends the per-address budget. Fired from
 		// SecurityService, which sits in Core and cannot reach Security.

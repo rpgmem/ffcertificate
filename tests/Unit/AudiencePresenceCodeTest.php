@@ -53,6 +53,8 @@ class AudiencePresenceCodeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		// The offered forms prime their meta in one read (#2985).
+		Functions\when( 'update_meta_cache' )->justReturn( true );
 		$this->options = array(
 			'ffc_settings' => array(
 				'date_format' => 'Y-m-d',

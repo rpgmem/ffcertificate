@@ -70,6 +70,8 @@ class AudienceTerminalPairingTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		// The offered forms prime their meta in one read (#2985).
+		Functions\when( 'update_meta_cache' )->justReturn( true );
 		// The terminal reads a booking through its attendance target (#2890).
 		\FreeFormCertificate\Core\AttendanceTargetRegistry::register( \FreeFormCertificate\Audience\AudienceAttendanceTarget::TYPE, static fn() => new \FreeFormCertificate\Audience\AudienceAttendanceTarget() );
 
@@ -356,6 +358,27 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertTrue( AudienceTerminalPairing::revoke( $theirs['terminal_id'], 1, true, self::NOW + 4 ) );
 		$this->assertSame( 2, AudienceTerminalWriter::purge_pairings( self::NOW + AudienceTerminalPairing::CODE_TTL + 1 ), 'spent or expired codes go' );
 		$this->assertSame( array(), $this->tables->pairings );
+	}
+
+	// The daily cleanup purges what has expired by now, and only that (#2985).
+	public function test_the_daily_cleanup_purges_the_expired_pairing_codes(): void {
+		$now                    = time();
+		$this->tables->pairings = array(
+			1 => array(
+				'id'         => 1,
+				'code_hash'  => 'expired',
+				'expires_at' => $now - 60,
+			),
+			2 => array(
+				'id'         => 2,
+				'code_hash'  => 'valid',
+				'expires_at' => $now + AudienceTerminalPairing::CODE_TTL,
+			),
+		);
+
+		AudienceTerminalWriter::purge_expired_pairings();
+
+		$this->assertSame( array( 2 ), array_keys( $this->tables->pairings ), 'a code still valid stays' );
 	}
 
 	// ---- Operator code ----------------------------------------------------

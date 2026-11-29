@@ -150,7 +150,7 @@ class PrivacyErasers {
 		// Everything below is keyed on the account, and a subject without
 		// one has nothing there; the retained records are reported either way.
 		if ( $user_id > 0 ) {
-			self::erase_account_data( $user_id, $items_removed, $messages );
+			self::erase_account_data( $user_id, $items_removed, $items_retained, $messages );
 		}
 
 		// 9. Records kept by obligation: reported, never altered (#1574).
@@ -256,11 +256,12 @@ class PrivacyErasers {
 	 * Erase what is keyed on the account: memberships, permissions, profile,
 	 * activity attribution and `ffc_*` user meta.
 	 *
-	 * @param int           $user_id       Account ID.
-	 * @param int           $items_removed Running count, incremented here.
-	 * @param array<string> $messages      Running messages, appended here.
+	 * @param int           $user_id        Account ID.
+	 * @param int           $items_removed  Running count, incremented here.
+	 * @param int           $items_retained Running count of what stays, incremented here.
+	 * @param array<string> $messages       Running messages, appended here.
 	 */
-	private static function erase_account_data( int $user_id, int &$items_removed, array &$messages ): void {
+	private static function erase_account_data( int $user_id, int &$items_removed, int &$items_retained, array &$messages ): void {
 		global $wpdb;
 
 		// 3. Audience members: DELETE.
@@ -310,6 +311,41 @@ class PrivacyErasers {
 			$rows = $wpdb->query(
 				$wpdb->prepare( 'UPDATE %i SET user_id = NULL WHERE user_id = %d', $readings_table, $user_id )
 			);
+			if ( $rows > 0 ) {
+				$items_removed += (int) $rows;
+			}
+		}
+
+		// 4b''. Presence devices and their requests (#2985): relationships,
+		// deleted as on account deletion. A revocation young enough to judge
+		// a reading the terminal still holds offline stays, because deleting
+		// it would let that revoked phone's code through; it goes on the next
+		// request made after it has aged out.
+		$devices_table = $wpdb->prefix . 'ffc_audience_presence_devices';
+		if ( self::table_exists( $devices_table ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Write to one of the plugin's own ffc_* tables, which WordPress has no API for; reads of it are cached by the matching *Reader and invalidated by the *Writer.
+			$rows = $wpdb->query(
+				$wpdb->prepare(
+					'DELETE FROM %i WHERE user_id = %d AND ( revoked_at IS NULL OR revoked_at < %d )',
+					$devices_table,
+					$user_id,
+					time() - 2 * \FreeFormCertificate\Audience\AudiencePresenceAttestation::TTL
+				)
+			);
+			if ( $rows > 0 ) {
+				$items_removed += (int) $rows;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read of one of the plugin's own ffc_* tables, which WordPress has no API for.
+			$kept = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE user_id = %d', $devices_table, $user_id ) );
+			if ( $kept > 0 ) {
+				$items_retained += $kept;
+				$messages[]      = __( 'A recently revoked presence device is kept until it can no longer judge an offline reading; ask again in two weeks to remove it.', 'ffcertificate' );
+			}
+		}
+		$requests_table = $wpdb->prefix . 'ffc_audience_presence_requests';
+		if ( self::table_exists( $requests_table ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Write to one of the plugin's own ffc_* tables, which WordPress has no API for; reads of it are cached by the matching *Reader and invalidated by the *Writer.
+			$rows = $wpdb->delete( $requests_table, array( 'user_id' => $user_id ), array( '%d' ) );
 			if ( $rows > 0 ) {
 				$items_removed += (int) $rows;
 			}

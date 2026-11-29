@@ -316,6 +316,9 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		);
 		$last = $now + ( $days + 1 ) * DAY_IN_SECONDS;
 		$out  = array();
+		// Every form's meta in one query (#2985): `fields => ids` leaves the
+		// cache cold, so each form below would read its own.
+		update_meta_cache( 'post', array_map( 'intval', (array) $ids ) );
 		foreach ( (array) $ids as $id ) {
 			$id = (int) $id;
 			if ( null !== self::unavailable( $id ) ) {

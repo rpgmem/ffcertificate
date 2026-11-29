@@ -66,6 +66,8 @@ class CertificateFormTargetTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		// The offered forms prime their meta in one read (#2985).
+		Functions\when( 'update_meta_cache' )->justReturn( true );
 		ActivityLogBuffer::stub_functions();
 		ActivityLogBuffer::reset();
 		Functions\when( '__' )->returnArg();
@@ -422,13 +424,15 @@ class CertificateFormTargetTest extends TestCase {
 	}
 
 	public function test_only_forms_open_today_or_later_are_offered_soonest_first(): void {
-		Functions\when( 'get_posts' )->justReturn( array( self::FORM ) );
+		Functions\when( 'get_posts' )->justReturn( array( self::FORM, self::FORM + 1 ) );
+		$primed = \FreeFormCertificate\Tests\Support\CallLog::record( 'update_meta_cache', true );
 		$this->meta[ self::FORM ]['_ffc_geofence_config'] += array(
 			'geo_area_source'       => 'locations',
 			'geo_area_location_ids' => array( 'loc_a', '' ),
 		);
 
 		$offered = CertificateFormTarget::offered( self::NOW, 7 );
+		$this->assertSame( array( array( 'post', array( self::FORM, self::FORM + 1 ) ) ), $primed->calls(), 'every form\'s meta in one read (#2985)' );
 		$this->assertCount( 1, $offered );
 		$this->assertSame( self::FORM, $offered[0]['id'] );
 		$this->assertSame( array( 'loc_a' ), $offered[0]['location_ids'] );
