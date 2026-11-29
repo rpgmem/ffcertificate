@@ -181,6 +181,12 @@ The "Verify minified assets are up to date" CI job catches build freshness on bo
 
   **Condense the section before the release PR when it needs it.** Two cheap signals say it does: a median bullet length well above the 300 target, and duplicate headings (`### Added` twice), the tell that batches were appended without anyone re-reading the section. Condense **by story, not by PR**, then prove nothing was lost by checking programmatically that every issue that delivered work is still cited; references that leave should only be precedents quoted in prose. `release.yml` publishes that section verbatim as the **public Release notes**, so it is what the user reads. The measurements behind this are in `docs/engineering/workflow-history.md`.
 
+  **Three rules for the condensed section** (#2989, the 7.0.0 condensation took 121 bullets to 27):
+
+  - **A large delivery gets its own `####` heading under Added**, and its bullets do not restate the context the heading already gives.
+  - **A fix to something no release has shipped is part of its delivery, not a Fixed bullet.** Its reference joins the delivery's bullet. Fixed holds only fixes to what a release shipped, and ⚠ marks only what breaks something a release shipped.
+  - **A published section is a record.** `release.yml` published it as a Release body an agent cannot edit, so an older version's section changes only to correct a fact, never to condense it.
+
 ### What not to do
 
 - Do not amend or rewrite published commits on `main`. On `develop`, force-push is permitted only for the documented sync-with-main rebase (`.claude/rules/release-and-deploy.md` "Sync `develop` with `main`") — never to rewrite arbitrary history.
