@@ -62,7 +62,7 @@ beforeEach(() => {
 	network = () => Promise.reject(new TypeError('offline'));
 });
 
-const S = () => window.FFCTerminalShell;
+const S = () => window.FFC.TerminalShell;
 
 function fetchEvent(request) {
 	const event = { request, answer: null, respondWith(p) { this.answer = p; } };

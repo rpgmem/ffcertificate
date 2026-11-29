@@ -14,7 +14,8 @@ const DAY = 24 * 60 * 60 * 1000;
 const STATES = ['wait', 'prompt', 'ios-top', 'ios-bottom', 'ios-old', 'installed', 'menu', 'unsupported'];
 
 beforeAll(() => {
-	window.FFCTerminalInstallManual = true;
+	window.FFC = window.FFC || {};
+	window.FFC.TerminalInstallManual = true;
 	loadScript('assets/js/ffc-terminal-install.js');
 });
 
