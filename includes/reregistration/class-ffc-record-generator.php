@@ -655,7 +655,7 @@ class RecordGenerator {
 			return $pool_html;
 		}
 
-		$template_file = FFC_PLUGIN_DIR . 'templates/documents/default_ficha_template.html';
+		$template_file = FFC_PLUGIN_DIR . 'templates/documents/default_record_template.html';
 
 		/**
 		 * Filters the record template file path.
