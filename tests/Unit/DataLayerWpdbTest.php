@@ -10,6 +10,12 @@
  * use `$wpdb` are frozen in `tests/fixtures/direct-wpdb-baseline.php`, compared
  * exactly both ways: a new one fails, and one that stopped asks to be removed.
  *
+ * EVERY ENTRY SAYS WHY IT STAYS (#3050), opening with one of the three kinds in
+ * `KINDS`, so the register reads as a list of decisions rather than a list of
+ * debt. A file that is debt does not belong in it: move its query to the
+ * Reader. An entry without a known kind fails, and the regeneration keeps the
+ * written reasons and refuses a new file that has none.
+ *
  * THE DATA LAYER is named by what a file is, never by a list of exceptions: a
  * `*Reader`, `*Writer`, `*Repository`, `*Query` or `*Activator`, anything under
  * `includes/migrations/`, and the three Core pieces every repository is built
@@ -40,6 +46,17 @@ use PHPUnit\Framework\TestCase;
 final class DataLayerWpdbTest extends TestCase {
 
 	private const BASELINE_FILE = __DIR__ . '/../fixtures/direct-wpdb-baseline.php';
+
+	/**
+	 * Why a file outside the data layer may still use `$wpdb`, by kind.
+	 *
+	 * @var array<string, string>
+	 */
+	public const KINDS = array(
+		'data-layer'      => 'owns its table, but its name is not one the guard reads; the fix is a rename, made when a PR already touches the file',
+		'cross-module'    => 'one operation reads or writes several modules\' tables, so splitting it across Readers would add module-boundary edges',
+		'wordpress-table' => 'a WordPress core table, or its meta keys, with no API for the job',
+	);
 
 	/** A file is the data layer when its name says it is one of these. */
 	private const DATA_LAYER_NAME = '/-(reader|writer|repository|query|activator)\.php$/';
@@ -100,38 +117,97 @@ final class DataLayerWpdbTest extends TestCase {
 		return $found;
 	}
 
+	/**
+	 * The register: file => reason.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function register(): array {
+		/** @var array<string, string> $register */
+		$register = require self::BASELINE_FILE;
+		return $register;
+	}
+
+	/**
+	 * Whether a reason opens with a known kind and says something after it.
+	 *
+	 * @param string $reason The register's reason.
+	 * @return bool
+	 */
+	public static function is_reason( string $reason ): bool {
+		if ( 1 !== preg_match( '/^([a-z-]+): (.+)$/', $reason, $m ) ) {
+			return false;
+		}
+		return isset( self::KINDS[ $m[1] ] ) && strlen( trim( $m[2] ) ) >= 15;
+	}
+
 	public function test_no_new_file_outside_the_data_layer_uses_wpdb(): void {
 		$current = self::outside_users();
 
+		$this->assertFileExists( self::BASELINE_FILE, 'The register is written by hand: add each file with its reason.' );
+		$register = self::register();
+
 		if ( getenv( 'FFC_UPDATE_DIRECT_WPDB_BASELINE' ) ) {
 			$this->assertNotEmpty( $current, 'Refusing to write an empty register: the scan found no use at all.' );
-			$body = "<?php\n/**\n * Files outside the data layer that use \$wpdb (#3030) — generated.\n"
-				. " * Regenerate: FFC_UPDATE_DIRECT_WPDB_BASELINE=1 vendor/bin/phpunit --filter DataLayerWpdb\n"
-				. " * A file not listed here that uses \$wpdb fails; a listed one that stopped fails until removed.\n */\n\nreturn array(\n";
+			$unreasoned = array_values( array_diff( $current, array_keys( $register ) ) );
+			$this->assertSame(
+				array(),
+				$unreasoned,
+				"Refusing to write a file without its reason. Move its query to the Reader, or add it by hand with one of the kinds:\n  "
+				. implode( "\n  ", $unreasoned )
+			);
+			$body = (string) preg_replace( '/^return array\(.*\z/ms', '', (string) file_get_contents( self::BASELINE_FILE ) ) . "return array(\n";
 			foreach ( $current as $path ) {
-				$body .= "\t'" . $path . "',\n";
+				$body .= "\t" . var_export( $path, true ) . ' => ' . var_export( $register[ $path ], true ) . ",\n";
 			}
 			$body .= ");\n";
 			file_put_contents( self::BASELINE_FILE, $body );
 			$this->markTestSkipped( 'Direct-wpdb register regenerated (' . count( $current ) . ' files).' );
 		}
 
-		$this->assertFileExists( self::BASELINE_FILE, 'Run with FFC_UPDATE_DIRECT_WPDB_BASELINE=1 to generate the register.' );
-		/** @var list<string> $baseline */
-		$baseline = require self::BASELINE_FILE;
-
+		$listed = array_keys( $register );
 		$this->assertSame(
 			array(),
-			array_values( array_diff( $current, $baseline ) ),
-			"A file outside the data layer now uses \$wpdb:\n  " . implode( "\n  ", array_diff( $current, $baseline ) )
+			array_values( array_diff( $current, $listed ) ),
+			"A file outside the data layer now uses \$wpdb:\n  " . implode( "\n  ", array_diff( $current, $listed ) )
 			. "\nMove the query to the module's Reader or Writer (a transaction: Core\\DatabaseTransaction)."
 		);
 		$this->assertSame(
 			array(),
-			array_values( array_diff( $baseline, $current ) ),
-			"A file no longer uses \$wpdb — tighten the register:\n  " . implode( "\n  ", array_diff( $baseline, $current ) )
+			array_values( array_diff( $listed, $current ) ),
+			"A file no longer uses \$wpdb — tighten the register:\n  " . implode( "\n  ", array_diff( $listed, $current ) )
 			. "\nRegenerate: FFC_UPDATE_DIRECT_WPDB_BASELINE=1 vendor/bin/phpunit --filter DataLayerWpdb"
 		);
+	}
+
+	/**
+	 * Every entry names its kind and says why (#3050).
+	 */
+	public function test_every_entry_says_why_it_stays(): void {
+		$register = self::register();
+		$this->assertNotEmpty( $register );
+
+		$bad = array();
+		foreach ( $register as $path => $reason ) {
+			if ( ! is_string( $reason ) || ! self::is_reason( $reason ) ) {
+				$bad[] = $path;
+			}
+		}
+		$this->assertSame(
+			array(),
+			$bad,
+			"These entries have no reason of a known kind (" . implode( ', ', array_keys( self::KINDS ) ) . "):\n  " . implode( "\n  ", $bad )
+		);
+	}
+
+	/**
+	 * What a reason is: a known kind, a colon, and a sentence.
+	 */
+	public function test_a_reason_opens_with_a_known_kind(): void {
+		$this->assertTrue( self::is_reason( 'cross-module: one UNION across the submissions and appointments tables.' ) );
+		$this->assertFalse( self::is_reason( 'debt: to be moved later, nobody knows when.' ), 'An unknown kind is not a reason.' );
+		$this->assertFalse( self::is_reason( 'data-layer: ok' ), 'A kind needs a sentence after it.' );
+		$this->assertFalse( self::is_reason( 'The query reads the options table by LIKE.' ), 'A sentence needs its kind.' );
 	}
 
 	/**
