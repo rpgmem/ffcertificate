@@ -201,7 +201,7 @@ class AudienceAdminCalendar {
 		<h1 class="wp-heading-inline"><?php esc_html_e( 'Audience Calendars', 'ffcertificate' ); ?></h1>
 		<?php
 		if ( $can_manage ) {
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'New calendar', 'ffcertificate' ),
 					'category' => 'create',
@@ -212,7 +212,7 @@ class AudienceAdminCalendar {
 		}
 		// The page's second view (#1761), a button beside the title (#2498).
 		if ( null !== $this->environment ) {
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label' => AudienceScheduleRepository::get_environment_label(),
 					'icon'  => 'building',
@@ -250,7 +250,7 @@ class AudienceAdminCalendar {
 				</div>
 				<div class="ffc-list-filters__actions">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Filter', 'ffcertificate' ),
 							'icon'  => 'filter',
@@ -258,7 +258,7 @@ class AudienceAdminCalendar {
 						)
 					);
 					if ( '' !== $status || '' !== $visibility || '' !== $search ) {
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Clear', 'ffcertificate' ),
 								'icon'  => 'eraser',
@@ -314,7 +314,7 @@ class AudienceAdminCalendar {
 								<?php endif; ?>
 							</td>
 							<td class="column-shortcode">
-								<?php \FreeFormCertificate\Admin\AdminUI::render_shortcode_copy( '[ffc_audience schedule_id="' . (int) $schedule->id . '"]' ); ?>
+								<?php \FreeFormCertificate\Core\AdminUI::render_shortcode_copy( '[ffc_audience schedule_id="' . (int) $schedule->id . '"]' ); ?>
 							</td>
 							<td class="column-visibility">
 								<?php echo 'public' === $schedule->visibility ? esc_html__( 'Public', 'ffcertificate' ) : esc_html__( 'Private', 'ffcertificate' ); ?>
@@ -340,7 +340,7 @@ class AudienceAdminCalendar {
 								<div class="ffc-row-buttons">
 									<?php
 									if ( $can_manage ) {
-										\FreeFormCertificate\Admin\AdminUI::render_button(
+										\FreeFormCertificate\Core\AdminUI::render_button(
 											array(
 												'label' => __( 'Edit', 'ffcertificate' ),
 												'icon'  => 'edit',
@@ -352,7 +352,7 @@ class AudienceAdminCalendar {
 										if ( array_sum( self::delete_blockers( (int) $schedule->id ) ) > 0 ) {
 											echo '<span class="description">' . esc_html__( 'In use, kept', 'ffcertificate' ) . '</span>';
 										} else {
-											\FreeFormCertificate\Admin\AdminUI::render_button(
+											\FreeFormCertificate\Core\AdminUI::render_button(
 												array(
 													'label' => __( 'Delete', 'ffcertificate' ),
 													'category' => 'danger',
@@ -391,7 +391,7 @@ class AudienceAdminCalendar {
 	 * @return void
 	 */
 	public static function render_status_toggle( string $entity, int $id, bool $is_active, string $name, string $target ): void {
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'       => 'ffc_' . $entity . '_active_' . $id,
 				'id'         => 'ffc-' . str_replace( '_', '-', $entity ) . '-active-' . $id,
@@ -486,7 +486,7 @@ class AudienceAdminCalendar {
 		<h1 class="wp-heading-inline"><?php echo esc_html( $page_title ); ?></h1>
 		<?php
 		// Back is a button beside the title on every editor (#2486).
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Back to Calendars', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -564,7 +564,7 @@ class AudienceAdminCalendar {
 						<input type="hidden" name="schedule_visibility" value="private">
 						<?php
 						// New calendars start public (#1757); a stored value is left as it is.
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'schedule_visibility',
 								'id'      => 'schedule_visibility',
@@ -596,7 +596,7 @@ class AudienceAdminCalendar {
 					<th scope="row"><?php esc_html_e( 'Isolated Calendar', 'ffcertificate' ); ?></th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'schedule_is_isolated',
 								'checked' => 1 === (int) ( $schedule->is_isolated ?? 0 ),
@@ -615,7 +615,7 @@ class AudienceAdminCalendar {
 					<td>
 						<?php
 						// Defaults on (#1859): a calendar saved before the toggle keeps the behaviour it had.
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'schedule_admin_bypass',
 								'checked' => null === $schedule || ! isset( $schedule->admin_bypass ) || 1 === (int) $schedule->admin_bypass,
@@ -636,7 +636,7 @@ class AudienceAdminCalendar {
 					<td>
 						<input type="hidden" name="schedule_status" value="inactive">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'schedule_status',
 								'id'      => 'schedule_status',
@@ -660,7 +660,7 @@ class AudienceAdminCalendar {
 						<div>
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'    => 'schedule_notify_booking',
 										'checked' => 1 === (int) ( $schedule->notify_on_booking ?? 1 ),
@@ -672,7 +672,7 @@ class AudienceAdminCalendar {
 							</p>
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'    => 'schedule_notify_cancel',
 										'checked' => 1 === (int) ( $schedule->notify_on_cancellation ?? 1 ),
@@ -684,7 +684,7 @@ class AudienceAdminCalendar {
 							</p>
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'    => 'schedule_include_ics',
 										'checked' => 1 === (int) ( $schedule->include_ics ?? 0 ),
@@ -696,7 +696,7 @@ class AudienceAdminCalendar {
 							</p>
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'    => 'schedule_notify_admin_booking',
 										'checked' => 1 === (int) ( $schedule->notify_admin_on_booking ?? 0 ),
@@ -708,7 +708,7 @@ class AudienceAdminCalendar {
 							</p>
 							<p>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'    => 'schedule_notify_admin_cancel',
 										'checked' => 1 === (int) ( $schedule->notify_admin_on_cancellation ?? 0 ),
@@ -737,7 +737,7 @@ class AudienceAdminCalendar {
 						<?php
 						// The shape of a booking this calendar accepts (#2404). Both
 						// default to on, which is the form every calendar had before.
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'        => 'schedule_allow_multi_day',
 								'checked'     => 1 === (int) ( $schedule->allow_multi_day ?? 1 ),
@@ -746,7 +746,7 @@ class AudienceAdminCalendar {
 								'data'        => \FreeFormCertificate\Core\RecordAutosave::attrs( 'audience_schedule', $id, 'allow_multi_day' ),
 							)
 						);
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'        => 'schedule_allow_time_selection',
 								'checked'     => 1 === (int) ( $schedule->allow_time_selection ?? 1 ),
@@ -763,7 +763,7 @@ class AudienceAdminCalendar {
 					<th scope="row"><?php esc_html_e( 'Event List', 'ffcertificate' ); ?></th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'schedule_show_event_list',
 								'checked' => 1 === (int) ( $schedule->show_event_list ?? 0 ),
@@ -860,7 +860,7 @@ class AudienceAdminCalendar {
 					</div>
 					<div>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Add User', 'ffcertificate' ),
 								'category' => 'create',
@@ -932,7 +932,7 @@ class AudienceAdminCalendar {
 					</div>
 					<div>
 						<span><strong><?php esc_html_e( 'Type', 'ffcertificate' ); ?></strong></span><br>
-						<?php \FreeFormCertificate\Admin\AdminUI::render_segmented( \FreeFormCertificate\Scheduling\ClosedDateKind::control_args( 'holiday_kind' ) ); ?>
+						<?php \FreeFormCertificate\Core\AdminUI::render_segmented( \FreeFormCertificate\Scheduling\ClosedDateKind::control_args( 'holiday_kind' ) ); ?>
 					</div>
 					<div class="ffc-aud-flex-200">
 						<label for="holiday_description"><strong><?php esc_html_e( 'Description (optional)', 'ffcertificate' ); ?></strong></label><br>
@@ -940,7 +940,7 @@ class AudienceAdminCalendar {
 					</div>
 					<div>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Add Holiday', 'ffcertificate' ),
 								'category' => 'create',
@@ -984,7 +984,7 @@ class AudienceAdminCalendar {
 									admin_url( 'admin.php?page=' . $this->menu_slug . '-calendars&action=edit&id=' . $id . '&delete_holiday=' . $holiday->id ),
 									'delete_holiday_' . $holiday->id
 								);
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => __( 'Edit', 'ffcertificate' ),
 										'category' => 'neutral',
@@ -995,7 +995,7 @@ class AudienceAdminCalendar {
 								);
 								// The confirm is ffc-core's delegated `[data-confirm]` (#1904),
 								// not an inline onclick the family refuses.
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => __( 'Delete', 'ffcertificate' ),
 										'category' => 'danger',
@@ -1045,7 +1045,7 @@ class AudienceAdminCalendar {
 				<?php // Outside the form it posts, so it names the form. ?>
 				<?php
 				$save_label = $id > 0 ? __( 'Update Calendar', 'ffcertificate' ) : __( 'Create Calendar', 'ffcertificate' );
-				\FreeFormCertificate\Admin\AdminUI::render_save_button(
+				\FreeFormCertificate\Core\AdminUI::render_save_button(
 					$save_label,
 					array(
 						'icon'  => $id > 0 ? 'save' : 'plus',
@@ -1060,7 +1060,7 @@ class AudienceAdminCalendar {
 			<div class="card">
 				<h2 class="ffc-icon-code"><?php esc_html_e( 'Shortcode', 'ffcertificate' ); ?></h2>
 				<?php // The list's Shortcode column draws the same cell (#1814). ?>
-				<?php \FreeFormCertificate\Admin\AdminUI::render_shortcode_copy( '[ffc_audience schedule_id="' . $id . '"]' ); ?>
+				<?php \FreeFormCertificate\Core\AdminUI::render_shortcode_copy( '[ffc_audience schedule_id="' . $id . '"]' ); ?>
 				<p class="description">
 					<?php esc_html_e( 'Use this shortcode to display the calendar on any page or post.', 'ffcertificate' ); ?>
 				</p>
@@ -1102,7 +1102,7 @@ class AudienceAdminCalendar {
 			<?php foreach ( $columns as $column => $granted ) : ?>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'        => 'ffc_perm_' . $user_id . '_' . $column,
 							'input_class' => 'ffc-perm-toggle',
@@ -1115,7 +1115,7 @@ class AudienceAdminCalendar {
 			<?php endforeach; ?>
 			<td>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Remove', 'ffcertificate' ),
 						'category' => 'danger',
@@ -1341,7 +1341,7 @@ class AudienceAdminCalendar {
 				<th scope="row"><?php esc_html_e( 'Attendees only', 'ffcertificate' ); ?></th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'schedule_post_event_attendees_only',
 							'checked' => $settings['attendees_only'],
@@ -1445,7 +1445,7 @@ class AudienceAdminCalendar {
 						<?php foreach ( $columns as $column => $label ) : ?>
 							<td>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_toggle(
+								\FreeFormCertificate\Core\AdminUI::render_toggle(
 									array(
 										'name'       => 'ffc_perm_' . (string) $perm->user_id . '_' . $column,
 										'checked'    => ! empty( $granted[ $column ] ),

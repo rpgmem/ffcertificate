@@ -13,7 +13,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
 beforeEach(() => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'core-nonce',
 		strings: { greeting: 'Olá' },

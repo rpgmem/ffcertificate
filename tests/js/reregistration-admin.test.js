@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 async function reload() {
-	if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+	if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 	loadScript('assets/js/ffc-reregistration-admin.js');
 	await new Promise((r) => setTimeout(r, 0));
 }
@@ -297,10 +297,11 @@ describe('rereg-admin — record PDF download', () => {
 		expect(postSpy).not.toHaveBeenCalled();
 	});
 
-	it('on success: calls window.ffcGeneratePDF with the payload', async () => {
+	it('on success: calls window.FFC.PdfGenerator.generatePDF with the payload', async () => {
 		mountBtn();
 		await reload();
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: {
 				success: true,
 				data: { pdf_data: { template: 'x', filename: 'rec.pdf' } },
@@ -309,7 +310,7 @@ describe('rereg-admin — record PDF download', () => {
 		window.$('.ffc-record-btn').trigger('click');
 		await flush();
 
-		expect(window.ffcGeneratePDF).toHaveBeenCalledWith(
+		expect(window.FFC.PdfGenerator.generatePDF).toHaveBeenCalledWith(
 			{ template: 'x', filename: 'rec.pdf' },
 			'rec.pdf',
 		);
@@ -319,10 +320,10 @@ describe('rereg-admin — record PDF download', () => {
 		expect(btn.children.length).toBe(0);
 	});
 
-	it('on success but no window.ffcGeneratePDF: says it in a notice', async () => {
+	it('on success but no window.FFC.PdfGenerator.generatePDF: says it in a notice', async () => {
 		mountBtn();
 		await reload();
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: { success: true, data: { pdf_data: { template: 'x' } } } }));
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 		const noticeSpy = vi.spyOn(window.FFC, 'adminNotice').mockImplementation(() => null);
@@ -611,12 +612,13 @@ describe('rereg-admin — member count under the audience picker', () => {
 
 describe('rereg-admin — CSV export', () => {
 	afterEach(() => {
-		delete window.FFCBatchedExport;
+		if (window.FFC) { delete window.FFC.BatchedExport; }
 	});
 
 	it('sends the filters the list was drawn with (#2242)', async () => {
 		const runSpy = vi.fn();
-		window.FFCBatchedExport = { run: runSpy };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: runSpy };
 		document.body.innerHTML = `
 			<button type="button" id="ffc-rereg-export-btn" data-id="7" data-sub-status="not_finished" data-search="518.178.420-80" data-audience="3">Export CSV</button>
 		`;
@@ -632,9 +634,10 @@ describe('rereg-admin — CSV export', () => {
 		});
 	});
 
-	it('drives window.FFCBatchedExport.run with type + campaign id + job nonce', async () => {
+	it('drives window.FFC.BatchedExport.run with type + campaign id + job nonce', async () => {
 		const runSpy = vi.fn();
-		window.FFCBatchedExport = { run: runSpy };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: runSpy };
 		document.body.innerHTML = `
 			<button type="button" id="ffc-rereg-export-btn" data-id="7">Export CSV</button>
 			<span id="ffc-rereg-export-progress" style="display:none;"></span>

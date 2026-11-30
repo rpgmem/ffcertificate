@@ -251,9 +251,17 @@ class TabEmailTexts extends SettingsTab {
 				// The booking as it now stands, then what it was (#2243).
 				'tokens' => array( 'user_name', 'user_email', 'environment_name', 'environment_label', 'schedule_name', 'booking_date', 'time', 'start_time', 'end_time', 'description', 'audiences', 'changed_by_name', 'previous_environment', 'previous_date', 'previous_time', 'site_name', 'site_url' ),
 			),
+			'certificate-complete'          => array(
+				'label'  => __( 'Complete your certificate (terminal reading)', 'ffcertificate' ),
+				'tokens' => array( 'user_name', 'form_title', 'form_link', 'missing', 'closes_at', 'site_name' ),
+			),
 			'audience-post-event-invite'    => array(
 				'label'  => __( 'Audience post-event form invitation', 'ffcertificate' ),
 				'tokens' => array( 'user_name', 'event', 'schedule_name', 'form_title', 'form_link', 'closes_at', 'site_name' ),
+			),
+			'presence-device-replaced'      => array(
+				'label'  => __( 'Presence device replaced', 'ffcertificate' ),
+				'tokens' => array( 'user_name', 'activated_at', 'site_name' ),
 			),
 			'access-granted'                => array(
 				'label'  => __( 'Access granted to a user', 'ffcertificate' ),
@@ -342,7 +350,7 @@ class TabEmailTexts extends SettingsTab {
 	 */
 	private static function email_hub_groups(): array {
 		return array(
-			__( 'Certificates', 'ffcertificate' )       => array( 'certificate-user', 'quiz-graded-passed', 'quiz-graded-not-passed' ),
+			__( 'Certificates', 'ffcertificate' )       => array( 'certificate-user', 'certificate-complete', 'quiz-graded-passed', 'quiz-graded-not-passed' ),
 			__( 'Personal Calendars', 'ffcertificate' ) => array(
 				'selfscheduling-confirmation',
 				'appointment-approval',
@@ -361,7 +369,7 @@ class TabEmailTexts extends SettingsTab {
 				'reregistration-rejected',
 				'reregistration-returned',
 			),
-			__( 'Audience Calendars', 'ffcertificate' ) => array( 'audience-booking', 'audience-cancellation', 'audience-admin-cancellation', 'audience-change', 'audience-post-event-invite' ),
+			__( 'Audience Calendars', 'ffcertificate' ) => array( 'audience-booking', 'audience-cancellation', 'audience-admin-cancellation', 'audience-change', 'audience-post-event-invite', 'presence-device-replaced' ),
 			__( 'Account access', 'ffcertificate' )     => array( 'access-granted' ),
 			__( 'Date Messages', 'ffcertificate' )      => array( 'date-message-birthday', 'date-message-announcement' ),
 		);
@@ -416,7 +424,7 @@ class TabEmailTexts extends SettingsTab {
 							<?php $ffc_row_url = isset( $row['url'] ) ? $row['url'] : $group['url']; ?>
 							<td>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => $open_label,
 										'category' => 'neutral',

@@ -31,35 +31,42 @@ class AudienceAttendanceWriter {
 	 *
 	 * @var string
 	 */
-	public const RECORDED = 'recorded';
+	public const RECORDED = \FreeFormCertificate\Core\Attendance::RECORDED;
 
 	/**
 	 * Already recorded for that day; nothing was written.
 	 *
 	 * @var string
 	 */
-	public const ALREADY = 'already';
+	public const ALREADY = \FreeFormCertificate\Core\Attendance::ALREADY;
 
 	/**
 	 * The write failed.
 	 *
 	 * @var string
 	 */
-	public const FAILED = 'failed';
+	public const FAILED = \FreeFormCertificate\Core\Attendance::FAILED;
 
 	/**
 	 * Check-in by the participant's own scan.
 	 *
 	 * @var string
 	 */
-	public const METHOD_QR = 'qr';
+	public const METHOD_QR = \FreeFormCertificate\Core\Attendance::METHOD_QR;
 
 	/**
 	 * Marked by an operator.
 	 *
 	 * @var string
 	 */
-	public const METHOD_MANUAL = 'manual';
+	public const METHOD_MANUAL = \FreeFormCertificate\Core\Attendance::METHOD_MANUAL;
+
+	/**
+	 * Read by a self-service terminal (#2740).
+	 *
+	 * @var string
+	 */
+	public const METHOD_TERMINAL = \FreeFormCertificate\Core\Attendance::METHOD_TERMINAL;
 
 	/**
 	 * Record a person present on one day of a booking.
@@ -71,45 +78,39 @@ class AudienceAttendanceWriter {
 	 * @param int      $booking_id Booking ID.
 	 * @param int      $user_id    User ID.
 	 * @param string   $date       Day (Y-m-d).
-	 * @param string   $method     {@see self::METHOD_QR} or {@see self::METHOD_MANUAL}.
-	 * @param int|null $marked_by  Operator who marked it, for a manual mark.
-	 * @param int      $now        Unix time of the check-in.
+	 * @param string   $method     {@see self::METHOD_QR}, {@see self::METHOD_MANUAL} or {@see self::METHOD_TERMINAL}.
+	 * @param int|null $marked_by    Operator who marked it, for a manual mark.
+	 * @param int      $now          Unix time of the check-in.
+	 * @param bool     $checkout_due Whether the day counts only once the person checks out (#2974).
 	 * @return string One of the result constants.
 	 */
-	public static function record( int $booking_id, int $user_id, string $date, string $method, ?int $marked_by, int $now ): string {
-		if ( $booking_id <= 0 || $user_id <= 0 || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+	public static function record( int $booking_id, int $user_id, string $date, string $method, ?int $marked_by, int $now, bool $checkout_due = false ): string {
+		// An unknown method is refused rather than stored as a QR check-in,
+		// which is what it used to fall back to before a third method existed.
+		if ( $booking_id <= 0 || $user_id <= 0 || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || ! \FreeFormCertificate\Core\Attendance::is_method( $method ) ) {
 			return self::FAILED;
 		}
 
 		global $wpdb;
 
-		$table  = AudienceAttendanceReader::get_table_name();
-		$method = self::METHOD_MANUAL === $method ? self::METHOD_MANUAL : self::METHOD_QR;
+		$table = AudienceAttendanceReader::get_table_name();
 
-		$inserted = null === $marked_by
-			? $wpdb->query(
-				$wpdb->prepare(
-					'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method) VALUES (%d, %d, %s, %d, %s)',
-					$table,
-					$booking_id,
-					$user_id,
-					$date,
-					$now,
-					$method
-				)
-			)
-			: $wpdb->query(
-				$wpdb->prepare(
-					'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method, marked_by) VALUES (%d, %d, %s, %d, %s, %d)',
-					$table,
-					$booking_id,
-					$user_id,
-					$date,
-					$now,
-					$method,
-					$marked_by
-				)
-			);
+		// A day that waits on its check-out says so (#2974); any other row
+		// keeps the column's default.
+		$columns = 'booking_id, user_id, attendance_date, checked_at, method' . ( null === $marked_by ? '' : ', marked_by' ) . ( $checkout_due ? ', checkout_due' : '' );
+		$values  = array( $booking_id, $user_id, $date, $now, $method );
+		$formats = '%d, %d, %s, %d, %s';
+		if ( null !== $marked_by ) {
+			$values[] = $marked_by;
+			$formats .= ', %d';
+		}
+		if ( $checkout_due ) {
+			$values[] = 1;
+			$formats .= ', %d';
+		}
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $columns and $formats are built above from literals only, one placeholder per value.
+		$inserted = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i ({$columns}) VALUES ({$formats})", $table, ...$values ) );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
 		if ( false === $inserted ) {
 			return self::FAILED;
@@ -119,7 +120,7 @@ class AudienceAttendanceWriter {
 		}
 
 		// The actor is whoever marked it: the operator by hand, the person
-		// themself by QR (#2340).
+		// themself by QR or at a terminal (#2340).
 		\FreeFormCertificate\Core\ActivityLog::log(
 			'attendance_recorded',
 			\FreeFormCertificate\Core\ActivityLog::LEVEL_INFO,
@@ -130,6 +131,65 @@ class AudienceAttendanceWriter {
 				'method'         => $method,
 			),
 			$marked_by ?? $user_id
+		);
+
+		return self::RECORDED;
+	}
+
+	/**
+	 * Record a person's check-out on one day of a booking (#2974).
+	 *
+	 * Only a row that waits on its check-out takes one, once: the condition is
+	 * in the UPDATE, so two readings arriving together record one check-out
+	 * and the second reads as {@see self::ALREADY}. Whether the moment meets
+	 * the event's rule is the caller's to decide, before calling this.
+	 *
+	 * @param int      $booking_id  Booking ID.
+	 * @param int      $user_id     User ID.
+	 * @param string   $date        Day (Y-m-d).
+	 * @param string   $method      {@see self::METHOD_QR}, {@see self::METHOD_MANUAL} or {@see self::METHOD_TERMINAL}.
+	 * @param int|null $checkout_by Operator who recorded it by hand, or null.
+	 * @param int      $at          Unix time of the check-out.
+	 * @return string {@see self::RECORDED}, {@see self::ALREADY} (already out, or no check-out due) or {@see self::FAILED}.
+	 */
+	public static function check_out( int $booking_id, int $user_id, string $date, string $method, ?int $checkout_by, int $at ): string {
+		if ( $booking_id <= 0 || $user_id <= 0 || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || ! \FreeFormCertificate\Core\Attendance::is_method( $method ) ) {
+			return self::FAILED;
+		}
+
+		global $wpdb;
+
+		// NULLIF stores no operator for a check-out the person made.
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET checked_out_at = %d, checkout_method = %s, checkout_by = NULLIF(%d, 0) WHERE booking_id = %d AND user_id = %d AND attendance_date = %s AND checkout_due = 1 AND checked_out_at IS NULL',
+				AudienceAttendanceReader::get_table_name(),
+				$at,
+				$method,
+				$checkout_by ?? 0,
+				$booking_id,
+				$user_id,
+				$date
+			)
+		);
+
+		if ( false === $updated ) {
+			return self::FAILED;
+		}
+		if ( 0 === $updated ) {
+			return self::ALREADY;
+		}
+
+		\FreeFormCertificate\Core\ActivityLog::log(
+			'attendance_checked_out',
+			\FreeFormCertificate\Core\ActivityLog::LEVEL_INFO,
+			array(
+				'booking_id'     => $booking_id,
+				'target_user_id' => $user_id,
+				'date'           => $date,
+				'method'         => $method,
+			),
+			$checkout_by ?? $user_id
 		);
 
 		return self::RECORDED;

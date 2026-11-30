@@ -4,12 +4,12 @@
  * batched CSV export.
  *
  * The `.ffc-appointment-cancel` links were extracted from an inline onclick in
- * views/appointments-list.php: each asks for a cancellation reason (min 5
+ * views/ffc-appointments-list.php: each asks for a cancellation reason (min 5
  * chars) in the plugin's dialog and, when given, redirects to its nonce-signed
  * `data-cancel-url` with the reason appended.
  *
  * The Export CSV button (#ffc-appointments-export-btn) drives the shared
- * window.FFCBatchedExport engine (#772) through the unified `ffc_export_*`
+ * window.FFC.BatchedExport engine (#772) through the unified `ffc_export_*`
  * dispatcher, carrying the current calendar/status filters via data-*. Export
  * order is id-DESC (a stable keyset), not the on-screen sort.
  */
@@ -112,17 +112,17 @@
 		if (!btn) { return; }
 
 		btn.addEventListener('click', function () {
-			if (!window.FFCBatchedExport) { return; }
+			if (!(window.FFC && window.FFC.BatchedExport)) { return; }
 			var cfg = window.ffcAppointmentsExport || {};
 			var s = cfg.strings || {};
 			var exportNonce = cfg.exportNonce || '';
 			if (!exportNonce) { return; }
 
-			// Progress is shown through the shared FFCProgressOverlay modal,
+			// Progress is shown through the shared FFC.ProgressOverlay modal,
 			// driven by the driver itself (overlay: true) — same UI as the
 			// public download (#786). The raw button element is accepted by the
 			// driver (it wraps it in jQuery).
-			window.FFCBatchedExport.run({
+			window.FFC.BatchedExport.run({
 				type: 'appointments',
 				ajaxUrl: cfg.ajaxUrl,
 				nonce: exportNonce,

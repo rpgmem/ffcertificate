@@ -312,6 +312,10 @@ class SubmissionVerifyRestControllerTest extends TestCase {
 
 		$result = $ctrl->verify_certificate( $request );
 
+		// Only the ISO 8601 date remains; the unix-seconds twin left in 7.0.0 (#2987).
+		$this->assertArrayHasKey( 'submission_date_iso', $result['certificate'] );
+		$this->assertArrayNotHasKey( 'submission_date', $result['certificate'] );
+
 		$data = $result['certificate']['data'];
 		// PII keys inside the public /verify blob are masked; non-PII survives.
 		$this->assertStringContainsString( '*', $data['cpf'] );
@@ -370,6 +374,24 @@ class SubmissionVerifyRestControllerTest extends TestCase {
 		$this->assertSame( 'certificate_not_found', $result->get_error_code() );
 	}
 
+	/**
+	 * A pairing code (`P-`) is a credential: the REST verification answers it
+	 * as a code that does not exist, without asking the repository (#2739).
+	 */
+	public function test_verify_certificate_refuses_an_unknown_prefix_without_a_lookup(): void {
+		$repo = Mockery::mock( SubmissionRepository::class );
+		$repo->shouldNotReceive( 'findByAuthCode' );
+
+		$ctrl    = new SubmissionRestController( 'ffc/v1', $repo );
+		$request = Mockery::mock( 'WP_REST_Request' );
+		$request->shouldReceive( 'get_param' )->with( 'auth_code' )->andReturn( 'P-ABCD-1234-EFGH' );
+
+		$result = $ctrl->verify_certificate( $request );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( 'certificate_not_found', $result->get_error_code() );
+		$this->assertSame( 404, $result->get_error_data()['status'] );
+	}
+
 	public function test_verify_certificate_rejects_trashed(): void {
 		$repo = Mockery::mock( SubmissionRepository::class );
 		$repo->shouldReceive( 'findByAuthCode' )->once()->andReturn(
@@ -401,7 +423,9 @@ class SubmissionVerifyRestControllerTest extends TestCase {
 		$result = $ctrl->verify_certificate( $request );
 		$this->assertSame( 'This certificate was revoked on 01/01/2026.', $result->get_error_message() );
 		$this->assertSame( 410, $result->get_error_data()['status'] );
-		$this->assertSame( 1767225600, $result->get_error_data()['revoked_at'] );
+		// Only the ISO 8601 date remains; the unix-seconds twin left in 7.0.0 (#2987).
+		$this->assertArrayNotHasKey( 'revoked_at', $result->get_error_data() );
+		$this->assertArrayHasKey( 'revoked_at_iso', $result->get_error_data() );
 	}
 
 	/**

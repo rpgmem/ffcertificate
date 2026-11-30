@@ -395,5 +395,6 @@
 	}
 
 	// Exposed so unit tests can re-init after injecting fresh markup.
-	window.ffcUserPermissionsInit = init;
+	window.FFC = window.FFC || {};
+	window.FFC.UserPermissions = { init: init };
 })();

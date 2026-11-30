@@ -44,6 +44,8 @@ class AudienceBookingRepositoryTest extends TestCase {
 		Functions\when('wp_cache_set')->justReturn(true);
 		Functions\when('wp_cache_delete')->justReturn(true);
 		Functions\when('__')->returnArg();
+		// A new booking reads its check-in paths from the settings (#2748).
+		Functions\when('get_option')->justReturn(array());
 
 		// pcov does not record lines for files first autoloaded mid-test-method,
 		// so preload the reader/writer here for correct coverage attribution.
@@ -885,7 +887,10 @@ class AudienceBookingRepositoryTest extends TestCase {
 					return $data['is_all_day'] === 0
 						&& $data['booking_type'] === 'audience'
 						&& $data['status'] === 'active'
-						&& $data['created_by'] === 1;
+						&& $data['created_by'] === 1
+						// Both check-in paths on, the settings' default (#2748).
+						&& $data['checkin_qr'] === 1
+						&& $data['checkin_terminal'] === 1;
 				}),
 				Mockery::type('array')
 			)
@@ -1025,6 +1030,28 @@ class AudienceBookingRepositoryTest extends TestCase {
 		$result = AudienceBookingWriter::update(1, ['description' => 'Updated description']);
 
 		$this->assertTrue($result);
+	}
+
+	public function test_the_check_in_tab_writes_its_settings_in_one_row_and_keeps_defaults_null(): void {
+		$this->wpdb->shouldReceive('update')
+			->once()
+			->with(
+				'wp_ffc_audience_bookings',
+				array(
+					'checkin_open'         => 1,
+					'checkin_qr'           => 0,
+					'checkin_terminal'     => 1,
+					'checkin_join'         => 0,
+					'checkin_opens_before' => null,
+					'checkin_closes_after' => 720,
+				),
+				array('id' => 4),
+				array('%d', '%d', '%d', '%d', '%d', '%d'),
+				array('%d')
+			)
+			->andReturn(1);
+
+		$this->assertTrue(AudienceBookingWriter::set_checkin_settings(4, array('checkin_open' => true, 'checkin_terminal' => true, 'status' => true), 0, 5000));
 	}
 
 	public function test_update_returns_false_when_the_database_refuses_the_write(): void {

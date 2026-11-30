@@ -54,7 +54,7 @@ class ActivityLogAjaxEndpoint {
 
 		// Activity log can be globally disabled — render a notice
 		// rather than an empty table.
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::activity_log_enabled() ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::activity_log_enabled() ) {
 			wp_send_json_error(
 				array( 'message' => __( 'Activity Log is currently disabled.', 'ffcertificate' ) ),
 				400

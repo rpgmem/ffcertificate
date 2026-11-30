@@ -34,6 +34,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class RecruitmentLoader {
 
 	/**
+	 * The namespace the module's routes had before 7.0.0 (#2994).
+	 */
+	public const LEGACY_REST_NAMESPACE = 'ffcertificate/v1';
+
+	/**
 	 * Boot the module.
 	 *
 	 * @return void
@@ -43,6 +48,10 @@ final class RecruitmentLoader {
 		add_action( 'admin_init', array( $this, 'register_settings' ), 10 );
 		add_action( 'init', array( $this, 'register_shortcode' ), 10 );
 		add_action( 'init', array( $this, 'register_dashboard_section' ), 10 );
+		// Added here, not on `init`, so the filter is in place before any
+		// screen asks the dashboard for its tabs, the app's included (#3029).
+		// Priority 10: it is the only callback, so nothing to order against.
+		add_filter( \FreeFormCertificate\Shortcodes\DashboardShortcode::RECRUITMENT_SECTION_FILTER, array( RecruitmentDashboardSection::class, 'dashboard_html' ), 10, 2 );
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ), 10 );
 		RecruitmentAccountLinker::register();
 		RecruitmentCallMailQueue::register();
@@ -76,9 +85,16 @@ final class RecruitmentLoader {
 	 *
 	 * After sprint S2 of #141, the original god-object
 	 * `RecruitmentRestController` was split into four domain controllers
-	 * sharing a common `RecruitmentRestSupport` trait. Each controller
+	 * sharing a common `RecruitmentRestSupportTrait` trait. Each controller
 	 * owns the `register_rest_route(...)` calls for its slice; the union
 	 * across the four is identical to the pre-split route set.
+	 *
+	 * The module lived under `ffcertificate/v1` until 7.0.0 and now lives
+	 * under `ffc/v1`, beside every other route of the plugin (#2994). The
+	 * old namespace answers the same routes until the removal release, so an
+	 * integration calling it keeps working while it moves.
+	 *
+	 * @removal 7.2.0
 	 *
 	 * @return void
 	 */
@@ -88,10 +104,12 @@ final class RecruitmentLoader {
 		$adjutancies     = new RecruitmentAdjutanciesRestController();
 		$candidates      = new RecruitmentCandidatesRestController();
 
-		$notices->register_routes();
-		$classifications->register_routes();
-		$adjutancies->register_routes();
-		$candidates->register_routes();
+		foreach ( array( RecruitmentNoticesRestController::NAMESPACE, self::LEGACY_REST_NAMESPACE ) as $ns ) {
+			$notices->register_routes( $ns );
+			$classifications->register_routes( $ns );
+			$adjutancies->register_routes( $ns );
+			$candidates->register_routes( $ns );
+		}
 	}
 
 	/**
@@ -115,7 +133,7 @@ final class RecruitmentLoader {
 	/**
 	 * Register the candidate-self dashboard section shortcode
 	 * `[ffc_recruitment_my_calls]`. Meant to live on the user-dashboard
-	 * page alongside `[user_dashboard_personal]`.
+	 * page alongside `[ffc_user_dashboard]`.
 	 *
 	 * @return void
 	 */

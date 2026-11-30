@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Every section heading the plugin draws in wp-admin carries an icon.
  *
- * The pattern (CLAUDE.md "Icons"): a screen opens with a `.card` whose h2
+ * The pattern (`.claude/rules/components.md` "Icons"): a screen opens with a `.card` whose h2
  * carries the tab's icon, and every other section names its subject with an
  * icon. This guard used to read a fixed list of files, and that is how the
  * recruitment editors, the scheduling dashboard and four settings cards kept
@@ -27,7 +27,7 @@ class BoxedSectionHeadingIconTest extends TestCase {
 	 * left the file fails the self-check, so the list only ever shrinks.
 	 */
 	private const NOT_ADMIN_SECTIONS = array(
-		// WordPress core screens keep WordPress styling (CLAUDE.md "Theme").
+		// WordPress core screens keep WordPress styling (.claude/rules/stylesheets.md "Theme").
 		'includes/admin/class-ffc-admin-user-capabilities.php'          => 'profile / user-edit: a WordPress core screen',
 		'includes/admin/class-ffc-admin-user-columns.php'               => 'users.php: a WordPress core screen',
 		'includes/admin/class-ffc-admin-user-custom-fields.php'         => 'profile / user-edit: a WordPress core screen',
@@ -48,7 +48,7 @@ class BoxedSectionHeadingIconTest extends TestCase {
 	 */
 	private const ICON_NOT_IN_CLASS = array(
 		// AdminUI::render_vertical_tabs(), shared by the form and calendar editors since #1761.
-		'includes/admin/class-ffc-admin-ui.php'                     => 'the icon is a child span (`ffc-vtabs__icon`) of the panel title',
+		'includes/core/class-ffc-admin-ui.php'                      => 'the icon is a child span (`ffc-vtabs__icon`) of the panel title',
 		'templates/admin/date-messages/page.php'                    => 'the class is the tab\'s icon, read from a static map',
 		'templates/admin/identity/panel-head.php'                   => 'the class is the tier\'s icon, from IdentityResolutionLabels::tier_look() (#2498)',
 	);

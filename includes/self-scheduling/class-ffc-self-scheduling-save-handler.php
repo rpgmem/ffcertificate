@@ -16,6 +16,7 @@ namespace FreeFormCertificate\SelfScheduling;
 
 use FreeFormCertificate\Core\ArrayValue;
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Scheduling\CalendarSessions;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -142,18 +143,7 @@ class SelfSchedulingSaveHandler {
 	 * @return list<int>
 	 */
 	private function sessions_with_open_appointments( int $post_id ): array {
-		global $wpdb;
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the live appointments of the plugin's own tables while the post is saved, so the save can refuse to delete a session that holds one.
-		$ids = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT DISTINCT a.session_id FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d AND a.session_id IS NOT NULL AND a.appointment_date >= %s AND a.status IN ('pending','confirmed','waitlist')",
-				$wpdb->prefix . 'ffc_self_scheduling_appointments',
-				$wpdb->prefix . 'ffc_self_scheduling_calendars',
-				$post_id,
-				wp_date( 'Y-m-d' )
-			)
-		);
-		return array_values( array_map( static fn( $id ): int => is_numeric( $id ) ? (int) $id : 0, is_array( $ids ) ? $ids : array() ) );
+		return ( new \FreeFormCertificate\Repositories\AppointmentRepository() )->open_session_ids_for_calendar_post( $post_id, (string) wp_date( 'Y-m-d' ) );
 	}
 
 	/**
@@ -403,26 +393,7 @@ class SelfSchedulingSaveHandler {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function open_future_appointments( int $post_id ): array {
-		global $wpdb;
-		$calendars    = $wpdb->prefix . 'ffc_self_scheduling_calendars';
-		$appointments = $wpdb->prefix . 'ffc_self_scheduling_appointments';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the live open appointments joined from the plugin's own tables while the post is saved, so the save can refuse a grid that would move them.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT a.id, a.appointment_date, a.start_time, a.end_time FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d AND a.status IN ('pending','confirmed','waitlist') AND a.appointment_date >= %s ORDER BY a.appointment_date ASC, a.start_time ASC",
-				$appointments,
-				$calendars,
-				$post_id,
-				wp_date( 'Y-m-d' )
-			),
-			ARRAY_A
-		);
-		/**
-		 * Rows of the four selected columns.
-		 *
-		 * @var array<int, array<string, mixed>>
-		 */
-		return is_array( $rows ) ? $rows : array();
+		return ( new \FreeFormCertificate\Repositories\AppointmentRepository() )->open_from_for_calendar_post( $post_id, (string) wp_date( 'Y-m-d' ) );
 	}
 
 	/**
@@ -503,19 +474,7 @@ class SelfSchedulingSaveHandler {
 		if ( $post_id <= 0 ) {
 			return false;
 		}
-		global $wpdb;
-		$calendars    = $wpdb->prefix . 'ffc_self_scheduling_calendars';
-		$appointments = $wpdb->prefix . 'ffc_self_scheduling_appointments';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Guard count joining the plugin's own calendar and appointment tables while the post is saved; a cached number would let a calendar be shrunk with live appointments in it.
-		$count = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COUNT(a.id) FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d',
-				$appointments,
-				$calendars,
-				$post_id
-			)
-		);
-		return (int) $count > 0;
+		return ( new \FreeFormCertificate\Repositories\AppointmentRepository() )->count_for_calendar_post( $post_id ) > 0;
 	}
 
 	/**
@@ -531,31 +490,12 @@ class SelfSchedulingSaveHandler {
 	 * @phpstan-return list<CustomBlock>
 	 */
 	private function preserve_booked_blocks( int $post_id, array $incoming ): array {
-		global $wpdb;
-		$calendars    = $wpdb->prefix . 'ffc_self_scheduling_calendars';
-		$appointments = $wpdb->prefix . 'ffc_self_scheduling_appointments';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the live appointment slots joined from the plugin's own tables while the post is saved, so the save can refuse to drop a slot that is already booked.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT DISTINCT a.appointment_date AS d, a.start_time AS s FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d AND a.status IN ('confirmed','pending')",
-				$appointments,
-				$calendars,
-				$post_id
-			),
-			ARRAY_A
-		);
+		$rows = ( new \FreeFormCertificate\Repositories\AppointmentRepository() )->booked_slots_for_calendar_post( $post_id );
 		if ( empty( $rows ) ) {
 			return $incoming;
 		}
 
 		$booked = array();
-		/**
-		 * Both columns are aliased in the SELECT above and `$wpdb` returns
-		 * each as a string; `start_time` is `TIME NOT NULL` in the
-		 * appointments table (#1060).
-		 *
-		 * @var array{d: string, s: string} $row
-		 */
 		foreach ( $rows as $row ) {
 			$booked[ $row['d'] . '|' . substr( $row['s'], 0, 5 ) ] = true;
 		}

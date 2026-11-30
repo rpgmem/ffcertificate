@@ -47,7 +47,7 @@ describe('ffc-captcha — i18n registration', () => {
 		window.$altcha = { i18n: { set } };
 		window.ffcCaptcha = { language: 'pt-br', strings: { label: 'Não sou um robô' } };
 
-		window.FFCCaptcha.registerStrings();
+		window.FFC.Captcha.registerStrings();
 
 		expect(set).toHaveBeenCalledWith('pt-br', { label: 'Não sou um robô' });
 	});
@@ -57,7 +57,7 @@ describe('ffc-captcha — i18n registration', () => {
 		// must not take the page down with a TypeError.
 		window.ffcCaptcha = { language: 'pt-br', strings: { label: 'x' } };
 
-		expect(() => window.FFCCaptcha.registerStrings()).not.toThrow();
+		expect(() => window.FFC.Captcha.registerStrings()).not.toThrow();
 	});
 
 	it('re-applies the language so the widget resolves it again', () => {
@@ -72,7 +72,7 @@ describe('ffc-captcha — i18n registration', () => {
 		window.$altcha = { i18n: { set: vi.fn() } };
 		window.ffcCaptcha = { language: 'pt-br', strings: { label: 'Não sou um robô' } };
 
-		window.FFCCaptcha.registerStrings();
+		window.FFC.Captcha.registerStrings();
 
 		expect(el.configure).toHaveBeenCalledWith({ language: 'pt-br' });
 	});
@@ -85,7 +85,7 @@ describe('ffc-captcha — i18n registration', () => {
 		window.$altcha = { i18n: { set: () => { throw new Error('nope'); } } };
 		window.ffcCaptcha = { language: 'pt-br', strings: { label: 'x' } };
 
-		window.FFCCaptcha.registerStrings();
+		window.FFC.Captcha.registerStrings();
 
 		expect(el.configure).not.toHaveBeenCalled();
 	});
@@ -95,7 +95,7 @@ describe('ffc-captcha — i18n registration', () => {
 		window.$altcha = { i18n: { set } };
 		window.ffcCaptcha = {};
 
-		window.FFCCaptcha.registerStrings();
+		window.FFC.Captcha.registerStrings();
 
 		expect(set).not.toHaveBeenCalled();
 	});
@@ -135,7 +135,7 @@ describe('ffc-captcha — reset on rejection', () => {
 		const el = makeWidget();
 		document.body.append(el);
 
-		window.FFCCaptcha.reset();
+		window.FFC.Captcha.reset();
 
 		expect(el.reset).toHaveBeenCalledTimes(1);
 	});
@@ -214,7 +214,7 @@ describe('ffc-captcha — a refused challenge says how long to wait (#2339)', ()
 	}
 
 	function installedFetch(el) {
-		window.FFCCaptcha.installFetch();
+		window.FFC.Captcha.installFetch();
 		const call = el.configure.mock.calls.find((args) => args[0] && args[0].fetch);
 		return call ? call[0].fetch : null;
 	}
@@ -224,8 +224,8 @@ describe('ffc-captcha — a refused challenge says how long to wait (#2339)', ()
 		document.body.append(el);
 		window.fetch = vi.fn();
 
-		window.FFCCaptcha.installFetch();
-		window.FFCCaptcha.installFetch();
+		window.FFC.Captcha.installFetch();
+		window.FFC.Captcha.installFetch();
 
 		expect(el.configure.mock.calls.filter((args) => args[0] && args[0].fetch)).toHaveLength(1);
 	});

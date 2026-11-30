@@ -123,7 +123,7 @@ class ActivityLog {
 			return false;
 		}
 
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::activity_log_enabled() ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::activity_log_enabled() ) {
 			return false;
 		}
 
@@ -138,10 +138,10 @@ class ActivityLog {
 		// hides who saw or deleted data; a secondary item is filtered by it.
 		$item = ActivityLogItems::for_action( $action );
 		if ( ! ActivityLogItems::is_audit( $item )
-			&& self::level_rank( $level ) < self::level_rank( \FreeFormCertificate\Settings\SettingsReader::activity_log_min_level() ) ) {
+			&& self::level_rank( $level ) < self::level_rank( \FreeFormCertificate\Core\SettingsReader::activity_log_min_level() ) ) {
 			return false;
 		}
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::activity_log_item_enabled( $item ) ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::activity_log_item_enabled( $item ) ) {
 			return false;
 		}
 
@@ -725,6 +725,21 @@ class ActivityLog {
 	}
 
 	/**
+	 * The context of a submission's lifecycle entry.
+	 *
+	 * The module that issued the submission adds what it knows through
+	 * `ffc_submission_log_context`, such as that a terminal issued it (#2973).
+	 *
+	 * @param int $submission_id Submission ID.
+	 * @return array<string, mixed>
+	 */
+	private static function submission_context( int $submission_id ): array {
+		$context  = array( 'submission_id' => $submission_id );
+		$filtered = apply_filters( 'ffc_submission_log_context', $context, $submission_id );
+		return is_array( $filtered ) ? $filtered + $context : $context;
+	}
+
+	/**
 	 * Log submission trashed
 	 *
 	 * @param int $submission_id Submission ID.
@@ -734,7 +749,7 @@ class ActivityLog {
 		return self::log(
 			'submission_trashed',
 			self::LEVEL_INFO,
-			array( 'submission_id' => $submission_id ),
+			self::submission_context( $submission_id ),
 			get_current_user_id(),
 			$submission_id
 		);
@@ -750,7 +765,7 @@ class ActivityLog {
 		return self::log(
 			'submission_restored',
 			self::LEVEL_INFO,
-			array( 'submission_id' => $submission_id ),
+			self::submission_context( $submission_id ),
 			get_current_user_id(),
 			$submission_id
 		);
@@ -945,6 +960,6 @@ class ActivityLog {
 	 * @return bool True if enabled, false otherwise
 	 */
 	public static function is_enabled(): bool {
-		return \FreeFormCertificate\Settings\SettingsReader::activity_log_enabled();
+		return \FreeFormCertificate\Core\SettingsReader::activity_log_enabled();
 	}
 }

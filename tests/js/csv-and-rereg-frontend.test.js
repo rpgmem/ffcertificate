@@ -27,7 +27,7 @@ function flush() { return Promise.resolve().then(() => Promise.resolve()); }
 
 beforeEach(() => {
 	document.body.innerHTML = '';
-	window.ffc_csv_download = undefined;
+	window.ffcCsvDownload = undefined;
 	window.ffcReregistration = undefined;
 });
 
@@ -53,7 +53,7 @@ describe('ffc-csv-download — load-side', () => {
 	});
 
 	it('initialises against a minimal fixture without throwing', async () => {
-		window.ffc_csv_download = {
+		window.ffcCsvDownload = {
 			min_display_ms: 1500,
 			strings: {
 				processing: 'Processing…',
@@ -76,7 +76,7 @@ describe('ffc-csv-download — load-side', () => {
 	});
 
 	it('intercepts the form submit when the info button is clicked', async () => {
-		window.ffc_csv_download = {
+		window.ffcCsvDownload = {
 			strings: {},
 		};
 		document.body.innerHTML = `
@@ -90,11 +90,11 @@ describe('ffc-csv-download — load-side', () => {
 		`;
 		// ffc-csv-download.js was migrated to FFC.request — load
 		// ffc-core.js so window.FFC is defined.
-		if (! window.FFC) {
-			window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: '', strings: {} };
+		if (! window.FFC || ! window.FFC.request) {
+			window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: '', strings: {} };
 			loadScript('assets/js/ffc-core.js');
 		}
-		// Core owns window.FFCCsv + the form-submit binding; info-screen
+		// Core owns window.FFC.Csv + the form-submit binding; info-screen
 		// registers api.onSubmitInfo (the submit handler under test).
 		loadScript('assets/js/ffc-csv-download.js');
 		await loadOnReady('assets/js/ffc-csv-info-screen.js');

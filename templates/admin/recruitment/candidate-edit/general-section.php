@@ -80,7 +80,7 @@ echo '<tr><th><label for="ffc-cand-notes">' . esc_html__( 'Notes', 'ffcertificat
 echo '<td><textarea id="ffc-cand-notes" name="notes" rows="4" class="large-text">' . esc_textarea( null === $candidate->notes ? '' : (string) $candidate->notes ) . '</textarea></td></tr>';
 
 echo '</tbody></table>';
-\FreeFormCertificate\Admin\AdminUI::render_save_button( __( 'Save general', 'ffcertificate' ), array( 'value' => __( 'Save general', 'ffcertificate' ) ) );
+\FreeFormCertificate\Core\AdminUI::render_save_button( __( 'Save general', 'ffcertificate' ), array( 'value' => __( 'Save general', 'ffcertificate' ) ) );
 echo '</form>';
 
 echo '</div>';

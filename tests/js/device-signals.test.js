@@ -16,7 +16,7 @@ import { loadScript } from './helpers.js';
 
 const ORIG_CRYPTO     = window.crypto;
 const ORIG_THUMBMARK  = window.ThumbmarkJS;
-const ORIG_FFC_CONFIG = window.ffc_device_config;
+const ORIG_FFC_CONFIG = window.ffcDeviceConfig;
 
 /**
  * Deterministic 32-byte hash mock for SubtleCrypto.digest. The output
@@ -85,7 +85,7 @@ beforeEach(() => {
 	window.localStorage.clear();
 	Object.defineProperty(window, 'crypto', { value: ORIG_CRYPTO, configurable: true });
 	window.ThumbmarkJS = ORIG_THUMBMARK;
-	window.ffc_device_config = ORIG_FFC_CONFIG;
+	window.ffcDeviceConfig = ORIG_FFC_CONFIG;
 });
 
 afterEach(() => {
@@ -99,7 +99,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 	it('does not touch any form when no .ffc-submission-form exists on the page', async () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
-		window.ffc_device_config = { signals: ['ua', 'tz'] };
+		window.ffcDeviceConfig = { signals: ['ua', 'tz'] };
 
 		document.body.innerHTML = '<div>no forms here</div>';
 		loadScript('assets/js/ffc-device-signals.js');
@@ -112,7 +112,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 	it('creates a hidden #ffc_device_signals input on each ffc-submission-form', async () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
-		window.ffc_device_config = { signals: ['ua', 'tz', 'screen'] };
+		window.ffcDeviceConfig = { signals: ['ua', 'tz', 'screen'] };
 
 		document.body.innerHTML = `
 			<form class="ffc-submission-form" id="f1"></form>
@@ -128,7 +128,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 	it('hashes each enabled signal and serialises the result as JSON', async () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
-		window.ffc_device_config = { signals: ['ua', 'tz', 'screen', 'canvas'] };
+		window.ffcDeviceConfig = { signals: ['ua', 'tz', 'screen', 'canvas'] };
 
 		document.body.innerHTML = '<form class="ffc-submission-form"></form>';
 		loadScript('assets/js/ffc-device-signals.js');
@@ -147,10 +147,10 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 		expect(window.crypto.subtle.digest).toHaveBeenCalled();
 	});
 
-	it('skips signals that are absent from ffc_device_config.signals (allowlist)', async () => {
+	it('skips signals that are absent from ffcDeviceConfig.signals (allowlist)', async () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
-		window.ffc_device_config = { signals: ['ua'] }; // only `ua` enabled
+		window.ffcDeviceConfig = { signals: ['ua'] }; // only `ua` enabled
 
 		document.body.innerHTML = '<form class="ffc-submission-form"></form>';
 		loadScript('assets/js/ffc-device-signals.js');
@@ -163,7 +163,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 	it("persists a cookie-style device UUID via localStorage when 'cookie' signal is enabled", async () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
-		window.ffc_device_config = { signals: ['cookie'] };
+		window.ffcDeviceConfig = { signals: ['cookie'] };
 
 		document.body.innerHTML = '<form class="ffc-submission-form"></form>';
 		loadScript('assets/js/ffc-device-signals.js');
@@ -179,7 +179,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 	it('reuses the persisted device UUID on subsequent loads', async () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
-		window.ffc_device_config = { signals: ['cookie'] };
+		window.ffcDeviceConfig = { signals: ['cookie'] };
 
 		// Must match the script's UUID-shape regex `/^[0-9a-f-]{30,40}$/i`
 		// (hex + dashes, 30-40 chars). Anything else triggers a regen.
@@ -196,7 +196,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 		// Drop randomUUID — script must use the getRandomValues fallback.
 		delete window.crypto.randomUUID;
 		installThumbmarkMock(fullFingerprintFixture());
-		window.ffc_device_config = { signals: ['cookie'] };
+		window.ffcDeviceConfig = { signals: ['cookie'] };
 
 		document.body.innerHTML = '<form class="ffc-submission-form"></form>';
 		loadScript('assets/js/ffc-device-signals.js');
@@ -212,7 +212,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 		installCryptoMock();
 		installThumbmarkMock(); // valid mock
 		window.ThumbmarkJS.getFingerprintData = vi.fn(() => Promise.reject(new Error('thumbmark down')));
-		window.ffc_device_config = { signals: ['cookie', 'ua', 'tz'] };
+		window.ffcDeviceConfig = { signals: ['cookie', 'ua', 'tz'] };
 
 		document.body.innerHTML = '<form class="ffc-submission-form"></form>';
 		loadScript('assets/js/ffc-device-signals.js');
@@ -227,7 +227,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
 		window.ThumbmarkJS.stableStringify = () => { throw new Error('stringify failed'); };
-		window.ffc_device_config = { signals: ['screen'] };
+		window.ffcDeviceConfig = { signals: ['screen'] };
 
 		document.body.innerHTML = '<form class="ffc-submission-form"></form>';
 		loadScript('assets/js/ffc-device-signals.js');
@@ -251,7 +251,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 		// Run twice with different fingerprints, capture each payload.
 		async function runWith(fp) {
 			installThumbmarkMock(fp);
-			window.ffc_device_config = { signals: ['ua'] };
+			window.ffcDeviceConfig = { signals: ['ua'] };
 			document.body.innerHTML = '<form class="ffc-submission-form"></form>';
 			loadScript('assets/js/ffc-device-signals.js');
 			await flush();
@@ -266,7 +266,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 	it('falls back to an ephemeral UUID when localStorage is unavailable', async () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
-		window.ffc_device_config = { signals: ['cookie'] };
+		window.ffcDeviceConfig = { signals: ['cookie'] };
 		// Force getItem/setItem to throw so getOrCreateDeviceId hits its catch.
 		const getSpy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
 			throw new Error('storage disabled');
@@ -290,7 +290,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
 		window.ThumbmarkJS.stableStringify = () => { throw new Error('stable failed'); };
-		window.ffc_device_config = { signals: ['screen'] };
+		window.ffcDeviceConfig = { signals: ['screen'] };
 
 		// Make JSON.stringify throw on the screen object too (circular).
 		const circular = {};
@@ -314,7 +314,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 		installThumbmarkMock();
 		window.ThumbmarkJS.getFingerprintData = vi.fn(() => Promise.reject(new Error('down')));
 		// No 'cookie' signal → the catch path returns {} (no cookie to hash).
-		window.ffc_device_config = { signals: ['ua', 'tz'] };
+		window.ffcDeviceConfig = { signals: ['ua', 'tz'] };
 
 		document.body.innerHTML = '<form class="ffc-submission-form"></form>';
 		loadScript('assets/js/ffc-device-signals.js');
@@ -327,7 +327,7 @@ describe('ffc-device-signals — fingerprint pipeline', () => {
 	it('defers attachToForms to DOMContentLoaded while the document is loading', async () => {
 		installCryptoMock();
 		installThumbmarkMock(fullFingerprintFixture());
-		window.ffc_device_config = { signals: ['ua'] };
+		window.ffcDeviceConfig = { signals: ['ua'] };
 		document.body.innerHTML = '<form class="ffc-submission-form"></form>';
 
 		const readyStateSpy = vi

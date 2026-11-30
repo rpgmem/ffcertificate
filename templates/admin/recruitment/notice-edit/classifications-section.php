@@ -39,8 +39,8 @@ $prev_display   = $prev_is_active ? 'block' : 'none';
 $def_display    = $prev_is_active ? 'none' : 'block';
 
 echo '<h2 class="nav-tab-wrapper ffc-rec-mb-1">';
-echo '<a href="#" class="' . esc_attr( $prev_tab_class ) . '" data-ffc-clstab="preliminary" onclick="return ffcRecruitmentClsTabSwitch(this);">' . esc_html__( 'Preliminary', 'ffcertificate' ) . '</a>';
-echo '<a href="#" class="' . esc_attr( $def_tab_class ) . '" data-ffc-clstab="definitive" onclick="return ffcRecruitmentClsTabSwitch(this);">' . esc_html__( 'Definitive', 'ffcertificate' ) . '</a>';
+echo '<a href="#" class="' . esc_attr( $prev_tab_class ) . '" data-ffc-clstab="preliminary" data-ffc-rec-action="cls-tab">' . esc_html__( 'Preliminary', 'ffcertificate' ) . '</a>';
+echo '<a href="#" class="' . esc_attr( $def_tab_class ) . '" data-ffc-clstab="definitive" data-ffc-rec-action="cls-tab">' . esc_html__( 'Definitive', 'ffcertificate' ) . '</a>';
 echo '</h2>';
 
 echo '<div data-ffc-clspanel="preliminary" style="display:' . esc_attr( $prev_display ) . ';">';
@@ -53,7 +53,7 @@ echo '<div data-ffc-clspanel="definitive" data-ffc-empties="' . esc_attr( (strin
 echo $definitive_table_html;
 echo '</div>';
 
-// The tab toggle handler (ffcRecruitmentClsTabSwitch) ships in
+// The tab toggle handler (FFC.RecruitmentNoticeEdit.clsTabSwitch) ships in
 // ffc-recruitment-notice-edit.js: it swaps .nav-tab-active, shows the
 // matching [data-ffc-clspanel], and writes ffc_cls_tab into the URL so
 // a later pagination click preserves the operator's chosen tab.

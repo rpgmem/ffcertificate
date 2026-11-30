@@ -4,7 +4,7 @@
  *
  * An inline declaration bypasses the whole stylesheet architecture at once:
  * every CSS guard reads `assets/css/` and none of them sees it, it beats the
- * tokenized class on specificity (CLAUDE.md "Theme", item 6), and so it does
+ * tokenized class on specificity (.claude/rules/stylesheets.md "Theme", item 6), and so it does
  * not follow the dark theme. Nothing stopped a new one from landing -- #1836
  * found a `style="margin-top: 30px;"` on the dashboard headings by reading.
  *
@@ -196,6 +196,11 @@ final class InlineStyleTest extends TestCase {
 		'assets/js/ffc-screenshots.js' => array(
 			'.style.x =: .style.transform = "translate(" + x + "px, " + y + "px) scale(" + sca' => array( 1, self::RUNTIME_VALUE ),
 		),
+		// The window's measured height (#3017): `dvh` goes stale under
+		// Android's fullscreen bars, so the terminal sizes from it.
+		'assets/js/ffc-terminal-kiosk.js' => array(
+			'.style.setProperty: .style.setProperty("--ffc-terminal-height", height + "px"' => array( 1, self::RUNTIME_VALUE ),
+		),
 		'assets/js/ffc-user-dashboard-audience-join.js' => array(
 			'style=: style="background-color:' => array( 1, self::OPERATOR_COLOUR ),
 		),
@@ -207,6 +212,7 @@ final class InlineStyleTest extends TestCase {
 		),
 		'assets/js/ffc-user-dashboard-profile.js' => array(
 			'style=: style="display: none;' => array( 1, self::INITIAL_STATE ),
+			'style=: style="--ffc-color:'   => array( 1, self::OPERATOR_COLOUR ),
 		),
 		'includes/admin/class-ffc-admin-menu-icons.php' => array(
 			'wp_add_inline_style: wp_add_inline_style( "admin-menu"' => array( 1, self::GENERATED ),
@@ -222,7 +228,7 @@ final class InlineStyleTest extends TestCase {
 			'style=: style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover'          => array( 1, self::OWN_DOCUMENT ),
 			'style=: style="'                                                                                 => array( 1, self::OWN_DOCUMENT ),
 		),
-		'includes/admin/class-ffc-cert-template-admin-screen.php' => array(
+		'includes/admin/class-ffc-cert-template-preview.php' => array(
 			'<style>: <style' => array( 1, self::OWN_DOCUMENT ),
 		),
 		'includes/admin/class-ffc-submissions-list.php' => array(
@@ -328,7 +334,7 @@ final class InlineStyleTest extends TestCase {
 		'includes/scheduling/class-ffc-calendar-appearance.php' => array(
 			'wp_add_inline_style: wp_add_inline_style( $handle' => array( 1, self::GENERATED ),
 		),
-		'includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php' => array(
+		'includes/self-scheduling/class-ffc-appointment-email-handler.php' => array(
 			'style=: style="margin: 20px 0;'                                    => array( 2, self::EMAIL_BODY ),
 			'style=: style="margin: 0 0 5px 0; font-weight: bold; color: #666;' => array( 2, self::EMAIL_BODY ),
 			'style=: style="margin: 0; color: #333;'                            => array( 2, self::EMAIL_BODY ),
@@ -402,6 +408,9 @@ final class InlineStyleTest extends TestCase {
 		),
 		'templates/signed-qr-verifier.php' => array(
 			'<style>: <style' => array( 1, self::OFFLINE_VERIFIER ),
+		),
+		'templates/user-dashboard/profile-custom-fields-section.php' => array(
+			'style=: style="--ffc-color: <?php echo esc_attr( $section[' => array( 1, self::OPERATOR_COLOUR ),
 		),
 	);
 

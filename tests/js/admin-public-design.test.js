@@ -21,7 +21,7 @@ function mount(checked) {
 }
 
 beforeAll(() => {
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: '' };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: '' };
 	loadScript('assets/js/ffc-core.js');
 });
 

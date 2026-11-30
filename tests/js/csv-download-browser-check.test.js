@@ -22,7 +22,7 @@ function mount() {
 }
 
 async function load(preflight) {
-	window.ffc_csv_download = { strings: {}, preflight };
+	window.ffcCsvDownload = { strings: {}, preflight };
 	loadScript('assets/js/ffc-csv-download.js');
 	await new Promise((r) => setTimeout(r, 0));
 }
@@ -32,7 +32,7 @@ const formDisplay = () => window.$('.ffc-verification-form').css('display');
 
 beforeAll(() => {
 	loadScript('assets/js/ffc-core.js');
-	delete window.FFC.Preflight;
+	if (window.FFC) { delete window.FFC.Preflight; }
 	loadScript('assets/js/ffc-preflight.js');
 	window.FFC.request = () => Promise.resolve({});
 });

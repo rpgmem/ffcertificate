@@ -30,7 +30,7 @@ use FreeFormCertificate\Maintenance\IdentityOrphanQuery;
 use FreeFormCertificate\Maintenance\IdentityRecordNames;
 use FreeFormCertificate\Maintenance\IdentityRelink;
 use FreeFormCertificate\Maintenance\IdentitySplit;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 use FreeFormCertificate\Maintenance\IdentityRepair;
 use FreeFormCertificate\Maintenance\IdentityWorklist;
 use WP_Error;
@@ -1622,6 +1622,6 @@ class IdentityResolutionPage {
 			count( $ffc_identity_orphans )
 		);
 
-		require __DIR__ . '/views/identity-resolution-page.php';
+		require __DIR__ . '/views/ffc-identity-resolution-page.php';
 	}
 }

@@ -16,6 +16,7 @@ use FreeFormCertificate\Security\Geofence;
 use FreeFormCertificate\Security\GeofenceLocationRegistry;
 use FreeFormCertificate\Security\GeofenceWindowMessages;
 use WP_Post;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -152,7 +153,7 @@ class FormEditorGeofenceMetabox {
 
 			<div class="ffc-sections">
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_section_open(
+			\FreeFormCertificate\Core\AdminUI::render_section_open(
 				array(
 					'title' => __( 'Event Schedule (Reference)', 'ffcertificate' ),
 					'hint'  => __( 'When the event takes place, printed on the certificate. It does not open or close the form.', 'ffcertificate' ),
@@ -173,7 +174,7 @@ class FormEditorGeofenceMetabox {
 							&nbsp;&nbsp;
 							<label><?php esc_html_e( 'End:', 'ffcertificate' ); ?> <input type="date" id="ffc_event_date_end" name="ffc_geofence[class_date_end]" value="<?php echo esc_attr( $class_date_end ); ?>" min="<?php echo esc_attr( $class_date_start ); ?>"></label>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Use the opening date', 'ffcertificate' ),
 									'icon'  => 'copy',
@@ -193,10 +194,10 @@ class FormEditorGeofenceMetabox {
 						</td>
 					</tr>
 				</tbody></table>
-			<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+			<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_section_open(
+			\FreeFormCertificate\Core\AdminUI::render_section_open(
 				array(
 					'title'  => __( 'Date/Time Restrictions', 'ffcertificate' ),
 					'hint'   => __( 'When the form accepts submissions, and what visitors see outside that window.', 'ffcertificate' ),
@@ -213,7 +214,7 @@ class FormEditorGeofenceMetabox {
 						<th><label><?php esc_html_e( 'Enable Date/Time Restrictions', 'ffcertificate' ); ?></label></th>
 						<td>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'ffc_geofence[datetime_enabled]',
 									'id'      => 'ffc_geofence_datetime_enabled',
@@ -238,7 +239,7 @@ class FormEditorGeofenceMetabox {
 						<th><label><?php esc_html_e( 'Multiple days', 'ffcertificate' ); ?></label></th>
 						<td>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'ffc_geofence[multi_day]',
 									'id'      => 'ffc_geofence_multi_day',
@@ -279,7 +280,7 @@ class FormEditorGeofenceMetabox {
 						<th><?php esc_html_e( 'Time Behavior', 'ffcertificate' ); ?></th>
 						<td>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_segmented(
+							\FreeFormCertificate\Core\AdminUI::render_segmented(
 								array(
 									'name'         => 'ffc_geofence[time_mode]',
 									'id'           => 'ffc_geofence_time_mode',
@@ -343,10 +344,10 @@ class FormEditorGeofenceMetabox {
 					</tr>
 					</tbody>
 				</table>
-			<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+			<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_section_open(
+			\FreeFormCertificate\Core\AdminUI::render_section_open(
 				array(
 					'title'  => __( 'Per-participant entry/exit exception', 'ffcertificate' ),
 					'hint'   => __( 'Lets an operator change the schedule for one submission.', 'ffcertificate' ),
@@ -366,7 +367,7 @@ class FormEditorGeofenceMetabox {
 						<th><label><?php esc_html_e( 'Enable Schedule Exception', 'ffcertificate' ); ?></label></th>
 						<td>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'ffc_geofence[schedule_exception_enabled]',
 									'id'      => 'ffc_geofence_schedule_exception_enabled',
@@ -389,7 +390,7 @@ class FormEditorGeofenceMetabox {
 							<?php // Two values, so a toggle (#1755): checked posts `now`, the hidden input before it `manual`. ?>
 							<input type="hidden" name="ffc_geofence[schedule_default_mode]" value="manual">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'ffc_geofence[schedule_default_mode]',
 									'id'      => 'ffc_geofence_schedule_default_mode',
@@ -405,7 +406,7 @@ class FormEditorGeofenceMetabox {
 					</tr>
 					</tbody>
 				</table>
-			<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+			<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 			</div><!-- /.ffc-sections -->
 		</div>
 		<?php
@@ -429,7 +430,7 @@ class FormEditorGeofenceMetabox {
 		// `ffc_geolocation_settings` group via its dedicated reader —
 		// SettingsReader is scoped to `ffc_settings` and would always
 		// return false here.
-		$global_ip_api_enabled = \FreeFormCertificate\Settings\GeolocationSettingsReader::ip_api_enabled();
+		$global_ip_api_enabled = \FreeFormCertificate\Core\GeolocationSettingsReader::ip_api_enabled();
 
 		$geo_enabled              = ( $config['geo_enabled'] ?? '0' ) === '1' ? '1' : '0';
 		$geo_gps_enabled          = ( $config['geo_gps_enabled'] ?? '0' ) === '1' ? '1' : '0';
@@ -468,7 +469,7 @@ class FormEditorGeofenceMetabox {
 					<th><label><?php esc_html_e( 'Enable Geolocation', 'ffcertificate' ); ?></label></th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_geofence[geo_enabled]',
 								'id'      => 'ffc_geofence_geo_enabled',
@@ -487,7 +488,7 @@ class FormEditorGeofenceMetabox {
 			data-ffc-master="ffc_geofence_geo_enabled"
 			aria-hidden="<?php echo '1' === $geo_enabled ? 'false' : 'true'; ?>">
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title' => __( 'Validation methods', 'ffcertificate' ),
 				'hint'  => __( 'How a visitor\'s location is checked: GPS in the browser, the IP address, or both.', 'ffcertificate' ),
@@ -502,7 +503,7 @@ class FormEditorGeofenceMetabox {
 					<td>
 						<div class="ffc-restriction-label">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'ffc_geofence[geo_gps_enabled]',
 									'id'      => 'ffc_geofence_geo_gps_enabled',
@@ -520,7 +521,7 @@ class FormEditorGeofenceMetabox {
 						</div>
 						<div class="ffc-restriction-label">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'     => 'ffc_geofence[geo_ip_enabled]',
 									'id'       => 'ffc_geofence_geo_ip_enabled',
@@ -560,9 +561,9 @@ class FormEditorGeofenceMetabox {
 					</td>
 				</tr>
 			</table>
-		<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title' => __( 'Allowed areas', 'ffcertificate' ),
 				'hint'  => __( 'Where submissions are accepted, from registered locations or custom coordinates.', 'ffcertificate' ),
@@ -603,7 +604,7 @@ class FormEditorGeofenceMetabox {
 					<th><label><?php esc_html_e( 'IP Geolocation Areas', 'ffcertificate' ); ?></label></th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_geofence[geo_ip_areas_permissive]',
 								'id'      => 'ffc_geofence_geo_ip_areas_permissive',
@@ -643,9 +644,9 @@ class FormEditorGeofenceMetabox {
 					</td>
 				</tr>
 			</table>
-		<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title' => __( 'Visitors outside the area', 'ffcertificate' ),
 				'hint'  => __( 'What a visitor sees when the location check fails.', 'ffcertificate' ),
@@ -677,7 +678,7 @@ class FormEditorGeofenceMetabox {
 					</td>
 				</tr>
 			</table>
-		<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 		</div>
 		</div>
 		<?php

@@ -41,7 +41,7 @@ $ffc_colors = array(
 				<th scope="row"><?php esc_html_e( 'Customise', 'ffcertificate' ); ?></th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => $ffc_name( 'enabled' ),
 							'id'      => 'public_design',
@@ -127,7 +127,7 @@ $ffc_colors = array(
 				<th scope="row"><?php esc_html_e( 'Font', 'ffcertificate' ); ?></th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_segmented(
+					\FreeFormCertificate\Core\AdminUI::render_segmented(
 						array(
 							'name'         => $ffc_name( 'font' ),
 							'id'           => 'ffc_public_design_font',
@@ -153,7 +153,7 @@ $ffc_colors = array(
 	</table>
 </div>
 
-	<?php \FreeFormCertificate\Admin\AdminUI::render_save_button(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
 
 </form>
 

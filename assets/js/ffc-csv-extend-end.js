@@ -2,7 +2,7 @@
  * Public CSV Download — "Postpone close" (extend-end).
  *
  * Time-picker modal with client-side validation then ffc_public_extend_end.
- * Reads shared state/helpers from window.FFCCsv (ffc-csv-download.js) and
+ * Reads shared state/helpers from window.FFC.Csv (ffc-csv-download.js) and
  * registers `api.onExtendEndClick`.
  *
  * @since 6.x (split out of ffc-csv-download.js)
@@ -10,7 +10,7 @@
 (function ($) {
 	'use strict';
 
-	var api     = window.FFCCsv;
+	var api     = window.FFC.Csv;
 	var strings = api.strings;
 	var esc     = api.esc;
 

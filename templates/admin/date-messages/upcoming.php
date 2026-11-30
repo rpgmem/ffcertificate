@@ -63,7 +63,7 @@ $ffc_dm_reveal_nonce = $ffc_dm_can_reveal ? wp_create_nonce( 'ffc_reveal_pii_non
 			</select>
 		<?php endif; ?>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Filter', 'ffcertificate' ),
 				'icon'  => 'filter',

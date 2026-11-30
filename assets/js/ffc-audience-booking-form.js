@@ -1,7 +1,7 @@
 /**
  * FFC Audience Calendar — booking modal, user search, conflicts, create.
  *
- * Reads shared state/helpers from window.FFCAudience (ffc-audience.js) and
+ * Reads shared state/helpers from window.FFC.Audience (ffc-audience.js) and
  * registers the booking-form methods back on the namespace.
  *
  * @since 4.5.0 (split out of ffc-audience.js)
@@ -11,7 +11,7 @@
 (function($) {
     'use strict';
 
-    var api   = window.FFCAudience;
+    var api   = window.FFC.Audience;
     var state = api.state;
     var parseDate  = api.parseDate;
     var escapeHtml = api.escapeHtml;

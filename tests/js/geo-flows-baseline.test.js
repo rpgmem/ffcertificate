@@ -136,7 +136,8 @@ async function checkin(s) {
  */
 async function receipt(s) {
 	installDevice(s.ua, true, 'granted');
-	window.ffcGeneratePDF = s.generator ? (data, filename) => generated.push(filename) : undefined;
+	window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: s.generator ? (data, filename) => generated.push(filename) : undefined });
 
 	document.body.innerHTML =
 		'<div class="ffc-booking-form-wrapper"><form></form></div>' +
@@ -148,7 +149,7 @@ async function receipt(s) {
 	loadScript('assets/js/ffc-calendar-frontend.js');
 	// The controller binds its handlers from its own ready callback.
 	await vi.advanceTimersByTimeAsync(10);
-	const ctl = window.ffcCalendarFrontend;
+	const ctl = window.FFC.CalendarFrontend;
 	ctl.selectedDate = '2027-03-10';
 	ctl.selectedTime = '09:00';
 	ctl.showConfirmation({ pdf_data: { html: '<b>x</b>', filename: 'booking.pdf' } });
@@ -220,7 +221,7 @@ describe('geolocated and PDF flows outside the queue: baseline (#2040)', () => {
 			window.FFC = realFFC;
 			window.ffcCheckin = { denied: 'Allow the location to check in.', unavailable: 'The location could not be read.', telemetry: { type: 'booking', id: 7 } };
 			window.sessionStorage.clear();
-			delete window.ffcCalendarFrontend;
+			delete window.FFC.CalendarFrontend;
 			records[key(s)] = 'checkin' === s.flow ? await checkin(s) : await receipt(s);
 		}
 

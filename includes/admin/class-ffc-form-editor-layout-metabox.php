@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Admin;
 
 use WP_Post;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,7 +38,7 @@ class FormEditorLayoutMetabox {
 		$bg_color = \FreeFormCertificate\Core\FormBackground::normalize_color( (string) ( $config['bg_color'] ?? '' ) );
 
 		// The Load button opens a modal built from the same DB-backed pool
-		// (#865), localized as `ffc_ajax.templates`; it is drawn only when the
+		// (#865), localized as `ffcAjax.templates`; it is drawn only when the
 		// pool has something to offer. A hidden <select> once sat beside it
 		// that no script read (#1625).
 		$templates = CertTemplateReader::list_for_editor();
@@ -97,21 +98,21 @@ class FormEditorLayoutMetabox {
 						<div class="ffc-action-group">
 							<input type="file" id="ffc_import_html_file" accept=".html,.txt" class="ffc-hidden">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Import HTML', 'ffcertificate' ),
 									'icon'  => 'upload',
 									'id'    => 'ffc_btn_import_html',
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Background Image', 'ffcertificate' ),
 									'icon'  => 'image',
 									'id'    => 'ffc_btn_media_lib',
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'    => __( 'Insert Image', 'ffcertificate' ),
 									'category' => 'create',
@@ -119,14 +120,14 @@ class FormEditorLayoutMetabox {
 									'id'       => 'ffc_btn_insert_image',
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Preview', 'ffcertificate' ),
 									'icon'  => 'eye',
 									'id'    => 'ffc_btn_preview',
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'    => __( 'Save as model', 'ffcertificate' ),
 									'category' => 'create',
@@ -140,7 +141,7 @@ class FormEditorLayoutMetabox {
 						<?php if ( $templates ) : ?>
 						<div class="ffc-template-loader">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Load', 'ffcertificate' ),
 									'icon'  => 'template-load',
@@ -188,7 +189,7 @@ class FormEditorLayoutMetabox {
 						<textarea name="ffc_config[pdf_layout]" id="ffc_pdf_layout" class="ffc-w100" rows="12"><?php echo esc_textarea( $layout ); ?></textarea>
 					</div>
 					<p class="description">
-						<?php echo \FreeFormCertificate\Admin\AdminUI::get_required_tags_line(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
+						<?php echo \FreeFormCertificate\Core\AdminUI::get_required_tags_line(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built. ?>
 					</p>
 
 					<div class="ffc-input-group ffc-mt-xl">
@@ -285,7 +286,7 @@ class FormEditorLayoutMetabox {
 		if ( ! \FreeFormCertificate\Core\SigningKeys::has_active() ) {
 			$notes[] = __( 'No signing key exists yet: until one is generated under Settings → Certificates, this form prints the link only.', 'ffcertificate' );
 		}
-		if ( \FreeFormCertificate\Settings\SettingsReader::get_int( 'qr_design_logo_id', 0 ) > 0 ) {
+		if ( \FreeFormCertificate\Core\SettingsReader::get_int( 'qr_design_logo_id', 0 ) > 0 ) {
 			$notes[] = __( 'The global QR design has a logo, which the signed modes do not print: it would force a much larger code.', 'ffcertificate' );
 		}
 		$placement = $this->qr_placements( $form_id )[0] ?? null;
@@ -293,7 +294,7 @@ class FormEditorLayoutMetabox {
 		if ( null !== $placement ) {
 			// The link mode draws the design's logo; the signed modes never do.
 			$logo       = \FreeFormCertificate\Generators\QrDesign::applies_to( 'certificate' )
-				&& \FreeFormCertificate\Settings\SettingsReader::get_int( 'qr_design_logo_id', 0 ) > 0;
+				&& \FreeFormCertificate\Core\SettingsReader::get_int( 'qr_design_logo_id', 0 ) > 0;
 			$level_note = $this->qr_level_note( $link, $placement['error_level'], $logo );
 			if ( '' !== $level_note ) {
 				$descriptions[ $signer::MODE_LINK ] .= ' ' . $level_note;

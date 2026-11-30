@@ -47,8 +47,15 @@ final class FormFieldRenderer {
 		$label   = (string) ( $field['label'] ?? '' );
 		$default = (string) ( $field['default_value'] ?? '' );
 		$is_req  = ! empty( $field['required'] );
-		$hint    = $this->hint( $field );
+		$locked  = ! empty( $field['locked'] );
+		// A locked field is not typed into, so it says where its value came
+		// from instead of how long it may be (#2946).
+		$hint    = $locked ? __( 'From your registration.', 'ffcertificate' ) : $this->hint( $field );
 		$hint_id = $name . '-hint';
+
+		if ( ! empty( $field['profile_held'] ) ) {
+			return $this->render_profile_held( $label, $default, $is_req );
+		}
 
 		ob_start();
 
@@ -65,7 +72,7 @@ final class FormFieldRenderer {
 				</label>
 				<?php
 				$counter = $this->render_control( $field, $type, $name, $default, $is_req, '' === $hint ? '' : $hint_id );
-				$this->render_foot( $name, $hint, $hint_id, $counter );
+				$this->render_foot( $name, $hint, $hint_id, $locked ? null : $counter, $locked );
 				?>
 			</div>
 			<?php
@@ -73,6 +80,37 @@ final class FormFieldRenderer {
 
 		$html = ob_get_clean();
 		return $html ? $html : '';
+	}
+
+	/**
+	 * The CPF/RF a completion link took from the profile (#2944): shown
+	 * masked and posted by nobody, since the submission takes the real value
+	 * on the server. The control carries no `name`, and its id names no
+	 * identifier, so the CPF/RF mask script leaves it alone.
+	 *
+	 * @param string $label  Field label.
+	 * @param string $masked The masked value.
+	 * @param bool   $is_req Whether the field is required.
+	 * @return string
+	 */
+	private function render_profile_held( string $label, string $masked, bool $is_req ): string {
+		$id = 'ffc-profile-identifier';
+		ob_start();
+		?>
+		<div class="ffc-form-field">
+			<label for="<?php echo esc_attr( $id ); ?>">
+				<?php echo esc_html( $label ); ?>
+				<?php if ( $is_req ) : ?>
+					<span class="ffc-required" aria-hidden="true">*</span>
+				<?php endif; ?>
+			</label>
+			<input class="ffc-input" type="text" id="<?php echo esc_attr( $id ); ?>" value="<?php echo esc_attr( $masked ); ?>" readonly aria-readonly="true" aria-describedby="<?php echo esc_attr( $id . '-hint' ); ?>">
+			<div class="ffc-field-foot">
+				<p class="ffc-field-hint ffc-field-hint-locked ffc-icon-lock" id="<?php echo esc_attr( $id . '-hint' ); ?>"><?php esc_html_e( 'From your registration. The certificate carries the full number.', 'ffcertificate' ); ?></p>
+			</div>
+		</div>
+		<?php
+		return (string) ob_get_clean();
 	}
 
 	/**
@@ -121,6 +159,10 @@ final class FormFieldRenderer {
 						if ( ! $is_checkbox && $is_req ) {
 							echo ' required aria-required="true"';
 						}
+						// A locked choice cannot be readonly; the server writes its value (#2944).
+						if ( ! empty( $field['locked'] ) ) {
+							echo ' disabled';
+						}
 						checked( $default, $choice );
 						?>
 						>
@@ -129,7 +171,8 @@ final class FormFieldRenderer {
 				<?php endforeach; ?>
 			</div>
 			<?php
-			$this->render_foot( $name, $hint, $hint_id, $is_checkbox && $max_select > 0 ? '' : null );
+			$locked = ! empty( $field['locked'] );
+			$this->render_foot( $name, $hint, $hint_id, ! $locked && $is_checkbox && $max_select > 0 ? '' : null, $locked );
 			?>
 		</fieldset>
 		<?php
@@ -187,9 +230,11 @@ final class FormFieldRenderer {
 
 		if ( 'select' === $type ) {
 			printf(
-				'<select class="ffc-input"%1$s%2$s>',
+				'<select class="ffc-input"%1$s%2$s%3$s>',
 				$common, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped while $common is built above.
-				FormField::shuffles( $field ) ? ' data-ffc-shuffle="1"' : ''
+				FormField::shuffles( $field ) ? ' data-ffc-shuffle="1"' : '',
+				// A select ignores readonly: a locked one is disabled and the server writes its value (#2944).
+				! empty( $field['locked'] ) ? ' disabled' : ''
 			);
 			printf( '<option value="">%s</option>', esc_html__( 'Select...', 'ffcertificate' ) );
 			foreach ( FormField::choices( $field ) as $choice ) {
@@ -247,14 +292,16 @@ final class FormFieldRenderer {
 	 * @param string      $hint_id Hint element id.
 	 * @param string|null $counter The counter's first reading ('' when the
 	 *                             script writes it); null for no counter.
+	 * @param bool        $locked  Whether the field holds a value it was given,
+	 *                             which the hint then says with a lock.
 	 */
-	private function render_foot( string $name, string $hint, string $hint_id, ?string $counter ): void {
+	private function render_foot( string $name, string $hint, string $hint_id, ?string $counter, bool $locked = false ): void {
 		if ( '' === $hint && null === $counter ) {
 			return;
 		}
 		echo '<div class="ffc-field-foot">';
 		if ( '' !== $hint ) {
-			printf( '<p class="ffc-field-hint" id="%s">%s</p>', esc_attr( $hint_id ), esc_html( $hint ) );
+			printf( '<p class="ffc-field-hint%s" id="%s">%s</p>', $locked ? ' ffc-field-hint-locked ffc-icon-lock' : '', esc_attr( $hint_id ), esc_html( $hint ) );
 		}
 		if ( null !== $counter ) {
 			printf(

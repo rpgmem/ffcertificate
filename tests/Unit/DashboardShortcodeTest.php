@@ -403,7 +403,8 @@ class DashboardShortcodeTest extends TestCase {
 
 		DashboardShortcode::init();
 
-		$this->assertContains( 'user_dashboard_personal', $shortcodes );
+		$this->assertContains( 'ffc_user_dashboard', $shortcodes );
+		$this->assertContains( 'user_dashboard_personal', $shortcodes, 'The name before 7.0.0 stays registered: pages built under it keep working.' );
 		$this->assertContains( 'template_redirect', $actions );
 	}
 
@@ -470,6 +471,72 @@ class DashboardShortcodeTest extends TestCase {
 		$this->assertStringContainsString( 'Profile', $output );
 		$this->assertStringNotContainsString( 'ffc-tab-certificates', $output, 'Without a capability only the profile tab is drawn.' );
 		$this->assertSame( 1, count( array_keys( $this->scripts, 'ffc-dark-mode', true ) ), 'The dark-mode toggle is enqueued once.' );
+	}
+
+	// ==================================================================
+	// render() — narrowed to some tabs (#2750)
+	// ==================================================================
+
+	/**
+	 * Signs a member in who may see their certificates and appointments.
+	 */
+	private function sign_in_with_certificates_and_appointments(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'get_user_by' )->justReturn( $this->user( 1, 'Member', 'member@example.org' ) );
+		Functions\when( 'user_can' )->alias(
+			static fn ( $user, $cap ) => in_array( $cap, array( 'ffc_view_own_certificates', 'ffc_view_own_appointments' ), true )
+		);
+	}
+
+	public function test_a_dashboard_narrowed_to_one_tab_shows_that_panel_alone(): void {
+		$this->sign_in_with_certificates_and_appointments();
+
+		$output = DashboardShortcode::render( array( 'tabs' => 'certificates' ) );
+
+		$this->assertStringContainsString( 'id="ffc-tabpanel-certificates"', $output );
+		$this->assertStringNotContainsString( 'id="ffc-tabpanel-appointments"', $output );
+		$this->assertStringNotContainsString( 'id="ffc-tabpanel-profile"', $output );
+		$this->assertStringContainsString( '<div class="ffc-dashboard-tabbar" hidden>', $output, 'One tab: the bar stays for the script, hidden.' );
+		$this->assertMatchesRegularExpression( '#class="ffc-tab is-active"\s+data-tab="certificates"#', $output );
+		$this->assertStringNotContainsString( 'ffc-dashboard-summary', $output );
+		$this->assertStringNotContainsString( 'ffc-logout-link', $output );
+	}
+
+	public function test_a_dashboard_narrowed_to_two_tabs_keeps_its_tab_bar(): void {
+		$this->sign_in_with_certificates_and_appointments();
+
+		$output = DashboardShortcode::render( array( 'tabs' => 'appointments, certificates' ) );
+
+		$this->assertStringContainsString( '<div class="ffc-dashboard-tabbar">', $output );
+		$this->assertStringContainsString( 'id="ffc-tabpanel-appointments"', $output );
+		$this->assertStringContainsString( 'id="ffc-tabpanel-certificates"', $output );
+		$this->assertMatchesRegularExpression( '#class="ffc-tab is-active"\s+data-tab="certificates"#', $output, 'The dashboard order decides the first tab, not the attribute order.' );
+	}
+
+	public function test_a_dashboard_narrowed_to_tabs_this_account_lacks_says_so(): void {
+		$this->sign_in_with_certificates_and_appointments();
+
+		$output = DashboardShortcode::render( array( 'tabs' => 'reregistrations' ) );
+
+		$this->assertStringContainsString( 'data-ffc-notice="dashboard-empty"', $output );
+		$this->assertStringNotContainsString( 'ffc-user-dashboard', $output );
+	}
+
+	public function test_without_the_attribute_the_dashboard_is_unchanged(): void {
+		$this->sign_in_with_certificates_and_appointments();
+
+		$output = DashboardShortcode::render( '' );
+
+		$this->assertStringContainsString( 'id="ffc-dashboard-summary"', $output );
+		$this->assertStringContainsString( 'ffc-logout-link', $output );
+		$this->assertStringContainsString( 'id="ffc-tabpanel-profile"', $output );
+		$this->assertStringContainsString( '<div class="ffc-dashboard-tabbar">', $output );
+	}
+
+	public function test_parse_tabs_keeps_known_names_in_dashboard_order(): void {
+		$this->assertSame( array( 'certificates', 'profile' ), DashboardShortcode::parse_tabs( ' Profile ,bogus,certificates' ) );
+		$this->assertSame( array(), DashboardShortcode::parse_tabs( '' ) );
 	}
 
 	// ==================================================================
@@ -618,6 +685,12 @@ class DashboardShortcodeTest extends TestCase {
 				'score'        => '7.5',
 			),
 		);
+		// The Recruitment module adds this callback when it loads (#3029);
+		// Brain Monkey runs no callback by itself, so the test wires the real one.
+		Monkey\Filters\expectApplied( DashboardShortcode::RECRUITMENT_SECTION_FILTER )
+			->zeroOrMoreTimes()
+			->andReturnUsing( static fn ( $html, $user_id ) => \FreeFormCertificate\Recruitment\RecruitmentDashboardSection::dashboard_html( $html, $user_id ) );
+
 		$this->recruitment_rows = array(
 			'wp_ffc_recruitment_notice'    => array(
 				3 => (object) array( 'id' => '3', 'code' => 'ED-01', 'name' => 'Teacher Call', 'status' => 'definitive' ),
@@ -671,6 +744,30 @@ class DashboardShortcodeTest extends TestCase {
 		$output = DashboardShortcode::render();
 
 		$this->assertMatchesRegularExpression( '#class="ffc-tab is-active"\s+data-tab="profile"#', $output );
+	}
+
+	/**
+	 * The Recruitment tab body comes through its filter (#3029): a callback
+	 * that answers something other than a string draws no tab.
+	 */
+	public function test_recruitment_html_is_empty_when_the_filter_answers_a_non_string(): void {
+		Monkey\Filters\expectApplied( DashboardShortcode::RECRUITMENT_SECTION_FILTER )
+			->once()
+			->with( '', 5 )
+			->andReturn( array( 'not html' ) );
+
+		$this->assertSame( '', DashboardShortcode::recruitment_html( 5 ) );
+	}
+
+	/**
+	 * With the module off the dashboard does not ask the filter at all, so a
+	 * callback left behind by another plugin cannot draw the tab.
+	 */
+	public function test_recruitment_html_does_not_ask_the_filter_when_the_module_is_off(): void {
+		$this->settings['module_recruitment_enabled'] = 0;
+		Monkey\Filters\expectApplied( DashboardShortcode::RECRUITMENT_SECTION_FILTER )->never();
+
+		$this->assertSame( '', DashboardShortcode::recruitment_html( 5 ) );
 	}
 
 	/**
@@ -998,5 +1095,13 @@ class DashboardShortcodeTest extends TestCase {
 		$this->assertStringContainsString( $this->recordButton( 40 ), $output );
 		$this->assertStringNotContainsString( 'data-reregistration-id="40"', $output, 'No form to open: it is not the actionable banner.' );
 		$this->assertSame( 1, $this->preparedWith( "r.status = 'expired'" )[0][3] ?? null, 'The expired source is read for the current user.' );
+	}
+
+	public function test_the_page_check_accepts_both_names(): void {
+		Functions\when( 'has_shortcode' )->alias( static fn( $content, $tag ) => false !== strpos( (string) $content, '[' . $tag ) );
+
+		$this->assertTrue( DashboardShortcode::is_on( '[ffc_user_dashboard]' ) );
+		$this->assertTrue( DashboardShortcode::is_on( '<p>x</p>[user_dashboard_personal tabs="profile"]' ) );
+		$this->assertFalse( DashboardShortcode::is_on( '[ffc_form id="1"]' ) );
 	}
 }

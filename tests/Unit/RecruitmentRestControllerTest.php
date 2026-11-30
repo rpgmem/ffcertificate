@@ -23,7 +23,7 @@ use FreeFormCertificate\Recruitment\RecruitmentCandidatesRestController;
  *
  * After sprint S2 of #141 the original god-object `RecruitmentRestController`
  * was split into four domain controllers sharing a common
- * `RecruitmentRestSupport` trait. The cap-check tests instantiate a single
+ * `RecruitmentRestSupportTrait` trait. The cap-check tests instantiate a single
  * controller (the trait methods are shared by all four); the
  * route-registration tests instantiate every controller and accumulate the
  * registrations into a shared array so the existing spot-checks against
@@ -106,7 +106,7 @@ class RecruitmentRestControllerTest extends TestCase {
 
 		// Every registered route should be under the recruitment namespace.
 		foreach ( $registered as $reg ) {
-			$this->assertSame( 'ffcertificate/v1', $reg['namespace'] );
+			$this->assertSame( 'ffc/v1', $reg['namespace'] );
 			$this->assertStringStartsWith( '/recruitment', $reg['route'] );
 		}
 	}

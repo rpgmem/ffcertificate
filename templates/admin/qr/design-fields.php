@@ -185,7 +185,7 @@ $ffc_qr_tiles( 'qr_design_eye_ball', 'eye_ball', __( 'Corner centre', 'ffcertifi
 				?>
 				<div class="ffc-qr-field">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'        => $ffc_qr_name( 'qr_design_transparent' ),
 							'id'          => 'qr_design_transparent',
@@ -201,7 +201,7 @@ $ffc_qr_tiles( 'qr_design_eye_ball', 'eye_ball', __( 'Corner centre', 'ffcertifi
 			<div class="ffc-qr-fields">
 				<div class="ffc-qr-field">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'        => $ffc_qr_name( 'qr_design_gradient' ),
 							'id'          => 'qr_design_gradient',
@@ -221,7 +221,7 @@ $ffc_qr_tiles( 'qr_design_eye_ball', 'eye_ball', __( 'Corner centre', 'ffcertifi
 <?php $ffc_qr_section( 'logo', __( 'Logo', 'ffcertificate' ), __( 'An image in the centre of the code.', 'ffcertificate' ) ); ?>
 			<div class="ffc-qr-field">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'        => $ffc_qr_name( 'qr_design_logo_enabled' ),
 						'id'          => 'qr_design_logo_enabled',
@@ -243,7 +243,7 @@ $ffc_qr_tiles( 'qr_design_eye_ball', 'eye_ball', __( 'Corner centre', 'ffcertifi
 						'data-ffc-media-value'  => 'id',
 						'data-ffc-media-thumb'  => '#ffc-qr-logo-thumb',
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Select image', 'ffcertificate' ),
 							'icon'  => 'image',
@@ -251,7 +251,7 @@ $ffc_qr_tiles( 'qr_design_eye_ball', 'eye_ball', __( 'Corner centre', 'ffcertifi
 							'attrs' => $ffc_qr_media,
 						)
 					);
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label'    => __( 'Clear', 'ffcertificate' ),
 							'category' => 'danger',

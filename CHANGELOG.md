@@ -7,7 +7,90 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [6.45.0] (2026-11-22)
+## [7.0.0] (2026-11-30)
+
+### Added
+
+#### Event attendance: presence and the check-in terminal
+
+- **One attendance write path** (#2740). `Core\Attendance::record()` routes a reading through `AttendanceTargetRegistry` to the module that stores it; bookings and certificate forms are the targets. A new `terminal` method shows on the attendance screen and in the privacy export.
+- **Presence devices** (#2741, #2743, #2782, #2799, #2815, #2826, #2879, #2985). A phone's non-extractable P-256 key is bound to the account by a 7-day site-signed attestation: one active device, a phone reserved 30 days, 3 changes in 30 days. Scheduling → Presence devices reviews and releases them, logged and gated by the new `ffc_manage_audiences_presence`, and covered by the privacy exporter and eraser.
+- **The presence code** (#2742, #2797). A QR drawn every 15 s, offline, signed by the phone's key and carrying the attestation, the event and the booking's ticket; `AudiencePresenceCode` verifies it within ±15 s of the site's clock. Nayuki's encoder is vendored as `libs/js/qrcodegen-1.8.0.js`.
+- **The terminal reads it** (#2744, #2745, #2746, #2747, #2780, #2786, #2794, #2954, #3015, #3017, #3062). A tablet at `/terminal/` reads with a keyboard-wedge reader or its camera and records attendance, showing the short name for five seconds; an operator QR opens a menu that changes its events, checks the device and ends it. Crossing check-in windows cannot share a terminal.
+- **Offline and all day** (#2745, #2775, #2783, #2802, #2809, #2832, #2834, #2836, #2838, #2910, #2912, #2918). It checks codes with the site's keys and revocation list, queues readings with their own time and syncs later, each re-judged as of its moment and never recorded twice; a worker keeps the page shell, the screen stays on, the camera rests when idle, and a script that cannot start says why.
+- **Set up on the terminal itself** (#2813, #2818, #2820, #2822, #2824, #2890, #2900, #2907, #2956, #2958). An operator shows their operator QR and picks events or a place; a terminal tied to a GPS location picks up its events and forms for the next 7 days. `/terminal/install/` installs it in one tap, it fits and turns with the tablet, and the app's device test checks it first.
+- **Run from wp-admin** (#2748, #2782). Scheduling → Terminals lists terminals, readings and unsent queues, with Edit queue and Revoke; Settings → Check-in sets the paths, limits, auto-end and the camera; an event's Check-in tab sets who may check in, by which paths, and the window.
+- **Certificates at the terminal** (#2889, #2891, #2892, #2893, #2894). A one-day form without a quiz issues its certificate from the profile when the participant's QR is read, applying its lists, ticket and limits and recording consent. The form's Terminal tab turns it on; View readings lists what was read, with an audited Reveal and a CSV export, gated by the new `ffc_checkin_certificates`.
+- **Completing what the terminal could not issue** (#2932, #2936, #2938, #2939). A reading that lacks profile data keeps the attendance and reserves the certificate code; a 7-day link opens the form in the app, filled from the profile, and the certificate keeps that code and the reading's time.
+- **On-site sign-up for people without the app** (#2968, #2973). The terminal shows a sign-up QR it signs itself; a form that accepts it opens with a 15-minute pass and creates the account, and a booking takes sign-up through its linked form. Such certificates are marked Terminal; refused attempts are logged.
+- **Check-out** (#2974, #2981). An event or form can require a check-out after a minimum stay or within a window at the day's end; the second reading checks out, and a stand-alone form issues the certificate then. The operator menu lists who still owes one, and the admin screens record it by hand or for everyone pending. Terminal readings reach the privacy exporter and eraser (#2981).
+- **Releases reach an open terminal** (#3001). Every terminal answer names the shell version; the kiosk reloads after 15 minutes without a reading or a touch, with a daily early-morning reload as fallback, and My terminals in the app says when each last synced.
+- **On-site sign-up for a form on no page** (#3005). The terminal's code opens the plugin's Event Sign-up page (`/event-sign-up`, `[ffc_event_sign_up]`), made on demand, which draws the form the pass names and nothing without one; it is noindex, out of the sitemap and never cached. A form with its own page keeps it.
+- **A copied token works nowhere else** (#3000). Pairing registers the terminal's non-extractable browser key, and every terminal request is signed with it over method, route, body, the site's time and a single-use nonce; a terminal with no key keeps its queue and asks to be paired again.
+- **A replaced token ends the copy** (#3000). Every six hours an answer hands the terminal its next token, which it keeps at once; a replaced token that calls again, signed with the terminal's key, ends the terminal, logs it and warns on Scheduling → Terminals.
+- **Terminal ceilings and alerts** (#3000). A terminal that follows a place ends 7 to 91 days after pairing (28 by default, on Check-in settings); one that keeps switching networks is logged and flagged on Scheduling → Terminals; opening its menu is logged; the docs gain a tablet-preparation checklist.
+
+#### The installable app (Site PWA)
+
+- **The dashboard as app screens** (#2750, site-pwa#23, #2880, #2885; rpgmem/site-pwa#56, rpgmem/site-pwa#66). Home, Agenda, Presence, Certificates, Messages, Reregistration, Recruitment, Profile and Preferences, drawn from `[user_dashboard_personal tabs="…"]`; More names the person and gathers the operator screens.
+- **Designed for the phone** (#2781, #2842, #2942, #2946, #2948, #2966, #2749). Certificates with a featured card and Valid / Incomplete badges, an Agenda of day cards with attendance and the code inline, Presence only on the event day; given fields read as locked.
+- **Its own frame and look** (#2846, #2848, #2873, #2883, #2950, #2952). Calendars and verification open inside the app; the plugin's screens take its accent, corners and light or dark choice through `AppLook`; a certificate is shared as its file.
+- **Certificate forms in the app** (#2893, #2926, #2928, #2930). Presence lists the forms a terminal reads in the next 7 days, the Agenda says what to do at the entrance, and Certificates counts new ones (rpgmem/site-pwa#68).
+- **Operators on the phone** (#2828, #2830). Their screens appear only with the capability and on the phone with active presence, and only once the phone's screen lock guards the app (site-pwa#38).
+- **Missing identification first** (#2962). Someone without a full name, CPF or RF, or unit fills them in on a required screen; a CPF or RF is written only while empty and never when another account holds it.
+- **A new release never reloads the presence code or an unsent form** (rpgmem/site-pwa#84). The presence screen holds the app's `SitePwa.busy()` hook while its code is up, and a form of the plugin's holds it from the first keystroke until it is sent.
+
+#### Elsewhere
+
+- **Sign in and reset the password with a CPF or an RF** (#2960), on the site and in the app; when an identifier belongs to several accounts, the password decides.
+- **The Profile edits the custom fields of the user's audiences** (#2850, #2852, #2854): one section per audience, sensitive values masked until revealed, invalid values refused, working hours one day per line; CPF and RF stay read-only.
+
+### Changed
+
+- **Developer instructions and the Site PWA contract** (#2858, #2860, #2863, #2865, #2867, #2869, #2871, #2875, #2877). `CLAUDE.md` keeps the rules, with their history in `docs/engineering/` and path-scoped rules in `.claude/rules/` held together by `ClaudeRulesReferenceTest`; the Site PWA contract lives in `.claude/rules/pwa-contract.md`, pinned by `SitePwaContractTest` and checked with both plugins running.
+- The testes deploy purges the host's caches, and its smoke fails when a visitor gets an asset that differs from the deployed file (#2915).
+- **Every class file has the one name the autoloader looks for** (#2990): 31 files renamed, the autoloader's four fallback names and the manual `require_once`/`include` loads removed, and the Modules tab is `?tab=modules` (an old `?tab=modulos` link still opens it). `FileNamingTest` and `TemplateLoaderTest` hold both at zero, and ESLint's `no-unused-vars` is now an error.
+- ⚠ **The plugin has one browser global, `window.FFC`** (#2994): the 29 scripts that exposed `window.FFCName` now expose `window.FFC.Name` (`FFCBatchedExport` is `FFC.BatchedExport`), and the dashboard shortcode is `[ffc_user_dashboard]`, with `[user_dashboard_personal]` still working. `NamingConventionTest` also holds the REST namespace, localized objects, shortcodes and meta keys to the prefix (#2998).
+- ⚠ **The Recruitment screens print no inline event handler** (#2996): their twelve `window.ffcRecruitment*` / `window.ffcAttachAdjutancy` functions are now `FFC.RecruitmentNoticeEdit`, `FFC.RecruitmentCandidatesImport` and `FFC.RecruitmentImportBatched`, run by delegated listeners on `data-ffc-rec-*` attributes. `InlineEventHandlerTest` freezes the handlers left.
+- ⚠ **No `window.ffc*` global is left** (#2996): `ffcGeneratePDF` and `ffcPdfGenerator` are `FFC.PdfGenerator`, `ffcCalendarFrontend`, `ffcQuizLeave`, `ffcRoleEditorInit` and `ffcUserPermissionsInit` live under `FFC`, and `ffcUtils` is gone (`FFC.Frontend` holds its helpers). The public recruitment filters apply on a Filter or View button instead of on change.
+- **Module cycles** (#3025, #3029). The module-boundary guard freezes the pairs of modules that depend on each other, each with its reason, so a new cycle fails even after the edge baseline is regenerated. Three are gone: the dashboard takes its Recruitment tab from the `ffc_dashboard_recruitment_html` filter, and the link resend lives in `Submissions\SubmissionLinkResender`.
+- **The data layer** (#3030, #3047, #3048, #3049, #3050). A guard freezes the files outside the data layer that use `$wpdb`, each with its reason, and fifteen left it, their SQL moved unchanged to their repositories. A transaction across several writers opens through `Core\DatabaseTransaction`, which no longer lets a nested transaction commit the outer one.
+- **The largest classes split by responsibility** (#3031, #3032, #3040, #3044). The audience bookings REST controller hands its flows to `AudienceBookingService` and its conflict check to `AudienceConflictService`. The certificate template screen keeps its list and actions; the editor (its markup under `templates/admin/certificates/`), the visual copy and the preview are classes of their own.
+- **Tests** (#3042, #3057). A booking write the database refuses is tested to answer 500, roll back and tell no listener, and twenty-two tests that repeated a case pinned elsewhere are gone.
+- The README, the plugin details (both readmes) and the documentation's overview describe event attendance at the check-in terminal, the installable app and signing in with a CPF or an RF, and recommend Site PWA and Total Mail Queue; the screenshots are retaken and five more show the attendance screens, the terminal and the app (#3060).
+
+### Removed
+
+- ⚠ **Forms API: the date fields deprecated in 6.44.0 are gone, which is why this release is a major version** (#2987). `submission_date` and `revoked_at` (unix seconds), the appointment's `created_at` and the form's `date` and `modified` (site-local, no offset) left the REST responses; read their `_iso` twins, in ISO 8601 with the site's offset.
+- ⚠ `window.FFCRateLimit` is gone; it duplicated `FFC.Frontend.RateLimit`, which stays (#2990).
+- ⚠ The default record template file is `templates/documents/default_record_template.html`; a `ffcertificate_record_template_file` callback that compared the old `default_ficha_template.html` path no longer matches (#2992).
+
+### Deprecated
+
+- ⚠ **Every hook the plugin fires starts with `ffc_`, the prefix its options, tables, AJAX actions, capabilities and cron hooks already used** (#2994). The 70 `ffcertificate_*` hooks still fire for their listeners, with a deprecation notice under `WP_DEBUG`, until 7.2.0. Six localized objects took camelCase (`ffc_ajax` is now `ffcAjax`).
+- The Recruitment REST routes moved from `ffcertificate/v1` to `ffc/v1`, beside every other route; the old namespace answers them until 7.2.0 (#2994).
+- ⚠ `API\ReadRateLimitGuardTrait` is `Security\ReadRateLimitGuardTrait` and `SelfScheduling\CalendarSessions` is `Scheduling\CalendarSessions`, which breaks four module cycles; the old names resolve, with a deprecation notice, until 7.2.0 (#3026).
+- ⚠ `Admin\AdminUI` is `Core\AdminUI`, and the settings autosave widget is enqueued by one helper, `AdminUI::enqueue_settings_autosave()`, instead of four copies, which breaks four more module cycles; the old name resolves, with a deprecation notice, until 7.2.0 (#3027).
+- ⚠ `Settings\SettingsReader`, `RequiredData`, `RateLimitSettingsReader` and `GeolocationSettingsReader` are in `Core`, so Core depends on no feature module but Reregistration and two more cycles are gone; the old names resolve, with a deprecation notice, until 7.2.0 (#3028).
+- ⚠ `EmailHandler::resend_link()` and `resend_unsent_links()` forward to `Submissions\SubmissionLinkResender`, and the unused `DateBlockingService::is_audience_holiday()` to `AudienceEnvironmentRepository::is_holiday()`, each with a deprecation notice until 7.2.0 (#3029).
+
+### Security
+
+- **Verification refuses a code whose prefix names no document**, before any lookup and with the answer a wrong code gets, on the page, without JavaScript and in the REST `verify` route, so a credential with another prefix never reaches the lookups (#2739).
+
+### Fixed
+
+- **Recruitment import jobs keep their dates on upgrade** (#2763). The 6.45.0 conversion read an `id` column the table does not have and dropped the dates, so the stale-job cleanup deleted the jobs; it now reads `job_id`, and keeps the old column when it cannot read.
+- **The audience calendar fits a phone** (#2840, #2843, #2856, #2887): week grids no longer widen past the screen, the event list stacks under the calendar, and a day's name and badge stay inside its square.
+- **Reregistration on a phone** (#2964): working-hours rows stack when the section is narrow, and a `{{key}}` in the acknowledgment shows the member's value.
+- The QR round-trip test loads the encoder it calls, so it passes in any order (#2811).
+- **A button hidden by a script stays hidden** (#3003). The family's `display` outranked the browser's `[hidden]` rule, so the terminal showed Stop the camera beside Use the camera, and an I don't have the app button for an event that takes no sign-up, which did nothing when tapped.
+- Deleting one form's submissions from the Danger Zone with the counter reset now resets `AUTO_INCREMENT` when the table is left empty; the count was compared as an integer to the string `$wpdb` returns (#3053).
+- **The verification page always runs the signed-QR check** (#3068). The signature is verified on every visit, an empty payload coming back malformed without touching the keys, so no part of the address decides whether the check runs; only the notice is left out when there is no payload. CodeQL read the old branch as a user-controlled bypass.
+
+## [6.45.0] (2026-11-22) — `05300f6`
+- **The app's Agenda shows certificate forms to a person in no audience group** (#2930). It now offers them, and its Presence link, by the Presence screen's own conditions rather than the audience tab; a form open to the end of the day reads 23:59 instead of 00:00.
+- Completing a certificate after a terminal reading no longer asks again for the CPF/RF the profile holds: it shows masked, and it and every field the profile answers are locked and written by the server; only what is missing stays open. With both on record, the RF wins over the CPF (#2944).
 
 ### Added
 

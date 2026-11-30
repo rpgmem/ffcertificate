@@ -118,6 +118,97 @@ class AudienceReader {
 	}
 
 	/**
+	 * The user's membership rows among the given audiences, by name: each
+	 * row's `id`, `name`, `allow_self_join` and `membership_id`, as `$wpdb`
+	 * returns them (moved from `AudienceTreeRules::memberships()`, #3049).
+	 *
+	 * @param int        $user_id      User ID.
+	 * @param array<int> $audience_ids Audiences to look in; not empty.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function membership_rows_in( int $user_id, array $audience_ids ): array {
+		$wpdb         = self::db();
+		$placeholders = implode( ',', array_fill( 0, count( $audience_ids ), '%d' ) );
+
+		// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The replacements are one array: two tables, the user and one id per %d in $placeholders.
+		$sql = $wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- {$placeholders} is %d repeated to match count( $audience_ids ); the tables go through %i and the ids are bound as a single array.
+			"SELECT a.id, a.name, a.allow_self_join, m.id AS membership_id FROM %i m INNER JOIN %i a ON a.id = m.audience_id WHERE m.user_id = %d AND a.id IN ({$placeholders}) ORDER BY a.name ASC",
+			array_merge( array( self::get_members_table_name(), self::get_table_name(), $user_id ), $audience_ids )
+		);
+		if ( ! is_string( $sql ) ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above; the sniff cannot follow a prepared string across an assignment.
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
+
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
+	 * The groups the user holds that allow self-join, at any level (moved
+	 * from `AudienceTreeRules::groups_kept_on_leave_all()`, #3049).
+	 *
+	 * @param int $user_id User ID.
+	 * @return array<int, string> Audience ids, as `$wpdb` returns them.
+	 */
+	public static function self_join_group_ids_of( int $user_id ): array {
+		$wpdb = self::db();
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT m.audience_id FROM %i m INNER JOIN %i a ON a.id = m.audience_id WHERE m.user_id = %d AND a.allow_self_join = 1',
+				self::get_members_table_name(),
+				self::get_table_name(),
+				$user_id
+			)
+		);
+
+		return array_map( 'strval', $ids );
+	}
+
+	/**
+	 * The audience of a name, any status, or 0 (moved from the audience CSV
+	 * importer, #3049). Not cached: an import creates audiences as it goes,
+	 * so a cached miss would duplicate one.
+	 *
+	 * @param string $name Audience name.
+	 * @return int
+	 */
+	public static function find_id_by_name( string $name ): int {
+		$wpdb = self::db();
+
+		$id = $wpdb->get_var(
+			$wpdb->prepare( 'SELECT id FROM %i WHERE name = %s LIMIT 1', self::get_table_name(), $name )
+		);
+
+		return $id ? (int) $id : 0;
+	}
+
+	/**
+	 * A group a member may leave on their own: one that allows self-join,
+	 * at any level of its tree (moved from the user audience REST
+	 * controller, #3047).
+	 *
+	 * @param int $audience_id Audience ID.
+	 * @return \stdClass|null The row's `id` and `name`, or null when there is no such group.
+	 */
+	public static function get_self_joinable( int $audience_id ): ?\stdClass {
+		$wpdb = self::db();
+
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT id, name FROM %i WHERE id = %d AND allow_self_join = 1',
+				self::get_table_name(),
+				$audience_id
+			)
+		);
+
+		return $row instanceof \stdClass ? $row : null;
+	}
+
+	/**
 	 * Audiences (active only) the user is a member of, including only
 	 * the columns the public profile chips need: `name`, `color`. Used
 	 * by the REST `/me/profile` endpoint — keeping the column list

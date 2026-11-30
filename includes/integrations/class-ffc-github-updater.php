@@ -102,6 +102,12 @@ class GithubUpdater {
 		'12-short-urls.png',
 		'13-dark-mode.png',
 		'14-user-dashboard.png',
+		'15-event-attendance.png',
+		'16-checkin-terminal.png',
+		'17-terminals.png',
+		'18-presence-devices.png',
+		'19-app-presence.png',
+		'20-app-certificates.png',
 	);
 
 	/**

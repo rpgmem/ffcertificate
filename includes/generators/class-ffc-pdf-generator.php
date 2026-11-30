@@ -121,7 +121,7 @@ class PdfGenerator {
 		 * @param int   $submission_id Submission ID.
 		 * @param array $sub_array     Raw submission database row.
 		 */
-		$data = apply_filters( 'ffcertificate_certificate_data', $data, $submission_id, $sub_array );
+		$data = apply_filters( 'ffc_certificate_data', $data, $submission_id, $sub_array );
 
 		// Get form data (convert form_id to int - wpdb returns strings).
 		$form_id    = (int) $sub_array['form_id'];
@@ -173,14 +173,14 @@ class PdfGenerator {
 		 * @param int    $submission_id Submission ID.
 		 * @param int    $form_id       Form ID.
 		 */
-		$html = apply_filters( 'ffcertificate_certificate_html', $html, $data, $submission_id, $form_id );
+		$html = apply_filters( 'ffc_certificate_html', $html, $data, $submission_id, $form_id );
 
 		// Get verification code from submission data.
 		$auth_code = isset( $data['auth_code'] ) ? $data['auth_code'] : '';
 
 		// 6.6.11 — standardized filename pattern shared across all FFC PDFs:
 		// `{translated-prefix}_{entity_id}_{auth_code}.pdf`. The per-type
-		// filter below still fires AFTER the central `ffcertificate_pdf_filename`
+		// filter below still fires AFTER the central `ffc_pdf_filename`
 		// (applied inside the helper) so existing customizations keep working.
 		$filename = \FreeFormCertificate\Core\FilenameHelper::build_pdf_filename( 'certificate', (int) $form_id, (string) $auth_code );
 
@@ -193,7 +193,7 @@ class PdfGenerator {
 		 * @param string $auth_code     Authentication code.
 		 * @param int    $submission_id Submission ID.
 		 */
-		$filename = apply_filters( 'ffcertificate_certificate_filename', $filename, $form_title, $auth_code, $submission_id );
+		$filename = apply_filters( 'ffc_certificate_filename', $filename, $form_title, $auth_code, $submission_id );
 
 		// Log generation.
 		\FreeFormCertificate\Core\Debug::log_pdf(
@@ -242,7 +242,7 @@ class PdfGenerator {
 		 * @param array $pdf_data     Complete PDF data array.
 		 * @param int   $submission_id Submission ID.
 		 */
-		do_action( 'ffcertificate_after_pdf_generation', $pdf_data + array( 'submission' => $data ), $submission_id );
+		do_action( 'ffc_after_pdf_generation', $pdf_data + array( 'submission' => $data ), $submission_id );
 
 		return $pdf_data;
 	}
@@ -385,9 +385,9 @@ class PdfGenerator {
 			'cpf_rf'                 => $cpf_rf,
 			'calendar_title'         => $calendar['title'] ?? __( 'N/A', 'ffcertificate' ),
 			// The appointment's session (#2405); '' when it has none.
-			'session_name'           => \FreeFormCertificate\SelfScheduling\CalendarSessions::name_of_appointment( $calendar, $appointment ),
+			'session_name'           => \FreeFormCertificate\Scheduling\CalendarSessions::name_of_appointment( $calendar, $appointment ),
 			// The calendar's word for a session (#2413).
-			'session_label'          => \FreeFormCertificate\SelfScheduling\CalendarSessions::label( $calendar ),
+			'session_label'          => \FreeFormCertificate\Scheduling\CalendarSessions::label( $calendar ),
 			'appointment_date'       => $formatted_date,
 			'appointment_time'       => $formatted_time,
 			'appointment_end'        => $formatted_end,
@@ -434,7 +434,7 @@ class PdfGenerator {
 		// Old code used `generate_filename(__('Appointment_Receipt'), …)`
 		// which produced locale-dependent prefixes; the helper now resolves
 		// the translated prefix internally and supports the central
-		// `ffcertificate_pdf_filename` override hook.
+		// `ffc_pdf_filename` override hook.
 		$validation_code = (string) ( $appointment['validation_code'] ?? '' );
 		$calendar_id     = (int) ( $calendar['id'] ?? 0 );
 		$filename        = \FreeFormCertificate\Core\FilenameHelper::build_pdf_filename( 'appointment_receipt', $calendar_id, $validation_code );
@@ -442,8 +442,8 @@ class PdfGenerator {
 		/**
 		 * Filters the appointment receipt PDF filename.
 		 *
-		 * Paired with `ffcertificate_certificate_filename` and
-		 * `ffcertificate_record_filename`. New in 6.6.11 — this hook
+		 * Paired with `ffc_certificate_filename` and
+		 * `ffc_record_filename`. New in 6.6.11 — this hook
 		 * did not exist in pre-6.6.11 releases.
 		 *
 		 * @since 6.6.11
@@ -452,11 +452,11 @@ class PdfGenerator {
 		 * @param string               $validation_code Validation code (raw, pre-format).
 		 * @param array<string, mixed> $appointment     Appointment row data.
 		 */
-		$filename = (string) apply_filters( 'ffcertificate_appointment_receipt_filename', $filename, $calendar_id, $validation_code, $appointment );
+		$filename = (string) apply_filters( 'ffc_appointment_receipt_filename', $filename, $calendar_id, $validation_code, $appointment );
 
 		// Allow background image customization via filter.
 		// A filter can return anything, so the URL is cleaned before it reaches the page (#2344).
-		$bg_image = esc_url_raw( (string) apply_filters( 'ffcertificate_appointment_receipt_bg_image', '', $appointment, $calendar ) );
+		$bg_image = esc_url_raw( (string) apply_filters( 'ffc_appointment_receipt_bg_image', '', $appointment, $calendar ) );
 
 		return array(
 			'html'       => $html,

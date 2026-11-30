@@ -1,0 +1,73 @@
+<?php
+/**
+ * Modules Settings Tab
+ *
+ * Home for the per-module enable/disable controls. Scaffolded when the
+ * Settings surface was promoted to a dedicated top-level menu (it can no
+ * longer live inside the `ffc_form` CPT menu, since a "disable the
+ * Certificate module" toggle cannot sit inside the very menu it governs).
+ * The toggle controls themselves land in a follow-up phase; this phase
+ * establishes the tab + its module-agnostic home.
+ *
+ * @package FreeFormCertificate\Settings\Tabs
+ * @since 6.16.0
+ */
+
+declare(strict_types=1);
+
+namespace FreeFormCertificate\Settings\Tabs;
+
+use FreeFormCertificate\Settings\SettingsTab;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Modules settings tab.
+ */
+class TabModules extends SettingsTab {
+
+	/**
+	 * Init.
+	 */
+	protected function init(): void {
+		$this->tab_id    = 'modules';
+		$this->tab_group = 'general';
+		$this->tab_title = __( 'Modules', 'ffcertificate' );
+		$this->tab_icon  = 'ffc-icon-grid';
+		$this->tab_order = 10;
+
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
+	}
+
+	/**
+	 * Enqueue the settings-autosave infra so the per-module `.ffc-control-toggle`
+	 * switches bind to the incremental settings AJAX endpoint.
+	 *
+	 * @param string $hook Current admin page hook.
+	 */
+	public function enqueue_scripts( string $hook ): void {
+		if ( ! $this->should_enqueue_on( $hook ) ) {
+			return;
+		}
+		$this->enqueue_autosave_infra();
+	}
+
+	/**
+	 * Render.
+	 */
+	public function render(): void {
+		$view_file = $this->view_path( 'ffc-tab-modules.php' );
+
+		if ( file_exists( $view_file ) ) {
+			$settings = $this;
+			include $view_file;
+		} else {
+			\FreeFormCertificate\Core\AdminNotice::render(
+				'error',
+				esc_html__( 'Modules settings view file not found.', 'ffcertificate' )
+			);
+		}
+	}
+}

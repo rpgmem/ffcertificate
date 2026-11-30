@@ -16,7 +16,6 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Submissions;
 
 use FreeFormCertificate\Core\DocumentFormatter;
-use FreeFormCertificate\Integrations\EmailHandler;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,19 +32,19 @@ class ReprintLinkMailer {
 	private const TRANSIENT_PREFIX = 'ffc_reprint_link_';
 
 	/**
-	 * Sends the link e-mail.
+	 * Sends the link e-mail again.
 	 *
-	 * @var EmailHandler|null
+	 * @var SubmissionLinkResender|null
 	 */
-	private ?EmailHandler $email;
+	private ?SubmissionLinkResender $resender;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailHandler|null $email Sends the link e-mail; built on first use when null.
+	 * @param SubmissionLinkResender|null $resender Sends the link e-mail; built on first use when null.
 	 */
-	public function __construct( ?EmailHandler $email = null ) {
-		$this->email = $email;
+	public function __construct( ?SubmissionLinkResender $resender = null ) {
+		$this->resender = $resender;
 	}
 
 	/**
@@ -79,8 +78,8 @@ class ReprintLinkMailer {
 			);
 		}
 
-		$this->email ??= new EmailHandler();
-		$result        = $this->email->resend_link( $submission_id );
+		$this->resender ??= new SubmissionLinkResender();
+		$result           = $this->resender->resend( $submission_id );
 
 		if ( true !== $result ) {
 			return array(

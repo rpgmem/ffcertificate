@@ -341,7 +341,7 @@ class AppointmentRestController {
 					'calendar_id'      => (int) $appointment['calendar_id'],
 					'calendar_title'   => $calendar['title'] ?? '',
 					// The session the appointment was booked in (#2405), or ''.
-					'session_name'     => is_array( $calendar ) ? \FreeFormCertificate\SelfScheduling\CalendarSessions::name_of_appointment( $calendar, $appointment ) : '',
+					'session_name'     => is_array( $calendar ) ? \FreeFormCertificate\Scheduling\CalendarSessions::name_of_appointment( $calendar, $appointment ) : '',
 					'appointment_date' => $appointment['appointment_date'],
 					'start_time'       => $appointment['start_time'],
 					'end_time'         => $appointment['end_time'],
@@ -350,9 +350,6 @@ class AppointmentRestController {
 					'email'            => $email_display,
 					'phone'            => $phone_display,
 					'user_notes'       => $appointment['user_notes'] ?? '',
-					// @removal 6.46.0 -- `created_at` as a site-local DATETIME with no offset; `created_at_iso` replaces it (#2342).
-					// The column stores an instant since #2679; the field keeps its old shape.
-					'created_at'       => \FreeFormCertificate\Core\DateFormatter::site_mysql_datetime( $appointment['created_at'] ?? null ),
 					'created_at_iso'   => \FreeFormCertificate\Core\DateFormatter::iso8601( $appointment['created_at'] ?? null ),
 				)
 			);

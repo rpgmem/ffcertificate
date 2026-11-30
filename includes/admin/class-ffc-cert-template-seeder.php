@@ -495,7 +495,7 @@ class CertTemplateSeeder {
 			// as `CertTemplateCpt::KIND_RECORD = 'ficha'`.
 			'default_ficha'                       => array(
 				'title' => __( 'Record', 'ffcertificate' ),
-				'file'  => 'default_ficha_template.html',
+				'file'  => 'default_record_template.html',
 				'bg'    => '',
 				'kind'  => CertTemplateCpt::KIND_RECORD,
 				'dir'   => 'templates/documents/',

@@ -60,7 +60,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					// The row actions are buttons (#2498). A campaign has no on/off
 					// switch: its status has four states, not two.
 					if ( $can_edit ) {
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Edit', 'ffcertificate' ),
 								'icon'  => 'edit',
@@ -68,7 +68,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							)
 						);
 					}
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Submissions', 'ffcertificate' ),
 							'icon'  => 'list',
@@ -76,7 +76,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						)
 					);
 					if ( $can_edit ) {
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Delete', 'ffcertificate' ),
 								'category' => 'danger',

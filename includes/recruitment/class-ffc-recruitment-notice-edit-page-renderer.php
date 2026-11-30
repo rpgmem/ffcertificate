@@ -162,7 +162,7 @@ final class RecruitmentNoticeEditPageRenderer {
 				// value=1 so the save handler always sees the mandatory
 				// column as on.
 				$html .= '<input type="hidden" name="public_columns[' . esc_attr( $key ) . ']" value="1">';
-				$html .= \FreeFormCertificate\Admin\AdminUI::get_toggle(
+				$html .= \FreeFormCertificate\Core\AdminUI::get_toggle(
 					array(
 						'name'     => 'public_columns[' . $key . ']',
 						'id'       => $id_attr,
@@ -173,7 +173,7 @@ final class RecruitmentNoticeEditPageRenderer {
 				);
 				$html .= ' <em class="ffc-rec-mandatory-note">(' . esc_html__( 'mandatory', 'ffcertificate' ) . ')</em>';
 			} else {
-				$html .= \FreeFormCertificate\Admin\AdminUI::get_toggle(
+				$html .= \FreeFormCertificate\Core\AdminUI::get_toggle(
 					array(
 						'name'    => 'public_columns[' . $key . ']',
 						'id'      => $id_attr,
@@ -1480,7 +1480,7 @@ final class RecruitmentNoticeEditPageRenderer {
 			esc_html( _n( 'The %s waiting row on this page is selected.', 'All %s waiting rows on this page are selected.', $on_page, 'ffcertificate' ) ),
 			esc_html( number_format_i18n( $on_page ) )
 		);
-		echo ' <button type="button" class="ffc-btn ffc-btn-neutral ffc-icon-checkmark" onclick="ffcRecruitmentSelectAllPages(true);">';
+		echo ' <button type="button" class="ffc-btn ffc-btn-neutral ffc-icon-checkmark" data-ffc-rec-action="select-all-pages" data-ffc-on="1">';
 		printf(
 			/* translators: %s: number of waiting rows on every page */
 			esc_html( _n( 'Select the %s waiting row on every page', 'Select all %s waiting rows on every page', $total, 'ffcertificate' ) ),
@@ -1493,7 +1493,7 @@ final class RecruitmentNoticeEditPageRenderer {
 			esc_html( _n( 'The %s waiting row on every page is selected.', 'All %s waiting rows on every page are selected.', $total, 'ffcertificate' ) ),
 			esc_html( number_format_i18n( $total ) )
 		);
-		echo ' <button type="button" class="ffc-btn ffc-btn-neutral ffc-icon-cross" onclick="ffcRecruitmentSelectAllPages(false);">' . esc_html__( 'Clear the selection', 'ffcertificate' ) . '</button>';
+		echo ' <button type="button" class="ffc-btn ffc-btn-neutral ffc-icon-cross" data-ffc-rec-action="select-all-pages" data-ffc-on="0">' . esc_html__( 'Clear the selection', 'ffcertificate' ) . '</button>';
 		echo '</span></div>';
 	}
 

@@ -25,10 +25,11 @@
      * @param {jQuery} $container - Container element
      * @param {Object} options - Configuration options
      */
-    window.FFCCalendarCore = function($container, options) {
+    window.FFC = window.FFC || {};
+    window.FFC.CalendarCore = function($container, options) {
         // Validate container
         if (!$container || !$container.length) {
-            console.error('FFCCalendarCore: Container element not found');
+            console.error('FFC.CalendarCore: Container element not found');
             return;
         }
 
@@ -101,7 +102,7 @@
         this.init();
     };
 
-    FFCCalendarCore.prototype = {
+    FFC.CalendarCore.prototype = {
 
         /**
          * Initialize the calendar

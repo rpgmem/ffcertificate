@@ -5,7 +5,7 @@
  *
  * File => WordPress core button class (or `submit_button()` call) => how many
  * times it still appears. A debt register that only shrinks, and it reached
- * zero: the guard blocks at zero (CLAUDE.md "Buttons").
+ * zero: the guard blocks at zero (`.claude/rules/components.md` "Buttons").
  */
 
 return array(

@@ -170,11 +170,11 @@ class SelfSchedulingLoaderTest extends TestCase {
 		return array(
 			'SelfSchedulingCPT'              => array( 'action', 'init', SelfSchedulingCPT::class, 'register_calendar_cpt' ),
 			'AppointmentAjaxHandler'         => array( 'action', 'wp_ajax_ffc_book_appointment', AppointmentAjaxHandler::class, 'ajax_book_appointment' ),
-			'AppointmentEmailHandler'        => array( 'action', 'ffcertificate_self_scheduling_appointment_created_email', AppointmentEmailHandler::class, 'send_booking_confirmation' ),
+			'AppointmentEmailHandler'        => array( 'action', 'ffc_self_scheduling_appointment_created_email', AppointmentEmailHandler::class, 'send_booking_confirmation' ),
 			'AppointmentReceiptHandler'      => array( 'action', 'template_redirect', AppointmentReceiptHandler::class, 'handle_receipt_request' ),
 			'AppointmentCancellationHandler' => array( 'action', 'template_redirect', AppointmentCancellationHandler::class, 'handle_cancellation_request' ),
 			'SelfSchedulingShortcode'        => array( 'shortcode', 'ffc_self_scheduling', SelfSchedulingShortcode::class, 'render_calendar' ),
-			'WaitlistPromoter'               => array( 'action', 'ffcertificate_appointment_cancelled', WaitlistPromoter::class, 'on_appointment_cancelled' ),
+			'WaitlistPromoter'               => array( 'action', 'ffc_appointment_cancelled', WaitlistPromoter::class, 'on_appointment_cancelled' ),
 		);
 	}
 

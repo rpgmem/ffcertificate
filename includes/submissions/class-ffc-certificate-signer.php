@@ -101,9 +101,9 @@ final class CertificateSigner {
 	 * @return void
 	 */
 	public static function init(): void {
-		add_action( 'ffcertificate_after_submission_save', array( self::class, 'on_saved' ), 20, 2 );
-		add_action( 'ffcertificate_after_submission_update', array( self::class, 'on_updated' ), 10, 1 );
-		add_action( 'ffcertificate_after_submission_delete', array( CertificateSignatureRepository::class, 'delete_for' ), 10, 1 );
+		add_action( 'ffc_after_submission_save', array( self::class, 'on_saved' ), 20, 2 );
+		add_action( 'ffc_after_submission_update', array( self::class, 'on_updated' ), 10, 1 );
+		add_action( 'ffc_after_submission_delete', array( CertificateSignatureRepository::class, 'delete_for' ), 10, 1 );
 	}
 
 	/**

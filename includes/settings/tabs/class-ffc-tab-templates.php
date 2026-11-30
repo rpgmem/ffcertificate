@@ -18,7 +18,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Settings\Tabs;
 
 use FreeFormCertificate\Settings\SettingsTab;
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Admin\CertTemplateCpt;
 use FreeFormCertificate\Admin\CertTemplateRecordResolver;
 use FreeFormCertificate\Admin\CertTemplateReceiptResolver;
@@ -114,9 +114,9 @@ class TabTemplates extends SettingsTab {
 	 */
 	private function render_current_assignments(): void {
 		// A row whose module is off would link to a screen that is gone (#2338).
-		$can_reregistration = \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'reregistration' )
+		$can_reregistration = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'reregistration' )
 			&& Capabilities::current_user_can_admin_or( 'ffc_view_reregistration' );
-		$can_scheduling     = \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'self_scheduling' )
+		$can_scheduling     = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'self_scheduling' )
 			&& Capabilities::current_user_can_admin_or( 'ffc_view_audiences' );
 
 		if ( ! $can_reregistration && ! $can_scheduling ) {
@@ -259,7 +259,7 @@ class TabTemplates extends SettingsTab {
 		<?php
 		// The receipt and record kinds belong to modules that can be off
 		// (#2338); their cards go with them.
-		if ( \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'self_scheduling' ) ) :
+		if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'self_scheduling' ) ) :
 			?>
 		<div class="card">
 		<h2 class="ffc-icon-calendar"><?php esc_html_e( 'Appointment receipts', 'ffcertificate' ); ?></h2>
@@ -292,7 +292,7 @@ class TabTemplates extends SettingsTab {
 		</div>
 		<?php endif; ?>
 
-		<?php if ( \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'reregistration' ) ) : ?>
+		<?php if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'reregistration' ) ) : ?>
 		<div class="card">
 		<h2 class="ffc-icon-user-check"><?php esc_html_e( 'Records (reregistration)', 'ffcertificate' ); ?></h2>
 		<p>

@@ -5,7 +5,7 @@
  * Bridges the template pool (#865) and the reregistration record (#951 phase 2):
  * when a record PDF is generated, this listener supplies the admin-selected pool
  * template (kind `record`), chosen globally in Reregistration settings. It hooks
- * the generator's `ffcertificate_record_template_html` filter, so the record
+ * the generator's `ffc_record_template_html` filter, so the record
  * generator stays decoupled from the pool (no cross-module reference) and simply
  * falls back to the bundled default file when nothing is configured.
  *
@@ -50,7 +50,7 @@ class CertTemplateRecordResolver {
 	 * @return void
 	 */
 	public function register(): void {
-		add_filter( 'ffcertificate_record_template_html', array( $this, 'resolve' ) );
+		add_filter( 'ffc_record_template_html', array( $this, 'resolve' ) );
 	}
 
 	/**

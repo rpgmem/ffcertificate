@@ -2,7 +2,7 @@
 //
 // When the server rejects with wp_send_json_error including
 // `refresh_nonce: true` + `new_nonce: 'XXX'`, FFC.request should:
-//   - update window.ffc_ajax.nonce in place;
+//   - update window.ffcAjax.nonce in place;
 //   - retry the same call exactly once with the fresh nonce;
 //   - NOT retry a second time if the retry also fails (no ping-pong);
 //   - NOT retry if the server didn't ask for it.
@@ -14,11 +14,11 @@ import { loadScript } from './helpers.js';
 
 beforeEach(() => {
 	delete window.FFC;
-	delete window.ffc_ajax;
+	delete window.ffcAjax;
 });
 
 function setupAjax(window_ffc_ajax) {
-	window.ffc_ajax = window_ffc_ajax;
+	window.ffcAjax = window_ffc_ajax;
 	loadScript('assets/js/ffc-core.js');
 }
 
@@ -41,7 +41,7 @@ function queuePostResponses(responses) {
 }
 
 describe('FFC.request — stale nonce auto-recovery', () => {
-	it('updates ffc_ajax.nonce and retries when server returns refresh_nonce', async () => {
+	it('updates ffcAjax.nonce and retries when server returns refresh_nonce', async () => {
 		setupAjax({ nonce: 'stale-nonce', ajax_url: '/x', strings: {} });
 		const { calls, restore } = queuePostResponses([
 			{ success: false, data: { message: 'Security check failed.', refresh_nonce: true, new_nonce: 'fresh-nonce' } },
@@ -55,9 +55,9 @@ describe('FFC.request — stale nonce auto-recovery', () => {
 		expect(calls).toHaveLength(2);
 		expect(calls[0].payload).toContain('nonce=stale-nonce');
 		expect(calls[1].payload).toContain('nonce=fresh-nonce');
-		// window.ffc_ajax.nonce mutated so other callers (and the next
+		// window.ffcAjax.nonce mutated so other callers (and the next
 		// non-retried call) see the fresh value too.
-		expect(window.ffc_ajax.nonce).toBe('fresh-nonce');
+		expect(window.ffcAjax.nonce).toBe('fresh-nonce');
 		expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('ffc_submit_form'));
 		restore();
 	});

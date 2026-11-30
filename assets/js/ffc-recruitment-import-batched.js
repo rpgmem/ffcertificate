@@ -2,7 +2,7 @@
  * Staging-based CSV import for recruitment notices (4-phase flow, V10).
  *
  * Companion to the REST endpoints under
- *   /ffcertificate/v1/recruitment/notices/{id}/import-job/{start,validate,batch,commit}
+ *   /ffc/v1/recruitment/notices/{id}/import-job/{start,validate,batch,commit}
  *
  * The flow:
  *
@@ -47,7 +47,7 @@
 	 * @param {number}      opts.noticeId       Notice ID.
 	 * @param {File}        opts.file           The user-selected CSV file.
 	 * @param {string}      opts.restRoot       Base REST URL, e.g.
-	 *                                          `https://site/wp-json/ffcertificate/v1/recruitment/`.
+	 *                                          `https://site/wp-json/ffc/v1/recruitment/`.
 	 * @param {string}      opts.nonce          `wp_rest` nonce.
 	 * @param {HTMLElement} opts.btn            Submit button (re-enabled on finish).
 	 * @param {HTMLElement} opts.status         Span node that receives the
@@ -436,7 +436,8 @@
 		return attempt();
 	}
 
-	window.ffcRecruitmentImportBatched = {
+	window.FFC = window.FFC || {};
+	window.FFC.RecruitmentImportBatched = {
 		run: run,
 		confirmIdentity: confirmIdentity,
 		confirmDiff: confirmDiff,

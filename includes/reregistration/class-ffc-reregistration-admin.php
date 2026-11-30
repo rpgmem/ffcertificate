@@ -205,11 +205,11 @@ class ReregistrationAdmin {
 		);
 
 		// Shared batched-export driver (#772): the submissions "Export CSV" button
-		// drives the unified ffc_export_* dispatcher through window.FFCBatchedExport,
+		// drives the unified ffc_export_* dispatcher through window.FFC.BatchedExport,
 		// which needs FFC.request from ffc-core.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-batched-export' );
 		// Shared progress-overlay modal styles (#786): the batched-export driver
-		// renders window.FFCProgressOverlay, identical to the public download.
+		// renders window.FFC.ProgressOverlay, identical to the public download.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-progress-overlay' );
 
 		// The campaign form's audience picker is the shared component (#1648).
@@ -219,7 +219,7 @@ class ReregistrationAdmin {
 		\FreeFormCertificate\Core\RecordAutosave::enqueue();
 
 		// The campaign editor is drawn in vertical tabs (#2362).
-		\FreeFormCertificate\Admin\AdminUI::enqueue_vertical_tabs();
+		\FreeFormCertificate\Core\AdminUI::enqueue_vertical_tabs();
 
 		// The global field list uses the audience tab's editor (#2502).
 		if ( false !== strpos( $hook, self::CUSTOM_FIELDS_SLUG ) && class_exists( '\FreeFormCertificate\Audience\AudienceLoader' ) ) {

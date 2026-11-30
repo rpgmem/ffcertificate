@@ -116,7 +116,12 @@ class AudienceCheckin {
 			return self::error( self::ERROR_UNAVAILABLE );
 		}
 
-		if ( $user_id <= 0 || ! in_array( $user_id, array_map( 'intval', AudienceBookingReader::get_all_affected_users( $claim['booking_id'] ) ), true ) ) {
+		// The projected code is a path an event can switch off (#2748).
+		if ( ! AudienceCheckinPolicy::qr_allowed( $booking ) ) {
+			return self::error( self::ERROR_UNAVAILABLE );
+		}
+
+		if ( ! AudienceCheckinPolicy::may_check_in( $booking, $user_id ) ) {
 			return self::error( self::ERROR_NOT_ON_BOOKING );
 		}
 
@@ -170,7 +175,9 @@ class AudienceCheckin {
 			$context['date'],
 			AudienceAttendanceWriter::METHOD_QR,
 			null,
-			$now
+			$now,
+			// The day then waits on its check-out at a terminal (#2974).
+			AudienceCheckoutPolicy::required( $context['booking'] )
 		);
 		if ( AudienceAttendanceWriter::FAILED === $status ) {
 			return self::error( self::ERROR_FAILED );
@@ -232,7 +239,7 @@ class AudienceCheckin {
 			),
 			array(),
 			0,
-			\FreeFormCertificate\Settings\GeolocationSettingsReader::gps_accuracy_tolerance()
+			\FreeFormCertificate\Core\GeolocationSettingsReader::gps_accuracy_tolerance()
 		);
 		if ( $verdict['pass'] ) {
 			return true;

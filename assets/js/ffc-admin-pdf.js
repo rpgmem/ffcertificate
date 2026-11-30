@@ -8,7 +8,7 @@
  * - jQuery
  * - WordPress Media API (wp.media)
  * - FFC Core (for notifications via window.FFC.Admin.notify)
- * - window.ffcGeneratePDF() - Shared PDF generator module
+ * - window.FFC.PdfGenerator.generatePDF() - Shared PDF generator module
  *
  * @since 3.1.0
  */
@@ -19,7 +19,7 @@
     /**
      * Write content into the certificate-layout textarea.
      *
-     * Thin wrapper over the shared `window.FFCCodeEditor.setContent()`
+     * Thin wrapper over the shared `window.FFC.CodeEditor.setContent()`
      * (assets/js/ffc-code-editor-core.js): the #ffc_pdf_layout textarea is
      * wrapped by WordPress CodeMirror, which does NOT pick up direct
      * `$textarea.val()` writes, so the write is routed through the editor API
@@ -29,13 +29,13 @@
      * @param {string} content   New textarea content.
      */
     function setLayoutContent($textarea, content) {
-        window.FFCCodeEditor.setContent($textarea, content);
+        window.FFC.CodeEditor.setContent($textarea, content);
     }
 
     /**
      * Insert an HTML snippet at the cursor of the certificate-layout editor.
      *
-     * Thin wrapper over the shared `window.FFCCodeEditor.insertAtCursor()`:
+     * Thin wrapper over the shared `window.FFC.CodeEditor.insertAtCursor()`:
      * prefers the CodeMirror caret (so the image lands where the user is
      * typing) and falls back to appending to the raw textarea when CodeMirror
      * hasn't mounted (JS-lite, tests).
@@ -44,7 +44,7 @@
      * @param {string} snippet   HTML to insert.
      */
     function insertAtCursor($textarea, snippet) {
-        window.FFCCodeEditor.insertAtCursor($textarea, snippet);
+        window.FFC.CodeEditor.insertAtCursor($textarea, snippet);
     }
 
     // ==========================================================================
@@ -56,18 +56,18 @@
         e.preventDefault();
         // Templates labels come from PHP (wp_localize_script) so they're
         // translatable via Loco. The fallback list mirrors the PHP default
-        // for the rare case where ffc_ajax hasn't loaded yet.
-        var ajaxData = (typeof ffc_ajax !== 'undefined') ? ffc_ajax : {};
+        // for the rare case where ffcAjax hasn't loaded yet.
+        var ajaxData = (typeof ffcAjax !== 'undefined') ? ffcAjax : {};
         // The PHP side (AdminAssetsManager::discover_layout_templates) returns
         // the certificate template POOL -- post ids, since the html/ glob it
         // used to read went with that directory in 6.23.0 (#1087). An empty
-        // fallback is correct: if ffc_ajax never localized, the modal simply
+        // fallback is correct: if ffcAjax never localized, the modal simply
         // shows no options instead of inventing entries the server cannot
         // resolve.
         var templates = Array.isArray(ajaxData.templates) ? ajaxData.templates : [];
 
         // Get localized strings with fallbacks
-        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
         var selectTemplateText = strings.selectTemplate || 'Select a Template';
         var cancelText = strings.cancel || 'Cancel';
 
@@ -141,13 +141,13 @@
             $('#ffc-template-modal').remove();
 
             // Get localized string or fallback to English
-            var confirmMsg = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.confirmLoadTemplate)
-                ? ffc_ajax.strings.confirmLoadTemplate.replace('%s', templateName)
+            var confirmMsg = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.confirmLoadTemplate)
+                ? ffcAjax.strings.confirmLoadTemplate.replace('%s', templateName)
                 : 'Load "' + templateName + '"? This will replace your current certificate HTML.';
 
             return window.FFC.confirmDialog({
                 message: confirmMsg,
-                confirmLabel: (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.loadTemplate) || '',
+                confirmLabel: (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.loadTemplate) || '',
                 category: 'caution',
                 icon: 'template-load'
             }).then(function(agreed) {
@@ -167,7 +167,7 @@
         var $btn = $(this);
         var templateId = $btn.data('template-id');
         var templateName = String($btn.data('template-name') || '');
-        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
         var confirmMsg = strings.confirmUpdateLayout
             ? strings.confirmUpdateLayout.replace('%s', templateName)
             : 'Replace this layout with the current version of "' + templateName + '"?';
@@ -200,7 +200,7 @@
     // pool entries only, each with a real post id, so the id is never 0.
     function loadTemplateFile(templateId, displayName) {
         var showNotification = window.FFC.Admin.notify || function() {};
-        var ajaxData = (typeof ffc_ajax !== 'undefined') ? ffc_ajax : {};
+        var ajaxData = (typeof ffcAjax !== 'undefined') ? ffcAjax : {};
         var strings = ajaxData.strings || {};
         var ajaxUrl = ajaxData.ajax_url || (typeof ajaxurl !== 'undefined' ? ajaxurl : '');
 
@@ -265,12 +265,12 @@
     $(document).on('click', '#ffc_save_as_model_btn', function(e) {
         e.preventDefault();
         var showNotification = window.FFC.Admin.notify || function() {};
-        var ajaxData = (typeof ffc_ajax !== 'undefined') ? ffc_ajax : {};
+        var ajaxData = (typeof ffcAjax !== 'undefined') ? ffcAjax : {};
         var strings = ajaxData.strings || {};
 
         // Flush CodeMirror into the textarea before reading (mirrors preview).
         var $layout = $('#ffc_pdf_layout');
-        window.FFCCodeEditor.flush($layout);
+        window.FFC.CodeEditor.flush($layout);
         var html = $layout.val();
         if (!html || !html.trim()) {
             showNotification(strings.previewEmpty || 'The HTML editor is empty. Add a template first.', 'warning');
@@ -342,7 +342,7 @@
                 var file = e.target.files[0];
                 if (!file) return;
 
-                var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+                var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
 
                 if (file.type !== 'text/html' && !file.name.endsWith('.html')) {
                     var warningMsg = strings.selectHtmlFile || 'Please select an HTML file.';
@@ -379,7 +379,7 @@
         if (!file) return;
 
         var showNotification = window.FFC.Admin.notify || function() {};
-        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
 
         var reader = new FileReader();
         reader.onload = function(evt) {
@@ -430,9 +430,9 @@
         // the preview reflects the latest edits (otherwise the textarea
         // still carries the page-load value).
         var $layout = $('#ffc_pdf_layout');
-        window.FFCCodeEditor.flush($layout);
+        window.FFC.CodeEditor.flush($layout);
         var htmlContent = $layout.val();
-        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
 
         if (!templateId && (!htmlContent || !htmlContent.trim())) {
             var emptyMsg = strings.previewEmpty || 'The HTML editor is empty. Add a template first.';
@@ -442,7 +442,7 @@
 
         // The form editor names its field `#ffc_bg_image_input`; the template
         // screen names it `#ffc_template_bg_image`. Read whichever is on the page.
-        var ajaxData = (typeof ffc_ajax !== 'undefined') ? ffc_ajax : {};
+        var ajaxData = (typeof ffcAjax !== 'undefined') ? ffcAjax : {};
         var showNotification = window.FFC.Admin.notify || function() {};
         var bgImage = $('#ffc_bg_image_input, #ffc_template_bg_image').first().val() || '';
         // The form editor's colour field; a template screen has none, so it stays white.
@@ -541,11 +541,11 @@
             event_date_end: $('#ffc_event_date_end').val() || ''
         })
             .done(function(response) {
-                if (!response || !response.success || !response.data || !window.FFCLayoutPreview) {
+                if (!response || !response.success || !response.data || !(window.FFC && window.FFC.LayoutPreview)) {
                     failPreview();
                     return;
                 }
-                window.FFCLayoutPreview.capture(response.data.html, response.data.width, response.data.height)
+                window.FFC.LayoutPreview.capture(response.data.html, response.data.width, response.data.height)
                     .then(function(src) { $page.attr('src', src); }, failPreview);
             })
             .fail(failPreview);
@@ -582,8 +582,8 @@
             return;
         }
         // The code editor cannot measure itself while hidden.
-        if (window.FFCCodeEditor && typeof window.FFCCodeEditor.refresh === 'function') {
-            window.FFCCodeEditor.refresh($('#ffc_pdf_layout'));
+        if (window.FFC && window.FFC.CodeEditor && typeof window.FFC.CodeEditor.refresh === 'function') {
+            window.FFC.CodeEditor.refresh($('#ffc_pdf_layout'));
         }
     }
 
@@ -599,7 +599,7 @@
     $(document).on('click', '#ffc_btn_media_lib', function(e) {
         e.preventDefault();
         var showNotification = window.FFC.Admin.notify || function() {};
-        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
 
         // Check if wp.media is available
         if (typeof wp === 'undefined' || typeof wp.media === 'undefined') {
@@ -672,7 +672,7 @@
     $(document).on('click', '#ffc_btn_insert_image', function(e) {
         e.preventDefault();
         var showNotification = window.FFC.Admin.notify || function() {};
-        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
 
         if (typeof wp === 'undefined' || typeof wp.media === 'undefined') {
             showNotification(strings.wpMediaNotAvailable || 'WordPress Media Library is not available. Please reload the page.', 'error');

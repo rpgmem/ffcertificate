@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Tests\Unit;
 
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,7 +42,7 @@ class DocumentationCoverageTest extends TestCase {
 		'geolocation'     => 'config-geolocation',
 		'ip_diagnostics'  => 'config-ip-diagnostics',
 		'migrations'      => 'operations-migrations',
-		'modulos'         => 'config-modules',
+		'modules'         => 'config-modules',
 		'public_design'   => 'config-public-design',
 		'qr_code'         => 'config-qr-code',
 		'rate_limit'      => 'config-rate-limit',

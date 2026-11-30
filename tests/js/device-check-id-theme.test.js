@@ -48,8 +48,8 @@ beforeAll(() => {
 beforeEach(() => {
 	Object.defineProperty(window, 'crypto', { value: webcrypto, configurable: true });
 	window.ffcDeviceCheck = { strings: {} };
-	delete window.FFCDeviceSignals;
-	delete window.ffc_device_config;
+	if (window.FFC) { delete window.FFC.DeviceSignals; }
+	delete window.ffcDeviceConfig;
 	delete window.ffcDarkMode;
 	document.documentElement.classList.remove('ffc-dark-mode');
 	matchMedia('none');
@@ -66,7 +66,7 @@ describe('device ID row (#2054)', () => {
 	});
 
 	it('says the browser cannot read it when the limit is on and Web Crypto is missing', async () => {
-		window.ffc_device_config = { signals: ['ua'] };
+		window.ffcDeviceConfig = { signals: ['ua'] };
 		Object.defineProperty(window, 'crypto', { value: {}, configurable: true });
 		await run();
 		expect(row('device').state).toBe('warn');
@@ -74,7 +74,7 @@ describe('device ID row (#2054)', () => {
 	});
 
 	it('says a blocker stopped the collector when the browser could have run it (#2062)', async () => {
-		window.ffc_device_config = { signals: ['ua'] };
+		window.ffcDeviceConfig = { signals: ['ua'] };
 		window.ffcDeviceCheck = { strings: { helpDeviceBlocked: 'Turn the blocker off.' } };
 		await run();
 		expect(row('device')).toEqual({ state: 'warn', text: 'Did not load: a content or script blocker may be stopping it.' });
@@ -83,7 +83,8 @@ describe('device ID row (#2054)', () => {
 
 	it('shows a short code, the count and "stable" when two reads agree', async () => {
 		const hashed = { ua: 'a1', screen: 'b2', canvas: 'c3' };
-		window.FFCDeviceSignals = { enabled: ['ua', 'screen', 'canvas', 'audio'], collect: () => Promise.resolve({ ...hashed }) };
+		window.FFC = window.FFC || {};
+		window.FFC.DeviceSignals = { enabled: ['ua', 'screen', 'canvas', 'audio'], collect: () => Promise.resolve({ ...hashed }) };
 		await run();
 		expect(row('device').state).toBe('ok');
 		expect(row('device').text).toMatch(/^[0-9a-f]{4} [0-9a-f]{4} · 3 of 4 signals · stable$/);
@@ -96,7 +97,8 @@ describe('device ID row (#2054)', () => {
 
 	it('names the signals that change between reads', async () => {
 		let n = 0;
-		window.FFCDeviceSignals = {
+		window.FFC = window.FFC || {};
+		window.FFC.DeviceSignals = {
 			enabled: ['ua', 'canvas', 'audio'],
 			collect: () => Promise.resolve({ ua: 'a1', canvas: 'c' + (n++), audio: 'd' + n }),
 		};
@@ -106,7 +108,8 @@ describe('device ID row (#2054)', () => {
 	});
 
 	it('reports a failed read', async () => {
-		window.FFCDeviceSignals = { enabled: ['ua'], collect: () => Promise.reject(new Error('blocked')) };
+		window.FFC = window.FFC || {};
+		window.FFC.DeviceSignals = { enabled: ['ua'], collect: () => Promise.reject(new Error('blocked')) };
 		await run();
 		expect(row('device')).toEqual({ state: 'fail', text: 'The device signals could not be read.' });
 	});
@@ -132,13 +135,13 @@ describe('theme row (#2054)', () => {
 describe('the collector in read-only mode (#2054)', () => {
 	it('never creates the persistent device id', async () => {
 		window.localStorage.removeItem('ffc_device_id');
-		window.ffc_device_config = { signals: ['cookie', 'ua'] };
+		window.ffcDeviceConfig = { signals: ['cookie', 'ua'] };
 		window.ThumbmarkJS = {
 			setOption: () => {},
 			getFingerprintData: () => Promise.resolve({ system: { useragent: 'UA/1.0', platform: 'x' }, locales: {} }),
 		};
 		loadScript('assets/js/ffc-device-signals.js');
-		const hashed = await window.FFCDeviceSignals.collect();
+		const hashed = await window.FFC.DeviceSignals.collect();
 		expect(window.localStorage.getItem('ffc_device_id')).toBeNull();
 		expect(Object.keys(hashed)).toEqual(['ua']);
 		delete window.ThumbmarkJS;
@@ -351,7 +354,8 @@ describe('"How to fix it" on a failing row (#2054)', () => {
 	it('names the signals and explains them when the device ID changes', async () => {
 		window.ffcDeviceCheck = { strings: { helpDeviceUnstable: 'Fingerprint protection changes them.' } };
 		let n = 0;
-		window.FFCDeviceSignals = { enabled: ['canvas'], collect: () => Promise.resolve({ canvas: 'c' + (n++) }) };
+		window.FFC = window.FFC || {};
+		window.FFC.DeviceSignals = { enabled: ['canvas'], collect: () => Promise.resolve({ canvas: 'c' + (n++) }) };
 		await run();
 		expect(fix('device').textContent).toBe('Fingerprint protection changes them.');
 	});
@@ -362,7 +366,8 @@ describe('a check still running counts down (#2054)', () => {
 	it('shows the seconds left and says when no answer came', async () => {
 		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
 		try {
-			window.FFCDeviceSignals = { enabled: ['ua'], collect: () => new Promise(() => {}) };
+			window.FFC = window.FFC || {};
+			window.FFC.DeviceSignals = { enabled: ['ua'], collect: () => new Promise(() => {}) };
 			page();
 			loadScript('assets/js/ffc-device-check.js');
 			expect(row('device')).toEqual({ state: 'info', text: 'Reading the device signals… (20 s)' });
@@ -378,7 +383,8 @@ describe('a check still running counts down (#2054)', () => {
 	});
 
 	it('stops counting once the answer arrives', async () => {
-		window.FFCDeviceSignals = { enabled: ['ua'], collect: () => Promise.resolve({ ua: 'a1' }) };
+		window.FFC = window.FFC || {};
+		window.FFC.DeviceSignals = { enabled: ['ua'], collect: () => Promise.resolve({ ua: 'a1' }) };
 		await run();
 		const answered = row('device').text;
 		await new Promise((r) => setTimeout(r, 1100));
@@ -487,7 +493,7 @@ describe('blockers and the verdict (#2062)', () => {
 		expect(document.querySelector('.ffc-device-check-verdict').getAttribute('data-ffc-verdict')).toBe('ok');
 		expect(document.querySelector('.ffc-device-check-verdict .ffc-notice-success')).not.toBeNull();
 
-		window.ffc_device_config = { signals: ['ua'] };
+		window.ffcDeviceConfig = { signals: ['ua'] };
 		await load(['theme', 'device']);
 		expect(document.querySelector('.ffc-device-check-verdict').getAttribute('data-ffc-verdict')).toBe('warn');
 
@@ -510,7 +516,7 @@ describe('blockers and the verdict (#2062)', () => {
 		expect(document.querySelector('.ffc-device-check').classList.contains('is-running')).toBe(true);
 
 		const preflight = window.FFC.Preflight;
-		delete window.FFC.Preflight;
+		if (window.FFC) { delete window.FFC.Preflight; }
 		try {
 			await load(['theme']);
 			const root = document.querySelector('.ffc-device-check');

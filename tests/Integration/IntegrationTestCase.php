@@ -109,7 +109,7 @@ abstract class IntegrationTestCase extends TestCase {
 	 * the branch instead of inheriting it, so no chain reaches a `CREATE`.
 	 * `dbDelta` is deliberately NOT stubbed here: a stub stays defined for the
 	 * rest of the process, which is the order-dependence being fixed
-	 * (CLAUDE.md "Quality gates and testing" → "Test infrastructure").
+	 * (`.claude/rules/tests.md`).
 	 *
 	 * Not the default: PluginActivationSmokeTest needs the empty database so
 	 * that activation issues its `CREATE`s.
@@ -154,6 +154,7 @@ abstract class IntegrationTestCase extends TestCase {
 		$this->options['ffc_activity_log_db_version'] = \FreeFormCertificate\Core\ActivityLog::SCHEMA_REVISION;
 		$this->options['ffc_bulk_issue_db_version']   = \FreeFormCertificate\Submissions\BulkIssueActivator::SCHEMA_REVISION;
 		$this->options['ffc_certificate_signatures_db_version'] = \FreeFormCertificate\Submissions\CertificateSignatureActivator::SCHEMA_REVISION;
+		$this->options['ffc_certificate_terminal_db_version']   = \FreeFormCertificate\Frontend\CertificateTerminalActivator::SCHEMA_REVISION;
 	}
 
 	protected function tearDown(): void {

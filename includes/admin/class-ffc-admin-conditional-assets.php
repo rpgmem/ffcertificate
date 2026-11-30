@@ -165,7 +165,7 @@ class AdminConditionalAssets {
 	/**
 	 * Enqueue assets for the Certificates Dashboard page.
 	 *
-	 * Loads the shared FFCCalendarCore grid plus the dashboard-specific
+	 * Loads the shared FFC.CalendarCore grid plus the dashboard-specific
 	 * script that wires the REST endpoint, day badges and side list.
 	 *
 	 * @return void
@@ -410,7 +410,7 @@ class AdminConditionalAssets {
 		// Localize edit script.
 		wp_localize_script(
 			'ffc-admin-submission-edit',
-			'ffc_submission_edit',
+			'ffcSubmissionEdit',
 			array(
 				'copied_text'      => __( 'Copied!', 'ffcertificate' ),
 				'search_min_chars' => __( 'Please enter at least 2 characters.', 'ffcertificate' ),

@@ -478,6 +478,10 @@ class QRCodeGeneratorTest extends TestCase {
 	}
 
 	public function test_clear_cache_all_submissions_runs_bulk_update_query(): void {
+		// The bulk clear goes through SubmissionWriter::clearQrCodeCache() (#3049),
+		// which also clears the repository's object cache.
+		Functions\when( 'wp_cache_supports' )->justReturn( false );
+		Functions\when( 'wp_cache_flush' )->justReturn( true );
 		global $wpdb;
 		$wpdb->shouldReceive( 'get_results' )
 			->andReturn( array( (object) array( 'Field' => 'qr_code_cache' ) ) );
@@ -500,6 +504,10 @@ class QRCodeGeneratorTest extends TestCase {
 	}
 
 	public function test_clear_cache_returns_false_when_no_rows_affected(): void {
+		// The bulk clear goes through SubmissionWriter::clearQrCodeCache() (#3049),
+		// which also clears the repository's object cache.
+		Functions\when( 'wp_cache_supports' )->justReturn( false );
+		Functions\when( 'wp_cache_flush' )->justReturn( true );
 		// Even with the column present, if nothing was cached the bulk
 		// query reports 0 affected rows — surface that as false so the
 		// admin maintenance tool can say "nothing to clear".
@@ -565,7 +573,7 @@ class QRCodeGeneratorTest extends TestCase {
 	// ──────────────────────────────────────────────────────────────────.
 
 	public function test_generate_magic_link_qr_returns_empty_when_submission_not_found(): void {
-		// wpdb->get_row default is null → "no such submission".
+		// wpdb->get_var default is null → "no such submission".
 		$this->assertSame( '', $this->generator->generate_magic_link_qr( 999 ) );
 	}
 
@@ -573,7 +581,8 @@ class QRCodeGeneratorTest extends TestCase {
 		global $wpdb;
 		// Submission exists but its magic_token column is empty — same
 		// contract: no token, no link, no QR.
-		$wpdb->shouldReceive( 'get_row' )->andReturn( array( 'magic_token' => '' ) );
+		// The token is read through SubmissionRepository::findMagicTokenById() (#3049).
+		$wpdb->shouldReceive( 'get_var' )->andReturn( '' );
 
 		$this->assertSame( '', $this->generator->generate_magic_link_qr( 7 ) );
 	}
@@ -738,7 +747,8 @@ class QRCodeGeneratorTest extends TestCase {
 
 	public function test_generate_magic_link_qr_encodes_the_verification_link(): void {
 		global $wpdb;
-		$wpdb->shouldReceive( 'get_row' )->andReturn( array( 'magic_token' => 'abc123abc123abc123abc123abc123ab' ) );
+		// The token is read through SubmissionRepository::findMagicTokenById() (#3049).
+		$wpdb->shouldReceive( 'get_var' )->andReturn( 'abc123abc123abc123abc123abc123ab' );
 		Functions\when( 'home_url' )->alias( static fn( $path = '' ) => 'https://example.org' . $path );
 
 		$base64 = $this->generator->generate_magic_link_qr( 7, 120 );

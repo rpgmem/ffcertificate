@@ -18,7 +18,7 @@
  *
  * This read the file as raw text, so PROSE CREATED AN EDGE. A comment in
  * `IdentityRepair` quoting the PHP error it had measured -- `Class
- * "FreeFormCertificate\Settings\SettingsReader" not found` -- invented a
+ * "FreeFormCertificate\Core\SettingsReader" not found` -- invented a
  * `Maintenance>Settings` edge that no statement in that module makes, and this
  * guard failed on it.
  *
@@ -60,6 +60,17 @@
  * Review the diff — new edges mean new coupling (justify it); removed edges
  * mean coupling was eliminated (good — lock it in).
  *
+ * CYCLES HAVE THEIR OWN REGISTER (#3025). The edge baseline cannot tell an edge
+ * that closes a cycle from one that does not: regenerating it adds `'Foo>Bar',`
+ * and the reviewer has no way to see that `'Bar>Foo'` is already there. So the
+ * pairs of modules that depend on each other are derived from the same scan and
+ * frozen in `tests/fixtures/module-cycle-baseline.php`, compared exactly both
+ * ways -- a new cycle fails even when the edge baseline was regenerated, and a
+ * cycle that is gone fails until the register is tightened. Its self-check is
+ * the edge baseline's: a non-empty frozen register compared with `assertSame`.
+ * Regenerate after an INTENTIONAL change:
+ *   FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary
+ *
  * @package FreeFormCertificate\Tests\Unit
  */
 
@@ -75,6 +86,45 @@ use PHPUnit\Framework\TestCase;
 final class ModuleBoundaryTest extends TestCase {
 
 	private const BASELINE_FILE = __DIR__ . '/../fixtures/module-boundary-baseline.php';
+
+	private const CYCLE_BASELINE_FILE = __DIR__ . '/../fixtures/module-cycle-baseline.php';
+
+	/**
+	 * Cycles kept on purpose, each with the reason breaking it costs more than it saves.
+	 *
+	 * The debt the register started with was broken in #3026 to #3029, so the
+	 * register and this list are now the same set, compared exactly: a new
+	 * cycle cannot enter without its reason here, and a cycle that is broken
+	 * cannot leave a stale reason behind.
+	 */
+	private const ACCEPTED_CYCLES = array(
+		'Admin<->Settings'          => 'Both are the admin screens: Settings holds the settings pages Admin wires, and its tabs reuse '
+			. 'Admin endpoints and the certificate-template screens. Neither sits below the other and no lower module '
+			. 'depends on either, so separating them moves a dozen classes for no layer gained.',
+		'Maintenance<->Migrations'  => 'Both are data-repair tooling over the same tables: a migration strategy reads the identity '
+			. 'conflicts Maintenance finds, and a maintenance export reads the foreign-key migration status. Only a shared '
+			. 'query home would break it, worth building on a trigger, not on spec.',
+		'Services<->UserDashboard'  => 'UserService merges the profile UserDashboard stores and decrypts (UserManager, '
+			. 'UserProfileFieldMap); breaking it moves PII decryption code for no caller that needs it. Revisit when a '
+			. 'module needs the profile without UserDashboard.',
+		'Core<->Reregistration'     => 'SensitiveFieldRegistry pulls the sensitive custom-field keys through the autoloader. '
+			. 'Inverting it with a filter would return, and cache, an empty set to any caller that runs '
+			. 'before Loader::init_plugin() (an activation request), silently dropping PII handling.',
+		'Audience<->Reregistration' => 'Custom fields are scoped by audience and edited from the audience screens. '
+			. 'Only a CustomFields module of their own breaks it, which is worth doing on a trigger, not on spec.',
+	);
+
+	/**
+	 * The modules Core may depend on, each with why: Core is the bottom layer (#3028).
+	 *
+	 * Every other module depends on Core, so a Core class that reaches a
+	 * feature module closes a cycle with it. The list is compared exactly, so
+	 * a new dependency fails and a dependency that went away asks to be
+	 * deleted from here.
+	 */
+	private const CORE_DEPENDENCIES = array(
+		'Reregistration' => 'SensitiveFieldRegistry reads the sensitive custom-field keys; see Core<->Reregistration in ACCEPTED_CYCLES.',
+	);
 
 	/**
 	 * Compute the current set of cross-module edges.
@@ -239,6 +289,129 @@ final class ModuleBoundaryTest extends TestCase {
 		);
 	}
 	/**
+	 * Core depends on no feature module beyond the listed ones (#3028).
+	 */
+	public function test_core_depends_only_on_the_listed_modules(): void {
+		$targets = array();
+		foreach ( array_keys( self::compute_edges() ) as $edge ) {
+			list( $from, $to ) = explode( '>', $edge, 2 );
+			if ( 'Core' === $from ) {
+				$targets[] = $to;
+			}
+		}
+		sort( $targets );
+
+		$allowed = array_keys( self::CORE_DEPENDENCIES );
+		sort( $allowed );
+
+		$this->assertSame(
+			$allowed,
+			$targets,
+			"Core is the bottom layer: a Core class must not reach a feature module. Move the shared piece into Core, "
+			. "or let the module hand Core what it needs. A dependency that went away is deleted from CORE_DEPENDENCIES."
+		);
+	}
+
+	/**
+	 * The pairs of modules that depend on each other, in either direction.
+	 *
+	 * @param array<string, true> $edges Set keyed by "Source>Target", as compute_edges() returns.
+	 * @return list<string> Sorted "A<->B" pairs, A before B in byte order.
+	 */
+	public static function cycles( array $edges ): array {
+		$cycles = array();
+
+		foreach ( array_keys( $edges ) as $edge ) {
+			list( $from, $to ) = explode( '>', $edge, 2 );
+			if ( strcmp( $from, $to ) < 0 && isset( $edges[ $to . '>' . $from ] ) ) {
+				$cycles[] = $from . '<->' . $to;
+			}
+		}
+
+		sort( $cycles );
+		return $cycles;
+	}
+
+	/**
+	 * No pair of modules may start depending on each other.
+	 */
+	public function test_no_new_module_cycle(): void {
+		$current = self::cycles( self::compute_edges() );
+
+		if ( getenv( 'FFC_UPDATE_CYCLE_BASELINE' ) ) {
+			// An empty list is a scan that read nothing, until the day the last
+			// cycle is broken; that day the guard is rewritten, not regenerated.
+			$this->assertNotEmpty(
+				$current,
+				'Refusing to write an empty cycle register: the scan found no cycle at all, '
+				. 'which is a scan that failed far more often than a graph that is clean.'
+			);
+
+			$body = "<?php\n/**\n * Module-cycle register (#3025) — generated.\n"
+				. " * Regenerate: FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary\n"
+				. " * Each entry is a pair of modules that depend on each other. The guard fails\n"
+				. " * on a pair NOT listed here (a new cycle) and on a listed pair that no longer\n"
+				. " * exists (a cycle broken — tighten the register).\n */\n\nreturn array(\n";
+			foreach ( $current as $cycle ) {
+				$body .= "\t'" . $cycle . "',\n";
+			}
+			$body .= ");\n";
+			file_put_contents( self::CYCLE_BASELINE_FILE, $body );
+			$this->markTestSkipped( 'Cycle register regenerated (' . count( $current ) . ' cycles).' );
+		}
+
+		$this->assertFileExists( self::CYCLE_BASELINE_FILE, 'Run with FFC_UPDATE_CYCLE_BASELINE=1 to generate the cycle register.' );
+		/** @var list<string> $baseline */
+		$baseline = require self::CYCLE_BASELINE_FILE;
+
+		$this->assertSame(
+			array(),
+			array_values( array_diff( $current, $baseline ) ),
+			"Two modules now depend on each other (not in the cycle register):\n  "
+			. implode( "\n  ", array_diff( $current, $baseline ) )
+			. "\nBreak the cycle (move the shared class down, or invert the dependency). If it is "
+			. "intentional, regenerate:\n  FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary"
+		);
+
+		$this->assertSame(
+			array(),
+			array_values( array_diff( $baseline, $current ) ),
+			"A module cycle was broken — tighten the register to lock it in:\n  "
+			. implode( "\n  ", array_diff( $baseline, $current ) )
+			. "\nRegenerate: FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary"
+		);
+
+		$accepted = array_keys( self::ACCEPTED_CYCLES );
+		sort( $accepted );
+		$this->assertSame(
+			$baseline,
+			$accepted,
+			'Every cycle in the register carries its reason in ACCEPTED_CYCLES, and every reason names a cycle that exists: '
+			. 'add the reason with the cycle, or delete the one whose cycle was broken.'
+		);
+	}
+
+	/**
+	 * What a cycle is: two edges in opposite directions, counted once.
+	 *
+	 * Without it, a cycles() that returned nothing would agree with a register
+	 * regenerated by that same broken function, and the guard would go quiet.
+	 */
+	public function test_a_cycle_is_two_opposite_edges_counted_once(): void {
+		$edges = array_fill_keys(
+			array( 'Alpha>Beta', 'Beta>Alpha', 'Beta>Gamma', 'Delta>Alpha', 'Gamma>Delta' ),
+			true
+		);
+
+		$this->assertSame(
+			array( 'Alpha<->Beta' ),
+			self::cycles( $edges ),
+			'A>B plus B>A is one cycle, written once in byte order; a one-way edge is not a cycle, '
+			. 'and neither is a longer loop, which this register does not claim to see.'
+		);
+	}
+
+	/**
 	 * A class named only by a pointer is documentation, not coupling.
 	 *
 	 * This is the shape that produced #1496: the guard read the file as text, so
@@ -253,7 +426,7 @@ final class ModuleBoundaryTest extends TestCase {
 		 * Healing runs beside {@see \FreeFormCertificate\Privacy\PrivacyHandler}.
 		 *
 		 * Measured: a standalone script dies with
-		 * `Class "FreeFormCertificate\Settings\SettingsReader" not found`.
+		 * `Class "FreeFormCertificate\Core\SettingsReader" not found`.
 		 */
 		class Thing {
 			// See also \FreeFormCertificate\Audience\AudienceReader for the same shape.

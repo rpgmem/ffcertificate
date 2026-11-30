@@ -44,7 +44,7 @@ async function waitFor(fn, { timeout = 1500, interval = 10 } = {}) {
 
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'test-nonce',
 		strings: {
@@ -480,32 +480,33 @@ describe('frontend.verificationForm submit', () => {
 // ----------------------------------------------------------------------
 
 describe('frontend.downloadPdfBtn', () => {
-	it('calls window.ffcGeneratePDF with parsed data + filename', async () => {
+	it('calls window.FFC.PdfGenerator.generatePDF with parsed data + filename', async () => {
 		document.body.innerHTML = `
 			<div>
 				<button class="ffc-download-pdf-btn"
 					data-pdf-data='{"filename":"my.pdf","template":"x"}'>PDF</button>
 			</div>
 		`;
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 
 		window.$('.ffc-download-pdf-btn').trigger('click');
 		await flush();
 
-		expect(window.ffcGeneratePDF).toHaveBeenCalledWith(
+		expect(window.FFC.PdfGenerator.generatePDF).toHaveBeenCalledWith(
 			{ filename: 'my.pdf', template: 'x' },
 			'my.pdf',
 		);
 	});
 
-	it('shows an alert when window.ffcGeneratePDF is not a function', async () => {
+	it('shows an alert when window.FFC.PdfGenerator.generatePDF is not a function', async () => {
 		document.body.innerHTML = `
 			<div>
 				<button class="ffc-download-pdf-btn"
 					data-pdf-data='{"template":"x"}'>PDF</button>
 			</div>
 		`;
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 
 		window.$('.ffc-download-pdf-btn').trigger('click');
 		await flush();
@@ -569,7 +570,7 @@ describe('frontend.manualVerifyBtn', () => {
 
 	afterEach(() => {
 		window.sessionStorage.clear();
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 	});
 
 	it('reassigns window.location.href on click', async () => {
@@ -585,7 +586,8 @@ describe('frontend.manualVerifyBtn', () => {
 
 	it('never invokes the PDF handler (#1893)', async () => {
 		await mountErrorCard();
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 		stubLocation();
 
 		window.$('.ffc-manual-auth-code').val('C-ABCD-1234-EFGH');
@@ -593,7 +595,7 @@ describe('frontend.manualVerifyBtn', () => {
 		await flush();
 		restoreLocation();
 
-		expect(window.ffcGeneratePDF).not.toHaveBeenCalled();
+		expect(window.FFC.PdfGenerator.generatePDF).not.toHaveBeenCalled();
 		expect(window.$('[data-ffc-notice="accessible-alert"]').length).toBe(0);
 		expect(stub.href).toBe('/some/path');
 	});
@@ -830,5 +832,40 @@ describe('frontend.handleMagicLinkVerification with a signed QR code', () => {
 		await flush();
 
 		expect(notice().length).toBe(0);
+	});
+
+	it('runs the signature check even when the address carries no payload (#3068)', async () => {
+		window.location.hash = 'token=abc';
+		const verify = vi.spyOn(window.FFC.SignedQr, 'verify');
+		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: {
+			success: true,
+			data: { html: '<div class="result">Valid!</div>' },
+		} }));
+
+		loadScript('assets/js/ffc-frontend.js');
+		await waitFor(() => window.$('.ffc-magic-link-container .result').length === 1);
+		await flush();
+
+		expect(verify).toHaveBeenCalledTimes(1);
+		expect(verify.mock.calls[0][0]).toBe('');
+		expect(notice().length).toBe(0);
+		verify.mockRestore();
+	});
+
+	it('warns when the signature does not match the payload', async () => {
+		// The payload changed after signing, as signed-qr.test.js tampers it.
+		const [payload, signature] = vector.compact.s.split('.');
+		const text = Buffer.from(payload, 'base64url').toString('utf8').replace('A1B2', 'A1B3');
+		window.location.hash = 'token=abc&s=' + Buffer.from(text, 'utf8').toString('base64url') + '.' + signature;
+		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: {
+			success: true,
+			data: { html: '<div class="result">Valid!</div>', integrity_hash: vector.hash },
+		} }));
+
+		loadScript('assets/js/ffc-frontend.js');
+		await waitFor(() => notice().length === 1);
+
+		expect(notice().hasClass('ffc-notice-danger')).toBe(true);
+		expect(notice().text()).toContain('Signature not valid');
 	});
 });

@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '12';
+	public const SCHEMA_REVISION = '31';
 
 	/**
 	 * Option holding the revision last applied.
@@ -82,6 +82,10 @@ class AudienceActivator {
 		self::create_attendance_table();
 		self::create_checkin_windows_table();
 		self::create_form_invites_table();
+		self::create_presence_devices_table();
+		self::create_presence_requests_table();
+		self::create_terminals_table();
+		self::create_terminal_pairings_table();
 		self::add_composite_indexes();
 	}
 
@@ -225,6 +229,7 @@ class AudienceActivator {
             description text DEFAULT NULL,
             working_hours longtext DEFAULT NULL COMMENT 'JSON: {mon: {start, end, closed}, ...}',
             status enum('active','inactive') DEFAULT 'active',
+            location_id varchar(64) NOT NULL DEFAULT '',
             created_at datetime DEFAULT CURRENT_TIMESTAMP,
             updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
@@ -378,6 +383,17 @@ class AudienceActivator {
             post_event_window_days smallint(5) unsigned DEFAULT NULL,
             post_event_attendees_only tinyint(1) DEFAULT NULL,
             series_id bigint(20) unsigned DEFAULT NULL COMMENT 'First booking of its weekly series',
+            checkin_open tinyint(1) NOT NULL DEFAULT 0,
+            checkin_qr tinyint(1) NOT NULL DEFAULT 1,
+            checkin_terminal tinyint(1) NOT NULL DEFAULT 1,
+            checkin_join tinyint(1) NOT NULL DEFAULT 0,
+            checkin_opens_before smallint(6) DEFAULT NULL COMMENT 'Minutes the check-in window opens before each day starts',
+            checkin_closes_after smallint(6) DEFAULT NULL COMMENT 'Minutes the check-in window closes after each day ends',
+            checkout_required tinyint(1) NOT NULL DEFAULT 0,
+            checkout_rule enum('stay','window') DEFAULT NULL,
+            checkout_min_stay smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes of stay before the check-out',
+            checkout_opens_before smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes before each day ends the check-out opens',
+            checkout_closes_after smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes after each day ends the check-out closes',
             PRIMARY KEY (id),
             KEY idx_date (booking_date),
             KEY idx_status (status),
@@ -416,12 +432,17 @@ class AudienceActivator {
             user_id bigint(20) unsigned DEFAULT NULL,
             attendance_date date NOT NULL,
             checked_at bigint(20) unsigned NOT NULL,
-            method enum('qr','manual') NOT NULL DEFAULT 'qr',
+            method enum('qr','manual','terminal') NOT NULL DEFAULT 'qr',
             marked_by bigint(20) unsigned DEFAULT NULL,
+            checkout_due tinyint(1) NOT NULL DEFAULT 0,
+            checked_out_at bigint(20) unsigned DEFAULT NULL,
+            checkout_method enum('qr','manual','terminal') DEFAULT NULL,
+            checkout_by bigint(20) unsigned DEFAULT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY uq_booking_user_date (booking_id,user_id,attendance_date),
             KEY idx_user (user_id),
-            KEY idx_booking_date (booking_id,attendance_date)
+            KEY idx_booking_date (booking_id,attendance_date),
+            KEY idx_date_method (attendance_date,method)
         ) {$charset_collate};";
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -496,6 +517,192 @@ class AudienceActivator {
             PRIMARY KEY (id),
             UNIQUE KEY uq_booking_user (booking_id,user_id),
             KEY idx_user (user_id)
+        ) {$charset_collate};";
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( $sql );
+	}
+
+	/**
+	 * Create the presence devices table (#2741).
+	 *
+	 * One row per device key a user activated. A row is active while
+	 * `revoked_at` is null; a revoked row stays, because it is what reserves
+	 * the device to its account for 30 days and what the change limit counts.
+	 * `is_change` is decided when the row is written: 1 when the user had a
+	 * device before and this one is a different device.
+	 *
+	 * @return void
+	 */
+	private static function create_presence_devices_table(): void {
+		global $wpdb;
+		$table_name      = $wpdb->prefix . 'ffc_audience_presence_devices';
+		$charset_collate = $wpdb->get_charset_collate();
+
+		if ( self::table_exists( $table_name ) ) {
+			return;
+		}
+
+		$sql = "CREATE TABLE {$table_name} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            user_id bigint(20) unsigned NOT NULL,
+            device_id varchar(64) NOT NULL,
+            key_id varchar(16) NOT NULL,
+            public_key varchar(100) NOT NULL,
+            signals_hash varchar(64) DEFAULT NULL,
+            is_change tinyint(1) NOT NULL DEFAULT 0,
+            activated_at bigint(20) unsigned NOT NULL,
+            revoked_at bigint(20) unsigned DEFAULT NULL,
+            revoked_reason varchar(20) DEFAULT NULL,
+            revoked_by bigint(20) unsigned DEFAULT NULL,
+            released_at bigint(20) unsigned DEFAULT NULL,
+            released_by bigint(20) unsigned DEFAULT NULL,
+            attested_at bigint(20) unsigned DEFAULT NULL,
+            signals_dismissed_at bigint(20) unsigned DEFAULT NULL,
+            platform varchar(40) DEFAULT NULL,
+            browser varchar(40) DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_key_id (key_id),
+            KEY idx_user (user_id),
+            KEY idx_device (device_id),
+            KEY idx_signals (signals_hash)
+        ) {$charset_collate};";
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( $sql );
+	}
+
+	/**
+	 * Create the presence requests table (#2741).
+	 *
+	 * An enrolment the rules refused for a reason an administrator can lift
+	 * (a device reserved to another account, the change limit) leaves one
+	 * pending request here. Approving it lets the next enrolment through
+	 * once, and that enrolment marks it used.
+	 *
+	 * @return void
+	 */
+	private static function create_presence_requests_table(): void {
+		global $wpdb;
+		$table_name      = $wpdb->prefix . 'ffc_audience_presence_requests';
+		$charset_collate = $wpdb->get_charset_collate();
+
+		if ( self::table_exists( $table_name ) ) {
+			return;
+		}
+
+		$sql = "CREATE TABLE {$table_name} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            user_id bigint(20) unsigned NOT NULL,
+            device_id varchar(64) NOT NULL,
+            reason varchar(20) NOT NULL,
+            status varchar(20) NOT NULL DEFAULT 'pending',
+            created_at bigint(20) unsigned NOT NULL,
+            decided_at bigint(20) unsigned DEFAULT NULL,
+            decided_by bigint(20) unsigned DEFAULT NULL,
+            PRIMARY KEY (id),
+            KEY idx_user_status (user_id,status),
+            KEY idx_status (status)
+        ) {$charset_collate};";
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( $sql );
+	}
+
+	/**
+	 * Create the check-in terminals table (#2744).
+	 *
+	 * One row per paired terminal. The terminal holds the token; the site
+	 * keeps only its SHA-256, so a copy of the table does not pair anything.
+	 * `bookings` is the JSON list of booking ids the terminal may record
+	 * attendance for. A row is active while `revoked_at` is null and
+	 * `expires_at` is ahead; a revoked row stays, as the record of who paired
+	 * it and who ended it.
+	 *
+	 * @return void
+	 */
+	private static function create_terminals_table(): void {
+		global $wpdb;
+		$table_name      = $wpdb->prefix . 'ffc_audience_terminals';
+		$charset_collate = $wpdb->get_charset_collate();
+
+		if ( self::table_exists( $table_name ) ) {
+			return;
+		}
+
+		$sql = "CREATE TABLE {$table_name} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            token_hash char(64) NOT NULL,
+            device_hash char(64) NOT NULL,
+            label varchar(100) NOT NULL DEFAULT '',
+            bookings text NOT NULL,
+            removed text DEFAULT NULL,
+            paired_by bigint(20) unsigned DEFAULT NULL,
+            paired_at bigint(20) unsigned NOT NULL,
+            expires_at bigint(20) unsigned NOT NULL,
+            last_seen_at bigint(20) unsigned DEFAULT NULL,
+            queued int(10) unsigned NOT NULL DEFAULT 0,
+            readings int(10) unsigned NOT NULL DEFAULT 0,
+            auto_end_hours smallint(5) unsigned DEFAULT NULL,
+            refused_after_revocation int(10) unsigned NOT NULL DEFAULT 0,
+            location_id varchar(64) NOT NULL DEFAULT '',
+            join_public_key varchar(100) NOT NULL DEFAULT '',
+            join_key_at bigint(20) unsigned DEFAULT NULL,
+            next_token_hash char(64) DEFAULT NULL,
+            previous_token_hash char(64) DEFAULT NULL,
+            token_rotated_at bigint(20) unsigned DEFAULT NULL,
+            ended_reason varchar(32) NOT NULL DEFAULT '',
+            network_hash char(16) DEFAULT NULL,
+            network_changed_at bigint(20) unsigned DEFAULT NULL,
+            network_switches smallint(5) unsigned NOT NULL DEFAULT 0,
+            network_alert_at bigint(20) unsigned DEFAULT NULL,
+            revoked_at bigint(20) unsigned DEFAULT NULL,
+            revoked_by bigint(20) unsigned DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_token (token_hash),
+            KEY idx_next_token (next_token_hash),
+            KEY idx_previous_token (previous_token_hash),
+            KEY idx_paired_by (paired_by),
+            KEY idx_expires (expires_at)
+        ) {$charset_collate};";
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( $sql );
+	}
+
+	/**
+	 * Create the terminal pairings table (#2744).
+	 *
+	 * One row per pairing code an operator generated. The code itself is
+	 * never stored, only its keyed hash; a row lives five minutes and is
+	 * spent by the pairing that uses it.
+	 *
+	 * @return void
+	 */
+	private static function create_terminal_pairings_table(): void {
+		global $wpdb;
+		$table_name      = $wpdb->prefix . 'ffc_audience_terminal_pairings';
+		$charset_collate = $wpdb->get_charset_collate();
+
+		if ( self::table_exists( $table_name ) ) {
+			return;
+		}
+
+		$sql = "CREATE TABLE {$table_name} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            code_hash char(64) NOT NULL,
+            label varchar(100) NOT NULL DEFAULT '',
+            bookings text NOT NULL,
+            created_by bigint(20) unsigned DEFAULT NULL,
+            created_at bigint(20) unsigned NOT NULL,
+            expires_at bigint(20) unsigned NOT NULL,
+            used_at bigint(20) unsigned DEFAULT NULL,
+            terminal_id bigint(20) unsigned DEFAULT NULL,
+            auto_end_hours smallint(5) unsigned DEFAULT NULL,
+            location_id varchar(64) NOT NULL DEFAULT '',
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_code (code_hash),
+            KEY idx_expires (expires_at)
         ) {$charset_collate};";
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -939,10 +1146,14 @@ class AudienceActivator {
 		$healed = self::migrate_booking_timestamps() && $healed;
 		$healed = self::migrate_booking_series_column() && $healed;
 		$healed = self::migrate_booking_attendance_columns() && $healed;
+		$healed = self::migrate_booking_checkin_columns() && $healed;
+		$healed = self::migrate_booking_checkin_window_columns() && $healed;
+		$healed = self::migrate_booking_checkout_columns() && $healed;
 		$healed = self::migrate_post_event_form_columns() && $healed;
 		$healed = self::migrate_holiday_kind_column() && $healed;
 		$healed = self::migrate_schedule_appearance_names_column() && $healed;
 		$healed = self::migrate_schedule_booking_shape_columns() && $healed;
+		$healed = self::migrate_environment_location_column() && $healed;
 
 		// The attendance tables of #1947 and the invitations of #1948 reach
 		// upgraded installs here: the version-gated chain below never creates
@@ -950,14 +1161,158 @@ class AudienceActivator {
 		self::create_attendance_table();
 		self::create_checkin_windows_table();
 		self::create_form_invites_table();
+		// The presence devices of #2741, the same way.
+		self::create_presence_devices_table();
+		self::create_presence_requests_table();
+		// The terminals of #2744, the same way.
+		self::create_terminals_table();
+		self::create_terminal_pairings_table();
+		$healed = self::migrate_attendance_method_terminal() && $healed;
+		$healed = self::migrate_attendance_checkout_columns() && $healed;
+		$healed = self::migrate_attendance_indexes() && $healed;
+		$healed = self::migrate_presence_admin_columns() && $healed;
+		$healed = self::migrate_terminal_removed_column() && $healed;
 		$healed = $healed
 			&& self::table_exists( $wpdb->prefix . 'ffc_audience_attendance' )
 			&& self::table_exists( $wpdb->prefix . 'ffc_audience_checkin_windows' )
-			&& self::table_exists( $wpdb->prefix . 'ffc_audience_form_invites' );
+			&& self::table_exists( $wpdb->prefix . 'ffc_audience_form_invites' )
+			&& self::table_exists( $wpdb->prefix . 'ffc_audience_presence_devices' )
+			&& self::table_exists( $wpdb->prefix . 'ffc_audience_presence_requests' )
+			&& self::table_exists( $wpdb->prefix . 'ffc_audience_terminals' )
+			&& self::table_exists( $wpdb->prefix . 'ffc_audience_terminal_pairings' );
 
 		if ( $healed ) {
 			update_option( self::SCHEMA_REVISION_OPTION, self::SCHEMA_REVISION );
 		}
+	}
+
+	/**
+	 * What the Presence devices screen reads (#2743): when the device's last
+	 * attestation was signed, so the screen can say until when it works
+	 * offline, and when an administrator dismissed its shared-signals alert.
+	 *
+	 * @return bool Whether the table now has both columns, or does not exist yet.
+	 */
+	private static function migrate_presence_admin_columns(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_presence_devices';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'attested_at', 'bigint(20) unsigned DEFAULT NULL', 'released_by' );
+		self::add_column_if_missing( $table_name, 'signals_dismissed_at', 'bigint(20) unsigned DEFAULT NULL', 'attested_at' );
+		// The platform and browser families of the phone, shown on the
+		// app's Activate presence screen and the admin list (#2781).
+		self::add_column_if_missing( $table_name, 'platform', 'varchar(40) DEFAULT NULL', 'signals_dismissed_at' );
+		self::add_column_if_missing( $table_name, 'browser', 'varchar(40) DEFAULT NULL', 'platform' );
+
+		return self::has_columns( $table_name, array( 'attested_at', 'signals_dismissed_at', 'platform', 'browser' ) );
+	}
+
+	/**
+	 * When each event left a terminal's queue (#2746): a JSON map of booking
+	 * id to the moment it was removed, so a reading the terminal took
+	 * offline while the event was still in its queue is still recorded.
+	 * And what the Terminals screen counts (#2748): the readings a terminal
+	 * holds unsent, and the attendances it recorded.
+	 *
+	 * @return bool Whether the column exists, or the table does not exist yet.
+	 */
+	private static function migrate_terminal_removed_column(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_terminals';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'removed', 'text DEFAULT NULL', 'bookings' );
+		// What the Terminals screen counts (#2748): the readings the terminal
+		// last said it holds unsent, and the attendances it recorded.
+		self::add_column_if_missing( $table_name, 'queued', 'int(10) unsigned NOT NULL DEFAULT 0', 'last_seen_at' );
+		self::add_column_if_missing( $table_name, 'readings', 'int(10) unsigned NOT NULL DEFAULT 0', 'queued' );
+		// How long after its last event the terminal ends itself, chosen
+		// when it was paired (#2781); empty means the Check-in settings.
+		self::add_column_if_missing( $table_name, 'auto_end_hours', 'smallint(5) unsigned DEFAULT NULL', 'readings' );
+		// The queued readings a revoked terminal sent that it took after the
+		// revocation, refused and counted on the Terminals screen (#2802).
+		self::add_column_if_missing( $table_name, 'refused_after_revocation', 'int(10) unsigned NOT NULL DEFAULT 0', 'auto_end_hours' );
+		$pairings = $wpdb->prefix . 'ffc_audience_terminal_pairings';
+		if ( self::table_exists( $pairings ) ) {
+			self::add_column_if_missing( $pairings, 'auto_end_hours', 'smallint(5) unsigned DEFAULT NULL', 'terminal_id' );
+			// The GPS location a terminal follows (#2900); empty for one
+			// paired to chosen events.
+			self::add_column_if_missing( $pairings, 'location_id', "varchar(64) NOT NULL DEFAULT ''", 'auto_end_hours' );
+			if ( ! self::has_columns( $pairings, array( 'auto_end_hours', 'location_id' ) ) ) {
+				return false;
+			}
+		}
+		self::add_column_if_missing( $table_name, 'location_id', "varchar(64) NOT NULL DEFAULT ''", 'refused_after_revocation' );
+		// The public key the terminal signs its on-site sign-up codes with
+		// (#2968), base64url of the raw P-256 point, and when it was set.
+		self::add_column_if_missing( $table_name, 'join_public_key', "varchar(100) NOT NULL DEFAULT ''", 'location_id' );
+		self::add_column_if_missing( $table_name, 'join_key_at', 'bigint(20) unsigned DEFAULT NULL', 'join_public_key' );
+		// The token the site offered next, the one it replaced, when that
+		// happened, and why the terminal ended when the site ended it (#3000).
+		self::add_column_if_missing( $table_name, 'next_token_hash', 'char(64) DEFAULT NULL', 'join_key_at' );
+		self::add_column_if_missing( $table_name, 'previous_token_hash', 'char(64) DEFAULT NULL', 'next_token_hash' );
+		self::add_column_if_missing( $table_name, 'token_rotated_at', 'bigint(20) unsigned DEFAULT NULL', 'previous_token_hash' );
+		self::add_column_if_missing( $table_name, 'ended_reason', "varchar(32) NOT NULL DEFAULT ''", 'token_rotated_at' );
+		// The network the terminal last called from, as a keyed hash, and how
+		// often it alternated between networks, for the Terminals screen (#3000).
+		self::add_column_if_missing( $table_name, 'network_hash', 'char(16) DEFAULT NULL', 'ended_reason' );
+		self::add_column_if_missing( $table_name, 'network_changed_at', 'bigint(20) unsigned DEFAULT NULL', 'network_hash' );
+		self::add_column_if_missing( $table_name, 'network_switches', 'smallint(5) unsigned NOT NULL DEFAULT 0', 'network_changed_at' );
+		self::add_column_if_missing( $table_name, 'network_alert_at', 'bigint(20) unsigned DEFAULT NULL', 'network_switches' );
+		self::add_index_if_missing( $table_name, 'idx_next_token', '(next_token_hash)' );
+		self::add_index_if_missing( $table_name, 'idx_previous_token', '(previous_token_hash)' );
+
+		return self::has_columns( $table_name, array( 'removed', 'queued', 'readings', 'auto_end_hours', 'refused_after_revocation', 'location_id', 'join_public_key', 'join_key_at', 'next_token_hash', 'previous_token_hash', 'token_rotated_at', 'ended_reason', 'network_hash', 'network_changed_at', 'network_switches', 'network_alert_at' ) );
+	}
+
+	/**
+	 * Let the attendance method say `terminal` (#2740).
+	 *
+	 * The table's `CREATE` already carries the value, so a table created on
+	 * this revision needs nothing; one created earlier has the two-value enum
+	 * and would refuse a terminal reading. `MODIFY` keeps every stored value,
+	 * since it only adds one.
+	 *
+	 * @return bool Whether the column accepts `terminal`, or the table does not exist yet.
+	 */
+	private static function migrate_attendance_method_terminal(): bool {
+		global $wpdb;
+		$table = $wpdb->prefix . 'ffc_audience_attendance';
+
+		if ( ! self::table_exists( $table ) ) {
+			return true;
+		}
+
+		$type = self::attendance_method_type( $table );
+		if ( false === strpos( $type, "'terminal'" ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Schema heal of the plugin's own table, gated on the module's schema revision; dbDelta cannot widen an enum.
+			$wpdb->query( $wpdb->prepare( "ALTER TABLE %i MODIFY method enum('qr','manual','terminal') NOT NULL DEFAULT 'qr'", $table ) );
+			$type = self::attendance_method_type( $table );
+		}
+
+		return false !== strpos( $type, "'terminal'" );
+	}
+
+	/**
+	 * The attendance method column's declared type, as the server reports it.
+	 *
+	 * @param string $table Table name.
+	 * @return string
+	 */
+	private static function attendance_method_type( string $table ): string {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the plugin's own table's definition once, inside the revision-gated heal.
+		$columns = $wpdb->get_results( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table, 'method' ) );
+		$column  = is_array( $columns ) ? ( $columns[0] ?? null ) : null;
+
+		return is_object( $column ) && isset( $column->Type ) ? (string) $column->Type : '';
 	}
 
 	/**
@@ -1053,6 +1408,25 @@ class AudienceActivator {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Index the attendance by day and method (#2981): the terminal's daily
+	 * count by method reads `attendance_date` with no booking, which no
+	 * existing key leads with.
+	 *
+	 * @return bool Whether the index is in place.
+	 */
+	private static function migrate_attendance_indexes(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_attendance';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_index_if_missing( $table_name, 'idx_date_method', '(attendance_date, method)' );
+		return self::index_exists( $table_name, 'idx_date_method' );
 	}
 
 	/**
@@ -1180,6 +1554,116 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'attendance_min_percent', 'tinyint(3) unsigned DEFAULT NULL', 'attendance_mode' );
 
 		return self::has_columns( $table_name, array( 'attendance_mode', 'attendance_min_percent' ) );
+	}
+
+	/**
+	 * Who may check in at a booking and by which paths (#2748). Existing
+	 * bookings read as before: enrolled only, both paths on.
+	 *
+	 * @return bool Whether the table now has the columns, or does not exist yet.
+	 */
+	private static function migrate_booking_checkin_columns(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_bookings';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'checkin_open', 'tinyint(1) NOT NULL DEFAULT 0', 'series_id' );
+		self::add_column_if_missing( $table_name, 'checkin_qr', 'tinyint(1) NOT NULL DEFAULT 1', 'checkin_open' );
+		self::add_column_if_missing( $table_name, 'checkin_terminal', 'tinyint(1) NOT NULL DEFAULT 1', 'checkin_qr' );
+		// On-site sign-up from the terminal's code (#2968), off by default.
+		self::add_column_if_missing( $table_name, 'checkin_join', 'tinyint(1) NOT NULL DEFAULT 0', 'checkin_terminal' );
+
+		return self::has_columns( $table_name, array( 'checkin_open', 'checkin_qr', 'checkin_terminal', 'checkin_join' ) );
+	}
+
+	/**
+	 * Whether an event requires a check-out and when it accepts one (#2974).
+	 * Existing bookings read as before: no check-out.
+	 *
+	 * @return bool Whether the table now has the columns, or does not exist yet.
+	 */
+	private static function migrate_booking_checkout_columns(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_bookings';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'checkout_required', 'tinyint(1) NOT NULL DEFAULT 0', 'checkin_closes_after' );
+		self::add_column_if_missing( $table_name, 'checkout_rule', "enum('stay','window') DEFAULT NULL", 'checkout_required' );
+		self::add_column_if_missing( $table_name, 'checkout_min_stay', 'smallint(5) unsigned DEFAULT NULL', 'checkout_rule' );
+		self::add_column_if_missing( $table_name, 'checkout_opens_before', 'smallint(5) unsigned DEFAULT NULL', 'checkout_min_stay' );
+		self::add_column_if_missing( $table_name, 'checkout_closes_after', 'smallint(5) unsigned DEFAULT NULL', 'checkout_opens_before' );
+
+		return self::has_columns( $table_name, array( 'checkout_required', 'checkout_rule', 'checkout_min_stay', 'checkout_opens_before', 'checkout_closes_after' ) );
+	}
+
+	/**
+	 * The check-out of an attendance row (#2974): whether its day waits on
+	 * one, and when, how and by whom it was recorded. Existing rows count as
+	 * they did: no check-out due.
+	 *
+	 * @return bool Whether the table now has the columns, or does not exist yet.
+	 */
+	private static function migrate_attendance_checkout_columns(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_attendance';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'checkout_due', 'tinyint(1) NOT NULL DEFAULT 0', 'marked_by' );
+		self::add_column_if_missing( $table_name, 'checked_out_at', 'bigint(20) unsigned DEFAULT NULL', 'checkout_due' );
+		self::add_column_if_missing( $table_name, 'checkout_method', "enum('qr','manual','terminal') DEFAULT NULL", 'checked_out_at' );
+		self::add_column_if_missing( $table_name, 'checkout_by', 'bigint(20) unsigned DEFAULT NULL', 'checkout_method' );
+
+		return self::has_columns( $table_name, array( 'checkout_due', 'checked_out_at', 'checkout_method', 'checkout_by' ) );
+	}
+
+	/**
+	 * When an event's check-in window opens and closes (#2782), as minutes
+	 * before each day starts and after it ends. NULL reads as the window every
+	 * event had before: from the start until 30 minutes after the end.
+	 *
+	 * @return bool Whether the table now has both columns, or does not exist yet.
+	 */
+	private static function migrate_booking_checkin_window_columns(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_bookings';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'checkin_opens_before', 'smallint(6) DEFAULT NULL', 'checkin_terminal' );
+		self::add_column_if_missing( $table_name, 'checkin_closes_after', 'smallint(6) DEFAULT NULL', 'checkin_opens_before' );
+
+		return self::has_columns( $table_name, array( 'checkin_opens_before', 'checkin_closes_after' ) );
+	}
+
+	/**
+	 * Link an environment to a GPS location of Settings → Geolocation
+	 * (#2900), so a terminal paired to that location reads its events. An
+	 * empty id means no location.
+	 *
+	 * @return bool Whether the table now has the column, or does not exist yet.
+	 */
+	private static function migrate_environment_location_column(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_environments';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'location_id', "varchar(64) NOT NULL DEFAULT ''", 'status' );
+
+		return self::has_columns( $table_name, array( 'location_id' ) );
 	}
 
 	/**

@@ -79,7 +79,7 @@ jQuery(document).ready(function($) {
         // analyzeDateTimeOrder lives in ffc-geofence-validation.js (loaded
         // as a script dependency of this file) so it's also unit-testable
         // without going through this jQuery-bound IIFE.
-        var errors = window.FFCGeofenceValidation.analyzeDateTimeOrder(values);
+        var errors = window.FFC.GeofenceValidation.analyzeDateTimeOrder(values);
 
         // The field-message standard (#1844): each input that breaks the
         // order rule takes the invalid state, and one message under Date
@@ -172,7 +172,7 @@ jQuery(document).ready(function($) {
         if (geoEnabled && !gpsEnabled && !ipEnabled) {
             $(this).prop('checked', true);
             // Say why the switch came back on, beside the switches (#2535).
-            FFC.say(geoMethodsNotice(), 'warning', ffc_geofence_admin.alert_message);
+            FFC.say(geoMethodsNotice(), 'warning', ffcGeofenceAdmin.alert_message);
         }
     });
 });

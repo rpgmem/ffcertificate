@@ -1,7 +1,7 @@
 /**
  * FFC Geofence Frontend — GPS acquisition, distance check, cache, fallback.
  *
- * Extends window.FFCGeofence (ffc-geofence-frontend.js). Methods stay on the
+ * Extends window.FFC.Geofence (ffc-geofence-frontend.js). Methods stay on the
  * shared object so `this.*` (and the FFCGeofence.MIN_LOADING_MS reference)
  * resolve exactly as in the pre-split single file.
  *
@@ -12,7 +12,7 @@
 (function() {
     'use strict';
 
-    var FFCGeofence = window.FFCGeofence;
+    var FFCGeofence = window.FFC.Geofence;
 
     Object.assign(FFCGeofence, {
 

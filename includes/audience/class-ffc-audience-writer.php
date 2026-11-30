@@ -469,6 +469,39 @@ class AudienceWriter {
 	}
 
 	/**
+	 * Remove a member from every group that allows self-join, except the
+	 * ones named (the dashboard's "Leave all groups", #1918), in one
+	 * `DELETE`, and clear their cached audiences (moved from the user
+	 * audience REST controller, #3047).
+	 *
+	 * @param int        $user_id  WP user id.
+	 * @param array<int> $kept_ids Groups the member keeps.
+	 * @return int Number of memberships removed.
+	 */
+	public static function remove_self_join_memberships( int $user_id, array $kept_ids ): int {
+		$wpdb    = self::db();
+		$args    = array( self::get_members_table_name(), self::get_table_name(), $user_id );
+		$exclude = '';
+		if ( array() !== $kept_ids ) {
+			$exclude = ' AND m.audience_id NOT IN (' . implode( ',', array_fill( 0, count( $kept_ids ), '%d' ) ) . ')';
+			$args    = array_merge( $args, $kept_ids );
+		}
+
+		// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The replacements are one array: two tables, the user and one id per %d in $exclude.
+		$sql = $wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $exclude is ' AND m.audience_id NOT IN (%d,…)' with one %d per kept id, bound in $args.
+			"DELETE m FROM %i m INNER JOIN %i a ON a.id = m.audience_id WHERE m.user_id = %d AND a.allow_self_join = 1{$exclude}",
+			$args
+		);
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above.
+		$deleted = is_string( $sql ) ? $wpdb->query( $sql ) : 0;
+		// The cached audiences of the member go with the memberships (#2243).
+		self::invalidate_user_audiences( array( $user_id ) );
+
+		return (int) $deleted;
+	}
+
+	/**
 	 * Bulk add members to an audience
 	 *
 	 * @param int        $audience_id Audience ID.

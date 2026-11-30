@@ -306,7 +306,7 @@ final class DateMessagesAdminPage {
 
 		// The rule editor's tabs (#2498), the script the other editors use.
 		if ( RequestInput::has_get( 'rule' ) ) {
-			\FreeFormCertificate\Admin\AdminUI::enqueue_vertical_tabs();
+			\FreeFormCertificate\Core\AdminUI::enqueue_vertical_tabs();
 		}
 
 		// The body appearance card (#1660) picks an image from the Media
@@ -392,16 +392,7 @@ final class DateMessagesAdminPage {
 		// The Settings page's dashboard controls save as they change, through
 		// the settings endpoint (#2503); the page has no form to clobber them.
 		if ( 'settings' === RequestInput::get_get_key( 'tab' ) ) {
-			\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-autosave' );
-			wp_localize_script(
-				'ffc-admin-autosave',
-				'ffcAdminAutosave',
-				array(
-					'nonce'   => wp_create_nonce( \FreeFormCertificate\Admin\SettingsAjaxEndpoint::AJAX_ACTION ),
-					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-					'strings' => \FreeFormCertificate\Admin\AdminUI::autosave_strings(),
-				)
-			);
+			\FreeFormCertificate\Core\AdminUI::enqueue_settings_autosave();
 		}
 
 		// One default per kind; the editor switches between them with the kind

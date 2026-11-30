@@ -81,7 +81,7 @@ class DashboardAssetManager {
 		$can  = static function ( string $cap ) use ( $user ): bool {
 			return (bool) $user && ( user_can( $user, $cap ) || user_can( $user, 'manage_options' ) );
 		};
-		$on   = array( \FreeFormCertificate\Settings\SettingsReader::class, 'module_enabled' );
+		$on   = array( \FreeFormCertificate\Core\SettingsReader::class, 'module_enabled' );
 
 		$audience = $on( 'audiences' ) && $can( 'ffc_view_own_audience_bookings' ) && self::user_has_audience_groups( $user_id );
 
@@ -120,7 +120,7 @@ class DashboardAssetManager {
 		// Enqueue JavaScript. The dashboard is split across 8 files since 6.5.2:
 		// `ffc-dashboard` is the core (handle preserved for backwards-compat with
 		// external dependents like ffc-reregistration-frontend); the 7 sibling
-		// files self-register panels into FFCDashboard.panels.
+		// files self-register panels into FFC.Dashboard.panels.
 		wp_enqueue_script( 'ffc-dashboard', FFC_PLUGIN_URL . "assets/js/ffc-user-dashboard-core{$s}.js", array( 'jquery', 'ffc-core' ), FFC_VERSION, true );
 		wp_enqueue_script( 'ffc-dashboard-cal-export', FFC_PLUGIN_URL . "assets/js/ffc-user-dashboard-cal-export{$s}.js", array( 'ffc-dashboard' ), FFC_VERSION, true );
 		wp_enqueue_script( 'ffc-dashboard-certificates', FFC_PLUGIN_URL . "assets/js/ffc-user-dashboard-certificates{$s}.js", array( 'ffc-dashboard' ), FFC_VERSION, true );
@@ -151,6 +151,12 @@ class DashboardAssetManager {
 				// #1879 — the accessible name of a row's remove button.
 				'strings' => array(
 					'removeDay' => __( 'Remove day', 'ffcertificate' ),
+					// #2964 — each cell's own label, for the stacked layout.
+					'day'       => __( 'Day', 'ffcertificate' ),
+					'entry1'    => __( 'Entry 1', 'ffcertificate' ),
+					'exit1'     => __( 'Exit 1', 'ffcertificate' ),
+					'entry2'    => __( 'Entry 2', 'ffcertificate' ),
+					'exit2'     => __( 'Exit 2', 'ffcertificate' ),
 				),
 				'days'    => array(
 					array(
@@ -267,7 +273,7 @@ class DashboardAssetManager {
 				'wpTimezone'              => wp_timezone_string(),
 				// The site's zone for the .ics the dashboard builds (#2689).
 				'icsZone'                 => \FreeFormCertificate\Scheduling\IcsGenerator::script_zone(),
-				'mainAddress'             => \FreeFormCertificate\Settings\SettingsReader::get( 'main_address', '' ),
+				'mainAddress'             => \FreeFormCertificate\Core\SettingsReader::get( 'main_address', '' ),
 				// WordPress's own reset, for a member who no longer knows the
 				// current password the change form asks for (#2246).
 				'lostPasswordUrl'         => wp_lostpassword_url(),

@@ -189,7 +189,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_segmented(
+						\FreeFormCertificate\Core\AdminUI::render_segmented(
 							array(
 								'name'    => 'ffc_settings[dark_mode]',
 								'id'      => 'ffc_dark_mode',
@@ -220,7 +220,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 						// The stored values stay `light` / `dark` / `auto` (#1758):
 						// only the wording and the order changed, to read like the
 						// Dark Mode row above.
-						\FreeFormCertificate\Admin\AdminUI::render_segmented(
+						\FreeFormCertificate\Core\AdminUI::render_segmented(
 							array(
 								'name'         => 'ffc_settings[code_editor_theme]',
 								'id'           => 'code_editor_theme',
@@ -253,7 +253,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 					<td>
 						<?php
 						$ffcertificate_cleanup_dz = \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_manage_settings_dangerzone' );
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'     => 'ffc_settings[cleanup_enabled]',
 								'id'       => 'cleanup_enabled',
@@ -287,7 +287,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ffc_settings[validate_rf_check_digit]',
 								'id'      => 'validate_rf_check_digit',
@@ -493,7 +493,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 					<td>
 						<input type="url" name="ffc_settings[logo_gov]" id="logo_gov" value="<?php echo esc_attr( $ffcertificate_get_option( 'logo_gov', '' ) ); ?>" class="large-text" placeholder="https://example.com/wp-content/uploads/logo.png" data-ffc-autosave-key="logo_gov">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Select image', 'ffcertificate' ),
 								'category' => 'neutral',
@@ -502,7 +502,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 								'attrs'    => array( 'data-ffc-media-target' => '#logo_gov' ),
 							)
 						);
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Clear', 'ffcertificate' ),
 								'category' => 'danger',
@@ -524,7 +524,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 					<td>
 						<input type="url" name="ffc_settings[logo_org]" id="logo_org" value="<?php echo esc_attr( $ffcertificate_get_option( 'logo_org', '' ) ); ?>" class="large-text" placeholder="https://example.com/wp-content/uploads/logo.png" data-ffc-autosave-key="logo_org">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Select image', 'ffcertificate' ),
 								'category' => 'neutral',
@@ -533,7 +533,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 								'attrs'    => array( 'data-ffc-media-target' => '#logo_org' ),
 							)
 						);
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Clear', 'ffcertificate' ),
 								'category' => 'danger',
@@ -562,7 +562,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 				</th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_settings[cep_lookup_enabled]',
 							'id'      => 'cep_lookup_enabled',
@@ -583,7 +583,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 				</th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_segmented(
+					\FreeFormCertificate\Core\AdminUI::render_segmented(
 						array(
 							'name'    => 'ffc_settings[cep_lookup_primary]',
 							'id'      => 'cep_lookup_primary',
@@ -611,7 +611,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 					<div class="ffc-cep-lookup-test">
 						<input type="text" id="ffc-cep-lookup-test-cep" class="regular-text ffc-cep-lookup-test-input" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Test', 'ffcertificate' ),
 								'category' => 'neutral',
@@ -634,7 +634,7 @@ $ffcertificate_show_divergence = $ffcertificate_date_diverges || $ffcertificate_
 	</p>
 </div>
 
-	<?php \FreeFormCertificate\Admin\AdminUI::render_save_button(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
 
 </form>
 

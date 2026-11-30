@@ -96,7 +96,7 @@ const LAYOUT = JSON.stringify({
 });
 
 function editor() {
-	const [ed] = window.FFCVisualEditor.boot();
+	const [ed] = window.FFC.VisualEditor.boot();
 	return ed;
 }
 
@@ -150,7 +150,7 @@ describe('ffc-visual-editor.js', () => {
 	});
 
 	describe('geometry', () => {
-		const g = () => window.FFCVisualEditor.geometry;
+		const g = () => window.FFC.VisualEditor.geometry;
 
 		it('snaps to the 10 px grid, or keeps hundredths', () => {
 			expect(g().snap(14, true)).toBe(10);
@@ -354,7 +354,7 @@ describe('ffc-visual-editor.js', () => {
 		});
 	});
 	describe('properties and preview (#2586)', () => {
-		const g = () => window.FFCVisualEditor.geometry;
+		const g = () => window.FFC.VisualEditor.geometry;
 		const panel = () => document.querySelector('[data-ffc-ve-properties]');
 		const prop = (name, type) => panel().querySelector((type ? '[data-ffc-ve-for="' + type + '"] ' : '') + '[data-ffc-ve-prop="' + name + '"]');
 		const type = (input, value) => {
@@ -376,14 +376,14 @@ describe('ffc-visual-editor.js', () => {
 
 		it('says which QR modes a QR box prints readably (#2639)', () => {
 			const fit = window.ffcVisualEditor.qrFit;
-			const text = (w, h, margin) => window.FFCVisualEditor.qrFitText({ w, h, margin }, fit);
+			const text = (w, h, margin) => window.FFC.VisualEditor.qrFitText({ w, h, margin }, fit);
 			// PHP's px_for(): full 92 px, compact 79 px, link 47 px at margin 2.
 			expect(text(92, 92, 2)).toBe('Fits: Full; Compact; Link.');
 			expect(text(91, 120, 2)).toBe('Fits: Compact; Link.', 'the shorter side is the size');
 			expect(text(78, 78, 2)).toBe('Fits: Link.');
 			expect(text(46, 46, 2)).toBe('Too small: 47 px.');
 			expect(text(88, 88, 0)).toBe('Fits: Full; Compact; Link.', 'a smaller quiet zone needs less room');
-			expect(window.FFCVisualEditor.qrFitText({ w: 90, h: 90 }, {})).toBe('');
+			expect(window.FFC.VisualEditor.qrFitText({ w: 90, h: 90 }, {})).toBe('');
 		});
 
 		it('shows the fit of the selected QR code in its panel', () => {
@@ -590,7 +590,8 @@ describe('ffc-visual-editor.js', () => {
 				return Promise.resolve({ json: () => Promise.resolve({ success: true, data: { html: '<div>page</div>', width: 1123, height: 794, missing: ['{{auth_code}}'], fonts: ['Cinzel'] } }) });
 			};
 			const captured = [];
-			window.FFCLayoutPreview = { capture: (html, w, h) => { captured.push([html, w, h]); return Promise.resolve('data:image/png;base64,AAA'); } };
+			window.FFC = window.FFC || {};
+			window.FFC.LayoutPreview = { capture: (html, w, h) => { captured.push([html, w, h]); return Promise.resolve('data:image/png;base64,AAA'); } };
 
 			expect(await ed.preview()).toBe(true);
 
@@ -716,12 +717,13 @@ describe('ffc-visual-editor.js', () => {
 			dialog.showModal = () => { dialog.open = true; };
 			dialog.close = () => { dialog.open = false; };
 			window.fetch = () => Promise.resolve({ json: () => Promise.resolve({ success: true, data: { html: '<div></div>', width: 1, height: 1, missing: [], fonts: [] } }) });
-			window.FFCLayoutPreview = { capture: () => Promise.reject(new Error('canvas')) };
+			window.FFC = window.FFC || {};
+			window.FFC.LayoutPreview = { capture: () => Promise.reject(new Error('canvas')) };
 			document.querySelector('[data-ffc-ve-preview]').click();
 			expect(dialog.open).toBe(true);
 			expect(await ed.preview()).toBe(false);
 			expect(document.querySelector('[data-ffc-ve-preview-status]').textContent).toBe('Could not draw.');
-			delete window.FFCLayoutPreview;
+			if (window.FFC) { delete window.FFC.LayoutPreview; }
 			expect(await ed.preview()).toBe(false);
 			document.querySelector('[data-ffc-ve-preview-close]').click();
 			expect(dialog.open).toBe(false);
@@ -741,7 +743,7 @@ describe('ffc-visual-editor.js', () => {
 		});
 	});
 	describe('refinements (#2588)', () => {
-		const g = () => window.FFCVisualEditor.geometry;
+		const g = () => window.FFC.VisualEditor.geometry;
 		const key = (k, opts) => document.querySelector('.ffc-ve-page').dispatchEvent(new window.KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, opts || {})));
 		const el = (id) => layout().elements.find((e) => e.id === id);
 
@@ -854,7 +856,7 @@ describe('ffc-visual-editor.js', () => {
 			pointer(page, 'pointermove', 301, 21);
 			pointer(page, 'pointerup', 301, 21);
 			expect(ed.selection).toEqual([]);
-			const g = window.FFCVisualEditor.geometry;
+			const g = window.FFC.VisualEditor.geometry;
 			expect(g.span(10, 10, 0, 30)).toEqual({ x: 0, y: 10, w: 10, h: 20 });
 			expect(g.overlaps({ x: 0, y: 0, w: 10, h: 10 }, { x: 10, y: 0, w: 5, h: 5 })).toBe(false, 'touching is not overlapping');
 		});

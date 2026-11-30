@@ -14,7 +14,7 @@
  * @since   6.44.0
  */
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\AdminDashboard;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\DateMessages\DateMessagesAdminPage;

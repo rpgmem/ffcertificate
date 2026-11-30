@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Generators;
 
 use FreeFormCertificate\Core\ArrayValue;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 use Exception;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -147,7 +147,7 @@ class QRCodeGenerator {
 
 		if ( QrDesign::applies_to( 'certificate' ) ) {
 			/** This filter is documented below. */
-			$url    = apply_filters( 'ffcertificate_qrcode_url', $url, $submission_id, $params );
+			$url    = apply_filters( 'ffc_qrcode_url', $url, $submission_id, $params );
 			$design = QrDesign::from_settings();
 			// A frame makes the document taller than wide, so the height comes
 			// from the renderer rather than repeating the width.
@@ -164,12 +164,12 @@ class QRCodeGenerator {
 			$drawn = null === $level ? array( 'svg' => '' ) : QrSvgRenderer::render_sized( $url, $design, $level, $params['margin'], $params['size'] );
 			if ( '' === $drawn['svg'] ) {
 				/** This filter is documented below. */
-				return apply_filters( 'ffcertificate_qrcode_html', $this->format_fallback( $readable, $params['size'] ), $url, $submission_id );
+				return apply_filters( 'ffc_qrcode_html', $this->format_fallback( $readable, $params['size'] ), $url, $submission_id );
 			}
 			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- benign: encoding SVG markup for a data URI.
 			$img_html = $this->format_as_img_tag( base64_encode( $drawn['svg'] ), $params['size'], 'image/svg+xml', $drawn['height'] );
 			/** This filter is documented below. */
-			return apply_filters( 'ffcertificate_qrcode_html', $img_html, $url, $submission_id );
+			return apply_filters( 'ffc_qrcode_html', $img_html, $url, $submission_id );
 		}
 
 		// Check cache if enabled and submission_id provided.
@@ -194,7 +194,7 @@ class QRCodeGenerator {
 		 * @param int    $submission_id  Submission ID (0 if not provided).
 		 * @param array  $params        QR code parameters (size, margin, error_level).
 		 */
-		$url = apply_filters( 'ffcertificate_qrcode_url', $url, $submission_id, $params );
+		$url = apply_filters( 'ffc_qrcode_url', $url, $submission_id, $params );
 
 		// Generate QR Code.
 		$qr_base64 = $this->generate( $url, $params );
@@ -208,7 +208,7 @@ class QRCodeGenerator {
 				)
 			);
 			/** This filter is documented below. */
-			return apply_filters( 'ffcertificate_qrcode_html', $this->format_fallback( $readable, $params['size'] ), $url, $submission_id );
+			return apply_filters( 'ffc_qrcode_html', $this->format_fallback( $readable, $params['size'] ), $url, $submission_id );
 		}
 
 		// Cache if enabled.
@@ -232,7 +232,7 @@ class QRCodeGenerator {
 		 * @param string $url           Target URL.
 		 * @param int    $submission_id  Submission ID.
 		 */
-		return apply_filters( 'ffcertificate_qrcode_html', $img_html, $url, $submission_id );
+		return apply_filters( 'ffc_qrcode_html', $img_html, $url, $submission_id );
 	}
 
 	/**
@@ -552,23 +552,12 @@ class QRCodeGenerator {
 	 * @return string|false Base64 QR Code or false if not found
 	 */
 	private function get_from_cache( int $submission_id ) {
-		global $wpdb;
-		$table_name = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-
 		// Check if column exists.
 		if ( ! $this->cache_column_exists() ) {
 			return false;
 		}
 
-		$qr_code = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT qr_code_cache FROM %i WHERE id = %d',
-				$table_name,
-				$submission_id
-			)
-		);
-
-		return ! empty( $qr_code ) ? $qr_code : false;
+		return ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->find_qr_cache( $submission_id ) ?? false;
 	}
 
 	/**
@@ -579,23 +568,12 @@ class QRCodeGenerator {
 	 * @return bool Success
 	 */
 	private function save_to_cache( int $submission_id, string $qr_base64 ): bool {
-		global $wpdb;
-		$table_name = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-
 		// Check if column exists, create if needed.
 		if ( ! $this->cache_column_exists() ) {
 			$this->create_cache_column();
 		}
 
-		$result = $wpdb->update(
-			$table_name,
-			array( 'qr_code_cache' => $qr_base64 ),
-			array( 'id' => $submission_id ),
-			array( '%s' ),
-			array( '%d' )
-		);
-
-		return false !== $result;
+		return ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->set_qr_cache( $submission_id, $qr_base64 );
 	}
 
 	/**
@@ -625,9 +603,6 @@ class QRCodeGenerator {
 	 * @return bool True if cache was cleared, false otherwise
 	 */
 	public function clear_cache( int $submission_id = 0 ): bool {
-		global $wpdb;
-		$table_name = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-
 		if ( ! $this->cache_column_exists() ) {
 			return false;
 		}
@@ -640,20 +615,11 @@ class QRCodeGenerator {
 			)
 		);
 
+		$repository = new \FreeFormCertificate\Repositories\SubmissionRepository();
 		if ( $submission_id ) {
-			$result  = $wpdb->update(
-				$table_name,
-				array( 'qr_code_cache' => null ),
-				array( 'id' => $submission_id ),
-				array( '%s' ),
-				array( '%d' )
-			);
-			$cleared = false !== $result ? 1 : 0;
+			$cleared = $repository->set_qr_cache( $submission_id, null ) ? 1 : 0;
 		} else {
-			$result  = $wpdb->query(
-				$wpdb->prepare( 'UPDATE %i SET qr_code_cache = NULL WHERE qr_code_cache IS NOT NULL', $table_name )
-			);
-			$cleared = (int) $result;
+			$cleared = $repository->clearQrCodeCache();
 		}
 
 		\FreeFormCertificate\Core\Debug::log_qrcode(
@@ -677,16 +643,10 @@ class QRCodeGenerator {
 	 * @return string Base64 QR code or empty string
 	 */
 	public function generate_magic_link_qr( int $submission_id, int $size = 200 ): string {
-		global $wpdb;
-		$table_name = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-
 		// Get submission magic token.
-		$submission = $wpdb->get_row(
-			$wpdb->prepare( 'SELECT magic_token FROM %i WHERE id = %d', $table_name, $submission_id ),
-			ARRAY_A
-		);
+		$magic_token = ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->findMagicTokenById( $submission_id );
 
-		if ( ! $submission || empty( $submission['magic_token'] ) ) {
+		if ( null === $magic_token ) {
 			\FreeFormCertificate\Core\Debug::log_qrcode(
 				'Magic QR: No token found',
 				array(
@@ -698,7 +658,7 @@ class QRCodeGenerator {
 
 		// Never empty here: the helper returns '' only for an empty token,
 		// which the guard above already turned away (#1702).
-		$magic_link = \FreeFormCertificate\Generators\MagicLinkHelper::generate_magic_link( $submission['magic_token'] );
+		$magic_link = \FreeFormCertificate\Generators\MagicLinkHelper::generate_magic_link( $magic_token );
 
 		\FreeFormCertificate\Core\Debug::log_qrcode(
 			'Magic QR: Generating for submission',
@@ -724,9 +684,6 @@ class QRCodeGenerator {
 	 * @return array<string, mixed> Statistics
 	 */
 	public function get_cache_stats(): array {
-		global $wpdb;
-		$table_name = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-
 		if ( ! $this->cache_column_exists() ) {
 			return array(
 				'enabled'           => false,
@@ -737,8 +694,9 @@ class QRCodeGenerator {
 			);
 		}
 
-		$total  = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_name ) );
-		$cached = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE qr_code_cache IS NOT NULL', $table_name ) );
+		$counts = ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->count_qr_cache();
+		$total  = $counts['total'];
+		$cached = $counts['cached'];
 
 		$avg_size_bytes = 4096; // 4 KB per QR Code (estimate)
 		$total_bytes    = $cached * $avg_size_bytes;

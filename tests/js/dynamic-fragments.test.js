@@ -3,7 +3,7 @@
 // The script is a pure IIFE that:
 //   1. Bails early if the page has none of the FFC interactive elements
 //      (`.ffc-captcha-row`, `.ffc-verification-form`, etc.).
-//   2. Bails if it can't find an ajax URL via `ffcDynamic` / `ffc_ajax`
+//   2. Bails if it can't find an ajax URL via `ffcDynamic` / `ffcAjax`
 //      / `ffcCalendar`.
 //   3. Otherwise fires an XHR to `ffc_get_dynamic_fragments` and patches
 //      the DOM with fresh captcha, nonces, user data, and geofence config.
@@ -46,7 +46,7 @@ beforeEach(() => {
 	document.body.innerHTML = '';
 	window.XMLHttpRequest = RealXHR;
 	window.ffcDynamic = undefined;
-	window.ffc_ajax = undefined;
+	window.ffcAjax = undefined;
 	window.ffcCalendar = undefined;
 	window.ffcGeofenceConfig = undefined;
 });
@@ -63,7 +63,7 @@ describe('ffc-dynamic-fragments — early returns', () => {
 	it('does nothing when no ajaxUrl source is configured', () => {
 		installXHRMock();
 		document.body.innerHTML = '<div class="ffc-captcha-row"></div>';
-		// ffcDynamic / ffc_ajax / ffcCalendar all undefined.
+		// ffcDynamic / ffcAjax / ffcCalendar all undefined.
 		loadScript('assets/js/ffc-dynamic-fragments.js');
 		expect(MockXHR.sendCount).toBe(0);
 	});
@@ -79,10 +79,10 @@ describe('ffc-dynamic-fragments — early returns', () => {
 		expect(MockXHR.lastInstance.payload).toContain('action=ffc_get_dynamic_fragments');
 	});
 
-	it('falls back to ffc_ajax when ffcDynamic is missing', () => {
+	it('falls back to ffcAjax when ffcDynamic is missing', () => {
 		installXHRMock();
 		document.body.innerHTML = '<div class="ffc-form-container"></div>';
-		window.ffc_ajax = { ajax_url: '/fallback' };
+		window.ffcAjax = { ajax_url: '/fallback' };
 		loadScript('assets/js/ffc-dynamic-fragments.js');
 		expect(MockXHR.lastInstance.url).toBe('/fallback');
 	});
@@ -331,10 +331,11 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		expect(hashes[1].value).toBe('default-hash');
 	});
 
-	it('refreshes ffcGeofenceConfig and triggers FFCGeofence.recheck()', () => {
+	it('refreshes ffcGeofenceConfig and triggers FFC.Geofence.recheck()', () => {
 		// Pre-existing geofence config + recheck spy.
 		window.ffcGeofenceConfig = { 7: { datetime: { enabled: false } } };
-		window.FFCGeofence = { recheck: vi.fn() };
+		window.FFC = window.FFC || {};
+		window.FFC.Geofence = { recheck: vi.fn() };
 
 		setupAndDeliver(
 			`<div class="ffc-form-wrapper" id="ffc-form-7"><div class="ffc-captcha-row"></div></div>`,
@@ -344,7 +345,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 			}
 		);
 		expect(window.ffcGeofenceConfig[7].datetime.enabled).toBe(true);
-		expect(window.FFCGeofence.recheck).toHaveBeenCalledOnce();
+		expect(window.FFC.Geofence.recheck).toHaveBeenCalledOnce();
 	});
 
 	it('does nothing when response.success is false', () => {
@@ -388,7 +389,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		}
 		afterEach(() => {
 			vi.useRealTimers();
-			delete window.FFC.Preflight;
+			if (window.FFC) { delete window.FFC.Preflight; }
 		});
 
 		it('sets a 5 s timeout on the request', () => {
@@ -434,8 +435,8 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		});
 	});
 
-	it('refreshes the ffc_ajax / ffcCalendar / ffcAudience nonces and hidden nonce fields', () => {
-		window.ffc_ajax = { ajax_url: '/x', nonce: 'frontend-stale' };
+	it('refreshes the ffcAjax / ffcCalendar / ffcAudience nonces and hidden nonce fields', () => {
+		window.ffcAjax = { ajax_url: '/x', nonce: 'frontend-stale' };
 		window.ffcCalendar = { ajaxurl: '/x', nonce: 'ss-stale' };
 		window.ffcAudience = { nonce: 'rest-stale', searchUsersNonce: 'su-stale' };
 
@@ -457,7 +458,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 			}
 		);
 
-		expect(window.ffc_ajax.nonce).toBe('frontend-fresh');
+		expect(window.ffcAjax.nonce).toBe('frontend-fresh');
 		expect(window.ffcCalendar.nonce).toBe('ss-fresh');
 		expect(window.ffcAudience.nonce).toBe('rest-fresh');
 		expect(window.ffcAudience.searchUsersNonce).toBe('su-fresh');

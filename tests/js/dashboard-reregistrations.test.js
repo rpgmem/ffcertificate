@@ -47,7 +47,7 @@ beforeEach(() => {
 	window.localStorage.setItem('ffc_page_size', '25');
 });
 
-const panel = () => window.FFCDashboard.panels.reregistrations;
+const panel = () => window.FFC.Dashboard.panels.reregistrations;
 
 function makeRereg(over = {}) {
 	return Object.assign({
@@ -67,7 +67,7 @@ function makeRereg(over = {}) {
 	}, over);
 }
 
-describe('FFCDashboard.panels.reregistrations.render', () => {
+describe('FFC.Dashboard.panels.reregistrations.render', () => {
 	it('renders the empty state when there are no items', () => {
 		panel().render([], 1);
 		const container = document.getElementById('ffc-tabpanel-reregistrations');
@@ -158,6 +158,16 @@ describe('FFCDashboard.panels.reregistrations.render', () => {
 		expect(document.querySelectorAll('#ffc-tabpanel-reregistrations code.ffc-auth-code')[0].textContent).toBe('ABC123');
 	});
 
+	it('draws no filter bar where the screen turns it off (the app, #2966)', () => {
+		window.ffcDashboard.listFilters = false;
+		panel().render([makeRereg({ title: 'Alpha campaign' })], 1);
+		expect(document.querySelector('#ffc-tabpanel-reregistrations .ffc-filter-bar')).toBeNull();
+		expect(document.querySelectorAll('#ffc-tabpanel-reregistrations table tbody tr').length).toBe(1);
+		panel().render([], 1);
+		expect(document.querySelector('#ffc-tabpanel-reregistrations .ffc-filter-bar')).toBeNull();
+		delete window.ffcDashboard.listFilters;
+	});
+
 	it('filters by search query (title / status_label / auth_code substring)', () => {
 		const items = [
 			makeRereg({ title: 'Alpha campaign', auth_code: 'AAA', reregistration_id: 1 }),
@@ -194,7 +204,7 @@ describe('FFCDashboard.panels.reregistrations.render', () => {
 // load() — guard / AJAX flow
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.panels.reregistrations.load', () => {
+describe('FFC.Dashboard.panels.reregistrations.load', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		panel().state = null;
@@ -295,7 +305,7 @@ describe('FFCDashboard.panels.reregistrations.load', () => {
 // View answers (#2227)
 // ----------------------------------------------------------------------
 
-describe('FFCDashboard.panels.reregistrations answers', () => {
+describe('FFC.Dashboard.panels.reregistrations answers', () => {
 	beforeAll(() => {
 		window.ffcDashboard.strings.viewAnswers = 'View answers';
 		window.ffcDashboard.strings.reveal = 'Reveal';
@@ -398,18 +408,19 @@ describe('FFCDashboard.panels.reregistrations answers', () => {
 	it('downloads the Record from the signed-in route and builds the PDF (#2242)', async () => {
 		window.ffcDashboard.viewAsUserId = 0;
 		const urls = mockAnswers([{ pdf_data: { html: '<p>x</p>', filename: 'record.pdf' } }]);
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 		panel().render([makeRereg({ submission_id: 9, can_download: true })], 1);
 
 		window.$('.ffc-rereg-download-record').trigger('click');
 		await flushPromises();
 
 		expect(urls[0]).toBe('https://x.test/wp-json/ffc/v1/user/reregistrations/9/record');
-		expect(window.ffcGeneratePDF).toHaveBeenCalledWith({ html: '<p>x</p>', filename: 'record.pdf' }, 'record.pdf');
+		expect(window.FFC.PdfGenerator.generatePDF).toHaveBeenCalledWith({ html: '<p>x</p>', filename: 'record.pdf' }, 'record.pdf');
 		const btn = document.querySelector('.ffc-rereg-download-record');
 		expect(btn.disabled).toBe(false);
 		expect(btn.classList.contains('ffc-btn-loading')).toBe(false);
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 	});
 
 	it('shows an error beside the button when the Record is refused', async () => {
@@ -417,14 +428,15 @@ describe('FFCDashboard.panels.reregistrations answers', () => {
 			opts.error();
 			return {};
 		});
-		window.ffcGeneratePDF = vi.fn();
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: vi.fn() });
 		panel().render([makeRereg({ submission_id: 9, can_download: true })], 1);
 
 		window.$('.ffc-rereg-download-record').trigger('click');
 		await flushPromises();
 
-		expect(window.ffcGeneratePDF).not.toHaveBeenCalled();
+		expect(window.FFC.PdfGenerator.generatePDF).not.toHaveBeenCalled();
 		expect(document.querySelector('.ffc-rereg-download-record').nextElementSibling.textContent).toContain('Error');
-		delete window.ffcGeneratePDF;
+		if (window.FFC) { delete window.FFC.PdfGenerator; }
 	});
 });

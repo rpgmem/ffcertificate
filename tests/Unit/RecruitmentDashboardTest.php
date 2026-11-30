@@ -9,12 +9,14 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Recruitment\RecruitmentDashboard;
+use FreeFormCertificate\Recruitment\RecruitmentDashboardQuery;
 
 /**
  * The Recruitment dashboard's figures (#2486): what each count reads and
  * how the rows the database returns become the side column.
  *
  * @covers \FreeFormCertificate\Recruitment\RecruitmentDashboard
+ * @covers \FreeFormCertificate\Recruitment\RecruitmentDashboardQuery
  */
 class RecruitmentDashboardTest extends TestCase {
 
@@ -96,7 +98,7 @@ class RecruitmentDashboardTest extends TestCase {
 			)
 		);
 
-		$stats = RecruitmentDashboard::stats( '2026-11-07' );
+		$stats = RecruitmentDashboardQuery::stats( '2026-11-07' );
 
 		$this->assertSame(
 			array( 'draft' => 2, 'preliminary' => 0, 'definitive' => 3, 'closed' => 0 ),
@@ -123,7 +125,7 @@ class RecruitmentDashboardTest extends TestCase {
 	public function test_presentations_count_seven_days_from_today_and_skip_cancelled_calls(): void {
 		$this->database( array() );
 
-		RecruitmentDashboard::stats( '2026-11-07' );
+		RecruitmentDashboardQuery::stats( '2026-11-07' );
 
 		$presentations = array_values( array_filter( $this->queries, static fn( $q ) => false !== strpos( $q, 'BETWEEN' ) ) );
 		$this->assertCount( 1, $presentations );
@@ -142,7 +144,7 @@ class RecruitmentDashboardTest extends TestCase {
 		}
 		$this->database( $rows );
 
-		$stats = RecruitmentDashboard::stats( '2026-11-07' );
+		$stats = RecruitmentDashboardQuery::stats( '2026-11-07' );
 
 		$this->assertCount( 5, $stats['upcoming_rows'] );
 		$this->assertSame( 7, $stats['upcoming'] );

@@ -1,0 +1,16 @@
+<?php
+/**
+ * Module-cycle register (#3025) — generated.
+ * Regenerate: FFC_UPDATE_CYCLE_BASELINE=1 vendor/bin/phpunit --filter ModuleBoundary
+ * Each entry is a pair of modules that depend on each other. The guard fails
+ * on a pair NOT listed here (a new cycle) and on a listed pair that no longer
+ * exists (a cycle broken — tighten the register).
+ */
+
+return array(
+	'Admin<->Settings',
+	'Audience<->Reregistration',
+	'Core<->Reregistration',
+	'Maintenance<->Migrations',
+	'Services<->UserDashboard',
+);

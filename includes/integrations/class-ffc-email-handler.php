@@ -37,13 +37,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class EmailHandler {
 
+	/**
+	 * The class the deprecated resend methods forward to (#3029).
+	 *
+	 * Named as a string, resolved at run time: this adapter sits below
+	 * Submissions and must not bind to it, and the forwarders leave at their
+	 * removal release.
+	 */
+	private const RESENDER = 'FreeFormCertificate\\Submissions\\SubmissionLinkResender';
+
 	use \FreeFormCertificate\Core\EmailHelperTrait;
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		add_action( 'ffcertificate_process_submission_hook', array( $this, 'async_process_submission' ), 10, 8 );
+		add_action( 'ffc_process_submission_hook', array( $this, 'async_process_submission' ), 10, 8 );
 		add_action( 'phpmailer_init', array( $this, 'configure_custom_smtp' ) );
 	}
 
@@ -61,7 +70,7 @@ class EmailHandler {
 			return;
 		}
 
-		$settings = \FreeFormCertificate\Settings\SettingsReader::all();
+		$settings = \FreeFormCertificate\Core\SettingsReader::all();
 
 		if ( isset( $settings['smtp_mode'] ) && 'custom' === $settings['smtp_mode'] ) {
 			$phpmailer->isSMTP();
@@ -82,7 +91,7 @@ class EmailHandler {
 	/**
 	 * Process submission and send emails asynchronously
 	 *
-	 * Called via WP-Cron hook 'ffcertificate_process_submission_hook'
+	 * Called via WP-Cron hook 'ffc_process_submission_hook'
 	 *
 	 * @param int                  $submission_id Submission ID.
 	 * @param int                  $form_id Form ID.
@@ -103,7 +112,7 @@ class EmailHandler {
 		 * @param int    $form_id        Form ID.
 		 * @param array  $form_config    Form configuration.
 		 */
-		do_action( 'ffcertificate_before_email_send', $submission_id, $user_email, $form_id, $form_config );
+		do_action( 'ffc_before_email_send', $submission_id, $user_email, $form_id, $form_config );
 
 		// Send user email if enabled. Loose check — the flag persists as '1'
 		// (string) from the metabox but callers may pass int 1; `! empty()`
@@ -122,8 +131,9 @@ class EmailHandler {
 
 	/**
 	 * Sends the certificate link e-mail and records it when it was handed to the
-	 * mailer (#1945). Both the automatic pipeline and a manual resend go through
-	 * here, so the record is written in one place.
+	 * mailer (#1945). Both the automatic pipeline and a manual resend
+	 * (`Submissions\SubmissionLinkResender`) go through here, so the record is
+	 * written in one place.
 	 *
 	 * @param string               $to            Recipient e-mail.
 	 * @param string               $form_title    Form title.
@@ -133,7 +143,7 @@ class EmailHandler {
 	 * @param int                  $submission_id Submission ID.
 	 * @return bool True when the e-mail was handed to the mailer.
 	 */
-	private function send_user_link( string $to, string $form_title, array $form_config, array $submission_data, string $magic_token, int $submission_id ): bool {
+	public function send_user_link( string $to, string $form_title, array $form_config, array $submission_data, string $magic_token, int $submission_id ): bool {
 		$sent = $this->send_user_email( $to, $form_title, $form_config, $submission_data, $magic_token );
 
 		// Only an e-mail that carries the link counts as the link being sent (#1967).
@@ -143,128 +153,44 @@ class EmailHandler {
 			 *
 			 * @param int $submission_id Submission ID.
 			 */
-			do_action( 'ffcertificate_link_sent', $submission_id );
+			do_action( 'ffc_link_sent', $submission_id );
 		}
 
 		return $sent;
 	}
 
 	/**
-	 * Sends a submission's certificate link e-mail again, on the operator's request (#1945).
+	 * Sends a submission's certificate link e-mail again (#1945).
 	 *
-	 * Takes only the submission ID: the recipient, the token and the data come from
-	 * the stored row, so a caller cannot send the link somewhere else. Whether the
-	 * operator may ask for it is the caller's check. Unlike the automatic
-	 * pipeline, the form's "send the user e-mail" switch does not apply: this is an
-	 * explicit request, and the staff notification is not sent again.
+	 * @deprecated 7.0.0 Use `Submissions\SubmissionLinkResender::resend()`.
+	 * @removal 7.2.0
 	 *
 	 * @param int $submission_id Submission ID.
 	 * @return true|\WP_Error True when handed to the mailer, otherwise the reason.
 	 */
 	public function resend_link( int $submission_id ) {
-		$submission = $this->fetch_submission( $submission_id );
+		_deprecated_function( __METHOD__, '7.0.0', 'FreeFormCertificate\\Submissions\\SubmissionLinkResender::resend()' );
 
-		if ( null === $submission ) {
-			return new \WP_Error( 'ffc_link_not_found', __( 'The submission could not be found.', 'ffcertificate' ) );
-		}
+		$resender = self::RESENDER;
 
-		if ( \FreeFormCertificate\Core\SubmissionStatus::TRASH === ( $submission['status'] ?? '' ) ) {
-			return new \WP_Error( 'ffc_link_trashed', __( 'This submission is in the trash, so its link is not sent.', 'ffcertificate' ) );
-		}
-
-		if ( \FreeFormCertificate\Core\SubmissionStatus::is_unpassed_quiz( $submission ) ) {
-			return new \WP_Error( 'ffc_link_not_passed', __( 'This quiz attempt did not pass, so it has no certificate link.', 'ffcertificate' ) );
-		}
-
-		$to = isset( $submission['email'] ) ? trim( (string) $submission['email'] ) : '';
-
-		if ( '' === $to ) {
-			return new \WP_Error( 'ffc_link_no_email', __( 'This submission has no e-mail address.', 'ffcertificate' ) );
-		}
-
-		$magic_token = isset( $submission['magic_token'] ) ? (string) $submission['magic_token'] : '';
-
-		if ( '' === $magic_token ) {
-			return new \WP_Error( 'ffc_link_no_token', __( 'This submission has no certificate link.', 'ffcertificate' ) );
-		}
-
-		$form_id     = isset( $submission['form_id'] ) ? (int) $submission['form_id'] : 0;
-		$form_config = $form_id > 0 ? get_post_meta( $form_id, '_ffc_form_config', true ) : array();
-
-		$sent = $this->send_user_link(
-			$to,
-			(string) get_the_title( $form_id ),
-			is_array( $form_config ) ? $form_config : array(),
-			\FreeFormCertificate\Submissions\SubmissionHandler::submission_data( $submission ),
-			$magic_token,
-			$submission_id
-		);
-
-		if ( ! $sent ) {
-			return new \WP_Error( 'ffc_link_not_sent', __( 'The e-mail was not handed to the mailer. Check whether e-mails are enabled.', 'ffcertificate' ) );
-		}
-
-		return true;
+		return ( new $resender( $this ) )->resend( $submission_id );
 	}
 
 	/**
-	 * Sends the link e-mail again to each submission that has not received one yet (#1945).
+	 * Sends the link e-mail to each submission that has not received one yet (#1945).
 	 *
-	 * A submission that already has a link record is left alone, which is what keeps
-	 * a second click from mailing it twice. "Skipped" covers rows that cannot receive
-	 * a link at all (no address, no token, an unpassed quiz attempt, a missing row);
-	 * "failed" is a link the mailer refused.
+	 * @deprecated 7.0.0 Use `Submissions\SubmissionLinkResender::resend_unsent()`.
+	 * @removal 7.2.0
 	 *
 	 * @param array<int, int> $ids Submission IDs.
 	 * @return array{sent: int, already_sent: int, skipped: int, failed: int}
 	 */
 	public function resend_unsent_links( array $ids ): array {
-		$counts = array(
-			'sent'         => 0,
-			'already_sent' => 0,
-			'skipped'      => 0,
-			'failed'       => 0,
-		);
+		_deprecated_function( __METHOD__, '7.0.0', 'FreeFormCertificate\\Submissions\\SubmissionLinkResender::resend_unsent()' );
 
-		foreach ( $ids as $id ) {
-			$submission = $this->fetch_submission( $id );
+		$resender = self::RESENDER;
 
-			if ( null === $submission ) {
-				++$counts['skipped'];
-				continue;
-			}
-
-			if ( ! empty( $submission['link_sent_at'] ) ) {
-				++$counts['already_sent'];
-				continue;
-			}
-
-			$result = $this->resend_link( $id );
-
-			if ( true === $result ) {
-				++$counts['sent'];
-			} elseif ( 'ffc_link_not_sent' === $result->get_error_code() ) {
-				++$counts['failed'];
-			} else {
-				++$counts['skipped'];
-			}
-		}
-
-		return $counts;
-	}
-
-	/**
-	 * The stored row of a submission, decrypted, or null when there is none.
-	 *
-	 * Kept apart so the resend can be tested without a database.
-	 *
-	 * @param int $submission_id Submission ID.
-	 * @return array<string, mixed>|null
-	 */
-	protected function fetch_submission( int $submission_id ): ?array {
-		$submission = ( new \FreeFormCertificate\Submissions\SubmissionHandler() )->get_submission( $submission_id );
-
-		return is_array( $submission ) ? $submission : null;
+		return ( new $resender( $this ) )->resend_unsent( $ids );
 	}
 
 	/**
@@ -322,7 +248,7 @@ class EmailHandler {
 		 * @param string $form_title  Form title.
 		 * @param array  $form_config Form configuration.
 		 */
-		$subject = apply_filters( 'ffcertificate_user_email_subject', $subject, $form_title, $form_config );
+		$subject = apply_filters( 'ffc_user_email_subject', $subject, $form_title, $form_config );
 
 		/**
 		 * Filters the user email recipient.
@@ -332,7 +258,7 @@ class EmailHandler {
 		 * @param string $form_title      Form title.
 		 * @param array  $submission_data Submission data.
 		 */
-		$to = apply_filters( 'ffcertificate_user_email_recipients', $to, $form_title, $submission_data );
+		$to = apply_filters( 'ffc_user_email_recipients', $to, $form_title, $submission_data );
 
 		// The editable body is the "email body" (translatable, per-form editable);
 		// the shared chrome is wrapped around it below. A real per-form Custom
@@ -365,7 +291,7 @@ class EmailHandler {
 		 * @param string $form_title      Form title.
 		 * @param array  $submission_data Submission data.
 		 */
-		$body = apply_filters( 'ffcertificate_user_email_body', $body, $to, $form_title, $submission_data );
+		$body = apply_filters( 'ffc_user_email_body', $body, $to, $form_title, $submission_data );
 
 		// Wrap the editable body ("email body") in the single configurable chrome
 		// (the "Email Model") like every other plugin email (#662 PR-7). The
@@ -400,7 +326,7 @@ class EmailHandler {
 		 * @param string $form_title Form title.
 		 * @param array  $data       Submission data.
 		 */
-		$admins = apply_filters( 'ffcertificate_admin_email_recipients', $admins, $form_title, $data );
+		$admins = apply_filters( 'ffc_admin_email_recipients', $admins, $form_title, $data );
 
 		// Email subject.
 		/* translators: %s: form title */
@@ -460,7 +386,7 @@ class EmailHandler {
 	 * @return bool True if email was sent, false otherwise
 	 */
 	public function send_wp_user_notification( int $user_id, string $context = 'submission' ): bool {
-		$settings = \FreeFormCertificate\Settings\SettingsReader::all();
+		$settings = \FreeFormCertificate\Core\SettingsReader::all();
 
 		// Debug logging.
 		if ( class_exists( '\FreeFormCertificate\Core\Debug' ) ) {

@@ -620,7 +620,7 @@ class RecordGeneratorTest extends TestCase {
 	public function test_load_template_returns_fallback_when_file_missing(): void {
 		// Make the filter return a path that does not exist.
 		Functions\when('apply_filters')->alias(function ($tag, $value) {
-			if ($tag === 'ffcertificate_record_template_file') {
+			if ($tag === 'ffc_record_template_file') {
 				return '/tmp/nonexistent_template_file.html';
 			}
 			return $value;
@@ -909,7 +909,7 @@ class RecordGeneratorTest extends TestCase {
 		Functions\when('apply_filters')->alias(function ($tag, $value) {
 			// Force the fallback template so no filesystem read is needed and
 			// the placeholder replacement loop runs against known markers.
-			if ($tag === 'ffcertificate_record_template_file') {
+			if ($tag === 'ffc_record_template_file') {
 				return '/tmp/ffc-nonexistent-template.html';
 			}
 			return $value;
@@ -967,7 +967,7 @@ class RecordGeneratorTest extends TestCase {
 	 * It charges the composed VALUE, not the key's presence: `format_auth_code`
 	 * hyphenates a 12-character code into groups of 4 and prefixes it with
 	 * `R-`, which is the format of the invitation email and of the certificate.
-	 * The variables are read through the `ffcertificate_record_data` filter,
+	 * The variables are read through the `ffc_record_data` filter,
 	 * which is how the template will receive them.
 	 */
 	public function test_generate_record_data_composes_the_auth_code_line_when_approved(): void {
@@ -1001,9 +1001,9 @@ class RecordGeneratorTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function test_the_default_ficha_template_prints_the_auth_code_line(): void {
+	public function test_the_default_record_template_prints_the_auth_code_line(): void {
 		$template = (string) file_get_contents(
-			dirname(__DIR__, 2) . '/templates/documents/default_ficha_template.html'
+			dirname(__DIR__, 2) . '/templates/documents/default_record_template.html'
 		);
 
 		$this->assertStringContainsString('{{auth_code_line}}', $template);
@@ -1044,10 +1044,10 @@ class RecordGeneratorTest extends TestCase {
 		$seen = array();
 		Functions\when('apply_filters')->alias(function ($tag, $value) use (&$captured, &$seen) {
 			$seen[ $tag ] = $value;
-			if ('ffcertificate_record_template_file' === $tag) {
+			if ('ffc_record_template_file' === $tag) {
 				return '/tmp/ffc-nonexistent-template.html';
 			}
-			if ('ffcertificate_record_data' === $tag) {
+			if ('ffc_record_data' === $tag) {
 				$captured = $value;
 			}
 			return $value;
@@ -1136,7 +1136,7 @@ class RecordGeneratorTest extends TestCase {
 	}
 
 	public function test_the_default_template_reads_the_new_placeholders(): void {
-		$template = (string) file_get_contents(dirname(__DIR__, 2) . '/templates/documents/default_ficha_template.html');
+		$template = (string) file_get_contents(dirname(__DIR__, 2) . '/templates/documents/default_record_template.html');
 
 		foreach (array('{{acumulo_details}}', '{{email_institucional_edu}}', '{{endereco_complemento}}', 'CIN/CPF:', 'RG:') as $needle) {
 			$this->assertStringContainsString($needle, $template);
@@ -1209,10 +1209,10 @@ class RecordGeneratorTest extends TestCase {
 		Functions\when('sanitize_file_name')->alias(function ($n) { return $n; });
 		$captured_code = null;
 		Functions\when('apply_filters')->alias(function ($tag, $value, ...$rest) use (&$captured_code) {
-			if ($tag === 'ffcertificate_record_template_file') {
+			if ($tag === 'ffc_record_template_file') {
 				return '/tmp/ffc-nonexistent-template.html';
 			}
-			if ('ffcertificate_pdf_filename' === $tag) {
+			if ('ffc_pdf_filename' === $tag) {
 				// FilenameHelper's own filter carries the code it used.
 				$captured_code = $rest[2] ?? null;
 			}
@@ -1289,7 +1289,7 @@ class RecordGeneratorTest extends TestCase {
 		);
 		Functions\when('apply_filters')->alias(function ($tag, $value) use (&$seen) {
 			$seen[ $tag ] = $value;
-			if ('ffcertificate_record_template_file' === $tag) {
+			if ('ffc_record_template_file' === $tag) {
 				return '/tmp/ffc-nonexistent-template.html';
 			}
 			return $value;
@@ -1298,10 +1298,10 @@ class RecordGeneratorTest extends TestCase {
 		$this->invokePrivateStatic('load_template', []);
 
 		$this->assertSame(array(), $deprecated, 'A deprecated alias is back -- the 6.28.0 removal was reverted.');
-		$this->assertArrayHasKey('ffcertificate_record_template_html', $seen, 'The pool-resolver hook stopped firing.');
-		$this->assertSame('', $seen['ffcertificate_record_template_html'], 'It must receive the empty default the removed alias used to seed.');
-		$this->assertArrayHasKey('ffcertificate_record_template_file', $seen, 'The template-file hook stopped firing.');
-		$this->assertStringContainsString('default_ficha_template.html', (string) $seen['ffcertificate_record_template_file']);
+		$this->assertArrayHasKey('ffc_record_template_html', $seen, 'The pool-resolver hook stopped firing.');
+		$this->assertSame('', $seen['ffc_record_template_html'], 'It must receive the empty default the removed alias used to seed.');
+		$this->assertArrayHasKey('ffc_record_template_file', $seen, 'The template-file hook stopped firing.');
+		$this->assertStringContainsString('default_record_template.html', (string) $seen['ffc_record_template_file']);
 	}
 
 	/**
@@ -1333,22 +1333,22 @@ class RecordGeneratorTest extends TestCase {
 		$this->assertSame(array(), $deprecated, 'A deprecated alias is back -- the 6.28.0 removal was reverted.');
 
 		foreach (array('data', 'html', 'filename') as $hook) {
-			$this->assertArrayHasKey("ffcertificate_record_{$hook}", $seen, "The `{$hook}` hook stopped firing.");
+			$this->assertArrayHasKey("ffc_record_{$hook}", $seen, "The `{$hook}` hook stopped firing.");
 		}
 
 		// `record_html` is the second seeding case: its removed alias supplied
 		// `$template`, and the live filter now takes it directly.
-		$this->assertNotSame('', (string) $seen['ffcertificate_record_html'], 'The HTML hook fired with nothing -- the removed alias was seeding it.');
-		$this->assertIsArray($seen['ffcertificate_record_data']);
+		$this->assertNotSame('', (string) $seen['ffc_record_html'], 'The HTML hook fired with nothing -- the removed alias was seeding it.');
+		$this->assertIsArray($seen['ffc_record_data']);
 	}
 
 	public function test_default_document_templates_relocated_out_of_html(): void {
 		// #865: the record + appointment-receipt defaults moved out of the
 		// update-fragile html/ folder to the versioned templates/documents/.
 		$root = dirname(__DIR__, 2);
-		$this->assertFileExists($root . '/templates/documents/default_ficha_template.html');
+		$this->assertFileExists($root . '/templates/documents/default_record_template.html');
 		$this->assertFileExists($root . '/templates/documents/default_appointment_receipt_1.html');
-		$this->assertFileDoesNotExist($root . '/html/default_ficha_template.html');
+		$this->assertFileDoesNotExist($root . '/html/default_record_template.html');
 		$this->assertFileDoesNotExist($root . '/html/default_appointment_receipt_1.html');
 	}
 }

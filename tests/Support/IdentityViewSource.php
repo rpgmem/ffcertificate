@@ -33,7 +33,7 @@ final class IdentityViewSource {
 	public static function inlined(): string {
 		$root = dirname( __DIR__, 2 );
 
-		return self::expand( (string) file_get_contents( $root . '/includes/admin/views/identity-resolution-page.php' ), $root, 0 );
+		return self::expand( (string) file_get_contents( $root . '/includes/admin/views/ffc-identity-resolution-page.php' ), $root, 0 );
 	}
 
 	/**

@@ -11,6 +11,7 @@ namespace FreeFormCertificate\Audience;
 
 use FreeFormCertificate\Core\ColorValidator;
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Security\GeofenceLocationRegistry;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -174,7 +175,7 @@ class AudienceAdminEnvironment {
 		<h1 class="wp-heading-inline"><?php echo esc_html( $env_label ); ?></h1>
 		<?php
 		if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					/* translators: %s: environment label, singular (e.g. "Environment", "Room") */
 					'label'    => sprintf( __( 'Add %s', 'ffcertificate' ), mb_strtolower( $env_one ) ),
@@ -185,7 +186,7 @@ class AudienceAdminEnvironment {
 			);
 		}
 		// The page's first view (#1761), a button beside the title (#2498).
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Calendars', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -222,7 +223,7 @@ class AudienceAdminEnvironment {
 				</div>
 				<div class="ffc-list-filters__actions">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Filter', 'ffcertificate' ),
 							'icon'  => 'filter',
@@ -230,7 +231,7 @@ class AudienceAdminEnvironment {
 						)
 					);
 					if ( $filter_schedule > 0 || '' !== $filter_status ) {
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Clear', 'ffcertificate' ),
 								'icon'  => 'eraser',
@@ -289,7 +290,7 @@ class AudienceAdminEnvironment {
 		<?php if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) : ?>
 		<p>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'Add New', 'ffcertificate' ),
 					'category' => 'create',
@@ -362,7 +363,7 @@ class AudienceAdminEnvironment {
 								// Pinned to its calendar: `environment_id` alone shows every
 								// calendar the visitor may see with this one preselected;
 								// the calendar id keeps it to the one it belongs to.
-								\FreeFormCertificate\Admin\AdminUI::render_shortcode_copy( '[ffc_audience schedule_id="' . (int) $env->schedule_id . '" environment_id="' . (int) $env->id . '"]' );
+								\FreeFormCertificate\Core\AdminUI::render_shortcode_copy( '[ffc_audience schedule_id="' . (int) $env->schedule_id . '" environment_id="' . (int) $env->id . '"]' );
 								?>
 							</td>
 							<td class="column-calendar">
@@ -383,7 +384,7 @@ class AudienceAdminEnvironment {
 								<div class="ffc-row-buttons">
 									<?php
 									if ( $can_manage ) {
-										\FreeFormCertificate\Admin\AdminUI::render_button(
+										\FreeFormCertificate\Core\AdminUI::render_button(
 											array(
 												'label' => __( 'Edit', 'ffcertificate' ),
 												'icon'  => 'edit',
@@ -395,7 +396,7 @@ class AudienceAdminEnvironment {
 										if ( self::has_bookings( (int) $env->id ) ) {
 											echo '<span class="description">' . esc_html__( 'Has bookings, kept', 'ffcertificate' ) . '</span>';
 										} else {
-											\FreeFormCertificate\Admin\AdminUI::render_button(
+											\FreeFormCertificate\Core\AdminUI::render_button(
 												array(
 													'label' => __( 'Delete', 'ffcertificate' ),
 													'category' => 'danger',
@@ -480,6 +481,10 @@ class AudienceAdminEnvironment {
 			}
 		}
 
+		$locations   = GeofenceLocationRegistry::get_all();
+		$location_id = (string) ( $environment->location_id ?? '' );
+		$location    = '' !== $location_id ? GeofenceLocationRegistry::get_by_id( $location_id ) : null;
+
 		// Parse working hours.
 		$working_hours = array();
 		if ( $environment && $environment->working_hours ) {
@@ -490,7 +495,7 @@ class AudienceAdminEnvironment {
 		?>
 		<h1 class="wp-heading-inline"><?php echo esc_html( $page_title ); ?></h1>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				/* translators: %s: environment label (plural, e.g. "Environments", "Rooms") */
 				'label' => sprintf( __( 'Back to %s', 'ffcertificate' ), $env_label_plural ),
@@ -562,6 +567,22 @@ class AudienceAdminEnvironment {
 				</tr>
 				<tr>
 					<th scope="row">
+						<label for="environment_location"><?php esc_html_e( 'GPS location', 'ffcertificate' ); ?></label>
+					</th>
+					<td>
+						<select name="environment_location" id="environment_location">
+							<option value=""><?php esc_html_e( 'None', 'ffcertificate' ); ?></option>
+							<?php foreach ( $locations as $option ) : ?>
+								<option value="<?php echo esc_attr( (string) $option['id'] ); ?>" <?php selected( $location_id, (string) $option['id'] ); ?>><?php echo esc_html( (string) ( $option['name'] ?? $option['id'] ) ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<p class="description">
+							<?php esc_html_e( 'The locations of Settings → Geolocation. One location can have several environments. A terminal paired to this location reads the events of this environment and the certificate forms of the same location.', 'ffcertificate' ); ?>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">
 						<label for="environment_color"><?php esc_html_e( 'Color', 'ffcertificate' ); ?></label>
 					</th>
 					<td>
@@ -598,7 +619,7 @@ class AudienceAdminEnvironment {
 								<div class="ffc-day-row">
 									<label class="ffc-day-label"><?php echo esc_html( $label ); ?></label>
 									<?php
-									\FreeFormCertificate\Admin\AdminUI::render_toggle(
+									\FreeFormCertificate\Core\AdminUI::render_toggle(
 										array(
 											'name'    => 'working_hours[' . $key . '][closed]',
 											'id'      => 'ffc-wh-closed-' . $key,
@@ -623,7 +644,7 @@ class AudienceAdminEnvironment {
 					<td>
 						<input type="hidden" name="environment_status" value="inactive">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'environment_status',
 								'id'      => 'environment_status',
@@ -654,7 +675,7 @@ class AudienceAdminEnvironment {
 					? sprintf( __( 'Update %s', 'ffcertificate' ), $env_label_singular )
 					/* translators: %s: environment label (singular, e.g. "Room") */
 					: sprintf( __( 'Create %s', 'ffcertificate' ), $env_label_singular );
-				\FreeFormCertificate\Admin\AdminUI::render_save_button(
+				\FreeFormCertificate\Core\AdminUI::render_save_button(
 					$save_label,
 					array(
 						'icon'  => $id > 0 ? 'save' : 'plus',
@@ -665,12 +686,51 @@ class AudienceAdminEnvironment {
 				?>
 			</div>
 			<?php endif; ?>
+			<?php if ( null !== $location ) : ?>
+				<?php self::render_location_card( $location ); ?>
+			<?php endif; ?>
 		</div>
 		</div>
 
 		<!-- Styles in ffc-audience-admin.css -->
 		<!-- Scripts in ffc-audience-admin.js -->
 		<?php
+	}
+
+	/**
+	 * The side card of the environment's GPS location (#2900): its
+	 * environments and the forms that name it.
+	 *
+	 * @param array<string, mixed> $location Location.
+	 * @return void
+	 */
+	private static function render_location_card( array $location ): void {
+		$id           = (string) ( $location['id'] ?? '' );
+		$environments = array_map( static fn( $env ) => (string) $env->name, AudienceEnvironmentRepository::get_by_location( $id ) );
+		$forms        = GeofenceLocationRegistry::forms_using( $id );
+		?>
+		<div class="card">
+			<h2 class="ffc-icon-map-pin"><?php echo esc_html( (string) ( $location['name'] ?? $id ) ); ?></h2>
+			<dl class="ffc-facts">
+				<dt class="ffc-facts__label"><?php esc_html_e( 'Environments', 'ffcertificate' ); ?></dt>
+				<dd class="ffc-facts__value"><?php echo esc_html( array() === $environments ? '—' : implode( ', ', $environments ) ); ?></dd>
+				<dt class="ffc-facts__label"><?php esc_html_e( 'Certificate forms', 'ffcertificate' ); ?></dt>
+				<dd class="ffc-facts__value"><?php echo esc_html( (string) count( $forms ) ); ?></dd>
+				<dt class="ffc-facts__label"><?php esc_html_e( 'Terminals paired to the location', 'ffcertificate' ); ?></dt>
+				<dd class="ffc-facts__value"><?php echo esc_html( (string) AudienceTerminalReader::count_active_for_location( $id, time() ) ); ?></dd>
+			</dl>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The posted GPS location, kept only when the registry knows it.
+	 *
+	 * @return string Location id, or '' for none.
+	 */
+	private static function posted_location(): string {
+		$id = sanitize_text_field( RequestInput::get_post_string( 'environment_location' ) );
+		return '' !== $id && null !== GeofenceLocationRegistry::get_by_id( $id ) ? $id : '';
 	}
 
 	/**
@@ -793,6 +853,7 @@ class AudienceAdminEnvironment {
 				'description'   => isset( $_POST['environment_description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['environment_description'] ) ) : '',
 				'working_hours' => $working_hours,
 				'status'        => \FreeFormCertificate\Core\RequestInput::get_post_string( 'environment_status', 'active' ),
+				'location_id'   => self::posted_location(),
 			);
 
 			if ( $id > 0 ) {

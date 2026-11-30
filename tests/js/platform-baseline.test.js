@@ -4,8 +4,8 @@
 // answered in five places with slightly different patterns:
 //
 //   1. ffc-frontend.js — the success card's "where is my file" line;
-//   2. FFCGeofence.detectPlatformFamily — the pre-flight banners' how-to;
-//   3. FFCGeofence.isSafari — the GPS timeouts and messages;
+//   2. FFC.Geofence.detectPlatformFamily — the pre-flight banners' how-to;
+//   3. FFC.Geofence.isSafari — the GPS timeouts and messages;
 //
 // Since #2030 PR 3 the five read FFC.Platform; entries 2 and 3 are read
 // from what replaced them there (os() and webkit()), and the fixture is
@@ -80,7 +80,7 @@ function useDevice(entry) {
 }
 
 beforeAll(async () => {
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-field-behaviours.js');
 	loadScript('assets/js/ffc-frontend-helpers.js');
@@ -146,7 +146,7 @@ async function pdfPath() {
 	document.body.innerHTML = '';
 	loadScript('assets/js/ffc-pdf-generator.js');
 	vi.useFakeTimers();
-	window.ffcGeneratePDF({ html: '<p>cert</p>', orientation: 'landscape' }, 'cert.pdf');
+	window.FFC.PdfGenerator.generatePDF({ html: '<p>cert</p>', orientation: 'landscape' }, 'cert.pdf');
 	await vi.advanceTimersByTimeAsync(2000);
 	vi.useRealTimers();
 	const preOpen = open.mock.calls.some((c) => c[0] === 'about:blank');

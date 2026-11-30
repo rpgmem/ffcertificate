@@ -123,7 +123,7 @@ class DisplayNameBackfillMigrationStrategy implements MigrationStrategyInterface
 	 * @return array<string, mixed>
 	 */
 	public function execute( string $migration_key, array $migration_config, int $batch_number = 0 ): array {
-		// Read after `ffcertificate_migrations_registry` has run, so a filter
+		// Read after `ffc_migrations_registry` has run, so a filter
 		// can put anything here; `(int) 'x'` is 0 and a batch of 0 would report
 		// completion having done nothing (#1060).
 		$batch_size = isset( $migration_config['batch_size'] ) && is_numeric( $migration_config['batch_size'] )

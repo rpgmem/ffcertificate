@@ -597,11 +597,11 @@
          */
         initBookingsExport: function() {
             // The button drives the unified ffc_export_* dispatcher via the
-            // shared window.FFCBatchedExport driver, carrying the current
+            // shared window.FFC.BatchedExport driver, carrying the current
             // schedule/environment/status/date filters. Export order is id-DESC
             // (a stable keyset), not the on-screen sort.
             $(document).on('click', '#ffc-bookings-export-btn', function() {
-                if (!window.FFCBatchedExport) { return; }
+                if (!(window.FFC && window.FFC.BatchedExport)) { return; }
                 var cfg = typeof ffcAudienceAdmin !== 'undefined' ? ffcAudienceAdmin : {};
                 var s = cfg.strings || {};
                 var exportNonce = cfg.exportNonce || '';
@@ -609,10 +609,10 @@
 
                 var $btn = $(this);
 
-                // Progress is shown through the shared FFCProgressOverlay modal,
+                // Progress is shown through the shared FFC.ProgressOverlay modal,
                 // driven by the driver itself (overlay: true) — same UI as the
                 // public download (#786).
-                window.FFCBatchedExport.run({
+                window.FFC.BatchedExport.run({
                     type: 'audience_bookings',
                     ajaxUrl: cfg.ajaxUrl,
                     nonce: exportNonce,

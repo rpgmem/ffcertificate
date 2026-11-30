@@ -170,6 +170,7 @@ jobs:
             --exclude='package.json' \
             --exclude='package-lock.json' \
             --exclude='CLAUDE.md' \
+            --exclude='.claude/' \
             --exclude='CONTRIBUTING.md' \
             --exclude='SECURITY.md' \
             -e "$SSH_CMD" \
@@ -184,6 +185,37 @@ jobs:
             sleep "$backoff"
             attempt=$((attempt + 1))
           done
+
+      # The host's caches are purged once the new files are in place (#2915).
+      # A cache on the testes host kept serving a days-old script under the new
+      # `?ver=` to visitors with no account (#2912), so a merge did not reach
+      # them. `wp litespeed-purge all` empties the server's page and asset
+      # cache, `wp cache flush` the object cache. The CDN in front of the host
+      # has no command here; its development mode keeps it out of the way. A
+      # purge that fails only warns: the deploy itself succeeded.
+      - name: Purge the host's caches
+        env:
+          SSH_HOST: ${{ secrets.TESTES_SSH_HOST }}
+          SSH_USER: ${{ secrets.TESTES_SSH_USER }}
+          SSH_PORT: ${{ secrets.TESTES_SSH_PORT }}
+          REMOTE_PATH: ${{ secrets.TESTES_REMOTE_PATH }}
+        run: |
+          PORT="${SSH_PORT:-22}"
+          SSH_CMD="ssh -i ~/.ssh/deploy_key -p $PORT -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
+          # REMOTE_PATH ends in /wp-content/plugins/ffcertificate (checked before
+          # the rsync), so three levels up is the WordPress root.
+          WP_ROOT=$(dirname "$(dirname "$(dirname "${REMOTE_PATH%/}")")")
+
+          set +e
+          timeout 120 $SSH_CMD "${SSH_USER}@${SSH_HOST}" \
+            "cd '${WP_ROOT}' && wp cache flush && wp litespeed-purge all"
+          STATUS=$?
+          set -e
+
+          if [ "$STATUS" -ne 0 ]; then
+            echo "::warning::purging the host's caches failed (exit ${STATUS}); a visitor with no account may still get older scripts until the cache is purged in hPanel."
+          fi
+          exit 0
 
       # Post-deploy alarm, not a gate — this workflow runs on push to `develop`,
       # so the merge already happened. Its job is to answer the two questions
@@ -227,13 +259,13 @@ jobs:
           # 4 must not disagree with them about what a column is; a copy in
           # .github/scripts/ would be a second copy of exactly that (#1241
           # measured what one costs). It lands in a scratch dir, never in the
-          # plugin directory, like the other three.
+          # plugin directory, like the others.
           REMOTE_DIR="/tmp/ffc-smoke-${GITHUB_RUN_ID}"
           $SSH_CMD "${SSH_USER}@${SSH_HOST}" "mkdir -p ${REMOTE_DIR}"
           scp -i ~/.ssh/deploy_key -P "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
             .github/scripts/testes-smoke.php .github/scripts/ffc-uninstall-manifest.php \
             .github/scripts/ffc-create-statements.php .github/scripts/ffc-schema-drift.php \
-            tests/Support/SchemaColumns.php \
+            .github/scripts/ffc-asset-freshness.php tests/Support/SchemaColumns.php \
             "${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}/"
 
           set +e
@@ -257,6 +289,46 @@ jobs:
           fi
           if [ "$STATUS" -ne 0 ]; then
             echo "::error::post-deploy smoke failed on the testes host (exit ${STATUS}). See the report above."
+          fi
+          exit "$STATUS"
+
+      # The contract with Site PWA on the real site (#2875), an alarm like the
+      # smoke: `site-pwa-integration-check.php --read-only` writes nothing and
+      # judges only shapes, because the site's settings are the
+      # administrator's. Where Site PWA is not active it says SKIPPED and
+      # exits 0. Site PWA's own deploy runs the same script, so a deploy of
+      # either plugin re-checks the pair as it now stands on the host.
+      - name: Check the Site PWA contract on the deployed site
+        env:
+          SSH_HOST: ${{ secrets.TESTES_SSH_HOST }}
+          SSH_USER: ${{ secrets.TESTES_SSH_USER }}
+          SSH_PORT: ${{ secrets.TESTES_SSH_PORT }}
+          REMOTE_PATH: ${{ secrets.TESTES_REMOTE_PATH }}
+        run: |
+          PORT="${SSH_PORT:-22}"
+          SSH_CMD="ssh -i ~/.ssh/deploy_key -p $PORT -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30"
+          # REMOTE_PATH ends in /wp-content/plugins/ffcertificate (checked before
+          # the rsync), so three levels up is the WordPress root.
+          WP_ROOT=$(dirname "$(dirname "$(dirname "${REMOTE_PATH%/}")")")
+          REMOTE_DIR="/tmp/ffc-pwa-check-${GITHUB_RUN_ID}"
+          $SSH_CMD "${SSH_USER}@${SSH_HOST}" "mkdir -p ${REMOTE_DIR}"
+          scp -i ~/.ssh/deploy_key -P "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            .github/scripts/site-pwa-integration-check.php "${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}/"
+
+          set +e
+          timeout 120 $SSH_CMD "${SSH_USER}@${SSH_HOST}" \
+            "php ${REMOTE_DIR}/site-pwa-integration-check.php '${WP_ROOT}' --read-only"
+          STATUS=$?
+          set -e
+
+          $SSH_CMD "${SSH_USER}@${SSH_HOST}" "rm -rf ${REMOTE_DIR}" || true
+
+          if [ "$STATUS" -eq 124 ]; then
+            echo "::warning::the Site PWA contract check timed out after 120s; the deploy itself succeeded."
+            exit 0
+          fi
+          if [ "$STATUS" -ne 0 ]; then
+            echo "::error::the Site PWA contract check failed on the testes host (exit ${STATUS}). See the report above."
           fi
           exit "$STATUS"
 

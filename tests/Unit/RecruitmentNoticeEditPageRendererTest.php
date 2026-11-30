@@ -476,7 +476,7 @@ class RecruitmentNoticeEditPageRendererTest extends TestCase {
 		$this->assertStringContainsString( 'Status', $html );
 		$this->assertStringContainsString( 'ffc-recruitment-status-preliminary', $html, 'the real status badge' );
 		// dual-path snapshot button when no definitive list exists.
-		$this->assertStringContainsString( 'ffcRecruitmentSnapshotPromote', $html );
+		$this->assertStringContainsString( 'data-ffc-rec-action="snapshot-promote"', $html );
 		// No way back to draft (#2245): the only transition is the promotion,
 		// which has its own dual-path block, so no plain transition button.
 		$this->assertStringNotContainsString( 'target_status', $html );
@@ -494,7 +494,7 @@ class RecruitmentNoticeEditPageRendererTest extends TestCase {
 		// #2245: the list from the earlier cycle is replaced by either path,
 		// never kept by a bare status flip.
 		$this->assertStringContainsString( 'A definitive list from an earlier cycle exists (1 row). Either option below replaces it.', $html );
-		$this->assertStringContainsString( 'ffcRecruitmentSnapshotPromote', $html );
+		$this->assertStringContainsString( 'data-ffc-rec-action="snapshot-promote"', $html );
 		$this->assertStringContainsString( 'A — Copy preliminary as definitive', $html );
 		$this->assertStringContainsString( 'The definitive list from the earlier cycle is replaced.', $html );
 		$this->assertStringNotContainsString( 'name="target_status" value="definitive"', $html );
@@ -553,7 +553,7 @@ class RecruitmentNoticeEditPageRendererTest extends TestCase {
 		$this->assertStringContainsString( 'A1', $html );
 		// detached B2 surfaces in the attach <select>.
 		$this->assertStringContainsString( 'B2', $html );
-		$this->assertStringContainsString( 'ffcAttachAdjutancy', $html );
+		$this->assertStringContainsString( 'data-ffc-rec-submit="attach-adjutancy"', $html );
 	}
 
 	public function test_render_adjutancies_section_no_attached_shows_empty_note(): void {
@@ -589,8 +589,8 @@ class RecruitmentNoticeEditPageRendererTest extends TestCase {
 		$html = (string) ob_get_clean();
 
 		$this->assertStringContainsString( 'A1', $html, 'The attached adjutancies still show.' );
-		$this->assertStringNotContainsString( 'ffcDetachAdjutancy', $html );
-		$this->assertStringNotContainsString( 'ffcAttachAdjutancy', $html );
+		$this->assertStringNotContainsString( 'data-ffc-rec-action="detach-adjutancy"', $html );
+		$this->assertStringNotContainsString( 'data-ffc-rec-submit="attach-adjutancy"', $html );
 		$this->assertStringContainsString( 'only while the notice is in draft or preliminary', $html );
 	}
 
@@ -603,8 +603,8 @@ class RecruitmentNoticeEditPageRendererTest extends TestCase {
 		RecruitmentNoticeEditPageRenderer::render_adjutancies_section( $this->notice( array( 'status' => 'draft' ) ) );
 		$html = (string) ob_get_clean();
 
-		$this->assertStringContainsString( 'ffcDetachAdjutancy', $html );
-		$this->assertStringContainsString( 'ffcAttachAdjutancy', $html );
+		$this->assertStringContainsString( 'data-ffc-rec-action="detach-adjutancy"', $html );
+		$this->assertStringContainsString( 'data-ffc-rec-submit="attach-adjutancy"', $html );
 	}
 
 	// ------------------------------------------------------------------

@@ -1656,4 +1656,103 @@ class AudienceRepositoryTest extends TestCase {
 
 		$this->assertSame([], AudienceReader::get_user_audience_badges(0));
 	}
+
+	// ==================================================================
+	// get_self_joinable() / remove_self_join_memberships() — moved from
+	// the user audience REST controller (#3047)
+	// ==================================================================
+
+	public function test_get_self_joinable_reads_a_group_that_allows_self_join(): void {
+		$sql = '';
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function(...$args) use (&$sql) {
+			$sql = $args[0];
+			$this->assertSame(array('wp_ffc_audiences', 7), array_slice($args, 1));
+			return 'Q';
+		});
+		$row = (object) array('id' => '7', 'name' => 'Teachers');
+		$this->wpdb->shouldReceive('get_row')->once()->with('Q')->andReturn($row);
+
+		$this->assertSame($row, AudienceReader::get_self_joinable(7));
+		$this->assertSame('SELECT id, name FROM %i WHERE id = %d AND allow_self_join = 1', $sql);
+	}
+
+	public function test_get_self_joinable_is_null_when_no_group_matches(): void {
+		$this->wpdb->shouldReceive('get_row')->once()->andReturn(null);
+
+		$this->assertNull(AudienceReader::get_self_joinable(7));
+	}
+
+	public function test_remove_self_join_memberships_keeps_the_named_groups(): void {
+		$bound = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function($sql, $args) use (&$bound) {
+			$bound = array($sql, $args);
+			return 'DELETE-Q';
+		});
+		$this->wpdb->shouldReceive('query')->once()->with('DELETE-Q')->andReturn(3);
+
+		$this->assertSame(3, AudienceWriter::remove_self_join_memberships(42, array(5, 9)));
+		$this->assertStringEndsWith('AND a.allow_self_join = 1 AND m.audience_id NOT IN (%d,%d)', $bound[0]);
+		$this->assertSame(array('wp_ffc_audience_members', 'wp_ffc_audiences', 42, 5, 9), $bound[1]);
+	}
+
+	public function test_remove_self_join_memberships_without_kept_groups_removes_every_one(): void {
+		$bound = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function($sql, $args) use (&$bound) {
+			$bound = array($sql, $args);
+			return 'DELETE-Q';
+		});
+		$this->wpdb->shouldReceive('query')->once()->andReturn(false);
+
+		$this->assertSame(0, AudienceWriter::remove_self_join_memberships(42, array()), 'A failed query removed nothing.');
+		$this->assertStringEndsWith('AND a.allow_self_join = 1', $bound[0]);
+		$this->assertSame(array('wp_ffc_audience_members', 'wp_ffc_audiences', 42), $bound[1]);
+	}
+
+	// ==================================================================
+	// Reads moved from the tree rules and the CSV importer (#3049)
+	// ==================================================================
+
+	public function test_membership_rows_in_binds_the_tables_the_user_and_each_audience(): void {
+		$bound = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function ($sql, $args) use (&$bound) {
+			$bound = array($sql, $args);
+			return 'Q';
+		});
+		$rows = array(array('id' => '3', 'name' => 'Group', 'allow_self_join' => '1', 'membership_id' => '8'));
+		$this->wpdb->shouldReceive('get_results')->once()->with('Q', ARRAY_A)->andReturn($rows);
+
+		$this->assertSame($rows, AudienceReader::membership_rows_in(42, array(1, 3)));
+		$this->assertStringContainsString('AND a.id IN (%d,%d) ORDER BY a.name ASC', $bound[0]);
+		$this->assertSame(array('wp_ffc_audience_members', 'wp_ffc_audiences', 42, 1, 3), $bound[1]);
+	}
+
+	public function test_membership_rows_in_is_empty_when_the_query_fails(): void {
+		$this->wpdb->shouldReceive('prepare')->once()->andReturn('Q');
+		$this->wpdb->shouldReceive('get_results')->once()->andReturn(null);
+
+		$this->assertSame(array(), AudienceReader::membership_rows_in(42, array(1)));
+	}
+
+	public function test_self_join_group_ids_of_reads_the_groups_that_allow_self_join(): void {
+		$args = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function (...$given) use (&$args) {
+			$args = $given;
+			return 'Q';
+		});
+		$this->wpdb->shouldReceive('get_col')->once()->with('Q')->andReturn(array('3', '5'));
+
+		$this->assertSame(array('3', '5'), AudienceReader::self_join_group_ids_of(42));
+		$this->assertStringEndsWith('WHERE m.user_id = %d AND a.allow_self_join = 1', $args[0]);
+		$this->assertSame(array('wp_ffc_audience_members', 'wp_ffc_audiences', 42), array_slice($args, 1));
+	}
+
+	public function test_find_id_by_name_reads_any_status_and_answers_zero_on_a_miss(): void {
+		$this->wpdb->shouldReceive('prepare')->once()->with('SELECT id FROM %i WHERE name = %s LIMIT 1', 'wp_ffc_audiences', 'Teachers')->andReturn('Q');
+		$this->wpdb->shouldReceive('get_var')->once()->with('Q')->andReturn('7');
+		$this->assertSame(7, AudienceReader::find_id_by_name('Teachers'));
+
+		$this->wpdb->shouldReceive('prepare')->once()->andReturn('Q2');
+		$this->wpdb->shouldReceive('get_var')->once()->with('Q2')->andReturn(null);
+		$this->assertSame(0, AudienceReader::find_id_by_name('Nobody'));
+	}
 }

@@ -1,4 +1,4 @@
-// Coverage for assets/js/ffc-audience.js — the window.FFCAudience
+// Coverage for assets/js/ffc-audience.js — the window.FFC.Audience
 // singleton (canonical core-helpers suite; absorbed the former
 // audience-core-helpers.test.js, whose cases were a strict subset). Two parts:
 //
@@ -29,13 +29,13 @@ beforeAll(() => {
 		locale: 'pt_BR',
 		strings: { booking: 'booking', bookings: 'bookings', environmentLabel: 'Environment' },
 	};
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-audience.js');
 	// The dialog's own behaviour (#2008) lives in the booking-form module;
 	// the handlers bound here call into it.
 	loadScript('assets/js/ffc-audience-booking-form.js');
-	api = window.FFCAudience;
+	api = window.FFC.Audience;
 });
 
 beforeEach(() => {
@@ -54,7 +54,7 @@ afterEach(() => {
 // Pure leaf helpers
 // ----------------------------------------------------------------------
 
-describe('FFCAudience helpers — date / time / pad', () => {
+describe('FFC.Audience helpers — date / time / pad', () => {
 	it('pad adds a leading zero below 10 only', () => {
 		expect(api.pad(5)).toBe('05');
 		expect(api.pad(12)).toBe('12');
@@ -74,8 +74,8 @@ describe('FFCAudience helpers — date / time / pad', () => {
 
 	it('timesOn reads a span day from day_times and falls back to the stored hours (#1946)', () => {
 		const span = { start_time: '14:00:00', end_time: '10:00:00', day_times: { '2030-01-16': { start_time: '00:00', end_time: '23:59' } } };
-		expect(window.FFCAudience.timesOn(span, '2030-01-16')).toEqual({ start_time: '00:00', end_time: '23:59' });
-		expect(window.FFCAudience.timesOn({ start_time: '09:00', end_time: '10:00' }, '2030-01-16')).toEqual({ start_time: '09:00', end_time: '10:00' });
+		expect(window.FFC.Audience.timesOn(span, '2030-01-16')).toEqual({ start_time: '00:00', end_time: '23:59' });
+		expect(window.FFC.Audience.timesOn({ start_time: '09:00', end_time: '10:00' }, '2030-01-16')).toEqual({ start_time: '09:00', end_time: '10:00' });
 	});
 
 	it('formatTime trims to HH:MM and tolerates empty', () => {
@@ -84,7 +84,7 @@ describe('FFCAudience helpers — date / time / pad', () => {
 	});
 });
 
-describe('FFCAudience helpers — escapeHtml', () => {
+describe('FFC.Audience helpers — escapeHtml', () => {
 	it('escapes the five entities', () => {
 		expect(api.escapeHtml('<a href="x">&\'')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#39;');
 	});
@@ -95,7 +95,7 @@ describe('FFCAudience helpers — escapeHtml', () => {
 	});
 });
 
-describe('FFCAudience helpers — booking label', () => {
+describe('FFC.Audience helpers — booking label', () => {
 	it('prefers the schedule-level custom label', () => {
 		api.state.config = { schedules: [{ bookingLabelSingular: 'Aula', bookingLabelPlural: 'Aulas' }] };
 		expect(api.getBookingLabel('singular')).toBe('Aula');
@@ -109,7 +109,7 @@ describe('FFCAudience helpers — booking label', () => {
 	});
 });
 
-describe('FFCAudience helpers — audience tree', () => {
+describe('FFC.Audience helpers — audience tree', () => {
 	const tree = [
 		{ id: 1, name: 'Parent', children: [
 			{ id: 11, name: 'Child A', children: [{ id: 111, name: 'Grand' }] },
@@ -151,7 +151,7 @@ describe('FFCAudience helpers — audience tree', () => {
 	});
 });
 
-describe('FFCAudience helpers — environment colour / label', () => {
+describe('FFC.Audience helpers — environment colour / label', () => {
 	beforeEach(() => {
 		api.state.config = { schedules: [
 			{ environmentLabel: 'Sala', environments: [
@@ -173,7 +173,7 @@ describe('FFCAudience helpers — environment colour / label', () => {
 	});
 });
 
-describe('FFCAudience helpers — closeModals + trapFocus', () => {
+describe('FFC.Audience helpers — closeModals + trapFocus', () => {
 	it('closeModals hides both modals and restores focus to the trigger', () => {
 		document.body.innerHTML = `
 			<button id="trigger">open</button>
@@ -203,7 +203,7 @@ describe('FFCAudience helpers — closeModals + trapFocus', () => {
 // bindEvents() handler bodies — driven on a full fixture after init().
 // ----------------------------------------------------------------------
 
-describe('FFCAudience bindEvents — handler bodies', () => {
+describe('FFC.Audience bindEvents — handler bodies', () => {
 	// A second namespace boot is not possible (the IIFE only registers
 	// once), so we re-create the singleton's bindEvents wiring by calling
 	// init() against a fresh fixture each time. The calendar/bookings/

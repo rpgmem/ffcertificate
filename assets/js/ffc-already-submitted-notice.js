@@ -100,7 +100,7 @@
 			return;
 		}
 
-		var cfg = window.ffc_already_submitted || {};
+		var cfg = window.ffcAlreadySubmitted || {};
 		var s   = cfg.strings || {};
 		var title    = s.title    || 'You may have already submitted this form';
 		var body     = s.body     || 'We detected a previous submission from this device. If you lost your certificate, just fill in your CPF and submit — the system recognises it and returns the existing certificate.';

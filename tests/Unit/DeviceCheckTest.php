@@ -63,8 +63,8 @@ class DeviceCheckTest extends TestCase {
 
 		// Grouped by subject, the PDF last (#2062).
 		preg_match_all( '/data-ffc-check="([a-z]+)"/', $html, $rows );
-		$this->assertSame( array( 'secure', 'connection', 'server', 'browser', 'cookies', 'storage', 'captcha', 'device', 'clock', 'locale', 'location', 'screen', 'theme', 'pdf' ), $rows[1] );
-		$this->assertSame( 14, substr_count( $html, 'class="ffc-device-check-result"' ) );
+		$this->assertSame( array( 'secure', 'connection', 'server', 'browser', 'mode', 'cookies', 'storage', 'captcha', 'device', 'clock', 'locale', 'location', 'screen', 'theme', 'pdf' ), $rows[1] );
+		$this->assertSame( 15, substr_count( $html, 'class="ffc-device-check-result"' ) );
 		$this->assertStringContainsString( '<noscript><div class="ffc-notice ffc-notice-warning"', $html );
 		// The notice a stopped script cannot show sits in the page, for the
 		// stylesheet to reveal, and the verdict has its box (#2062).
@@ -105,7 +105,7 @@ class DeviceCheckTest extends TestCase {
 		$this->assertSame(
 			array(
 				'network'     => array( 'secure', 'connection', 'server' ),
-				'browser'     => array( 'browser', 'cookies', 'storage' ),
+				'browser'     => array( 'browser', 'mode', 'cookies', 'storage' ),
 				'protections' => array( 'captcha', 'device' ),
 				'device'      => array( 'clock', 'locale', 'location' ),
 				'display'     => array( 'screen', 'theme' ),
@@ -123,6 +123,17 @@ class DeviceCheckTest extends TestCase {
 
 	public function test_render_without_a_back_address_prints_no_back_link(): void {
 		$this->assertStringNotContainsString( 'ffc-device-check-back', DeviceCheck::render() );
+	}
+
+	// Inside Site PWA's app the frame's own Back returns to Preferences, and
+	// the link would leave the app for the site's theme (#2958).
+	public function test_the_back_link_is_dropped_inside_the_app_only(): void {
+		$page = 'https://example.com/valid/';
+
+		$this->assertSame( '', DeviceCheck::back_url( $page, DeviceCheckTestActiveFrame::class ) );
+		$this->assertSame( $page, DeviceCheck::back_url( $page, DeviceCheckTestIdleFrame::class ), 'a site page keeps it' );
+		$this->assertSame( $page, DeviceCheck::back_url( $page, 'No\\Such\\Frame' ), 'without Site PWA it stays' );
+		$this->assertSame( $page, DeviceCheck::back_url( $page ), 'the default names Site PWA, absent here' );
 	}
 
 	public function test_strings_carry_every_key_the_script_reads(): void {
@@ -226,5 +237,23 @@ class DeviceCheckTest extends TestCase {
 			DeviceCheck::enqueue_assets();
 			$this->assertSame( array( 'ffc-core', 'ffc-preflight', 'ffc-altcha' ), $scripts['ffc-device-check'], $mode );
 		}
+	}
+}
+
+/**
+ * A Site PWA frame answering that the request is an app screen.
+ */
+class DeviceCheckTestActiveFrame {
+	public static function active(): bool {
+		return true;
+	}
+}
+
+/**
+ * A Site PWA frame answering that the request is a site page.
+ */
+class DeviceCheckTestIdleFrame {
+	public static function active(): bool {
+		return false;
 	}
 }

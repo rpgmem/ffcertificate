@@ -7,6 +7,7 @@ use FreeFormCertificate\Tests\Support\FakeCredentials;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Audience\AudienceAdminAttendance;
+use FreeFormCertificate\Audience\AudienceAttendanceRoster;
 use FreeFormCertificate\Audience\AudienceAttendanceAjax;
 use FreeFormCertificate\Audience\AudienceAttendanceExportSource;
 use FreeFormCertificate\Audience\AudienceFormInviteScanner;
@@ -63,6 +64,13 @@ class AudienceAdminAttendanceTest extends TestCase {
 	/** @var list<array<string, string>> Stored invitation rows. */
 	private array $invited = array();
 
+	/**
+	 * Terminal rows the double hands back (#2748).
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $terminals = array();
+
 	/** @var list<array<string, string>> Stored submissions answering the form. */
 	private array $answers = array();
 
@@ -112,6 +120,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->attendance   = array();
 		$this->windows      = array();
 		$this->invited      = array();
+		$this->terminals    = array();
 		$this->answers      = array();
 		$this->locations    = array();
 		$this->pages        = array( '' );
@@ -126,6 +135,9 @@ class AudienceAdminAttendanceTest extends TestCase {
 		Functions\when( 'esc_attr__' )->returnArg();
 		Functions\when( 'esc_url' )->returnArg();
 		Functions\when( 'esc_html_e' )->alias( static function ( $t ) { echo $t; } );
+		Functions\when( '_x' )->returnArg();
+		Functions\when( 'number_format_i18n' )->alias( static fn( $n ) => (string) $n );
+		Functions\when( '_n' )->alias( static fn( $single, $plural, $n ) => 1 === (int) $n ? $single : $plural );
 		Functions\when( 'wp_kses_post' )->returnArg();
 		Functions\when( 'wp_strip_all_tags' )->alias( 'strip_tags' );
 		Functions\when( 'sanitize_text_field' )->returnArg();
@@ -289,8 +301,11 @@ class AudienceAdminAttendanceTest extends TestCase {
 						$this->attendance
 					);
 				}
-				if ( preg_match( '/^SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND attendance_date = (\S+) ORDER BY/', $q, $m ) ) {
+				if ( preg_match( '/^SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND attendance_date = (\S+) ORDER BY/', $q, $m ) ) {
 					return array_values( array_filter( $this->attendance, static fn( $l ) => $l['attendance_date'] === $m[1] ) );
+				}
+				if ( 0 === strpos( $q, 'SELECT * FROM wp_ffc_audience_terminals WHERE revoked_at IS NULL' ) ) {
+					return $this->terminals;
 				}
 				if ( 'SELECT user_id, sent_at, send_count FROM wp_ffc_audience_form_invites WHERE booking_id = 5' === $q ) {
 					return $this->invited;
@@ -306,7 +321,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 				if ( 'SELECT user_id FROM wp_ffc_audience_booking_users WHERE booking_id = 5' === $q ) {
 					return array_map( 'strval', $this->participants );
 				}
-				if ( preg_match( '/^SELECT attendance_date FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND user_id = (\d+) ORDER BY/', $q, $m ) ) {
+				if ( preg_match( '/^SELECT attendance_date FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND user_id = (\d+) AND \(checkout_due = 0 OR checked_out_at IS NOT NULL\) ORDER BY/', $q, $m ) ) {
 					$days = array();
 					foreach ( $this->attendance as $line ) {
 						if ( (int) $line['user_id'] === (int) $m[1] ) {
@@ -330,6 +345,10 @@ class AudienceAdminAttendanceTest extends TestCase {
 						}
 					}
 					return 0;
+				}
+				if ( 0 === strpos( $q, 'UPDATE wp_ffc_audience_attendance SET checked_out_at = ' ) ) {
+					$this->writes[] = array( 'query', 'wp_ffc_audience_attendance', $q );
+					return 1;
 				}
 				if ( 0 === strpos( $q, 'INSERT IGNORE INTO wp_ffc_audience_attendance ' ) || 0 === strpos( $q, 'INSERT INTO wp_ffc_audience_form_invites ' ) ) {
 					$this->writes[] = array( 'query', strtok( substr( $q, strpos( $q, 'INTO ' ) + 5 ), ' ' ), $q );
@@ -421,7 +440,9 @@ class AudienceAdminAttendanceTest extends TestCase {
 		);
 		$this->locations = array( array( 'id' => 'loc_a' ) );
 
-		$this->assertSame( 'opened', $this->page()->perform( 'open', $this->booking(), self::TODAY, self::NOW ) );
+		// At the booking's 09:00 start, the moment its window opens.
+		$at = self::utc( '2027-03-01 09:00' );
+		$this->assertSame( 'opened', $this->page()->perform( 'open', $this->booking(), self::TODAY, $at ) );
 
 		$this->assertSame(
 			array(
@@ -432,7 +453,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 						'booking_id'         => 5,
 						'window_date'        => self::TODAY,
 						'rotation_seconds'   => 300,
-						'opened_at'          => self::NOW,
+						'opened_at'          => $at,
 						// 30 minutes after the booking's 12:00 end, today.
 						'closes_at'          => self::utc( '2027-03-01 12:30' ),
 						'opened_by'          => 3,
@@ -487,6 +508,118 @@ class AudienceAdminAttendanceTest extends TestCase {
 
 		$this->assertCount( 1, $this->writes );
 		$this->assertStringEndsWith( 'VALUES (5, 7, ' . self::TODAY . ', ' . self::NOW . ', manual, 3)', $this->writes[0][2] );
+	}
+
+	// An event that requires a check-out (#2974).
+	private function requiring_check_out( array $more = array() ): object {
+		return $this->booking(
+			$more + array(
+				'checkout_required' => '1',
+				'checkout_rule'     => 'stay',
+				'checkout_min_stay' => '60',
+			)
+		);
+	}
+
+	public function test_a_check_in_by_hand_waits_on_its_check_out(): void {
+		$_POST = array( 'mark_user' => '7' );
+
+		$this->assertSame( 'marked', $this->page()->perform( 'mark', $this->requiring_check_out(), self::TODAY, self::NOW ) );
+
+		$this->assertStringEndsWith( 'VALUES (5, 7, ' . self::TODAY . ', ' . self::NOW . ', manual, 3, 1)', $this->writes[0][2] );
+	}
+
+	public function test_a_check_out_by_hand_is_recorded_at_the_time_given_by_the_operator(): void {
+		$_POST = array(
+			'checkout_user' => '7',
+			'checkout_time' => '11:30',
+		);
+
+		$this->assertSame( 'checked_out', $this->page()->perform( 'checkout', $this->requiring_check_out(), self::TODAY, self::NOW ) );
+		$this->assertCount( 1, $this->writes );
+		$this->assertStringContainsString( 'SET checked_out_at = ' . self::utc( self::TODAY . ' 11:30' ) . ', checkout_method = manual, checkout_by = NULLIF(3, 0)', $this->writes[0][2] );
+
+		$_POST['checkout_time'] = '25:00';
+		$this->assertSame( 'checkout_time_invalid', $this->page()->perform( 'checkout', $this->requiring_check_out(), self::TODAY, self::NOW ) );
+		$this->assertCount( 1, $this->writes, 'a time that is not a time records nothing' );
+		$this->assertSame( 'error', AudienceAdminAttendance::messages()['checkout_time_invalid'][1] );
+	}
+
+	public function test_closing_records_the_pending_check_outs_that_meet_the_stay(): void {
+		$this->windows    = array(
+			array(
+				'id'               => '11',
+				'booking_id'       => '5',
+				'window_date'      => self::TODAY,
+				'rotation_seconds' => '60',
+				'opened_at'        => (string) ( self::NOW - 7200 ),
+				'opened_by'        => '3',
+				'closes_at'        => (string) ( self::NOW + 3600 ),
+				'closed_at'        => null,
+				'closed_by'        => null,
+			),
+		);
+		$at               = self::utc( self::TODAY . ' 11:00' );
+		$this->attendance = array(
+			// In for two hours: the stay is met at 11:00.
+			array( 'user_id' => 7, 'attendance_date' => self::TODAY, 'checked_at' => $at - 7200, 'method' => 'terminal', 'checkout_due' => '1', 'checked_out_at' => null ),
+			// In ten minutes before: still short.
+			array( 'user_id' => 8, 'attendance_date' => self::TODAY, 'checked_at' => $at - 600, 'method' => 'terminal', 'checkout_due' => '1', 'checked_out_at' => null ),
+		);
+		$_POST = array(
+			'checkout_pending' => '1',
+			'checkout_time'    => '11:00',
+		);
+
+		$this->assertSame( 'closed_checkout_partial', $this->page()->perform( 'close', $this->requiring_check_out(), self::TODAY, self::NOW ) );
+
+		$checkouts = array_values( array_filter( $this->writes, static fn( $w ) => 'wp_ffc_audience_attendance' === $w[1] ) );
+		$this->assertCount( 1, $checkouts, 'only the stay that was met' );
+		$this->assertStringContainsString( 'user_id = 7', $checkouts[0][2] );
+		$this->assertSame( 'warning', AudienceAdminAttendance::messages()['closed_checkout_partial'][1] );
+	}
+
+	public function test_the_list_shows_a_pending_check_out_and_offers_to_record_it(): void {
+		$this->booking_row = $this->requiring_check_out();
+		$this->attendance  = array(
+			array( 'user_id' => 7, 'attendance_date' => self::TODAY, 'checked_at' => self::NOW, 'method' => 'terminal', 'checkout_due' => '1', 'checked_out_at' => null ),
+		);
+		$_GET = array( 'booking_id' => '5' );
+
+		ob_start();
+		$this->page()->render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'Check-out pending', $html );
+		$this->assertContains( 'Register check-out', self::button_labels( $html ) );
+		$this->assertMatchesRegularExpression( '/<input type="time" id="ffc-checkout-time" name="checkout_time"/', $html );
+	}
+
+	public function test_saving_the_check_in_tab_stores_the_check_out_rule(): void {
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		$_POST      = array(
+			'checkin_opens'         => '09:00',
+			'checkin_closes'        => '12:30',
+			'checkout_required'     => '1',
+			'checkout_rule'         => 'window',
+			'checkout_min_stay'     => '',
+			'checkout_opens_before' => '15',
+			'checkout_closes_after' => '9999',
+		);
+
+		$this->assertSame( 'checkin_saved', $this->page()->perform( 'checkin', $this->booking(), self::TODAY, self::NOW ) );
+
+		$this->assertSame(
+			array(
+				'checkout_required'     => 1,
+				'checkout_rule'         => 'window',
+				'checkout_min_stay'     => 60,
+				'checkout_opens_before' => 15,
+				'checkout_closes_after' => 1440,
+			),
+			$this->writes_to( 'wp_ffc_audience_bookings' )[1][2],
+			'an emptied number keeps the stored one; a wild one is bounded'
+		);
 	}
 
 	public function test_mark_refuses_a_stranger_and_a_future_day(): void {
@@ -794,6 +927,9 @@ class AudienceAdminAttendanceTest extends TestCase {
 	}
 
 	public function test_the_screen_lists_invitations_once_a_form_applies(): void {
+		// The Check-in tab asks whether the linked form makes an account
+		// (#2968): this one has no fields, so its sign-up switch is locked.
+		Functions\when( 'get_post_meta' )->justReturn( '' );
 		$this->roster_present_for_7();
 		$_GET              = array( 'booking_id' => '5' );
 		$this->booking_row = $this->booking_with_form( array( 'post_event_window_days' => '7' ) );
@@ -816,6 +952,9 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$html = (string) ob_get_clean();
 
 		$this->assertStringContainsString( 'ffc-attendance-invites', $html );
+		// The form has no CPF/RF or e-mail field, so on-site sign-up is locked with the reason (#2968).
+		$this->assertMatchesRegularExpression( '/id="ffc-checkin-join"[^>]*disabled/', $html );
+		$this->assertStringContainsString( 'needs a CPF/RF field and an e-mail field', $html );
 		$this->assertStringContainsString( 'id="ffc-attendance-rule-summary"', $html );
 		$this->assertStringContainsString( 'id="ffc-attendance-post-event-status"', $html );
 		$this->assertStringContainsString( '<div id="ffc-post-event-no-page" class="notice notice-warning inline ffc-post-event-no-page" data-ffc-fragment-hide-empty>', $html, 'No page embeds the form, so the warning shows.' );
@@ -983,7 +1122,8 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertLessThan( strpos( $html, 'ffc-attendance-summary' ), strpos( $html, 'ffc-vtabs__panels' ), 'The summary sits after the tabs.' );
 		$this->assertStringContainsString( 'id="ffc-attendance-summary-rule"', $html );
 		$this->assertStringContainsString( 'id="ffc-attendance-summary-post-event"', $html );
-		$this->assertSame( 2, substr_count( $html, 'class="ffc-attendance-present"' ), 'The count shows in the tab and in the summary, so the poll updates both.' );
+		$this->assertSame( 3, substr_count( $html, 'class="ffc-attendance-present"' ), 'The count shows in the tab, in the Check-in side column and in the summary, so the poll updates all three.' );
+		$this->assertMatchesRegularExpression( '/class="card ffc-attendance-summary" data-ffc-vtab-only="participants rule post-event"/', $html, 'The summary belongs to every tab but Check-in.' );
 
 		$_GET['tab'] = AudienceAdminAttendance::TAB_CHECKIN;
 		ob_start();
@@ -1009,4 +1149,253 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$booking->status = 'cancelled';
 		$this->assertSame( 'None: the booking is cancelled', AudienceAdminAttendance::checkin_state( $booking, '2020-03-02', '2020-03-02', null, 0 ) );
 	}
+
+	/**
+	 * One active terminal row as the table stores it (#2748).
+	 *
+	 * @param array<string, mixed> $override Columns to change.
+	 * @return array<string, mixed>
+	 */
+	private function terminal_row( array $override = array() ): array {
+		return array_merge(
+			array(
+				'id'           => '21',
+				'token_hash'   => 'h',
+				'device_hash'  => 'd',
+				'label'        => 'Entrance A',
+				'bookings'     => '[5]',
+				'removed'      => '',
+				'paired_by'    => '3',
+				'paired_at'    => (string) ( self::NOW - 600 ),
+				'expires_at'   => (string) ( self::NOW + 3600 ),
+				'last_seen_at' => (string) ( self::NOW - 30 ),
+				'queued'       => '0',
+				'readings'     => '4',
+				'revoked_at'   => null,
+				'revoked_by'   => null,
+			),
+			$override
+		);
+	}
+
+	/**
+	 * Render the Check-in tab.
+	 *
+	 * @return string
+	 */
+	private function checkin_tab(): string {
+		$_GET = array(
+			'booking_id' => '5',
+			'tab'        => AudienceAdminAttendance::TAB_CHECKIN,
+		);
+		ob_start();
+		$this->page()->render_page();
+		return (string) ob_get_clean();
+	}
+
+	public function test_the_check_in_tab_holds_who_the_paths_the_terminals_and_the_count_by_path(): void {
+		$this->caps       = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		$this->attendance = array(
+			array( 'user_id' => 7, 'attendance_date' => self::TODAY, 'checked_at' => self::NOW, 'method' => 'qr' ),
+			array( 'user_id' => 8, 'attendance_date' => self::TODAY, 'checked_at' => self::NOW, 'method' => 'terminal' ),
+		);
+		$this->terminals  = array( $this->terminal_row(), $this->terminal_row( array( 'id' => '22', 'label' => 'Entrance B', 'queued' => '3' ) ) );
+
+		$html = $this->checkin_tab();
+
+		$this->assertMatchesRegularExpression( '/<input\b[^>]*name="checkin_open"[^>]*value="0"[^>]*checked/', $html, 'Enrolled only is the default.' );
+		// One form, saved by the side column's button (#2782), not on change.
+		$this->assertMatchesRegularExpression( '/<form method="post" id="ffc-checkin-form"[^>]*>.*name="ffc_attendance_action" value="checkin"/s', $html );
+		foreach ( array( 'checkin_open', 'checkin_qr', 'checkin_terminal' ) as $name ) {
+			$this->assertDoesNotMatchRegularExpression( '/<input\b[^>]*name="' . $name . '"[^>]*data-ffc-autosave-record/', $html, $name . ' waits for Save.' );
+		}
+		$this->assertMatchesRegularExpression( '/<input type="time" id="ffc-checkin-opens" name="checkin_opens" required form="ffc-checkin-form" value="09:00">/', $html, 'The window opens at the start by default.' );
+		$this->assertMatchesRegularExpression( '/<input type="time" id="ffc-checkin-closes" name="checkin_closes" required form="ffc-checkin-form" value="12:30">/', $html, 'And closes 30 minutes after the end.' );
+		$this->assertMatchesRegularExpression( '/<div class="card ffc-checkin-save" data-ffc-vtab-only="checkin"><button type="submit"[^>]*form="ffc-checkin-form">Save changes<\/button>/', $html );
+		$this->assertStringContainsString( '2 of 3 allowed in this event', $html );
+		$this->assertStringContainsString( 'Entrance A', $html );
+		$this->assertStringNotContainsString( 'Pair terminal', $html, 'a terminal is paired on the terminal itself (#2900)' );
+		$this->assertStringContainsString( '3 waiting to be sent', $html );
+		$this->assertStringContainsString( '1 terminal has not sent its readings yet (Entrance B, seen at', $html );
+		$this->assertMatchesRegularExpression( '/Projected QR code<\/dt><dd class="ffc-facts__value">1</', $html );
+		$this->assertMatchesRegularExpression( '/Terminal<\/dt><dd class="ffc-facts__value">1</', $html );
+		$this->assertMatchesRegularExpression( '/By hand<\/dt><dd class="ffc-facts__value">0</', $html );
+		$this->assertStringContainsString( 'Room 3 · 2027-03-01 · 09:00–12:00 · 2 expected', $html, 'The line under the name says where, when and how many.' );
+		$this->assertStringContainsString( 'name="rotation_seconds"', $html, 'The projected QR code takes its rotation when it opens.' );
+	}
+
+	public function test_without_the_projected_code_the_window_opens_for_terminals_only(): void {
+		$this->booking_row = $this->booking( array( 'checkin_qr' => '0' ) );
+
+		$html = $this->checkin_tab();
+
+		$this->assertStringNotContainsString( 'name="rotation_seconds"', $html );
+		$this->assertStringContainsString( 'The projected QR code is off for this event.', $html );
+		$this->assertContains( 'Open check-in', self::button_labels( $html ) );
+		$this->assertSame( 'opened_terminal', $this->page()->perform( 'open', $this->booking_row, self::TODAY, self::utc( '2027-03-01 09:00' ) ) );
+		$this->assertCount( 1, $this->writes_to( 'wp_ffc_audience_checkin_windows' ), 'The window opens for the terminals.' );
+	}
+
+	public function test_with_both_paths_off_nothing_opens(): void {
+		$this->booking_row = $this->booking(
+			array(
+				'checkin_qr'       => '0',
+				'checkin_terminal' => '0',
+			)
+		);
+
+		$html = $this->checkin_tab();
+
+		$this->assertStringContainsString( 'This event takes no check-in: both paths are off.', $html );
+		$this->assertStringNotContainsString( 'value="open"', $html );
+		$this->assertStringNotContainsString( 'allowed in this event', $html, 'No terminal section while the terminal path is off.' );
+		$this->assertSame( 'no_path', $this->page()->perform( 'open', $this->booking_row, self::TODAY, self::NOW ) );
+		$this->assertSame( array(), $this->writes, 'No window is opened.' );
+		$this->assertSame( 'error', AudienceAdminAttendance::messages()['no_path'][1] );
+	}
+
+	public function test_save_stores_who_the_paths_and_the_window_as_distances_from_the_hours(): void {
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		$_POST      = array(
+			'checkin_open'   => '1',
+			'checkin_qr'     => '1',
+			'checkin_opens'  => '08:30',
+			'checkin_closes' => '13:00',
+		);
+
+		$this->assertSame( 'checkin_saved', $this->page()->perform( 'checkin', $this->booking(), self::TODAY, self::NOW ) );
+
+		$update = $this->writes_to( 'wp_ffc_audience_bookings' );
+		$this->assertCount( 2, $update, 'the paths, then the check-out rule (#2974)' );
+		$this->assertSame(
+			array(
+				'checkin_open'         => 1,
+				'checkin_qr'           => 1,
+				'checkin_terminal'     => 0,
+				'checkin_join'         => 0,
+				// 30 minutes before the 09:00 start, an hour after the 12:00 end.
+				'checkin_opens_before' => 30,
+				'checkin_closes_after' => 60,
+			),
+			$update[0][2]
+		);
+		$this->assertSame(
+			array(
+				'checkout_required'     => 0,
+				'checkout_rule'         => 'stay',
+				'checkout_min_stay'     => 60,
+				'checkout_opens_before' => 30,
+				'checkout_closes_after' => 60,
+			),
+			$update[1][2],
+			'no check-out posted: off, with the stored (default) minutes'
+		);
+		$this->assertSame( AudienceAdminAttendance::TAB_CHECKIN, AudienceAdminAttendance::tab_for( 'checkin' ) );
+	}
+
+	public function test_save_keeps_the_default_window_as_null_so_the_event_follows_it(): void {
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		$_POST      = array(
+			'checkin_open'     => '0',
+			'checkin_terminal' => '1',
+			'checkin_opens'    => '09:00',
+			'checkin_closes'   => '12:30',
+		);
+
+		$this->assertSame( 'checkin_saved', $this->page()->perform( 'checkin', $this->booking(), self::TODAY, self::NOW ) );
+
+		$row = $this->writes_to( 'wp_ffc_audience_bookings' )[0][2];
+		$this->assertNull( $row['checkin_opens_before'] );
+		$this->assertNull( $row['checkin_closes_after'] );
+		$this->assertSame( 0, $row['checkin_qr'] );
+	}
+
+	public function test_save_refuses_a_window_too_far_from_the_hours_and_needs_the_manage_capability(): void {
+		$_POST = array(
+			'checkin_opens'  => '08:00',
+			'checkin_closes' => '12:30',
+		);
+		$this->assertSame( 'denied', $this->page()->perform( 'checkin', $this->booking(), self::TODAY, self::NOW ), 'Running check-in is not changing it.' );
+
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		foreach ( array( array( '', '12:30' ), array( '9h', '12:30' ), array( '25:00', '12:30' ) ) as $times ) {
+			$_POST = array(
+				'checkin_opens'  => $times[0],
+				'checkin_closes' => $times[1],
+			);
+			$this->assertSame( 'window_invalid', $this->page()->perform( 'checkin', $this->booking(), self::TODAY, self::NOW ), implode( ' / ', $times ) );
+		}
+		$this->assertSame( array(), $this->writes, 'Nothing is stored.' );
+		$this->assertSame( 'error', AudienceAdminAttendance::messages()['window_invalid'][1] );
+	}
+
+	public function test_window_offsets_read_a_closing_time_earlier_than_the_opening_one_as_past_midnight(): void {
+		$booking = $this->booking();
+
+		$this->assertSame( array( 'opens_before' => 0, 'closes_after' => 30 ), AudienceAdminAttendance::window_offsets( $booking, self::TODAY, '09:00', '12:30' ) );
+		$this->assertSame( array( 'opens_before' => -15, 'closes_after' => -60 ), AudienceAdminAttendance::window_offsets( $booking, self::TODAY, '09:15', '11:00' ), 'Either end may sit inside the hours.' );
+		$this->assertNull( AudienceAdminAttendance::window_offsets( $booking, self::TODAY, '09:00', '01:00' ), 'Past midnight, 13 hours after the end, is too far.' );
+		$this->assertSame( array( 'opens_before' => -660, 'closes_after' => 540 ), AudienceAdminAttendance::window_offsets( $booking, self::TODAY, '20:00', '21:00' ), 'Eleven hours after the start is still inside the 12-hour bound.' );
+	}
+
+	public function test_open_waits_for_the_window_the_event_sets(): void {
+		$booking = $this->booking( array( 'checkin_opens_before' => '-30' ) );
+
+		$this->assertSame( 'too_early', $this->page()->perform( 'open', $booking, self::TODAY, self::utc( '2027-03-01 09:10' ) ) );
+		$this->assertSame( array(), $this->writes, 'No window is opened before its time.' );
+		$this->assertSame( 'opened', $this->page()->perform( 'open', $booking, self::TODAY, self::utc( '2027-03-01 09:30' ) ) );
+	}
+
+	public function test_the_poll_carries_no_code_while_the_projected_path_is_off(): void {
+		$this->windows = array(
+		array(
+			'id'                 => '9',
+			'booking_id'         => '5',
+			'window_date'        => self::TODAY,
+			'rotation_seconds'   => '60',
+			'opened_at'          => (string) ( self::NOW - 60 ),
+			'closes_at'          => (string) ( self::NOW + 600 ),
+			'closed_at'          => null,
+			'opened_by'          => '3',
+			'closed_by'          => null,
+			'geofence_locations' => '',
+		),
+		);
+
+		$state = AudienceAttendanceAjax::state( $this->booking( array( 'checkin_qr' => '0' ) ), self::TODAY, true, self::NOW );
+
+		$this->assertTrue( $state['open'], 'The window is open for the terminals.' );
+		$this->assertArrayNotHasKey( 'qr', $state );
+	}
+
+	public function test_someone_present_but_not_enrolled_is_listed_and_meets_no_rule(): void {
+		$this->attendance = array(
+			array( 'user_id' => 9, 'attendance_date' => self::TODAY, 'checked_at' => self::NOW, 'method' => 'terminal' ),
+		);
+
+		$roster = AudienceAttendanceRoster::for_day( $this->booking(), self::TODAY );
+		$guest  = array_values( array_filter( $roster['rows'], static fn( $r ) => 9 === $r['user_id'] ) )[0];
+		$ana    = array_values( array_filter( $roster['rows'], static fn( $r ) => 7 === $r['user_id'] ) )[0];
+
+		$this->assertFalse( $guest['enrolled'] );
+		$this->assertFalse( $guest['met'], 'Attendance without enrolment meets no rule.' );
+		$this->assertTrue( $ana['enrolled'] );
+
+		$_GET = array( 'booking_id' => '5' );
+		ob_start();
+		$this->page()->render_page();
+		$html = (string) ob_get_clean();
+		$this->assertMatchesRegularExpression( '/<tr data-user-id="9"><td>#9 <span class="description">\(not enrolled\)<\/span>/', $html );
+	}
+
+	public function test_attendance_by_path_counts_each_line_once(): void {
+		$this->attendance = array(
+			array( 'user_id' => 7, 'attendance_date' => self::TODAY, 'checked_at' => self::NOW, 'method' => 'manual' ),
+			array( 'user_id' => 8, 'attendance_date' => self::TODAY, 'checked_at' => self::NOW, 'method' => 'manual' ),
+			array( 'user_id' => 9, 'attendance_date' => '2027-03-03', 'checked_at' => self::NOW, 'method' => 'qr' ),
+		);
+
+		$this->assertSame( array( 'manual' => 2 ), AudienceAdminAttendance::attendance_by_path( 5, self::TODAY ) );
+	}
 }
+

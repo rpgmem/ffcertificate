@@ -73,7 +73,7 @@ final class RecruitmentReasonEditPage {
 				'error',
 				esc_html__( 'Reason not found.', 'ffcertificate' )
 			);
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label' => __( 'Back to Reasons', 'ffcertificate' ),
 					'icon'  => 'chevron-left',
@@ -88,7 +88,7 @@ final class RecruitmentReasonEditPage {
 			esc_html__( 'Edit reason — %s', 'ffcertificate' ),
 			esc_html( (string) $reason->label )
 		) . '</h1>';
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Back to Reasons', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -154,7 +154,7 @@ final class RecruitmentReasonEditPage {
 		foreach ( $applies_options as $key => $label ) {
 			$id_attr = 'ffc-reason-edit-applies-' . $key;
 			$checked = ! $is_applies_all && in_array( $key, $applies_to, true );
-			\FreeFormCertificate\Admin\AdminUI::render_toggle(
+			\FreeFormCertificate\Core\AdminUI::render_toggle(
 				array(
 					'name'    => 'applies_to[]',
 					'id'      => $id_attr,
@@ -178,7 +178,7 @@ final class RecruitmentReasonEditPage {
 		echo '<div class="card">';
 		echo '<h2 class="ffc-icon-save">' . esc_html__( 'Save', 'ffcertificate' ) . '</h2>';
 		// Outside the form it posts, so it names the form.
-		\FreeFormCertificate\Admin\AdminUI::render_save_button(
+		\FreeFormCertificate\Core\AdminUI::render_save_button(
 			__( 'Save reason', 'ffcertificate' ),
 			array(
 				'value' => __( 'Save reason', 'ffcertificate' ),

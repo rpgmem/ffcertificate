@@ -111,7 +111,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								</td>
 								<td>
 									<?php
-									\FreeFormCertificate\Admin\AdminUI::render_button(
+									\FreeFormCertificate\Core\AdminUI::render_button(
 										array(
 											'label'    => __( 'Delete', 'ffcertificate' ),
 											'category' => 'danger',
@@ -190,7 +190,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</td>
 						<td colspan="2">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label'    => __( 'Add location', 'ffcertificate' ),
 									'category' => 'create',
@@ -255,7 +255,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ip_api_enabled',
 								'checked' => (bool) $settings['ip_api_enabled'],
@@ -317,7 +317,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'ip_cache_enabled',
 								'checked' => (bool) $settings['ip_cache_enabled'],
@@ -473,7 +473,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						// through to blocking every failure (#1758). The per-case
 						// grid is the `custom` value, behind its own toggle; while
 						// it is on the scale does not apply, so it is disabled.
-						\FreeFormCertificate\Admin\AdminUI::render_steps(
+						\FreeFormCertificate\Core\AdminUI::render_steps(
 							array(
 								'name'         => 'gps_fallback_preset',
 								'id'           => 'ffc_gps_fallback_preset',
@@ -501,7 +501,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 						<p>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'gps_fallback_custom',
 									'id'      => 'ffc_gps_fallback_custom',
@@ -559,7 +559,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_steps(
+						\FreeFormCertificate\Core\AdminUI::render_steps(
 							array(
 								'name'         => 'api_fallback',
 								'id'           => 'ffc_api_fallback',
@@ -624,7 +624,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'admin_bypass_datetime',
 								'id'      => 'ffc_admin_bypass_datetime',
@@ -647,7 +647,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'admin_bypass_geo',
 								'id'      => 'ffc_admin_bypass_geo',
@@ -666,7 +666,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 
-		<?php \FreeFormCertificate\Admin\AdminUI::render_save_button( '', array( 'name' => 'ffc_save_geolocation' ) ); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_save_button( '', array( 'name' => 'ffc_save_geolocation' ) ); ?>
 	</form>
 
 	<!-- Information Box -->

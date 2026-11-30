@@ -60,11 +60,11 @@ function infoWithExtendEnd(overrides = {}) {
 }
 
 async function loadAndReady() {
-	if (! window.FFC) {
-		window.ffc_ajax = window.ffc_ajax || {
-			ajax_url: window.ffc_csv_download && window.ffc_csv_download.ajax_url,
+	if (! window.FFC || ! window.FFC.request) {
+		window.ffcAjax = window.ffcAjax || {
+			ajax_url: window.ffcCsvDownload && window.ffcCsvDownload.ajax_url,
 			nonce: '',
-			strings: (window.ffc_csv_download && window.ffc_csv_download.strings) || {},
+			strings: (window.ffcCsvDownload && window.ffcCsvDownload.strings) || {},
 		};
 		loadScript('assets/js/ffc-core.js');
 	}
@@ -89,7 +89,7 @@ async function reachInfoScreen(infoOverride) {
 }
 
 beforeEach(() => {
-	window.ffc_csv_download = {
+	window.ffcCsvDownload = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		min_display_ms: 1,
 		strings: {
@@ -409,7 +409,7 @@ describe('csv screen — the site clock (#2341)', () => {
 	it('reads the site wall time from the server clock, whatever the browser clock says', async () => {
 		mountContainer();
 		await loadAndReady();
-		const api = window.FFCCsv;
+		const api = window.FFC.Csv;
 		const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(INSTANT + 7 * 3600 * 1000);
 		// The browser runs seven hours ahead; the gap is kept at setClock.
 		api.setClock(CLOCK);
@@ -420,7 +420,7 @@ describe('csv screen — the site clock (#2341)', () => {
 	it('prints a wall time in the plugin\'s time format', async () => {
 		mountContainer();
 		await loadAndReady();
-		const api = window.FFCCsv;
+		const api = window.FFC.Csv;
 		api.setClock(Object.assign({}, CLOCK, { time_format: 'g:i a' }));
 		expect(api.formatTime('18:05')).toBe('6:05 pm');
 		expect(api.formatTime('00:30')).toBe('12:30 am');

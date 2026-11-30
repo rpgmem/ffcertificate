@@ -1,6 +1,6 @@
 // Sprint F1 — deep coverage for ffc-certificates-dashboard.js (218 LOC,
 // previously 31.19%). `certificates-dashboard.test.js` already covers
-// the three bail paths and the FFCCalendarCore instantiation smoke.
+// the three bail paths and the FFC.CalendarCore instantiation smoke.
 // This file drives the side-effect helpers that the calendar options
 // resolve to: fetchMonth (success / race / error), getDayContent,
 // getDayClasses (geofence / fallback / both / none), renderSideList
@@ -34,14 +34,15 @@ function mountFixture() {
 	`;
 }
 
-// Captured options from the FFCCalendarCore mock — every test reaches in
+// Captured options from the FFC.CalendarCore mock — every test reaches in
 // through this object to drive the IIFE's private helpers.
 let capturedOpts = null;
 let calendarRefreshSpy = null;
 
 function installCalendarMock() {
 	calendarRefreshSpy = vi.fn();
-	window.FFCCalendarCore = vi.fn(function (_container, opts) {
+	window.FFC = window.FFC || {};
+	window.FFC.CalendarCore = vi.fn(function (_container, opts) {
 		capturedOpts = opts;
 		return { refresh: calendarRefreshSpy };
 	});
@@ -65,9 +66,9 @@ beforeEach(async () => {
 			legendFallback: 'Publication date',
 		},
 	};
+	if (!window.FFC || !window.FFC.rest) { loadScript('assets/js/ffc-core.js'); }
 	installCalendarMock();
 	mountFixture();
-	if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
 	loadScript('assets/js/ffc-certificates-dashboard.js');
 	// jQuery 4 defers $(fn) to a microtask — wait for it so the calendar
 	// is instantiated before the test body runs.

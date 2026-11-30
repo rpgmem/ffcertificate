@@ -56,6 +56,11 @@ class UserProfileRepositoryTest extends TestCase {
 		return new UserProfileRepository();
 	}
 
+	public function test_get_profiles_table_names_the_profiles_table(): void {
+		// A caller probes it before reading (#3047).
+		$this->assertSame( 'wp_ffc_user_profiles', UserProfileRepository::get_profiles_table() );
+	}
+
 	public function test_find_by_user_id_returns_row_when_present(): void {
 		$row = array( 'id' => '1', 'user_id' => '7', 'display_name' => 'Alice' );
 		$this->wpdb->shouldReceive( 'get_row' )->once()->andReturn( $row );

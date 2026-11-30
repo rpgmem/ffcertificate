@@ -349,7 +349,7 @@ class AudienceFormInviteResolverTest extends TestCase {
 	public function test_registering_hooks_the_filter_the_form_fires(): void {
 		AudienceFormInviteResolver::register();
 
-		$this->assertNotFalse( has_filter( 'ffcertificate_form_invite', array( AudienceFormInviteResolver::class, 'filter' ) ) );
+		$this->assertNotFalse( has_filter( 'ffc_form_invite', array( AudienceFormInviteResolver::class, 'filter' ) ) );
 		$this->assertSame( \FreeFormCertificate\Frontend\FormInvite::FILTER, AudienceFormInviteResolver::FILTER, 'The two modules name one hook.' );
 	}
 }

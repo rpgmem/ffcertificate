@@ -143,7 +143,7 @@ final class SettingsDefaultsTest extends TestCase {
 			'\\$settings->get_option',
 		);
 
-		if ( strpos( $path, '/settings/class-ffc-settings-reader.php' ) !== false ) {
+		if ( strpos( $path, '/core/class-ffc-settings-reader.php' ) !== false ) {
 			$forms[] = 'self::get(?:_int|_bool|_string|_array)?';
 		}
 
@@ -524,12 +524,12 @@ final class SettingsDefaultsTest extends TestCase {
 		$this->assertSame( $recount, self::scannable_files(), 'The read scan does not walk the files a second traversal finds.' );
 
 		// And each read form must still yield a key no file declares.
-		$reader = self::root() . '/includes/settings/class-ffc-settings-reader.php';
+		$reader = self::root() . '/includes/core/class-ffc-settings-reader.php';
 		$other  = self::root() . '/includes/admin/class-ffc-x.php';
 		foreach (
 			array(
 				array( $other, "SettingsReader::get( 'canary_key', '' )" ),
-				array( $other, "\\FreeFormCertificate\\Settings\\SettingsReader::get_int( 'canary_key' )" ),
+				array( $other, "\\FreeFormCertificate\\Core\\SettingsReader::get_int( 'canary_key' )" ),
 				array( $other, "\$this->get_option( 'canary_key' )" ),
 				array( $other, "\$ffcertificate_get_option( 'canary_key', 'x' )" ),
 				array( $other, "\$settings->get_option( 'canary_key' )" ),

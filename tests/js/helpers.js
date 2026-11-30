@@ -1,5 +1,5 @@
 // Test helper — load an IIFE-wrapped jQuery script from `assets/js/` into
-// the current jsdom window so its globals (`window.FFCGeofence`, etc.)
+// the current jsdom window so its globals (`window.FFC.Geofence`, etc.)
 // become available for the test to call.
 //
 // Strategy: read the file as text and evaluate it via `vm.runInThisContext`

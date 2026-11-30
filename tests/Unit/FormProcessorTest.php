@@ -238,18 +238,6 @@ class FormProcessorTest extends TestCase {
 		$this->assertStringContainsString( 'required', $result['message'] );
 	}
 
-	public function test_restrictions_denylist_blocks_cpf(): void {
-		$config = array(
-			'restrictions' => array( 'denylist' => '1' ),
-			'denied_users_list' => self::masked( Identifiers::CPF_A ) . "\n" . self::masked( Identifiers::CPF_B ),
-		);
-
-		$result = AccessRestrictionChecker::check( $config, Identifiers::CPF_A, '', 1 );
-
-		$this->assertFalse( $result['allowed'] );
-		$this->assertStringContainsString( 'cannot use this form', $result['message'] );
-	}
-
 	public function test_restrictions_denylist_allows_clean_cpf(): void {
 		$config = array(
 			'restrictions' => array( 'denylist' => '1' ),

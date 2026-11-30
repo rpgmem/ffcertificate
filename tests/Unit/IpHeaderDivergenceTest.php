@@ -44,7 +44,7 @@ class IpHeaderDivergenceTest extends TestCase {
 
 	public function test_init_listens_to_the_resolver(): void {
 		IpHeaderDivergence::init();
-		$this->assertNotFalse( has_action( 'ffcertificate_ip_header_disagrees', array( IpHeaderDivergence::class, 'record' ) ) );
+		$this->assertNotFalse( has_action( 'ffc_ip_header_disagrees', array( IpHeaderDivergence::class, 'record' ) ) );
 	}
 
 	public function test_nothing_counted_reads_as_no_tally(): void {

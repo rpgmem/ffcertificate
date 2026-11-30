@@ -3,7 +3,7 @@
 // A plain-DOM IIFE that fills the Encryption Key Health card's read-only
 // input with a `define( 'FFC_ENCRYPTION_KEY', '…' )` snippet, regenerates it
 // client-side (crypto.getRandomValues), and offers a copy button. The pure
-// generator is exposed on `window.FFCEncryptionKeySuggest` for testing.
+// generator is exposed on `window.FFC.EncryptionKeySuggest` for testing.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
@@ -38,7 +38,7 @@ function inputIn(i = 0) {
 
 afterEach(() => {
 	document.body.innerHTML = '';
-	delete window.FFCEncryptionKeySuggest;
+	if (window.FFC) { delete window.FFC.EncryptionKeySuggest; }
 	delete window.ffcEncKeySuggest;
 	vi.restoreAllMocks();
 });
@@ -47,8 +47,8 @@ describe('ffc-encryption-key-suggest', () => {
 	it('exposes the pure generator even with no card on the page', () => {
 		document.body.innerHTML = '<div>no card</div>';
 		expect(() => loadScript(SCRIPT)).not.toThrow();
-		expect(typeof window.FFCEncryptionKeySuggest.generateKey).toBe('function');
-		expect(typeof window.FFCEncryptionKeySuggest.buildSnippet).toBe('function');
+		expect(typeof window.FFC.EncryptionKeySuggest.generateKey).toBe('function');
+		expect(typeof window.FFC.EncryptionKeySuggest.buildSnippet).toBe('function');
 	});
 
 	describe('generateKey', () => {
@@ -57,32 +57,32 @@ describe('ffc-encryption-key-suggest', () => {
 		});
 
 		it('defaults to a 64-char key', () => {
-			const key = window.FFCEncryptionKeySuggest.generateKey();
+			const key = window.FFC.EncryptionKeySuggest.generateKey();
 			expect(key).toHaveLength(64);
-			expect(window.FFCEncryptionKeySuggest.KEY_LENGTH).toBe(64);
+			expect(window.FFC.EncryptionKeySuggest.KEY_LENGTH).toBe(64);
 		});
 
 		it('honours an explicit length', () => {
-			expect(window.FFCEncryptionKeySuggest.generateKey(80)).toHaveLength(80);
+			expect(window.FFC.EncryptionKeySuggest.generateKey(80)).toHaveLength(80);
 			// Non-positive length falls back to the default.
-			expect(window.FFCEncryptionKeySuggest.generateKey(0)).toHaveLength(64);
+			expect(window.FFC.EncryptionKeySuggest.generateKey(0)).toHaveLength(64);
 		});
 
 		it('only emits safe charset characters', () => {
-			const key = window.FFCEncryptionKeySuggest.generateKey(500);
+			const key = window.FFC.EncryptionKeySuggest.generateKey(500);
 			for (const ch of FORBIDDEN) {
 				expect(key.includes(ch)).toBe(false);
 			}
 			// Every char is from the declared charset.
-			const charset = window.FFCEncryptionKeySuggest.CHARSET;
+			const charset = window.FFC.EncryptionKeySuggest.CHARSET;
 			for (const ch of key) {
 				expect(charset.includes(ch)).toBe(true);
 			}
 		});
 
 		it('produces a different value on each call', () => {
-			const a = window.FFCEncryptionKeySuggest.generateKey();
-			const b = window.FFCEncryptionKeySuggest.generateKey();
+			const a = window.FFC.EncryptionKeySuggest.generateKey();
+			const b = window.FFC.EncryptionKeySuggest.generateKey();
 			expect(a).not.toBe(b);
 		});
 	});
@@ -90,14 +90,14 @@ describe('ffc-encryption-key-suggest', () => {
 	describe('buildSnippet', () => {
 		it('wraps the key in a wp-config define, defaulting to FFC_ENCRYPTION_KEY', () => {
 			loadScript(SCRIPT);
-			expect(window.FFCEncryptionKeySuggest.buildSnippet('fake-ABC123')).toBe(
+			expect(window.FFC.EncryptionKeySuggest.buildSnippet('fake-ABC123')).toBe(
 				"define( 'FFC_ENCRYPTION_KEY', 'fake-ABC123' );"
 			);
 		});
 
 		it('honours an explicit constant name (e.g. FFC_HASH_SALT)', () => {
 			loadScript(SCRIPT);
-			expect(window.FFCEncryptionKeySuggest.buildSnippet('fake-ABC123', 'FFC_HASH_SALT')).toBe(
+			expect(window.FFC.EncryptionKeySuggest.buildSnippet('fake-ABC123', 'FFC_HASH_SALT')).toBe(
 				"define( 'FFC_HASH_SALT', 'fake-ABC123' );"
 			);
 		});
@@ -105,7 +105,7 @@ describe('ffc-encryption-key-suggest', () => {
 		it('prepends a phpdoc comment block when a comment is given', () => {
 			loadScript(SCRIPT);
 			expect(
-				window.FFCEncryptionKeySuggest.buildSnippet('K', 'FFC_HASH_SALT', 'line one\nline two')
+				window.FFC.EncryptionKeySuggest.buildSnippet('K', 'FFC_HASH_SALT', 'line one\nline two')
 			).toBe("/**\n * line one\n * line two\n */\ndefine( 'FFC_HASH_SALT', 'K' );");
 		});
 	});

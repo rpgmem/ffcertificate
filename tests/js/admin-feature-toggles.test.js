@@ -45,7 +45,7 @@ afterEach(() => {
 
 describe('admin generate-codes — AJAX result branches', () => {
 	beforeAll(async () => {
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			nonce: 'codes-nonce',
 			strings: {
 				generatingTickets: 'Generating tickets...',
@@ -60,7 +60,7 @@ describe('admin generate-codes — AJAX result branches', () => {
 		window.ajaxurl = '/wp-admin/admin-ajax.php';
 		document.body.innerHTML = `
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -166,8 +166,8 @@ describe('admin CSV export — batched flow', () => {
 		`;
 	}
 
-	it('aborts when ffc_ajax.export_nonce is missing', async () => {
-		window.ffc_ajax = {
+	it('aborts when ffcAjax.export_nonce is missing', async () => {
+		window.ffcAjax = {
 			export_nonce: '',
 			strings: { error: 'Error: missing export nonce' },
 		};
@@ -191,7 +191,7 @@ describe('admin CSV export — batched flow', () => {
 	});
 
 	it('walks start → batch → batch(done) and shows the done text', async () => {
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			export_nonce: 'exp-nonce',
 			strings: {
 				exportPreparing: 'Preparing…',
@@ -236,7 +236,7 @@ describe('admin CSV export — batched flow', () => {
 	});
 
 	it('shows the error message when start returns success=false', async () => {
-		window.ffc_ajax = { export_nonce: 'n', strings: { error: 'Error' } };
+		window.ffcAjax = { export_nonce: 'n', strings: { error: 'Error' } };
 		window.ajaxurl = '/wp-admin/admin-ajax.php';
 		setupExport();
 
@@ -249,7 +249,7 @@ describe('admin CSV export — batched flow', () => {
 	});
 
 	it('shows the error message when a batch returns success=false', async () => {
-		window.ffc_ajax = { export_nonce: 'n', strings: {} };
+		window.ffcAjax = { export_nonce: 'n', strings: {} };
 		window.ajaxurl = '/wp-admin/admin-ajax.php';
 		setupExport();
 
@@ -280,7 +280,7 @@ describe('admin filter overlay', () => {
 				<div class="ffc-filter-content">content</div>
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -319,7 +319,7 @@ describe('admin quiz mode toggle', () => {
 				<input type="number" id="quiz_passing_score" value="70" min="0" max="100" required>
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -370,7 +370,7 @@ describe('admin CSV public toggle', () => {
 				</table>
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -401,7 +401,7 @@ describe('admin device-limit toggle', () => {
 				<input type="text" name="dl-sub">
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -417,7 +417,7 @@ describe('admin device-limit toggle', () => {
 				<input type="text" name="dl-sub">
 			</div>
 		`;
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -438,10 +438,10 @@ describe('admin device-limit toggle', () => {
 
 describe('admin copy-to-clipboard', () => {
 	beforeAll(() => {
-		window.ffc_ajax = { strings: { copied: 'Copied!', copyFailed: 'Copy failed' } };
+		window.ffcAjax = { strings: { copied: 'Copied!', copyFailed: 'Copy failed' } };
 		// The handler lives in ffc-core.js (bound on document at eval, once
 		// per file), so a screen loading only the core gets it too.
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 	});
 
 	beforeEach(() => {
@@ -534,7 +534,7 @@ describe('admin document.ready field-builder bootstrap', () => {
 		const savedFB = window.FFC && window.FFC.Admin ? window.FFC.Admin.FieldBuilder : undefined;
 		if (window.FFC && window.FFC.Admin) { delete window.FFC.Admin.FieldBuilder; }
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 		await new Promise((r) => setTimeout(r, 0));
@@ -563,7 +563,7 @@ describe('admin document.ready field-builder bootstrap', () => {
 
 describe('admin notification + status timers', () => {
 	beforeAll(() => {
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 	});
@@ -596,7 +596,7 @@ describe('admin notification + status timers', () => {
 
 	it('clears the generate-codes success status after 5s', async () => {
 		vi.useFakeTimers();
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			nonce: 'n',
 			strings: { ticketsGeneratedSuccess: 'tickets generated successfully!' },
 		};
@@ -632,13 +632,13 @@ describe('admin CSV export — connection errors', () => {
 	}
 
 	beforeAll(() => {
-		if (!window.FFC) { loadScript('assets/js/ffc-core.js'); }
+		if (!window.FFC || !window.FFC.request) { loadScript('assets/js/ffc-core.js'); }
 		loadScript('assets/js/ffc-batched-export.js');
 		loadScript('assets/js/ffc-admin.js');
 	});
 
 	it('shows the connection-error string when start rejects without fromServer', async () => {
-		window.ffc_ajax = { export_nonce: 'n', strings: { connectionError: 'Connection error.' } };
+		window.ffcAjax = { export_nonce: 'n', strings: { connectionError: 'Connection error.' } };
 		window.ajaxurl = '/wp-admin/admin-ajax.php';
 		setupExport();
 		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ fail: { status: 0 } }));
@@ -648,7 +648,7 @@ describe('admin CSV export — connection errors', () => {
 	});
 
 	it('shows the connection-error string when a batch rejects without fromServer', async () => {
-		window.ffc_ajax = { export_nonce: 'n', strings: { connectionError: 'Connection error.' } };
+		window.ffcAjax = { export_nonce: 'n', strings: { connectionError: 'Connection error.' } };
 		window.ajaxurl = '/wp-admin/admin-ajax.php';
 		setupExport();
 		vi.spyOn(window.$, 'post').mockImplementation((url, payload) => {
@@ -663,7 +663,7 @@ describe('admin CSV export — connection errors', () => {
 	});
 
 	it('completes the batch-done branch including the deferred iframe cleanup', async () => {
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			export_nonce: 'n',
 			strings: { exportProgress: 'Exporting %1$d/%2$d…', exportDone: 'Done!' },
 		};

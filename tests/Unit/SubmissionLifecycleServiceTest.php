@@ -120,7 +120,7 @@ class SubmissionLifecycleServiceTest extends TestCase {
 
 		$fired = false;
 		Functions\when( 'do_action' )->alias( function ( $hook, $id = null ) use ( &$fired ) {
-			if ( 'ffcertificate_submission_trashed' === $hook ) {
+			if ( 'ffc_submission_trashed' === $hook ) {
 				$fired = true;
 			}
 		} );
@@ -257,13 +257,44 @@ class SubmissionLifecycleServiceTest extends TestCase {
 		$this->repository->shouldReceive( 'deleteByFormId' )->once()->with( 3 )->andReturn( 4 );
 
 		global $wpdb;
-		// COUNT(*) returns 0 => the ALTER TABLE AUTO_INCREMENT branch runs.
-		$wpdb->shouldReceive( 'get_var' )->andReturn( 0 );
-		$wpdb->shouldReceive( 'query' )->once()->andReturn( true );
+		// COUNT(*) on an empty table: the driver returns the string '0',
+		// never the integer, and the reset must still run (#3053).
+		$wpdb->shouldReceive( 'get_var' )->andReturn( '0' );
+		$ran = array();
+		$wpdb->shouldReceive( 'query' )->once()->andReturnUsing(
+			static function ( $sql ) use ( &$ran ) {
+				$ran[] = $sql;
+				return true;
+			}
+		);
 
 		$result = $this->service->delete_all_submissions( 3, true );
 
 		$this->assertSame( 4, $result );
+		$this->assertCount( 1, $ran );
+		$this->assertStringContainsString( 'AUTO_INCREMENT = 1', (string) $ran[0] );
+	}
+
+	public function test_delete_all_by_form_id_keeps_auto_increment_when_the_count_fails(): void {
+		$this->repository->shouldReceive( 'deleteByFormId' )->once()->with( 3 )->andReturn( 4 );
+
+		global $wpdb;
+		// A failed COUNT(*) is not an empty table (#3053).
+		$wpdb->shouldReceive( 'get_var' )->andReturn( null );
+		$wpdb->shouldNotReceive( 'query' );
+
+		$this->assertSame( 4, $this->service->delete_all_submissions( 3, true ) );
+	}
+
+	public function test_delete_all_by_form_id_keeps_auto_increment_while_rows_remain(): void {
+		$this->repository->shouldReceive( 'deleteByFormId' )->once()->with( 3 )->andReturn( 4 );
+
+		global $wpdb;
+		// Other forms' submissions are still there: the counter stays.
+		$wpdb->shouldReceive( 'get_var' )->andReturn( '12' );
+		$wpdb->shouldNotReceive( 'query' );
+
+		$this->assertSame( 4, $this->service->delete_all_submissions( 3, true ) );
 	}
 
 	public function test_delete_all_all_forms_delete_path(): void {

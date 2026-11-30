@@ -141,7 +141,8 @@
     });
 
     // Exposed for unit testing.
-    window.ffcUrlShortenerSettingsInternal = {
+    window.FFC = window.FFC || {};
+    window.FFC.UrlShortenerSettings = {
         syncExposeRow: syncExposeRow,
         runBatch: runBatch,
         doneMessage: doneMessage,

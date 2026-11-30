@@ -54,7 +54,7 @@ async function reachInfoScreen() {
 		+ securityBlock('public_csv', 'What is 1 + 1?', 'DL')
 		+ '<button type="submit" class="ffc-submit-btn">Info</button>'
 		+ '</form></div>';
-	window.ffc_ajax = { ajax_url: '/x', nonce: '', strings: {} };
+	window.ffcAjax = { ajax_url: '/x', nonce: '', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-field-behaviours.js');
 	loadScript('assets/js/ffc-frontend-helpers.js');
@@ -78,7 +78,7 @@ function lastPayload(postSpy) {
 
 beforeEach(() => {
 	delete window.FFC;
-	window.ffc_csv_download = { ajax_url: '/x', min_display_ms: 1, strings: {} };
+	window.ffcCsvDownload = { ajax_url: '/x', min_display_ms: 1, strings: {} };
 	window.$.fx.off = true;
 });
 

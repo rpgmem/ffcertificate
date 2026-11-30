@@ -275,8 +275,8 @@ class Geofence {
 					'status'  => (string) ( $gps_input['status'] ?? '' ),
 				),
 				self::gps_fallback_cases(),
-				\FreeFormCertificate\Settings\GeolocationSettingsReader::gps_cache_ttl(),
-				\FreeFormCertificate\Settings\GeolocationSettingsReader::gps_accuracy_tolerance()
+				\FreeFormCertificate\Core\GeolocationSettingsReader::gps_cache_ttl(),
+				\FreeFormCertificate\Core\GeolocationSettingsReader::gps_accuracy_tolerance()
 			)
 			: null;
 		$ip  = $use_ip ? self::validate_geolocation( $config ) : null;
@@ -554,7 +554,7 @@ class Geofence {
 	 * @return array<string, mixed>
 	 */
 	private static function handle_ip_fallback( array $config, $error ): array {
-		$fallback = \FreeFormCertificate\Settings\GeolocationSettingsReader::api_fallback();
+		$fallback = \FreeFormCertificate\Core\GeolocationSettingsReader::api_fallback();
 
 		// Use centralized debug system.
 		if ( class_exists( '\FreeFormCertificate\Core\Debug' ) ) {
@@ -855,7 +855,7 @@ class Geofence {
 			return false;
 		}
 
-		return \FreeFormCertificate\Settings\GeolocationSettingsReader::admin_bypass_datetime();
+		return \FreeFormCertificate\Core\GeolocationSettingsReader::admin_bypass_datetime();
 	}
 
 	/**
@@ -868,7 +868,7 @@ class Geofence {
 			return false;
 		}
 
-		return \FreeFormCertificate\Settings\GeolocationSettingsReader::admin_bypass_geo();
+		return \FreeFormCertificate\Core\GeolocationSettingsReader::admin_bypass_geo();
 	}
 
 	/**
@@ -929,7 +929,7 @@ class Geofence {
 		$has_partial_bypass = $bypass_datetime || $bypass_geo;
 
 		// Get global geolocation settings.
-		$gps_cache_ttl = \FreeFormCertificate\Settings\GeolocationSettingsReader::gps_cache_ttl();
+		$gps_cache_ttl = \FreeFormCertificate\Core\GeolocationSettingsReader::gps_cache_ttl();
 
 		$cases        = self::gps_fallback_cases();
 		$gps_fallback = array(
@@ -976,8 +976,8 @@ class Geofence {
 					'gpsFallback'    => $gps_fallback, // Per-case allow/block map — honoured by frontend on GPS failure.
 					'cacheEnabled'   => true, // Always enable frontend cache.
 					'cacheTtl'       => $gps_cache_ttl, // From global settings.
-					'tolerance'      => \FreeFormCertificate\Settings\GeolocationSettingsReader::gps_accuracy_tolerance(), // Error allowed, × an area's radius (#2070).
-					'weakShare'      => \FreeFormCertificate\Settings\GeolocationSettingsReader::gps_weak_share(), // Above it an accepted reading is called weak (#2072).
+					'tolerance'      => \FreeFormCertificate\Core\GeolocationSettingsReader::gps_accuracy_tolerance(), // Error allowed, × an area's radius (#2070).
+					'weakShare'      => \FreeFormCertificate\Core\GeolocationSettingsReader::gps_weak_share(), // Above it an accepted reading is called weak (#2072).
 				),
 				'global'      => array(
 					'debug' => class_exists( '\FreeFormCertificate\Core\Debug' )
@@ -1003,9 +1003,9 @@ class Geofence {
 		// hybrid defaults below are kept inline (rather than calling
 		// TabGeolocation::preset_to_cases) so this method has no
 		// settings-tab dependency at unit-test time.
-		$cases = \FreeFormCertificate\Settings\GeolocationSettingsReader::get( 'gps_fallback_cases' );
+		$cases = \FreeFormCertificate\Core\GeolocationSettingsReader::get( 'gps_fallback_cases' );
 		if ( ! is_array( $cases ) ) {
-			$legacy = \FreeFormCertificate\Settings\GeolocationSettingsReader::get( 'gps_fallback', '' );
+			$legacy = \FreeFormCertificate\Core\GeolocationSettingsReader::get( 'gps_fallback', '' );
 			if ( 'block' === $legacy ) {
 				$cases = array(
 					'permission_denied'    => 'block',

@@ -1,7 +1,7 @@
 /**
  * FFC — CodeMirror initializer for the single certificate HTML template textarea.
  *
- * Thin caller over the shared `window.FFCCodeEditor.init()`
+ * Thin caller over the shared `window.FFC.CodeEditor.init()`
  * ({@see assets/js/ffc-code-editor-core.js}): mounts CodeMirror on the textarea
  * whose id is supplied via `ffcCodeEditor.textareaId` (the form editor's
  * `ffc_pdf_layout` or the cert-template CPT edit screen's `ffc_template_html`),
@@ -21,7 +21,7 @@
 		// The textarea id is supplied by the enqueuing screen (the form editor
 		// uses `ffc_pdf_layout`; the cert-template CPT edit screen uses
 		// `ffc_template_html`). Fall back to the form-editor id for safety.
-		window.FFCCodeEditor.init(
+		window.FFC.CodeEditor.init(
 			config.textareaId || 'ffc_pdf_layout',
 			config.enabled ? config.settings : null,
 			{

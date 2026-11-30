@@ -146,6 +146,7 @@ class AudienceRecordAutosave {
 						'max'  => AudiencePostEventForm::MAX_WINDOW_DAYS,
 					),
 					'post_event_attendees_only' => array( 'type' => 'bool' ),
+					// The Check-in tab (#2748).
 				),
 				'exists'    => static fn( int $id ): bool => null !== AudienceBookingReader::get_by_id( $id ),
 				'save'      => array( self::class, 'save_booking' ),
@@ -250,7 +251,8 @@ class AudienceRecordAutosave {
 	}
 
 	/**
-	 * Save one field of a booking's attendance rule or post-event form.
+	 * Save one field of a booking's attendance rule, post-event form or
+	 * check-in switches.
 	 *
 	 * Both are written as a whole, so the field changed is merged into what
 	 * the booking holds now. The rule keeps its share when the mode changes,

@@ -94,7 +94,7 @@ final class RecruitmentCandidateEditPage {
 			esc_html__( 'Edit candidate — %s', 'ffcertificate' ),
 			esc_html( (string) $candidate->name )
 		) . '</h1>';
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Back to Candidates', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -115,9 +115,9 @@ final class RecruitmentCandidateEditPage {
 		$active = in_array( $active, array_column( $tabs, 'key' ), true ) ? $active : 'general';
 
 		echo '<div class="ffc-editor"><div class="ffc-editor__main">';
-		\FreeFormCertificate\Admin\AdminUI::vertical_tabs_open( $tabs, $active, extra_class: 'ffc-editor__tabs' );
+		\FreeFormCertificate\Core\AdminUI::vertical_tabs_open( $tabs, $active, extra_class: 'ffc-editor__tabs' );
 		foreach ( $tabs as $tab ) {
-			\FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_open( $tab, $active );
+			\FreeFormCertificate\Core\AdminUI::vertical_tab_panel_open( $tab, $active );
 			switch ( $tab['key'] ) {
 				case 'general':
 					self::render_general_section( $candidate );
@@ -134,9 +134,9 @@ final class RecruitmentCandidateEditPage {
 				default:
 					self::render_delete_section( $candidate );
 			}
-			\FreeFormCertificate\Admin\AdminUI::vertical_tab_panel_close();
+			\FreeFormCertificate\Core\AdminUI::vertical_tab_panel_close();
 		}
-		\FreeFormCertificate\Admin\AdminUI::vertical_tabs_close();
+		\FreeFormCertificate\Core\AdminUI::vertical_tabs_close();
 		echo '</div><div class="ffc-editor__side">';
 		self::render_summary( $candidate, $class_data, $history_rows );
 		echo '</div></div>';

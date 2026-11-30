@@ -67,7 +67,7 @@ final class RecruitmentAdjutancyEditPage {
 				'error',
 				esc_html__( 'Adjutancy not found.', 'ffcertificate' )
 			);
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label' => __( 'Back to Adjutancies', 'ffcertificate' ),
 					'icon'  => 'chevron-left',
@@ -82,7 +82,7 @@ final class RecruitmentAdjutancyEditPage {
 			esc_html__( 'Edit adjutancy — %s', 'ffcertificate' ),
 			esc_html( (string) $adjutancy->name )
 		) . '</h1>';
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Back to Adjutancies', 'ffcertificate' ),
 				'icon'  => 'chevron-left',
@@ -141,7 +141,7 @@ final class RecruitmentAdjutancyEditPage {
 		echo '<div class="card">';
 		echo '<h2 class="ffc-icon-save">' . esc_html__( 'Save', 'ffcertificate' ) . '</h2>';
 		// Outside the form it posts, so it names the form.
-		\FreeFormCertificate\Admin\AdminUI::render_save_button(
+		\FreeFormCertificate\Core\AdminUI::render_save_button(
 			__( 'Save adjutancy', 'ffcertificate' ),
 			array(
 				'value' => __( 'Save adjutancy', 'ffcertificate' ),

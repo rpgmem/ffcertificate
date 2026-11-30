@@ -9,7 +9,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { loadScript } from './helpers.js';
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'test-nonce',
 		strings: {
@@ -49,7 +49,7 @@ describe('overlay "don\'t close this tab" hint', () => {
 		delete window.jspdf;
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
-		window.ffcGeneratePDF({}, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({}, 'x.pdf');
 
 		const overlay = document.querySelector('#ffc-pdf-overlay');
 		expect(overlay).not.toBeNull();
@@ -59,13 +59,13 @@ describe('overlay "don\'t close this tab" hint', () => {
 		// the paragraph WAS rendered initially — call showOverlay
 		// directly via the public API.
 		// The lib-failed path empties the overlay; instead inspect a
-		// fresh overlay opened by ffcGeneratePDF before any error UI
+		// fresh overlay opened by FFC.PdfGenerator.generatePDF before any error UI
 		// replaces it. To do that we mock checkLibraries to pass once.
 		window.html2canvas = function () { return new Promise(() => {}); };
 		window.jspdf = { jsPDF: function () { return { addImage() {}, save() {}, output() { return ''; } }; } };
 		// Clear and re-open.
 		$('#ffc-pdf-overlay').remove();
-		window.ffcGeneratePDF({ html: '<p>x</p>' }, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>x</p>' }, 'x.pdf');
 		const overlay2 = document.querySelector('#ffc-pdf-overlay');
 		expect(overlay2).not.toBeNull();
 		const dontClose2 = overlay2.querySelector('.ffc-pdf-dont-close');
@@ -74,18 +74,18 @@ describe('overlay "don\'t close this tab" hint', () => {
 	});
 
 	it('falls back to the English default when the i18n string is absent', () => {
-		const savedStrings = window.ffc_ajax.strings;
-		window.ffc_ajax.strings = {};
+		const savedStrings = window.ffcAjax.strings;
+		window.ffcAjax.strings = {};
 		window.html2canvas = function () { return new Promise(() => {}); };
 		window.jspdf = { jsPDF: function () { return { addImage() {}, save() {}, output() { return ''; } }; } };
 
 		$('#ffc-pdf-overlay').remove();
-		window.ffcGeneratePDF({ html: '<p>x</p>' }, 'x.pdf');
+		window.FFC.PdfGenerator.generatePDF({ html: '<p>x</p>' }, 'x.pdf');
 		const dontClose = document.querySelector('.ffc-pdf-dont-close');
 		expect(dontClose).not.toBeNull();
 		expect(dontClose.textContent).toMatch(/do not close/i);
 
-		window.ffc_ajax.strings = savedStrings;
+		window.ffcAjax.strings = savedStrings;
 	});
 });
 
@@ -140,7 +140,8 @@ describe('offline short-circuit on download click', () => {
 			</div>
 		`;
 		const generateSpy = vi.fn();
-		window.ffcGeneratePDF = generateSpy;
+		window.FFC = window.FFC || {};
+		window.FFC.PdfGenerator = Object.assign({}, window.FFC.PdfGenerator, { generatePDF: generateSpy });
 
 		window.$('.ffc-download-pdf-btn').trigger('click');
 

@@ -1,5 +1,5 @@
 // Tests for `assets/js/ffc-code-editor-core.js` — the shared CodeMirror
-// initializer `window.FFCCodeEditor.init()` reused by the form-editor wrapper
+// initializer `window.FFC.CodeEditor.init()` reused by the form-editor wrapper
 // and the appointment-receipt tab.
 //
 // Real CodeMirror can't run in jsdom, so these exercise the pure wiring the
@@ -11,7 +11,7 @@ import { loadScript } from './helpers.js';
 
 function reset() {
 	document.body.innerHTML = '';
-	delete window.FFCCodeEditor;
+	if (window.FFC) { delete window.FFC.CodeEditor; }
 	delete window.wp;
 }
 
@@ -37,21 +37,21 @@ function fakeEditor() {
 describe('ffc-code-editor-core.js — init()', () => {
 	beforeEach(reset);
 
-	it('exposes window.FFCCodeEditor.init', () => {
+	it('exposes window.FFC.CodeEditor.init', () => {
 		loadCore();
-		expect(typeof window.FFCCodeEditor.init).toBe('function');
+		expect(typeof window.FFC.CodeEditor.init).toBe('function');
 	});
 
 	it('returns null and does nothing when the textarea is absent', () => {
 		loadCore();
-		expect(window.FFCCodeEditor.init('missing', { codemirror: {} }, {})).toBeNull();
+		expect(window.FFC.CodeEditor.init('missing', { codemirror: {} }, {})).toBeNull();
 	});
 
 	it('renders the disabled notice when settings are falsy', () => {
 		document.body.innerHTML = '<form><textarea id="ta">x</textarea></form>';
 		loadCore();
 
-		const cm = window.FFCCodeEditor.init('ta', null, {
+		const cm = window.FFC.CodeEditor.init('ta', null, {
 			notice: {
 				strings: { syntaxDisabledNotice: 'Disabled.', openProfile: 'Open' },
 				profileUrl: 'https://example.test/profile',
@@ -72,8 +72,8 @@ describe('ffc-code-editor-core.js — init()', () => {
 		loadCore();
 		const notice = { strings: { syntaxDisabledNotice: 'Disabled.' } };
 
-		window.FFCCodeEditor.init('ta', null, { notice });
-		window.FFCCodeEditor.init('ta', null, { notice });
+		window.FFC.CodeEditor.init('ta', null, { notice });
+		window.FFC.CodeEditor.init('ta', null, { notice });
 
 		expect(document.querySelectorAll('.ffc-code-editor-notice').length).toBe(1);
 	});
@@ -89,7 +89,7 @@ describe('ffc-code-editor-core.js — init()', () => {
 		loadCore();
 		expect(window.wp).toBeUndefined();
 
-		const cm = window.FFCCodeEditor.init('ta', { codemirror: { lineNumbers: true } }, {
+		const cm = window.FFC.CodeEditor.init('ta', { codemirror: { lineNumbers: true } }, {
 			notice: { strings: { syntaxDisabledNotice: 'Disabled.' } },
 		});
 
@@ -102,7 +102,7 @@ describe('ffc-code-editor-core.js — init()', () => {
 		window.wp = {};
 		loadCore();
 
-		const cm = window.FFCCodeEditor.init('ta', { codemirror: {} }, {
+		const cm = window.FFC.CodeEditor.init('ta', { codemirror: {} }, {
 			notice: { strings: { syntaxDisabledNotice: 'Disabled.' } },
 		});
 
@@ -118,7 +118,7 @@ describe('ffc-code-editor-core.js — init()', () => {
 		loadCore();
 
 		const settings = { codemirror: { lineNumbers: true } };
-		const ret = window.FFCCodeEditor.init('ta', settings, { theme: 'dark' });
+		const ret = window.FFC.CodeEditor.init('ta', settings, { theme: 'dark' });
 
 		expect(window.wp.codeEditor.initialize).toHaveBeenCalledWith('ta', settings);
 		expect(cm.addOverlay).toHaveBeenCalled();
@@ -136,7 +136,7 @@ describe('ffc-code-editor-core.js — init()', () => {
 		window.wp = { codeEditor: { initialize: () => ({ codemirror: cm }) } };
 		loadCore();
 
-		window.FFCCodeEditor.init('ta', { codemirror: {} }, { placeholderOverlay: false });
+		window.FFC.CodeEditor.init('ta', { codemirror: {} }, { placeholderOverlay: false });
 
 		expect(cm.addOverlay).not.toHaveBeenCalled();
 	});
@@ -147,7 +147,7 @@ describe('ffc-code-editor-core.js — init()', () => {
 		window.wp = { codeEditor: { initialize: () => ({ codemirror: cm }) } };
 		loadCore();
 
-		window.FFCCodeEditor.init('ta', { codemirror: {} }, {});
+		window.FFC.CodeEditor.init('ta', { codemirror: {} }, {});
 
 		cm._fire('change');
 		expect(cm.save).toHaveBeenCalledTimes(1);
@@ -167,7 +167,7 @@ describe('ffc-code-editor-core.js — init()', () => {
 		};
 		loadCore();
 
-		const cm = window.FFCCodeEditor.init('ta', { codemirror: {} }, {
+		const cm = window.FFC.CodeEditor.init('ta', { codemirror: {} }, {
 			notice: { strings: { syntaxDisabledNotice: 'Disabled.' } },
 		});
 
@@ -180,7 +180,7 @@ describe('ffc-code-editor-core.js — init()', () => {
 		window.wp = { codeEditor: { initialize: () => null } };
 		loadCore();
 
-		const cm = window.FFCCodeEditor.init('ta', { codemirror: {} }, {
+		const cm = window.FFC.CodeEditor.init('ta', { codemirror: {} }, {
 			notice: { strings: { syntaxDisabledNotice: 'Disabled.' } },
 		});
 
@@ -207,14 +207,14 @@ describe('ffc-code-editor-core.js — DOM helpers (flush/setContent/insertAtCurs
 		const save = vi.fn();
 		mountFakeCm(window.$('#ta'), { save });
 
-		window.FFCCodeEditor.flush(window.$('#ta'));
+		window.FFC.CodeEditor.flush(window.$('#ta'));
 		expect(save).toHaveBeenCalledTimes(1);
 	});
 
 	it('flush() is a no-op when no editor is mounted', () => {
 		document.body.innerHTML = '<form><textarea id="ta">x</textarea></form>';
 		loadCore();
-		expect(() => window.FFCCodeEditor.flush(window.$('#ta'))).not.toThrow();
+		expect(() => window.FFC.CodeEditor.flush(window.$('#ta'))).not.toThrow();
 	});
 
 	it('setContent() writes through CodeMirror when mounted', () => {
@@ -227,7 +227,7 @@ describe('ffc-code-editor-core.js — DOM helpers (flush/setContent/insertAtCurs
 		const changed = vi.fn();
 		$ta.on('change', changed);
 
-		window.FFCCodeEditor.setContent($ta, '<h1>hi</h1>');
+		window.FFC.CodeEditor.setContent($ta, '<h1>hi</h1>');
 
 		expect(setValue).toHaveBeenCalledWith('<h1>hi</h1>');
 		expect(save).toHaveBeenCalled();
@@ -239,7 +239,7 @@ describe('ffc-code-editor-core.js — DOM helpers (flush/setContent/insertAtCurs
 		loadCore();
 		const $ta = window.$('#ta');
 
-		window.FFCCodeEditor.setContent($ta, 'new');
+		window.FFC.CodeEditor.setContent($ta, 'new');
 
 		expect($ta.val()).toBe('new');
 	});
@@ -252,7 +252,7 @@ describe('ffc-code-editor-core.js — DOM helpers (flush/setContent/insertAtCurs
 		const focus = vi.fn();
 		mountFakeCm(window.$('#ta'), { replaceSelection, save, focus });
 
-		window.FFCCodeEditor.insertAtCursor(window.$('#ta'), '<img>');
+		window.FFC.CodeEditor.insertAtCursor(window.$('#ta'), '<img>');
 
 		expect(replaceSelection).toHaveBeenCalledWith('<img>');
 		expect(save).toHaveBeenCalled();
@@ -264,7 +264,7 @@ describe('ffc-code-editor-core.js — DOM helpers (flush/setContent/insertAtCurs
 		loadCore();
 		const $ta = window.$('#ta');
 
-		window.FFCCodeEditor.insertAtCursor($ta, '-end');
+		window.FFC.CodeEditor.insertAtCursor($ta, '-end');
 
 		expect($ta.val()).toBe('start-end');
 	});
@@ -315,7 +315,7 @@ describe('ffc-code-editor-core.js — placeholder overlay tokenizer', () => {
 		const cm = fakeEditor();
 		window.wp = { codeEditor: { initialize: () => ({ codemirror: cm }) } };
 		loadCore();
-		window.FFCCodeEditor.init('ta', { codemirror: {} }, {});
+		window.FFC.CodeEditor.init('ta', { codemirror: {} }, {});
 		return cm.addOverlay.mock.calls[0][0];
 	}
 

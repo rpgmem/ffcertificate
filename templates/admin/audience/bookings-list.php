@@ -36,10 +36,10 @@ $ffc_env_label   = $schedule_id > 0
 	<?php if ( \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_export_audiences' ) ) : ?>
 		<?php
 		// Batched CSV export (#772): the button drives the shared
-		// window.FFCBatchedExport engine through the unified dispatcher —
+		// window.FFC.BatchedExport engine through the unified dispatcher —
 		// current filters ride along via data-* so the export matches the
 		// on-screen query. No admin-post form; the job nonce is localized.
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Export CSV', 'ffcertificate' ),
 				'icon'  => 'download',
@@ -137,14 +137,14 @@ $ffc_env_label   = $schedule_id > 0
 
 			<div class="ffc-list-filters__actions">
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Filter', 'ffcertificate' ),
 						'icon'  => 'filter',
 						'type'  => 'submit',
 					)
 				);
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label' => __( 'Clear', 'ffcertificate' ),
 						'icon'  => 'eraser',
@@ -162,7 +162,7 @@ $ffc_env_label   = $schedule_id > 0
 			<div class="alignleft actions bulkactions">
 				<?php
 				// Caution, not danger: a cancellation keeps the bookings, as the row's Cancel does.
-				\FreeFormCertificate\Admin\AdminUI::render_button(
+				\FreeFormCertificate\Core\AdminUI::render_button(
 					array(
 						'label'    => __( 'Cancel selected', 'ffcertificate' ),
 						'category' => 'caution',
@@ -201,7 +201,7 @@ $ffc_env_label   = $schedule_id > 0
 					array( '', __( 'Created By', 'ffcertificate' ), 'created_by' ),
 					array( '', __( 'Actions', 'ffcertificate' ), 'actions' ),
 				) as $ffc_header ) {
-					echo \FreeFormCertificate\Admin\AdminUI::sortable_column_header( $ffc_header[0], $ffc_header[1], $ffc_header[2], AudienceAdminBookings::SORTABLE, $orderby, $order, $filtered_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sortable_column_header() escapes every value it prints.
+					echo \FreeFormCertificate\Core\AdminUI::sortable_column_header( $ffc_header[0], $ffc_header[1], $ffc_header[2], AudienceAdminBookings::SORTABLE, $orderby, $order, $filtered_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sortable_column_header() escapes every value it prints.
 				}
 				?>
 			</tr>
@@ -249,7 +249,7 @@ $ffc_env_label   = $schedule_id > 0
 							<?php
 							// The row's actions as buttons (#2486); the classes and data are the script's hooks.
 							if ( $can_manage ) {
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label' => __( 'View', 'ffcertificate' ),
 										'icon'  => 'eye',
@@ -259,7 +259,7 @@ $ffc_env_label   = $schedule_id > 0
 								);
 							}
 							if ( $can_checkin && $ffc_active ) {
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label' => __( 'Attendance', 'ffcertificate' ),
 										'icon'  => 'user-check',
@@ -269,7 +269,7 @@ $ffc_env_label   = $schedule_id > 0
 								);
 							}
 							if ( $can_manage && $ffc_active ) {
-								\FreeFormCertificate\Admin\AdminUI::render_button(
+								\FreeFormCertificate\Core\AdminUI::render_button(
 									array(
 										'label'    => __( 'Cancel', 'ffcertificate' ),
 										'category' => 'caution',

@@ -3,7 +3,7 @@
  * Recruitment Classifications REST Controller
  *
  * Domain controller for the `classifications/*` slice of the
- * `ffcertificate/v1/recruitment` namespace, plus the CSV-import and
+ * `ffc/v1/recruitment` namespace, plus the CSV-import and
  * promote-preview routes that operate on a notice's classification
  * lists. Extracted from the original god-object
  * `RecruitmentRestController` (sprint S2 of #141).
@@ -20,8 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-ffc-recruitment-rest-support-trait.php';
-
 /**
  * REST controller for the recruitment classifications slice.
  *
@@ -29,10 +27,10 @@ require_once __DIR__ . '/class-ffc-recruitment-rest-support-trait.php';
  */
 final class RecruitmentClassificationsRestController {
 
-	use RecruitmentRestSupport;
+	use RecruitmentRestSupportTrait;
 
 	/** Namespace for all admin + candidate-self routes. */
-	private const NAMESPACE = 'ffcertificate/v1';
+	public const NAMESPACE = 'ffc/v1';
 
 	/** Resource base. */
 	private const REST_BASE = 'recruitment';
@@ -49,10 +47,12 @@ final class RecruitmentClassificationsRestController {
 	/**
 	 * Hook callback for `rest_api_init`.
 	 *
+	 * @param string $ns The namespace to register under (#2994: `ffc/v1`, and the
+	 *                   pre-7.0.0 `ffcertificate/v1` while its alias lasts).
+	 * @phpstan-param non-falsy-string $ns
 	 * @return void
 	 */
-	public function register_routes(): void {
-		$ns   = self::NAMESPACE;
+	public function register_routes( string $ns = self::NAMESPACE ): void {
 		$base = '/' . self::REST_BASE;
 
 		register_rest_route(

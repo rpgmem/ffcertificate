@@ -54,7 +54,7 @@
 
 		var ajaxUrl =
 			(typeof ffcDynamic !== 'undefined' && ffcDynamic.ajaxUrl) ||
-			(typeof ffc_ajax !== 'undefined' && ffc_ajax.ajax_url) ||
+			(typeof ffcAjax !== 'undefined' && ffcAjax.ajax_url) ||
 			(typeof ffcCalendar !== 'undefined' && ffcCalendar.ajaxurl) ||
 			null;
 
@@ -267,9 +267,9 @@
 
 		// --- Nonces ---
 		if (data.nonces) {
-			// ffc_ajax object (form submission & verification)
-			if (typeof ffc_ajax !== 'undefined' && data.nonces.ffc_frontend_nonce) {
-				ffc_ajax.nonce = data.nonces.ffc_frontend_nonce;
+			// ffcAjax object (form submission & verification)
+			if (typeof ffcAjax !== 'undefined' && data.nonces.ffc_frontend_nonce) {
+				ffcAjax.nonce = data.nonces.ffc_frontend_nonce;
 			}
 
 			// ffcCalendar object (self-scheduling)
@@ -336,8 +336,8 @@
 				}
 			}
 
-			if (typeof window.FFCGeofence !== 'undefined' && typeof window.FFCGeofence.recheck === 'function') {
-				window.FFCGeofence.recheck();
+			if (window.FFC && typeof window.FFC.Geofence !== 'undefined' && typeof window.FFC.Geofence.recheck === 'function') {
+				window.FFC.Geofence.recheck();
 			}
 		}
 	}

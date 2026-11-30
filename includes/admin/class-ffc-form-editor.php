@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Admin;
 
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -82,7 +83,7 @@ class FormEditor {
 
 		$s = \FreeFormCertificate\Core\AssetHelper::asset_suffix();
 
-		// Pure validator (`window.FFCGeofenceValidation.analyzeDateTimeOrder`)
+		// Pure validator (`window.FFC.GeofenceValidation.analyzeDateTimeOrder`)
 		// — no jQuery dep, loaded first so the admin script can read it on
 		// every input change.
 		wp_enqueue_script(
@@ -163,7 +164,7 @@ class FormEditor {
 
 		wp_localize_script(
 			'ffc-geofence-admin',
-			'ffc_geofence_admin',
+			'ffcGeofenceAdmin',
 			array(
 				'alert_message' => __( 'At least one geolocation method (GPS or IP) must be enabled when geolocation is active.', 'ffcertificate' ),
 			)
@@ -278,6 +279,17 @@ class FormEditor {
 			'ffc_form',
 			'side',
 			'high'
+		);
+
+		// This event at the terminal (#2892): reading hours, paired
+		// terminals and certificates issued there.
+		add_meta_box(
+			'ffc_form_terminal',
+			__( 'At the terminal', 'ffcertificate' ),
+			array( $this->metabox_renderer, 'render_terminal_side' ),
+			'ffc_form',
+			'side',
+			'default'
 		);
 
 		// 6.6.4 follow-up (#361 Sprint 3) — per-form pre-flight stats

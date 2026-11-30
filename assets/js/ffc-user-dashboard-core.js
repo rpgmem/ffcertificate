@@ -1,14 +1,14 @@
 /**
  * FFC User Dashboard — Core
  *
- * Defines the `window.FFCDashboard` shell: panel registry, generic event
+ * Defines the `window.FFC.Dashboard` shell: panel registry, generic event
  * bindings (tabs, pagination, per-section pagers, filter bar, page-size
  * selector), the always-
  * visible summary header, and the table-driven tab dispatch.
  *
  * Panels live in sibling files (ffc-user-dashboard-{certificates,appointments,
  * audience,reregistrations,profile,audience-join}.js) and self-register at
- * parse time via `FFCDashboard.panels[name] = { state, load, render, bindEvents }`.
+ * parse time via `FFC.Dashboard.panels[name] = { state, load, render, bindEvents }`.
  * Adding a new panel means: (1) create one file, (2) `wp_enqueue_script` it
  * with `'ffc-dashboard'` as a dep — no edits to this file.
  *
@@ -127,7 +127,10 @@
             return (stored && [10, 25, 50].indexOf(stored) !== -1) ? stored : DEFAULT_PAGE_SIZE;
         },
 
+        // A screen that lists only a few items turns the bar off with
+        // `ffcDashboard.listFilters = false` (the app's Reregistration, #2966).
         buildFilterBar: function (tabName) {
+            if (ffcDashboard.listFilters === false) return '';
             var s = ffcDashboard.strings;
             var html = '<div class="ffc-filter-bar" data-tab="' + tabName + '">';
             html += '<label>' + (s.filterFrom || 'From:') + ' <input type="date" class="ffc-filter-from" /></label>';
@@ -305,7 +308,8 @@
         }
     };
 
-    window.FFCDashboard = {
+    window.FFC = window.FFC || {};
+    window.FFC.Dashboard = {
         panels: {},
         helpers: helpers,
 
@@ -326,25 +330,25 @@
 
             $(document).on('click', '.ffc-filter-apply', function (e) {
                 e.preventDefault();
-                FFCDashboard.applyTabFilter($(this).closest('.ffc-filter-bar').data('tab'));
+                FFC.Dashboard.applyTabFilter($(this).closest('.ffc-filter-bar').data('tab'));
             });
             $(document).on('click', '.ffc-filter-clear', function (e) {
                 e.preventDefault();
                 // The bar's own button, or the one beside "No results".
                 var tab = $(this).data('tab') || $(this).closest('.ffc-filter-bar').data('tab');
                 $('.ffc-filter-bar[data-tab="' + tab + '"]').find('input').val('');
-                FFCDashboard.applyTabFilter(tab);
+                FFC.Dashboard.applyTabFilter(tab);
             });
             $(document).on('keyup', '.ffc-filter-search', function (e) {
                 if (e.key === 'Enter') {
-                    FFCDashboard.applyTabFilter($(this).closest('.ffc-filter-bar').data('tab'));
+                    FFC.Dashboard.applyTabFilter($(this).closest('.ffc-filter-bar').data('tab'));
                 }
             });
 
             $(document).on('click', '.ffc-page-size-btn', function (e) {
                 e.preventDefault();
                 helpers.storage.set('ffc_page_size', parseInt($(this).data('size'), 10));
-                FFCDashboard.applyTabFilter($('.ffc-tab.is-active').data('tab'));
+                FFC.Dashboard.applyTabFilter($('.ffc-tab.is-active').data('tab'));
             });
         },
 
@@ -409,7 +413,7 @@
             if (ffcDashboard.viewAsUserId) url += '?viewAsUserId=' + ffcDashboard.viewAsUserId;
 
             FFC.rest(url, { nonce: ffcDashboard.nonce })
-                .then(function (data) { FFCDashboard.renderSummary(data); })
+                .then(function (data) { FFC.Dashboard.renderSummary(data); })
                 .catch(function () {
                     $summary.empty().append(FFC.notice('danger', 'error', ffcDashboard.strings.error, '', { role: 'alert' }));
                 });
@@ -535,7 +539,7 @@
     };
 
     $(document).ready(function () {
-        if ($('#ffc-user-dashboard').length > 0) FFCDashboard.init();
+        if ($('#ffc-user-dashboard').length > 0) FFC.Dashboard.init();
     });
 
 })(jQuery);

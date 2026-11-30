@@ -129,6 +129,62 @@ class ReregistrationRepository {
 	}
 
 	/**
+	 * IDs of the active campaigns that send invitations, oldest first (moved
+	 * from the e-mail handler's invitation sweep, #3049). Read uncached, as
+	 * {@see self::get_active_ids()}.
+	 *
+	 * @return list<int>
+	 */
+	public static function get_invitation_enabled_ids(): array {
+		$wpdb = self::db();
+		$ids  = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT id FROM %i WHERE status = 'active' AND email_invitation_enabled = 1 ORDER BY id ASC",
+				self::get_table_name()
+			)
+		);
+
+		return array_map( 'intval', $ids );
+	}
+
+	/**
+	 * The active campaigns whose reminder is due on a day: open by then and
+	 * ending within their `reminder_days`, not yet ended (moved from the
+	 * e-mail handler's reminder sweep, #3049). "Today" is the site's date,
+	 * never the database's `CURDATE()`: the campaign dates are wall-clock
+	 * values in the site's calendar (#2242). Read uncached, as a due-date
+	 * sweep must be.
+	 *
+	 * @param string $today The site's date, Y-m-d.
+	 * @return list<\stdClass> Whole campaign rows.
+	 */
+	public static function get_reminders_due( string $today ): array {
+		$wpdb = self::db();
+
+		/**
+		 * Whole rows of the campaigns table, as objects.
+		 *
+		 * @var list<\stdClass>|null $rows
+		 */
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM %i
+                 WHERE status = 'active'
+                   AND email_reminder_enabled = 1
+                   AND DATE(start_date) <= %s
+                   AND DATEDIFF(end_date, %s) <= reminder_days
+                   AND DATEDIFF(end_date, %s) >= 0",
+				self::get_table_name(),
+				$today,
+				$today,
+				$today
+			)
+		);
+
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
 	 * Set audience IDs for a reregistration (replaces all existing).
 	 *
 	 * @param int        $reregistration_id Reregistration ID.

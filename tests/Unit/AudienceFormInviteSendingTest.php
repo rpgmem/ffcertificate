@@ -496,7 +496,7 @@ class AudienceFormInviteSendingTest extends TestCase {
 
 	public function test_the_mail_carries_the_personal_link_and_is_recorded(): void {
 		// Stamp the mail-queue source headers, so the source key is visible.
-		Filters\expectApplied( 'ffcertificate_emit_source_headers' )->andReturn( true );
+		Filters\expectApplied( 'ffc_emit_source_headers' )->andReturn( true );
 		$link = self::PAGE . '?ffc_invite=' . AudienceFormInvite::code( 5, 7, self::FORM );
 
 		$this->assertTrue( AudienceFormInviteMailer::send( $this->booking(), 7, $this->now ) );

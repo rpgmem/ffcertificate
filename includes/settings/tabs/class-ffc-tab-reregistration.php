@@ -16,7 +16,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Settings\Tabs;
 
 use FreeFormCertificate\Settings\SettingsTab;
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Admin\CertTemplateCpt;
 use FreeFormCertificate\Admin\CertTemplateReader;
 use FreeFormCertificate\Admin\CertTemplateRecordResolver;

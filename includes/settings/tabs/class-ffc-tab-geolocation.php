@@ -59,7 +59,7 @@ class TabGeolocation extends SettingsTab {
 		// Shared helper enqueues ffc-core + ffc-admin-autosave AND localizes
 		// `ffcAdminAutosave.nonce` for the `ffc_update_setting` endpoint.
 		// Inlining the enqueues here (the pre-#440 shape) skipped the nonce
-		// localization, so autosave fell back to the global ffc_ajax.nonce
+		// localization, so autosave fell back to the global ffcAjax.nonce
 		// (created for ffc_admin_pdf_nonce) and every toggle save 403'd.
 		$this->enqueue_autosave_infra();
 		wp_enqueue_script(
@@ -106,12 +106,12 @@ class TabGeolocation extends SettingsTab {
 			)
 		);
 
-		// FFC.request needs ffc_ajax.nonce — for the
+		// FFC.request needs ffcAjax.nonce — for the
 		// ffc_update_setting endpoint we localise the nonce here so the
 		// shared core config picks it up.
 		wp_localize_script(
 			'ffc-core',
-			'ffc_ajax',
+			'ffcAjax',
 			array(
 				'ajax_url' => admin_url( 'admin-ajax.php' ),
 				'nonce'    => wp_create_nonce( 'ffc_update_setting' ),
@@ -228,7 +228,7 @@ class TabGeolocation extends SettingsTab {
 	 * @return array<string, mixed>
 	 */
 	private function get_settings(): array {
-		$stored = get_option( \FreeFormCertificate\Settings\GeolocationSettingsReader::OPTION_KEY, array() );
+		$stored = get_option( \FreeFormCertificate\Core\GeolocationSettingsReader::OPTION_KEY, array() );
 
 		// Backward-compat migration: pre-fallback-presets installs stored
 		// a single `gps_fallback` string ('allow' | 'block'). Map it to
@@ -326,18 +326,18 @@ class TabGeolocation extends SettingsTab {
 			'ip_cache_enabled'       => isset( $_POST['ip_cache_enabled'] ),
 			// A cleared field is "not supplied", never the floor (#1114, #2339).
 			'ip_cache_ttl'           => '' === $ffc_ip_cache_ttl
-				? \FreeFormCertificate\Settings\GeolocationSettingsReader::ip_cache_ttl()
-				: \FreeFormCertificate\Settings\GeolocationSettingsReader::clamp_ttl( $ffc_ip_cache_ttl, 300 ),
+				? \FreeFormCertificate\Core\GeolocationSettingsReader::ip_cache_ttl()
+				: \FreeFormCertificate\Core\GeolocationSettingsReader::clamp_ttl( $ffc_ip_cache_ttl, 300 ),
 
 			'gps_cache_ttl'          => '' === $ffc_gps_cache_ttl
-				? \FreeFormCertificate\Settings\GeolocationSettingsReader::gps_cache_ttl()
-				: \FreeFormCertificate\Settings\GeolocationSettingsReader::clamp_ttl( $ffc_gps_cache_ttl, 60 ),
+				? \FreeFormCertificate\Core\GeolocationSettingsReader::gps_cache_ttl()
+				: \FreeFormCertificate\Core\GeolocationSettingsReader::clamp_ttl( $ffc_gps_cache_ttl, 60 ),
 			// A cleared field is "not supplied", never the floor (#1114).
 			'gps_accuracy_tolerance' => '' === $ffc_gps_tolerance
-				? \FreeFormCertificate\Settings\GeolocationSettingsReader::gps_accuracy_tolerance()
+				? \FreeFormCertificate\Core\GeolocationSettingsReader::gps_accuracy_tolerance()
 				: \FreeFormCertificate\Security\GpsReading::clamp_tolerance( $ffc_gps_tolerance ),
 			'gps_weak_share'         => '' === $ffc_gps_weak_share
-				? \FreeFormCertificate\Settings\GeolocationSettingsReader::gps_weak_share()
+				? \FreeFormCertificate\Core\GeolocationSettingsReader::gps_weak_share()
 				: \FreeFormCertificate\Security\GpsReading::clamp_weak_share( $ffc_gps_weak_share ),
 
 			'api_fallback'           => in_array( $ffc_api_fallback, array( 'allow', 'block', 'gps_only' ), true )

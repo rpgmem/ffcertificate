@@ -23,7 +23,7 @@ namespace FreeFormCertificate\Core\Captcha;
 
 use FreeFormCertificate\Core\RequestInput;
 use FreeFormCertificate\Core\WindowThrottle;
-use FreeFormCertificate\Settings\RateLimitSettingsReader;
+use FreeFormCertificate\Core\RateLimitSettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

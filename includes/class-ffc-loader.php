@@ -21,6 +21,7 @@ use FreeFormCertificate\Frontend\Frontend;
 use FreeFormCertificate\API\RestController;
 use FreeFormCertificate\Shortcodes\DashboardShortcode;
 use FreeFormCertificate\UserDashboard\AccessControl;
+use FreeFormCertificate\UserDashboard\IdentifierLogin;
 use FreeFormCertificate\UserDashboard\UserCleanup;
 use FreeFormCertificate\SelfScheduling\SelfSchedulingLoader;
 use FreeFormCertificate\Audience\AudienceLoader;
@@ -32,7 +33,7 @@ use FreeFormCertificate\Reregistration\ReregistrationEmailHandler;
 use FreeFormCertificate\Reregistration\ReregistrationSubmissionWriter;
 use FreeFormCertificate\UrlShortener\UrlShortenerActivator;
 use FreeFormCertificate\UrlShortener\UrlShortenerLoader;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -150,6 +151,21 @@ class Loader {
 		// the signer listens on the submission save, update and delete hooks.
 		\FreeFormCertificate\Submissions\CertificateSignatureActivator::maybe_create_table();
 		\FreeFormCertificate\Submissions\CertificateSigner::init();
+
+		// A certificate form as a terminal target (#2891): the readings
+		// table heals on request, and the target is registered on every
+		// request, REST included, because a terminal reads outside wp-admin.
+		\FreeFormCertificate\Frontend\CertificateTerminalActivator::maybe_create_table();
+		\FreeFormCertificate\Core\AttendanceTargetRegistry::register(
+			\FreeFormCertificate\Frontend\CertificateFormTarget::TYPE,
+			static fn(): \FreeFormCertificate\Frontend\CertificateFormTarget => new \FreeFormCertificate\Frontend\CertificateFormTarget()
+		);
+		// The link that completes a certificate a terminal could not issue.
+		\FreeFormCertificate\Frontend\CertificateCompletionLink::register();
+		// Says on a trashed or restored submission's log entry that a
+		// terminal issued it, which is how an on-site sign-up is undone
+		// (#2973). Default priority: nothing else adds to that context.
+		add_filter( 'ffc_submission_log_context', array( \FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::class, 'log_context' ), 10, 2 );
 
 		// Ensure activity_log schema is healed. Installs created in a
 		// pre-`action`-column plugin version skipped dbDelta on every
@@ -423,13 +439,14 @@ class Loader {
 		if ( SettingsReader::module_enabled( 'reregistration' ) ) {
 			( new ReregistrationLoader() )->init();
 		}
-		// UserDashboard has no module loader by design (#563 B3): these two
+		// UserDashboard has no module loader by design (#563 B3): these
 		// init() calls are its only bootstrap wiring. Its larger
 		// Root→UserDashboard surface is capability/role lifecycle
 		// (register_ffc_roles_safe() / ensure_*_caps() below) — orchestrator
 		// responsibility, not module bootstrap, so a loader would narrow
 		// nothing. See CLAUDE.md "Module bootstrap (per-module loaders)".
 		AccessControl::init();
+		IdentifierLogin::init();
 		UserCleanup::init();
 		// WordPress's first / last name back into the plugin's full name.
 		// Not behind is_admin(): wp_update_user() also runs from REST and
@@ -557,7 +574,7 @@ class Loader {
 		// (#1759). One-shot and option-flagged like the `ensure_*` migrations
 		// below, but on `init`: the default labels it may write are
 		// translated, and translations load too early before `init`.
-		add_action( 'init', array( \FreeFormCertificate\Settings\RequiredData::class, 'maybe_migrate' ), 5 );
+		add_action( 'init', array( \FreeFormCertificate\Core\RequiredData::class, 'maybe_migrate' ), 5 );
 
 		// Copy each form's single out-of-window message into the three that
 		// replace it (#2241). One-shot and option-flagged like the step above;
@@ -769,6 +786,9 @@ class Loader {
 			$this->ensure_audiences_pii_cap_granted();
 			$this->ensure_ip_pii_caps_granted();
 			$this->ensure_forms_api_submit_cap_granted();
+			$this->ensure_presence_cap_granted();
+			$this->ensure_terminals_cap_granted();
+			$this->ensure_checkin_certificates_cap_granted();
 			$this->ensure_activity_log_export_cap_granted();
 			$this->ensure_url_shortener_export_cap_granted();
 			$this->ensure_date_messages_send_cap_granted();
@@ -950,6 +970,61 @@ class Loader {
 		}
 		if ( class_exists( '\FreeFormCertificate\UserDashboard\CapabilityManager' ) ) {
 			\FreeFormCertificate\UserDashboard\CapabilityMigrator::migrate_forms_api_submit_cap_grant();
+		}
+		update_option( $flag, '1', true );
+	}
+
+	/**
+	 * One-time migration seeding `ffc_checkin_certificates` (#2892) onto
+	 * every user and role already holding `ffc_edit_certificates` or
+	 * `ffc_manage_forms`.
+	 *
+	 * @since 7.0.0
+	 * @return void
+	 */
+	private function ensure_checkin_certificates_cap_granted(): void {
+		$flag = 'ffc_checkin_certificates_cap_v1';
+		if ( '1' === get_option( $flag, '' ) ) {
+			return;
+		}
+		if ( class_exists( '\FreeFormCertificate\UserDashboard\CapabilityManager' ) ) {
+			\FreeFormCertificate\UserDashboard\CapabilityMigrator::migrate_checkin_certificates_cap_grant();
+		}
+		update_option( $flag, '1', true );
+	}
+
+	/**
+	 * One-time migration seeding `ffc_manage_audiences_terminals` (#2744)
+	 * onto every user and role already holding `ffc_manage_audiences`.
+	 *
+	 * @since 7.0.0
+	 * @return void
+	 */
+	private function ensure_terminals_cap_granted(): void {
+		$flag = 'ffc_terminals_cap_v1';
+		if ( '1' === get_option( $flag, '' ) ) {
+			return;
+		}
+		if ( class_exists( '\FreeFormCertificate\UserDashboard\CapabilityManager' ) ) {
+			\FreeFormCertificate\UserDashboard\CapabilityMigrator::migrate_terminals_cap_grant();
+		}
+		update_option( $flag, '1', true );
+	}
+
+	/**
+	 * One-time migration seeding `ffc_manage_audiences_presence` (#2743)
+	 * onto every user and role already holding `ffc_manage_audiences`.
+	 *
+	 * @since 7.0.0
+	 * @return void
+	 */
+	private function ensure_presence_cap_granted(): void {
+		$flag = 'ffc_presence_cap_v1';
+		if ( '1' === get_option( $flag, '' ) ) {
+			return;
+		}
+		if ( class_exists( '\FreeFormCertificate\UserDashboard\CapabilityManager' ) ) {
+			\FreeFormCertificate\UserDashboard\CapabilityMigrator::migrate_presence_cap_grant();
 		}
 		update_option( $flag, '1', true );
 	}
@@ -1391,10 +1466,12 @@ class Loader {
 		// module turned off must not keep its abandoned rows.
 		add_action( 'ffc_daily_cleanup', array( \FreeFormCertificate\Reregistration\ReregistrationImportStagingService::class, 'sweep_stale_jobs' ) );
 		add_action( 'ffc_daily_cleanup', array( \FreeFormCertificate\Recruitment\CsvStagingService::class, 'sweep_stale_jobs' ) );
+		// #2985: expired terminal pairing codes, which nothing reads again.
+		add_action( 'ffc_daily_cleanup', array( \FreeFormCertificate\Audience\AudienceTerminalWriter::class, 'purge_expired_pairings' ) );
 		// #2339: a captcha that does not verify counts against the caller's
 		// address, so guessing it spends the per-address budget. Fired from
 		// SecurityService, which sits in Core and cannot reach Security.
-		add_action( 'ffcertificate_captcha_failed', array( \FreeFormCertificate\Security\RateLimitChecker::class, 'record_captcha_failure' ) );
+		add_action( 'ffc_captcha_failed', array( \FreeFormCertificate\Security\RateLimitChecker::class, 'record_captcha_failure' ) );
 		// #2339: expired rate-limit windows and device signals past their
 		// retention. The cleanup existed and nothing called it, so the counter
 		// table grew forever and device fingerprints were never let go.

@@ -49,7 +49,7 @@ const pageButton = (section, label) => section.querySelector(`.ffc-mycalls-page-
 describe('pager', () => {
 	it('pages Waiting by 5 and repeats a group label with "(continued)" on the next page', () => {
 		document.body.innerHTML = waiting({ final: 3, preliminary: 4 });
-		window.FFCMyCalls.init();
+		window.FFC.MyCalls.init();
 		const section = document.querySelector('.ffc-mycalls-section');
 
 		expect(visibleRows(section)).toEqual(['final-1', 'final-2', 'final-3', 'preliminary-1', 'preliminary-2']);
@@ -68,7 +68,7 @@ describe('pager', () => {
 
 	it('does not mark a group continued when it starts at the top of a page', () => {
 		document.body.innerHTML = waiting({ final: 5, preliminary: 2 });
-		window.FFCMyCalls.init();
+		window.FFC.MyCalls.init();
 		const section = document.querySelector('.ffc-mycalls-section');
 
 		pageButton(section, 'Page 2').click();
@@ -77,7 +77,7 @@ describe('pager', () => {
 
 	it('pages Closed by 2, marks the current page with aria-current and disables the ends', () => {
 		document.body.innerHTML = closed(5);
-		window.FFCMyCalls.init();
+		window.FFC.MyCalls.init();
 		const section = document.querySelector('.ffc-mycalls-section');
 
 		expect(visibleRows(section)).toEqual(['row-1', 'row-2']);
@@ -106,12 +106,12 @@ describe('pager', () => {
 
 	it('draws no pager and hides no row when one page holds them all', () => {
 		document.body.innerHTML = closed(2);
-		window.FFCMyCalls.init();
+		window.FFC.MyCalls.init();
 		const section = document.querySelector('.ffc-mycalls-section');
 
 		expect(visibleRows(section)).toEqual(['row-1', 'row-2']);
 		expect(section.querySelector('.ffc-mycalls-pager').innerHTML).toBe('');
-		expect(window.FFCMyCalls.initPager(section.querySelector('.ffc-mycalls-pager'))).toBe(false);
+		expect(window.FFC.MyCalls.initPager(section.querySelector('.ffc-mycalls-pager'))).toBe(false);
 	});
 
 	it('ignores a pager without a table or a page size', () => {
@@ -119,8 +119,8 @@ describe('pager', () => {
 			'<section class="ffc-mycalls-section"><table><tbody></tbody></table><nav class="ffc-mycalls-pager"></nav></section>';
 		const pagers = document.querySelectorAll('.ffc-mycalls-pager');
 
-		expect(window.FFCMyCalls.initPager(pagers[0])).toBe(false);
-		expect(window.FFCMyCalls.initPager(pagers[1])).toBe(false);
+		expect(window.FFC.MyCalls.initPager(pagers[0])).toBe(false);
+		expect(window.FFC.MyCalls.initPager(pagers[1])).toBe(false);
 	});
 
 	it('falls back to English strings when the attributes are missing', () => {
@@ -128,7 +128,7 @@ describe('pager', () => {
 			'<tr class="ffc-mycalls-row"><td>a</td></tr><tr class="ffc-mycalls-row"><td>b</td></tr>' +
 			'<tr class="ffc-mycalls-row"><td>c</td></tr></tbody></table>' +
 			'<nav class="ffc-mycalls-pager" data-per-page="2"></nav></section>';
-		window.FFCMyCalls.init();
+		window.FFC.MyCalls.init();
 		const section = document.querySelector('.ffc-mycalls-section');
 
 		expect(section.querySelector('.ffc-mycalls-pager-range').textContent).toBe('1–2 of 3');
@@ -146,7 +146,7 @@ describe('info popover', () => {
 
 	beforeEach(() => {
 		document.body.innerHTML = info('pop-1') + info('pop-2') + '<p class="outside">elsewhere</p>';
-		window.FFCMyCalls.init();
+		window.FFC.MyCalls.init();
 	});
 
 	const button = (id) => document.querySelector(`[aria-controls="${id}"]`);
@@ -208,7 +208,7 @@ describe('info popover', () => {
 
 		btn.click();
 		expect(btn.getAttribute('aria-expanded')).toBe('true');
-		window.FFCMyCalls.closeAll(null);
+		window.FFC.MyCalls.closeAll(null);
 		expect(btn.getAttribute('aria-expanded')).toBe('false');
 	});
 });

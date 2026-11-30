@@ -9,7 +9,7 @@
  * wp-config.php (the S7a decision), this only helps an admin *adopt* the
  * decoupled secrets by hand.
  *
- * Exposes the pure generator on `window.FFCEncryptionKeySuggest` for testing.
+ * Exposes the pure generator on `window.FFC.EncryptionKeySuggest` for testing.
  */
 ( function () {
 	// Safe charset for a PHP single-quoted string literal: alphanumerics plus
@@ -132,7 +132,8 @@
 		}
 	}
 
-	window.FFCEncryptionKeySuggest = {
+	window.FFC = window.FFC || {};
+	window.FFC.EncryptionKeySuggest = {
 		generateKey: generateKey,
 		buildSnippet: buildSnippet,
 		CHARSET: CHARSET,

@@ -67,6 +67,18 @@ class AudienceLoader {
 	 * @return void
 	 */
 	public function init(): void {
+		// The booking is an attendance target (#2740). Registered on every
+		// request, front end and REST included, because a terminal syncs
+		// outside wp-admin; the factory builds nothing until a reading arrives.
+		\FreeFormCertificate\Core\AttendanceTargetRegistry::register(
+			AudienceAttendanceTarget::TYPE,
+			static fn(): AudienceAttendanceTarget => new AudienceAttendanceTarget()
+		);
+
+		// The attendance screens in the installable app (#2750); a no-op
+		// unless the Site PWA plugin fires its registration action.
+		AudienceAppScreens::init();
+
 		// Register hooks.
 		$this->register_hooks();
 
@@ -107,7 +119,7 @@ class AudienceLoader {
 	public function register_capabilities(): void {
 		// Capabilities are added per-user via schedule permissions.
 		// This hook is for future global capability registration if needed.
-		do_action( 'ffcertificate_audience_register_capabilities' );
+		do_action( 'ffc_audience_register_capabilities' );
 	}
 
 	/**
@@ -118,6 +130,11 @@ class AudienceLoader {
 	private function init_admin(): void {
 		// Record autosave for the calendar and audience edit screens (#1757).
 		AudienceRecordAutosave::register();
+
+		// A GPS location an environment names cannot be deleted under it
+		// (#2900). Only admin screens delete a location, so the filter is
+		// needed on admin requests only.
+		add_filter( 'ffc_geofence_location_users', array( AudienceEnvironmentRepository::class, 'location_users' ), 10, 2 );
 
 		// Load admin page handler.
 		if ( class_exists( '\FreeFormCertificate\Audience\AudienceAdminPage' ) ) {
@@ -165,6 +182,13 @@ class AudienceLoader {
 		// The URL a check-in QR opens (#1947).
 		AudienceCheckinEndpoint::init();
 
+		// The check-in terminal's own page (#2744).
+		AudienceTerminalPage::init();
+
+		// Presence for a person who signed up from the terminal's code
+		// (#2968), told by the certificate form's submission pipeline.
+		AudienceTerminalJoinPresence::init();
+
 		// Who a post-event invitation is for, asked by the certificate form
 		// on its page and on admin-ajax alike (#1948).
 		AudienceFormInviteResolver::register();
@@ -200,6 +224,10 @@ class AudienceLoader {
 			$controller = new AudienceRestController();
 			$controller->register_routes();
 		}
+		// Presence devices of the app (#2741).
+		( new AudiencePresenceRestController() )->register_routes();
+		// Check-in terminals (#2744).
+		( new AudienceTerminalRestController() )->register_routes();
 	}
 
 	/**
@@ -247,7 +275,7 @@ class AudienceLoader {
 		// Environments tab — print the shortcode copy button (#1814). Its
 		// styles live in ffc-admin.css, which every `?page=ffc-*` screen loads.
 		if ( 'ffc-scheduling-calendars' === $page ) {
-			\FreeFormCertificate\Admin\AdminUI::enqueue_shortcode_copy();
+			\FreeFormCertificate\Core\AdminUI::enqueue_shortcode_copy();
 		}
 		// The holiday colours (#2202) use the picker the Email Model uses.
 		if ( 'ffc-scheduling-settings' === $page ) {
@@ -264,11 +292,11 @@ class AudienceLoader {
 		}
 
 		// Bookings page: the batched CSV export button drives the shared
-		// window.FFCBatchedExport engine (#772) via the unified dispatcher.
+		// window.FFC.BatchedExport engine (#772) via the unified dispatcher.
 		if ( 'ffc-scheduling-bookings' === $page ) {
 			\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-batched-export' );
 			// Shared progress-overlay modal styles (#786): the batched-export
-			// driver renders window.FFCProgressOverlay, identical to the public
+			// driver renders window.FFC.ProgressOverlay, identical to the public
 			// download.
 			\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-progress-overlay' );
 		}
@@ -293,16 +321,8 @@ class AudienceLoader {
 		// Autosave infra so the "Create users…" toggle on the CSV import tab
 		// (and any future autosave-keyed input on scheduling pages) binds
 		// to SettingsAjaxEndpoint. Mirrors SettingsTab::enqueue_autosave_infra().
-		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-js', 'ffc-admin-autosave', 'ffc-section-collapse' );
-		wp_localize_script(
-			'ffc-admin-autosave',
-			'ffcAdminAutosave',
-			array(
-				'nonce'   => wp_create_nonce( \FreeFormCertificate\Admin\SettingsAjaxEndpoint::AJAX_ACTION ),
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'strings' => \FreeFormCertificate\Admin\AdminUI::autosave_strings(),
-			)
-		);
+		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-js', 'ffc-section-collapse' );
+		\FreeFormCertificate\Core\AdminUI::enqueue_settings_autosave();
 		// The calendar and audience edit screens save their toggles per record (#1757).
 		\FreeFormCertificate\Core\RecordAutosave::enqueue();
 	}

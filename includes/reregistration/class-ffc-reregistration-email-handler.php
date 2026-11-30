@@ -145,16 +145,8 @@ class ReregistrationEmailHandler {
 			return;
 		}
 
-		global $wpdb;
-		$table = ReregistrationRepository::get_table_name();
-
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cron sweep over the plugin's own ffc_* table; a cached list could miss a campaign activated since.
-		$ids = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT id FROM %i WHERE status = 'active' AND email_invitation_enabled = 1 ORDER BY id ASC",
-				$table
-			)
-		);
+		// Uncached: a cached list could miss a campaign activated since.
+		$ids = ReregistrationRepository::get_invitation_enabled_ids();
 
 		if ( empty( $ids ) ) {
 			return;
@@ -714,30 +706,12 @@ class ReregistrationEmailHandler {
 			return;
 		}
 
-		global $wpdb;
-		$table = ReregistrationRepository::get_table_name();
-
 		// Get active campaigns where reminder is due. "Today" is the site's
 		// date, not the database server's `CURDATE()`: the campaign dates are
 		// wall-clock values in the site's calendar (#2242). A campaign that has
 		// not opened yet is not reminded: an invitation may go out before the
 		// opening, a reminder may not.
-		$today = current_time( 'Y-m-d' );
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cron sweep for campaigns whose reminder is due, over the plugin's own ffc_* table; a cached list is exactly what a due-date sweep must not read.
-		$campaigns = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT * FROM %i
-                 WHERE status = 'active'
-                   AND email_reminder_enabled = 1
-                   AND DATE(start_date) <= %s
-                   AND DATEDIFF(end_date, %s) <= reminder_days
-                   AND DATEDIFF(end_date, %s) >= 0",
-				$table,
-				$today,
-				$today,
-				$today
-			)
-		);
+		$campaigns = ReregistrationRepository::get_reminders_due( current_time( 'Y-m-d' ) );
 
 		if ( empty( $campaigns ) ) {
 			return;

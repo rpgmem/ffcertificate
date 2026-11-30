@@ -490,7 +490,7 @@ class SelfSchedulingCleanupHandlerTest extends TestCase {
 			$this->assertSame( 'Cancelled by the calendar administrator.', $data['cancellation_reason'] );
 		}
 
-		$emails = array_values( array_filter( $this->actions, static fn( array $a ): bool => 'ffcertificate_self_scheduling_appointment_cancelled_email' === $a[0] ) );
+		$emails = array_values( array_filter( $this->actions, static fn( array $a ): bool => 'ffc_self_scheduling_appointment_cancelled_email' === $a[0] ) );
 		$this->assertCount( 2, $emails, 'Each person booked gets the calendar\'s cancellation e-mail.' );
 		$this->assertSame( 21, $emails[0][1]['id'] );
 		$this->assertSame( 'cancelled', $emails[0][1]['status'] );
@@ -498,7 +498,7 @@ class SelfSchedulingCleanupHandlerTest extends TestCase {
 		$this->assertSame( 5, $emails[0][2]['id'] );
 
 		$hooks = array_column( $this->actions, 0 );
-		$this->assertNotContains( 'ffcertificate_appointment_cancelled', $hooks, 'The per-appointment hook would promote a waitlist this run cancels.' );
+		$this->assertNotContains( 'ffc_appointment_cancelled', $hooks, 'The per-appointment hook would promote a waitlist this run cancels.' );
 
 		$log = $this->logged();
 		$this->assertCount( 1, $log );
@@ -519,7 +519,7 @@ class SelfSchedulingCleanupHandlerTest extends TestCase {
 
 		$this->assertSame( 2, $this->json_successes[0]['cancelled'] );
 		$this->assertStringContainsString( 'nobody was notified', $this->json_successes[0]['message'] );
-		$this->assertNotContains( 'ffcertificate_self_scheduling_appointment_cancelled_email', array_column( $this->actions, 0 ) );
+		$this->assertNotContains( 'ffc_self_scheduling_appointment_cancelled_email', array_column( $this->actions, 0 ) );
 	}
 
 	public function test_future_skips_a_row_whose_cancel_failed(): void {
@@ -530,7 +530,7 @@ class SelfSchedulingCleanupHandlerTest extends TestCase {
 		$this->runCleanup();
 
 		$this->assertSame( 1, $this->json_successes[0]['cancelled'] );
-		$this->assertCount( 1, array_filter( $this->actions, static fn( array $a ): bool => 'ffcertificate_self_scheduling_appointment_cancelled_email' === $a[0] ) );
+		$this->assertCount( 1, array_filter( $this->actions, static fn( array $a ): bool => 'ffc_self_scheduling_appointment_cancelled_email' === $a[0] ) );
 		$context = json_decode( (string) $this->logged()[0]['context'], true );
 		$this->assertSame( array( 22 ), $context['appointment_ids'] );
 	}

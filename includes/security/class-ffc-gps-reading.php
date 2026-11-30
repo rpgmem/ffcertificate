@@ -54,19 +54,20 @@ final class GpsReading {
 	/**
 	 * How many times an area's radius a reading's error may reach and still
 	 * count as inside it (#2070). Below 1 a good reading would fail; above 3
-	 * the area stops narrowing anything down.
+	 * the area stops narrowing anything down. Declared on the reader, which
+	 * clamps the stored value (#3028).
 	 */
-	public const TOLERANCE_DEFAULT = 1.5;
-	public const TOLERANCE_MIN     = 1.0;
-	public const TOLERANCE_MAX     = 3.0;
+	public const TOLERANCE_DEFAULT = \FreeFormCertificate\Core\GeolocationSettingsReader::TOLERANCE_DEFAULT;
+	public const TOLERANCE_MIN     = \FreeFormCertificate\Core\GeolocationSettingsReader::TOLERANCE_MIN;
+	public const TOLERANCE_MAX     = \FreeFormCertificate\Core\GeolocationSettingsReader::TOLERANCE_MAX;
 
 	/**
 	 * Above this share of the accepting area's radius, an accepted reading
 	 * is called weak to the visitor (#2072). It changes no decision.
 	 */
-	public const WEAK_SHARE_DEFAULT = 0.5;
-	public const WEAK_SHARE_MIN     = 0.1;
-	public const WEAK_SHARE_MAX     = 1.0;
+	public const WEAK_SHARE_DEFAULT = \FreeFormCertificate\Core\GeolocationSettingsReader::WEAK_SHARE_DEFAULT;
+	public const WEAK_SHARE_MIN     = \FreeFormCertificate\Core\GeolocationSettingsReader::WEAK_SHARE_MIN;
+	public const WEAK_SHARE_MAX     = \FreeFormCertificate\Core\GeolocationSettingsReader::WEAK_SHARE_MAX;
 
 	/** The reading against the areas. */
 	private const INSIDE  = 'inside';
@@ -212,10 +213,7 @@ final class GpsReading {
 	 * @return float
 	 */
 	public static function clamp_weak_share( $value ): float {
-		if ( ! is_numeric( $value ) ) {
-			return self::WEAK_SHARE_DEFAULT;
-		}
-		return round( max( self::WEAK_SHARE_MIN, min( self::WEAK_SHARE_MAX, (float) $value ) ), 1 );
+		return \FreeFormCertificate\Core\GeolocationSettingsReader::clamp_weak_share( $value );
 	}
 
 	/**
@@ -225,10 +223,7 @@ final class GpsReading {
 	 * @return float
 	 */
 	public static function clamp_tolerance( $value ): float {
-		if ( ! is_numeric( $value ) ) {
-			return self::TOLERANCE_DEFAULT;
-		}
-		return round( max( self::TOLERANCE_MIN, min( self::TOLERANCE_MAX, (float) $value ) ), 1 );
+		return \FreeFormCertificate\Core\GeolocationSettingsReader::clamp_tolerance( $value );
 	}
 
 	/**

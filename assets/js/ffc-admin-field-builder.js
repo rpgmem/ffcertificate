@@ -25,15 +25,15 @@
     var fieldCounter = 0;
 
     function strings() {
-        return (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        return (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
     }
 
     // Field types — the ordered {value,label} list localized from the canonical
     // PHP source (FormEditorBuilderMetabox::field_types_ordered), so the menu
     // offers the same types, in the same order, as the row's own <select>.
     function getFieldTypes() {
-        if (typeof ffc_ajax !== 'undefined' && Array.isArray(ffc_ajax.fieldTypes) && ffc_ajax.fieldTypes.length) {
-            return ffc_ajax.fieldTypes;
+        if (typeof ffcAjax !== 'undefined' && Array.isArray(ffcAjax.fieldTypes) && ffcAjax.fieldTypes.length) {
+            return ffcAjax.fieldTypes;
         }
         return [
             { value: 'checkbox', label: 'Checkbox' },
@@ -57,7 +57,7 @@
     }
 
     function typeDescription(type) {
-        var map = (typeof ffc_ajax !== 'undefined' && ffc_ajax.fieldTypeDescriptions) ? ffc_ajax.fieldTypeDescriptions : {};
+        var map = (typeof ffcAjax !== 'undefined' && ffcAjax.fieldTypeDescriptions) ? ffcAjax.fieldTypeDescriptions : {};
         return map[type] || '';
     }
 
@@ -80,7 +80,16 @@
         $row.find('.ffc-options-field').toggleClass('ffc-hidden', !isChoice);
         $row.find('[data-ffc-types]').each(function() {
             var types = String($(this).attr('data-ffc-types')).split(' ');
-            $(this).toggleClass('ffc-hidden', types.indexOf(type) === -1);
+            var off = types.indexOf(type) === -1;
+            $(this).toggleClass('ffc-hidden', off);
+            // An option cannot be hidden in every browser, so it is also
+            // disabled, and let go when it was the one picked.
+            if (this.tagName === 'OPTION') {
+                this.disabled = off;
+                if (off && this.selected) {
+                    $(this).closest('select').val('');
+                }
+            }
         });
         $row.find('.ffc-type-desc').text(typeDescription(type));
         applyQuiz($row, type);

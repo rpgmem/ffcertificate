@@ -26,7 +26,7 @@ function makeChain(impl) {
 }
 
 beforeAll(() => {
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'admin-nonce', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'admin-nonce', strings: {} };
 	window.ffcAdminAutosave = { nonce: 'autosave-nonce', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-admin.js');

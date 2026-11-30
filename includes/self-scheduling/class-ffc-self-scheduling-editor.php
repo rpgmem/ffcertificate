@@ -16,7 +16,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\SelfScheduling;
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
+use FreeFormCertificate\Scheduling\CalendarSessions;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -796,19 +797,7 @@ class SelfSchedulingEditor {
 		if ( $post_id <= 0 ) {
 			return false;
 		}
-		global $wpdb;
-		$calendars    = $wpdb->prefix . 'ffc_self_scheduling_calendars';
-		$appointments = $wpdb->prefix . 'ffc_self_scheduling_appointments';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Guard count joining the plugin's own calendar and appointment tables while the post is edited; a cached number would let a calendar be shrunk with live appointments in it.
-		$count = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COUNT(a.id) FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d',
-				$appointments,
-				$calendars,
-				$post_id
-			)
-		);
-		return (int) $count > 0;
+		return ( new \FreeFormCertificate\Repositories\AppointmentRepository() )->count_for_calendar_post( $post_id ) > 0;
 	}
 
 	/**
@@ -1461,7 +1450,7 @@ class SelfSchedulingEditor {
 			<?php if ( 'publish' === $post->post_status ) : ?>
 				<?php // A read-only input the shared copy button (`.ffc-copy-link`, in ffc-core.js) reads the .val() of (#1629). ?>
 				<div class="ffc-calendar-shortcode-copy">
-					<input type="text" readonly id="ffc-calendar-shortcode" value="<?php echo esc_attr( '[ffc_self_scheduling id="' . $post->ID . '"]' ); ?>" onclick="this.select();" class="ffc-shortcode-input code" />
+					<input type="text" readonly id="ffc-calendar-shortcode" value="<?php echo esc_attr( '[ffc_self_scheduling id="' . $post->ID . '"]' ); ?>" data-ffc-select-on-click class="ffc-shortcode-input code" />
 					<?php
 					AdminUI::render_button(
 						array(

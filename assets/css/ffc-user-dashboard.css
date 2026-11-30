@@ -133,6 +133,13 @@
     border-bottom: 2px solid var(--ffc-border-light);
 }
 
+/* A dashboard narrowed to one tab (#2750) keeps its bar in the markup for the
+   script, and shows nothing of it: the flex above would otherwise beat the
+   hidden attribute. */
+.ffc-dashboard-tabbar[hidden] {
+    display: none;
+}
+
 /* Between the phone layout and a width that fits every tab, the tabs flow
    onto a second row instead of pushing the page sideways (#1840). The row gap
    is wider than the tabs' 2px overlap, so a tab on an upper row never reaches
@@ -658,6 +665,13 @@
 }
 
 .ffc-pill.ffc-dashboard-status-confirmed {
+    background: var(--ffc-success-bg);
+    color: var(--ffc-success-text);
+}
+
+/* Recorded present on an audience booking (#2749). */
+.ffc-pill.ffc-dashboard-status-present {
+    margin-top: var(--ffc-spacing-2xs);
     background: var(--ffc-success-bg);
     color: var(--ffc-success-text);
 }
@@ -1409,6 +1423,55 @@
     max-width: 450px;
 }
 
+/* The custom fields of the user's audiences (#2850): one fieldset per
+   audience in the edit form, its controls styled by the reregistration
+   sheet (`.ffc-rereg-field`). */
+.ffc-profile-cf-section {
+    /* A fieldset will not shrink below its content by default, so the
+       working-hours grid pushed the section, and every select in it, past
+       the phone's width (#2852); the grid scrolls in its own region. */
+    min-width: 0;
+    max-width: 100%;
+    margin: var(--ffc-spacing-xl) 0 0;
+    padding: var(--ffc-spacing-lg) 0 0;
+    border: 0;
+    border-top: 1px solid var(--ffc-border-light);
+}
+
+.ffc-profile-cf-section legend {
+    display: flex;
+    align-items: center;
+    gap: var(--ffc-spacing-xs);
+    padding: 0;
+    font-size: var(--ffc-font-size-base);
+    font-weight: 600;
+    color: var(--ffc-text);
+}
+
+.ffc-profile-cf-label {
+    display: block;
+    font-size: var(--ffc-font-size-sm);
+    font-weight: 600;
+    color: var(--ffc-text);
+}
+
+/* A value keeps its line breaks (working hours: one day per line) and
+   wraps inside its cell instead of running past it (#2854). */
+.ffc-profile-cf-view .ffc-profile-field {
+    min-width: 0;
+}
+
+.ffc-profile-cf-view .ffc-field-value {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.ffc-profile-cf-view h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--ffc-spacing-xs);
+}
+
 .ffc-profile-edit-actions {
     display: flex;
     align-items: center;
@@ -2128,6 +2191,7 @@
     .ffc-pill.ffc-dashboard-status-in_progress,
     .ffc-pill.ffc-dashboard-status-no_show,
     .ffc-pill.ffc-dashboard-status-pending,
+    .ffc-pill.ffc-dashboard-status-present,
     .ffc-pill.ffc-dashboard-status-rejected,
     .ffc-pill.ffc-dashboard-status-submitted,
     .ffc-pill.ffc-dashboard-status-waitlist {
@@ -2216,6 +2280,11 @@
     grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
     gap: var(--ffc-spacing-2xl);
     align-items: start;
+}
+
+/* The app shows the toggles in its Preferences (site-pwa#66). */
+.ffc-messages.ffc-messages-list-only {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .ffc-messages > .ffc-profile-section {

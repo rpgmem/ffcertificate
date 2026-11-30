@@ -13,7 +13,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { loadScript } from './helpers.js';
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'helpers-nonce',
 		strings: {
@@ -253,14 +253,14 @@ describe('FFC.Frontend.Masks.applyCpfRf — blur validation', () => {
 		vi.useRealTimers();
 	});
 
-	it('reads strings from ffc_csv_download when present', () => {
-		window.ffc_csv_download = { strings: { cpfInvalid: 'CSV CPF bad' } };
+	it('reads strings from ffcCsvDownload when present', () => {
+		window.ffcCsvDownload = { strings: { cpfInvalid: 'CSV CPF bad' } };
 		try {
 			const $input = setup('123.456.789-00');
 			$input.trigger('blur');
 			expect($input.next('.ffc-field-message').text()).toBe('CSV CPF bad');
 		} finally {
-			delete window.ffc_csv_download;
+			delete window.ffcCsvDownload;
 		}
 	});
 });

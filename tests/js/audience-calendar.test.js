@@ -3,7 +3,7 @@
 // conversation, the event-list panel (bookings + holidays, sorting,
 // collapse/multiple-audiences badge), getBookingCount and
 // checkWithinBookingWindow. Drives the methods registered back on
-// window.FFCAudience by the module (updateEnvironmentSelect,
+// window.FFC.Audience by the module (updateEnvironmentSelect,
 // populateAudienceSelect, renderCalendar) with a synthetic state +
 // mocked FFC.rest, complementing the shallow init smoke in
 // audience-smoke.test.js.
@@ -34,11 +34,11 @@ beforeAll(() => {
 				'July', 'August', 'September', 'October', 'November', 'December'],
 		},
 	};
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-audience.js');
 	loadScript('assets/js/ffc-audience-calendar.js');
-	api = window.FFCAudience;
+	api = window.FFC.Audience;
 });
 
 function calendarFixture() {

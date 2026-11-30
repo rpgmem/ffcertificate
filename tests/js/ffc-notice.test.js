@@ -9,7 +9,7 @@ import { loadScript } from './helpers.js';
 const XSS = '<img src=x onerror="window.__pwned=1">';
 
 beforeAll(async () => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'n',
 		strings: { error: 'Error occurred', connectionError: 'Connection error', fillRequired: 'Please fill all required fields' },
@@ -118,7 +118,7 @@ describe('FFC.notice()', () => {
 describe('certificate-form emitters', () => {
 	it('admin bypass: an info notice per restriction, unlock icon, ahead of the title', () => {
 		const $w = certForm(1);
-		window.FFCGeofence.showAdminBypassMessages($w, { hasDatetime: true, hasGeo: true });
+		window.FFC.Geofence.showAdminBypassMessages($w, { hasDatetime: true, hasGeo: true });
 		const notices = $w[0].querySelectorAll(':scope > [data-ffc-notice="geofence-bypass"]');
 		expect(notices).toHaveLength(2);
 		notices.forEach((n) => expectNotice(n, 'info', 'unlock', 'note'));
@@ -131,7 +131,7 @@ describe('certificate-form emitters', () => {
 		const $w = certForm(2);
 		const reload = vi.fn();
 		vi.stubGlobal('location', { reload });
-		window.FFCGeofence.handleBlocked($w, 'title_message', XSS, true);
+		window.FFC.Geofence.handleBlocked($w, 'title_message', XSS, true);
 		const n = $w[0].querySelector('[data-ffc-notice="geofence-blocked"]');
 		expectNotice(n, 'warning', 'map-pin', 'status');
 		expect(n.querySelector('img')).toBeNull();
@@ -256,12 +256,12 @@ describe('certificate-form emitters', () => {
 
 	it('public CSV flash: danger for an error, success otherwise, inside the result wrapper', () => {
 		document.body.innerHTML = '<div class="ffc-public-csv-download"><div class="ffc-verification-header"></div></div>';
-		window.FFCCsv.$container = window.$('.ffc-public-csv-download');
-		window.FFCCsv.showFlash(XSS, 'error');
+		window.FFC.Csv.$container = window.$('.ffc-public-csv-download');
+		window.FFC.Csv.showFlash(XSS, 'error');
 		const error = document.querySelector('.ffc-pcd-message > .ffc-notice');
 		expectNotice(error, 'danger', 'error', 'alert');
 		expect(error.querySelector('img')).toBeNull();
-		window.FFCCsv.showFlash('Ready.', 'success');
+		window.FFC.Csv.showFlash('Ready.', 'success');
 		expect(document.querySelectorAll('.ffc-pcd-message')).toHaveLength(1);
 		expectNotice(document.querySelector('.ffc-pcd-message > .ffc-notice'), 'success', 'success', 'status');
 	});

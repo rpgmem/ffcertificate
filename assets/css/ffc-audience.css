@@ -238,7 +238,10 @@
 
 .ffc-shortcode .ffc-calendar-weekdays {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    /* minmax(0, 1fr): a plain 1fr never shrinks below its content, so a
+       day's badge widened its column and pushed the month past a phone's
+       screen (#2840). */
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: var(--ffc-spacing-xs);
     margin-bottom: var(--ffc-spacing-md);
 }
@@ -253,13 +256,17 @@
 
 .ffc-shortcode .ffc-calendar-days {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    /* minmax(0, 1fr): a plain 1fr never shrinks below its content, so a
+       day's badge widened its column and pushed the month past a phone's
+       screen (#2840). */
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: var(--ffc-spacing-xs);
 }
 
 /* Calendar Day */
 .ffc-shortcode .ffc-day {
     aspect-ratio: 1;
+    min-width: 0;
     min-height: 0;
     border: 1px solid var(--ffc-gray-200);
     border-radius: var(--ffc-radius-sm);
@@ -268,6 +275,12 @@
     cursor: pointer;
     transition: all 0.2s ease;
     position: relative;
+    /* The number above, the badge in what is left, and nothing past the
+       square: on a phone the cell is about 40px, and a frame or a theme with
+       a taller line pushed the badge below the box into the next row. */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .ffc-shortcode .ffc-day:hover {
@@ -359,6 +372,7 @@
 .ffc-shortcode .ffc-day-number {
     font-weight: 600;
     font-size: var(--ffc-font-size-base);
+    line-height: 1.2;
     color: var(--ffc-gray-800);
 }
 
@@ -368,7 +382,8 @@
 
 /* Day Content */
 .ffc-shortcode .ffc-day-content {
-    margin-top: var(--ffc-spacing-2xs);
+    margin-top: var(--ffc-spacing-3xs);
+    min-height: 0;
     font-size: var(--ffc-font-size-2xs);
     overflow: hidden;
 }
@@ -378,12 +393,16 @@
    responsive step of its own. Mapping both to `2xs` (11px) would make that
    @media a no-op, which is worse than the drift it corrects. */
 .ffc-shortcode .ffc-day-badge {
-    display: inline-block;
+    /* Its own line, with the padding inside the width: content-box sizing
+       added the padding to `max-width: 100%`, so the name ran past the day's
+       box and was clipped on one side (#2856). */
+    display: block;
+    box-sizing: border-box;
     padding: var(--ffc-spacing-3xs) var(--ffc-spacing-xs);
     /* The audience tag's shape, like the admin's closed-date pill (#2210). */
     border-radius: var(--ffc-radius-xs);
     font-size: 10px;
-    margin-top: 3px;
+    line-height: 1.3;
     max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
@@ -1174,12 +1193,18 @@
         flex-direction: column;
     }
 
-    .ffc-shortcode.ffc-event-list-side .ffc-event-list-panel {
-        width: 100%;
-    }
 }
 
 @media screen and (max-width: 480px) {
+    .ffc-shortcode .ffc-calendar-grid {
+        padding: var(--ffc-spacing-sm);
+    }
+
+    .ffc-shortcode .ffc-calendar-weekdays,
+    .ffc-shortcode .ffc-calendar-days {
+        gap: var(--ffc-spacing-3xs);
+    }
+
     .ffc-shortcode .ffc-day-number {
         font-size: var(--ffc-font-size-xs);
     }
@@ -1277,6 +1302,14 @@
    calendar's height, so the list gets a height of its own. Declared after
    the rule above because it has the same specificity. */
 @media screen and (max-width: 768px) {
+    /* Stacked, the panel takes the content's width (#2843). Declared after
+       the 500px above, which has the same specificity and won while this
+       rule sat earlier in the sheet: the panel widened the page past a
+       phone's screen. */
+    .ffc-shortcode.ffc-event-list-side .ffc-event-list-panel {
+        width: 100%;
+    }
+
     .ffc-shortcode.ffc-event-list-side .ffc-event-list-content {
         flex: none;
         max-height: 260px;

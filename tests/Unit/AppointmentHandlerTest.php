@@ -842,8 +842,8 @@ class AppointmentHandlerTest extends TestCase {
 		$this->assertIsArray( $result );
 		$this->assertTrue( $result['waitlisted'] );
 		// The waitlist email fired, not the standard booking confirmation.
-		$this->assertContains( 'ffcertificate_self_scheduling_appointment_waitlisted_email', $fired );
-		$this->assertNotContains( 'ffcertificate_self_scheduling_appointment_created_email', $fired );
+		$this->assertContains( 'ffc_self_scheduling_appointment_waitlisted_email', $fired );
+		$this->assertNotContains( 'ffc_self_scheduling_appointment_created_email', $fired );
 	}
 
 	public function test_available_slots_reduces_by_existing_appointments(): void {
@@ -1118,7 +1118,7 @@ class AppointmentHandlerTest extends TestCase {
 		$order = array();
 		Functions\when( 'do_action' )->alias(
 			static function ( $hook, ...$args ) use ( &$order ) {
-				if ( 'ffcertificate_before_appointment_create' === $hook ) {
+				if ( 'ffc_before_appointment_create' === $hook ) {
 					$order[] = 'hook';
 					$order[] = array_key_exists( 'booked_by', $args[0] ) ? 'booked_by leaked' : 'clean';
 				}
@@ -1201,8 +1201,8 @@ class AppointmentHandlerTest extends TestCase {
 			'consent_given'    => '1',
 		) );
 
-		$this->assertContains( 'ffcertificate_self_scheduling_appointment_created_email', $fired );
-		$this->assertContains( 'ffcertificate_self_scheduling_appointment_admin_notification', $fired );
+		$this->assertContains( 'ffc_self_scheduling_appointment_created_email', $fired );
+		$this->assertContains( 'ffc_self_scheduling_appointment_admin_notification', $fired );
 	}
 
 	public function test_schedule_emails_skipped_when_config_not_array(): void {
@@ -1230,7 +1230,7 @@ class AppointmentHandlerTest extends TestCase {
 			'consent_given'    => '1',
 		) );
 
-		$this->assertNotContains( 'ffcertificate_self_scheduling_appointment_created_email', $fired );
+		$this->assertNotContains( 'ffc_self_scheduling_appointment_created_email', $fired );
 	}
 
 	public function test_schedule_emails_skipped_when_globally_disabled(): void {
@@ -1265,7 +1265,7 @@ class AppointmentHandlerTest extends TestCase {
 			'consent_given'    => '1',
 		) );
 
-		$this->assertNotContains( 'ffcertificate_self_scheduling_appointment_created_email', $fired );
+		$this->assertNotContains( 'ffc_self_scheduling_appointment_created_email', $fired );
 	}
 
 	public function test_schedule_emails_fires_cancelled_notification(): void {
@@ -1288,7 +1288,7 @@ class AppointmentHandlerTest extends TestCase {
 
 		$this->handler->cancel_appointment( 1, 'valid' );
 
-		$this->assertContains( 'ffcertificate_self_scheduling_appointment_cancelled_email', $fired );
+		$this->assertContains( 'ffc_self_scheduling_appointment_cancelled_email', $fired );
 	}
 
 	/**
@@ -1298,7 +1298,7 @@ class AppointmentHandlerTest extends TestCase {
 	public function test_cancellation_email_carries_the_reason(): void {
 		$sent = array();
 		Functions\when( 'do_action' )->alias( function ( $hook, ...$args ) use ( &$sent ) {
-			if ( 'ffcertificate_self_scheduling_appointment_cancelled_email' === $hook ) {
+			if ( 'ffc_self_scheduling_appointment_cancelled_email' === $hook ) {
 				$sent[] = $args[0];
 			}
 		} );
@@ -1638,7 +1638,7 @@ class AppointmentHandlerTest extends TestCase {
 
 	public function test_a_throwing_after_create_hook_still_returns_the_booking(): void {
 		Functions\when( 'do_action' )->alias( static function ( $hook ) {
-			if ( 'ffcertificate_after_appointment_create' === $hook ) {
+			if ( 'ffc_after_appointment_create' === $hook ) {
 				throw new \RuntimeException( 'listener broke' );
 			}
 		} );
@@ -1655,7 +1655,7 @@ class AppointmentHandlerTest extends TestCase {
 
 	public function test_a_throwing_email_listener_flags_the_notifications(): void {
 		Functions\when( 'do_action' )->alias( static function ( $hook ) {
-			if ( 'ffcertificate_self_scheduling_appointment_created_email' === $hook ) {
+			if ( 'ffc_self_scheduling_appointment_created_email' === $hook ) {
 				throw new \RuntimeException( 'smtp down' );
 			}
 		} );
@@ -1722,7 +1722,7 @@ class AppointmentHandlerTest extends TestCase {
 
 	public function test_confirmed_event_fires_only_when_approval_mail_is_on(): void {
 		$this->assertSame(
-			array( 'ffcertificate_self_scheduling_appointment_confirmed_email' ),
+			array( 'ffc_self_scheduling_appointment_confirmed_email' ),
 			$this->notify( 'confirmed', array( 'send_approval_notification' => 1 ) )
 		);
 		$this->assertSame( array(), $this->notify( 'confirmed', array( 'send_user_confirmation' => 1 ) ) );
@@ -1731,8 +1731,8 @@ class AppointmentHandlerTest extends TestCase {
 	public function test_waitlisted_event_also_notifies_the_admin(): void {
 		$this->assertSame(
 			array(
-				'ffcertificate_self_scheduling_appointment_waitlisted_email',
-				'ffcertificate_self_scheduling_appointment_admin_notification',
+				'ffc_self_scheduling_appointment_waitlisted_email',
+				'ffc_self_scheduling_appointment_admin_notification',
 			),
 			$this->notify( 'waitlisted', array( 'send_user_confirmation' => 1, 'send_admin_notification' => 1 ) )
 		);
@@ -1740,7 +1740,7 @@ class AppointmentHandlerTest extends TestCase {
 
 	public function test_promoted_event_reuses_the_confirmation_toggle(): void {
 		$this->assertSame(
-			array( 'ffcertificate_self_scheduling_appointment_promoted_email' ),
+			array( 'ffc_self_scheduling_appointment_promoted_email' ),
 			$this->notify( 'promoted', array( 'send_user_confirmation' => 1 ) )
 		);
 		$this->assertSame( array(), $this->notify( 'promoted', array() ) );

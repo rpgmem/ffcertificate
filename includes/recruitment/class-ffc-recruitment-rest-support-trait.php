@@ -3,7 +3,7 @@
  * Recruitment REST Support Trait
  *
  * Shared permission gates and `\WP_Error` envelope helpers used by every
- * domain REST controller under the `ffcertificate/v1/recruitment`
+ * domain REST controller under the `ffc/v1/recruitment`
  * namespace. Extracted from the original god-object
  * `RecruitmentRestController` (sprint S2 of #141).
  *
@@ -37,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Shared permission + error-envelope helpers for recruitment REST controllers.
  */
-trait RecruitmentRestSupport {
+trait RecruitmentRestSupportTrait {
 
 	/**
 	 * Permission gate for every admin endpoint.

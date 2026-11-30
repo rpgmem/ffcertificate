@@ -121,11 +121,11 @@ $ffc_qr_name      = static fn( string $key ): string => 'ffc_settings[' . $key .
 				<th scope="row"><?php esc_html_e( 'Certificates', 'ffcertificate' ); ?></th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_settings[qr_design_on_certificate]',
 							'id'      => 'qr_design_on_certificate',
-							'checked' => \FreeFormCertificate\Settings\SettingsReader::get_bool( 'qr_design_on_certificate' ),
+							'checked' => \FreeFormCertificate\Core\SettingsReader::get_bool( 'qr_design_on_certificate' ),
 							'label'   => __( 'Draw the {{qr_code}} placeholder with this design', 'ffcertificate' ),
 							'data'    => array( 'ffc-autosave-key' => 'qr_design_on_certificate' ),
 						)
@@ -137,11 +137,11 @@ $ffc_qr_name      = static fn( string $key ): string => 'ffc_settings[' . $key .
 				<th scope="row"><?php esc_html_e( 'Short URLs', 'ffcertificate' ); ?></th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_settings[qr_design_on_short_urls]',
 							'id'      => 'qr_design_on_short_urls',
-							'checked' => \FreeFormCertificate\Settings\SettingsReader::get_bool( 'qr_design_on_short_urls' ),
+							'checked' => \FreeFormCertificate\Core\SettingsReader::get_bool( 'qr_design_on_short_urls' ),
 							'label'   => __( 'Draw the short URL QR codes (preview and downloads) with this design', 'ffcertificate' ),
 							'data'    => array( 'ffc-autosave-key' => 'qr_design_on_short_urls' ),
 						)
@@ -153,7 +153,7 @@ $ffc_qr_name      = static fn( string $key ): string => 'ffc_settings[' . $key .
 	</table>
 </div>
 
-	<?php \FreeFormCertificate\Admin\AdminUI::render_save_button(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
 
 </form>
 

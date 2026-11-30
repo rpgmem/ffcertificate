@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 echo '<label class="ffc-recruitment-adjutancy-filter">';
 echo esc_html__( 'Filter by adjutancy:', 'ffcertificate' ) . ' ';
-echo '<select name="adjutancy" onchange="this.form.submit()">';
+echo '<select name="adjutancy">';
 echo '<option value="">' . esc_html__( 'All', 'ffcertificate' ) . '</option>';
 foreach ( $adjutancies as $a ) {
 	$is_selected = (string) $a->slug === $selected ? ' selected' : '';

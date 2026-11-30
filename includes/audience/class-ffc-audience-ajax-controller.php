@@ -109,7 +109,7 @@ final class AudienceAjaxController {
 				wp_send_json_error( array( 'message' => __( 'Failed to cancel booking.', 'ffcertificate' ) ) );
 			}
 
-			do_action( 'ffcertificate_audience_booking_cancelled', $booking_id, $reason );
+			do_action( 'ffc_audience_booking_cancelled', $booking_id, $reason );
 
 			wp_send_json_success( array( 'message' => __( 'Booking cancelled successfully.', 'ffcertificate' ) ) );
 		} catch ( \Throwable $e ) {
@@ -151,7 +151,7 @@ final class AudienceAjaxController {
 			foreach ( $ids as $booking_id ) {
 				if ( AudienceBookingWriter::cancel( $booking_id, $reason ) ) {
 					$cancelled[] = $booking_id;
-					do_action( 'ffcertificate_audience_booking_cancelled', $booking_id, $reason );
+					do_action( 'ffc_audience_booking_cancelled', $booking_id, $reason );
 				}
 			}
 

@@ -2,7 +2,7 @@
  * Public CSV Download — step 1 (info screen) + section builders.
  *
  * Posts ffc_public_csv_info, then renders the form-details screen with the
- * action buttons. Reads the shared state/helpers from window.FFCCsv
+ * action buttons. Reads the shared state/helpers from window.FFC.Csv
  * (ffc-csv-download.js) and registers `api.onSubmitInfo` so the core's init
  * can wire the form submit. Button handlers are owned by the sibling flow
  * modules and referenced here when binding after render.
@@ -14,7 +14,7 @@
 
 	// This module builds HTML strings only — no direct jQuery calls — so it
 	// doesn't take the $ alias the sibling modules do.
-	var api     = window.FFCCsv;
+	var api     = window.FFC.Csv;
 	var strings = api.strings;
 	var esc     = api.esc;
 

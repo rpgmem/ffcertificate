@@ -11,7 +11,7 @@
 (function ($) {
     'use strict';
 
-    var helpers = FFCDashboard.helpers;
+    var helpers = FFC.Dashboard.helpers;
 
     var SECTION_ORDER = ['upcoming', 'past', 'cancelled'];
 
@@ -69,7 +69,13 @@
         html += '<td>' + esc(booking.environment_name || '');
         if (booking.schedule_name) html += '<br><small class="ffc-booking-schedule">' + esc(booking.schedule_name) + '</small>';
         html += '</td>';
-        html += '<td>' + esc(booking.booking_date || '') + '</td>';
+        html += '<td>' + esc(booking.booking_date || '');
+        // Recorded present (#2749): the count follows the event's rule, and
+        // how and when the last reading arrived is the pill's title.
+        if (booking.attendance && booking.status !== 'cancelled') {
+            html += '<br><span class="ffc-pill ffc-dashboard-status-present" title="' + helpers.escAttr(booking.attendance.detail || '') + '">' + esc(booking.attendance.label) + '</span>';
+        }
+        html += '</td>';
         html += '<td>' + esc(booking.time_label || (booking.start_time + ' - ' + booking.end_time)) + '</td>';
         html += '<td>' + esc(booking.description || '');
         // Why it was cancelled, in the canceller's words (#2243).
@@ -80,7 +86,7 @@
         html += '<td>';
         if (booking.audiences && booking.audiences.length > 0) {
             booking.audiences.forEach(function (audience) {
-                html += FFCDashboard.helpers.rowColorTag('ffc-audience-tag', audience);
+                html += FFC.Dashboard.helpers.rowColorTag('ffc-audience-tag', audience);
             });
         }
         html += '</td>';
@@ -101,14 +107,14 @@
                 startTime: booking.start_time,
                 endTime: booking.end_time || booking.start_time
             };
-            html += FFCDashboard.calExport.buildButton(bookingEvent);
+            html += FFC.Dashboard.calExport.buildButton(bookingEvent);
         }
         html += postEventHtml(booking.post_event);
         html += '</td></tr>';
         return html;
     }
 
-    FFCDashboard.panels.audience = {
+    FFC.Dashboard.panels.audience = {
         state: null,
 
         load: function () {

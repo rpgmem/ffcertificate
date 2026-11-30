@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<h1 class="wp-heading-inline"><?php esc_html_e( 'Reregistration', 'ffcertificate' ); ?></h1>
 		<?php
 		if ( $can_edit ) {
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'New campaign', 'ffcertificate' ),
 					'category' => 'create',
@@ -59,7 +59,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 				<div class="ffc-list-filters__actions">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Filter', 'ffcertificate' ),
 							'icon'  => 'filter',
@@ -67,7 +67,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						)
 					);
 					if ( $status_filter || $audience_filter ) {
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Clear', 'ffcertificate' ),
 								'icon'  => 'eraser',

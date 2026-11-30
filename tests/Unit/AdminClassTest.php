@@ -923,13 +923,13 @@ class AdminClassTest extends TestCase {
 	 */
 	private function register_migration( MigrationStrategyInterface $strategy ): void {
 		$this->use_migration_wpdb();
-		Filters\expectApplied( 'ffcertificate_migrations_registry' )->andReturnUsing(
+		Filters\expectApplied( 'ffc_migrations_registry' )->andReturnUsing(
 			static function ( array $migrations ): array {
 				$migrations[ self::MIGRATION_KEY ] = array( 'name' => 'CPF Migration' );
 				return $migrations;
 			}
 		);
-		Filters\expectApplied( 'ffcertificate_migration_strategies' )->andReturnUsing(
+		Filters\expectApplied( 'ffc_migration_strategies' )->andReturnUsing(
 			static function ( array $strategies ) use ( $strategy ): array {
 				$strategies[ self::MIGRATION_KEY ] = $strategy;
 				return $strategies;

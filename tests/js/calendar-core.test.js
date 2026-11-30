@@ -1,5 +1,5 @@
 // Tests for `assets/js/ffc-calendar-core.js` — the shared monthly
-// calendar component (window.FFCCalendarCore constructor + prototype).
+// calendar component (window.FFC.CalendarCore constructor + prototype).
 //
 // Sprint 3 of the JS coverage roadmap. Wraps a real FullCalendar-like
 // widget that the plugin reuses across scheduling features; tests
@@ -17,7 +17,7 @@ beforeEach(() => {
 
 function build(options = {}) {
 	const $c = window.$('#cal');
-	return new window.FFCCalendarCore($c, options);
+	return new window.FFC.CalendarCore($c, options);
 }
 
 // Render the month that holds a Y-m-d date.
@@ -30,7 +30,7 @@ function showMonth(inst, ymd) {
 // Constructor + initial render
 // ----------------------------------------------------------------------
 
-describe('FFCCalendarCore constructor', () => {
+describe('FFC.CalendarCore constructor', () => {
 	it('renders the calendar root .ffc-calendar-core inside the container', () => {
 		build();
 		expect(document.querySelector('#cal .ffc-calendar-core')).not.toBeNull();
@@ -46,7 +46,7 @@ describe('FFCCalendarCore constructor', () => {
 	it('logs an error and bails when container is empty', () => {
 		const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const $empty = window.$('#nonexistent');
-		const inst = new window.FFCCalendarCore($empty, {});
+		const inst = new window.FFC.CalendarCore($empty, {});
 		expect(errSpy).toHaveBeenCalled();
 		// Instance should have no $container set (init bailed).
 		expect(inst.$container).toBeUndefined();
@@ -69,7 +69,7 @@ describe('FFCCalendarCore constructor', () => {
 // Navigation
 // ----------------------------------------------------------------------
 
-describe('FFCCalendarCore navigation', () => {
+describe('FFC.CalendarCore navigation', () => {
 	it('nextMonth advances the current date by 1 month', () => {
 		const inst = build();
 		inst.currentDate = new Date(2026, 0, 15); // Jan 2026
@@ -98,7 +98,7 @@ describe('FFCCalendarCore navigation', () => {
 // Selection
 // ----------------------------------------------------------------------
 
-describe('FFCCalendarCore selection', () => {
+describe('FFC.CalendarCore selection', () => {
 	it('selectDate stores the selectedDate and adds .ffc-selected to the matching day cell', () => {
 		const inst = build();
 		// Force a known month to be rendered so we can target a day.
@@ -114,7 +114,7 @@ describe('FFCCalendarCore selection', () => {
 // Setters
 // ----------------------------------------------------------------------
 
-describe('FFCCalendarCore refresh', () => {
+describe('FFC.CalendarCore refresh', () => {
 
 	it('refresh re-renders the days without changing the month', () => {
 		const inst = build();
@@ -129,7 +129,7 @@ describe('FFCCalendarCore refresh', () => {
 // Constructor edge cases
 // ----------------------------------------------------------------------
 
-describe('FFCCalendarCore constructor edge cases', () => {
+describe('FFC.CalendarCore constructor edge cases', () => {
 	it('replaces (not index-merges) legendItems when overridden', () => {
 		const inst = build({ legendItems: [{ class: 'x', label: 'Custom' }] });
 		expect(inst.options.legendItems).toEqual([{ class: 'x', label: 'Custom' }]);
@@ -146,7 +146,7 @@ describe('FFCCalendarCore constructor edge cases', () => {
 // bindEvents — delegated click handlers
 // ----------------------------------------------------------------------
 
-describe('FFCCalendarCore bindEvents', () => {
+describe('FFC.CalendarCore bindEvents', () => {
 	it('prev / next nav buttons shift the rendered month', () => {
 		const inst = build();
 		showMonth(inst, '2026-06-15');
@@ -179,7 +179,7 @@ describe('FFCCalendarCore bindEvents', () => {
 // renderDays — class + content callbacks, min/max gating, onMonthChange
 // ----------------------------------------------------------------------
 
-describe('FFCCalendarCore renderDays', () => {
+describe('FFC.CalendarCore renderDays', () => {
 	it('disables days before minDate and after maxDate', () => {
 		const inst = build({
 			minDate: new Date(2026, 5, 10),
@@ -256,7 +256,7 @@ describe('FFCCalendarCore renderDays', () => {
 // Misc accessors + destroy
 // ----------------------------------------------------------------------
 
-describe('FFCCalendarCore accessors + destroy', () => {
+describe('FFC.CalendarCore accessors + destroy', () => {
 	it('parseDate parses a Y-m-d string into a local Date', () => {
 		const inst = build();
 		const d = inst.parseDate('2027-03-09');
@@ -299,7 +299,7 @@ describe('FFCCalendarCore accessors + destroy', () => {
 // Keyboard and screen readers (#2244)
 // ----------------------------------------------------------------------
 
-describe('FFCCalendarCore keyboard', () => {
+describe('FFC.CalendarCore keyboard', () => {
 	function key(el, name) {
 		el.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true }));
 	}

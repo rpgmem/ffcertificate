@@ -96,8 +96,15 @@ class Frontend {
 
 		// #836 (P2) — keep the certificate-verification page out of search indexes.
 		add_filter( 'wp_robots', array( $this, 'verification_page_robots' ) );
+		// Inside Site PWA's app the verification page drops Share, Copy link
+		// and Open on the site (#2952): its address carries no certificate,
+		// the token lives in the fragment. Priority 10, two args: the post is
+		// what decides.
+		add_filter( 'site_pwa_post_actions', array( $this, 'app_post_actions' ), 10, 2 );
 
 		add_shortcode( 'ffc_form', array( $this->shortcodes, 'render_form' ) );
+		// The page a terminal's sign-up code opens for a form on no page (#3005).
+		EventSignUpPage::init();
 		add_shortcode( 'ffc_verification', array( $this->shortcodes, 'render_verification_page' ) );
 
 		add_action( 'wp_ajax_ffc_submit_form', array( $this->form_processor, 'handle_submission_ajax' ) );
@@ -134,15 +141,37 @@ class Frontend {
 			return $robots;
 		}
 
-		$verification_page_id = (int) get_option( 'ffc_verification_page_id', 0 );
-		$is_verification_page = ( $verification_page_id > 0 && (int) $post->ID === $verification_page_id )
-			|| has_shortcode( $post->post_content, 'ffc_verification' );
-
-		if ( $is_verification_page ) {
+		if ( self::is_verification_page( $post ) ) {
 			$robots['noindex'] = true;
 		}
 
 		return $robots;
+	}
+
+	/**
+	 * Whether Site PWA draws Share, Copy link and Open on the site under a
+	 * post (#2952). Not under the verification page: its address names no
+	 * certificate, since the token travels in the fragment, so the three
+	 * would hand out a page that shows someone else nothing. A certificate
+	 * is shared as the downloaded file.
+	 *
+	 * @param bool     $show Whether the app would draw them.
+	 * @param \WP_Post $post The post drawn in the app.
+	 */
+	public function app_post_actions( bool $show, \WP_Post $post ): bool {
+		return $show && ! self::is_verification_page( $post );
+	}
+
+	/**
+	 * The page set as the verification page, or any page carrying
+	 * `[ffc_verification]`.
+	 *
+	 * @param \WP_Post $post The post to test.
+	 */
+	private static function is_verification_page( \WP_Post $post ): bool {
+		$verification_page_id = (int) get_option( 'ffc_verification_page_id', 0 );
+		return ( $verification_page_id > 0 && (int) $post->ID === $verification_page_id )
+			|| has_shortcode( $post->post_content, 'ffc_verification' );
 	}
 
 	/**
@@ -346,7 +375,7 @@ class Frontend {
 				wp_enqueue_script( 'ffc-already-submitted-notice', FFC_PLUGIN_URL . "assets/js/ffc-already-submitted-notice{$s}.js", array( 'jquery', 'ffc-core' ), FFC_VERSION, true );
 				wp_localize_script(
 					'ffc-already-submitted-notice',
-					'ffc_already_submitted',
+					'ffcAlreadySubmitted',
 					array(
 						'strings' => array(
 							'title'   => __( 'You may have already submitted this form', 'ffcertificate' ),
@@ -398,7 +427,7 @@ class Frontend {
 					wp_enqueue_script( 'ffc-device-signals', FFC_PLUGIN_URL . "assets/js/ffc-device-signals{$s}.js", array( 'ffc-thumbmark' ), FFC_VERSION, true );
 					wp_localize_script(
 						'ffc-device-signals',
-						'ffc_device_config',
+						'ffcDeviceConfig',
 						array(
 							'signals' => array_values( (array) ( $rl_settings['device']['signals_enabled'] ?? array() ) ),
 						)
@@ -422,7 +451,7 @@ class Frontend {
 
 			wp_localize_script(
 				'ffc-frontend-js',
-				'ffc_ajax',
+				'ffcAjax',
 				array(
 					'ajax_url'          => admin_url( 'admin-ajax.php' ),
 					'nonce'             => wp_create_nonce( 'ffc_frontend_nonce' ),
@@ -501,7 +530,7 @@ class Frontend {
 				// exposes window.FFC.Frontend.Masks.applyCpfRf() — used to
 				// mask the optional CPF input rendered when
 				// _ffc_csv_public_cpf_mode is set. 'ffc-batched-export' owns
-				// window.FFCProgressOverlay, which this core's overlay helpers
+				// window.FFC.ProgressOverlay, which this core's overlay helpers
 				// (used by the info screen's "Validating…" step) delegate to (#786).
 				// 'ffc-preflight' runs the browser check before the form (#2030).
 				array( 'jquery', 'ffc-core', 'ffc-rate-limit', 'ffc-batched-export', 'ffc-preflight' ),
@@ -515,7 +544,7 @@ class Frontend {
 			\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-batched-export' );
 
 			// Flow modules split out of the former monolith. Each depends on
-			// 'ffc-csv-download' (the shared core that owns window.FFCCsv) and
+			// 'ffc-csv-download' (the shared core that owns window.FFC.Csv) and
 			// reads the localized config from it — no per-file localize needed.
 			// The batched download flow additionally needs the shared driver.
 			foreach (
@@ -538,7 +567,7 @@ class Frontend {
 			}
 			wp_localize_script(
 				'ffc-csv-download',
-				'ffc_csv_download',
+				'ffcCsvDownload',
 				array(
 					'ajax_url'                => admin_url( 'admin-ajax.php' ),
 					'min_display_ms'          => 1500,
@@ -717,7 +746,7 @@ class Frontend {
 	 * The CPF / RF validation messages `ffc-frontend-helpers.js` reads.
 	 *
 	 * The helpers read them from whichever localized object the page carries
-	 * (`ffc_ajax` on a form, `ffc_csv_download` on the CSV screen), so both
+	 * (`ffcAjax` on a form, `ffcCsvDownload` on the CSV screen), so both
 	 * merge this one list instead of each keeping a copy (#2341).
 	 *
 	 * @return array<string, string>
@@ -854,7 +883,9 @@ class Frontend {
 		$geofence_configs = array();
 
 		foreach ( array_unique( $form_ids ) as $form_id_int ) {
-			$config = \FreeFormCertificate\Security\Geofence::get_frontend_config( $form_id_int );
+			// A terminal's completion link (#2891) lifts the hours and the
+			// GPS area in the browser too, as the server does.
+			$config = CertificateCompletionLink::opens( $form_id_int ) ? null : \FreeFormCertificate\Security\Geofence::get_frontend_config( $form_id_int );
 
 			// A form with no restriction still runs the visitor pre-flight
 			// (#2030): the browser and cookie steps apply to every form.
@@ -929,6 +960,9 @@ class Frontend {
 				'gpsDeniedHowIos'           => __( 'On iOS: tap the "AA" button in the address bar → Website Settings → Location → Allow.', 'ffcertificate' ),
 				'gpsDeniedHowAndroid'       => __( 'On Android Chrome: tap the padlock in the address bar → Permissions → Location → Allow.', 'ffcertificate' ),
 				'gpsDeniedHowDesktop'       => __( 'On desktop: click the padlock in the address bar → Site Settings → Location → Allow.', 'ffcertificate' ),
+				// Inside the installed app there is no address bar (#2954).
+				'gpsDeniedHowIosApp'        => __( 'In the app on iPhone or iPad: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.', 'ffcertificate' ),
+				'gpsDeniedHowAndroidApp'    => __( 'In the app on Android: touch and hold the app\'s icon → App info → Permissions (or Site settings) → Location → Allow.', 'ffcertificate' ),
 				'gpsTryAnyway'              => __( 'Try anyway', 'ffcertificate' ),
 				'gpsPromptTitle'            => __( 'We need your location', 'ffcertificate' ),
 				'gpsPromptBody'             => __( 'This site needs to confirm you are at the venue. After you tap "Continue", your browser will ask for permission.', 'ffcertificate' ),

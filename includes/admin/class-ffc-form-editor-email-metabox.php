@@ -60,7 +60,7 @@ class FormEditorEmailMetabox {
 		<?php \FreeFormCertificate\Core\EmailDisabledNotice::render(); ?>
 		<div class="ffc-sections">
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title'  => __( 'Email to the participant', 'ffcertificate' ),
 				'hint'   => __( 'The message the submitter receives after a successful submission.', 'ffcertificate' ),
@@ -82,7 +82,7 @@ class FormEditorEmailMetabox {
 					?>
 					<input type="hidden" name="ffc_config[send_user_email]" value="0">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_config[send_user_email]',
 							'id'      => 'ffc_config_send_user_email',
@@ -116,7 +116,7 @@ class FormEditorEmailMetabox {
 					// UI-only toggle (not persisted; the save handler ignores it).
 					// The effective mode is re-derived from the stored text on each
 					// load via the same heuristic — see $is_custom above (#964).
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_email_custom_mode',
 							'id'      => 'ffc_email_custom_mode',
@@ -165,7 +165,7 @@ class FormEditorEmailMetabox {
 					</p>
 					<p>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Restore Default Text', 'ffcertificate' ),
 								'category' => 'caution',
@@ -194,12 +194,12 @@ class FormEditorEmailMetabox {
 		</div><!-- /.ffc-cert-email-custom-fields -->
 		</div><!-- /.ffc-collapsed-target -->
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_section_close();
+		\FreeFormCertificate\Core\AdminUI::render_section_close();
 		// An empty recipient falls back to the site admin email, so the field
 		// shows it as the placeholder rather than reading as unset.
 		$site_admin_email = get_option( 'admin_email', '' );
 		$site_admin_email = is_string( $site_admin_email ) ? $site_admin_email : '';
-		\FreeFormCertificate\Admin\AdminUI::render_section_open(
+		\FreeFormCertificate\Core\AdminUI::render_section_open(
 			array(
 				'title'  => __( 'Notify the administrator', 'ffcertificate' ),
 				'hint'   => __( 'A notice to the site team for every submission.', 'ffcertificate' ),
@@ -216,7 +216,7 @@ class FormEditorEmailMetabox {
 				<td>
 					<input type="hidden" name="ffc_config[send_admin_email]" value="0">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_config[send_admin_email]',
 							'id'      => 'ffc_config_send_admin_email',
@@ -244,7 +244,7 @@ class FormEditorEmailMetabox {
 			</tr>
 		</table>
 		</div><!-- /.ffc-collapsed-target -->
-		<?php \FreeFormCertificate\Admin\AdminUI::render_section_close(); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_section_close(); ?>
 		</div><!-- /.ffc-sections -->
 		<?php
 	}

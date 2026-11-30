@@ -164,7 +164,7 @@ class RecordGenerator {
 		 * @param object $submission    Submission object.
 		 * @param object $rereg         Reregistration object.
 		 */
-		$variables = apply_filters( 'ffcertificate_record_data', $variables, $submission_id, $submission, $rereg );
+		$variables = apply_filters( 'ffc_record_data', $variables, $submission_id, $submission, $rereg );
 
 		// Branding logo tokens {{logo_gov}} / {{logo_org}} (#865 Phase 2): shared
 		// resolver + shipped fallback with the certificate renderer, so the record
@@ -213,7 +213,7 @@ class RecordGenerator {
 		 * @param array  $variables     Template variables.
 		 * @param int    $submission_id Submission ID.
 		 */
-		$html = apply_filters( 'ffcertificate_record_html', $template, $variables, $submission_id );
+		$html = apply_filters( 'ffc_record_html', $template, $variables, $submission_id );
 
 		// 6.6.11 — standardized filename pattern via the shared helper.
 		// Approved submissions get a real auth_code populated by
@@ -236,7 +236,7 @@ class RecordGenerator {
 		 * @param int    $submission_id Submission ID.
 		 * @param object $submission    Submission object.
 		 */
-		$filename = apply_filters( 'ffcertificate_record_filename', $filename, $submission_id, $submission );
+		$filename = apply_filters( 'ffc_record_filename', $filename, $submission_id, $submission );
 
 		return array(
 			'html'        => $html,
@@ -644,18 +644,18 @@ class RecordGenerator {
 		 * Filters the record template HTML directly, before the bundled file is
 		 * read. A listener — the template-pool resolver (#951 phase 2) — can
 		 * supply the admin-selected record template's HTML; returning '' (the
-		 * default) falls through to the `ffcertificate_record_template_file`
+		 * default) falls through to the `ffc_record_template_file`
 		 * path + the bundled default, so nothing changes when unconfigured.
 		 *
 		 * @since 6.20.0
 		 * @param string $html Record template HTML ('' = use the file below).
 		 */
-		$pool_html = (string) apply_filters( 'ffcertificate_record_template_html', '' );
+		$pool_html = (string) apply_filters( 'ffc_record_template_html', '' );
 		if ( '' !== $pool_html ) {
 			return $pool_html;
 		}
 
-		$template_file = FFC_PLUGIN_DIR . 'templates/documents/default_ficha_template.html';
+		$template_file = FFC_PLUGIN_DIR . 'templates/documents/default_record_template.html';
 
 		/**
 		 * Filters the record template file path.
@@ -663,7 +663,7 @@ class RecordGenerator {
 		 * @since 4.11.0
 		 * @param string $template_file Template file path.
 		 */
-		$template_file = apply_filters( 'ffcertificate_record_template_file', $template_file );
+		$template_file = apply_filters( 'ffc_record_template_file', $template_file );
 
 		if ( file_exists( $template_file ) ) {
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading local template file.

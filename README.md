@@ -1,6 +1,6 @@
 # Free Form Certificate
 
-A WordPress plugin for issuing PDF certificates from forms and proving they are genuine. Around that core it covers appointment booking, room and group calendars, reregistration campaigns, public-tender candidate queues, short URLs, QR codes and date-based e-mails such as birthday greetings.
+A WordPress plugin for issuing PDF certificates from forms and proving they are genuine. Around that core it covers appointment booking, room and group calendars, event attendance through participants' phones and a check-in terminal, reregistration campaigns, public-tender candidate queues, short URLs, QR codes and date-based e-mails such as birthday greetings. With the [Site PWA](https://github.com/rpgmem/site-pwa) plugin, the user dashboard also becomes an installable phone app.
 
 Every module, certificates included, can be switched on or off. The complete reference (every token, shortcode, capability and setting) ships inside the plugin under **FFC Settings → Documentation**.
 
@@ -26,13 +26,34 @@ Forms can be restricted by allowlist, denylist, single-use tickets, a date and t
 
 ## Scheduling
 
-**Personal calendars** let people book a time slot with a person or a service: business hours, slot length, capacity, approval, waitlists, reminders and PDF receipts. **Audience calendars** book rooms and other shared spaces for whole groups, with conflict detection, holidays, QR self-check-in attendance and a post-event certificate form each participant is invited to by e-mail.
+**Personal calendars** let people book a time slot with a person or a service: business hours, slot length, capacity, approval, waitlists, reminders and PDF receipts. **Audience calendars** book rooms and other shared spaces for whole groups, with conflict detection, holidays, attendance by a rotating QR self-check-in or at the check-in terminal, and a post-event certificate form each participant is invited to by e-mail.
 
 | Booking calendar | Room calendar |
 | --- | --- |
 | ![Booking calendar](docs/screenshots/07-booking-calendar.png) | ![Room calendar](docs/screenshots/09-room-calendar.png) |
 
 ![Appointments](docs/screenshots/08-appointments.png)
+
+## Event attendance
+
+Participants check in with their phone instead of a sign-in sheet. Each person activates their phone once in the app, which binds it to their account with a key that never leaves the device; on the event day it shows a presence code, a QR code redrawn every 15 seconds and readable offline. A tablet at the entrance, the check-in terminal at `/terminal/`, reads it with its camera or a barcode reader and records the attendance. The terminal keeps working without a connection and sends its readings later, and an operator sets it up on the spot from their own QR code.
+
+- **Certificates at the door:** a one-day form can issue its certificate the moment the participant's code is read, from their profile; anything missing is completed later through a seven-day link.
+- **On-site sign-up:** people without the app scan a sign-up code the terminal draws and register on the spot.
+- **Check-out:** an event or a form can require a second reading after a minimum stay or at the end of the day.
+- **Run from wp-admin:** Scheduling → Terminals and Scheduling → Presence devices, with the paths, limits and camera under Settings → Check-in.
+- **Hard to copy:** every terminal request is signed with a key that never leaves the tablet, so a copied token works nowhere else, and a replaced one ends the terminal.
+
+| | |
+| --- | --- |
+| ![Check-in terminal](docs/screenshots/16-checkin-terminal.png) | ![Event attendance](docs/screenshots/15-event-attendance.png) |
+| ![Terminals](docs/screenshots/17-terminals.png) | ![Presence devices](docs/screenshots/18-presence-devices.png) |
+
+## The app
+
+With [Site PWA](https://github.com/rpgmem/site-pwa) installed, the user dashboard becomes an installable app for the phone: Home with what comes next, Agenda, Presence, Certificates, Messages, Reregistration, Recruitment and Profile. The plugin's screens take the app's accent colour and corners and follow its light or dark theme, and calendars and the verification page open inside it. Operators find their terminal and check-in screens on the phone that holds their presence, once its screen lock guards the app.
+
+<img src="docs/screenshots/19-app-presence.png" alt="The presence code in the app" width="320"> <img src="docs/screenshots/20-app-certificates.png" alt="Certificates in the app" width="320">
 
 ## Date Messages
 
@@ -51,6 +72,7 @@ A built-in short-link domain with click counts, plus a QR code generator for lin
 ## More
 
 - **User dashboard:** a front-end page where each person finds their certificates, appointments, group events, reregistrations and profile, drawn in the plugin's palette and following Dark Mode and Public Design.
+- **Sign-in with a CPF or an RF:** the login and "Lost your password?", on the site and in the app, accept a CPF or an RF where they ask for a username.
 - **Reregistration:** campaigns with per-audience custom fields, approval and PDF records.
 - **Recruitment:** public-tender notices, candidate classification lists, convocations and a public queue.
 - **Privacy:** e-mail, CPF/RF, IP addresses and other sensitive fields are encrypted at rest and start masked on screen for every viewer, administrators included; each reveal is logged.
@@ -75,6 +97,13 @@ Free Form Certificate is developed and maintained by public servants in Brazil a
 - **Open to collaboration.** Suggestions, bug reports and contributions are welcome here.
 
 **Our goal:** to give public institutions a reliable, accessible and secure way to issue documents, run campaigns and serve people online, at no cost and without vendor lock-in, and to show that public servants can build digital public goods of high technical quality.
+
+## Recommended plugins
+
+Both are free software from the same authors. The plugin works without them, and each adds a part of the experience:
+
+- **[Site PWA](https://github.com/rpgmem/site-pwa)** turns the user dashboard into an installable phone app, which is where participants show their presence code to the check-in terminal.
+- **[Total Mail Queue](https://github.com/rpgmem/total-mail-queue)** queues every e-mail the plugin sends and labels each with the feature that sent it.
 
 ## Installation
 

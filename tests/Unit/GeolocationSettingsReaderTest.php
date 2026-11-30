@@ -7,13 +7,13 @@ use FreeFormCertificate\Tests\Support\FakeCredentials;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\TestCase;
-use FreeFormCertificate\Settings\GeolocationSettingsReader;
+use FreeFormCertificate\Core\GeolocationSettingsReader;
 
 /**
  * Tests for GeolocationSettingsReader: generic + typed accessors over
  * `ffc_geolocation_settings`.
  *
- * @covers \FreeFormCertificate\Settings\GeolocationSettingsReader
+ * @covers \FreeFormCertificate\Core\GeolocationSettingsReader
  */
 class GeolocationSettingsReaderTest extends TestCase {
 

@@ -58,7 +58,7 @@ beforeAll(() => {
 	// ffc-audience-admin.js was migrated to FFC.request — load
 	// ffc-core.js so window.FFC is defined when the audience-admin IIFE
 	// evaluates inside each test's reload() call.
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: window.ajaxurl,
 		nonce: window.ffcAudienceAdmin.adminNonce,
 		strings: window.ffcAudienceAdmin.strings,
@@ -945,12 +945,13 @@ describe('audience-admin — residual branches', () => {
 
 describe('audience-admin — bookings CSV export', () => {
 	afterEach(() => {
-		delete window.FFCBatchedExport;
+		if (window.FFC) { delete window.FFC.BatchedExport; }
 	});
 
-	it('drives window.FFCBatchedExport.run with type + current filters + job nonce', async () => {
+	it('drives window.FFC.BatchedExport.run with type + current filters + job nonce', async () => {
 		const runSpy = vi.fn();
-		window.FFCBatchedExport = { run: runSpy };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: runSpy };
 		// Regression guard: the DOM here has NO #ffc-permissions-table, exactly
 		// like the real bookings list. Clear delegated click handlers leaked from
 		// earlier reload()s first, so this asserts THIS load registers the export

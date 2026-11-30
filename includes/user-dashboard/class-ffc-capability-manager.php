@@ -284,6 +284,24 @@ class CapabilityManager {
 		// `RoleRegistrar::register_module_roles()` adds it to the stored roles
 		// and no grant migration seeds it.
 		'ffc_checkin_audiences',
+		// Presence devices (#2743): release a reserved phone, allow one more
+		// device change, dismiss a shared-signals alert and deactivate a
+		// device. It sits on the Audience Calendars Manager tier; the one-shot
+		// `migrate_presence_cap_grant()` seeds it onto every current
+		// `ffc_manage_audiences` holder, so a per-user grant reaches it too.
+		'ffc_manage_audiences_presence',
+		// Check-in terminals (#2744): pair a terminal, list and end the
+		// terminals. A paired terminal records attendance with nobody from
+		// staff beside it, which is more than running a check-in in person,
+		// so it is not on the Operator tier.
+		'ffc_manage_audiences_terminals',
+		// Certificate check-in (#2892): the readings a terminal took for a
+		// certificate form, and their export. `checkin` is the flow verb the
+		// audience check-in uses. It sits on Certificates - Submissions
+		// Operator and above and on Certificates - Forms Manager; the one-shot
+		// `migrate_checkin_certificates_cap_grant()` seeds it onto the
+		// current holders of those tiers' own caps.
+		'ffc_checkin_certificates',
 
 		// Granular "export" tier (GAP G). Each `ffc_export_<domain>` cap gates
 		// the bulk CSV data-extraction path of its domain *strictly* — the
@@ -673,7 +691,7 @@ class CapabilityManager {
 			);
 		}
 
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::notify_capability_grant_enabled() || empty( $user->user_email ) ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::notify_capability_grant_enabled() || empty( $user->user_email ) ) {
 			return;
 		}
 
@@ -850,7 +868,7 @@ class CapabilityManager {
 	 */
 	public static function module_roles_definition(): array {
 		$certificates_viewer   = array( 'ffc_view_certificates' );
-		$certificates_operator = array_merge( $certificates_viewer, array( 'ffc_edit_certificates', 'ffc_grade_certificates' ) );
+		$certificates_operator = array_merge( $certificates_viewer, array( 'ffc_edit_certificates', 'ffc_grade_certificates', 'ffc_checkin_certificates' ) );
 		$certificates_manager  = array_merge( $certificates_operator, array( 'ffc_manage_certificates', 'ffc_export_certificates', 'ffc_import_certificates', 'ffc_delete_certificates', 'ffc_view_certificates_pii' ) );
 
 		$bookings_viewer   = array( 'ffc_view_appointments' );
@@ -859,7 +877,7 @@ class CapabilityManager {
 
 		$audiences_viewer   = array( 'ffc_view_audiences' );
 		$audiences_operator = array_merge( $audiences_viewer, array( 'ffc_import_audiences', 'ffc_checkin_audiences' ) );
-		$audiences_manager  = array_merge( $audiences_operator, array( 'ffc_manage_audiences', 'ffc_export_audiences', 'ffc_delete_audiences', 'ffc_view_audiences_pii' ) );
+		$audiences_manager  = array_merge( $audiences_operator, array( 'ffc_manage_audiences', 'ffc_export_audiences', 'ffc_delete_audiences', 'ffc_view_audiences_pii', 'ffc_manage_audiences_presence', 'ffc_manage_audiences_terminals' ) );
 
 		$rereg_viewer   = array( 'ffc_view_reregistration' );
 		$rereg_operator = array_merge( $rereg_viewer, array( 'ffc_export_reregistration' ) );
@@ -942,7 +960,7 @@ class CapabilityManager {
 			),
 			'ffc_forms_manager'            => array(
 				'label' => __( 'FFC Certificates - Forms - Manager', 'ffcertificate' ),
-				'caps'  => array( 'ffc_view_forms', 'ffc_manage_forms' ),
+				'caps'  => array( 'ffc_view_forms', 'ffc_manage_forms', 'ffc_checkin_certificates' ),
 			),
 
 			// ── Personal Calendars - Bookings ────────────────────────────

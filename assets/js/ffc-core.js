@@ -165,6 +165,41 @@
         /** @returns {boolean} A phone or tablet, by the user agent alone. */
         mobile: function() {
             return /Mobi|Android|iPhone|iPad|iPod/i.test(this.ua());
+        },
+
+        /**
+         * Opened from the home screen as an installed app (a standalone or
+         * fullscreen window, or iOS's `navigator.standalone`), where there
+         * is no address bar to reach the site's settings through.
+         *
+         * @returns {boolean}
+         */
+        installed: function() {
+            try {
+                if (typeof navigator !== 'undefined' && true === navigator.standalone) {
+                    return true;
+                }
+                return typeof window.matchMedia === 'function'
+                    && (window.matchMedia('(display-mode: standalone)').matches
+                        || window.matchMedia('(display-mode: fullscreen)').matches);
+            } catch (e) {
+                return false;
+            }
+        },
+
+        /**
+         * The key of a how-to string for this platform (#2954): the prefix,
+         * then `Ios`, `Android` or `Desktop`, then `App` for a phone or
+         * tablet running the installed app, whose settings are reached
+         * another way than a browser tab's.
+         *
+         * @param {string} prefix e.g. `gpsDeniedHow`.
+         * @returns {string}
+         */
+        howKey: function(prefix) {
+            var os = this.os();
+            var key = prefix + os.charAt(0).toUpperCase() + os.slice(1);
+            return 'desktop' !== os && this.installed() ? key + 'App' : key;
         }
     };
 
@@ -185,22 +220,22 @@
          *
          * 6.6.3 — `nonce` and `strings` were captured once at IIFE load
          * time, which broke on full-page-cached sites: `ffc-dynamic-fragments.js`
-         * refreshes `window.ffc_ajax.nonce` to the per-visitor session
+         * refreshes `window.ffcAjax.nonce` to the per-visitor session
          * value AFTER the cached HTML lands, but `FFC.config.nonce` kept
          * the stale snapshot from the cached HTML. `FFC.request` then
          * sent the stale nonce and the server rejected with "Security
          * check failed. Please refresh the page." even on a fresh
          * reload (the cache served the same stale HTML again).
          *
-         * Getters here resolve `window.ffc_ajax` on every read, so the
+         * Getters here resolve `window.ffcAjax` on every read, so the
          * dynamic-fragments refresh propagates without callers needing
          * to know about it.
          *
          * `ajaxUrl` is a getter for a second reason (#2600): on the public
-         * pages `ffc_ajax` is localized onto scripts that load after this
+         * pages `ffcAjax` is localized onto scripts that load after this
          * one, so a value read here fell back to the root path and every
          * request 404'd on a WordPress installed in a subdirectory. It reads
-         * `ffc_ajax`, then `ffcCoreConfig` (always localized onto this
+         * `ffcAjax`, then `ffcCoreConfig` (always localized onto this
          * script), then core's `ajaxurl`; an assigned URL wins over all three.
          */
         config: {
@@ -208,14 +243,14 @@
             _ajaxUrl: '',
             get ajaxUrl() {
                 return this._ajaxUrl
-                    || (window.ffc_ajax && window.ffc_ajax.ajax_url)
+                    || (window.ffcAjax && window.ffcAjax.ajax_url)
                     || (window.ffcCoreConfig && window.ffcCoreConfig.ajaxUrl)
                     || window.ajaxurl
                     || '';
             },
             set ajaxUrl(url) { this._ajaxUrl = url || ''; },
-            get nonce() { return (window.ffc_ajax && window.ffc_ajax.nonce) || ''; },
-            get strings() { return (window.ffc_ajax && window.ffc_ajax.strings) || {}; }
+            get nonce() { return (window.ffcAjax && window.ffcAjax.nonce) || ''; },
+            get strings() { return (window.ffcAjax && window.ffcAjax.strings) || {}; }
         },
         
         
@@ -352,12 +387,12 @@
             // Nonce resolution order: explicit options.nonce wins (used
             // by the locations CRUD style callers); a nonce baked into
             // `data` wins next (used by callers localized via their own
-            // wp_localize_script that don't go through ffc_ajax — eg.
+            // wp_localize_script that don't go through ffcAjax — eg.
             // ffc-form-list-features.js, ffc-admin-autosave.js); the
-            // global ffc_ajax nonce is the last-resort default.
+            // global ffcAjax nonce is the last-resort default.
             //
             // Live-read pattern: `this.config.nonce` is a getter that
-            // resolves `window.ffc_ajax.nonce` every read (6.6.2 fix),
+            // resolves `window.ffcAjax.nonce` every read (6.6.2 fix),
             // so the inner send() below picks up a mid-flight refresh.
             var self = this;
             // The stale-nonce retry sends the nonce the server handed back,
@@ -418,7 +453,7 @@
                                 // server it now returns refresh_nonce + a
                                 // fresh new_nonce bound to the visitor's
                                 // current session cookie. Push the new
-                                // value into window.ffc_ajax.nonce (the
+                                // value into window.ffcAjax.nonce (the
                                 // FFC.config.nonce getter reads it live)
                                 // and re-issue from inside the same outer
                                 // Promise so callers see exactly one
@@ -436,8 +471,8 @@
                                     && err.data.refresh_nonce
                                     && err.data.new_nonce
                                 ) {
-                                    if (typeof window.ffc_ajax !== 'undefined' && window.ffc_ajax) {
-                                        window.ffc_ajax.nonce = err.data.new_nonce;
+                                    if (typeof window.ffcAjax !== 'undefined' && window.ffcAjax) {
+                                        window.ffcAjax.nonce = err.data.new_nonce;
                                     }
                                     if (typeof console !== 'undefined' && console.warn) {
                                         console.warn('[FFC] Stale nonce auto-recovered; retrying ' + action);
@@ -1924,6 +1959,18 @@
     
     
     /**
+     * A read-only field that holds something to copy (a shortcode, a share
+     * link) selects its whole value on click, delegated on document instead
+     * of an inline handler (#2996).
+     */
+    document.addEventListener('click', function(e) {
+        var el = e.target;
+        if (el && el.hasAttribute && el.hasAttribute('data-ffc-select-on-click') && typeof el.select === 'function') {
+            el.select();
+        }
+    });
+
+    /**
      * Copy-to-clipboard buttons. Any `.ffc-copy-link` carrying
      * `data-ffc-copy-target="<selector>"` writes the .val() of the matched
      * input to the clipboard, falling back to execCommand where
@@ -1942,7 +1989,7 @@
             if (!node) { return; }
             var $source = jQuery(node);
             var text = $source.val();
-            var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+            var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
             var copiedText = strings.copied || 'Copied!';
             var copyFailedText = strings.copyFailed || 'Copy failed';
             var done = function(ok) {
@@ -1999,6 +2046,38 @@
             }
         }
     }
+
+    /**
+     * Hold the installed app's busy hook while a form of ours has input the
+     * person has not sent (rpgmem/site-pwa#84), so a new release does not
+     * reload the screen under them. Typing in a form inside `.ffc-shortcode`
+     * holds it; sending a form releases it. Outside the app there is no hook,
+     * and nothing happens.
+     *
+     * @param {Document} doc The document to watch.
+     * @return {void}
+     */
+    core.watchUnsentForms = function(doc) {
+        var held = false;
+        function hold(on) {
+            var app = window.SitePwa;
+            if (held === on || !app || typeof app.busy !== 'function') {
+                return;
+            }
+            held = on;
+            app.busy('ffc-form', on);
+        }
+        doc.addEventListener('input', function(e) {
+            var form = e.target && e.target.closest ? e.target.closest('form') : null;
+            if (form && form.closest('.ffc-shortcode')) {
+                hold(true);
+            }
+        }, true);
+        doc.addEventListener('submit', function() {
+            hold(false);
+        }, true);
+    };
+    core.watchUnsentForms(document);
 
     /**
      * Initialize on DOM ready

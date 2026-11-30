@@ -28,21 +28,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<th scope="row"><?php esc_html_e( 'Manage', 'ffcertificate' ); ?></th>
 						<td>
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Audience Calendars', 'ffcertificate' ),
 									'icon'  => 'calendar',
 									'href'  => admin_url( 'admin.php?page=' . $this->menu_slug . '-calendars' ),
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Environments', 'ffcertificate' ),
 									'icon'  => 'building',
 									'href'  => \FreeFormCertificate\Audience\AudienceAdminEnvironment::view_url( $this->menu_slug ),
 								)
 							);
-							\FreeFormCertificate\Admin\AdminUI::render_button(
+							\FreeFormCertificate\Core\AdminUI::render_button(
 								array(
 									'label' => __( 'Audiences', 'ffcertificate' ),
 									'icon'  => 'users',
@@ -150,7 +150,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							</th>
 							<td>
 								<?php
-								\FreeFormCertificate\Admin\AdminUI::render_steps(
+								\FreeFormCertificate\Core\AdminUI::render_steps(
 									array(
 										'name'         => 'ffc_aud_private_display_mode',
 										'id'           => 'ffc_aud_private_display_mode',
@@ -210,6 +210,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 						</tr>
 					</tbody>
 				</table>
-				<?php \FreeFormCertificate\Admin\AdminUI::render_save_button( __( 'Save Settings', 'ffcertificate' ), array( 'value' => __( 'Save Settings', 'ffcertificate' ) ) ); ?>
+				<?php \FreeFormCertificate\Core\AdminUI::render_save_button( __( 'Save Settings', 'ffcertificate' ), array( 'value' => __( 'Save Settings', 'ffcertificate' ) ) ); ?>
 			</div>
 		</form>

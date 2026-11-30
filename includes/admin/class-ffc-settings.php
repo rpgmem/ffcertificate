@@ -41,6 +41,14 @@ class Settings {
 	public const MENU_SLUG = 'ffc-settings';
 
 	/**
+	 * Tab ids that were renamed, old id => current id, so a bookmarked
+	 * `?tab=` still opens the tab it named (#2990: `modulos` became `modules`).
+	 *
+	 * @removal 7.2.0
+	 */
+	private const RENAMED_TABS = array( 'modulos' => 'modules' );
+
+	/**
 	 * Tabs.
 	 *
 	 * @var array<string, object>
@@ -121,7 +129,7 @@ class Settings {
 		 * @param array<int, string> $caps Capability slugs.
 		 */
 		return (array) apply_filters(
-			'ffcertificate_settings_page_entry_caps',
+			'ffc_settings_page_entry_caps',
 			array(
 				// Config tabs.
 				'ffc_view_settings',
@@ -198,7 +206,7 @@ class Settings {
 			'certificates'    => '\\FreeFormCertificate\\Settings\\Tabs\\TabCertificates',
 			'templates'       => '\\FreeFormCertificate\\Settings\\Tabs\\TabTemplates',
 			'reregistration'  => '\\FreeFormCertificate\\Settings\\Tabs\\TabReregistration',
-			'modulos'         => '\\FreeFormCertificate\\Settings\\Tabs\\TabModulos',
+			'modules'         => '\\FreeFormCertificate\\Settings\\Tabs\\TabModules',
 			'smtp'            => '\\FreeFormCertificate\\Settings\\Tabs\\TabSMTP',
 			'email_model'     => '\\FreeFormCertificate\\Settings\\Tabs\\TabEmailModel',
 			'email_texts'     => '\\FreeFormCertificate\\Settings\\Tabs\\TabEmailTexts',
@@ -240,7 +248,7 @@ class Settings {
 		);
 
 		// Allow plugins to add custom tabs.
-		$this->tabs = apply_filters( 'ffcertificate_settings_tabs', $this->tabs );
+		$this->tabs = apply_filters( 'ffc_settings_tabs', $this->tabs );
 	}
 
 	/**
@@ -428,6 +436,19 @@ class Settings {
 			// install sees.
 			'activity_log_min_level'            => 'debug',
 			'audience_csv_create_users_default' => 1,
+			// Scheduling → Settings → Check-in: a terminal may read codes with
+			// its own camera (#2747). Off: the wedge reader is recommended.
+			'terminal_camera'                   => 0,
+			// The same tab (#2748): terminal limits and how long a terminal
+			// outlives its last event.
+			'terminal_site_limit'               => 10,
+			'terminal_event_limit'              => 3,
+			'terminal_auto_end_hours'           => 2,
+			'terminal_location_max_days'        => 28,
+			// The check-in paths a new event starts with; each event keeps
+			// its own switches afterwards.
+			'checkin_path_qr'                   => 1,
+			'checkin_path_terminal'             => 1,
 			'csv_download_page_url'             => '',
 			'dangerzone_reset_counter_default'  => 1,
 			'dark_mode'                         => 'off',
@@ -557,7 +578,7 @@ class Settings {
 			function ( $tab, $tab_id ): bool {
 				// A tab of a module switched off is hidden (#2338): its screens
 				// are gone, so its settings and links lead nowhere.
-				if ( isset( self::TAB_MODULES[ $tab_id ] ) && ! \FreeFormCertificate\Settings\SettingsReader::module_enabled( self::TAB_MODULES[ $tab_id ] ) ) {
+				if ( isset( self::TAB_MODULES[ $tab_id ] ) && ! \FreeFormCertificate\Core\SettingsReader::module_enabled( self::TAB_MODULES[ $tab_id ] ) ) {
 					return false;
 				}
 				return \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( $this->tab_view_cap( $tab ) )
@@ -588,6 +609,7 @@ class Settings {
 	 */
 	private function resolve_active_tab( array $visible_tabs ): string {
 		$requested = RequestInput::get_get_key( 'tab' );
+		$requested = self::RENAMED_TABS[ $requested ] ?? $requested;
 		if ( '' !== $requested && isset( $visible_tabs[ $requested ] ) ) {
 			return $requested;
 		}
@@ -621,7 +643,7 @@ class Settings {
 	/**
 	 * What a (possibly duck-typed) tab prints in the side column (#2486).
 	 *
-	 * A tab a plugin adds through `ffcertificate_settings_tabs` need not
+	 * A tab a plugin adds through `ffc_settings_tabs` need not
 	 * extend SettingsTab, so one without `render_side()` leaves the column
 	 * empty, as SettingsTab's own default does.
 	 *
@@ -925,8 +947,8 @@ class Settings {
 
 		// A link to a module switched off would open a screen that is gone
 		// (#2338).
-		$scheduling_on = \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'self_scheduling' )
-			|| \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'audiences' );
+		$scheduling_on = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'self_scheduling' )
+			|| \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' );
 
 		if ( $scheduling_on && \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_view_audiences' ) ) {
 			$links[] = array(
@@ -937,7 +959,7 @@ class Settings {
 			);
 		}
 
-		if ( \FreeFormCertificate\Settings\SettingsReader::module_enabled( 'recruitment' ) && \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_view_recruitment_settings' ) ) {
+		if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'recruitment' ) && \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_view_recruitment_settings' ) ) {
 			$links[] = array(
 				'url'   => admin_url( 'admin.php?page=ffc-recruitment&tab=settings' ),
 				'icon'  => 'ffc-icon-users',

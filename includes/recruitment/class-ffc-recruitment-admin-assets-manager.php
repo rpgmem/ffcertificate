@@ -102,7 +102,7 @@ final class RecruitmentAdminAssetsManager {
 
 		// Batched CSV-import orchestrator, used by the notice edit page's
 		// preview-list flow. The inline submit handler hands off to
-		// `window.ffcRecruitmentImportBatched.run()` so the dependency
+		// `FFC.RecruitmentImportBatched.run()` so the dependency
 		// here is a script enqueue, not a localized object.
 		wp_enqueue_script(
 			'ffc-recruitment-import-batched',
@@ -157,14 +157,14 @@ final class RecruitmentAdminAssetsManager {
 		);
 		// The candidate (#2363) and notice (#2370) editors are drawn in vertical tabs.
 		if ( in_array( \FreeFormCertificate\Core\RequestInput::get_get_key( 'action' ), array( 'edit-candidate', 'edit-notice' ), true ) ) {
-			\FreeFormCertificate\Admin\AdminUI::enqueue_vertical_tabs();
+			\FreeFormCertificate\Core\AdminUI::enqueue_vertical_tabs();
 		}
 		wp_localize_script(
 			'ffc-recruitment-candidate-edit',
 			'ffcRecruitmentCandidateEdit',
 			array(
-				'revealRoot' => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/candidates/' ) ),
-				'classRoot'  => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/classifications/' ) ),
+				'revealRoot' => esc_url_raw( rest_url( 'ffc/v1/recruitment/candidates/' ) ),
+				'classRoot'  => esc_url_raw( rest_url( 'ffc/v1/recruitment/classifications/' ) ),
 				'nonce'      => wp_create_nonce( 'wp_rest' ),
 				'strings'    => array(
 					'hide'   => __( 'Hide', 'ffcertificate' ),
@@ -192,7 +192,7 @@ final class RecruitmentAdminAssetsManager {
 			'ffc-recruitment-candidates-import',
 			'ffcRecruitmentCandidatesImport',
 			array(
-				'noticesRoot' => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/notices/' ) ),
+				'noticesRoot' => esc_url_raw( rest_url( 'ffc/v1/recruitment/notices/' ) ),
 				'nonce'       => wp_create_nonce( 'wp_rest' ),
 				'strings'     => array(
 					'bothLists'    => __( 'Both lists are available for this notice.', 'ffcertificate' ),
@@ -229,7 +229,7 @@ final class RecruitmentAdminAssetsManager {
 			'ffc-recruitment-notice-edit',
 			'ffcRecruitmentNoticeEdit',
 			array(
-				'restRoot'       => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/' ) ),
+				'restRoot'       => esc_url_raw( rest_url( 'ffc/v1/recruitment/' ) ),
 				// The definitive list and calls CSV (#2245) run through the
 				// batched export dispatcher.
 				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
@@ -311,16 +311,8 @@ final class RecruitmentAdminAssetsManager {
 		// SettingsTab::enqueue_autosave_infra() so this off-page screen
 		// (it's `toplevel_page_ffc-recruitment`, not `toplevel_page_ffc-settings`)
 		// can opt-in without depending on the settings-page asset loader.
-		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-js', 'ffc-admin-autosave', 'ffc-section-collapse' );
-		wp_localize_script(
-			'ffc-admin-autosave',
-			'ffcAdminAutosave',
-			array(
-				'nonce'   => wp_create_nonce( \FreeFormCertificate\Admin\SettingsAjaxEndpoint::AJAX_ACTION ),
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'strings' => \FreeFormCertificate\Admin\AdminUI::autosave_strings(),
-			)
-		);
+		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-admin-js', 'ffc-section-collapse' );
+		\FreeFormCertificate\Core\AdminUI::enqueue_settings_autosave();
 		// The notice and reason edit screens save their toggles per record (#1757).
 		\FreeFormCertificate\Core\RecordAutosave::enqueue();
 
@@ -330,7 +322,7 @@ final class RecruitmentAdminAssetsManager {
 			self::HANDLE_JS,
 			'ffcRecruitmentAdmin',
 			array(
-				'restRoot'            => esc_url_raw( rest_url( 'ffcertificate/v1/recruitment/' ) ),
+				'restRoot'            => esc_url_raw( rest_url( 'ffc/v1/recruitment/' ) ),
 				'nonce'               => wp_create_nonce( 'wp_rest' ),
 				// Where a create dialog lands once the record exists, by the
 				// name its form carries in `data-ffc-create-open` (#2486). The

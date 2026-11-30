@@ -243,7 +243,7 @@ class SelfSchedulingCleanupHandler {
 	 * (`cancelled_by`, a reason), and the calendar's own cancellation e-mail
 	 * goes out through the shared pipeline when the calendar turns it on; the
 	 * global kill switch is enforced inside that pipeline. The per-appointment
-	 * `ffcertificate_appointment_cancelled` action is NOT fired: it would
+	 * `ffc_appointment_cancelled` action is NOT fired: it would
 	 * promote a waitlisted booking into a slot this same run is cancelling,
 	 * and the run writes one summary row to the activity log instead of one
 	 * row per appointment.
@@ -270,7 +270,7 @@ class SelfSchedulingCleanupHandler {
 				$row['status']              = 'cancelled';
 				$row['cancelled_by']        = $actor;
 				$row['cancellation_reason'] = $reason;
-				do_action( 'ffcertificate_self_scheduling_appointment_cancelled_email', $row, $calendar );
+				do_action( 'ffc_self_scheduling_appointment_cancelled_email', $row, $calendar );
 			}
 		}
 

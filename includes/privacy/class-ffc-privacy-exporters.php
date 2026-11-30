@@ -609,7 +609,7 @@ class PrivacyExporters {
 					),
 					array(
 						'name'  => __( 'Form', 'ffcertificate' ),
-						'value' => get_the_title( (int) $row['form_id'] ),
+						'value' => get_the_title( ArrayValue::int( $row, 'form_id' ) ),
 					),
 					array(
 						'name'  => __( 'Last sent', 'ffcertificate' ),
@@ -841,7 +841,7 @@ class PrivacyExporters {
 					),
 					array(
 						'name'  => __( 'Method', 'ffcertificate' ),
-						'value' => 'manual' === $row['method'] ? __( 'Marked by staff', 'ffcertificate' ) : __( 'QR check-in', 'ffcertificate' ),
+						'value' => \FreeFormCertificate\Core\Attendance::label( (string) $row['method'] ),
 					),
 				),
 			);
@@ -850,6 +850,177 @@ class PrivacyExporters {
 		return array(
 			'data' => $export_items,
 			'done' => count( $rows ) < self::ITEMS_PER_PAGE,
+		);
+	}
+
+	/**
+	 * Export what the terminals read of a user for certificate forms (#2981):
+	 * the form, when it was read, the result and the check-out.
+	 *
+	 * @param string $email_address User email.
+	 * @param int    $page          Page number.
+	 * @return array<string, mixed>
+	 */
+	public static function export_terminal_readings( string $email_address, int $page = 1 ): array {
+		global $wpdb;
+		$user = get_user_by( 'email', $email_address );
+
+		$readings_table = $wpdb->prefix . 'ffc_certificate_terminal_readings';
+		if ( ! $user || ! self::table_exists( $readings_table ) ) {
+			return array(
+				'data' => array(),
+				'done' => true,
+			);
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-shot maintenance pass: it must read the live state of the table, so caching it would be wrong rather than merely useless.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT id, form_id, read_at, result, checked_out_at FROM %i WHERE user_id = %d ORDER BY read_at DESC, id DESC LIMIT %d OFFSET %d',
+				$readings_table,
+				$user->ID,
+				self::ITEMS_PER_PAGE,
+				( $page - 1 ) * self::ITEMS_PER_PAGE
+			),
+			ARRAY_A
+		);
+		$rows = is_array( $rows ) ? $rows : array();
+
+		$export_items = array();
+		foreach ( $rows as $row ) {
+			$row            = is_array( $row ) ? $row : array();
+			$checked_out    = ArrayValue::int( $row, 'checked_out_at' );
+			$export_items[] = array(
+				'group_id'    => 'ffc-terminal-readings',
+				'group_label' => __( 'FFC Terminal Readings', 'ffcertificate' ),
+				'item_id'     => 'ffc-terminal-reading-' . ArrayValue::int( $row, 'id' ),
+				'data'        => array(
+					array(
+						'name'  => __( 'Form', 'ffcertificate' ),
+						'value' => get_the_title( ArrayValue::int( $row, 'form_id' ) ),
+					),
+					array(
+						'name'  => __( 'Read at', 'ffcertificate' ),
+						'value' => \FreeFormCertificate\Core\DateFormatter::format_datetime( ArrayValue::int( $row, 'read_at' ) ),
+					),
+					array(
+						'name'  => __( 'Result', 'ffcertificate' ),
+						'value' => \FreeFormCertificate\Admin\CertificateReadingsPage::result_label( ArrayValue::string( $row, 'result' ) ),
+					),
+					array(
+						'name'  => __( 'Check-out', 'ffcertificate' ),
+						'value' => $checked_out > 0 ? \FreeFormCertificate\Core\DateFormatter::format_datetime( $checked_out ) : '',
+					),
+				),
+			);
+		}
+
+		return array(
+			'data' => $export_items,
+			'done' => count( $rows ) < self::ITEMS_PER_PAGE,
+		);
+	}
+
+	/**
+	 * Export a person's presence devices and the requests they made about
+	 * one (#2985): the phone the app checks them in with is personal data,
+	 * named by its device id.
+	 *
+	 * @param string $email_address User email.
+	 * @param int    $page          Page number.
+	 * @return array<string, mixed>
+	 */
+	public static function export_presence_devices( string $email_address, int $page = 1 ): array {
+		global $wpdb;
+		$user = get_user_by( 'email', $email_address );
+		if ( ! $user || $page > 1 ) {
+			return array(
+				'data' => array(),
+				'done' => true,
+			);
+		}
+
+		$export_items  = array();
+		$devices_table = $wpdb->prefix . 'ffc_audience_presence_devices';
+		if ( self::table_exists( $devices_table ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-shot maintenance pass: it must read the live state of the table, so caching it would be wrong rather than merely useless.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare( 'SELECT id, device_id, activated_at, revoked_at, revoked_reason, released_at FROM %i WHERE user_id = %d ORDER BY activated_at DESC, id DESC', $devices_table, $user->ID ),
+				ARRAY_A
+			);
+			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+				$row            = is_array( $row ) ? $row : array();
+				$revoked        = ArrayValue::int( $row, 'revoked_at' );
+				$released       = ArrayValue::int( $row, 'released_at' );
+				$export_items[] = array(
+					'group_id'    => 'ffc-presence-devices',
+					'group_label' => __( 'FFC Presence Devices', 'ffcertificate' ),
+					'item_id'     => 'ffc-presence-device-' . ArrayValue::int( $row, 'id' ),
+					'data'        => array(
+						array(
+							'name'  => __( 'Device', 'ffcertificate' ),
+							'value' => ArrayValue::string( $row, 'device_id' ),
+						),
+						array(
+							'name'  => __( 'Activated at', 'ffcertificate' ),
+							'value' => \FreeFormCertificate\Core\DateFormatter::format_datetime( ArrayValue::int( $row, 'activated_at' ) ),
+						),
+						array(
+							'name'  => __( 'Revoked at', 'ffcertificate' ),
+							'value' => $revoked > 0 ? \FreeFormCertificate\Core\DateFormatter::format_datetime( $revoked ) . ' (' . ArrayValue::string( $row, 'revoked_reason' ) . ')' : '',
+						),
+						array(
+							'name'  => __( 'Released at', 'ffcertificate' ),
+							'value' => $released > 0 ? \FreeFormCertificate\Core\DateFormatter::format_datetime( $released ) : '',
+						),
+					),
+				);
+			}
+		}
+
+		$requests_table = $wpdb->prefix . 'ffc_audience_presence_requests';
+		if ( self::table_exists( $requests_table ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-shot maintenance pass: it must read the live state of the table, so caching it would be wrong rather than merely useless.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare( 'SELECT id, device_id, reason, status, created_at, decided_at FROM %i WHERE user_id = %d ORDER BY created_at DESC, id DESC', $requests_table, $user->ID ),
+				ARRAY_A
+			);
+			foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+				$row            = is_array( $row ) ? $row : array();
+				$decided        = ArrayValue::int( $row, 'decided_at' );
+				$export_items[] = array(
+					'group_id'    => 'ffc-presence-requests',
+					'group_label' => __( 'FFC Presence Device Requests', 'ffcertificate' ),
+					'item_id'     => 'ffc-presence-request-' . ArrayValue::int( $row, 'id' ),
+					'data'        => array(
+						array(
+							'name'  => __( 'Device', 'ffcertificate' ),
+							'value' => ArrayValue::string( $row, 'device_id' ),
+						),
+						array(
+							'name'  => __( 'Reason', 'ffcertificate' ),
+							'value' => ArrayValue::string( $row, 'reason' ),
+						),
+						array(
+							'name'  => __( 'Status', 'ffcertificate' ),
+							'value' => ArrayValue::string( $row, 'status' ),
+						),
+						array(
+							'name'  => __( 'Requested at', 'ffcertificate' ),
+							'value' => \FreeFormCertificate\Core\DateFormatter::format_datetime( ArrayValue::int( $row, 'created_at' ) ),
+						),
+						array(
+							'name'  => __( 'Decided at', 'ffcertificate' ),
+							'value' => $decided > 0 ? \FreeFormCertificate\Core\DateFormatter::format_datetime( $decided ) : '',
+						),
+					),
+				);
+			}
+		}
+
+		return array(
+			'data' => $export_items,
+			'done' => true,
 		);
 	}
 

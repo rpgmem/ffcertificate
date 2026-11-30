@@ -1,7 +1,7 @@
 /**
  * FFC Audience Calendar — day modal, day bookings list, cancel.
  *
- * Reads shared state/helpers from window.FFCAudience (ffc-audience.js) and
+ * Reads shared state/helpers from window.FFC.Audience (ffc-audience.js) and
  * registers the day-bookings methods back on the namespace.
  *
  * @since 4.5.0 (split out of ffc-audience.js)
@@ -11,7 +11,7 @@
 (function($) {
     'use strict';
 
-    var api   = window.FFCAudience;
+    var api   = window.FFC.Audience;
     var state = api.state;
     var parseDate                   = api.parseDate;
     var trapFocus                   = api.trapFocus;

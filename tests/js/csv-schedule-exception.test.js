@@ -28,8 +28,8 @@ function mountContainer() {
 }
 
 async function loadAndReady() {
-	if (! window.FFC) {
-		window.ffc_ajax = window.ffc_ajax || { ajax_url: '/wp-admin/admin-ajax.php', nonce: '', strings: {} };
+	if (! window.FFC || ! window.FFC.request) {
+		window.ffcAjax = window.ffcAjax || { ajax_url: '/wp-admin/admin-ajax.php', nonce: '', strings: {} };
 		loadScript('assets/js/ffc-core.js');
 	}
 	loadScript('assets/js/ffc-csv-download.js');
@@ -48,7 +48,7 @@ async function loadAndReady() {
 async function prepare(status) {
 	mountContainer();
 	await loadAndReady();
-	const api = window.FFCCsv;
+	const api = window.FFC.Csv;
 	api.$container = window.$('.ffc-public-csv-download');
 	api.$form = api.$container.find('form');
 	api.$container.data('ffc-last-info', { status });
@@ -63,7 +63,7 @@ const BASELINE = {
 };
 
 beforeEach(() => {
-	window.ffc_csv_download = {
+	window.ffcCsvDownload = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		min_display_ms: 1,
 		strings: {

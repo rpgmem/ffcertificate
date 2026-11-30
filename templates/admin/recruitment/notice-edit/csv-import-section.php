@@ -50,7 +50,7 @@ echo '<p>';
 echo ' ';
 echo '<span class="description ffc-rec-ml-half">' . esc_html__( 'Two-row sample with every column populated. Use it as a starting point for your own file.', 'ffcertificate' ) . '</span></p>';
 
-echo '<form id="ffc-recruitment-edit-import" method="post" enctype="multipart/form-data" data-notice-id="' . esc_attr( (string) $notice_id ) . '" onsubmit="return ffcRecruitmentImportFromEdit(this);">';
+echo '<form id="ffc-recruitment-edit-import" method="post" enctype="multipart/form-data" data-notice-id="' . esc_attr( (string) $notice_id ) . '" data-ffc-rec-submit="import-from-edit">';
 echo '<table class="form-table"><tbody>';
 
 echo '<tr><th><label>' . esc_html__( 'Target list', 'ffcertificate' ) . '</label></th><td>';
@@ -63,7 +63,7 @@ if ( null === $definitive_block ) {
 echo '</td></tr>';
 
 echo '<tr><th><label for="ffc-edit-csv-file">' . esc_html__( 'CSV file', 'ffcertificate' ) . '</label></th><td>';
-\FreeFormCertificate\Admin\AdminUI::render_file_picker(
+\FreeFormCertificate\Core\AdminUI::render_file_picker(
 	array(
 		'id'       => 'ffc-edit-csv-file',
 		'name'     => 'csv_file',
@@ -107,9 +107,9 @@ echo '</p>';
 echo '<ul id="ffc-edit-csv-errors" class="ffc-rec-csv-errors"></ul>';
 echo '</form>';
 
-// The submit handler (ffcRecruitmentImportFromEdit) ships in
+// The submit handler (FFC.RecruitmentNoticeEdit.importFromEdit) ships in
 // assets/js/ffc-recruitment-notice-edit.js. The preview flow hands
-// off to window.ffcRecruitmentImportBatched.run() (start → loop batch
+// off to FFC.RecruitmentImportBatched.run() (start → loop batch
 // → commit) so notices with hundreds of candidates stop racing the
 // gateway timeout; the definitive flow keeps the single-request shape
 // against /promote-preview. The notice id rides on the form's

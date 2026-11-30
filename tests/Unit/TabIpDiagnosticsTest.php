@@ -33,7 +33,7 @@ class TabIpDiagnosticsTest extends TestCase {
 		$this->stub_wp();
 		class_exists( '\FreeFormCertificate\Settings\Tabs\TabIpDiagnostics' );
 		class_exists( '\FreeFormCertificate\Core\Capabilities' );
-		class_exists( '\FreeFormCertificate\Admin\AdminUI' );
+		class_exists( '\FreeFormCertificate\Core\AdminUI' );
 		$this->server_backup = $_SERVER;
 		foreach ( array( 'HTTP_X_FORWARDED_FOR', 'HTTP_CF_CONNECTING_IP', 'REMOTE_ADDR' ) as $k ) {
 			unset( $_SERVER[ $k ] );

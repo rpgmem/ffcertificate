@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.1.4
-Stable tag: 6.45.0
+Stable tag: 7.0.0
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -12,7 +12,7 @@ Create dynamic forms, generate PDF certificates, and validate authenticity with 
 
 == Description ==
 
-Free Form Certificate is a WordPress plugin for issuing PDF certificates from dynamic forms and verifying their authenticity. It also covers appointment scheduling, group bookings, reregistration campaigns, public-tender candidate queues, short URLs, QR codes and date-based e-mails. Each module, certificates included, can be switched on or off under Settings → Modules.
+Free Form Certificate is a WordPress plugin for issuing PDF certificates from dynamic forms and verifying their authenticity. It also covers appointment scheduling, group bookings, event attendance through participants' phones and a check-in terminal, reregistration campaigns, public-tender candidate queues, short URLs, QR codes and date-based e-mails, and, with the Site PWA plugin, an installable app. Each module, certificates included, can be switched on or off under Settings → Modules.
 
 The full reference (every token, shortcode, capability and setting) ships inside the plugin, under Settings → Documentation.
 
@@ -52,9 +52,26 @@ The full reference (every token, shortcode, capability and setting) ships inside
 * **Multi-day Bookings** - A booking can cover a range of days, with the same hours each day or from the start time on the first day to the end time on the last. A holiday inside the range refuses the booking unless the operator skips it.
 * **CSV Import & Export** - Import and export audiences and members, with user creation.
 * **Conflict Detection** - Conflicts are checked before a booking is confirmed.
-* **Attendance** - Participants check in by scanning a QR code that rotates every few minutes, optionally inside a geofence. The organiser sees the list live, marks people by hand, sets a rule for multi-day bookings and exports the attendance to CSV. After the event, each participant is e-mailed a personal link to a certificate form, and the organiser follows who answered.
+* **Attendance** - Participants check in by scanning a QR code that rotates every few minutes, optionally inside a geofence, or by showing their presence code to the check-in terminal (see Event Attendance). The organiser sees the list live, marks people by hand, sets a rule for multi-day bookings and exports the attendance to CSV. After the event, each participant is e-mailed a personal link to a certificate form, and the organiser follows who answered.
 * **Shortcodes** - The Audience Calendars list shows each calendar's and each environment's shortcode with a copy button.
 * **Email Notifications** - Automatic notifications for new bookings and cancellations.
+
+= Event Attendance (Presence and the Check-in Terminal) =
+
+* **Presence Devices** - A participant activates their phone once, in the app; a key that never leaves the phone binds it to their account, one active phone at a time. Scheduling → Presence devices reviews and releases them.
+* **Presence Code** - On the event day the app shows a QR code redrawn every 15 seconds, signed by the phone's key and readable offline.
+* **Check-in Terminal** - A tablet at the entrance, at `/terminal/`, reads presence codes with its camera or a barcode reader and records the attendance. It keeps working without a connection, sends its readings later, and is set up on the spot from an operator's QR code.
+* **Certificates at the Door** - A one-day form can issue its certificate the moment the participant's code is read, from their profile; anything missing is completed later through a seven-day link.
+* **On-site Sign-up** - People without the app scan a sign-up code the terminal draws and register on the spot.
+* **Check-out** - An event or a form can require a second reading after a minimum stay or at the end of the day.
+* **Administration** - Scheduling → Terminals lists the terminals, their readings and unsent queues, and Settings → Check-in sets the paths, limits and camera. Every terminal request is signed with a key that never leaves the tablet, so a copied token works nowhere else.
+
+= Installable App (with Site PWA) =
+
+* **The Dashboard on the Phone** - With the Site PWA plugin, the user dashboard becomes an installable app: Home, Agenda, Presence, Certificates, Messages, Reregistration, Recruitment and Profile.
+* **Its Own Look** - The plugin's screens take the app's accent colour and corners, follow its light or dark choice, and open calendars and the verification page inside the app.
+* **Operators** - Pairing a terminal, the operator QR code and manual attendance appear on the operator's phone with active presence, once the phone's screen lock guards the app.
+* **Identification First** - Someone missing a full name, a CPF or an RF, or a unit fills them in before any other screen opens.
 
 = Reregistration =
 
@@ -101,6 +118,7 @@ The full reference (every token, shortcode, capability and setting) ships inside
 * **CSV Export** - Batched, timeout-safe exports of submissions, appointments, bookings and other data.
 * **Data Migrations** - Settings → Migrations runs batched migrations with progress tracking.
 * **Maintenance Tools** - Clean up obsolete short URLs, switch off Public Operator Access on forms that have ended, and audit how submissions are linked to WordPress users. The audit is report-only.
+* **Sign-in with a CPF or an RF** - The login and "Lost your password?", on the site and in the app, accept a CPF or an RF where they ask for a username.
 * **Scheduled Tasks** - One screen that lists every background task with its next and last run, sets the daily times, and generates the server cron line to install.
 * **Identity Resolution** - An audit of conflicting identity records (shared or invalid CPF/RF and e-mails) across the plugin's stores, with accept and resolve actions.
 * **Email** - Built-in SMTP settings, one configurable e-mail layout shared by every message, and a global switch to disable all e-mails.
@@ -111,7 +129,8 @@ The full reference (every token, shortcode, capability and setting) ships inside
 
 = Integrations =
 
-* **Total Mail Queue** - When the Total Mail Queue plugin is active, every e-mail is queued through it and labelled with the plugin feature that sent it.
+* **Site PWA** (recommended) - Turns the user dashboard into an installable phone app, which is where participants show their presence code. Free software from the same authors: https://github.com/rpgmem/site-pwa
+* **Total Mail Queue** (recommended) - When the Total Mail Queue plugin is active, every e-mail is queued through it and labelled with the plugin feature that sent it. Free software from the same authors: https://github.com/rpgmem/total-mail-queue
 * **Cloudflare** - In the opt-in "secure" client-IP mode (Settings → IP Diagnostics), Cloudflare is detected and its IP ranges are refreshed daily, so limits and geofencing use the real visitor IP.
 * **IP Geolocation** - IP-based geofencing through ipinfo.io, over HTTPS (a free key raises the limit).
 * **Updates from GitHub** - Plugin updates come from the project's GitHub Releases through the native WordPress update screen, and each package's SHA-256 is verified before install.
@@ -164,7 +183,7 @@ They run on WP-Cron, which only fires when the site gets visits. For reliable ti
 Yes. The plugin includes built-in cache compatibility:
 
 * **Forms (captcha & nonces):** A "Dynamic Fragments" system refreshes captcha challenges and security nonces via AJAX after page load, so forms work even when the HTML is served from a full-page cache.
-* **Dashboard pages:** The `[user_dashboard_personal]` shortcode sets the `DONOTCACHEPAGE` constant, sends standard no-cache headers, and triggers LiteSpeed-specific exclusion hooks, so user-specific data is never cached.
+* **Dashboard pages:** The `[ffc_user_dashboard]` shortcode sets the `DONOTCACHEPAGE` constant, sends standard no-cache headers, and triggers LiteSpeed-specific exclusion hooks, so user-specific data is never cached.
 * **AJAX endpoints:** Form submissions and data fetching use `admin-ajax.php`, which major cache plugins exclude by default.
 * **Diagnostics:** Settings → Cache shows a "Page Cache Compatibility" card with the status of each cache-related feature and the cache plugin detected.
 
@@ -204,6 +223,12 @@ The images live in the repository's `docs/screenshots/` folder and are shown in 
 12. Short URLs with click counts
 13. Dark mode
 14. The user's own dashboard
+15. Event attendance: who is present today, and by which path
+16. The check-in terminal at the entrance, ready to read a presence code
+17. Terminals: the paired tablets, their events and their state
+18. Presence devices: the enrolled phones and the requests that need a look
+19. The presence code in the app, with Site PWA
+20. The certificates in the app, with the newest one open
 
 == Shortcodes ==
 
@@ -238,10 +263,11 @@ Displays the audience scheduling calendar for group bookings.
 
 Example: `[ffc_audience]`
 
-= [user_dashboard_personal] =
+= [ffc_user_dashboard] =
 Displays the user's personal dashboard with certificates, appointments, audience bookings, reregistration and profile.
 
-Example: `[user_dashboard_personal]`
+Example: `[ffc_user_dashboard]`
+Its name until 7.0.0, `[user_dashboard_personal]`, still works.
 
 = [ffc_recruitment_queue] =
 Displays the public candidate queue for a tender notice, split into called and uncalled lists.
@@ -283,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 6.45.0 =
-⚠ Removes the legacy cron hook names, five finished migrations, the form-settings cache and public methods deprecated in 6.43.0. New: visual certificate templates, signed certificates and QR codes, Font Library fonts, signers and form event dates.
+= 7.0.0 =
+⚠ Major release: the Forms API drops the date fields deprecated in 6.44.0, scripts move under window.FFC and hooks take the ffc_ prefix (the old ones still fire, with a notice). New: event attendance at a check-in terminal, presence on the phone and an installable app with Site PWA.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one

@@ -106,7 +106,7 @@ class AudienceAttendanceRepositoryTest extends TestCase {
 		);
 	}
 
-	public function test_a_manual_mark_records_the_operator_and_an_unknown_method_reads_as_qr(): void {
+	public function test_a_manual_mark_records_the_operator_and_a_terminal_reading_its_method(): void {
 		$seen = array();
 		$this->wpdb->shouldReceive( 'prepare' )->twice()->andReturnUsing(
 			static function ( $sql, ...$args ) use ( &$seen ) {
@@ -117,11 +117,67 @@ class AudienceAttendanceRepositoryTest extends TestCase {
 		$this->wpdb->shouldReceive( 'query' )->twice()->andReturn( 1 );
 
 		AudienceAttendanceWriter::record( 123, 42, '2027-01-15', 'manual', 9, self::NOW );
-		AudienceAttendanceWriter::record( 123, 42, '2027-01-16', 'whatever', null, self::NOW );
+		AudienceAttendanceWriter::record( 123, 42, '2027-01-16', 'terminal', null, self::NOW );
 
 		$this->assertStringContainsString( 'marked_by', $seen[0][0] );
 		$this->assertSame( array( 'wp_ffc_audience_attendance', 123, 42, '2027-01-15', self::NOW, 'manual', 9 ), $seen[0][1] );
-		$this->assertSame( 'qr', $seen[1][1][5] );
+		$this->assertSame( 'terminal', $seen[1][1][5] );
+	}
+
+	// A day that waits on its check-out says so; any other row writes the
+	// statement it always did (#2974).
+	public function test_a_day_that_waits_on_its_check_out_is_written_as_due(): void {
+		$seen = array();
+		$this->wpdb->shouldReceive( 'prepare' )->once()->andReturnUsing(
+			static function ( $sql, ...$args ) use ( &$seen ) {
+				$seen = array( $sql, $args );
+				return 'SQL';
+			}
+		);
+		$this->wpdb->shouldReceive( 'query' )->once()->andReturn( 1 );
+
+		AudienceAttendanceWriter::record( 123, 42, '2027-01-15', 'terminal', null, self::NOW, true );
+
+		$this->assertSame( 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method, checkout_due) VALUES (%d, %d, %s, %d, %s, %d)', $seen[0] );
+		$this->assertSame( 1, $seen[1][6] );
+	}
+
+	public function test_a_check_out_updates_only_a_row_that_waits_on_one(): void {
+		$seen = array();
+		$this->wpdb->shouldReceive( 'prepare' )->twice()->andReturnUsing(
+			static function ( $sql, ...$args ) use ( &$seen ) {
+				$seen[] = array( $sql, $args );
+				return 'SQL';
+			}
+		);
+		$this->wpdb->shouldReceive( 'query' )->twice()->andReturn( 1, 0 );
+
+		$this->assertSame( AudienceAttendanceWriter::RECORDED, AudienceAttendanceWriter::check_out( 123, 42, '2027-01-15', 'terminal', null, self::NOW ) );
+		$this->assertSame( AudienceAttendanceWriter::ALREADY, AudienceAttendanceWriter::check_out( 123, 42, '2027-01-15', 'manual', 9, self::NOW ), 'Already out, or no check-out due.' );
+
+		$this->assertStringContainsString( 'checkout_due = 1 AND checked_out_at IS NULL', $seen[0][0] );
+		$this->assertSame( array( 'wp_ffc_audience_attendance', self::NOW, 'terminal', 0, 123, 42, '2027-01-15' ), $seen[0][1], 'No operator for a check-out the person made.' );
+		$this->assertSame( 9, $seen[1][1][3] );
+	}
+
+	public function test_a_check_out_refuses_bad_input_and_reports_a_failed_write(): void {
+		$this->assertSame( AudienceAttendanceWriter::FAILED, AudienceAttendanceWriter::check_out( 123, 42, '2027-01-15', 'whatever', null, self::NOW ) );
+		$this->assertSame( AudienceAttendanceWriter::FAILED, AudienceAttendanceWriter::check_out( 123, 0, '2027-01-15', 'qr', null, self::NOW ) );
+
+		$this->wpdb->shouldReceive( 'prepare' )->once()->andReturn( 'SQL' );
+		$this->wpdb->shouldReceive( 'query' )->once()->andReturn( false );
+		$this->assertSame( AudienceAttendanceWriter::FAILED, AudienceAttendanceWriter::check_out( 123, 42, '2027-01-15', 'qr', null, self::NOW ) );
+	}
+
+	/**
+	 * Before a third method existed an unknown one was stored as a QR
+	 * check-in; now it writes nothing (#2740).
+	 */
+	public function test_an_unknown_method_is_refused_without_touching_the_database(): void {
+		$this->wpdb->shouldReceive( 'prepare' )->never();
+		$this->wpdb->shouldReceive( 'query' )->never();
+
+		$this->assertSame( AudienceAttendanceWriter::FAILED, AudienceAttendanceWriter::record( 123, 42, '2027-01-16', 'whatever', null, self::NOW ) );
 	}
 
 	public function test_record_refuses_bad_input_without_touching_the_database(): void {
@@ -255,6 +311,27 @@ class AudienceAttendanceRepositoryTest extends TestCase {
 		);
 		$expected = ( new \DateTimeImmutable( '2027-01-16 00:29', new \DateTimeZone( 'America/Sao_Paulo' ) ) )->getTimestamp();
 		$this->assertSame( $expected, AudienceCheckinWindowWriter::auto_close_at( $all_day, '2027-01-15' ) );
+	}
+
+	public function test_an_event_moves_both_ends_of_its_window_by_its_own_distances(): void {
+		Functions\when( 'wp_timezone' )->justReturn( new \DateTimeZone( 'America/Sao_Paulo' ) );
+		$zone = new \DateTimeZone( 'America/Sao_Paulo' );
+
+		$day = (object) array(
+			'booking_date'         => '2027-01-15',
+			'start_time'           => '08:00:00',
+			'end_time'             => '12:00:00',
+			'is_all_day'           => '0',
+			'checkin_opens_before' => '45',
+			'checkin_closes_after' => '-15',
+		);
+		$this->assertSame( ( new \DateTimeImmutable( '2027-01-15 07:15', $zone ) )->getTimestamp(), AudienceCheckinWindowWriter::planned_open_at( $day, '2027-01-15' ) );
+		$this->assertSame( ( new \DateTimeImmutable( '2027-01-15 11:45', $zone ) )->getTimestamp(), AudienceCheckinWindowWriter::auto_close_at( $day, '2027-01-15' ) );
+
+		$day->checkin_opens_before = null;
+		$day->checkin_closes_after = '9999';
+		$this->assertSame( ( new \DateTimeImmutable( '2027-01-15 08:00', $zone ) )->getTimestamp(), AudienceCheckinWindowWriter::planned_open_at( $day, '2027-01-15' ), 'No distance opens at the start.' );
+		$this->assertSame( ( new \DateTimeImmutable( '2027-01-16 00:00', $zone ) )->getTimestamp(), AudienceCheckinWindowWriter::auto_close_at( $day, '2027-01-15' ), 'A stored distance is held to 12 hours.' );
 	}
 
 	public function test_the_rule_is_stored_normalised_and_single_stores_nothing(): void {

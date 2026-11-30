@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Admin;
 
+use FreeFormCertificate\Core\AdminUI;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -276,7 +278,7 @@ class FormListColumns {
 
 		echo '<div class="ffc-features-cell">';
 		foreach ( $features as $feature => $label ) {
-			\FreeFormCertificate\Admin\AdminUI::render_toggle(
+			\FreeFormCertificate\Core\AdminUI::render_toggle(
 				array(
 					'name'     => 'ffc_features_' . $feature . '_' . $post_id,
 					'id'       => 'ffc_features_' . $feature . '_' . $post_id,
@@ -383,24 +385,9 @@ class FormListColumns {
 	 * Batch-load submission counts for all forms in a single query.
 	 */
 	private static function load_submission_counts(): void {
-		global $wpdb;
-		$table = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One GROUP BY over the plugin's own submissions table for the whole list screen, instead of a count per row; a cached total would be stale the moment a form is submitted.
-		$results = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT form_id, COUNT(*) AS cnt FROM %i WHERE status != 'trash' GROUP BY form_id",
-				$table
-			),
-			ARRAY_A
-		);
-
-		self::$submission_counts_cache = array();
-		if ( $results ) {
-			foreach ( $results as $row ) {
-				self::$submission_counts_cache[ (int) $row['form_id'] ] = (int) $row['cnt'];
-			}
-		}
+		// One GROUP BY for the whole list screen, instead of a count per row;
+		// a cached total would be stale the moment a form is submitted.
+		self::$submission_counts_cache = ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->count_live_grouped_by_form();
 	}
 
 	/**

@@ -763,7 +763,7 @@ class ActivityLogQuery {
 	 * @return int Number of deleted rows
 	 */
 	public static function run_cleanup(): int {
-		$retention_days = \FreeFormCertificate\Settings\SettingsReader::activity_log_retention_days();
+		$retention_days = \FreeFormCertificate\Core\SettingsReader::activity_log_retention_days();
 		$budget         = self::CLEANUP_BATCHES_PER_RUN;
 
 		$by_age = $retention_days > 0 ? self::cleanup( $retention_days, $budget ) : array(
@@ -777,7 +777,7 @@ class ActivityLogQuery {
 				'batches' => 0,
 				'more'    => true,
 			)
-			: self::trim_to( \FreeFormCertificate\Settings\SettingsReader::activity_log_max_records(), $budget - $by_age['batches'] );
+			: self::trim_to( \FreeFormCertificate\Core\SettingsReader::activity_log_max_records(), $budget - $by_age['batches'] );
 
 		$deleted = $by_age['deleted'] + $by_cap['deleted'];
 		if ( $deleted > 0 ) {

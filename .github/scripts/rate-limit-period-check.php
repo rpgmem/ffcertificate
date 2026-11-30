@@ -36,7 +36,7 @@ require_once $wp_root . '/wp-load.php';
 use FreeFormCertificate\Core\SensitiveFieldRegistry;
 use FreeFormCertificate\Security\RateLimiter;
 use FreeFormCertificate\Security\RateLimitRepository;
-use FreeFormCertificate\Settings\RateLimitSettingsReader;
+use FreeFormCertificate\Core\RateLimitSettingsReader;
 
 global $wpdb;
 

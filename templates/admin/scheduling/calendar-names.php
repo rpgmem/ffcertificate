@@ -82,7 +82,7 @@ $ffc_names_cells = array(
 					) as $ffc_names_key => list( $ffc_names_input, $ffc_names_general_key, $ffc_names_form ) ) :
 						?>
 						<input type="text" class="ffc-calendar-names-cell"
-								maxlength="<?php echo esc_attr( (string) \FreeFormCertificate\SelfScheduling\CalendarSessions::MAX_NAME ); ?>"
+								maxlength="<?php echo esc_attr( (string) \FreeFormCertificate\Scheduling\CalendarSessions::MAX_NAME ); ?>"
 								name="<?php echo esc_attr( $ffc_names_input ); ?>"
 								id="<?php echo esc_attr( $ffc_names_input ); ?>"
 								aria-label="<?php echo esc_attr( sprintf( /* translators: %s: Singular or Plural */ __( 'Word for a session (%s)', 'ffcertificate' ), $ffc_names_form ) ); ?>"
@@ -97,7 +97,7 @@ $ffc_names_cells = array(
 	</tbody>
 </table>
 <?php
-\FreeFormCertificate\Admin\AdminUI::render_segmented(
+\FreeFormCertificate\Core\AdminUI::render_segmented(
 	array(
 		'name'         => $ffc_names_base . '[show_closed_label]',
 		'id'           => $ffc_names_base . '_show_closed_label',

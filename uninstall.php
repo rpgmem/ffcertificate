@@ -42,7 +42,7 @@ if ( ! $ffcertificate_purge ) {
 	wp_clear_scheduled_hook( 'ffc_daily_cleanup' );
 	wp_unschedule_hook( 'ffc_activity_log_cleanup_continue' );
 	wp_clear_scheduled_hook( 'ffc_bulk_issue_purge' );
-	wp_clear_scheduled_hook( 'ffcertificate_process_submission_hook' );
+	wp_clear_scheduled_hook( 'ffc_process_submission_hook' );
 	// #1248's internal hook, which replaced the one above in the scheduling.
 	// The old one stays: there may be an event pending in the old shape.
 	wp_unschedule_hook( 'ffc_process_submission_async' );
@@ -144,6 +144,10 @@ $ffcertificate_tables = array(
 	// Audience.
 	$wpdb->prefix . 'ffc_audience_attendance',
 	$wpdb->prefix . 'ffc_audience_form_invites',
+	$wpdb->prefix . 'ffc_audience_presence_devices',
+	$wpdb->prefix . 'ffc_audience_presence_requests',
+	$wpdb->prefix . 'ffc_audience_terminals',
+	$wpdb->prefix . 'ffc_audience_terminal_pairings',
 	$wpdb->prefix . 'ffc_audience_checkin_windows',
 	$wpdb->prefix . 'ffc_audience_booking_users',
 	$wpdb->prefix . 'ffc_audience_booking_audiences',
@@ -179,6 +183,8 @@ $ffcertificate_tables = array(
 	$wpdb->prefix . 'ffc_bulk_issue_jobs',
 	// Signed certificate records (#2639): the record is encrypted, it names the holder.
 	$wpdb->prefix . 'ffc_certificate_signatures',
+	// Certificate terminal readings (#2891): who a terminal read, and what they got.
+	$wpdb->prefix . 'ffc_certificate_terminal_readings',
 );
 
 // The discovered half. `esc_like()` is load-bearing on the underscore: `_` is a
@@ -205,6 +211,7 @@ $ffcertificate_options = array(
 	'ffc_db_version',
 	'ffc_verification_page_id',
 	'ffc_dashboard_page_id',
+	'ffc_event_sign_up_page_id', // Written when a terminal first needs the page (#3005).
 	'ffc_geolocation_settings',
 	'ffc_rate_limit_settings',
 	'ffc_captcha_mode_notice_dismissed',
@@ -215,7 +222,9 @@ $ffcertificate_options = array(
 	'ffc_encryption_v1_reads',
 	'ffc_bulk_issue_db_version',
 	'ffc_certificate_signatures_db_version',
+	'ffc_certificate_terminal_db_version',
 	'ffc_signing_keys', // Written only when a signing key is generated (#2639).
+	'ffc_presence_keys', // Written only when the first presence device enrols (#2741).
 	'ffc_user_access_settings',
 	'ffc_global_holidays',
 	'ffc_calendar_appearance', // Written only when the calendar colours and labels are saved (#2215).
@@ -397,6 +406,9 @@ $ffcertificate_options = array(
 	'ffc_migration_dynamic_rereg_fields_completed',
 	'ffc_migration_rename_capabilities_completed',
 	'ffc_migration_self_scheduling_tables_completed',
+	'ffc_presence_cap_v1',
+	'ffc_terminals_cap_v1',
+	'ffc_checkin_certificates_cap_v1',
 	'ffc_rbac_caps_renamed_v1',
 	'ffc_rbac_roles_renamed_v1',
 	'ffc_reasons_caps_wired_v1',
@@ -454,7 +466,7 @@ $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_site\\_tr
 // ──────────────────────────────────────
 wp_clear_scheduled_hook( 'ffc_daily_cleanup' );
 wp_clear_scheduled_hook( 'ffc_bulk_issue_purge' );
-wp_clear_scheduled_hook( 'ffcertificate_process_submission_hook' );
+wp_clear_scheduled_hook( 'ffc_process_submission_hook' );
 // #1248's internal hook, which replaced the one above in the scheduling.
 // The old one stays: an event scheduled the old way may still be pending.
 wp_unschedule_hook( 'ffc_process_submission_async' );
@@ -516,23 +528,23 @@ foreach ( array( 'ffc_form', 'ffc_self_scheduling', 'ffc_cert_template' ) as $ff
 	}
 }
 
-// The verification and dashboard pages the activation created (#2343), only
-// while they are still what it created: the `_ffc_managed_page` marker and a
-// body that is nothing but the plugin's shortcode. A page someone edited is
-// theirs now and stays. Block markup around the shortcode does not count as
+// The verification, dashboard and Event Sign-up pages the plugin created
+// (#2343, #3005), only while they are still what it created: the
+// `_ffc_managed_page` marker and a body that is nothing but the plugin's
+// shortcode. A page someone edited is theirs now and stays. Block markup around the shortcode does not count as
 // an edit -- the block editor wraps it on the first save.
 $ffcertificate_managed_pages = get_posts(
 	array(
 		'post_type'      => 'page',
 		'post_status'    => 'any',
 		'posts_per_page' => -1,
-		'meta_key'       => '_ffc_managed_page', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Uninstall-time lookup of at most two pages.
-		'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Uninstall-time lookup of at most two pages.
+		'meta_key'       => '_ffc_managed_page', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Uninstall-time lookup of at most three pages.
+		'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Uninstall-time lookup of at most three pages.
 	)
 );
 foreach ( $ffcertificate_managed_pages as $ffcertificate_page ) {
 	$ffcertificate_body = trim( (string) preg_replace( '/<!--\s*\/?wp:[^>]*-->/', '', (string) $ffcertificate_page->post_content ) );
-	if ( in_array( $ffcertificate_body, array( '[ffc_verification]', '[user_dashboard_personal]' ), true ) ) {
+	if ( in_array( $ffcertificate_body, array( '[ffc_verification]', '[ffc_user_dashboard]', '[user_dashboard_personal]', '[ffc_event_sign_up]' ), true ) ) {
 		wp_delete_post( (int) $ffcertificate_page->ID, true );
 	}
 }

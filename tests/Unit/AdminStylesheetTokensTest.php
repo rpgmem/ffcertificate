@@ -79,6 +79,12 @@ final class AdminStylesheetTokensTest extends TestCase {
 		'ffc-calendar-admin.css'        => 0,
 		'ffc-calendar-editor.css'       => 0,
 		'ffc-calendar-frontend.css'     => 0,
+		'ffc-presence-app.css'          => 0,
+		'ffc-app-certificates.css'      => 0,
+		'ffc-app-notification-preferences.css' => 0,
+		'ffc-app-agenda.css'            => 0,
+		'ffc-terminal-kiosk.css'        => 0,
+		'ffc-terminal-operator.css'     => 0,
 		'ffc-certificates-dashboard.css' => 0,
 		'ffc-custom-fields-admin.css'   => 0,
 		'ffc-email-model.css'           => 0,
@@ -771,8 +777,9 @@ final class AdminStylesheetTokensTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const INLINE_PROPERTIES = array(
-		'--ffc-color'          => 'a cor da audiência/motivo, escrita no style= do elemento',
-		'--ffc-cap-chip-color' => 'a cor do chip de capacidade, idem',
+		'--ffc-color'           => 'a cor da audiência/motivo, escrita no style= do elemento',
+		'--ffc-cap-chip-color'  => 'a cor do chip de capacidade, idem',
+		'--ffc-terminal-height' => 'the terminal window\'s measured height, written on <html> by ffc-terminal-kiosk.js (#3017)',
 	);
 
 	/**

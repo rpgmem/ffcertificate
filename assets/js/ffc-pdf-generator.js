@@ -9,6 +9,9 @@
 (function($, window) {
     'use strict';
 
+    // The element focus returns to when the overlay closes.
+    var overlayReturnFocus = null;
+
     function checkPDFLibraries() {
         if (typeof html2canvas === 'undefined') {
             console.error('[FFC PDF] html2canvas library not loaded');
@@ -81,9 +84,9 @@
         // Window scope is fine: only one overlay can exist at a time
         // (the guard above enforces that), so it doubles as the slot.
         try {
-            window.__ffcPdfOverlayReturnFocus = document.activeElement;
+            overlayReturnFocus = document.activeElement;
         } catch (e) {
-            window.__ffcPdfOverlayReturnFocus = null;
+            overlayReturnFocus = null;
         }
 
         var overlay = $('<div id="ffc-pdf-overlay"></div>').css({
@@ -130,8 +133,8 @@
             'animation': 'ffc-spin 1s linear infinite'
         });
 
-        var titleText = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.generatingPdf)
-            ? ffc_ajax.strings.generatingPdf
+        var titleText = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.generatingPdf)
+            ? ffcAjax.strings.generatingPdf
             : (typeof ffcCalendar !== 'undefined' && ffcCalendar.strings && ffcCalendar.strings.generatingPdf)
             ? ffcCalendar.strings.generatingPdf
             : 'Generating PDF...';
@@ -143,8 +146,8 @@
             'font-weight': '600'
         }).text(titleText);
 
-        var messageText = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pleaseWait)
-            ? ffc_ajax.strings.pleaseWait
+        var messageText = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pleaseWait)
+            ? ffcAjax.strings.pleaseWait
             : (typeof ffcCalendar !== 'undefined' && ffcCalendar.strings && ffcCalendar.strings.pleaseWait)
             ? ffcCalendar.strings.pleaseWait
             : 'Please wait, this may take a few seconds...';
@@ -162,8 +165,8 @@
         // never said it. Users on slow renders sometimes closed the tab or
         // hit back, killing the in-flight generation; this paints a clear
         // secondary line so the warning is universal.
-        var dontCloseText = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfDontCloseTab)
-            ? ffc_ajax.strings.pdfDontCloseTab
+        var dontCloseText = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfDontCloseTab)
+            ? ffcAjax.strings.pdfDontCloseTab
             : 'Please do not close this tab until the PDF appears.';
         var dontClose = $('<p class="ffc-pdf-dont-close"></p>').css({
             'margin': '12px 0 0',
@@ -316,8 +319,8 @@
             // opened the overlay (download button, success card, etc.).
             // Falls back silently if the element is no longer in the
             // DOM or if it can't take focus.
-            var prev = window.__ffcPdfOverlayReturnFocus;
-            window.__ffcPdfOverlayReturnFocus = null;
+            var prev = overlayReturnFocus;
+            overlayReturnFocus = null;
             if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
                 try {
                     prev.focus();
@@ -346,7 +349,7 @@
             // surface the actionable error UI, then point the user at
             // a hard refresh (the only fix on the client side).
             showOverlay();
-            var lfStrings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+            var lfStrings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
             var lfHeadline = lfStrings.pdfLibrariesFailed
                 || 'PDF libraries failed to load. Please refresh the page.';
             var lfBody = lfStrings.pdfErrorLibrariesBody
@@ -385,11 +388,11 @@
             pdfWindow = window.open('about:blank', '_blank');
             if (pdfWindow) {
                 try {
-                    var generatingTitle = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfGeneratingTab)
-                        ? ffc_ajax.strings.pdfGeneratingTab
+                    var generatingTitle = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfGeneratingTab)
+                        ? ffcAjax.strings.pdfGeneratingTab
                         : 'Generating your certificate…';
-                    var generatingHint = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfGeneratingTabHint)
-                        ? ffc_ajax.strings.pdfGeneratingTabHint
+                    var generatingHint = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfGeneratingTabHint)
+                        ? ffcAjax.strings.pdfGeneratingTabHint
                         : 'Please do not close this tab. The PDF will appear automatically in a few seconds.';
                     pdfWindow.document.title = generatingTitle;
                     pdfWindow.document.body.style.cssText = 'font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;padding:40px 20px;color:#333;';
@@ -545,7 +548,7 @@
 
                 if (!element) {
                     console.error('[FFC PDF] Wrapper not found');
-                    var ngStrings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+                    var ngStrings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
                     var ngHeadline = ngStrings.pdfErrorTitle || "Couldn't generate the certificate";
                     var ngBody = ngStrings.pdfErrorGeneric
                         || 'Something went wrong while building the PDF. Try again — if it keeps failing, use a different browser or contact the organizer.';
@@ -603,8 +606,8 @@
 
                     // The fonts the template names are ready, or the wait ran
                     // out (#2569): the step the editor preview runs too.
-                    var prepared = window.FFCCertificateRender
-                        ? window.FFCCertificateRender.prepare(element)
+                    var prepared = window.FFC && window.FFC.CertificateRender
+                        ? window.FFC.CertificateRender.prepare(element)
                         : Promise.resolve();
 
                     prepared.then(function () {
@@ -637,7 +640,7 @@
 
                             if (!hasContent) {
                                 console.warn('[FFC PDF] Canvas is blank — check HTML/CSS.');
-                                var blStrings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+                                var blStrings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
                                 var blHeadline = blStrings.pdfErrorTitle || "Couldn't generate the certificate";
                                 var blBody = blStrings.pdfErrorBlank
                                     || 'The certificate came out blank — usually a slow-loading image. Try again. If it persists, try a different browser or contact the organizer.';
@@ -713,24 +716,24 @@
                             var successMsg;
                             if (isIOS) {
                                 // Placeholder-tab path on iOS Safari → Safari share sheet.
-                                successMsg = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfOpenedIOS)
-                                    ? ffc_ajax.strings.pdfOpenedIOS
+                                successMsg = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfOpenedIOS)
+                                    ? ffcAjax.strings.pdfOpenedIOS
                                     : 'PDF opened in a new tab. Tap the share icon to save or print.';
                             } else if (needsPreOpen) {
                                 // Placeholder-tab path on Samsung Internet / Android WebView →
                                 // PDF rendered inline in the new tab; user shares/saves from there.
-                                successMsg = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfOpenedAndroidTab)
-                                    ? ffc_ajax.strings.pdfOpenedAndroidTab
+                                successMsg = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfOpenedAndroidTab)
+                                    ? ffcAjax.strings.pdfOpenedAndroidTab
                                     : 'PDF opened in a new tab. Use the menu to save or share.';
                             } else if (platform.os() === 'android') {
                                 // pdf.save() path on Android Chrome / Firefox → file in Downloads.
-                                successMsg = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfSavedAndroid)
-                                    ? ffc_ajax.strings.pdfSavedAndroid
+                                successMsg = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfSavedAndroid)
+                                    ? ffcAjax.strings.pdfSavedAndroid
                                     : 'PDF saved! Check your Downloads folder.';
                             } else {
                                 // pdf.save() path on desktop browsers.
-                                successMsg = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfDownloaded)
-                                    ? ffc_ajax.strings.pdfDownloaded
+                                successMsg = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfDownloaded)
+                                    ? ffcAjax.strings.pdfDownloaded
                                     : 'PDF downloaded successfully.';
                             }
 
@@ -764,7 +767,7 @@
                             // is server-side (image without CORS headers),
                             // not anything they can fix by retrying.
                             var isCors = error && (error.name === 'SecurityError' || /tainted|cross-origin/i.test(String(error.message || '')));
-                            var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+                            var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
                             var headline = strings.pdfErrorTitle || "Couldn't generate the certificate";
                             var body = isCors
                                 ? (strings.pdfErrorCors || 'A certificate image failed to load (cross-origin restriction). This is a configuration problem on the server, not on your device. Please contact the organizer with your authentication code.')
@@ -777,7 +780,7 @@
                     }).catch(function(error) {
                         console.error('[FFC PDF] html2canvas error:', error);
                         closePlaceholderTabIfAny();
-                        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+                        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
                         var headline = strings.pdfErrorTitle || "Couldn't generate the certificate";
                         var body = strings.pdfErrorHtml2canvas
                             || "We couldn't render the certificate. This usually clears up on a retry; if not, try a different browser.";
@@ -864,11 +867,11 @@
                 'flex-wrap': 'wrap'
             }).appendTo($content);
 
-            var retryLabel = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfErrorRetry)
-                ? ffc_ajax.strings.pdfErrorRetry
+            var retryLabel = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfErrorRetry)
+                ? ffcAjax.strings.pdfErrorRetry
                 : 'Try again';
-            var closeLabel = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfErrorClose)
-                ? ffc_ajax.strings.pdfErrorClose
+            var closeLabel = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfErrorClose)
+                ? ffcAjax.strings.pdfErrorClose
                 : 'Close';
 
             if (typeof onRetry === 'function') {
@@ -935,11 +938,11 @@
             if (! $overlay.length || ! blobUrl) {
                 return;
             }
-            var ctaLabel = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfManualOpenIOS)
-                ? ffc_ajax.strings.pdfManualOpenIOS
+            var ctaLabel = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfManualOpenIOS)
+                ? ffcAjax.strings.pdfManualOpenIOS
                 : 'Tap to open the PDF';
-            var hint = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfManualHintIOS)
-                ? ffc_ajax.strings.pdfManualHintIOS
+            var hint = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfManualHintIOS)
+                ? ffcAjax.strings.pdfManualHintIOS
                 : 'Pop-ups are blocked in this browser. Tap the button below to open the PDF — then use the Safari share icon to save or print.';
             $overlay.find('.ffc-spinner').hide();
             $overlay.find('h3').text(ctaLabel);
@@ -987,8 +990,8 @@
             if (!$overlay.length || !blobUrl) {
                 return;
             }
-            var hintText = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings && ffc_ajax.strings.pdfDesktopFallbackHint)
-                ? ffc_ajax.strings.pdfDesktopFallbackHint
+            var hintText = (typeof ffcAjax !== 'undefined' && ffcAjax.strings && ffcAjax.strings.pdfDesktopFallbackHint)
+                ? ffcAjax.strings.pdfDesktopFallbackHint
                 : "Didn't download? Click here to open the PDF in a new tab.";
             var $link = $('<a>')
                 .attr('href', blobUrl)
@@ -1010,9 +1013,8 @@
         }
     }
 
-    window.ffcGeneratePDF = generateAndDownloadPDF;
-
-    window.ffcPdfGenerator = {
+    window.FFC = window.FFC || {};
+    window.FFC.PdfGenerator = {
         generatePDF: generateAndDownloadPDF,
         checkLibraries: checkPDFLibraries,
         // Fetches the PDF libraries when they are not on the page (#2241);

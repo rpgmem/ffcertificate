@@ -109,6 +109,13 @@ class VerificationHandler {
 	 * @return array<string, mixed>
 	 */
 	private function search_certificate( string $auth_code ): array {
+		// A prefix that names no verifiable document (a `P-` pairing code is
+		// a credential) is refused before any lookup, with the answer a wrong
+		// code gets, so the page says nothing about what the prefix is (#2739).
+		if ( \FreeFormCertificate\Core\DocumentFormatter::has_unknown_prefix( $auth_code ) ) {
+			return VerificationResult::not_found();
+		}
+
 		$parsed     = \FreeFormCertificate\Core\DocumentFormatter::parse_prefixed_code( $auth_code );
 		$clean_code = $parsed['code'];
 		$prefix     = $parsed['prefix'];
@@ -152,6 +159,24 @@ class VerificationHandler {
 		}
 
 		return $this->certificates->code_result( $submission );
+	}
+
+	/**
+	 * The verification page's address on the site and inside the app.
+	 *
+	 * The app's Certificates screen opens a certificate at the second (#2950).
+	 * Without Site PWA, or for a page it cannot draw, both are the site's,
+	 * and the certificate keeps opening on the site.
+	 *
+	 * @return array{page: string, app: string}
+	 */
+	public static function page_addresses(): array {
+		$page = \FreeFormCertificate\Generators\MagicLinkHelper::get_verification_page_url();
+		$app  = (string) apply_filters( 'site_pwa_app_url', $page );
+		return array(
+			'page' => $page,
+			'app'  => '' === $app ? $page : $app,
+		);
 	}
 
 	/**

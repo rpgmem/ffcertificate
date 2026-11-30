@@ -71,7 +71,7 @@ class SubmissionLifecycleService {
 			 *
 			 * @since 4.6.4
 			 */
-			do_action( 'ffcertificate_submission_trashed', $id );
+			do_action( 'ffc_submission_trashed', $id );
 		}
 
 		return (bool) $result;
@@ -92,7 +92,7 @@ class SubmissionLifecycleService {
 			 *
 			 * @since 4.6.4
 			 */
-			do_action( 'ffcertificate_submission_restored', $id );
+			do_action( 'ffc_submission_restored', $id );
 		}
 
 		return (bool) $result;
@@ -110,7 +110,7 @@ class SubmissionLifecycleService {
 		 *
 		 * @since 4.6.4
 		 */
-		do_action( 'ffcertificate_before_submission_delete', $id );
+		do_action( 'ffc_before_submission_delete', $id );
 
 		$result = $this->repository()->delete( $id );
 
@@ -120,7 +120,7 @@ class SubmissionLifecycleService {
 			 *
 			 * @since 4.6.4
 			 */
-			do_action( 'ffcertificate_after_submission_delete', $id );
+			do_action( 'ffc_after_submission_delete', $id );
 		}
 
 		return (bool) $result;
@@ -302,7 +302,9 @@ class SubmissionLifecycleService {
 			if ( $reset_auto_increment ) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Danger-zone maintenance on the plugin's own submissions table; nothing may be served from cache while the table is being emptied.
 				$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
-				if ( 0 === $count ) {
+				// $wpdb returns the count as a string; a failed query returns
+				// null, which must not read as an empty table (#3053).
+				if ( is_numeric( $count ) && 0 === (int) $count ) {
                     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Danger-zone maintenance: resets AUTO_INCREMENT on the plugin's own submissions table once it is empty. WordPress has no API for an ALTER.
 					$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i AUTO_INCREMENT = 1', $table ) );
 				}
@@ -426,11 +428,11 @@ class SubmissionLifecycleService {
 		// `ffc_cleanup_days` option was never written, so this cleanup never
 		// actually ran; the double gate keeps it off unless the admin turns it
 		// on with a sane window.
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::get_bool( 'cleanup_enabled', false ) ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::get_bool( 'cleanup_enabled', false ) ) {
 			return 0;
 		}
 
-		$cleanup_days = \FreeFormCertificate\Settings\SettingsReader::get_int( 'cleanup_days', 365 );
+		$cleanup_days = \FreeFormCertificate\Core\SettingsReader::get_int( 'cleanup_days', 365 );
 		if ( $cleanup_days < 1 ) {
 			return 0;
 		}

@@ -79,27 +79,23 @@ class AutoloaderTest extends TestCase {
 	// ==================================================================
 
 	public function test_get_possible_filenames_standard_class(): void {
-		$filenames = $this->invoke_private( 'get_possible_filenames', [ 'Admin', '' ] );
+		$filenames = $this->invoke_private( 'get_possible_filenames', [ 'Admin' ] );
 
-		$this->assertContains( 'class-ffc-admin.php', $filenames );
-		$this->assertContains( 'ffc-admin.php', $filenames );
-		$this->assertContains( 'Admin.php', $filenames );
+		$this->assertSame( [ 'class-ffc-admin.php' ], $filenames, 'A class has one file name, and no fallback (#2990).' );
 	}
 
-	public function test_get_possible_filenames_self_scheduling_namespace(): void {
-		$filenames = $this->invoke_private( 'get_possible_filenames', [ 'AppointmentHandler', 'SelfScheduling' ] );
+	public function test_get_possible_filenames_self_scheduling_class_has_no_module_prefix(): void {
+		$filenames = $this->invoke_private( 'get_possible_filenames', [ 'AppointmentHandler' ] );
 
-		$this->assertContains( 'class-ffc-self-scheduling-appointment-handler.php', $filenames );
-		$this->assertContains( 'class-ffc-appointment-handler.php', $filenames );
+		$this->assertSame( [ 'class-ffc-appointment-handler.php' ], $filenames );
 	}
 
 	public function test_get_possible_filenames_interface(): void {
-		$filenames = $this->invoke_private( 'get_possible_filenames', [ 'MigrationStrategyInterface', '' ] );
+		$filenames = $this->invoke_private( 'get_possible_filenames', [ 'MigrationStrategyInterface' ] );
 
-		$this->assertTrue(
-			in_array( 'interface-ffc-migration-strategy-interface.php', $filenames, true )
-			|| in_array( 'class-ffc-migration-strategy-interface.php', $filenames, true ),
-			'Should generate an interface-style filename'
+		$this->assertSame(
+			[ 'class-ffc-migration-strategy-interface.php', 'interface-ffc-migration-strategy-interface.php' ],
+			$filenames
 		);
 	}
 
@@ -132,13 +128,13 @@ class AutoloaderTest extends TestCase {
 	public function test_find_class_file_self_scheduling_appointment(): void {
 		$file = $this->invoke_private( 'find_class_file', [ 'SelfScheduling\\AppointmentHandler' ] );
 		$this->assertNotNull( $file );
-		$this->assertStringEndsWith( 'class-ffc-self-scheduling-appointment-handler.php', $file );
+		$this->assertStringEndsWith( 'class-ffc-appointment-handler.php', $file );
 	}
 
 	public function test_find_class_file_repository(): void {
 		$file = $this->invoke_private( 'find_class_file', [ 'Repositories\\AbstractRepository' ] );
 		$this->assertNotNull( $file );
-		$this->assertStringEndsWith( 'ffc-abstract-repository.php', $file );
+		$this->assertStringEndsWith( 'class-ffc-abstract-repository.php', $file );
 	}
 
 	public function test_find_class_file_unknown_returns_null(): void {

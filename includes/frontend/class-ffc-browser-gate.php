@@ -35,7 +35,7 @@ use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
 use FreeFormCertificate\Core\Notice;
 use FreeFormCertificate\Security\Geofence;
-use FreeFormCertificate\Settings\SettingsReader;
+use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -189,9 +189,9 @@ class BrowserGate {
 	 * What the request helper (`FFC.request`, in `ffc-core`) reads on a page
 	 * that loads no certificate form: the AJAX URL and the front-end nonce
 	 * the pre-flight telemetry is checked against. Localized onto
-	 * `ffc-core` as `ffc_ajax`, so the helper finds it at load. It also
+	 * `ffc-core` as `ffcAjax`, so the helper finds it at load. It also
 	 * carries the PDF overlay's texts, which `ffc-pdf-generator.js` reads
-	 * from `ffc_ajax.strings` on the calendar, receipt and check-in pages.
+	 * from `ffcAjax.strings` on the calendar, receipt and check-in pages.
 	 *
 	 * @return array{ajax_url: string, nonce: string, strings: array<string, string>}
 	 */

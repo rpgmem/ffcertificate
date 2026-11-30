@@ -1,6 +1,7 @@
 // Tests for `assets/js/ffc-recruitment-candidates-import.js`.
 //
-// The two global handlers for the recruitment Candidates-tab CSV import,
+// The two handlers for the recruitment Candidates-tab CSV import, on
+// FFC.RecruitmentCandidatesImport and run by delegated listeners (#2996),
 // extracted from an inline <script> in class-ffc-recruitment-admin-page.php
 // (Item 10 of the frontend audit). They read config (REST notices root,
 // nonce, i18n strings) from window.ffcRecruitmentCandidatesImport.
@@ -16,7 +17,7 @@ loadScript('assets/js/ffc-recruitment-import-batched.js');
 const SCRIPT = 'assets/js/ffc-recruitment-candidates-import.js';
 
 const CFG = {
-	noticesRoot: 'https://example.com/wp-json/ffcertificate/v1/recruitment/notices/',
+	noticesRoot: 'https://example.com/wp-json/ffc/v1/recruitment/notices/',
 	nonce: 'rest-nonce',
 	strings: {
 		bothLists: 'BOTH',
@@ -30,8 +31,8 @@ const CFG = {
 
 function installForm(noticeStatus) {
 	document.body.innerHTML = `
-		<form id="ffc-recruitment-candidates-import">
-			<select id="ffc-cand-import-notice" name="notice_id" onchange="ffcRecruitmentImportNoticeChanged(this);">
+		<form id="ffc-recruitment-candidates-import" data-ffc-rec-submit="import-from-candidates">
+			<select id="ffc-cand-import-notice" name="notice_id" data-ffc-rec-change="import-notice">
 				<option value="" data-status="">— Select —</option>
 				<option value="5" data-status="${noticeStatus}" selected>Notice 5</option>
 			</select>
@@ -65,17 +66,16 @@ beforeEach(() => {
 afterEach(() => {
 	document.body.innerHTML = '';
 	delete window.ffcRecruitmentCandidatesImport;
-	delete window.ffcRecruitmentImportNoticeChanged;
-	delete window.ffcRecruitmentImportFromCandidates;
+	delete window.FFC.RecruitmentCandidatesImport;
 	vi.restoreAllMocks();
 	vi.useRealTimers();
 });
 
-describe('ffcRecruitmentImportNoticeChanged', () => {
+describe('FFC.RecruitmentCandidatesImport.noticeChanged', () => {
 	it('enables the definitive radio for a preliminary notice', () => {
 		installForm('preliminary');
 		loadScript(SCRIPT);
-		window.ffcRecruitmentImportNoticeChanged(select());
+		window.FFC.RecruitmentCandidatesImport.noticeChanged(select());
 
 		expect(defRadio().disabled).toBe(false);
 		expect(document.getElementById('ffc-cand-import-target-help').textContent).toBe('BOTH');
@@ -84,7 +84,7 @@ describe('ffcRecruitmentImportNoticeChanged', () => {
 	it('forces preliminary for a draft notice', () => {
 		installForm('draft');
 		loadScript(SCRIPT);
-		window.ffcRecruitmentImportNoticeChanged(select());
+		window.FFC.RecruitmentCandidatesImport.noticeChanged(select());
 
 		expect(defRadio().disabled).toBe(true);
 		expect(defRadio().checked).toBe(false);
@@ -95,14 +95,14 @@ describe('ffcRecruitmentImportNoticeChanged', () => {
 	it('falls back to the pick-notice hint for an empty status', () => {
 		installForm('');
 		loadScript(SCRIPT);
-		window.ffcRecruitmentImportNoticeChanged(select());
+		window.FFC.RecruitmentCandidatesImport.noticeChanged(select());
 
 		expect(defRadio().disabled).toBe(true);
 		expect(document.getElementById('ffc-cand-import-target-help').textContent).toBe('PICK');
 	});
 });
 
-describe('ffcRecruitmentImportFromCandidates', () => {
+describe('FFC.RecruitmentCandidatesImport.importFromCandidates', () => {
 	it('says it in the status line and aborts when no notice is selected', () => {
 		installForm('preliminary');
 		// Blank out the notice value.
@@ -110,7 +110,7 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 		loadScript(SCRIPT);
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 
-		const result = window.ffcRecruitmentImportFromCandidates(document.querySelector('form'));
+		const result = window.FFC.RecruitmentCandidatesImport.importFromCandidates(document.querySelector('form'));
 
 		expect(result).toBe(false);
 		expect(alertSpy).not.toHaveBeenCalled();
@@ -123,7 +123,7 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 		const fetchSpy = vi.fn(() => new Promise(() => {})); // never resolves
 		window.fetch = fetchSpy;
 
-		const result = window.ffcRecruitmentImportFromCandidates(document.querySelector('form'));
+		const result = window.FFC.RecruitmentCandidatesImport.importFromCandidates(document.querySelector('form'));
 
 		expect(result).toBe(false);
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -145,7 +145,7 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 		const fetchSpy = vi.fn(() => new Promise(() => {}));
 		window.fetch = fetchSpy;
 
-		window.ffcRecruitmentImportFromCandidates(document.querySelector('form'));
+		window.FFC.RecruitmentCandidatesImport.importFromCandidates(document.querySelector('form'));
 
 		expect(fetchSpy.mock.calls[0][0]).toBe(CFG.noticesRoot + '5/promote-preview');
 		const body = fetchSpy.mock.calls[0][1].body;
@@ -158,7 +158,7 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 		loadScript(SCRIPT);
 		window.fetch = vi.fn(() => new Promise(() => {}));
 
-		window.ffcRecruitmentImportFromCandidates(document.querySelector('form'));
+		window.FFC.RecruitmentCandidatesImport.importFromCandidates(document.querySelector('form'));
 		// Initial tick is 0s.
 		expect(document.getElementById('ffc-cand-csv-progress-text').textContent)
 			.toBe('Processing CSV… 0s elapsed');
@@ -179,7 +179,7 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 			Promise.resolve({ status: 200, json: () => Promise.resolve({ message: 'done' }) })
 		);
 
-		window.ffcRecruitmentImportFromCandidates(document.querySelector('form'));
+		window.FFC.RecruitmentCandidatesImport.importFromCandidates(document.querySelector('form'));
 		await new Promise((r) => setTimeout(r, 0));
 
 		expect(document.getElementById('ffc-cand-csv-status').textContent).toBe('OK (done)');
@@ -195,7 +195,7 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 			Promise.resolve({ status: 422, json: () => Promise.resolve({ message: 'bad rows' }) })
 		);
 
-		window.ffcRecruitmentImportFromCandidates(document.querySelector('form'));
+		window.FFC.RecruitmentCandidatesImport.importFromCandidates(document.querySelector('form'));
 		await new Promise((r) => setTimeout(r, 0));
 
 		expect(document.getElementById('ffc-cand-csv-status').textContent).toBe('Error: bad rows');
@@ -207,7 +207,7 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 		loadScript(SCRIPT);
 		window.fetch = vi.fn(() => Promise.reject(new Error('offline')));
 
-		window.ffcRecruitmentImportFromCandidates(document.querySelector('form'));
+		window.FFC.RecruitmentCandidatesImport.importFromCandidates(document.querySelector('form'));
 		await new Promise((r) => setTimeout(r, 0));
 
 		expect(document.getElementById('ffc-cand-csv-status').textContent).toBe('Network error: offline');
@@ -246,7 +246,7 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 				.mockReturnValueOnce(mismatch())
 				.mockReturnValueOnce(Promise.resolve({ status: 200, json: () => Promise.resolve({ message: 'done' }) }));
 
-			window.ffcRecruitmentImportFromCandidates(document.querySelector('form'));
+			window.FFC.RecruitmentCandidatesImport.importFromCandidates(document.querySelector('form'));
 			await flush();
 			await flush();
 
@@ -266,7 +266,7 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 			window.ffcRecruitmentAdmin = { openConfirmModal: (cfg, onConfirm, onCancel) => onCancel() };
 			window.fetch = vi.fn().mockReturnValueOnce(mismatch());
 
-			window.ffcRecruitmentImportFromCandidates(document.querySelector('form'));
+			window.FFC.RecruitmentCandidatesImport.importFromCandidates(document.querySelector('form'));
 			await flush();
 			await flush();
 
@@ -274,5 +274,29 @@ describe('ffcRecruitmentImportFromCandidates', () => {
 			expect(document.getElementById('ffc-cand-csv-status').textContent).toBe('CANCELLED');
 			expect(document.getElementById('ffc-cand-csv-submit').disabled).toBe(false);
 		});
+	});
+});
+
+describe('delegated listeners (#2996)', () => {
+	it('changing the notice runs noticeChanged', () => {
+		installForm('draft');
+		loadScript(SCRIPT);
+
+		select().dispatchEvent(new window.Event('change', { bubbles: true }));
+
+		expect(defRadio().disabled).toBe(true);
+		expect(document.getElementById('ffc-cand-import-target-help').textContent).toBe('DRAFT');
+	});
+
+	it('submitting the form imports instead of posting the page', () => {
+		installForm('preliminary');
+		select().value = '';
+		loadScript(SCRIPT);
+		const event = new window.Event('submit', { bubbles: true, cancelable: true });
+
+		document.getElementById('ffc-recruitment-candidates-import').dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(true);
+		expect(document.getElementById('ffc-cand-csv-status').textContent).toContain('SELECT');
 	});
 });

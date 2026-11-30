@@ -501,9 +501,9 @@ class LoaderCapabilitiesTest extends TestCase {
 			'Without this the daily event fires with no callback, as it did since it was written.'
 		);
 
-		// Seven daily-cleanup callbacks + two expiry callbacks registered.
+		// Eight daily-cleanup callbacks + two expiry callbacks registered.
 		$daily = array_filter( $added, static fn ( $h ) => 'ffc_daily_cleanup' === $h );
-		$this->assertCount( 7, $daily, 'submission cleanup + CSV reap + schedule-exception reap + ticket-claim reap (#2341) + the two import-staging sweeps (#2343) + the rate-limit cleanup (#2339).' );
+		$this->assertCount( 8, $daily, 'submission cleanup + CSV reap + schedule-exception reap + ticket-claim reap (#2341) + the two import-staging sweeps (#2343) + the rate-limit cleanup (#2339) + the expired pairing codes (#2985).' );
 	}
 
 	public function test_the_daily_reregistration_run_seeds_late_joiners_before_it_mails(): void {
@@ -538,7 +538,7 @@ class LoaderCapabilitiesTest extends TestCase {
 		// not be registered, so a disabled module stops its scheduled work.
 		Functions\when( 'get_option' )->alias(
 			static function ( $key, $default = false ) {
-				if ( \FreeFormCertificate\Settings\SettingsReader::OPTION_KEY === $key ) {
+				if ( \FreeFormCertificate\Core\SettingsReader::OPTION_KEY === $key ) {
 					return array(
 						'module_reregistration_enabled'  => 0,
 						'module_self_scheduling_enabled' => 0,
@@ -581,7 +581,7 @@ class LoaderCapabilitiesTest extends TestCase {
 
 		Functions\when( 'get_option' )->alias(
 			static function ( $key, $default = false ) {
-				if ( \FreeFormCertificate\Settings\SettingsReader::OPTION_KEY === $key ) {
+				if ( \FreeFormCertificate\Core\SettingsReader::OPTION_KEY === $key ) {
 					return array( 'module_certificates_enabled' => 0 );
 				}
 				return $default;
@@ -745,7 +745,7 @@ class LoaderCapabilitiesTest extends TestCase {
 		};
 
 		$options = array(
-			\FreeFormCertificate\Settings\SettingsReader::OPTION_KEY => $ffc_settings,
+			\FreeFormCertificate\Core\SettingsReader::OPTION_KEY => $ffc_settings,
 			'ffc_admin_caps_version_v6'                             => FFC_VERSION,
 			'ffc_submissions_db_version'                            => ( new \ReflectionMethod( \FreeFormCertificate\Activator::class, 'submissions_schema_fingerprint' ) )->invoke( null ),
 			'ffc_perf_indexes_db_version'                           => \FreeFormCertificate\Activator::SCHEMA_REVISION,

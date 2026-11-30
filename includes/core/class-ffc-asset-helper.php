@@ -158,7 +158,7 @@ final class AssetHelper {
 			 *
 			 * @param array{url: string, action: string, nonce: string}|null $config
 			 */
-			'cepLookup'    => apply_filters( 'ffcertificate_cep_lookup_script_config', null ),
+			'cepLookup'    => apply_filters( 'ffc_cep_lookup_script_config', null ),
 			// The plugin's date and time formats for FFC.formatDate() (#2676).
 			'dates'        => DateFormatter::script_config(),
 		);
@@ -182,7 +182,7 @@ final class AssetHelper {
 	 * @return void
 	 */
 	public static function enqueue_dark_mode( bool $always = false ): void {
-		$dark_mode = \FreeFormCertificate\Settings\SettingsReader::get( 'dark_mode', 'off' );
+		$dark_mode = \FreeFormCertificate\Core\SettingsReader::get( 'dark_mode', 'off' );
 
 		if ( 'off' === $dark_mode && ! $always ) {
 			return;

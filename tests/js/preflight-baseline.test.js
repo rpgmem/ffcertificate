@@ -1,6 +1,6 @@
 // Baseline of the visitor pre-flight as it runs today (#2030).
 //
-// Drives FFCGeofence.processForm and FFCGeofence.processContent through the
+// Drives FFC.Geofence.processForm and FFC.Geofence.processContent through the
 // combinations that decide what a visitor sees, and compares every outcome
 // with tests/fixtures/preflight-baseline.json. The pre-flight is about to
 // move into a queue of its own; this file is what proves the move changed

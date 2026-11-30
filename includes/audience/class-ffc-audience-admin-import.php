@@ -85,7 +85,7 @@ class AudienceAdminImport {
 								</th>
 								<td>
 									<?php
-									\FreeFormCertificate\Admin\AdminUI::render_file_picker(
+									\FreeFormCertificate\Core\AdminUI::render_file_picker(
 										array(
 											'id'       => 'members_csv',
 											'name'     => 'members_csv',
@@ -128,8 +128,8 @@ class AudienceAdminImport {
 								<th scope="row"><?php esc_html_e( 'Options', 'ffcertificate' ); ?></th>
 								<td>
 									<?php
-									$ffc_create_users_default = (bool) (int) (string) \FreeFormCertificate\Settings\SettingsReader::get( 'audience_csv_create_users_default', '1' );
-									\FreeFormCertificate\Admin\AdminUI::render_toggle(
+									$ffc_create_users_default = (bool) (int) (string) \FreeFormCertificate\Core\SettingsReader::get( 'audience_csv_create_users_default', '1' );
+									\FreeFormCertificate\Core\AdminUI::render_toggle(
 										array(
 											'name'    => 'create_users',
 											'value'   => '1',
@@ -144,7 +144,7 @@ class AudienceAdminImport {
 						</tbody></table>
 
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_save_button(
+						\FreeFormCertificate\Core\AdminUI::render_save_button(
 							__( 'Import Members', 'ffcertificate' ),
 							array(
 								'icon'  => 'upload',
@@ -159,7 +159,7 @@ class AudienceAdminImport {
 						<h4><?php esc_html_e( 'Sample CSV Format', 'ffcertificate' ); ?></h4>
 						<pre><?php echo esc_html( AudienceCsvImporter::get_sample_csv( 'members' ) ); ?></pre>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Download Sample', 'ffcertificate' ),
 								'icon'  => 'download',
@@ -188,7 +188,7 @@ class AudienceAdminImport {
 								</th>
 								<td>
 									<?php
-									\FreeFormCertificate\Admin\AdminUI::render_file_picker(
+									\FreeFormCertificate\Core\AdminUI::render_file_picker(
 										array(
 											'id'       => 'audiences_csv',
 											'name'     => 'audiences_csv',
@@ -205,7 +205,7 @@ class AudienceAdminImport {
 						</tbody></table>
 
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_save_button(
+						\FreeFormCertificate\Core\AdminUI::render_save_button(
 							__( 'Import Audiences', 'ffcertificate' ),
 							array(
 								'icon'  => 'upload',
@@ -220,7 +220,7 @@ class AudienceAdminImport {
 						<h4><?php esc_html_e( 'Sample CSV Format', 'ffcertificate' ); ?></h4>
 						<pre><?php echo esc_html( AudienceCsvImporter::get_sample_csv( 'audiences' ) ); ?></pre>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label' => __( 'Download Sample', 'ffcertificate' ),
 								'icon'  => 'download',
@@ -274,7 +274,7 @@ class AudienceAdminImport {
 						</tbody></table>
 
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_save_button(
+						\FreeFormCertificate\Core\AdminUI::render_save_button(
 							__( 'Export Members', 'ffcertificate' ),
 							array(
 								'icon'  => 'download',
@@ -298,7 +298,7 @@ class AudienceAdminImport {
 						<input type="hidden" name="ffc_action" value="export_audiences">
 
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_save_button(
+						\FreeFormCertificate\Core\AdminUI::render_save_button(
 							__( 'Export Audiences', 'ffcertificate' ),
 							array(
 								'icon'  => 'download',

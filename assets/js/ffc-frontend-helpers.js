@@ -107,17 +107,17 @@ $inputs.each(function() {
                     // Get localized strings. Each shortcode-specific page
                     // localizes its own strings object — read from whichever
                     // is present. Order: shortcode-specific objects first
-                    // (richer context), `ffc_ajax` as a sane fallback for
+                    // (richer context), `ffcAjax` as a sane fallback for
                     // pages that load `ffc-frontend-js` (the main form
                     // submission flow), then hardcoded English at the end
                     // (#243 Sprint 4 — pre-tech-debt cleanup; the proper
                     // fix is a shared `ffc_common_strings` object localized
                     // on every page that loads this file).
                     var strings = {};
-                    if (typeof ffc_csv_download !== 'undefined' && ffc_csv_download.strings) {
-                        strings = ffc_csv_download.strings;
-                    } else if (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) {
-                        strings = ffc_ajax.strings;
+                    if (typeof ffcCsvDownload !== 'undefined' && ffcCsvDownload.strings) {
+                        strings = ffcCsvDownload.strings;
+                    } else if (typeof ffcAjax !== 'undefined' && ffcAjax.strings) {
+                        strings = ffcAjax.strings;
                     }
 
                     if (value.length === 7) {
@@ -367,7 +367,7 @@ $inputs.each(function() {
             }
 
             // Otherwise show generic success
-            var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+            var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
             $form.html(window.FFC.notice(
                 'success',
                 'success',
@@ -555,7 +555,7 @@ $inputs.each(function() {
             // form (bypass, quiz, schedule) stay above the title (#1842).
             $form.before(notice);
 
-            var waitText = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings.wait || 'Wait...' : 'Wait...';
+            var waitText = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings.wait || 'Wait...' : 'Wait...';
             var buttonCount = document.createElement('span');
             buttonCount.textContent = this._formatRemaining(remaining);
             $btn.prop('disabled', true).empty()
@@ -633,35 +633,6 @@ $inputs.each(function() {
         UI: UI,
         RateLimit: RateLimit
     };
-    
-    /**
-     * ==========================================================================
-     * BACKWARD COMPATIBILITY (Legacy Support)
-     * ==========================================================================
-     */
-    // One object carrying both spellings (#2344): the legacy names below,
-    // and the Masks namespace's own names, which ffc-frontend.js once
-    // published by overwriting this object with the namespace.
-    window.ffcUtils = {
-        // Masks
-        applyCpfRfMask: Masks.applyCpfRf,
-        applyAuthCodeMask: Masks.applyAuthCode,
-        applyTicketMask: Masks.applyTicket,
-        applyCpfRf: Masks.applyCpfRf,
-        applyAuthCode: Masks.applyAuthCode,
-        applyTicket: Masks.applyTicket,
-        
-        // Validation
-        validateCPF: Validation.validateCPF,
-        validateRF: Validation.validateRF,
-        
-        // UI
-        showFormError: UI.showFormError,
-        showFormSuccess: UI.showFormSuccess,
-        refreshCaptcha: UI.refreshCaptcha
-    };
-    
-    window.FFCRateLimit = RateLimit;
 
     // console.log('[FFC Frontend Helpers] Module loaded v3.0.0');
 

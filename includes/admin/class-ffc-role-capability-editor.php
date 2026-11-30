@@ -29,6 +29,7 @@ use FreeFormCertificate\UserDashboard\CapabilityCatalog;
 use FreeFormCertificate\UserDashboard\CapabilityManager;
 use FreeFormCertificate\UserDashboard\RoleRegistrar;
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

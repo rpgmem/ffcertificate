@@ -128,4 +128,31 @@ class DateBlockingServiceTest extends TestCase {
 	// ==================================================================
 	// is_date_available() — composite check
 	// ==================================================================
+
+	// ==================================================================
+	// is_audience_holiday() — deprecated forwarder (#3029)
+	// ==================================================================
+
+	/**
+	 * The forwarder announces its replacement and answers what the audience
+	 * repository answers, read here from the object cache it fills.
+	 */
+	public function test_is_audience_holiday_is_deprecated_and_forwards_to_the_audience_repository(): void {
+		$deprecated = \FreeFormCertificate\Tests\Support\CallLog::record( '_deprecated_function' );
+		Functions\when( 'wp_cache_get' )->alias(
+			static function ( $key ) {
+				if ( 'id_7' === $key ) {
+					return (object) array( 'id' => 7, 'schedule_id' => 3 );
+				}
+				return 0 === strpos( (string) $key, 'holiday_7_2026-12-25_' ) ? 1 : false;
+			}
+		);
+
+		$this->assertTrue( DateBlockingService::is_audience_holiday( 7, '2026-12-25' ) );
+		$this->assertSame( 1, $deprecated->count() );
+		$this->assertSame(
+			array( DateBlockingService::class . '::is_audience_holiday', '7.0.0', 'FreeFormCertificate\\Audience\\AudienceEnvironmentRepository::is_holiday()' ),
+			$deprecated->calls()[0]
+		);
+	}
 }

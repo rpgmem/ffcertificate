@@ -150,6 +150,42 @@ class FormEditorSaveHandler {
 
 		// 5. Save Device Fingerprint Limit override.
 		$this->save_device_limit_meta( $post_id );
+
+		// 6. The terminal, once the quiz and the window it depends on are saved.
+		$this->enforce_terminal_eligibility( $post_id );
+	}
+
+	/**
+	 * Turn the terminal off when the saved form cannot take it (#2892).
+	 *
+	 * The switch, the quiz and the dated window are saved by different
+	 * tabs in the same request, so the check runs after all of them: a
+	 * form turned into a quiz, or given a window over two days, loses the
+	 * terminal, and the editor says why on the next screen.
+	 *
+	 * @param int $post_id The post ID.
+	 */
+	private function enforce_terminal_eligibility( int $post_id ): void {
+		$key    = \FreeFormCertificate\Frontend\CertificateFormTarget::CONFIG_KEY;
+		$config = get_post_meta( $post_id, '_ffc_form_config', true );
+		if ( ! is_array( $config ) || ! is_array( $config[ $key ] ?? null ) || '1' !== ( $config[ $key ]['enabled'] ?? '' ) ) {
+			return;
+		}
+		$blocker = \FreeFormCertificate\Frontend\CertificateFormTarget::cannot_enable( $post_id );
+		if ( null === $blocker ) {
+			return;
+		}
+		\FreeFormCertificate\Core\NamedLock::with_form_config(
+			$post_id,
+			static function () use ( $post_id, $key ): void {
+				$current = get_post_meta( $post_id, '_ffc_form_config', true );
+				if ( is_array( $current ) && is_array( $current[ $key ] ?? null ) ) {
+					$current[ $key ]['enabled'] = '';
+					update_post_meta( $post_id, '_ffc_form_config', $current );
+				}
+			}
+		);
+		set_transient( 'ffc_save_terminal_off_' . get_current_user_id(), $blocker->get_error_message(), 45 );
 	}
 
 	/**
@@ -260,21 +296,23 @@ class FormEditorSaveHandler {
 			$limits = \FreeFormCertificate\Core\FormField::sanitize_limits( $field, $type );
 
 			$row = array(
-				'label'         => sanitize_text_field( ArrayValue::string( $field, 'label' ) ),
-				'name'          => $name,
-				'type'          => $type,
+				'label'          => sanitize_text_field( ArrayValue::string( $field, 'label' ) ),
+				'name'           => $name,
+				'type'           => $type,
 				// A required field is always required: the editor disables
 				// its toggle (#1734).
-				'required'      => isset( $field['required'] ) || null !== $required_row ? '1' : '',
-				'content'       => wp_kses_post( ArrayValue::string( $field, 'content' ) ),
-				'embed_url'     => esc_url_raw( ArrayValue::string( $field, 'embed_url' ) ),
-				'points'        => sanitize_text_field( ArrayValue::string( $field, 'points' ) ),
+				'required'       => isset( $field['required'] ) || null !== $required_row ? '1' : '',
+				'content'        => wp_kses_post( ArrayValue::string( $field, 'content' ) ),
+				'embed_url'      => esc_url_raw( ArrayValue::string( $field, 'embed_url' ) ),
+				'points'         => sanitize_text_field( ArrayValue::string( $field, 'points' ) ),
 				// The fixed value a hidden field submits (#1574). Stored for
 				// that type only; the submission takes it from here, never
 				// from the request.
-				'default_value' => 'hidden' === $type
+				'default_value'  => 'hidden' === $type
 					? sanitize_text_field( ArrayValue::string( $field, 'default_value' ) )
 					: '',
+				// Where a terminal fills the field from the profile (#2891).
+				'profile_source' => \FreeFormCertificate\Frontend\CertificateProfileSource::sanitize( sanitize_text_field( ArrayValue::string( $field, 'profile_source' ) ), $type ),
 			);
 			// The quiz half overrides the base `points`: it rebuilds the
 			// string from the option rows (#1730).
@@ -421,6 +459,20 @@ class FormEditorSaveHandler {
 			if ( '1' === $restrictions['ticket'] ) {
 				$clean_config['generated_codes_list'] = sanitize_textarea_field( ArrayValue::string( $config, 'generated_codes_list' ) );
 			}
+
+			// The terminal (#2892): its switch and who may receive there.
+			// Whether the form can take it is checked once every tab has
+			// saved, in enforce_terminal_eligibility().
+			$terminal = ArrayValue::array( $config, \FreeFormCertificate\Frontend\CertificateFormTarget::CONFIG_KEY );
+			$clean_config[ \FreeFormCertificate\Frontend\CertificateFormTarget::CONFIG_KEY ] = array(
+				'enabled' => isset( $terminal['enabled'] ) ? '1' : '',
+				'join'    => isset( $terminal['join'] ) ? '1' : '',
+				'only'    => isset( $terminal['only'] ) ? '1' : '',
+			) + self::checkout_config( $terminal ) + array(
+				'who' => \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ALLOWLIST === ArrayValue::string( $terminal, 'who' )
+					? \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ALLOWLIST
+					: \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ANY,
+			);
 
 			// Quiz / Evaluation Mode — 1 master toggle, 5 sub-options
 			// (passing_score / max_attempts / show_score / show_correct /
@@ -998,6 +1050,17 @@ class FormEditorSaveHandler {
 			);
 		}
 
+		// The terminal was turned off because the saved form cannot take it (#2892).
+		$terminal_off = get_transient( 'ffc_save_terminal_off_' . get_current_user_id() );
+		if ( is_string( $terminal_off ) && '' !== $terminal_off ) {
+			delete_transient( 'ffc_save_terminal_off_' . get_current_user_id() );
+			\FreeFormCertificate\Core\AdminNotice::render(
+				'warning',
+				'<strong>' . esc_html__( 'The terminal was turned off:', 'ffcertificate' ) . '</strong> ' . esc_html( $terminal_off ),
+				array( 'paragraph_wrap' => true )
+			);
+		}
+
 		$missing_fields = get_transient( 'ffc_save_fields_error_' . get_current_user_id() );
 		if ( is_array( $missing_fields ) && ! empty( $missing_fields ) ) {
 			delete_transient( 'ffc_save_fields_error_' . get_current_user_id() );
@@ -1083,5 +1146,29 @@ class FormEditorSaveHandler {
 				array( 'paragraph_wrap' => false )
 			);
 		}
+	}
+
+	/**
+	 * The form's check-out rule from the Terminal tab (#2974), bounded as it
+	 * is read. An emptied number reads as its default.
+	 *
+	 * @param array<array-key, mixed> $terminal The posted terminal settings.
+	 * @return array<string, string>
+	 */
+	private static function checkout_config( array $terminal ): array {
+		$rule = \FreeFormCertificate\Core\CheckoutRule::normalize(
+			isset( $terminal['checkout'] ) ? 1 : 0,
+			ArrayValue::string( $terminal, 'checkout_rule' ),
+			ArrayValue::string( $terminal, 'checkout_min_stay' ),
+			ArrayValue::string( $terminal, 'checkout_opens_before' ),
+			ArrayValue::string( $terminal, 'checkout_closes_after' )
+		);
+		return array(
+			'checkout'              => $rule['required'] ? '1' : '',
+			'checkout_rule'         => $rule['rule'],
+			'checkout_min_stay'     => (string) $rule['min_stay'],
+			'checkout_opens_before' => (string) $rule['opens_before'],
+			'checkout_closes_after' => (string) $rule['closes_after'],
+		);
 	}
 }

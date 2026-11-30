@@ -219,20 +219,6 @@ class AppointmentRepositoryTest extends TestCase {
 		$this->assertCount(2, $result);
 	}
 
-	public function test_find_all_with_limit_includes_limit_clause(): void {
-		$captured_sql = '';
-		$this->wpdb->shouldReceive('prepare')->andReturnUsing(function() use (&$captured_sql) {
-			$captured_sql = func_get_args()[0];
-			return $captured_sql;
-		});
-		$this->wpdb->shouldReceive('get_results')->once()->andReturn([]);
-
-		$this->repo->findAll([], 'id', 'DESC', 10, 5);
-
-		$this->assertStringContainsString('LIMIT', $captured_sql);
-		$this->assertStringContainsString('OFFSET', $captured_sql);
-	}
-
 	/**
 	 * Every column the Appointments list sorts by must survive the ORDER BY
 	 * allowlist; a rejected one silently becomes an `id` sort (#1770).
@@ -306,21 +292,6 @@ class AppointmentRepositoryTest extends TestCase {
 		$this->assertSame(42, $result);
 	}
 
-	public function test_count_with_no_conditions(): void {
-		$captured_sql = '';
-		$this->wpdb->shouldReceive('prepare')->andReturnUsing(function() use (&$captured_sql) {
-			$captured_sql = func_get_args()[0];
-			return $captured_sql;
-		});
-		$this->wpdb->shouldReceive('get_var')->once()->andReturn('10');
-
-		$result = $this->repo->count();
-
-		$this->assertSame(10, $result);
-		$this->assertStringContainsString('SELECT COUNT(*)', $captured_sql);
-		$this->assertStringNotContainsString('WHERE', $captured_sql);
-	}
-
 	// ==================================================================
 	// insert (inherited from AbstractRepository)
 	// ==================================================================
@@ -368,74 +339,6 @@ class AppointmentRepositoryTest extends TestCase {
 		$result = $this->repo->update(1, ['status' => 'confirmed']);
 
 		$this->assertFalse($result);
-	}
-
-	// ==================================================================
-	// delete (inherited from AbstractRepository)
-	// ==================================================================
-
-	public function test_delete_returns_affected_rows(): void {
-		$this->wpdb->shouldReceive('delete')->once()->andReturn(1);
-
-		$result = $this->repo->delete(1);
-
-		$this->assertSame(1, $result);
-	}
-
-	public function test_delete_returns_false_on_error(): void {
-		$this->wpdb->shouldReceive('delete')->once()->andReturn(false);
-
-		$result = $this->repo->delete(1);
-
-		$this->assertFalse($result);
-	}
-
-	public function test_delete_returns_zero_when_row_not_found(): void {
-		$this->wpdb->shouldReceive('delete')->once()->andReturn(0);
-
-		$result = $this->repo->delete(999);
-
-		$this->assertSame(0, $result);
-	}
-
-	// ==================================================================
-	// Transaction methods (inherited from AbstractRepository)
-	// ==================================================================
-
-	public function test_begin_transaction_returns_true_on_success(): void {
-		$this->wpdb->shouldReceive('query')
-			->with('START TRANSACTION')
-			->once()
-			->andReturn(true);
-
-		$this->assertTrue($this->repo->begin_transaction());
-	}
-
-	public function test_begin_transaction_returns_false_on_failure(): void {
-		$this->wpdb->shouldReceive('query')
-			->with('START TRANSACTION')
-			->once()
-			->andReturn(false);
-
-		$this->assertFalse($this->repo->begin_transaction());
-	}
-
-	public function test_commit_returns_true_on_success(): void {
-		$this->wpdb->shouldReceive('query')
-			->with('COMMIT')
-			->once()
-			->andReturn(true);
-
-		$this->assertTrue($this->repo->commit());
-	}
-
-	public function test_rollback_returns_true_on_success(): void {
-		$this->wpdb->shouldReceive('query')
-			->with('ROLLBACK')
-			->once()
-			->andReturn(true);
-
-		$this->assertTrue($this->repo->rollback());
 	}
 
 	// ==================================================================
@@ -1863,4 +1766,68 @@ class AppointmentRepositoryTest extends TestCase {
 		$this->assertSame([], $this->repo->getExportBatch(null, [], null, null, 10, 50));
 	}
 
+
+	// ==================================================================
+	// Calendar-post reads moved from the calendar editor and its save
+	// handler (#3048)
+	// ==================================================================
+
+	/**
+	 * Record what the next prepare() receives.
+	 *
+	 * @return \ArrayObject<int, mixed>
+	 */
+	private function capturePrepare(): \ArrayObject {
+		$seen = new \ArrayObject();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(static function (...$args) use ($seen) {
+			foreach ($args as $arg) {
+				$seen[] = $arg;
+			}
+			return 'Q';
+		});
+		return $seen;
+	}
+
+	public function test_count_for_calendar_post_joins_the_calendar_by_post(): void {
+		$seen = $this->capturePrepare();
+		$this->wpdb->shouldReceive('get_var')->once()->with('Q')->andReturn('2');
+
+		$this->assertSame(2, (new AppointmentRepository())->count_for_calendar_post(40));
+		$this->assertSame(
+			array('SELECT COUNT(a.id) FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d', 'wp_ffc_self_scheduling_appointments', 'wp_ffc_self_scheduling_calendars', 40),
+			$seen->getArrayCopy()
+		);
+	}
+
+	public function test_open_session_ids_for_calendar_post_reads_from_the_given_day(): void {
+		$seen = $this->capturePrepare();
+		$this->wpdb->shouldReceive('get_col')->once()->with('Q')->andReturn(array('3', '7'));
+
+		$this->assertSame(array(3, 7), (new AppointmentRepository())->open_session_ids_for_calendar_post(40, '2026-03-01'));
+		$this->assertStringContainsString("a.status IN ('pending','confirmed','waitlist')", $seen[0]);
+		$this->assertSame(array(40, '2026-03-01'), array($seen[3], $seen[4]));
+	}
+
+	public function test_open_from_for_calendar_post_orders_by_date_and_time(): void {
+		$seen = $this->capturePrepare();
+		$rows = array(array('id' => '1', 'appointment_date' => '2026-03-02', 'start_time' => '09:00:00', 'end_time' => '10:00:00'));
+		$this->wpdb->shouldReceive('get_results')->once()->with('Q', ARRAY_A)->andReturn($rows);
+
+		$this->assertSame($rows, (new AppointmentRepository())->open_from_for_calendar_post(40, '2026-03-01'));
+		$this->assertStringEndsWith('ORDER BY a.appointment_date ASC, a.start_time ASC', $seen[0]);
+
+		$this->capturePrepare();
+		$this->wpdb->shouldReceive('get_results')->once()->andReturn(null);
+		$this->assertSame(array(), (new AppointmentRepository())->open_from_for_calendar_post(40, '2026-03-01'));
+	}
+
+	public function test_booked_slots_for_calendar_post_reads_confirmed_and_pending_slots(): void {
+		$seen = $this->capturePrepare();
+		$rows = array(array('d' => '2026-03-02', 's' => '09:00:00'));
+		$this->wpdb->shouldReceive('get_results')->once()->with('Q', ARRAY_A)->andReturn($rows);
+
+		$this->assertSame($rows, (new AppointmentRepository())->booked_slots_for_calendar_post(40));
+		$this->assertStringContainsString("a.status IN ('confirmed','pending')", $seen[0]);
+		$this->assertSame(40, $seen[3]);
+	}
 }

@@ -44,14 +44,16 @@ final class ManagedPages {
 	 * the slug WordPress gives it (#2690). The caller stores the id under its
 	 * own option, written as a literal so the option-write guard sees it.
 	 *
-	 * @param string $slug      Page slug, e.g. `valid`.
-	 * @param string $title     Translated page title.
-	 * @param string $shortcode The page body, e.g. `[ffc_verification]`.
+	 * @param string   $slug      Page slug, e.g. `valid`.
+	 * @param string   $title     Translated page title.
+	 * @param string   $shortcode The page body, e.g. `[ffc_verification]`.
+	 * @param string[] $aliases   Other tags that count as the same shortcode,
+	 *                            e.g. a name it had before a rename.
 	 * @return int The page id, or 0 when none could be created.
 	 */
-	public static function ensure( string $slug, string $title, string $shortcode ): int {
+	public static function ensure( string $slug, string $title, string $shortcode, array $aliases = array() ): int {
 		$existing = get_page_by_path( $slug );
-		if ( $existing instanceof \WP_Post && self::hosts( $existing, $shortcode ) ) {
+		if ( $existing instanceof \WP_Post && self::hosts( $existing, $shortcode, $aliases ) ) {
 			return (int) $existing->ID;
 		}
 
@@ -87,16 +89,22 @@ final class ManagedPages {
 	 *
 	 * @param \WP_Post $page      Existing page at the slug.
 	 * @param string   $shortcode The page body the caller would create, e.g. `[ffc_verification]`.
+	 * @param string[] $aliases   Other tags that count as the same shortcode.
 	 * @return bool
 	 */
-	private static function hosts( \WP_Post $page, string $shortcode ): bool {
+	private static function hosts( \WP_Post $page, string $shortcode, array $aliases ): bool {
 		if ( 'publish' !== $page->post_status ) {
 			return false;
 		}
 		if ( ! preg_match( '/^\[([A-Za-z0-9_-]+)/', $shortcode, $m ) ) {
 			return false;
 		}
-		return has_shortcode( (string) $page->post_content, $m[1] );
+		foreach ( array_merge( array( $m[1] ), $aliases ) as $tag ) {
+			if ( has_shortcode( (string) $page->post_content, $tag ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

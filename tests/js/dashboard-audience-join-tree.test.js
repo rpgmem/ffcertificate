@@ -39,14 +39,14 @@ beforeAll(() => {
 	loadDashboardCore();
 	loadPanel('audience-join');
 
-	window.FFCDashboard.panels.profile = { state: { audience_groups: [] }, reload: vi.fn() };
+	window.FFC.Dashboard.panels.profile = { state: { audience_groups: [] }, reload: vi.fn() };
 });
 
 beforeEach(() => {
 	document.getElementById('ffc-dashboard').innerHTML =
 		'<div id="ffc-audience-join-section"></div><button class="ffc-leave-all-groups-btn">Leave all groups</button>';
-	window.FFCDashboard.panels.profile.state = { audience_groups: [{ id: 2 }] };
-	window.FFCDashboard.panels.profile.reload = vi.fn();
+	window.FFC.Dashboard.panels.profile.state = { audience_groups: [{ id: 2 }] };
+	window.FFC.Dashboard.panels.profile.reload = vi.fn();
 });
 
 afterEach(() => {
@@ -75,7 +75,7 @@ async function render(data) {
 		opts.success(data);
 		return {};
 	});
-	window.FFCDashboard.audienceJoin.load();
+	window.FFC.Dashboard.audienceJoin.load();
 	await flushPromises();
 	vi.restoreAllMocks();
 }
@@ -133,7 +133,7 @@ describe('audience-join — keep at least one group', () => {
 			return {};
 		});
 		// The profile reload renders the panel again.
-		window.FFCDashboard.panels.profile.reload = vi.fn(() => render(payload({ locked: 2 })));
+		window.FFC.Dashboard.panels.profile.reload = vi.fn(() => render(payload({ locked: 2 })));
 
 		window.$('.ffc-leave-all-groups-btn').trigger('click');
 		await flushPromises();
@@ -161,7 +161,7 @@ describe('audience-join — keep at least one group', () => {
 			opts.success({ success: true, removed: 1, kept: [] });
 			return {};
 		});
-		window.FFCDashboard.panels.profile.reload = vi.fn(() => render(payload({ keep: false })));
+		window.FFC.Dashboard.panels.profile.reload = vi.fn(() => render(payload({ keep: false })));
 
 		window.$('.ffc-leave-all-groups-btn').trigger('click');
 		await flushPromises();
@@ -211,7 +211,7 @@ describe('audience-join — switch', () => {
 		const opts = ajaxSpy.mock.calls[0][0];
 		expect(opts.url).toContain('/user/audience-group/switch');
 		expect(JSON.parse(opts.data)).toEqual({ from_group_id: 2, group_id: 3 });
-		expect(window.FFCDashboard.panels.profile.reload).toHaveBeenCalled();
+		expect(window.FFC.Dashboard.panels.profile.reload).toHaveBeenCalled();
 	});
 
 	it('with several groups held: asks which one to replace, then switches', async () => {

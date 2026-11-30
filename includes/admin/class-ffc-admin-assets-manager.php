@@ -142,7 +142,7 @@ class AdminAssetsManager {
 	 * and the shared initializer script {@see assets/js/ffc-code-editor-core.js}
 	 * (which owns the `{{placeholder}}` overlay + change/submit sync). Returns the
 	 * resolved editor settings so a caller can init one *or many* textareas via
-	 * `window.FFCCodeEditor.init()` — the single-textarea path
+	 * `window.FFC.CodeEditor.init()` — the single-textarea path
 	 * ({@see self::enqueue_code_editor_for()}) and the multi-editor receipt tab
 	 * (#945) both build on this, so the CodeMirror wiring lives in one place.
 	 *
@@ -223,7 +223,7 @@ class AdminAssetsManager {
 	 *
 	 * The buttons are the same delegated handlers as the form editor
 	 * (`#ffc_btn_media_lib` / `#ffc_btn_insert_image` in `ffc-admin-pdf.js`), so
-	 * this loads that module + `wp.media` + a compact `ffc_ajax` localization
+	 * this loads that module + `wp.media` + a compact `ffcAjax` localization
 	 * carrying only the strings those two handlers read. The insert-image handler
 	 * resolves its target textarea generically (`#ffc_pdf_layout, #ffc_template_html`),
 	 * so no per-screen JS is needed.
@@ -241,7 +241,7 @@ class AdminAssetsManager {
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-admin-pdf' );
 		wp_localize_script(
 			'ffc-admin-pdf',
-			'ffc_ajax',
+			'ffcAjax',
 			array(
 				'ajax_url' => admin_url( 'admin-ajax.php' ),
 				'nonce'    => wp_create_nonce( 'ffc_admin_pdf_nonce' ),
@@ -251,7 +251,7 @@ class AdminAssetsManager {
 	}
 
 	/**
-	 * The `ffc_ajax.strings` subset the Background Image + Insert Image handlers
+	 * The `ffcAjax.strings` subset the Background Image + Insert Image handlers
 	 * in `ffc-admin-pdf.js` read.
 	 *
 	 * The canonical form-editor localization in {@see self::get_localization_data()}
@@ -290,7 +290,7 @@ class AdminAssetsManager {
 	 * @return string 'dark' or 'light'.
 	 */
 	public static function resolve_code_editor_theme(): string {
-		$choice = (string) \FreeFormCertificate\Settings\SettingsReader::get( 'code_editor_theme', 'dark' );
+		$choice = (string) \FreeFormCertificate\Core\SettingsReader::get( 'code_editor_theme', 'dark' );
 
 		if ( 'light' === $choice ) {
 			return 'light';
@@ -300,7 +300,7 @@ class AdminAssetsManager {
 		}
 
 		// 'auto' — follow the admin dark-mode setting.
-		$dark_mode = (string) \FreeFormCertificate\Settings\SettingsReader::get( 'dark_mode', 'off' );
+		$dark_mode = (string) \FreeFormCertificate\Core\SettingsReader::get( 'dark_mode', 'off' );
 		return 'on' === $dark_mode ? 'dark' : 'light';
 	}
 
@@ -463,14 +463,14 @@ class AdminAssetsManager {
 		// button in ffc-admin.js. Also enqueued on the public download page.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-batched-export' );
 		// Shared progress-overlay modal styles (#786): the batched-export driver
-		// renders window.FFCProgressOverlay, identical to the public download.
+		// renders window.FFC.ProgressOverlay, identical to the public download.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-progress-overlay' );
 
 		// 3. Main admin script (depends on modules)
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-admin-js' );
 
 		// 4. Localize — attach to field-builder so strings are available to all dependent scripts.
-		wp_localize_script( 'ffc-admin-field-builder', 'ffc_ajax', $this->get_localization_data() );
+		wp_localize_script( 'ffc-admin-field-builder', 'ffcAjax', $this->get_localization_data() );
 	}
 
 	/**

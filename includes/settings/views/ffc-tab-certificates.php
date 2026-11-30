@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$ffcertificate_req_rows = \FreeFormCertificate\Settings\RequiredData::rows();
+$ffcertificate_req_rows = \FreeFormCertificate\Core\RequiredData::rows();
 $ffcertificate_types    = array(
 	'text'     => __( 'Text', 'ffcertificate' ),
 	'textarea' => __( 'Textarea', 'ffcertificate' ),
@@ -31,9 +31,9 @@ $ffcertificate_types    = array(
  * @param array<string, string>                                                      $types Type => label.
  */
 $ffcertificate_data_row = static function ( string $index, array $row, array $types ): void {
-	$generated = '' !== $row['name'] && \FreeFormCertificate\Settings\RequiredData::is_generated( $row['name'] );
-	$is_email  = \FreeFormCertificate\Settings\RequiredData::LOCKED_FORM_FIELD === $row['name'];
-	$is_auth   = \FreeFormCertificate\Settings\RequiredData::LOCKED_TAG === $row['name'];
+	$generated = '' !== $row['name'] && \FreeFormCertificate\Core\RequiredData::is_generated( $row['name'] );
+	$is_email  = \FreeFormCertificate\Core\RequiredData::LOCKED_FORM_FIELD === $row['name'];
+	$is_auth   = \FreeFormCertificate\Core\RequiredData::LOCKED_TAG === $row['name'];
 	$prefix    = 'ffc_settings[required_data][' . $index . ']';
 	$id_prefix = 'ffc_required_data_' . $index;
 	?>
@@ -69,7 +69,7 @@ $ffcertificate_data_row = static function ( string $index, array $row, array $ty
 			if ( $generated ) {
 				echo '<span class="description">&mdash;</span>';
 			} else {
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'        => $prefix . '[form]',
 						'id'          => $id_prefix . '_form',
@@ -85,7 +85,7 @@ $ffcertificate_data_row = static function ( string $index, array $row, array $ty
 		</td>
 		<td>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_toggle(
+			\FreeFormCertificate\Core\AdminUI::render_toggle(
 				array(
 					'name'        => $prefix . '[html]',
 					'id'          => $id_prefix . '_html',
@@ -100,7 +100,7 @@ $ffcertificate_data_row = static function ( string $index, array $row, array $ty
 		</td>
 		<td>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_button(
+			\FreeFormCertificate\Core\AdminUI::render_button(
 				array(
 					'label'    => __( 'Remove', 'ffcertificate' ),
 					'category' => 'danger',
@@ -134,7 +134,7 @@ $ffcertificate_data_row = static function ( string $index, array $row, array $ty
 					<label for="quiz_focus_grace_ms"><?php esc_html_e( 'Quiz focus-loss grace (ms)', 'ffcertificate' ); ?></label>
 				</th>
 				<td>
-					<input type="number" name="ffc_settings[quiz_focus_grace_ms]" id="quiz_focus_grace_ms" value="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\SettingsReader::quiz_focus_grace_ms() ); ?>" min="<?php echo esc_attr( (string) \FreeFormCertificate\Core\QuizLeaveLevel::GRACE_MIN_MS ); ?>" max="<?php echo esc_attr( (string) \FreeFormCertificate\Core\QuizLeaveLevel::GRACE_MAX_MS ); ?>" step="100" class="small-text" data-ffc-autosave-key="quiz_focus_grace_ms" required>
+					<input type="number" name="ffc_settings[quiz_focus_grace_ms]" id="quiz_focus_grace_ms" value="<?php echo esc_attr( (string) \FreeFormCertificate\Core\SettingsReader::quiz_focus_grace_ms() ); ?>" min="<?php echo esc_attr( (string) \FreeFormCertificate\Core\QuizLeaveLevel::GRACE_MIN_MS ); ?>" max="<?php echo esc_attr( (string) \FreeFormCertificate\Core\QuizLeaveLevel::GRACE_MAX_MS ); ?>" step="100" class="small-text" data-ffc-autosave-key="quiz_focus_grace_ms" required>
 					<p class="description">
 						<?php esc_html_e( 'Used by quizzes set to Strict on leaving the window: a loss of focus counts only when it lasts longer than this, so a system notification or a password manager does not clear the answers. 0 counts every loss.', 'ffcertificate' ); ?>
 					</p>
@@ -146,11 +146,11 @@ $ffcertificate_data_row = static function ( string $index, array $row, array $ty
 				</th>
 				<td>
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'ffc_settings[browser_check]',
 							'id'      => 'browser_check',
-							'checked' => \FreeFormCertificate\Settings\SettingsReader::browser_check_enabled(),
+							'checked' => \FreeFormCertificate\Core\SettingsReader::browser_check_enabled(),
 							'label'   => __( 'Check the visitor\'s browser before the form', 'ffcertificate' ),
 							'data'    => array( 'ffc-autosave-key' => 'browser_check' ),
 						)
@@ -211,7 +211,7 @@ $ffcertificate_data_row = static function ( string $index, array $row, array $ty
 	</template>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'    => __( 'Add required data', 'ffcertificate' ),
 				'category' => 'create',
@@ -226,7 +226,7 @@ $ffcertificate_data_row = static function ( string $index, array $row, array $ty
 	</p>
 </div>
 
-	<?php \FreeFormCertificate\Admin\AdminUI::render_save_button(); ?>
+	<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
 
 </form>
 
@@ -279,7 +279,7 @@ $ffcertificate_rotate_url = wp_nonce_url( add_query_arg( 'action', \FreeFormCert
 				<span class="ffc-shortcode-copy">
 					<input type="text" readonly id="ffc-signing-public-key" class="ffc-shortcode-display code" value="<?php echo esc_attr( $ffcertificate_active['public'] ); ?>">
 					<?php
-					\FreeFormCertificate\Admin\AdminUI::render_button(
+					\FreeFormCertificate\Core\AdminUI::render_button(
 						array(
 							'label' => __( 'Copy public key', 'ffcertificate' ),
 							'icon'  => 'copy',
@@ -341,7 +341,7 @@ $ffcertificate_rotate_url = wp_nonce_url( add_query_arg( 'action', \FreeFormCert
 			'icon'     => 'download',
 			'href'     => $ffcertificate_verifier_url,
 		);
-		echo '<p>' . \FreeFormCertificate\Admin\AdminUI::button( $ffcertificate_verifier_button ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Button::html() escapes every value.
+		echo '<p>' . \FreeFormCertificate\Core\AdminUI::button( $ffcertificate_verifier_button ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Button::html() escapes every value.
 	}
 
 	if ( $ffcertificate_can_rotate ) {
@@ -363,7 +363,7 @@ $ffcertificate_rotate_url = wp_nonce_url( add_query_arg( 'action', \FreeFormCert
 					'data-confirm-category' => 'caution',
 				),
 			);
-		echo '<p>' . \FreeFormCertificate\Admin\AdminUI::button( $ffcertificate_key_button ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Button::html() escapes every value.
+		echo '<p>' . \FreeFormCertificate\Core\AdminUI::button( $ffcertificate_key_button ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Button::html() escapes every value.
 	} else {
 		echo '<p class="description">' . esc_html__( 'Generating or rotating the key needs the Danger Zone capability.', 'ffcertificate' ) . '</p>';
 	}

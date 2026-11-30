@@ -53,7 +53,7 @@ $ffc_dm_title = 'edit' === $tab ? $ffc_dm_titles['rules'] : $ffc_dm_titles[ $tab
 	<h1 class="wp-heading-inline"><?php echo esc_html( $ffc_dm_title ); ?></h1>
 	<?php if ( $can_manage && ( 'rules' === $tab || 'dashboard' === $tab ) ) : ?>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'    => __( 'Add rule', 'ffcertificate' ),
 				'category' => 'create',
@@ -73,7 +73,7 @@ $ffc_dm_title = 'edit' === $tab ? $ffc_dm_titles['rules'] : $ffc_dm_titles[ $tab
 		<?php
 		// The editor's way back to the list, a button beside the title as on
 		// every editor (#2486).
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label' => __( 'Back to rules', 'ffcertificate' ),
 				'icon'  => 'chevron-left',

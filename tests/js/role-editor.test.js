@@ -55,7 +55,7 @@ function setup(fetchImpl) {
 		globalThis.fetch = fetchImpl;
 	}
 	document.body.innerHTML = markup();
-	window.ffcRoleEditorInit();
+	window.FFC.RoleEditor.init();
 }
 
 beforeAll(() => {
@@ -163,7 +163,7 @@ describe('persist toggle', () => {
 		// Remove ajaxUrl from the live config and re-init so the change
 		// handler takes the no-persist branch.
 		window.ffcRoleEditor.ajaxUrl = '';
-		window.ffcRoleEditorInit();
+		window.FFC.RoleEditor.init();
 		const cb = document.querySelector('[data-ffc-cap-slug="cap_b"] .ffc-role-cap');
 		cb.checked = true;
 		cb.dispatchEvent(new Event('change'));
@@ -232,7 +232,7 @@ describe('capability search', () => {
 describe('init guards', () => {
 	it('returns without error when no .ffc-role-editor panel exists', () => {
 		document.body.innerHTML = '<div id="nope"></div>';
-		expect(() => window.ffcRoleEditorInit()).not.toThrow();
+		expect(() => window.FFC.RoleEditor.init()).not.toThrow();
 	});
 
 	it('defers init to DOMContentLoaded when the document is still loading', () => {
@@ -277,7 +277,7 @@ describe('init guards', () => {
 					<div class="ffc-cap-row" data-ffc-cap-slug="orphan"></div>
 				</div>
 			</div>`;
-		window.ffcRoleEditorInit();
+		window.FFC.RoleEditor.init();
 		const select = document.querySelector('.ffc-role-select');
 		// Triggering applyRole must not throw on the checkbox-less row.
 		expect(() => select.dispatchEvent(new Event('change'))).not.toThrow();
@@ -302,7 +302,7 @@ describe('init guards', () => {
 					</div>
 				</div>
 			</div>`;
-		window.ffcRoleEditorInit();
+		window.FFC.RoleEditor.init();
 		const cb = document.querySelector('.ffc-role-cap');
 		cb.checked = true;
 		cb.dispatchEvent(new Event('change'));
@@ -372,13 +372,13 @@ function setupDiff(fetchImpl, confirmAnswer = true) {
 		},
 	};
 	const confirm = vi.fn(() => Promise.resolve(confirmAnswer));
-	window.FFC = { overrideConfirm: confirm };
+	window.FFC = Object.assign(window.FFC || {}, { overrideConfirm: confirm });
 	if (fetchImpl) {
 		window.fetch = fetchImpl;
 		globalThis.fetch = fetchImpl;
 	}
 	document.body.innerHTML = diffMarkup();
-	window.ffcRoleEditorInit();
+	window.FFC.RoleEditor.init();
 	return confirm;
 }
 
@@ -387,7 +387,7 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('difference from the default', () => {
 	afterEach(() => {
-		delete window.FFC;
+		if (window.FFC) { delete window.FFC.overrideConfirm; }
 	});
 
 	it('shows the bar and tags only for the changed rows', () => {

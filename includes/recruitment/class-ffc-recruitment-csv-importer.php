@@ -199,8 +199,7 @@ final class RecruitmentCsvImporter {
 		}
 
 		// Step 4: transactional write.
-		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
+		\FreeFormCertificate\Core\DatabaseTransaction::begin();
 
 		try {
 			// What the file replaces (#2245): compared below before anything
@@ -216,7 +215,7 @@ final class RecruitmentCsvImporter {
 			foreach ( $rows as $row ) {
 				$candidate_id = CandidatePersister::upsert_candidate( $row );
 				if ( false === $candidate_id ) {
-					$wpdb->query( 'ROLLBACK' );
+					\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 					return self::failure( 'recruitment_candidate_upsert_failed' );
 				}
 
@@ -246,7 +245,7 @@ final class RecruitmentCsvImporter {
 					)
 				);
 				if ( false === $classification_id ) {
-					$wpdb->query( 'ROLLBACK' );
+					\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 					return self::failure( 'recruitment_classification_insert_failed' );
 				}
 
@@ -267,7 +266,7 @@ final class RecruitmentCsvImporter {
 			if ( ! empty( $stored ) && ! $confirm_reimport ) {
 				$diff = RecruitmentReimportDiff::compute( $stored, $new_rows );
 				if ( ! RecruitmentReimportDiff::is_identical( $diff ) ) {
-					$wpdb->query( 'ROLLBACK' );
+					\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 					$failure         = self::failure( RecruitmentReimportDiff::CONFIRM_CODE );
 					$failure['diff'] = $diff;
 					return $failure;
@@ -275,7 +274,7 @@ final class RecruitmentCsvImporter {
 			}
 
 			if ( ! RecruitmentReimportDiff::restore_marks( $marks, $ids_by_key ) ) {
-				$wpdb->query( 'ROLLBACK' );
+				\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 				return self::failure( 'recruitment_classification_insert_failed' );
 			}
 
@@ -284,12 +283,12 @@ final class RecruitmentCsvImporter {
 			if ( 'definitive' === $list_type ) {
 				$transition = RecruitmentNoticeStateMachine::transition_to( $notice_id, 'definitive' );
 				if ( ! $transition['success'] ) {
-					$wpdb->query( 'ROLLBACK' );
+					\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 					return self::failure_with_messages( $transition['errors'] );
 				}
 			}
 
-			$wpdb->query( 'COMMIT' );
+			\FreeFormCertificate\Core\DatabaseTransaction::commit();
 
 			RecruitmentActivityLogger::csv_imported( $notice_id, $list_type, $inserted );
 			RecruitmentAccountLinker::schedule( $notice_id, $status );
@@ -300,7 +299,7 @@ final class RecruitmentCsvImporter {
 				'errors'   => array(),
 			);
 		} catch ( \Throwable $e ) {
-			$wpdb->query( 'ROLLBACK' );
+			\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 			return self::failure( 'recruitment_import_unexpected_error: ' . $e->getMessage() );
 		}
 	}

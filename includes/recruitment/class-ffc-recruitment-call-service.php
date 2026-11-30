@@ -46,7 +46,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Every statement in this class runs against one of the plugin's own ffc_* tables, which WordPress exposes no API for. Caching is decided per read at the repository layer, not per statement (#1042).
 /**
  * Service: orchestrate convocation creation and cancellation.
  *
@@ -98,8 +97,7 @@ final class RecruitmentCallService {
 			return self::failure( $schedule );
 		}
 
-		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
+		\FreeFormCertificate\Core\DatabaseTransaction::begin();
 
 		$result = self::call_one(
 			$classification_id,
@@ -111,7 +109,7 @@ final class RecruitmentCallService {
 		);
 
 		if ( ! $result['success'] ) {
-			$wpdb->query( 'ROLLBACK' );
+			\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 			return array(
 				'success'  => false,
 				'call_ids' => array(),
@@ -119,7 +117,7 @@ final class RecruitmentCallService {
 			);
 		}
 
-		$wpdb->query( 'COMMIT' );
+		\FreeFormCertificate\Core\DatabaseTransaction::commit();
 
 		RecruitmentActivityLogger::call_created(
 			$result['call_id'],
@@ -187,8 +185,7 @@ final class RecruitmentCallService {
 		$date_to_assume = $schedule['date'];
 		$time_to_assume = $schedule['time'];
 
-		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
+		\FreeFormCertificate\Core\DatabaseTransaction::begin();
 
 		$call_ids = array();
 
@@ -205,7 +202,7 @@ final class RecruitmentCallService {
 			);
 
 			if ( ! $result['success'] ) {
-				$wpdb->query( 'ROLLBACK' );
+				\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 				return array(
 					'success'  => false,
 					'call_ids' => array(),
@@ -219,7 +216,7 @@ final class RecruitmentCallService {
 			$call_ids[] = $result['call_id'];
 		}
 
-		$wpdb->query( 'COMMIT' );
+		\FreeFormCertificate\Core\DatabaseTransaction::commit();
 
 		RecruitmentActivityLogger::bulk_call_created(
 			$classification_ids,
@@ -297,8 +294,7 @@ final class RecruitmentCallService {
 			return self::failure( 'recruitment_cancel_only_from_called_or_accepted' );
 		}
 
-		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
+		\FreeFormCertificate\Core\DatabaseTransaction::begin();
 
 		try {
 			$transition = RecruitmentClassificationStateMachine::transition_to(
@@ -307,7 +303,7 @@ final class RecruitmentCallService {
 				$reason
 			);
 			if ( ! $transition['success'] ) {
-				$wpdb->query( 'ROLLBACK' );
+				\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 				return array(
 					'success'  => false,
 					'call_ids' => array(),
@@ -317,15 +313,15 @@ final class RecruitmentCallService {
 
 			$affected = RecruitmentCallWriter::mark_cancelled( $call_id, $reason, $cancelled_by );
 			if ( 1 !== $affected ) {
-				$wpdb->query( 'ROLLBACK' );
+				\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 				return self::failure( 'recruitment_call_cancel_race_lost' );
 			}
 
-			$wpdb->query( 'COMMIT' );
+			\FreeFormCertificate\Core\DatabaseTransaction::commit();
 
 			RecruitmentActivityLogger::call_cancelled( $call_id, $classification_id, $reason );
 		} catch ( \Throwable $e ) {
-			$wpdb->query( 'ROLLBACK' );
+			\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 			return self::failure( 'recruitment_cancel_unexpected_error: ' . $e->getMessage() );
 		}
 

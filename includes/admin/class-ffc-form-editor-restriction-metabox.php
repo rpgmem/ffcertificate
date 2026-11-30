@@ -96,7 +96,7 @@ class FormEditorRestrictionMetabox {
 						?>
 						<div class="ffc-restriction-label">
 							<?php
-							\FreeFormCertificate\Admin\AdminUI::render_toggle(
+							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
 									'name'    => 'ffc_config[restrictions][' . $ffc_key . ']',
 									'id'      => $ffc_id,
@@ -185,7 +185,7 @@ class FormEditorRestrictionMetabox {
 					<div class="ffc-admin-flex-row ffc-mb-2xs">
 						<input type="number" id="ffc_qty_codes" value="10" min="1" max="500" class="ffc-input-small">
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_button(
+						\FreeFormCertificate\Core\AdminUI::render_button(
 							array(
 								'label'    => __( 'Generate Tickets', 'ffcertificate' ),
 								'category' => 'create',

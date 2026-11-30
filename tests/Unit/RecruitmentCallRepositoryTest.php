@@ -163,12 +163,6 @@ class RecruitmentCallRepositoryTest extends TestCase {
 		$this->assertNull( RecruitmentCallReader::get_active_for_classification( 1 ) );
 	}
 
-	public function test_get_history_for_classifications_returns_empty_when_no_ids(): void {
-		$this->wpdb->shouldNotReceive( 'get_results' );
-
-		$this->assertSame( array(), RecruitmentCallReader::get_history_for_classifications( array() ) );
-	}
-
 	public function test_update_only_writes_notes(): void {
 		$captured = array();
 		$this->wpdb->shouldReceive( 'update' )

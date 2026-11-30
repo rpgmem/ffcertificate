@@ -101,7 +101,7 @@ describe('ffc-self-scheduling-admin-appointments', () => {
 
 describe('ffc-self-scheduling-admin-appointments — batched CSV export (#772)', () => {
 	afterEach(() => {
-		delete window.FFCBatchedExport;
+		if (window.FFC) { delete window.FFC.BatchedExport; }
 		delete window.ffcAppointmentsExport;
 	});
 
@@ -112,10 +112,11 @@ describe('ffc-self-scheduling-admin-appointments — batched CSV export (#772)',
 			'<span id="ffc-appointments-export-progress" style="display:none;"></span>';
 	}
 
-	it('drives window.FFCBatchedExport.run with type + current filters + job nonce', () => {
+	it('drives window.FFC.BatchedExport.run with type + current filters + job nonce', () => {
 		mountButton();
 		const runSpy = vi.fn();
-		window.FFCBatchedExport = { run: runSpy };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run: runSpy };
 		window.ffcAppointmentsExport = {
 			ajaxUrl: '/wp-admin/admin-ajax.php',
 			exportNonce: 'export-nonce',

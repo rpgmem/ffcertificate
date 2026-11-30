@@ -69,7 +69,7 @@ class PdfHtmlRenderer {
 		$layout = str_replace( '{{form_title}}', esc_html( (string) $form_title ), $layout );
 
 		// Inject settings-based placeholders into data (v4.6.10).
-		$main_address = \FreeFormCertificate\Settings\SettingsReader::get( 'main_address', '' );
+		$main_address = \FreeFormCertificate\Core\SettingsReader::get( 'main_address', '' );
 		if ( ! isset( $data['main_address'] ) && ! empty( $main_address ) ) {
 			$data['main_address'] = $main_address;
 		}
@@ -330,7 +330,7 @@ class PdfHtmlRenderer {
 		// #945: allow a pool-backed template selected globally per mode. A listener
 		// (the self-scheduling receipt-template resolver) may return HTML; an empty
 		// string means "not configured" and we fall through to the shipped file.
-		$pool_override = apply_filters( 'ffcertificate_appointment_receipt_template_html', '', $schedule_type );
+		$pool_override = apply_filters( 'ffc_appointment_receipt_template_html', '', $schedule_type );
 		if ( is_string( $pool_override ) && '' !== $pool_override ) {
 			return $pool_override;
 		}
@@ -338,7 +338,7 @@ class PdfHtmlRenderer {
 		$default_file = FFC_PLUGIN_DIR . 'templates/documents/default_appointment_receipt_1.html';
 
 		// Allow override via filter.
-		$template_file = apply_filters( 'ffcertificate_appointment_receipt_template_file', $default_file );
+		$template_file = apply_filters( 'ffc_appointment_receipt_template_file', $default_file );
 
 		// Validate: only allow paths inside the plugin or theme directories to prevent path traversal.
 		$normalized = wp_normalize_path( (string) $template_file );

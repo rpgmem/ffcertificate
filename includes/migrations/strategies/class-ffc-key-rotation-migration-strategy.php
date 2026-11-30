@@ -223,7 +223,7 @@ class KeyRotationMigrationStrategy implements MigrationStrategyInterface {
 	 */
 	public function execute( string $migration_key, array $migration_config, int $batch_number = 0 ): array {
 		// `$migration_config` comes out of the registry *after*
-		// `ffcertificate_migrations_registry` has run, so a filter can put
+		// `ffc_migrations_registry` has run, so a filter can put
 		// anything here. `(int) 'x'` is 0, and a batch size of 0 makes the
 		// migration report itself complete having processed nothing —
 		// hence the typed read plus a floor of 1 (#1060).

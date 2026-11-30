@@ -75,7 +75,7 @@ class SelfSchedulingAdmin {
 		);
 
 		try {
-			require_once plugin_dir_path( __FILE__ ) . 'views/appointments-list.php';
+			require_once plugin_dir_path( __FILE__ ) . 'views/ffc-appointments-list.php';
 		} catch ( \Throwable $e ) {
 			echo '<div class="wrap ffc-admin-page ffc-page-appointments">';
 			\FreeFormCertificate\Core\AdminNotice::render(
@@ -143,15 +143,15 @@ class SelfSchedulingAdmin {
 
 		// Shared batched-export driver (#772): the appointments list "Export CSV"
 		// button drives the unified `ffc_export_*` dispatcher through
-		// window.FFCBatchedExport, which needs FFC.request from ffc-core.
+		// window.FFC.BatchedExport, which needs FFC.request from ffc-core.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-batched-export' );
 		// Shared progress-overlay modal styles (#786): the batched-export driver
-		// renders window.FFCProgressOverlay, identical to the public download.
+		// renders window.FFC.ProgressOverlay, identical to the public download.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-progress-overlay' );
 
 		// Row "Cancel" action handler + the batched CSV export button handler for
 		// the appointments list (extracted from an inline onclick in
-		// views/appointments-list.php).
+		// views/ffc-appointments-list.php).
 		wp_enqueue_script(
 			'ffc-self-scheduling-admin-appointments',
 			plugins_url( "assets/js/ffc-self-scheduling-admin-appointments{$s}.js", dirname( __DIR__, 1 ) ),

@@ -70,6 +70,24 @@ class ManagedPagesTest extends TestCase {
 		$this->assertSame( array(), $this->inserted, 'Nothing is created when the page already hosts the shortcode.' );
 	}
 
+	public function test_a_page_holding_an_alias_of_the_shortcode_is_adopted(): void {
+		$existing = $this->page( 'publish', '[user_dashboard_personal]' );
+		Functions\when( 'get_page_by_path' )->justReturn( $existing );
+
+		$id = ManagedPages::ensure( 'dashboard', 'My Dashboard', '[ffc_user_dashboard]', array( 'user_dashboard_personal' ) );
+
+		$this->assertSame( 77, $id );
+		$this->assertSame( array(), $this->inserted, 'A page built under the old name is the same page, not a reason to create a second.' );
+	}
+
+	public function test_without_the_alias_a_page_under_the_old_name_is_not_adopted(): void {
+		Functions\when( 'get_page_by_path' )->justReturn( $this->page( 'publish', '[user_dashboard_personal]' ) );
+
+		ManagedPages::ensure( 'dashboard', 'My Dashboard', '[ffc_user_dashboard]' );
+
+		$this->assertCount( 1, $this->inserted );
+	}
+
 	/**
 	 * A page of the site's own at the slug is never taken over.
 	 *

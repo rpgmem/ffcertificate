@@ -355,8 +355,10 @@ final class ZeroArgHookArityTest extends TestCase {
 	/**
 	 * Resolve an `array( <target>, 'method' )` callback target to a class name.
 	 *
-	 * Six idioms name the file's own class and three name a property's. A form
-	 * this does not know returns '' and the resolution test fails, by design.
+	 * Six idioms name the file's own class, three name a property's, and
+	 * `Name::class` names another class, which a screen that hands a handler to
+	 * a collaborator registers (#3032). A form this does not know returns '' and
+	 * the resolution test fails, by design.
 	 *
 	 * @param string $path   File holding the registration.
 	 * @param string $code   Its comment-free source.
@@ -384,6 +386,10 @@ final class ZeroArgHookArityTest extends TestCase {
 			if ( 1 === preg_match( '/\$this->' . $name . '\s*=\s*new\s+\\\\?([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)\s*\(/', $code, $assigned ) ) {
 				return self::short_name( $assigned[1] );
 			}
+		}
+
+		if ( 1 === preg_match( '/^\\\\?([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)::class$/', $target, $named ) ) {
+			return self::short_name( $named[1] );
 		}
 
 		return '';

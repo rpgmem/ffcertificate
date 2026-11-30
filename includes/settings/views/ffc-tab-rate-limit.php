@@ -20,7 +20,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<p class="description"><?php esc_html_e( 'Counts submissions per address. Everyone behind one network address translation, such as a school, an office or a mobile carrier, shares that address and so shares these limits: raise them, or add the address to the whitelist, when a whole room submits at once.', 'ffcertificate' ); ?></p>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'ip_enabled',
 				'id'      => 'ip_enabled',
@@ -42,20 +42,20 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 			<th scope="row"><?php esc_html_e( 'Unidentified address', 'ffcertificate' ); ?></th>
 			<td>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_segmented(
+				\FreeFormCertificate\Core\AdminUI::render_segmented(
 					array(
 						'name'         => 'ip_submission_unresolved',
 						'id'           => 'ip_submission_unresolved',
-						'value'        => \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['submission_unresolved'] ?? null, \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE ),
-						'default'      => \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE,
+						'value'        => \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['submission_unresolved'] ?? null, \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE ),
+						'default'      => \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE,
 						'legend'       => __( 'Unidentified address', 'ffcertificate' ),
 						'options'      => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
 						),
 						'descriptions' => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count of submissions. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not held to the per-address limit; the other limits still apply. Recommended when visitors reach the site from private addresses.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count of submissions. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not held to the per-address limit; the other limits still apply. Recommended when visitors reach the site from private addresses.', 'ffcertificate' ),
 						),
 						'data'         => array( 'ffc-autosave-key' => 'ip_submission_unresolved' ),
 					)
@@ -113,20 +113,20 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 			<th scope="row"><?php esc_html_e( 'Unidentified address', 'ffcertificate' ); ?></th>
 			<td>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_segmented(
+				\FreeFormCertificate\Core\AdminUI::render_segmented(
 					array(
 						'name'         => 'ip_captcha_unresolved',
 						'id'           => 'ip_captcha_unresolved',
-						'value'        => \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['captcha_unresolved'] ?? null ),
-						'default'      => \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW,
+						'value'        => \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['captcha_unresolved'] ?? null ),
+						'default'      => \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW,
 						'legend'       => __( 'Unidentified address', 'ffcertificate' ),
 						'options'      => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
 						),
 						'descriptions' => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not counted. Recommended when visitors reach the site from private addresses, such as an internal network.', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not counted. Recommended when visitors reach the site from private addresses, such as an internal network.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
 						),
 						'data'         => array( 'ffc-autosave-key' => 'ip_captcha_unresolved' ),
 					)
@@ -149,8 +149,8 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 			<td>
 				<input type="number" name="ip_device_check_max_per_window" id="ip_device_check_max_per_window"
 					value="<?php echo esc_attr( (string) (int) $ffcertificate_s['ip']['device_check_max_per_window'] ); ?>"
-					min="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_CAP_MIN ); ?>"
-					max="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_CAP_MAX ); ?>"
+					min="<?php echo esc_attr( (string) \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_CAP_MIN ); ?>"
+					max="<?php echo esc_attr( (string) \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_CAP_MAX ); ?>"
 					data-ffc-autosave-key="ip_device_check_max_per_window" required>
 				<p class="description"><?php esc_html_e( '0 disables this cap. Raise it when a whole room tests at once behind one address.', 'ffcertificate' ); ?></p>
 			</td>
@@ -160,8 +160,8 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 			<td>
 				<input type="number" name="ip_device_check_window_seconds" id="ip_device_check_window_seconds"
 					value="<?php echo esc_attr( (string) (int) $ffcertificate_s['ip']['device_check_window_seconds'] ); ?>"
-					min="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MIN ); ?>"
-					max="<?php echo esc_attr( (string) \FreeFormCertificate\Settings\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MAX ); ?>"
+					min="<?php echo esc_attr( (string) \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MIN ); ?>"
+					max="<?php echo esc_attr( (string) \FreeFormCertificate\Core\RateLimitSettingsReader::DEVICE_CHECK_WINDOW_MAX ); ?>"
 					data-ffc-autosave-key="ip_device_check_window_seconds" required>
 				<p class="description"><?php esc_html_e( 'Fixed windows, not sliding: the count resets on the boundary, so an address that hits the cap waits at most one window.', 'ffcertificate' ); ?></p>
 			</td>
@@ -170,20 +170,20 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 			<th scope="row"><?php esc_html_e( 'Unidentified address', 'ffcertificate' ); ?></th>
 			<td>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_segmented(
+				\FreeFormCertificate\Core\AdminUI::render_segmented(
 					array(
 						'name'         => 'ip_device_check_unresolved',
 						'id'           => 'ip_device_check_unresolved',
-						'value'        => \FreeFormCertificate\Settings\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['device_check_unresolved'] ?? null ),
-						'default'      => \FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW,
+						'value'        => \FreeFormCertificate\Core\RateLimitSettingsReader::clamp_unresolved_policy( $ffcertificate_s['ip']['device_check_unresolved'] ?? null ),
+						'default'      => \FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW,
 						'legend'       => __( 'Unidentified address', 'ffcertificate' ),
 						'options'      => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'Let through', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Count together', 'ffcertificate' ),
 						),
 						'descriptions' => array(
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not counted. Recommended when visitors reach the site from private addresses, such as an internal network.', 'ffcertificate' ),
-							\FreeFormCertificate\Settings\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_ALLOW => __( 'A visitor whose address cannot be read is not counted. Recommended when visitors reach the site from private addresses, such as an internal network.', 'ffcertificate' ),
+							\FreeFormCertificate\Core\RateLimitSettingsReader::UNRESOLVED_SHARE => __( 'Every visitor whose address cannot be read shares one count. Stricter, but on an internal network it puts everyone under a single cap.', 'ffcertificate' ),
 						),
 						'data'         => array( 'ffc-autosave-key' => 'ip_device_check_unresolved' ),
 					)
@@ -199,7 +199,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<h2 class="ffc-icon-email"><?php esc_html_e( 'Email Rate Limit', 'ffcertificate' ); ?></h2>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'email_enabled',
 				'id'      => 'email_enabled',
@@ -215,7 +215,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	</p>
 	<p data-ffc-section="rl-email">
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'        => 'email_check_database',
 				'id'          => 'email_check_database',
@@ -246,7 +246,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<h2 class="ffc-icon-id"><?php esc_html_e( 'CPF/RF Rate Limit', 'ffcertificate' ); ?></h2>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'cpf_enabled',
 				'id'      => 'cpf_enabled',
@@ -262,7 +262,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	</p>
 	<p data-ffc-section="rl-cpf">
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'        => 'cpf_check_database',
 				'id'          => 'cpf_check_database',
@@ -338,7 +338,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<h2 class="ffc-icon-globe"><?php esc_html_e( 'Global Rate Limit', 'ffcertificate' ); ?></h2>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'global_enabled',
 				'id'      => 'global_enabled',
@@ -367,7 +367,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<table class="form-table" role="presentation"><tbody>
 		<tr><th scope="row"><?php esc_html_e( 'Respect IP whitelist', 'ffcertificate' ); ?></th><td>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_toggle(
+			\FreeFormCertificate\Core\AdminUI::render_toggle(
 				array(
 					'name'    => 'read_respect_whitelist',
 					'id'      => 'read_respect_whitelist',
@@ -380,7 +380,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 		</td></tr>
 		<tr><th scope="row"><?php esc_html_e( 'Bypass for logged-in users', 'ffcertificate' ); ?></th><td>
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_toggle(
+			\FreeFormCertificate\Core\AdminUI::render_toggle(
 				array(
 					'name'    => 'read_bypass_logged_in',
 					'id'      => 'read_bypass_logged_in',
@@ -421,7 +421,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 		<table class="form-table" role="presentation"><tbody>
 			<tr><th scope="row"><?php esc_html_e( 'Enable', 'ffcertificate' ); ?></th><td>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'    => 'read_endpoint_' . $ffc_ep_key . '_enabled',
 						'id'      => 'read_endpoint_' . $ffc_ep_key . '_enabled',
@@ -443,7 +443,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<p class="description" data-ffc-section="rl-device"><?php esc_html_e( 'Limit submissions from the same physical device by combining a persistent cookie with multiple browser signals. Two visits count as the same device when (a) their cookie matches, or (b) they match at least the threshold number of signals AND at least the minimum number of STRONG signals. The strong-signal tier prevents false blocks across same-model devices in homogeneous audiences, where weak signals (browser/OS/screen/timezone) are identical between different people.', 'ffcertificate' ); ?></p>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'device_enabled',
 				'id'      => 'device_enabled',
@@ -530,7 +530,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 				$ffcertificate_render_signal = static function ( $key, $label, $group ) use ( $ffcertificate_s, $ffcertificate_badge_labels ) {
 					$checked = in_array( $key, (array) $ffcertificate_s['device']['signals_enabled'], true );
 					echo '<p class="ffc-device-signal-row">';
-					\FreeFormCertificate\Admin\AdminUI::render_toggle(
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
 						array(
 							'name'    => 'device_signals_enabled[]',
 							'id'      => 'device_signal_' . $key,
@@ -573,7 +573,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 			<th scope="row"><?php esc_html_e( 'Bypass for managers', 'ffcertificate' ); ?></th>
 			<td>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'    => 'device_bypass_logged_in_managers',
 						'id'      => 'device_bypass_logged_in_managers',
@@ -606,7 +606,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 			<th scope="row"><?php esc_html_e( 'Log blocks', 'ffcertificate' ); ?></th>
 			<td>
 				<?php
-				\FreeFormCertificate\Admin\AdminUI::render_toggle(
+				\FreeFormCertificate\Core\AdminUI::render_toggle(
 					array(
 						'name'    => 'device_log_blocks',
 						'id'      => 'device_log_blocks',
@@ -626,7 +626,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<p class="description"><?php esc_html_e( 'An address on this list skips every limit. An e-mail, a domain or a CPF/RF on it skips only the limits on that e-mail or CPF/RF, because the visitor types them: the address, device and global limits and the captcha still apply.', 'ffcertificate' ); ?></p>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'        => 'whitelist_enabled',
 				'id'          => 'whitelist_enabled',
@@ -653,7 +653,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<h2 class="ffc-icon-error"><?php esc_html_e( 'Blacklist', 'ffcertificate' ); ?></h2>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'        => 'blacklist_enabled',
 				'id'          => 'blacklist_enabled',
@@ -680,7 +680,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<h2 class="ffc-icon-history"><?php esc_html_e( 'Logs', 'ffcertificate' ); ?></h2>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'logging_enabled',
 				'checked' => (bool) $ffcertificate_s['logging']['enabled'],
@@ -692,7 +692,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	</p>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'logging_log_allowed',
 				'checked' => (bool) $ffcertificate_s['logging']['log_allowed'],
@@ -704,7 +704,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	</p>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'logging_log_blocked',
 				'checked' => (bool) $ffcertificate_s['logging']['log_blocked'],
@@ -725,7 +725,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	<p class="description"><?php esc_html_e( 'Every message on this tab can use these tokens: {time} is the time left until the visitor can try again ("a while" when Show wait time is off), {count} what was counted, {max} the limit, and {remaining} what is left of it. With Show remaining attempts on, a message that names neither {count} nor {max} ends with "You have used N of M."', 'ffcertificate' ); ?></p>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'ui_show_remaining',
 				'checked' => (bool) $ffcertificate_s['ui']['show_remaining'],
@@ -737,7 +737,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	</p>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'ui_show_wait_time',
 				'checked' => (bool) $ffcertificate_s['ui']['show_wait_time'],
@@ -749,7 +749,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 	</p>
 	<p>
 		<?php
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'ui_countdown_timer',
 				'checked' => (bool) $ffcertificate_s['ui']['countdown_timer'],
@@ -800,6 +800,6 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 <?php endif; ?>
 </div>
 
-<?php \FreeFormCertificate\Admin\AdminUI::render_save_button( '', array( 'name' => 'ffc_save_rate_limit' ) ); ?>
+<?php \FreeFormCertificate\Core\AdminUI::render_save_button( '', array( 'name' => 'ffc_save_rate_limit' ) ); ?>
 </form>
 </div>

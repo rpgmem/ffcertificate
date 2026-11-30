@@ -149,7 +149,7 @@ class SubmissionContext {
 	/**
 	 * The invitation this submission answers (#1948), or null.
 	 *
-	 * @var array{booking_id: int, user_id: int, name: string, email: string, event: string}|null
+	 * @var array{booking_id: int, user_id: int, name: string, email: string, event: string, completion: bool}|null
 	 */
 	public ?array $invite = null;
 
@@ -215,6 +215,55 @@ class SubmissionContext {
 	 * @var object|false|null
 	 */
 	public $existing_row = false;
+
+	/**
+	 * The terminal whose sign-up pass the submission carried (#2968); 0
+	 * when it carried none.
+	 *
+	 * @var int
+	 */
+	public int $join_terminal = 0;
+
+	/**
+	 * What the sign-up pass was issued for (#2968): the form itself, or an
+	 * audience booking whose linked form this is. Null without a pass.
+	 *
+	 * @var array{target_type: string, target_id: int}|null
+	 */
+	public ?array $join_target = null;
+
+	/**
+	 * The password a person signing up at the event chose (#2968). Empty
+	 * when the submission is no sign-up, or the person is signed in.
+	 *
+	 * @var string
+	 */
+	public string $join_password = '';
+
+	/**
+	 * The account a sign-up landed on (#2968): its id, and whether this
+	 * submission made it. Null when no sign-up reached an account.
+	 *
+	 * @var array{user_id: int, created: bool}|null
+	 */
+	public ?array $join_account = null;
+
+	/**
+	 * Whether a sign-up at the event was taken as a check-in (#2974): its
+	 * target counts the person only once they check out, so no certificate
+	 * was saved and the certificate is issued at the check-out.
+	 *
+	 * @var bool
+	 */
+	public bool $join_checkin = false;
+
+	/**
+	 * The account a sign-up taken as a check-in belongs to (#2974): the one
+	 * it made or reached, or the signed-in person's; 0 otherwise.
+	 *
+	 * @var int
+	 */
+	public int $join_user_id = 0;
 
 	/**
 	 * Generated PDF payload handed back to the client.

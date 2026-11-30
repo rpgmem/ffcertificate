@@ -46,11 +46,11 @@ echo '<p>';
 echo ' ';
 echo '<span class="description ffc-rec-ml-half">' . esc_html__( 'UTF-8 CSV (BOM optional). Required headers (English): name, cpf, rf, email, adjutancy, rank, score, pcd. Optional: phone, time_points, hab_emebs.', 'ffcertificate' ) . '</span></p>';
 
-echo '<form id="ffc-recruitment-candidates-import" method="post" enctype="multipart/form-data" onsubmit="return ffcRecruitmentImportFromCandidates(this);">';
+echo '<form id="ffc-recruitment-candidates-import" method="post" enctype="multipart/form-data" data-ffc-rec-submit="import-from-candidates">';
 echo '<table class="form-table"><tbody>';
 
 echo '<tr><th><label for="ffc-cand-import-notice">' . esc_html__( 'Target notice', 'ffcertificate' ) . '</label></th><td>';
-echo '<select id="ffc-cand-import-notice" name="notice_id" required onchange="ffcRecruitmentImportNoticeChanged(this);">';
+echo '<select id="ffc-cand-import-notice" name="notice_id" required data-ffc-rec-change="import-notice">';
 echo '<option value="" data-status="">' . esc_html__( '— Select a notice —', 'ffcertificate' ) . '</option>';
 foreach ( $eligible as $n ) {
 	$nid    = (int) $n->id;
@@ -74,7 +74,7 @@ echo '<p class="description" id="ffc-cand-import-target-help">' . esc_html__( 'P
 echo '</td></tr>';
 
 echo '<tr><th><label for="ffc-cand-csv-file">' . esc_html__( 'CSV file', 'ffcertificate' ) . '</label></th><td>';
-\FreeFormCertificate\Admin\AdminUI::render_file_picker(
+\FreeFormCertificate\Core\AdminUI::render_file_picker(
 	array(
 		'id'       => 'ffc-cand-csv-file',
 		'name'     => 'csv_file',
@@ -107,11 +107,11 @@ echo '</p>';
 echo '<ul id="ffc-cand-csv-errors" class="ffc-rec-csv-errors"></ul>';
 echo '</form>';
 
-// The CSV-import handlers (ffcRecruitmentImportNoticeChanged /
-// ffcRecruitmentImportFromCandidates) ship in
+// The CSV-import handlers (FFC.RecruitmentCandidatesImport, run by
+// delegated listeners on the data-ffc-rec-* attributes) ship in
 // assets/js/ffc-recruitment-candidates-import.js, enqueued +
 // localized by RecruitmentAdminAssetsManager. They mirror
-// ffcRecruitmentImportFromEdit on the Notice Edit page, reusing the
+// FFC.RecruitmentNoticeEdit.importFromEdit on the Notice Edit page, reusing the
 // same REST endpoints (no new backend) so the importer service and
 // activity logger fire unchanged.
 echo '</div>';

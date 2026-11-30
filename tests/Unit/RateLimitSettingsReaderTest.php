@@ -6,13 +6,13 @@ namespace FreeFormCertificate\Tests\Unit;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\TestCase;
-use FreeFormCertificate\Settings\RateLimitSettingsReader;
+use FreeFormCertificate\Core\RateLimitSettingsReader;
 
 /**
  * Tests for RateLimitSettingsReader: generic accessors + the `ip` sub-group
  * over `ffc_rate_limit_settings`.
  *
- * @covers \FreeFormCertificate\Settings\RateLimitSettingsReader
+ * @covers \FreeFormCertificate\Core\RateLimitSettingsReader
  */
 class RateLimitSettingsReaderTest extends TestCase {
 

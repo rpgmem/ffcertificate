@@ -1,0 +1,1364 @@
+/**
+ * Check-in terminal page (#2744, #2780).
+ *
+ * A page of its own, outside the site's theme, on a tablet at an event's
+ * entrance and read from a step away. Every screen fills the display: a
+ * header with the event and the clock, the screen itself, and a footer with
+ * the connection and the operator's lock.
+ *
+ * The page always carries the dark palette (AudienceTerminalPage::root_class),
+ * so every colour here is a palette token and the contrast guards measure the
+ * same pairs the dashboard uses. A screen's tone (recorded, refused, paused)
+ * paints the whole display through the matching *-bg / *-text pair.
+ *
+ * The display sizes are above the shared type scale on purpose, so they are
+ * declared once here as multiples of its largest step.
+ */
+
+.ffc-shortcode.ffc-terminal-page {
+	margin: 0;
+	background: var(--ffc-bg);
+	color: var(--ffc-text);
+	font-family: var(--ffc-font-family);
+}
+
+.ffc-terminal {
+	--ffc-terminal-soft: var(--ffc-text-muted);
+	--ffc-terminal-mark: var(--ffc-primary);
+	/* Display sizes follow the screen's height, between the scale's largest
+	   step and the size a full-HD tablet shows (#2820): an 8" tablet held
+	   landscape (about 600px tall) gets three quarters of it, and nothing
+	   jumps at a breakpoint. */
+	--ffc-terminal-display: clamp(var(--ffc-font-size-2xl), 6vh, calc(var(--ffc-font-size-2xl) * 2));
+	--ffc-terminal-headline: clamp(var(--ffc-font-size-2xl), 4.8vh, calc(var(--ffc-font-size-2xl) * 1.6));
+	--ffc-terminal-clock-size: clamp(var(--ffc-font-size-2xl), 4vh, calc(var(--ffc-font-size-2xl) * 1.35));
+	--ffc-terminal-countdown-size: clamp(calc(var(--ffc-font-size-2xl) * 1.5), 7.8vh, calc(var(--ffc-font-size-2xl) * 2.6));
+
+	/* The terminal is the screen: exactly the viewport, never a page that
+	   scrolls. The header and the footer stay put; only the screen between
+	   them may scroll, and only when a list outgrows it (#2820). */
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	height: 100dvh;
+	height: var(--ffc-terminal-height, 100dvh);
+	box-sizing: border-box;
+	overflow: hidden;
+	background: var(--ffc-bg);
+	color: var(--ffc-text);
+}
+
+/* The sizes follow the VISIBLE height (#2824). On Android `vh` is the height
+   with the system bars hidden, so when the navigation bar shows (pulled up,
+   or when the camera opens) the shell shrinks and `vh` sizes do not, which
+   pushes the screen into scrolling; `dvh` follows the bar. */
+@supports (height: 1dvh) {
+	.ffc-terminal {
+		--ffc-terminal-display: clamp(var(--ffc-font-size-2xl), 6dvh, calc(var(--ffc-font-size-2xl) * 2));
+		--ffc-terminal-headline: clamp(var(--ffc-font-size-2xl), 4.8dvh, calc(var(--ffc-font-size-2xl) * 1.6));
+		--ffc-terminal-clock-size: clamp(var(--ffc-font-size-2xl), 4dvh, calc(var(--ffc-font-size-2xl) * 1.35));
+		--ffc-terminal-countdown-size: clamp(calc(var(--ffc-font-size-2xl) * 1.5), 7.8dvh, calc(var(--ffc-font-size-2xl) * 2.6));
+	}
+}
+
+.ffc-terminal[data-ffc-terminal-tone="ok"] {
+	background: var(--ffc-success-bg);
+	color: var(--ffc-success-text);
+	--ffc-terminal-soft: var(--ffc-success-text);
+	--ffc-terminal-mark: var(--ffc-success-text);
+}
+
+.ffc-terminal[data-ffc-terminal-tone="saved"] {
+	background: var(--ffc-info-bg);
+	color: var(--ffc-info-text);
+	--ffc-terminal-soft: var(--ffc-info-text);
+	--ffc-terminal-mark: var(--ffc-info-text);
+}
+
+.ffc-terminal[data-ffc-terminal-tone="refused"] {
+	background: var(--ffc-danger-bg);
+	color: var(--ffc-danger-text);
+	--ffc-terminal-soft: var(--ffc-danger-text);
+	--ffc-terminal-mark: var(--ffc-danger-text);
+}
+
+.ffc-terminal[data-ffc-terminal-tone="warning"] {
+	background: var(--ffc-warning-bg);
+	color: var(--ffc-warning-text);
+	--ffc-terminal-soft: var(--ffc-warning-text);
+	--ffc-terminal-mark: var(--ffc-warning-text);
+}
+
+/* Zero specificity: the reset removes the browser's paragraph margin and
+   leaves any class below free to set one (#3062). */
+:where(.ffc-terminal p) {
+	margin: 0;
+}
+
+/* Header: the site's mark, the event, the clock. */
+.ffc-terminal-head {
+	display: flex;
+	gap: var(--ffc-spacing-lg);
+	align-items: center;
+	padding: var(--ffc-spacing-xl) var(--ffc-spacing-2xl);
+}
+
+.ffc-terminal-logo {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	overflow: hidden;
+	border-radius: var(--ffc-radius-md);
+	background: var(--ffc-text);
+	color: var(--ffc-bg);
+	font-size: var(--ffc-font-size-sm);
+	font-weight: 700;
+}
+
+.ffc-terminal-logo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ffc-terminal-head-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--ffc-spacing-2xs);
+	min-width: 0;
+}
+
+.ffc-terminal-head-title {
+	margin: 0;
+	overflow: hidden;
+	font-size: var(--ffc-font-size-2xl);
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ffc-terminal-head-sub,
+.ffc-terminal-head-note {
+	color: var(--ffc-terminal-soft);
+	font-size: var(--ffc-font-size-base);
+}
+
+.ffc-terminal-head-side {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-2xs);
+	align-items: flex-end;
+	text-align: right;
+}
+
+.ffc-terminal-clock {
+	font-size: var(--ffc-terminal-clock-size);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.ffc-terminal-clock:empty {
+	display: none;
+}
+
+.ffc-terminal-status:empty {
+	display: none;
+}
+
+.ffc-terminal-status,
+.ffc-terminal-error {
+	margin: 0 var(--ffc-spacing-2xl);
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal-error {
+	padding: var(--ffc-spacing-sm) var(--ffc-spacing-md);
+	border: 1px solid var(--ffc-danger-border);
+	border-radius: var(--ffc-radius-sm);
+	background: var(--ffc-danger-bg);
+	color: var(--ffc-danger-text);
+}
+
+/* Offline and unpaired (#2783): a caution, not a failure. */
+.ffc-terminal-error.ffc-terminal-offline {
+	border-color: var(--ffc-warning-border);
+	background: var(--ffc-warning-bg);
+	color: var(--ffc-warning-text);
+}
+
+/* The reader types into this field on every paired screen, so it stays in
+   the page and out of the layout. */
+.ffc-terminal-reader {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* A screen: centred, the main thing large. */
+.ffc-terminal-view {
+	/* Its own size is what a screen lays out in (#3017): the reading frame
+	   reads it, so the frame grows and shrinks with whatever is left between
+	   the header and the footer, on any tablet and either way round. */
+	container-type: size;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--ffc-spacing-xl);
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+	padding: var(--ffc-spacing-lg) var(--ffc-spacing-2xl);
+	overflow-y: auto;
+	text-align: center;
+}
+
+.ffc-terminal-view[hidden] {
+	display: none;
+}
+
+.ffc-terminal-view h2 {
+	max-width: 22em;
+	margin: 0;
+	font-size: var(--ffc-terminal-headline);
+	font-weight: 700;
+	line-height: 1.15;
+}
+
+.ffc-terminal-lead {
+	max-width: 40em;
+	color: var(--ffc-terminal-soft);
+	font-size: var(--ffc-font-size-xl);
+}
+
+.ffc-terminal-note {
+	color: var(--ffc-terminal-soft);
+	font-size: var(--ffc-font-size-sm);
+}
+
+.ffc-terminal-kicker {
+	color: var(--ffc-terminal-soft);
+	font-size: var(--ffc-font-size-lg);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* The illustration above a waiting screen. */
+.ffc-terminal-art {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 200px;
+	max-width: min(40vw, 25vh);
+	max-width: min(40vw, 25dvh);
+	aspect-ratio: 1;
+	border: 3px dashed var(--ffc-terminal-soft);
+	border-radius: var(--ffc-radius-lg);
+	color: var(--ffc-terminal-mark);
+}
+
+/* The drawing grows with its box (#3017), so a large frame does not hold a
+   small icon. */
+.ffc-terminal-art svg,
+.ffc-terminal-badge svg {
+	width: 45%;
+	height: auto;
+}
+
+.ffc-terminal-art[hidden] {
+	display: none;
+}
+
+/* The round badge on a result or a paused pairing. */
+.ffc-terminal-badge {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	/* A share of the screen's free area (#3017), like the reading frame;
+	   the vh line where container units are not known. */
+	width: min(36vw, 22.5vh);
+	width: min(40cqw, 32cqh);
+	aspect-ratio: 1;
+	border-radius: var(--ffc-radius-full);
+	background: var(--ffc-text);
+	color: var(--ffc-bg);
+}
+
+.ffc-terminal[data-ffc-terminal-tone="ok"] .ffc-terminal-badge {
+	background: var(--ffc-success-text);
+	color: var(--ffc-success-bg);
+}
+
+.ffc-terminal[data-ffc-terminal-tone="saved"] .ffc-terminal-badge {
+	background: var(--ffc-info-text);
+	color: var(--ffc-info-bg);
+}
+
+.ffc-terminal[data-ffc-terminal-tone="refused"] .ffc-terminal-badge {
+	background: var(--ffc-danger-text);
+	color: var(--ffc-danger-bg);
+}
+
+.ffc-terminal[data-ffc-terminal-tone="warning"] .ffc-terminal-badge {
+	background: var(--ffc-warning-text);
+	color: var(--ffc-warning-bg);
+}
+
+.ffc-terminal-badge-ok,
+.ffc-terminal-badge-refused {
+	display: none;
+}
+
+.ffc-terminal[data-ffc-terminal-tone="ok"] .ffc-terminal-badge-ok,
+.ffc-terminal[data-ffc-terminal-tone="saved"] .ffc-terminal-badge-ok,
+.ffc-terminal[data-ffc-terminal-tone="warning"] .ffc-terminal-badge-ok,
+.ffc-terminal[data-ffc-terminal-tone="refused"] .ffc-terminal-badge-refused {
+	display: flex;
+	/* The whole badge, so the drawing centres in it (#3017). */
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+}
+
+.ffc-terminal-count {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-2xs);
+	align-items: center;
+	color: var(--ffc-terminal-soft);
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal-big {
+	color: currentColor;
+	font-size: var(--ffc-terminal-countdown-size);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+}
+
+.ffc-terminal-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-xs);
+	text-align: left;
+}
+
+.ffc-terminal-field label {
+	color: var(--ffc-terminal-soft);
+	font-size: var(--ffc-font-size-sm);
+}
+
+.ffc-terminal-field input,
+.ffc-terminal-field select {
+	width: 340px;
+	max-width: 80vw;
+	min-height: 52px;
+	box-sizing: border-box;
+	padding: 0 var(--ffc-spacing-md);
+	border: 1px solid var(--ffc-border);
+	border-radius: var(--ffc-radius-md);
+	background: var(--ffc-bg-input);
+	color: var(--ffc-text);
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal .ffc-btn {
+	min-height: 52px;
+	font-size: var(--ffc-font-size-lg);
+}
+
+/* A screen that reads a code — presence and the operator area (#3015): the
+   reader's illustration or the camera, and its instructions. Held upright
+   they stack; held landscape they are two columns, the reading frame on the
+   left and the text and buttons on the right, camera on or off. */
+.ffc-terminal-read-layout {
+	/* The frame's size, the one on every screen that reads: the camera, the
+	   illustration that holds its place and the sign-up code (#3017). It is a
+	   share of the screen's free area, never a fixed number: upright, most of
+	   the width and half the height, leaving the other half to the text;
+	   landscape, under half the width and all the height. The vh values
+	   are the fallback where container units are not known. */
+	--ffc-terminal-frame: min(80vw, 45vh);
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-xl);
+	align-items: center;
+}
+
+@media (orientation: landscape) {
+	.ffc-terminal-read-layout {
+		--ffc-terminal-frame: min(44vw, 62vh);
+		flex-direction: row;
+		align-self: stretch;
+		gap: var(--ffc-spacing-2xl);
+		justify-content: center;
+		text-align: left;
+	}
+
+	/* A fixed basis, not a growing one: the column is as wide on every
+	   screen that reads, so the row centres the same way whatever the text
+	   says, and the frame and the text never move between them (#3017). */
+	.ffc-terminal-read-layout .ffc-terminal-read-layout-text {
+		flex: 0 1 36em;
+		align-items: flex-start;
+		min-width: 0;
+	}
+
+	/* The buttons share the column's edge, whichever row they sit in
+	   (#3017). */
+	.ffc-terminal-read-layout .ffc-terminal-actions {
+		justify-content: flex-start;
+	}
+}
+
+@supports (width: 1cqw) {
+	.ffc-terminal-read-layout {
+		--ffc-terminal-frame: min(86cqw, 50cqh);
+	}
+
+	@media (orientation: landscape) {
+		.ffc-terminal-read-layout {
+			--ffc-terminal-frame: min(44cqw, 100cqh);
+		}
+	}
+}
+
+/* With the camera off, the illustration holds the viewfinder's place at
+   its size, so the text keeps its column when the camera turns on
+   (#3017). */
+.ffc-terminal-read-layout .ffc-terminal-art {
+	flex: none;
+	box-sizing: border-box;
+	width: var(--ffc-terminal-frame);
+	max-width: none;
+}
+
+/* The slot the camera moves into is not a box of its own (#3017): an
+   empty one took a gap in the row and moved the illustration off the
+   camera's place. */
+.ffc-terminal-camera-slot {
+	display: contents;
+}
+
+.ffc-terminal-read-layout-text {
+	display: flex;
+	flex: 0 1 auto;
+	flex-direction: column;
+	gap: var(--ffc-spacing-lg);
+	align-items: center;
+	max-width: 40em;
+}
+
+/* The on-site sign-up code (#2968) takes the reading frame's place and
+   size (#3017), so a person without the app finds it where the camera was.
+   Its SVG carries its own white ground, so a phone reads it off the dark
+   screen. */
+.ffc-terminal-join-steps {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-md);
+	margin: 0;
+	padding-left: var(--ffc-spacing-2xl);
+	font-size: var(--ffc-font-size-xl);
+	text-align: left;
+}
+
+.ffc-terminal-join-qr {
+	flex: none;
+	width: var(--ffc-terminal-frame);
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: var(--ffc-radius-lg);
+}
+
+.ffc-terminal-join-qr svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* A ticket asked before the QR (#2893): the code screen, then the code
+   kept beside the reading prompt while the QR is shown. */
+.ffc-terminal-ticket {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-lg);
+	align-items: center;
+}
+
+.ffc-terminal-ticket-held {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ffc-spacing-sm);
+	align-items: center;
+}
+
+.ffc-terminal-ticket-held[hidden] {
+	display: none;
+}
+
+.ffc-terminal-tips {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal-tips li {
+	display: flex;
+	gap: var(--ffc-spacing-sm);
+	align-items: center;
+}
+
+.ffc-terminal-tips[hidden],
+.ffc-terminal-camera[hidden] {
+	display: none;
+}
+
+.ffc-terminal-camera {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-sm);
+}
+
+/* The camera, mirrored like a mirror, under a reading frame and scan line.
+   One size on every screen that reads, beside its text: the frame the read
+   layout sizes from the screen's free area (#2822, #3015, #3017). */
+.ffc-terminal-viewfinder {
+	position: relative;
+	flex: none;
+	width: var(--ffc-terminal-frame, min(80vw, 62vh));
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: var(--ffc-radius-lg);
+	background: var(--ffc-bg-alt);
+}
+
+.ffc-terminal-viewfinder[hidden] {
+	display: none;
+}
+
+.ffc-terminal-viewfinder video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transform: scaleX(-1);
+}
+
+/* The frame a code was read from, the right way round (#2786), over the
+   mirrored live view while the flash plays. */
+.ffc-terminal-still {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ffc-terminal-still[hidden] {
+	display: none;
+}
+
+.ffc-terminal-flash {
+	position: absolute;
+	inset: 0;
+	background: var(--ffc-text);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.ffc-terminal-viewfinder.is-captured .ffc-terminal-frame {
+	border-color: var(--ffc-success);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ffc-terminal-viewfinder.is-captured .ffc-terminal-flash {
+		animation: ffc-terminal-flash 0.45s ease-out;
+	}
+}
+
+@keyframes ffc-terminal-flash {
+	from {
+		opacity: 0.85;
+	}
+
+	to {
+		opacity: 0;
+	}
+}
+
+.ffc-terminal-frame {
+	position: absolute;
+	inset: 17%;
+	border: 4px solid var(--ffc-text);
+	border-radius: var(--ffc-radius-lg);
+	box-shadow: 0 0 0 999px var(--ffc-bg-overlay);
+}
+
+.ffc-terminal-scanline {
+	position: absolute;
+	top: 50%;
+	right: 20%;
+	left: 20%;
+	height: 3px;
+	background: var(--ffc-success);
+	box-shadow: 0 0 12px var(--ffc-success);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.ffc-terminal-scanline {
+		animation: ffc-terminal-scan 2.4s ease-in-out infinite alternate;
+	}
+}
+
+@keyframes ffc-terminal-scan {
+	from {
+		top: 22%;
+	}
+
+	to {
+		top: 78%;
+	}
+}
+
+/* A result: title, name, detail, and the bar to the next person. */
+.ffc-terminal-result-ok,
+.ffc-terminal-result-refused {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-md);
+	align-items: center;
+}
+
+.ffc-terminal-result-ok:empty,
+.ffc-terminal-result-refused:empty {
+	display: none;
+}
+
+.ffc-terminal-result-title {
+	font-size: var(--ffc-terminal-display);
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.ffc-terminal-result-name {
+	font-size: var(--ffc-terminal-clock-size);
+	font-weight: 500;
+}
+
+.ffc-terminal-result-detail {
+	max-width: 40em;
+	font-size: var(--ffc-font-size-xl);
+}
+
+.ffc-terminal-result-help {
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal-chip {
+	display: inline-flex;
+	gap: var(--ffc-spacing-xs);
+	align-items: center;
+	padding: var(--ffc-spacing-xs) var(--ffc-spacing-lg);
+	border-radius: var(--ffc-radius-pill);
+	background: var(--ffc-warning-text);
+	color: var(--ffc-warning-bg);
+	font-size: var(--ffc-font-size-lg);
+	font-weight: 600;
+}
+
+.ffc-terminal-next {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-sm);
+	align-items: center;
+	font-size: var(--ffc-font-size-sm);
+}
+
+.ffc-terminal[data-ffc-terminal-tone="refused"] .ffc-terminal-next {
+	display: none;
+}
+
+.ffc-terminal-progress {
+	display: block;
+	width: 320px;
+	max-width: 70vw;
+	height: 6px;
+	overflow: hidden;
+	border-radius: var(--ffc-radius-pill);
+	box-shadow: inset 0 0 0 1px var(--ffc-terminal-soft);
+}
+
+/* The bar empties over the result's five seconds; the script replaces the
+   bar on each result, which restarts it. */
+.ffc-terminal-progress span {
+	display: block;
+	width: 100%;
+	height: 100%;
+	background: currentColor;
+	animation: ffc-terminal-drain 5s linear forwards;
+}
+
+@keyframes ffc-terminal-drain {
+	from {
+		width: 100%;
+	}
+
+	to {
+		width: 0;
+	}
+}
+
+/* The operator menu. */
+.ffc-terminal-menu {
+	justify-content: flex-start;
+}
+
+.ffc-terminal-menu h2 {
+	font-size: var(--ffc-font-size-2xl);
+}
+
+.ffc-terminal-label {
+	font-size: var(--ffc-font-size-lg);
+	font-weight: 600;
+}
+
+.ffc-terminal-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ffc-spacing-sm);
+	align-items: center;
+	justify-content: center;
+}
+
+.ffc-terminal-actions[hidden] {
+	display: none;
+}
+
+/* The operator menu's device check (#2747). */
+.ffc-terminal-check {
+	text-align: left;
+}
+
+.ffc-terminal-check dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: var(--ffc-spacing-2xs) var(--ffc-spacing-md);
+	margin: 0;
+}
+
+.ffc-terminal-check dt {
+	font-weight: 600;
+}
+
+.ffc-terminal-check dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Footer: connection, help, the operator's lock. */
+.ffc-terminal-foot {
+	display: flex;
+	gap: var(--ffc-spacing-lg);
+	align-items: center;
+	padding: var(--ffc-spacing-lg) var(--ffc-spacing-2xl);
+	background: var(--ffc-bg-alt);
+	color: var(--ffc-text);
+	font-size: var(--ffc-font-size-base);
+}
+
+.ffc-terminal-foot[hidden] {
+	display: none;
+}
+
+/* Its place held, its content out of sight and out of reach (#3017). */
+.ffc-terminal-foot.is-held {
+	visibility: hidden;
+}
+
+.ffc-terminal-conn {
+	display: flex;
+	gap: var(--ffc-spacing-xs);
+	align-items: center;
+}
+
+.ffc-terminal-conn::before {
+	width: 10px;
+	height: 10px;
+	border-radius: var(--ffc-radius-full);
+	background: var(--ffc-text-muted);
+	content: "";
+}
+
+.ffc-terminal-conn.is-online::before {
+	background: var(--ffc-success);
+}
+
+.ffc-terminal-conn.is-offline::before {
+	background: var(--ffc-warning);
+}
+
+.ffc-terminal-help {
+	flex: 1;
+	color: var(--ffc-text-muted);
+	text-align: center;
+}
+
+/* At phone width the header and footer stack. */
+@media (max-width: 640px) {
+	.ffc-terminal-head,
+	.ffc-terminal-foot {
+		flex-wrap: wrap;
+		padding: var(--ffc-spacing-md);
+	}
+
+	.ffc-terminal-head-side {
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.ffc-terminal-view {
+		padding: var(--ffc-spacing-md);
+	}
+}
+
+@media (forced-colors: active) {
+	.ffc-terminal-badge,
+	.ffc-terminal[data-ffc-terminal-tone="ok"] .ffc-terminal-badge,
+	.ffc-terminal[data-ffc-terminal-tone="saved"] .ffc-terminal-badge,
+	.ffc-terminal[data-ffc-terminal-tone="refused"] .ffc-terminal-badge,
+	.ffc-terminal[data-ffc-terminal-tone="warning"] .ffc-terminal-badge,
+	.ffc-terminal-art,
+	.ffc-terminal-chip,
+	.ffc-terminal-progress {
+		border: 1px solid CanvasText;
+	}
+
+	.ffc-terminal-conn::before {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* The operator menu in two columns (#2780): actions and checks on the left,
+   the terminal's events on the right; one column on a narrow screen. */
+.ffc-terminal-view.ffc-terminal-menu:not([hidden]) {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: var(--ffc-spacing-2xl);
+	align-items: start;
+	text-align: start;
+}
+
+/* Each column scrolls on its own when its content is taller than the screen,
+   so a long event queue never moves the actions out of reach (#2822). */
+.ffc-terminal-view.ffc-terminal-menu:not([hidden]) > .ffc-terminal-menu-main,
+.ffc-terminal-view.ffc-terminal-menu:not([hidden]) > .ffc-terminal-menu-side {
+	max-height: 100%;
+	overflow-y: auto;
+}
+
+.ffc-terminal-menu-main,
+.ffc-terminal-menu-side {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-sm);
+	min-width: 0;
+}
+
+.ffc-terminal-queue {
+	padding: var(--ffc-spacing-lg);
+	border: 1px solid var(--ffc-border);
+	border-radius: var(--ffc-radius-lg);
+	background: var(--ffc-bg-alt);
+	color: var(--ffc-text);
+}
+
+.ffc-terminal-queue-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ffc-terminal-queue-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ffc-spacing-sm);
+	padding: var(--ffc-spacing-sm);
+	border: 1px solid var(--ffc-border);
+	border-radius: var(--ffc-radius-md);
+}
+
+.ffc-terminal-queue-item.is-open {
+	border-color: var(--ffc-success);
+}
+
+.ffc-terminal-queue-text {
+	display: flex;
+	flex: 1 1 12em;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.ffc-terminal-queue-meta {
+	color: var(--ffc-text-muted);
+	font-size: var(--ffc-font-size-sm);
+}
+
+/* Why an event offers no sign-up for people without the app (#2968). */
+.ffc-terminal-queue-note {
+	color: var(--ffc-warning-text);
+	font-size: var(--ffc-font-size-sm);
+}
+
+.ffc-terminal-queue-add {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-sm);
+}
+
+.ffc-terminal-queue-add[hidden] {
+	display: none;
+}
+
+@media (max-width: 900px) {
+	.ffc-terminal-view.ffc-terminal-menu:not([hidden]) {
+		grid-template-rows: none;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ffc-terminal-view.ffc-terminal-menu:not([hidden]) > .ffc-terminal-menu-main,
+	.ffc-terminal-view.ffc-terminal-menu:not([hidden]) > .ffc-terminal-menu-side {
+		max-height: none;
+		overflow-y: visible;
+	}
+}
+
+/* Setting the terminal up on the terminal itself (#2780, #2900): the choice
+   and its fields on one side, what the terminal will read on the other. */
+.ffc-terminal-view.ffc-terminal-setup:not([hidden]) {
+	justify-content: flex-start;
+	gap: var(--ffc-spacing-lg);
+	text-align: start;
+}
+
+.ffc-terminal-setup-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--ffc-spacing-sm) var(--ffc-spacing-lg);
+	width: 100%;
+	max-width: 1180px;
+}
+
+.ffc-terminal-setup-form {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--ffc-spacing-xl);
+	width: 100%;
+	max-width: 1180px;
+	text-align: start;
+}
+
+.ffc-terminal-setup-main {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-md);
+	min-width: 0;
+}
+
+.ffc-terminal-setup-main .ffc-terminal-actions {
+	justify-content: flex-start;
+}
+
+.ffc-terminal-setup-by-place {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-sm);
+}
+
+.ffc-terminal-setup-by-place[hidden] {
+	display: none;
+}
+
+.ffc-terminal-setup-main .ffc-terminal-field input,
+.ffc-terminal-setup-main .ffc-terminal-field select {
+	width: 100%;
+	max-width: none;
+}
+
+.ffc-terminal-setup-items {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-sm);
+	min-width: 0;
+	padding: var(--ffc-spacing-lg);
+	border: 1px solid var(--ffc-border);
+	border-radius: var(--ffc-radius-lg);
+	background: var(--ffc-bg-alt);
+	color: var(--ffc-text);
+}
+
+.ffc-terminal-setup-items h3 {
+	margin: 0;
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal-setup-choice {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: flex-start;
+	gap: var(--ffc-spacing-sm);
+}
+
+label.ffc-terminal-setup-choice {
+	cursor: pointer;
+}
+
+.ffc-terminal-setup-choice input {
+	width: 24px;
+	height: 24px;
+	flex: none;
+}
+
+/* What an item is: an event or a certificate form. */
+.ffc-terminal-kind {
+	flex: none;
+	padding: var(--ffc-spacing-3xs) var(--ffc-spacing-xs);
+	border-radius: var(--ffc-radius-sm);
+	font-size: var(--ffc-font-size-xs);
+	font-weight: 700;
+}
+
+.ffc-terminal-kind-event {
+	background: var(--ffc-info-bg);
+	color: var(--ffc-info-text);
+}
+
+.ffc-terminal-kind-form {
+	background: var(--ffc-success-bg);
+	color: var(--ffc-success-text);
+}
+
+.ffc-terminal-queue-warn {
+	color: var(--ffc-warning-text);
+	font-size: var(--ffc-font-size-sm);
+}
+
+/* The check-outs card of the operator menu (#2974): who still owes one,
+   and, folded under each event, who checked out. */
+.ffc-terminal-checkouts {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-md);
+}
+
+.ffc-terminal-checkout-event {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-xs);
+}
+
+.ffc-terminal-checkout-event h4 {
+	margin: 0;
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal-checkout-done summary {
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+@media (max-width: 900px) {
+	.ffc-terminal-setup-form {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/*
+ * Install banner on the terminal page and the install page itself (#2813).
+ * The banner shows only in a browser tab (ffc-terminal-install.js); the
+ * install page splits in two on a landscape tablet and stacks on a phone.
+ */
+.ffc-terminal-install-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ffc-spacing-md);
+	padding: var(--ffc-spacing-sm) var(--ffc-spacing-lg);
+	border-bottom: 1px solid var(--ffc-border);
+	background: var(--ffc-gray-100);
+	color: var(--ffc-text);
+}
+
+.ffc-terminal-install-banner[hidden] {
+	display: none;
+}
+
+/* The banner and the kiosk share one screen (#2910): the kiosk takes the
+   height left under the banner instead of a full viewport below it, which
+   pushed the footer, and the operator's lock, off screen. */
+.ffc-terminal-kiosk-page {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	height: 100dvh;
+	/* The window's measured height, which the script keeps current where
+	   `dvh` goes stale under Android's fullscreen bars (#3017). */
+	height: var(--ffc-terminal-height, 100dvh);
+	margin: 0;
+	overflow: hidden;
+}
+
+.ffc-terminal-kiosk-page > .ffc-terminal-install-banner {
+	flex: none;
+}
+
+.ffc-terminal-kiosk-page > .ffc-terminal {
+	flex: 1 1 auto;
+	min-height: 0;
+	height: auto;
+}
+
+/* Until the script starts (#2910). It appears only after a moment, so a
+   normal start never shows it; one that fails leaves it on screen. Hidden
+   rather than faded, so the text is never drawn at a lower contrast. */
+.ffc-terminal-boot {
+	margin: auto var(--ffc-spacing-2xl);
+	color: var(--ffc-terminal-soft);
+	font-size: var(--ffc-font-size-lg);
+	text-align: center;
+	visibility: hidden;
+	animation: ffc-terminal-boot-show 0s linear 3s forwards;
+}
+
+.ffc-terminal-boot[hidden] {
+	display: none;
+}
+
+/* The error that stopped the start (#2910), for the team to report. */
+.ffc-terminal-boot code {
+	display: block;
+	margin-top: var(--ffc-spacing-md);
+	font-size: var(--ffc-font-size-sm);
+	overflow-wrap: anywhere;
+}
+
+@keyframes ffc-terminal-boot-show {
+	to {
+		visibility: visible;
+	}
+}
+
+.ffc-terminal-install-banner p {
+	flex: 1 1 320px;
+	min-width: 0;
+	margin: 0;
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal-install-banner-icon {
+	display: inline-flex;
+	color: var(--ffc-primary);
+}
+
+.ffc-terminal-install {
+	--ffc-terminal-install-title: calc(var(--ffc-font-size-2xl) * 1.6);
+
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	min-height: 100vh;
+	min-height: 100dvh;
+	background: var(--ffc-bg);
+	color: var(--ffc-text);
+}
+
+.ffc-terminal-install-hero {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--ffc-spacing-md);
+	padding: var(--ffc-spacing-2xl);
+	border-right: 1px solid var(--ffc-border);
+}
+
+.ffc-terminal-install-hero h1 {
+	margin: 0;
+	font-size: var(--ffc-terminal-install-title);
+	line-height: 1.15;
+}
+
+.ffc-terminal-install-hero p {
+	max-width: 30em;
+	margin: 0;
+	font-size: var(--ffc-font-size-lg);
+	line-height: 1.5;
+}
+
+.ffc-terminal-install-hero .ffc-terminal-install-site {
+	color: var(--ffc-text-muted);
+}
+
+.ffc-terminal-install-logo {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 128px;
+	height: 128px;
+	overflow: hidden;
+	border-radius: var(--ffc-radius-lg);
+	background: var(--ffc-gray-100);
+	color: var(--ffc-primary);
+}
+
+.ffc-terminal-install-logo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ffc-terminal-install-body {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--ffc-spacing-md);
+	padding: var(--ffc-spacing-2xl);
+}
+
+.ffc-terminal-install-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-md);
+	padding: var(--ffc-spacing-xl);
+	border: 1px solid var(--ffc-border);
+	border-radius: var(--ffc-radius-lg);
+	background: var(--ffc-gray-100);
+	color: var(--ffc-text);
+}
+
+.ffc-terminal-install-card[hidden] {
+	display: none;
+}
+
+.ffc-terminal-install-card h2,
+.ffc-terminal-install-card p {
+	margin: 0;
+	font-size: var(--ffc-font-size-lg);
+	line-height: 1.5;
+}
+
+.ffc-terminal-install-steps {
+	display: grid;
+	gap: var(--ffc-spacing-md);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--ffc-font-size-lg);
+}
+
+.ffc-terminal-install-steps li {
+	display: flex;
+	align-items: center;
+	gap: var(--ffc-spacing-md);
+}
+
+.ffc-terminal-install-step-icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--ffc-primary);
+}
+
+.ffc-terminal-install-done {
+	display: flex;
+	align-items: center;
+	gap: var(--ffc-spacing-sm);
+	color: var(--ffc-success-text);
+	font-weight: 600;
+}
+
+.ffc-terminal-install-address {
+	width: 100%;
+	min-height: 48px;
+	box-sizing: border-box;
+	padding: 0 var(--ffc-spacing-md);
+	border: 1px solid var(--ffc-border);
+	border-radius: var(--ffc-radius-md);
+	background: var(--ffc-bg);
+	color: var(--ffc-text);
+	font: inherit;
+}
+
+.ffc-terminal-install-continue {
+	margin: 0;
+	text-align: center;
+}
+
+.ffc-terminal-install-continue a {
+	display: inline-block;
+	padding: var(--ffc-spacing-sm);
+	color: var(--ffc-primary);
+	font-size: var(--ffc-font-size-lg);
+	font-weight: 600;
+}
+
+.ffc-terminal-install-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (max-width: 782px) {
+	.ffc-terminal-install {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ffc-terminal-install-hero {
+		border-right: 0;
+		border-bottom: 1px solid var(--ffc-border);
+	}
+}
+
+/* A short screen, such as an 8" tablet held landscape (about 960 by 600):
+   the spacing steps down, since the scale's steps are fixed, while the
+   display sizes and the illustration already follow the height (#2820). */
+@media (max-height: 700px) {
+	.ffc-terminal-head {
+		padding: var(--ffc-spacing-md) var(--ffc-spacing-xl);
+	}
+
+	.ffc-terminal-view {
+		gap: var(--ffc-spacing-md);
+		padding: var(--ffc-spacing-sm) var(--ffc-spacing-xl);
+	}
+
+	.ffc-terminal-read-layout {
+		gap: var(--ffc-spacing-md);
+	}
+
+	.ffc-terminal-read-layout-text {
+		gap: var(--ffc-spacing-sm);
+	}
+}

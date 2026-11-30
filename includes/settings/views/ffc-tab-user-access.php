@@ -50,7 +50,7 @@ $ffcertificate_dashboard_url     = \FreeFormCertificate\Core\PasswordInvite::das
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'block_wp_admin',
 								'id'      => 'block_wp_admin',
@@ -225,7 +225,7 @@ $ffcertificate_dashboard_url     = \FreeFormCertificate\Core\PasswordInvite::das
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'     => 'bypass_for_admins',
 								'id'       => 'bypass_for_admins',
@@ -308,7 +308,7 @@ $ffcertificate_dashboard_url     = \FreeFormCertificate\Core\PasswordInvite::das
 					</th>
 					<td>
 						<?php
-						\FreeFormCertificate\Admin\AdminUI::render_toggle(
+						\FreeFormCertificate\Core\AdminUI::render_toggle(
 							array(
 								'name'    => 'allow_admin_bar',
 								'id'      => 'allow_admin_bar',
@@ -335,7 +335,7 @@ $ffcertificate_dashboard_url     = \FreeFormCertificate\Core\PasswordInvite::das
 				printf(
 					/* translators: %s: Shortcode */
 					esc_html__( 'Users can access their certificates via the dashboard page using the %s shortcode.', 'ffcertificate' ),
-					'<code>[user_dashboard_personal]</code>'
+					'<code>[ffc_user_dashboard]</code>'
 				);
 				?>
 			</p>
@@ -364,7 +364,7 @@ $ffcertificate_dashboard_url     = \FreeFormCertificate\Core\PasswordInvite::das
 		);
 		?>
 
-		<?php \FreeFormCertificate\Admin\AdminUI::render_save_button( '', array( 'name' => 'save_settings' ) ); ?>
+		<?php \FreeFormCertificate\Core\AdminUI::render_save_button( '', array( 'name' => 'save_settings' ) ); ?>
 	</form>
 
 	<?php

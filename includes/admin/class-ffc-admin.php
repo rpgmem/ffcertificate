@@ -19,6 +19,7 @@ use FreeFormCertificate\Admin\AdminAssetsManager;
 use FreeFormCertificate\Admin\AdminSubmissionEditPage;
 use FreeFormCertificate\Admin\AdminActivityLogPage;
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -104,6 +105,8 @@ class Admin {
 		$this->certificates_dashboard->init();
 		// Certificates → Signers (#2582).
 		( new CertificateSignersPage() )->init();
+		// A certificate form's terminal readings (#2892).
+		( new CertificateReadingsPage() )->init();
 
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ) );
 
@@ -201,7 +204,7 @@ class Admin {
 					$this->redirect_with_msg( 'bulk_done' );
 				} elseif ( 'bulk_send_link' === $bulk_action ) {
 					// The manage-capability gate above covers this branch.
-					$counts = ( new \FreeFormCertificate\Integrations\EmailHandler() )->resend_unsent_links( $ids );
+					$counts = ( new \FreeFormCertificate\Submissions\SubmissionLinkResender() )->resend_unsent( $ids );
 					$this->redirect_with_extra_args(
 						array(
 							'msg'          => 'link_sent',

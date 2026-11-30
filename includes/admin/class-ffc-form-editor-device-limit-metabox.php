@@ -65,7 +65,7 @@ class FormEditorDeviceLimitMetabox {
 		<input type="hidden" name="ffc_device_limit[present]" value="1">
 		<div class="ffc-restriction-label">
 			<?php
-			\FreeFormCertificate\Admin\AdminUI::render_toggle(
+			\FreeFormCertificate\Core\AdminUI::render_toggle(
 				array(
 					'name'     => 'ffc_device_limit[enabled]',
 					'id'       => 'ffc_device_limit_enabled',

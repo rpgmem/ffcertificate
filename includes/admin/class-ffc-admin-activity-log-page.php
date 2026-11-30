@@ -67,10 +67,10 @@ class AdminActivityLogPage {
 		$s = \FreeFormCertificate\Core\AssetHelper::asset_suffix();
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core' );
 		// Shared batched-export driver (#772): the CSV export button drives the
-		// unified `ffc_export_*` dispatcher through window.FFCBatchedExport.
+		// unified `ffc_export_*` dispatcher through window.FFC.BatchedExport.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-batched-export' );
 		// Shared progress-overlay modal styles (#786): the batched-export driver
-		// renders window.FFCProgressOverlay, identical to the public download.
+		// renders window.FFC.ProgressOverlay, identical to the public download.
 		\FreeFormCertificate\Core\AssetHelper::enqueue_common_style();
 
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-progress-overlay' );
@@ -114,7 +114,7 @@ class AdminActivityLogPage {
 	 */
 	public function render_page(): void {
 		// Check if Activity Log is enabled.
-		if ( ! \FreeFormCertificate\Settings\SettingsReader::activity_log_enabled() ) {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::activity_log_enabled() ) {
 			$this->render_disabled_notice();
 			return;
 		}
@@ -317,6 +317,7 @@ class AdminActivityLogPage {
 			'certificate_signing_failed'                   => __( 'Certificate Not Signed', 'ffcertificate' ),
 			'certificates_resigned'                        => __( 'Certificates Signed Again', 'ffcertificate' ),
 			'certificate_signer_pii_revealed'              => __( 'Certificate Signer RF Revealed', 'ffcertificate' ),
+			'certificate_reading_pii_revealed'             => __( 'Terminal Reader RF Revealed', 'ffcertificate' ),
 			'custom_field_sensitive_demotion_refused'      => __( 'Sensitive Field Demotion Refused', 'ffcertificate' ),
 			'custom_field_locked_change_refused'           => __( 'Answered Field Change Refused', 'ffcertificate' ),
 
@@ -371,8 +372,33 @@ class AdminActivityLogPage {
 			'public_panel_access_failed'                   => __( 'Public CSV Panel Refused', 'ffcertificate' ),
 			'attendance_recorded'                          => __( 'Attendance Recorded', 'ffcertificate' ),
 			'attendance_removed'                           => __( 'Attendance Removed', 'ffcertificate' ),
+			'attendance_checked_out'                       => __( 'Check-out Recorded', 'ffcertificate' ),
 			'checkin_window_opened'                        => __( 'Check-in Opened', 'ffcertificate' ),
 			'checkin_window_closed'                        => __( 'Check-in Closed', 'ffcertificate' ),
+			'presence_device_activated'                    => __( 'Presence Device Activated', 'ffcertificate' ),
+			'presence_device_revoked'                      => __( 'Presence Device Revoked', 'ffcertificate' ),
+			'presence_enrolment_refused'                   => __( 'Presence Device Refused', 'ffcertificate' ),
+			'presence_signals_match'                       => __( 'Presence Device Signals Shared', 'ffcertificate' ),
+			'presence_device_released'                     => __( 'Presence Device Released', 'ffcertificate' ),
+			'presence_request_approved'                    => __( 'Presence Device Change Allowed', 'ffcertificate' ),
+			'presence_request_refused'                     => __( 'Presence Device Request Refused', 'ffcertificate' ),
+			'presence_signals_dismissed'                   => __( 'Presence Device Signals Dismissed', 'ffcertificate' ),
+			'terminal_pairing_created'                     => __( 'Terminal Pairing Code Created', 'ffcertificate' ),
+			'terminal_paired'                              => __( 'Terminal Paired', 'ffcertificate' ),
+			'terminal_pairing_refused'                     => __( 'Terminal Pairing Code Refused', 'ffcertificate' ),
+			'terminal_pairing_locked'                      => __( 'Terminal Pairing Locked Out', 'ffcertificate' ),
+			'terminal_revoked'                             => __( 'Terminal Ended', 'ffcertificate' ),
+			'terminal_token_reused'                        => __( 'Terminal Token Used Twice', 'ffcertificate' ),
+			'terminal_networks_alternating'                => __( 'Terminal Alternating Between Networks', 'ffcertificate' ),
+			'terminal_menu_unlocked'                       => __( 'Terminal Menu Unlocked', 'ffcertificate' ),
+			'terminal_readings_refused'                    => __( 'Terminal Readings Refused on Sync', 'ffcertificate' ),
+			'terminal_events_changed'                      => __( 'Terminal Events Changed', 'ffcertificate' ),
+			'terminal_certificate_issued'                  => __( 'Certificate Issued at the Terminal', 'ffcertificate' ),
+			'terminal_join_signup'                         => __( 'Sign-up at the Event', 'ffcertificate' ),
+			'terminal_join_refused'                        => __( 'Sign-up at the Event Refused', 'ffcertificate' ),
+			'terminal_certificate_awaiting_data'           => __( 'Terminal Certificate Awaiting Data', 'ffcertificate' ),
+			'terminal_checked_in'                          => __( 'Check-in at the Terminal', 'ffcertificate' ),
+			'terminal_checked_out'                         => __( 'Check-out at the Terminal', 'ffcertificate' ),
 			'scheduled_task_failed'                        => __( 'Scheduled Task Failed', 'ffcertificate' ),
 
 			// Migrations.

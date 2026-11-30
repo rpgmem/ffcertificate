@@ -227,7 +227,7 @@ class FormRestControllerTest extends TestCase {
 				if ( false !== strpos( $sql, 'SELECT COUNT(*) FROM %i WHERE email_hash=%s' ) ) {
 					return '0';
 				}
-				if ( false !== strpos( $sql, 'SELECT id FROM %i WHERE auth_code = %s' ) || false !== strpos( $sql, 'SELECT id FROM %i WHERE validation_code = %s' ) ) {
+				if ( false !== strpos( $sql, 'SELECT id FROM %i WHERE auth_code = %s' ) || false !== strpos( $sql, 'SELECT id FROM %i WHERE validation_code = %s' ) || false !== strpos( $sql, 'SELECT id FROM %i WHERE reserved_code = %s' ) ) {
 					// The generated code is free.
 					return null;
 				}
@@ -529,8 +529,11 @@ class FormRestControllerTest extends TestCase {
 		$this->assertSame( 3, $data['id'] );
 		$this->assertSame( 'My Form', $data['title'] );
 		$this->assertArrayHasKey( 'status', $data );
-		$this->assertArrayHasKey( 'date', $data );
-		$this->assertArrayHasKey( 'modified', $data );
+		// Only the ISO 8601 dates remain; the site-local twins left in 7.0.0 (#2987).
+		$this->assertArrayHasKey( 'date_iso', $data );
+		$this->assertArrayHasKey( 'modified_iso', $data );
+		$this->assertArrayNotHasKey( 'date', $data );
+		$this->assertArrayNotHasKey( 'modified', $data );
 		$this->assertArrayHasKey( 'link', $data );
 
 		// 6.4.1: config / fields / background dropped from the payload

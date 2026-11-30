@@ -124,14 +124,6 @@ class UserDashboardActivator {
 	 * `ffc_administrator` role.
 	 */
 	private static function register_user_role(): void {
-		// Load User Manager if not already loaded.
-		if ( ! class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-			$user_manager_file = FFC_PLUGIN_DIR . 'includes/user-dashboard/class-ffc-user-manager.php';
-			if ( file_exists( $user_manager_file ) ) {
-				require_once $user_manager_file;
-			}
-		}
-
 		if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
 			\FreeFormCertificate\UserDashboard\RoleRegistrar::register_role();
 
@@ -385,7 +377,10 @@ class UserDashboardActivator {
 		$page_id = \FreeFormCertificate\Core\ManagedPages::ensure(
 			'dashboard',
 			__( 'My Dashboard', 'ffcertificate' ),
-			'[user_dashboard_personal]'
+			'[ffc_user_dashboard]',
+			// The name before 7.0.0 (#2994): a page that still carries it is
+			// the same dashboard page, not a reason to create a second one.
+			array( 'user_dashboard_personal' )
 		);
 		if ( $page_id > 0 ) {
 			update_option( 'ffc_dashboard_page_id', $page_id );

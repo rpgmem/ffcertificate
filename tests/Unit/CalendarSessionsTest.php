@@ -6,13 +6,13 @@ namespace FreeFormCertificate\Tests\Unit;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\TestCase;
-use FreeFormCertificate\SelfScheduling\CalendarSessions;
+use FreeFormCertificate\Scheduling\CalendarSessions;
 
 /**
  * The sessions of a personal calendar (#2405): what a stored value holds,
  * what an editor save makes of it, and why an id is never reused.
  *
- * @covers \FreeFormCertificate\SelfScheduling\CalendarSessions
+ * @covers \FreeFormCertificate\Scheduling\CalendarSessions
  */
 class CalendarSessionsTest extends TestCase {
 

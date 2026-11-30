@@ -32,26 +32,24 @@ export default [
 				// a name declared here that no script reads hides a typo in
 				// one that does. Re-measure by linting without this block and
 				// keeping the names \`no-undef\` reports.
-				ffc_ajax: 'readonly',
-				ffc_csv_download: 'readonly',
-				ffc_geofence_admin: 'readonly',
-				ffc_submission_edit: 'readonly',
+				ffcAjax: 'readonly',
 				ffcAudience: 'readonly',
 				ffcAudienceAdmin: 'readonly',
 				ffcCalendar: 'readonly',
 				ffcCalendarFrontend: 'readonly',
+				ffcCsvDownload: 'readonly',
 				ffcDarkMode: 'readonly',
 				ffcDashboard: 'readonly',
 				ffcDynamic: 'readonly',
+				ffcGeofenceAdmin: 'readonly',
 				ffcGeofenceConfig: 'readonly',
 				ffcReceiptData: 'readonly',
 				ffcReregistration: 'readonly',
 				ffcReregistrationAdmin: 'readonly',
 				ffcSelfSchedulingEditor: 'readonly',
+				ffcSubmissionEdit: 'readonly',
 
-				// Globals the IIFEs assign back to \`window\`.
-				FFCDashboard: 'writable',
-				FFCCalendarCore: 'writable',
+				// The plugin's one global: every module lives under it (#2994).
 				FFC: 'writable',
 
 				// Third-party.
@@ -61,7 +59,7 @@ export default [
 		rules: {
 			// Real-bug rules (strict).
 			'no-undef': 'error',
-			'no-unused-vars': ['warn', {
+			'no-unused-vars': ['error', {
 				argsIgnorePattern: '^_',
 				varsIgnorePattern: '^_',
 				caughtErrors: 'none',

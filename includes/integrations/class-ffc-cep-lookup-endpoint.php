@@ -64,7 +64,7 @@ class CepLookupEndpoint {
 	public static function init(): void {
 		add_action( 'wp_ajax_' . self::ACTION, array( __CLASS__, 'handle_lookup' ) );
 		add_action( 'wp_ajax_' . self::TEST_ACTION, array( __CLASS__, 'handle_test' ) );
-		add_filter( 'ffcertificate_cep_lookup_script_config', array( __CLASS__, 'script_config' ) );
+		add_filter( 'ffc_cep_lookup_script_config', array( __CLASS__, 'script_config' ) );
 	}
 
 	/**

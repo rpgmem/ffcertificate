@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   attendance only on a POST carrying a nonce: a GET never writes, so a
  *   link preview or a prefetch cannot check anybody in.
  *
- * The page is a document of its own (CLAUDE.md "Inline CSS"): it is reached
+ * The page is a document of its own (`.claude/rules/components.md` "Inline CSS"): it is reached
  * from a phone camera on any theme, so it does not depend on the theme's
  * templates, and it prints the plugin's palette, its own sheet and, when the
  * window asks for a location, its own script.
@@ -324,7 +324,7 @@ class AudienceCheckinEndpoint {
 			AssetRegistry::enqueue_scripts( 'ffc-core', 'ffc-preflight' );
 			// The request helper reads its URL and nonce here; the
 			// pre-flight's telemetry goes through it.
-			wp_localize_script( 'ffc-core', 'ffc_ajax', BrowserGate::request_config() );
+			wp_localize_script( 'ffc-core', 'ffcAjax', BrowserGate::request_config() );
 			wp_enqueue_script( 'ffc-audience-checkin', FFC_PLUGIN_URL . "assets/js/ffc-audience-checkin{$s}.js", array( 'jquery', 'ffc-core', 'ffc-preflight' ), FFC_VERSION, true );
 			wp_localize_script(
 				'ffc-audience-checkin',
@@ -334,6 +334,15 @@ class AudienceCheckinEndpoint {
 						'denied'      => __( 'Your location is needed to check in here. Allow it in your browser settings and try again.', 'ffcertificate' ),
 						'unavailable' => __( 'Your location could not be read. Move to an open area and try again.', 'ffcertificate' ),
 						'locating'    => __( 'Reading your location…', 'ffcertificate' ),
+						// Where a refused location is allowed again, by platform
+						// and by browser tab or installed app (#2954).
+						'deniedHow'   => array(
+							'Ios'        => __( 'On iOS: tap the "AA" button in the address bar → Website Settings → Location → Allow.', 'ffcertificate' ),
+							'Android'    => __( 'On Android Chrome: tap the padlock in the address bar → Permissions → Location → Allow.', 'ffcertificate' ),
+							'Desktop'    => __( 'On desktop: click the padlock in the address bar → Site Settings → Location → Allow.', 'ffcertificate' ),
+							'IosApp'     => __( 'In the app on iPhone or iPad: Settings → Privacy & Security → Location Services → Safari Websites → While Using the App.', 'ffcertificate' ),
+							'AndroidApp' => __( 'In the app on Android: touch and hold the app\'s icon → App info → Permissions (or Site settings) → Location → Allow.', 'ffcertificate' ),
+						),
 						'telemetry'   => array(
 							'type' => 'booking',
 							'id'   => $booking_id,

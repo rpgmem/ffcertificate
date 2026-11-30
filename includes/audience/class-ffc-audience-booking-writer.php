@@ -152,25 +152,28 @@ class AudienceBookingWriter {
 		$result = $wpdb->insert(
 			$table,
 			array(
-				'environment_id' => $data['environment_id'],
-				'booking_date'   => $data['booking_date'],
-				'start_time'     => $data['start_time'],
-				'end_time'       => $data['end_time'],
-				'is_all_day'     => $data['is_all_day'] ? 1 : 0,
-				'booking_type'   => $data['booking_type'],
-				'description'    => $data['description'],
-				'status'         => $data['status'],
-				'created_by'     => $data['created_by'],
+				'environment_id'   => $data['environment_id'],
+				'booking_date'     => $data['booking_date'],
+				'start_time'       => $data['start_time'],
+				'end_time'         => $data['end_time'],
+				'is_all_day'       => $data['is_all_day'] ? 1 : 0,
+				'booking_type'     => $data['booking_type'],
+				'description'      => $data['description'],
+				'status'           => $data['status'],
+				'created_by'       => $data['created_by'],
 				// An instant, stored as UTC seconds (#2243).
-				'created_at'     => time(),
-				'end_date'       => $is_range ? $end_date : null,
-				'time_mode'      => $is_range ? $time_mode : null,
-				'skipped_dates'  => ! empty( $plan['skipped'] ) ? wp_json_encode( $plan['skipped'] ) : null,
+				'created_at'       => time(),
+				'end_date'         => $is_range ? $end_date : null,
+				'time_mode'        => $is_range ? $time_mode : null,
+				'skipped_dates'    => ! empty( $plan['skipped'] ) ? wp_json_encode( $plan['skipped'] ) : null,
 				// A span's hours are frozen per day (#2243): editing the space's
 				// working hours later must not move a booking already made.
-				'day_times'      => $is_range ? AudienceBookingRules::encode_day_times( $plan['days'], $time_mode ) : null,
+				'day_times'        => $is_range ? AudienceBookingRules::encode_day_times( $plan['days'], $time_mode ) : null,
+				// The check-in paths a new event starts with (#2748).
+				'checkin_qr'       => AudienceCheckinSettings::default_path_qr() ? 1 : 0,
+				'checkin_terminal' => AudienceCheckinSettings::default_path_terminal() ? 1 : 0,
 			),
-			array( '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s' )
+			array( '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d' )
 		);
 
 		if ( ! $result ) {
@@ -490,6 +493,75 @@ class AudienceBookingWriter {
 			),
 			array( 'id' => $id ),
 			array( '%s', '%d' ),
+			array( '%d' )
+		);
+
+		static::cache_delete( "id_{$id}" );
+
+		return false !== $written;
+	}
+
+	/**
+	 * Store everything the Check-in tab saves at once (#2782): who may check
+	 * in, the two paths and the window's distance from each day's hours.
+	 *
+	 * An offset equal to the default is stored as NULL, so an event left at
+	 * the default follows it.
+	 *
+	 * @param int                $id           Booking ID.
+	 * @param array<string,bool> $flags        Each of {@see AudienceCheckinPolicy::FIELDS}.
+	 * @param int                $opens_before Minutes the window opens before each day starts.
+	 * @param int                $closes_after Minutes the window closes after each day ends.
+	 * @return bool Whether the row was written.
+	 */
+	public static function set_checkin_settings( int $id, array $flags, int $opens_before, int $closes_after ): bool {
+		$row     = array();
+		$formats = array();
+		foreach ( AudienceCheckinPolicy::FIELDS as $field ) {
+			$row[ $field ] = ! empty( $flags[ $field ] ) ? 1 : 0;
+			$formats[]     = '%d';
+		}
+		$opens_before = AudienceCheckinPolicy::clamp_offset( $opens_before );
+		$closes_after = AudienceCheckinPolicy::clamp_offset( $closes_after );
+
+		$row['checkin_opens_before'] = AudienceCheckinPolicy::OPENS_BEFORE === $opens_before ? null : $opens_before;
+		$row['checkin_closes_after'] = AudienceCheckinPolicy::CLOSES_AFTER === $closes_after ? null : $closes_after;
+		$formats[]                   = '%d';
+		$formats[]                   = '%d';
+
+		$written = self::db()->update( self::get_table_name(), $row, array( 'id' => $id ), $formats, array( '%d' ) );
+
+		static::cache_delete( "id_{$id}" );
+
+		return false !== $written;
+	}
+
+	/**
+	 * Store a booking's check-out rule (#2974), bounded as it is read.
+	 *
+	 * @param int                  $id       Booking ID.
+	 * @param array<string, mixed> $settings `required`, `rule`, `min_stay`, `opens_before`, `closes_after`.
+	 * @return bool Whether the row was written.
+	 */
+	public static function set_checkout_settings( int $id, array $settings ): bool {
+		$rule    = \FreeFormCertificate\Core\CheckoutRule::normalize(
+			$settings['required'] ?? 0,
+			$settings['rule'] ?? null,
+			$settings['min_stay'] ?? null,
+			$settings['opens_before'] ?? null,
+			$settings['closes_after'] ?? null
+		);
+		$written = self::db()->update(
+			self::get_table_name(),
+			array(
+				'checkout_required'     => $rule['required'] ? 1 : 0,
+				'checkout_rule'         => $rule['rule'],
+				'checkout_min_stay'     => $rule['min_stay'],
+				'checkout_opens_before' => $rule['opens_before'],
+				'checkout_closes_after' => $rule['closes_after'],
+			),
+			array( 'id' => $id ),
+			array( '%d', '%s', '%d', '%d', '%d' ),
 			array( '%d' )
 		);
 

@@ -41,7 +41,7 @@ function setGeolocation(impl) {
 	Object.defineProperty(window.navigator, 'geolocation', { value: impl, configurable: true });
 }
 
-describe('FFCGeofence.submissionFields', () => {
+describe('FFC.Geofence.submissionFields', () => {
 	let now;
 
 	beforeEach(() => {
@@ -56,15 +56,15 @@ describe('FFCGeofence.submissionFields', () => {
 
 	it('sends nothing for a form without a GPS check', async () => {
 		const $w = mount({ gpsEnabled: false });
-		expect(await window.FFCGeofence.submissionFields($w.find('form'))).toBe('');
+		expect(await window.FFC.Geofence.submissionFields($w.find('form'))).toBe('');
 	});
 
 	it('sends the reading the form was shown on, with its age', async () => {
 		const $w = mount();
-		window.FFCGeofence.checkLocation($w, { latitude: -23.5501, longitude: -46.6301, accuracy: 12 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.5501, longitude: -46.6301, accuracy: 12 }, window.ffcGeofenceConfig[7].geo);
 		now += 4000;
 
-		expect(fields(await window.FFCGeofence.submissionFields($w.find('form')))).toEqual({
+		expect(fields(await window.FFC.Geofence.submissionFields($w.find('form')))).toEqual({
 			ffc_geo_lat: '-23.5501',
 			ffc_geo_lng: '-46.6301',
 			ffc_geo_accuracy: '12',
@@ -75,18 +75,18 @@ describe('FFCGeofence.submissionFields', () => {
 	it('sends the failure the policy let through instead of a reading', async () => {
 		const $w = mount({ gpsFallback: { permissionDenied: true } });
 		setGeolocation({ getCurrentPosition: (_ok, fail) => fail({ code: 1, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }) });
-		window.FFCGeofence.validateGeolocation($w, window.ffcGeofenceConfig[7].geo, true);
+		window.FFC.Geofence.validateGeolocation($w, window.ffcGeofenceConfig[7].geo, true);
 
 		expect($w.hasClass('ffc-validated')).toBe(true);
-		expect(fields(await window.FFCGeofence.submissionFields($w.find('form')))).toEqual({ ffc_geo_status: 'permission_denied' });
+		expect(fields(await window.FFC.Geofence.submissionFields($w.find('form')))).toEqual({ ffc_geo_status: 'permission_denied' });
 	});
 
 	it('sends no_api when the browser has no geolocation and the policy allows it', async () => {
 		const $w = mount({ gpsFallback: { noApi: true } });
 		setGeolocation(undefined);
-		window.FFCGeofence.validateGeolocation($w, window.ffcGeofenceConfig[7].geo, true);
+		window.FFC.Geofence.validateGeolocation($w, window.ffcGeofenceConfig[7].geo, true);
 
-		expect(fields(await window.FFCGeofence.submissionFields($w.find('form')))).toEqual({ ffc_geo_status: 'no_api' });
+		expect(fields(await window.FFC.Geofence.submissionFields($w.find('form')))).toEqual({ ffc_geo_status: 'no_api' });
 	});
 
 	it('reads the position again when the form showed from a cached pass', async () => {
@@ -99,7 +99,7 @@ describe('FFCGeofence.submissionFields', () => {
 			},
 		});
 
-		const sent = fields(await window.FFCGeofence.submissionFields($w.find('form')));
+		const sent = fields(await window.FFC.Geofence.submissionFields($w.find('form')));
 
 		// The browser may answer from its own cache, up to the lifetime.
 		expect(asked.maximumAge).toBe(600000);
@@ -108,22 +108,22 @@ describe('FFCGeofence.submissionFields', () => {
 
 	it('reads the position again when the reading is older than the cache lifetime', async () => {
 		const $w = mount();
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 12 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 12 }, window.ffcGeofenceConfig[7].geo);
 		now += 600001;
 		setGeolocation({ getCurrentPosition: (ok) => ok({ coords: { latitude: -23.5502, longitude: -46.63, accuracy: 9 } }) });
 
-		expect(fields(await window.FFCGeofence.submissionFields($w.find('form'))).ffc_geo_lat).toBe('-23.5502');
+		expect(fields(await window.FFC.Geofence.submissionFields($w.find('form'))).ffc_geo_lat).toBe('-23.5502');
 	});
 
 	it('sends the failure when the fresh reading fails', async () => {
 		const $w = mount();
 		setGeolocation({ getCurrentPosition: (_ok, fail) => fail({ code: 3 }) });
 
-		expect(fields(await window.FFCGeofence.submissionFields($w.find('form')))).toEqual({ ffc_geo_status: 'timeout' });
+		expect(fields(await window.FFC.Geofence.submissionFields($w.find('form')))).toEqual({ ffc_geo_status: 'timeout' });
 	});
 });
 
-describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)', () => {
+describe('FFC.Geofence.checkLocation: the accuracy rule, per area (#2040, #2070)', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 	});
@@ -131,7 +131,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 	it('blocks a reading that cannot tell inside from outside when the policy blocks position_unavailable', () => {
 		const $w = mount();
 		// 350 m of error in a 200 m area: past 1.5 × the radius.
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 350 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 350 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.hasClass('ffc-validated')).toBe(false);
 		expect($w.text()).toContain('not precise enough');
@@ -140,7 +140,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 
 	it('shows the form with a notice for an unsure reading when the policy allows position_unavailable', () => {
 		const $w = mount({ gpsFallback: { positionUnavailable: true } });
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 350 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 350 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.hasClass('ffc-validated')).toBe(true);
 		const notice = $w.find('[data-ffc-notice="geofence-imprecise"]');
@@ -150,7 +150,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 
 	it('takes an error up to 1.5 × the radius as inside, saying the reading is weak', () => {
 		const $w = mount();
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 300 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 300 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.hasClass('ffc-validated')).toBe(true);
 		expect($w.find('[data-ffc-notice="geofence-imprecise"]').text()).toContain('accepted, but with low precision');
@@ -158,7 +158,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 
 	it('reads the tolerance the server sends', () => {
 		const $w = mount({ tolerance: 1 });
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 201 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 201 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.hasClass('ffc-validated')).toBe(false);
 		expect($w.text()).toContain('not precise enough');
@@ -167,7 +167,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 	it('judges each area with its own radius', () => {
 		// A 50 m area in Rio and a 100 m one in Sao Paulo.
 		const $w = mount({ areas: [{ lat: -22.9, lng: -43.2, radius: 50 }, { lat: -23.55, lng: -46.63, radius: 100 }] });
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 80 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 80 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.hasClass('ffc-validated')).toBe(true);
 	});
@@ -175,7 +175,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 	it('refuses as outside an imprecise reading far from every area, even when unsure readings are allowed', () => {
 		const $w = mount({ gpsFallback: { positionUnavailable: true }, messageBlocked: 'Outside the area.' });
 		// Belo Horizonte with 2 km of error.
-		window.FFCGeofence.checkLocation($w, { latitude: -19.92, longitude: -43.94, accuracy: 2000 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -19.92, longitude: -43.94, accuracy: 2000 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.hasClass('ffc-validated')).toBe(false);
 		expect($w.text()).toContain('Outside the area.');
@@ -184,7 +184,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 	it('treats a point outside whose error reaches the area as unsure', () => {
 		const $w = mount();
 		// About 300 m north of the 200 m area's centre, 150 m of error.
-		window.FFCGeofence.checkLocation($w, { latitude: -23.5473, longitude: -46.63, accuracy: 150 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.5473, longitude: -46.63, accuracy: 150 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.text()).toContain('not precise enough');
 	});
@@ -192,7 +192,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 	it('says so when the form opens on a weak reading, above half the radius (#2072)', () => {
 		const $w = mount();
 		// 101 m of error in a 200 m area: inside, but weak.
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 101 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 101 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.hasClass('ffc-validated')).toBe(true);
 		const notice = $w.find('[data-ffc-notice="geofence-imprecise"]');
@@ -202,15 +202,15 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 
 	it('writes the error with one decimal only when it has one (#2074)', () => {
 		const $w = mount();
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 120.44 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 120.44 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.find('[data-ffc-notice="geofence-imprecise"]').text()).toContain('about 120.4 m)');
-		expect(window.FFCGeofence.metres(101.04)).toBe('101');
+		expect(window.FFC.Geofence.metres(101.04)).toBe('101');
 	});
 
 	it('says nothing at or below half the radius', () => {
 		const $w = mount();
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 100 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 100 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.hasClass('ffc-validated')).toBe(true);
 		expect($w.find('[data-ffc-notice="geofence-imprecise"]').length).toBe(0);
@@ -219,7 +219,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 	it('judges a weak reading by the area that holds it best', () => {
 		// 60 m of error: weak for the 100 m area, comfortable for the 200 m one.
 		const $w = mount({ areas: [{ lat: -23.55, lng: -46.63, radius: 100 }, { lat: -23.5501, lng: -46.6301, radius: 200 }] });
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 60 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 60 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.find('[data-ffc-notice="geofence-imprecise"]').length).toBe(0);
 	});
@@ -227,7 +227,7 @@ describe('FFCGeofence.checkLocation: the accuracy rule, per area (#2040, #2070)'
 	it('reads the share the server sends', () => {
 		const $w = mount({ weakShare: 0.8 });
 		// 101 m of error in a 200 m area is below 0.8 × the radius.
-		window.FFCGeofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 101 }, window.ffcGeofenceConfig[7].geo);
+		window.FFC.Geofence.checkLocation($w, { latitude: -23.55, longitude: -46.63, accuracy: 101 }, window.ffcGeofenceConfig[7].geo);
 
 		expect($w.find('[data-ffc-notice="geofence-imprecise"]').length).toBe(0);
 	});

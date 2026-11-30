@@ -31,7 +31,7 @@ class RawEmojiMarkupTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ALLOWED = array(
-		'includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php' => 'an email body: inline SVG and CSS masks are unreliable in Gmail and Outlook, so the icon set stops at the email (CLAUDE.md "Icons")',
+		'includes/self-scheduling/class-ffc-appointment-email-handler.php' => 'an email body: inline SVG and CSS masks are unreliable in Gmail and Outlook, so the icon set stops at the email (`.claude/rules/components.md` "Icons")',
 	);
 
 	private static function root(): string {
@@ -53,7 +53,7 @@ class RawEmojiMarkupTest extends TestCase {
 
 	public function test_the_scan_reads_php_strings_and_javascript(): void {
 		$files = self::files();
-		$this->assertContains( 'includes/self-scheduling/class-ffc-self-scheduling-appointment-email-handler.php', $files, 'the scan did not reach a nested PHP file' );
+		$this->assertContains( 'includes/self-scheduling/class-ffc-appointment-email-handler.php', $files, 'the scan did not reach a nested PHP file' );
 		$this->assertContains( 'assets/js/ffc-geofence-frontend.js', $files, 'the scan did not reach assets/js' );
 		$this->assertContains( 'templates/admin/qr/generator-page.php', $files, 'the scan did not reach templates' );
 		$this->assertNotContains( 'assets/js/ffc-geofence-frontend.min.js', $files, 'a minified bundle is generated, not written' );

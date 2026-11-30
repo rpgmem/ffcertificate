@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="ffc-transfer-actions">
 		<?php
 		// Icon-only (#1904): the label is the accessible name and the tooltip.
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'     => __( 'Add selected', 'ffcertificate' ),
 				'icon'      => 'chevron-right',
@@ -35,7 +35,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				'class'     => 'ffc-transfer-add',
 			)
 		);
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'     => __( 'Add all', 'ffcertificate' ),
 				'icon'      => 'chevrons-right',
@@ -43,7 +43,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				'class'     => 'ffc-transfer-add-all',
 			)
 		);
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'     => __( 'Remove selected', 'ffcertificate' ),
 				'icon'      => 'chevron-left',
@@ -51,7 +51,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				'class'     => 'ffc-transfer-remove',
 			)
 		);
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'     => __( 'Remove all', 'ffcertificate' ),
 				'icon'      => 'chevrons-left',

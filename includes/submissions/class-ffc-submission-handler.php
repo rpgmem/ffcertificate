@@ -44,7 +44,7 @@ class SubmissionHandler {
 	 * The INTERNAL hook wp-cron fires after a submission (#1248).
 	 *
 	 * It carries one integer. The PUBLIC hook
-	 * `ffcertificate_process_submission_hook` still receives the same eight
+	 * `ffc_process_submission_hook` still receives the same eight
 	 * arguments, fired by {@see self::dispatch_async_pipeline()} after
 	 * rehydrating -- which is why the swap is invisible to outside listeners.
 	 *
@@ -57,7 +57,14 @@ class SubmissionHandler {
 	 *
 	 * @var string
 	 */
-	public const PIPELINE_HOOK = 'ffcertificate_process_submission_hook';
+	public const PIPELINE_HOOK = 'ffc_process_submission_hook';
+
+	/**
+	 * The account the last sign-up at the event landed on (#2968).
+	 *
+	 * @var array{user_id: int, created: bool}|null
+	 */
+	private $join_account = null;
 
 	/**
 	 * Constructor.
@@ -65,6 +72,17 @@ class SubmissionHandler {
 	public function __construct() {
 		$this->repository = new SubmissionRepository();
 		$this->lifecycle  = new SubmissionLifecycleService( $this );
+	}
+
+	/**
+	 * The account the last {@see self::process_submission()} call with a
+	 * `join_password` linked its submission to, and whether that call made
+	 * it (#2968). Null when the call made no sign-up or reached no account.
+	 *
+	 * @return array{user_id: int, created: bool}|null
+	 */
+	public function join_account(): ?array {
+		return $this->join_account;
 	}
 
 	/**
@@ -133,17 +151,97 @@ class SubmissionHandler {
 	}
 
 	/**
+	 * The account a submission belongs to, made when none exists: the
+	 * dual lookup over the identifier hashes and the e-mail (#1313).
+	 *
+	 * A sign-up at the event (#2968) passes the password the person chose:
+	 * an account this call makes takes it and is announced by no e-mail,
+	 * and {@see self::join_account()} says which account it was.
+	 *
+	 * @param string|null          $cpf_hash        CPF hash, or null.
+	 * @param string|null          $rf_hash         RF hash, or null.
+	 * @param string               $user_email      E-mail.
+	 * @param array<string, mixed> $submission_data Submission data, for the name.
+	 * @param string               $join_password   Password a sign-up chose, or ''.
+	 * @return int|null Account id, or null when none was reached.
+	 */
+	private function link_user( ?string $cpf_hash, ?string $rf_hash, string $user_email, array $submission_data, string $join_password ): ?int {
+		$user_id            = null;
+		$this->join_account = null;
+		if ( ( ! empty( $cpf_hash ) || ! empty( $rf_hash ) ) && ! empty( $user_email ) ) {
+			if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
+				// A sign-up at the event (#2968) is told apart from an
+				// account that already exists before anything is written.
+				$existing_user = '' !== $join_password
+					? \FreeFormCertificate\UserDashboard\UserManager::resolve_existing_user( $cpf_hash, $rf_hash, $user_email )
+					: 0;
+				$user_result   = \FreeFormCertificate\UserDashboard\UserManager::get_or_create_user_dual(
+					$cpf_hash,
+					$rf_hash,
+					$user_email,
+					$submission_data,
+					\FreeFormCertificate\UserDashboard\CapabilityManager::CONTEXT_CERTIFICATE,
+					// The person chose a password on the form, so the
+					// "set your password" e-mail would only confuse.
+					'' === $join_password,
+					// An anonymous form proves no identifier, so it claims no
+					// one else's unlinked records (#2244); a logged-in person,
+					// or Identity Resolution, does.
+					is_user_logged_in()
+				);
+
+				if ( ! is_wp_error( $user_result ) ) {
+					$user_id = $user_result;
+					if ( '' !== $join_password && $user_result > 0 ) {
+						// Only an account this submission made takes the
+						// password: an existing one is never changed here.
+						$created = 0 === $existing_user;
+						if ( $created ) {
+							wp_set_password( $join_password, (int) $user_result );
+						}
+						$this->join_account = array(
+							'user_id' => (int) $user_result,
+							'created' => $created,
+						);
+					}
+				}
+			}
+		}
+		return $user_id;
+	}
+
+	/**
+	 * Make or reach the account of a sign-up at the event, and save no
+	 * certificate (#2974): the form's target counts the person only once
+	 * they check out, so the certificate is issued then.
+	 *
+	 * @param array<string, mixed> $submission_data Sanitized submission data.
+	 * @param string               $user_email      E-mail.
+	 * @param string               $join_password   Password the person chose.
+	 * @return array{user_id: int, created: bool}|null Null when no account was reached.
+	 */
+	public function join_account_only( array $submission_data, string $user_email, string $join_password ): ?array {
+		$digits = isset( $submission_data['cpf_rf'] ) && '' !== (string) $submission_data['cpf_rf']
+			? \FreeFormCertificate\Core\DataSanitizer::normalize_cpf_rf( (string) $submission_data['cpf_rf'] )
+			: '';
+		$kind   = '' === $digits ? '' : \FreeFormCertificate\Core\DataSanitizer::classify_cpf_rf( $digits );
+		$hash   = '' === $digits ? null : \FreeFormCertificate\Core\SensitiveFieldRegistry::hash_identifier( 'rf' === $kind ? 'rf' : 'cpf', $digits );
+		$this->link_user( 'rf' === $kind ? null : $hash, 'rf' === $kind ? $hash : null, $user_email, $submission_data, $join_password );
+		return $this->join_account;
+	}
+
+	/**
 	 * Process submission (main method)
 	 *
 	 * @uses Repository::insert()
 	 *
-	 * @param int                                                               $form_id         Form ID.
-	 * @param string                                                            $form_title      Form title.
-	 * @param array<string, mixed>                                              $submission_data Submission data (passed by reference).
-	 * @param string                                                            $user_email      User email.
-	 * @param array<int, array<string, mixed>>                                  $fields_config   Fields configuration (list of field definitions).
-	 * @param array<string, mixed>                                              $form_config     Form configuration.
-	 * @param array{submission_date?: int, send_email?: bool, record_ip?: bool} $options Optional. `submission_date` overrides the issue time (unix UTC, default now); `send_email` set to false skips the async e-mail pipeline (default true); `record_ip` set to false stores no IP (default true), since an operator's request is not the participant's — the bulk issue uses all three (#1945).
+	 * @param int                                                                                       $form_id         Form ID.
+	 * @param string                                                                                    $form_title      Form title.
+	 * @param array<string, mixed>                                                                      $submission_data Submission data (passed by reference).
+	 * @param string                                                                                    $user_email      User email.
+	 * @param array<int, array<string, mixed>>                                                          $fields_config   Fields configuration (list of field definitions).
+	 * @param array<string, mixed>                                                                      $form_config     Form configuration.
+	 * @param array{submission_date?: int, send_email?: bool, record_ip?: bool, join_password?: string} $options Optional. `submission_date` overrides the issue time (unix UTC, default now); `send_email` set to false skips the async e-mail pipeline (default true); `record_ip` set to false stores no IP (default true), since an operator's request is not the participant's — the bulk issue uses all three (#1945). `join_password` is what a person signing up at the event chose (#2968): an account this submission makes takes it and is announced by no e-mail, and {@see self::join_account()} says which account it was.
 	 * @return int|\WP_Error
 	 */
 	public function process_submission( int $form_id, string $form_title, array &$submission_data, string $user_email, array $fields_config, array $form_config, array $options = array() ) {
@@ -156,7 +254,7 @@ class SubmissionHandler {
 		 * @param string $user_email      User email.
 		 * @param array<string, mixed>  $form_config     Form configuration.
 		 */
-		do_action( 'ffcertificate_before_submission_save', $form_id, $submission_data, $user_email, $form_config );
+		do_action( 'ffc_before_submission_save', $form_id, $submission_data, $user_email, $form_config );
 
 		// 1. Generate auth code if not present.
 		if ( empty( $submission_data['auth_code'] ) ) {
@@ -245,35 +343,7 @@ class SubmissionHandler {
 		// legacy entry point the invariant #1313 exists to create -- whenever a
 		// record gains a link to a user, that user's identity index receives
 		// the identifiers -- was false for most of the rows in the database.
-		$user_id = null;
-		if ( ( ! empty( $cpf_hash_val ) || ! empty( $rf_hash_val ) ) && ! empty( $user_email ) ) {
-			// Load User Manager if not already loaded.
-			if ( ! class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-				$user_manager_file = FFC_PLUGIN_DIR . 'includes/user-dashboard/class-ffc-user-manager.php';
-				if ( file_exists( $user_manager_file ) ) {
-					require_once $user_manager_file;
-				}
-			}
-
-			if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-				$user_result = \FreeFormCertificate\UserDashboard\UserManager::get_or_create_user_dual(
-					$cpf_hash_val,
-					$rf_hash_val,
-					$user_email,
-					$submission_data,
-					\FreeFormCertificate\UserDashboard\CapabilityManager::CONTEXT_CERTIFICATE,
-					true,
-					// An anonymous form proves no identifier, so it claims no
-					// one else's unlinked records (#2244); a logged-in person,
-					// or Identity Resolution, does.
-					is_user_logged_in()
-				);
-
-				if ( ! is_wp_error( $user_result ) ) {
-					$user_id = $user_result;
-				}
-			}
-		}
+		$user_id = $this->link_user( $cpf_hash_val, $rf_hash_val, $user_email, $submission_data, (string) ( $options['join_password'] ?? '' ) );
 
 		$issued_at  = isset( $options['submission_date'] ) ? (int) $options['submission_date'] : time();
 		$send_email = $options['send_email'] ?? true;
@@ -326,10 +396,10 @@ class SubmissionHandler {
 		 * @param array<string, mixed>  $submission_data Original submission data.
 		 * @param string $user_email      User email.
 		 */
-		do_action( 'ffcertificate_after_submission_save', $submission_id, $form_id, $submission_data, $user_email );
+		do_action( 'ffc_after_submission_save', $submission_id, $form_id, $submission_data, $user_email );
 
 		// Dispatch the async email/notification pipeline. EmailHandler listens
-		// on `ffcertificate_process_submission_hook` and decides whether the
+		// on `ffc_process_submission_hook` and decides whether the
 		// user email is enabled (and no-ops when emails are globally
 		// disabled). Restores the trigger that was orphaned — the hook was
 		// registered but never scheduled (#649).
@@ -393,7 +463,7 @@ class SubmissionHandler {
 	 */
 	public function register_async_pipeline(): void {
 		add_action( self::ASYNC_PIPELINE_HOOK, array( $this, 'dispatch_async_pipeline' ), 10, 1 );
-		add_action( 'ffcertificate_link_sent', array( $this, 'record_link_sent' ), 10, 1 );
+		add_action( 'ffc_link_sent', array( $this, 'record_link_sent' ), 10, 1 );
 	}
 
 	/**
@@ -496,7 +566,7 @@ class SubmissionHandler {
 		 * @param string               $magic_token     Magic token.
 		 */
 		do_action(
-			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant holds the literal `ffcertificate_process_submission_hook`, which already carries the plugin's prefix; the sniff does not resolve constants.
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The constant holds the literal `ffc_process_submission_hook`, which already carries the plugin's prefix; the sniff does not resolve constants.
 			self::PIPELINE_HOOK,
 			$submission_id,
 			$form_id,
@@ -594,7 +664,7 @@ class SubmissionHandler {
 		 * @param string $new_email  New email value.
 		 * @param array<string, mixed>  $clean_data Sanitized submission data.
 		 */
-		do_action( 'ffcertificate_before_submission_update', $id, $new_email, $clean_data );
+		do_action( 'ffc_before_submission_update', $id, $new_email, $clean_data );
 
 		$update_data = array();
 		$has_data    = ! empty( $clean_data );
@@ -636,7 +706,7 @@ class SubmissionHandler {
 			 * @param int   $id          Submission ID.
 			 * @param array $update_data Data that was updated.
 			 */
-			do_action( 'ffcertificate_after_submission_update', $id, $update_data );
+			do_action( 'ffc_after_submission_update', $id, $update_data );
 		}
 
 		return (bool) $result;  // Convert int|false to bool.

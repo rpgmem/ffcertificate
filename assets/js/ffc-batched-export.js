@@ -1,14 +1,14 @@
 /**
- * FFCBatchedExport — shared driver for the unified batched CSV export.
+ * FFC.BatchedExport — shared driver for the unified batched CSV export.
  *
  * Runs the start → batch → download flow against the single `ffc_export_*`
  * AJAX dispatcher (issue #772), routing to a server-side source by `type`.
  * Every caller — the six admin exports and the public forms export — calls
- * FFCBatchedExport.run() with its own type, request data and nonce handling;
+ * FFC.BatchedExport.run() with its own type, request data and nonce handling;
  * the loop mechanics (start job, poll batches to done, build the download URL)
  * live here once instead of duplicated per exporter.
  *
- * Progress UI is shared too: this file also owns `window.FFCProgressOverlay`, a
+ * Progress UI is shared too: this file also owns `window.FFC.ProgressOverlay`, a
  * single modal-overlay component (bar + %, status line, error state) reused by
  * both surfaces so the admin exports look identical to the public download
  * (#786). Pass `overlay: true` to have the driver drive the overlay itself
@@ -202,7 +202,8 @@
 		};
 	})();
 
-	window.FFCProgressOverlay = overlay;
+	window.FFC = window.FFC || {};
+	window.FFC.ProgressOverlay = overlay;
 
 	/**
 	 * Drive one export to completion.
@@ -214,7 +215,7 @@
 	 * @param {string}   [config.nonce]     Nonce for start + batch (admin model). Omit for the
 	 *                                       public model, which uses the per-job nonce_batch.
 	 * @param {boolean}  [config.overlay]   When true, the driver shows and drives the shared
-	 *                                       FFCProgressOverlay across the whole lifecycle and
+	 *                                       FFC.ProgressOverlay across the whole lifecycle and
 	 *                                       triggers the download iframe itself.
 	 * @param {Element|jQuery} [config.button] Button to disable while the export runs (re-enabled
 	 *                                       when the driver owns the overlay).
@@ -228,7 +229,7 @@
 		var type      = config.type;
 		var ajaxUrl   = config.ajaxUrl;
 		var cb        = config.callbacks || {};
-		var useOverlay = !!config.overlay && !!window.FFCProgressOverlay;
+		var useOverlay = !!config.overlay && !!(window.FFC && window.FFC.ProgressOverlay);
 		var $button   = config.button ? $(config.button) : null;
 		var s         = stringsFor(config.strings);
 		// startData may be an object (admin export) or a pre-serialised
@@ -342,6 +343,7 @@
 		}
 	}
 
-	window.FFCBatchedExport = { run: run, strings: stringsFor };
+	window.FFC = window.FFC || {};
+	window.FFC.BatchedExport = { run: run, strings: stringsFor };
 
 })(jQuery);

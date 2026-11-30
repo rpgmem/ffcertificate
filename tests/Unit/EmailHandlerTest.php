@@ -10,6 +10,7 @@ use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Core\SubmissionStatus;
 use FreeFormCertificate\Integrations\EmailHandler;
+use FreeFormCertificate\Submissions\SubmissionLinkResender;
 
 /**
  * Tests for EmailHandler: SMTP configuration, user email sending, and admin notifications.
@@ -17,6 +18,7 @@ use FreeFormCertificate\Integrations\EmailHandler;
  * Note: send_wp_user_notification() context logic is covered by EmailHandlerContextTest.
  *
  * @covers \FreeFormCertificate\Integrations\EmailHandler
+ * @covers \FreeFormCertificate\Submissions\SubmissionLinkResender
  */
 class EmailHandlerTest extends TestCase {
 
@@ -146,7 +148,7 @@ class EmailHandlerTest extends TestCase {
 		);
 		Functions\when( 'apply_filters' )->alias(
 			static function ( $tag, $value ) {
-				return 'ffcertificate_mail_queue_active' === $tag ? true : $value;
+				return 'ffc_mail_queue_active' === $tag ? true : $value;
 			}
 		);
 
@@ -472,7 +474,8 @@ class EmailHandlerTest extends TestCase {
 	}
 
 	// ==================================================================
-	// resend_link() — the operator's manual resend (#1945)
+	// SubmissionLinkResender — the operator's manual resend (#1945, #3029),
+	// through the real EmailHandler so the mail is what goes out
 	// ==================================================================
 
 	/**
@@ -481,14 +484,14 @@ class EmailHandlerTest extends TestCase {
 	 *
 	 * @param array<string, mixed>|null $submission Stored row, or null when absent.
 	 */
-	private function handler_with_row( ?array $submission ): EmailHandler {
-		return new class( $submission ) extends EmailHandler {
+	private function handler_with_row( ?array $submission ): SubmissionLinkResender {
+		return new class( $submission ) extends SubmissionLinkResender {
 			/** @var array<string, mixed>|null */
 			private ?array $row;
 
 			/** @param array<string, mixed>|null $row Stored row. */
 			public function __construct( ?array $row ) {
-				parent::__construct();
+				parent::__construct( new EmailHandler() );
 				$this->row = $row;
 			}
 
@@ -528,7 +531,7 @@ class EmailHandlerTest extends TestCase {
 	}
 
 	public function test_resend_reports_a_submission_that_no_longer_exists(): void {
-		$result = $this->handler_with_row( null )->resend_link( 77 );
+		$result = $this->handler_with_row( null )->resend( 77 );
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'ffc_link_not_found', $result->get_error_code() );
@@ -536,7 +539,7 @@ class EmailHandlerTest extends TestCase {
 	}
 
 	public function test_resend_refuses_a_quiz_attempt_that_did_not_pass(): void {
-		$result = $this->handler_with_row( $this->resendable_row( array( 'status' => SubmissionStatus::QUIZ_FAILED ) ) )->resend_link( 77 );
+		$result = $this->handler_with_row( $this->resendable_row( array( 'status' => SubmissionStatus::QUIZ_FAILED ) ) )->resend( 77 );
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'ffc_link_not_passed', $result->get_error_code() );
@@ -544,7 +547,7 @@ class EmailHandlerTest extends TestCase {
 	}
 
 	public function test_resend_refuses_a_submission_in_the_trash(): void {
-		$result = $this->handler_with_row( $this->resendable_row( array( 'status' => SubmissionStatus::TRASH ) ) )->resend_link( 77 );
+		$result = $this->handler_with_row( $this->resendable_row( array( 'status' => SubmissionStatus::TRASH ) ) )->resend( 77 );
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'ffc_link_trashed', $result->get_error_code() );
@@ -552,14 +555,14 @@ class EmailHandlerTest extends TestCase {
 	}
 
 	public function test_resend_refuses_a_submission_with_no_address(): void {
-		$result = $this->handler_with_row( $this->resendable_row( array( 'email' => '' ) ) )->resend_link( 77 );
+		$result = $this->handler_with_row( $this->resendable_row( array( 'email' => '' ) ) )->resend( 77 );
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'ffc_link_no_email', $result->get_error_code() );
 	}
 
 	public function test_resend_refuses_a_submission_with_no_link_token(): void {
-		$result = $this->handler_with_row( $this->resendable_row( array( 'magic_token' => '' ) ) )->resend_link( 77 );
+		$result = $this->handler_with_row( $this->resendable_row( array( 'magic_token' => '' ) ) )->resend( 77 );
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'ffc_link_no_token', $result->get_error_code() );
@@ -572,18 +575,18 @@ class EmailHandlerTest extends TestCase {
 			$recorded[] = array( $hook, $args );
 		} );
 
-		$result = $this->handler_with_row( $this->resendable_row() )->resend_link( 77 );
+		$result = $this->handler_with_row( $this->resendable_row() )->resend( 77 );
 
 		$this->assertTrue( $result );
 		$this->assertCount( 1, $this->sent_emails );
 		$this->assertSame( 'user@example.com', $this->sent_emails[0]['to'] );
-		$this->assertSame( array( array( 'ffcertificate_link_sent', array( 77 ) ) ), $recorded );
+		$this->assertSame( array( array( 'ffc_link_sent', array( 77 ) ) ), $recorded );
 	}
 
 	public function test_resend_sends_only_the_user_mail_even_when_the_staff_notice_is_on(): void {
 		$this->stub_link_mail( array( 'send_admin_email' => 1, 'email_admin' => 'staff@example.com' ) );
 
-		$this->handler_with_row( $this->resendable_row() )->resend_link( 77 );
+		$this->handler_with_row( $this->resendable_row() )->resend( 77 );
 
 		$this->assertCount( 1, $this->sent_emails, 'The staff notice must not go out again on a resend.' );
 		$this->assertSame( 'user@example.com', $this->sent_emails[0]['to'] );
@@ -593,7 +596,7 @@ class EmailHandlerTest extends TestCase {
 		$this->stub_link_mail( array() );
 		Functions\when( 'wp_mail' )->justReturn( false );
 
-		$result = $this->handler_with_row( $this->resendable_row() )->resend_link( 77 );
+		$result = $this->handler_with_row( $this->resendable_row() )->resend( 77 );
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 'ffc_link_not_sent', $result->get_error_code() );
@@ -605,14 +608,14 @@ class EmailHandlerTest extends TestCase {
 	 *
 	 * @param array<int, array<string, mixed>> $rows Stored rows by submission ID.
 	 */
-	private function handler_with_rows( array $rows ): EmailHandler {
-		return new class( $rows ) extends EmailHandler {
+	private function handler_with_rows( array $rows ): SubmissionLinkResender {
+		return new class( $rows ) extends SubmissionLinkResender {
 			/** @var array<int, array<string, mixed>> */
 			private array $rows;
 
 			/** @param array<int, array<string, mixed>> $rows Stored rows by ID. */
 			public function __construct( array $rows ) {
-				parent::__construct();
+				parent::__construct( new EmailHandler() );
 				$this->rows = $rows;
 			}
 
@@ -632,7 +635,7 @@ class EmailHandlerTest extends TestCase {
 			)
 		);
 
-		$counts = $handler->resend_unsent_links( array( 1, 2, 3, 404 ) );
+		$counts = $handler->resend_unsent( array( 1, 2, 3, 404 ) );
 
 		$this->assertSame(
 			array(
@@ -652,9 +655,32 @@ class EmailHandlerTest extends TestCase {
 		Functions\when( 'wp_mail' )->justReturn( false );
 		$handler = $this->handler_with_rows( array( 1 => $this->resendable_row( array( 'id' => 1 ) ) ) );
 
-		$counts = $handler->resend_unsent_links( array( 1 ) );
+		$counts = $handler->resend_unsent( array( 1 ) );
 
 		$this->assertSame( 1, $counts['failed'] );
 		$this->assertSame( 0, $counts['sent'] );
+	}
+
+	/**
+	 * The old entry points on the adapter still work until 7.2.0, and say so.
+	 */
+	public function test_the_deprecated_resend_methods_forward_to_the_resender(): void {
+		$deprecated = \FreeFormCertificate\Tests\Support\CallLog::record( '_deprecated_function' );
+		$counts = ( new EmailHandler() )->resend_unsent_links( array() );
+
+		$this->assertSame(
+			array(
+				'sent'         => 0,
+				'already_sent' => 0,
+				'skipped'      => 0,
+				'failed'       => 0,
+			),
+			$counts
+		);
+		$this->assertSame( 1, $deprecated->count() );
+		$this->assertSame(
+			array( EmailHandler::class . '::resend_unsent_links', '7.0.0', SubmissionLinkResender::class . '::resend_unsent()' ),
+			$deprecated->calls()[0]
+		);
 	}
 }

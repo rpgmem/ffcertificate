@@ -5,7 +5,7 @@
 // Pinned behavior:
 //   - Toggle OFF (default) → console silent on script load
 //   - Toggle ON → both [FFC Diagnostics] lines emit
-//   - Module no longer fires from FFCGeofence.init (regression guard
+//   - Module no longer fires from FFC.Geofence.init (regression guard
 //     against re-introducing the always-on behavior in geofence module)
 //
 // Notes on test isolation:
@@ -18,16 +18,16 @@
 //   to a test failure even though the assertion itself would pass.
 //
 //   So we DO NOT delete `window.FFC`. Each test sets up its own
-//   `window.ffc_ajax` BEFORE loadScript so the IIFE's reads pick the
+//   `window.ffcAjax` BEFORE loadScript so the IIFE's reads pick the
 //   right state, and the FFC namespace from a prior test stays in
 //   place (its handlers are idempotent).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
 beforeEach(() => {
-	delete window.ffc_ajax;
+	delete window.ffcAjax;
 	delete window.ffcGeofenceConfig;
-	delete window.FFCGeofence;
+	if (window.FFC) { delete window.FFC.Geofence; }
 	document.body.innerHTML = '';
 });
 
@@ -55,9 +55,9 @@ function setupModernAPIs() {
 }
 
 describe('browser-env diagnostic log gating (#361)', () => {
-	it('does NOT emit anything when ffc_ajax.debug_browser_env is false (default)', async () => {
+	it('does NOT emit anything when ffcAjax.debug_browser_env is false (default)', async () => {
 		setupModernAPIs();
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			ajax_url: '/x',
 			nonce: 'n',
 			debug_browser_env: false,
@@ -84,7 +84,7 @@ describe('browser-env diagnostic log gating (#361)', () => {
 
 	it('emits both [FFC Diagnostics] lines when debug_browser_env is true', async () => {
 		setupModernAPIs();
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			ajax_url: '/x',
 			nonce: 'n',
 			debug_browser_env: true,
@@ -112,7 +112,7 @@ describe('browser-env diagnostic log gating (#361)', () => {
 		// Force both APIs undefined so the else-branches fire.
 		Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: undefined });
 		Object.defineProperty(navigator, 'permissions', { configurable: true, value: undefined });
-		window.ffc_ajax = { ajax_url: '/x', nonce: 'n', debug_browser_env: true, strings: {} };
+		window.ffcAjax = { ajax_url: '/x', nonce: 'n', debug_browser_env: true, strings: {} };
 		const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
 
 		loadScript('assets/js/ffc-core.js');
@@ -135,7 +135,7 @@ describe('browser-env diagnostic log gating (#361)', () => {
 			configurable: true,
 			value: { query: () => Promise.reject(new Error('nope')) },
 		});
-		window.ffc_ajax = { ajax_url: '/x', nonce: 'n', debug_browser_env: true, strings: {} };
+		window.ffcAjax = { ajax_url: '/x', nonce: 'n', debug_browser_env: true, strings: {} };
 		const infoSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
 
 		loadScript('assets/js/ffc-core.js');
@@ -149,12 +149,12 @@ describe('browser-env diagnostic log gating (#361)', () => {
 		expect(infoSpy).toHaveBeenCalledWith('[FFC Diagnostics] Clipboard write permission: not queryable');
 	});
 
-	it('FFCGeofence.init no longer fires the diagnostic log (regression guard)', async () => {
+	it('FFC.Geofence.init no longer fires the diagnostic log (regression guard)', async () => {
 		// The function was MOVED out of geofence-frontend.js. Loading
-		// just the geofence module — even with toggle ON in ffc_ajax —
+		// just the geofence module — even with toggle ON in ffcAjax —
 		// must NOT emit the diagnostics. The new home is ffc-frontend.js.
 		setupModernAPIs();
-		window.ffc_ajax = {
+		window.ffcAjax = {
 			ajax_url: '/x',
 			debug_browser_env: true,
 		};
@@ -166,7 +166,7 @@ describe('browser-env diagnostic log gating (#361)', () => {
 		loadScript('assets/js/ffc-geofence-gps.js');
 		loadScript('assets/js/ffc-geofence-permission.js');
 		window.ffcGeofenceConfig = { _global: { debug: false } };
-		window.FFCGeofence.init();
+		window.FFC.Geofence.init();
 		await Promise.resolve();
 		await Promise.resolve();
 

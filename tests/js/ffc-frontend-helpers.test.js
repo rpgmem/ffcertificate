@@ -13,9 +13,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 beforeAll(() => {
-	// ffc-core.js needs `window.ffc_ajax` (and friends) set for `getString`
+	// ffc-core.js needs `window.ffcAjax` (and friends) set for `getString`
 	// / the nonce. The actual values don't matter — just their presence.
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'test-nonce',
 		strings: {
@@ -54,13 +54,13 @@ describe('FFC.getString', () => {
 		expect(window.FFC.getString('absentKey', 'fallback')).toBe('fallback');
 	});
 
-	it('returns the default when `ffc_ajax.strings` is missing entirely', () => {
-		const saved = window.ffc_ajax;
-		window.ffc_ajax = { ajax_url: '/x', nonce: 'n' }; // no strings
+	it('returns the default when `ffcAjax.strings` is missing entirely', () => {
+		const saved = window.ffcAjax;
+		window.ffcAjax = { ajax_url: '/x', nonce: 'n' }; // no strings
 		try {
 			expect(window.FFC.getString('any', 'def')).toBe('def');
 		} finally {
-			window.ffc_ajax = saved;
+			window.ffcAjax = saved;
 		}
 	});
 });

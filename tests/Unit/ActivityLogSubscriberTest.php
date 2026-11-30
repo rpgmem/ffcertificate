@@ -54,24 +54,24 @@ class ActivityLogSubscriberTest extends TestCase {
 
 	public function test_registers_submission_hooks(): void {
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_after_submission_save', \Mockery::type( 'array' ), 10, 4 )
+			->with( 'ffc_after_submission_save', \Mockery::type( 'array' ), 10, 4 )
 			->once();
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_after_submission_update', \Mockery::type( 'array' ), 10, 2 )
+			->with( 'ffc_after_submission_update', \Mockery::type( 'array' ), 10, 2 )
 			->once();
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_submission_trashed', \Mockery::type( 'array' ), 10, 1 )
+			->with( 'ffc_submission_trashed', \Mockery::type( 'array' ), 10, 1 )
 			->once();
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_submission_restored', \Mockery::type( 'array' ), 10, 1 )
+			->with( 'ffc_submission_restored', \Mockery::type( 'array' ), 10, 1 )
 			->once();
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_after_submission_delete', \Mockery::type( 'array' ), 10, 1 )
+			->with( 'ffc_after_submission_delete', \Mockery::type( 'array' ), 10, 1 )
 			->once();
 
 		// Allow remaining hooks
 		Functions\expect( 'add_action' )
-			->with( \Mockery::pattern( '/^ffcertificate_after_appointment|ffcertificate_appointment|ffcertificate_after_pdf_generation|ffcertificate_before_email_send|ffcertificate_settings|ffcertificate_daily|admin_init/' ), \Mockery::any(), \Mockery::any(), \Mockery::any() )
+			->with( \Mockery::pattern( '/^ffcertificate_after_appointment|ffcertificate_appointment|ffc_after_pdf_generation|ffc_before_email_send|ffcertificate_settings|ffcertificate_daily|admin_init/' ), \Mockery::any(), \Mockery::any(), \Mockery::any() )
 			->zeroOrMoreTimes();
 		Functions\expect( 'add_action' )
 			->with( 'ffc_daily_cleanup', \Mockery::any() )
@@ -82,10 +82,10 @@ class ActivityLogSubscriberTest extends TestCase {
 
 	public function test_registers_delivery_hooks(): void {
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_after_pdf_generation', \Mockery::type( 'array' ), 10, 2 )
+			->with( 'ffc_after_pdf_generation', \Mockery::type( 'array' ), 10, 2 )
 			->once();
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_before_email_send', \Mockery::type( 'array' ), 10, 4 )
+			->with( 'ffc_before_email_send', \Mockery::type( 'array' ), 10, 4 )
 			->once();
 
 		Functions\expect( 'add_action' )->withAnyArgs()->zeroOrMoreTimes();
@@ -95,10 +95,10 @@ class ActivityLogSubscriberTest extends TestCase {
 
 	public function test_registers_appointment_hooks(): void {
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_after_appointment_create', \Mockery::type( 'array' ), 10, 3 )
+			->with( 'ffc_after_appointment_create', \Mockery::type( 'array' ), 10, 3 )
 			->once();
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_appointment_cancelled', \Mockery::type( 'array' ), 10, 4 )
+			->with( 'ffc_appointment_cancelled', \Mockery::type( 'array' ), 10, 4 )
 			->once();
 
 		// Allow remaining hooks
@@ -111,7 +111,7 @@ class ActivityLogSubscriberTest extends TestCase {
 
 	public function test_registers_settings_and_cleanup_hooks(): void {
 		Functions\expect( 'add_action' )
-			->with( 'ffcertificate_settings_saved', \Mockery::type( 'array' ), 10, 1 )
+			->with( 'ffc_settings_saved', \Mockery::type( 'array' ), 10, 1 )
 			->once();
 		Functions\expect( 'add_action' )
 			->with( 'ffc_daily_cleanup', \Mockery::type( 'array' ) )

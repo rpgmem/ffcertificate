@@ -4,7 +4,7 @@
 // per-group "granted" counter.
 //
 // The script binds to elements found under .ffc-cap-panel at init() time,
-// so each test injects fresh markup and calls window.ffcUserPermissionsInit().
+// so each test injects fresh markup and calls window.FFC.UserPermissions.init().
 
 import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest';
 import { loadScript } from './helpers.js';
@@ -53,7 +53,7 @@ function panelMarkup() {
 
 function setup() {
 	document.body.innerHTML = panelMarkup();
-	window.ffcUserPermissionsInit();
+	window.FFC.UserPermissions.init();
 }
 
 function counts() {
@@ -214,7 +214,7 @@ function roleSetup(fetchImpl, i18nOverride) {
 		globalThis.fetch = fetchImpl;
 	}
 	document.body.innerHTML = rolePanelMarkup();
-	window.ffcUserPermissionsInit();
+	window.FFC.UserPermissions.init();
 }
 
 describe('role presets', () => {
@@ -390,7 +390,7 @@ describe('role presets', () => {
 		const fetchMock = vi.fn();
 		roleSetup(fetchMock);
 		window.ffcUserPerms.ajaxUrl = '';
-		window.ffcUserPermissionsInit();
+		window.FFC.UserPermissions.init();
 		document.querySelector('[data-ffc-role="ffc_recruitment_manager"]').click();
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
@@ -417,7 +417,7 @@ describe('role presets', () => {
 					</div>
 				</section>
 			</div>`;
-		window.ffcUserPermissionsInit();
+		window.FFC.UserPermissions.init();
 		document.querySelector('[data-ffc-preset="all"]').click();
 
 		// The disabled (role-locked) box is left unchecked by the preset...
@@ -459,7 +459,7 @@ describe('checkbox change unchecking', () => {
 describe('init guard / refreshRow no-checkbox', () => {
 	it('returns when there is no .ffc-cap-panel', () => {
 		document.body.innerHTML = '<div id="x"></div>';
-		expect(() => window.ffcUserPermissionsInit()).not.toThrow();
+		expect(() => window.FFC.UserPermissions.init()).not.toThrow();
 	});
 
 	it('recompute tolerates a cap row without a checkbox', () => {
@@ -481,7 +481,7 @@ describe('init guard / refreshRow no-checkbox', () => {
 			</div>`;
 		// init seeds + recompute may be triggered on assign; just ensure the
 		// checkbox-less row is skipped without throwing.
-		expect(() => window.ffcUserPermissionsInit()).not.toThrow();
+		expect(() => window.FFC.UserPermissions.init()).not.toThrow();
 		// Hovering the role chip triggers illuminate (safe) and clicking would
 		// recompute → refreshRow hits the `if (!cb) return` guard.
 		const fetchMock = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ success: true }) }));
@@ -523,7 +523,7 @@ describe('demotion prompt', () => {
 				<input type="radio" name="ffc_demote_ffc_roles" value="keep" checked>
 				<input type="radio" name="ffc_demote_ffc_roles" value="remove">
 			</div>`;
-		window.ffcUserPermissionsInit();
+		window.FFC.UserPermissions.init();
 		return {
 			prompt: document.querySelector('.ffc-demote-prompt'),
 			select: document.getElementById('role'),
@@ -553,7 +553,7 @@ describe('demotion prompt', () => {
 
 	it('binds once', () => {
 		const { prompt, select } = mount();
-		window.ffcUserPermissionsInit();
+		window.FFC.UserPermissions.init();
 		expect(select.nextElementSibling).toBe(prompt);
 		expect(document.querySelectorAll('.ffc-demote-prompt').length).toBe(1);
 	});
@@ -562,14 +562,14 @@ describe('demotion prompt', () => {
 describe('why a switch is locked, and Grant all (#2340)', () => {
 	afterEach(() => {
 		delete window.ffcUserPerms;
-		delete window.FFC;
+		if (window.FFC) { delete window.FFC.overrideConfirm; }
 	});
 
 	it('names the role that grants a locked capability, and follows role changes', async () => {
 		const fetchMock = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ success: true }) }));
 		roleSetup(fetchMock, { grantedBy: 'From the role %s. To remove it, change the role.' });
 		window.ffcUserPerms.roleLabels = { ffc_end_user: 'FFC End User', ffc_recruitment_manager: 'FFC Recruitment - Manager' };
-		window.ffcUserPermissionsInit();
+		window.FFC.UserPermissions.init();
 
 		document.querySelector('[data-ffc-role="ffc_recruitment_manager"]').click();
 		await new Promise((r) => setTimeout(r, 0));
@@ -598,8 +598,8 @@ describe('why a switch is locked, and Grant all (#2340)', () => {
 
 	it('asks first, naming the powerful capabilities, and grants on agree', async () => {
 		grantAllPanel();
-		window.FFC = { overrideConfirm: vi.fn(() => Promise.resolve(true)) };
-		window.ffcUserPermissionsInit();
+		window.FFC = Object.assign(window.FFC || {}, { overrideConfirm: vi.fn(() => Promise.resolve(true)) });
+		window.FFC.UserPermissions.init();
 
 		document.querySelector('[data-ffc-preset="all"]').click();
 		const opts = window.FFC.overrideConfirm.mock.calls[0][0];
@@ -616,8 +616,8 @@ describe('why a switch is locked, and Grant all (#2340)', () => {
 
 	it('changes nothing when the dialog is cancelled', async () => {
 		grantAllPanel();
-		window.FFC = { overrideConfirm: vi.fn(() => Promise.resolve(false)) };
-		window.ffcUserPermissionsInit();
+		window.FFC = Object.assign(window.FFC || {}, { overrideConfirm: vi.fn(() => Promise.resolve(false)) });
+		window.FFC.UserPermissions.init();
 
 		document.querySelector('[data-ffc-preset="all"]').click();
 		await new Promise((r) => setTimeout(r, 0));

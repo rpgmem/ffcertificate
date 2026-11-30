@@ -4,7 +4,7 @@
  *
  * The dialog that picks the account a move lands on.
  *
- * Included from `includes/admin/views/identity-resolution-page.php`, inside
+ * Included from `includes/admin/views/ffc-identity-resolution-page.php`, inside
  * `IdentityResolutionPage::render_page()`, so the page's `$ffc_identity_*`
  * locals are in scope. Moved verbatim (#1925): the page renders byte for
  * byte as it did when this was inline.
@@ -13,7 +13,7 @@
  * @since   6.41.0
  */
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	// otherwise only shows and hides this.
 	//
 	// It is inside the `wrap`, which is what gives its rules the page anchor
-	// `ffc-page-identities` (`CLAUDE.md`, "Page scope on the admin wrap").
+	// `ffc-page-identities` (`.claude/rules/stylesheets.md`, "Page scope on the admin wrap").
 	?>
 	<div class="ffc-identity-dialog" id="ffc-identity-dialog" role="dialog" aria-modal="true" aria-labelledby="ffc-identity-dialog-title" hidden>
 		<div class="ffc-identity-dialog-backdrop" data-ffc-dialog-dismiss></div>

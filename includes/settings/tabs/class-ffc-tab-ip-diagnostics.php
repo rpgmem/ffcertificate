@@ -714,7 +714,7 @@ class TabIpDiagnostics extends SettingsTab {
 		// echoed directly (never through render_field_row, whose
 		// wp_kses_post strips form controls).
 		echo '<tr><th scope="row">' . esc_html__( 'Active strategy', 'ffcertificate' ) . '</th><td>';
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'ffc_ip_strategy',
 				'id'      => 'ffc_ip_strategy',
@@ -745,7 +745,7 @@ class TabIpDiagnostics extends SettingsTab {
 		// hosting and the visitor's own computer on an intranet, and no
 		// request tells the two apart, so the operator says which (#2339).
 		echo '<tr><th scope="row">' . esc_html__( 'Load balancer in front', 'ffcertificate' ) . '</th><td>';
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'ffc_ip_private_peer_proxy',
 				'id'      => 'ffc_ip_private_peer_proxy',
@@ -782,7 +782,7 @@ class TabIpDiagnostics extends SettingsTab {
 		// also writes its current state: autosave + form-save stay consistent,
 		// never clobber (the settings-autosave invariant, see CLAUDE.md).
 		echo '<tr><th scope="row">' . esc_html__( 'Shadow-divergence logging', 'ffcertificate' ) . '</th><td>';
-		\FreeFormCertificate\Admin\AdminUI::render_toggle(
+		\FreeFormCertificate\Core\AdminUI::render_toggle(
 			array(
 				'name'    => 'ffc_ip_shadow_logging',
 				'id'      => 'ffc_ip_shadow_logging',
@@ -796,7 +796,7 @@ class TabIpDiagnostics extends SettingsTab {
 		echo '</tbody></table>';
 
 		echo '<p class="submit">';
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'    => __( 'Save IP settings', 'ffcertificate' ),
 				'category' => 'primary',
@@ -806,7 +806,7 @@ class TabIpDiagnostics extends SettingsTab {
 				'value'    => '1',
 			)
 		);
-		\FreeFormCertificate\Admin\AdminUI::render_button(
+		\FreeFormCertificate\Core\AdminUI::render_button(
 			array(
 				'label'    => __( 'Refresh Cloudflare ranges now', 'ffcertificate' ),
 				'category' => 'neutral',
@@ -848,7 +848,7 @@ class TabIpDiagnostics extends SettingsTab {
 	private function cloudflare_guide_intro(): string {
 		$secure = IpDiagnosticsSettingsReader::STRATEGY_SECURE === IpDiagnosticsSettingsReader::strategy()
 			&& in_array( IpDiagnosticsSettingsReader::trusted_proxy_mode(), array( IpDiagnosticsSettingsReader::PROXY_AUTO, IpDiagnosticsSettingsReader::PROXY_DIRECT ), true );
-		$device = ! empty( \FreeFormCertificate\Settings\RateLimitSettingsReader::effective()['device']['enabled'] );
+		$device = ! empty( \FreeFormCertificate\Core\RateLimitSettingsReader::effective()['device']['enabled'] );
 
 		if ( $secure && $device ) {
 			return __( 'No CDN was detected. Cloudflare is optional: the Secure strategy already reads the connection address, which a visitor cannot forge, and the device limit adds a second signal. Cloudflare adds bot protection on the free plan.', 'ffcertificate' );

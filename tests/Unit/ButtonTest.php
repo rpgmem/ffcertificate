@@ -5,7 +5,7 @@ namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Tests\Support\CallLog;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * The button family (#1874): one markup for every category, admin and public.
  *
  * @covers \FreeFormCertificate\Core\Button
- * @covers \FreeFormCertificate\Admin\AdminUI
+ * @covers \FreeFormCertificate\Core\AdminUI
  */
 class ButtonTest extends TestCase {
 

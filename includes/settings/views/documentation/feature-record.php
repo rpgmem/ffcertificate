@@ -177,7 +177,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</p>
 		<p>
 			<?php esc_html_e( 'Developers can also override the resolved HTML via the filter', 'ffcertificate' ); ?>
-			<code>ffcertificate_record_template_html</code>.
+			<code>ffc_record_template_html</code>.
 		</p>
 	</div>
 </div>

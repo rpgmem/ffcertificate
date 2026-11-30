@@ -6,7 +6,7 @@
  * Rendered by `$ffc_identity_head`, which passes `$panel`, `$label` and
  * `$note`.
  *
- * Included from `includes/admin/views/identity-resolution-page.php`, inside
+ * Included from `includes/admin/views/ffc-identity-resolution-page.php`, inside
  * `IdentityResolutionPage::render_page()`, so the page's `$ffc_identity_*`
  * locals are in scope. Moved verbatim (#1925): the page renders byte for
  * byte as it did when this was inline.
@@ -15,7 +15,7 @@
  * @since   6.41.0
  */
 
-use FreeFormCertificate\Admin\AdminUI;
+use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Admin\IdentityResolutionLabels;
 
 if ( ! defined( 'ABSPATH' ) ) {

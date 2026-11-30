@@ -38,12 +38,12 @@ beforeAll(() => {
 				'July', 'August', 'September', 'October', 'November', 'December'],
 		},
 	};
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-audience.js');
 	loadScript('assets/js/ffc-audience-calendar.js');
 	loadScript('assets/js/ffc-audience-booking-form.js');
-	api = window.FFCAudience;
+	api = window.FFC.Audience;
 });
 
 const OPEN = { start: '08:00', end: '18:00' };

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Admin;
 
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Core\AdminUI;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -489,7 +490,7 @@ class AdminUserCapabilities {
 		// override for something a role already grants — to change it, toggle
 		// the role. User-level grants stay enabled and submittable.
 		$by_role = 'role' === $origin;
-		$toggle  = \FreeFormCertificate\Admin\AdminUI::get_toggle(
+		$toggle  = \FreeFormCertificate\Core\AdminUI::get_toggle(
 			array(
 				'name'        => 'ffc_cap_' . $slug,
 				'id'          => 'ffc_cap_' . $slug,

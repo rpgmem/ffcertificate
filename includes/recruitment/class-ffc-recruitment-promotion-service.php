@@ -34,7 +34,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Every statement in this class runs against one of the plugin's own ffc_* tables, which WordPress exposes no API for. Caching is decided per read at the repository layer, not per statement (#1042).
 /**
  * Service: orchestrate the promote-preview snapshot path.
  *
@@ -107,8 +106,7 @@ final class RecruitmentPromotionService {
 			return self::failure( 'recruitment_promotion_no_preview_rows' );
 		}
 
-		global $wpdb;
-		$wpdb->query( 'START TRANSACTION' );
+		\FreeFormCertificate\Core\DatabaseTransaction::begin();
 
 		try {
 			RecruitmentClassificationRepository::delete_all_for_notice_list( $notice_id, 'definitive' );
@@ -133,7 +131,7 @@ final class RecruitmentPromotionService {
 					)
 				);
 				if ( false === $new_id ) {
-					$wpdb->query( 'ROLLBACK' );
+					\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 					return self::failure( 'recruitment_promotion_copy_failed' );
 				}
 				++$copied;
@@ -144,7 +142,7 @@ final class RecruitmentPromotionService {
 			// subsequent ones) and runs the race-safe conditional UPDATE.
 			$transition = RecruitmentNoticeStateMachine::transition_to( $notice_id, 'definitive' );
 			if ( ! $transition['success'] ) {
-				$wpdb->query( 'ROLLBACK' );
+				\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 				return array(
 					'success' => false,
 					'copied'  => 0,
@@ -152,7 +150,7 @@ final class RecruitmentPromotionService {
 				);
 			}
 
-			$wpdb->query( 'COMMIT' );
+			\FreeFormCertificate\Core\DatabaseTransaction::commit();
 
 			RecruitmentActivityLogger::notice_promoted( $notice_id, 'snapshot', $copied );
 
@@ -162,7 +160,7 @@ final class RecruitmentPromotionService {
 				'errors'  => array(),
 			);
 		} catch ( \Throwable $e ) {
-			$wpdb->query( 'ROLLBACK' );
+			\FreeFormCertificate\Core\DatabaseTransaction::rollback();
 			return self::failure( 'recruitment_promotion_unexpected_error: ' . $e->getMessage() );
 		}
 	}

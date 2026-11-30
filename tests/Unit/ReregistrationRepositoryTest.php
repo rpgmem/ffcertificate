@@ -1451,4 +1451,41 @@ class ReregistrationRepositoryTest extends TestCase {
 		$this->assertArrayNotHasKey('deadline_extended_at', $captured);
 	}
 
+	// ==================================================================
+	// Cron sweeps moved from the e-mail handler (#3049)
+	// ==================================================================
+
+	public function test_get_invitation_enabled_ids_reads_active_campaigns_that_invite(): void {
+		$sql = '';
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function ($query, $table) use (&$sql) {
+			$sql = $query;
+			$this->assertSame('wp_ffc_reregistrations', $table);
+			return 'Q';
+		});
+		$this->wpdb->shouldReceive('get_col')->once()->with('Q')->andReturn(array('4', '9'));
+
+		$this->assertSame(array(4, 9), ReregistrationRepository::get_invitation_enabled_ids());
+		$this->assertSame("SELECT id FROM %i WHERE status = 'active' AND email_invitation_enabled = 1 ORDER BY id ASC", $sql);
+	}
+
+	public function test_get_reminders_due_binds_the_site_date_three_times(): void {
+		$args = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function (...$given) use (&$args) {
+			$args = $given;
+			return 'Q';
+		});
+		$row = (object) array('id' => '4');
+		$this->wpdb->shouldReceive('get_results')->once()->with('Q')->andReturn(array($row));
+
+		$this->assertSame(array($row), ReregistrationRepository::get_reminders_due('2026-11-30'));
+		$this->assertStringContainsString('AND DATEDIFF(end_date, %s) <= reminder_days', $args[0]);
+		$this->assertSame(array('wp_ffc_reregistrations', '2026-11-30', '2026-11-30', '2026-11-30'), array_slice($args, 1));
+	}
+
+	public function test_get_reminders_due_is_empty_when_the_query_fails(): void {
+		$this->wpdb->shouldReceive('prepare')->once()->andReturn('Q');
+		$this->wpdb->shouldReceive('get_results')->once()->andReturn(null);
+
+		$this->assertSame(array(), ReregistrationRepository::get_reminders_due('2026-11-30'));
+	}
 }

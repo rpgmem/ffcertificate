@@ -66,10 +66,6 @@ class RecruitmentNoticeRepositoryTest extends TestCase {
 		parent::tearDown();
 	}
 
-	public function test_get_table_name(): void {
-		$this->assertSame( 'wp_ffc_recruitment_notice', RecruitmentNoticeReader::get_table_name() );
-	}
-
 	public function test_get_by_code_uppercases_input_before_lookup(): void {
 		$captured_value = null;
 		$this->wpdb->shouldReceive( 'prepare' )

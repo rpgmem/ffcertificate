@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { loadScript } from './helpers.js';
 
 beforeAll(() => {
-	window.ffc_ajax = {
+	window.ffcAjax = {
 		ajax_url: '/wp-admin/admin-ajax.php',
 		nonce: 'admin-nonce',
 		strings: {
@@ -76,7 +76,7 @@ describe('FFC.Admin.autoSaveField', () => {
 
 	it('posts to the admin-ajax URL the screen localized, with its nonce (#2503)', () => {
 		// A WordPress in a subdirectory has no root /wp-admin/admin-ajax.php,
-		// and a screen without ffc_ajax would otherwise post there.
+		// and a screen without ffcAjax would otherwise post there.
 		window.ffcAdminAutosave = { nonce: 'settings-nonce', ajaxUrl: '/wp/wp-admin/admin-ajax.php', strings: {} };
 		try {
 			document.body.innerHTML = '<input type="checkbox" id="t" />';

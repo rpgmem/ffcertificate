@@ -4,8 +4,8 @@
 // inline <script> blocks in
 // class-ffc-recruitment-notice-edit-page-renderer.php (Item 10 of the
 // frontend audit). Config comes from window.ffcRecruitmentNoticeEdit; the
-// functions are global because the markup wires them via inline
-// onclick/onsubmit.
+// functions live on FFC.RecruitmentNoticeEdit, and the markup reaches them
+// through data-ffc-rec-* attributes and delegated listeners (#2996).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
@@ -15,7 +15,7 @@ loadScript('assets/js/ffc-core.js');
 const SCRIPT = 'assets/js/ffc-recruitment-notice-edit.js';
 
 const CFG = {
-	restRoot: 'https://example.com/wp-json/ffcertificate/v1/recruitment/',
+	restRoot: 'https://example.com/wp-json/ffc/v1/recruitment/',
 	nonce: 'rest-nonce',
 	reasonRequired: { denied: true, granted: false, appeal_denied: false, appeal_granted: false },
 	importStrings: { ingesting: 'Ingesting…' },
@@ -61,18 +61,14 @@ afterEach(() => {
 	document.body.innerHTML = '';
 	delete window.ffcRecruitmentNoticeEdit;
 	delete window.ffcRecruitmentAdmin;
-	delete window.ffcRecruitmentImportBatched;
-	[
-		'ffcRecruitmentImportFromEdit', 'ffcRecruitmentSnapshotPromote',
-		'ffcAttachAdjutancy', 'ffcDetachAdjutancy', 'ffcRecruitmentClsTabSwitch',
-		'ffcRecruitmentClsToggleAll', 'ffcRecruitmentBulkCall', 'ffcRecruitmentClsAct',
-	].forEach((f) => { delete window[f]; });
+	delete window.FFC.RecruitmentImportBatched;
+	delete window.FFC.RecruitmentNoticeEdit;
 	vi.restoreAllMocks();
 });
 
 // ---- Section 4: tab switch ------------------------------------------
 
-describe('ffcRecruitmentClsTabSwitch', () => {
+describe('FFC.RecruitmentNoticeEdit.clsTabSwitch', () => {
 	it('activates the clicked tab and shows the matching panel', () => {
 		document.body.innerHTML = `
 			<div class="wrap">
@@ -86,7 +82,7 @@ describe('ffcRecruitmentClsTabSwitch', () => {
 		loadScript(SCRIPT);
 
 		const defTab = document.querySelector('[data-ffc-clstab="definitive"]');
-		const ret = window.ffcRecruitmentClsTabSwitch(defTab);
+		const ret = window.FFC.RecruitmentNoticeEdit.clsTabSwitch(defTab);
 
 		expect(ret).toBe(false);
 		expect(defTab.classList.contains('nav-tab-active')).toBe(true);
@@ -97,7 +93,7 @@ describe('ffcRecruitmentClsTabSwitch', () => {
 
 // ---- Section 1: import from edit ------------------------------------
 
-describe('ffcRecruitmentImportFromEdit', () => {
+describe('FFC.RecruitmentNoticeEdit.importFromEdit', () => {
 	function installImportForm(target) {
 		document.body.innerHTML = `
 			<form id="ffc-recruitment-edit-import" data-notice-id="7">
@@ -115,10 +111,10 @@ describe('ffcRecruitmentImportFromEdit', () => {
 	it('hands the preliminary flow to the batched importer with the notice id', () => {
 		installImportForm('preliminary');
 		const run = vi.fn(() => Promise.resolve());
-		window.ffcRecruitmentImportBatched = { run };
+		window.FFC.RecruitmentImportBatched = { run };
 		loadScript(SCRIPT);
 
-		const ret = window.ffcRecruitmentImportFromEdit(document.getElementById('ffc-recruitment-edit-import'));
+		const ret = window.FFC.RecruitmentNoticeEdit.importFromEdit(document.getElementById('ffc-recruitment-edit-import'));
 
 		expect(ret).toBe(false);
 		expect(run).toHaveBeenCalledTimes(1);
@@ -133,7 +129,7 @@ describe('ffcRecruitmentImportFromEdit', () => {
 		installImportForm('definitive');
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentImportFromEdit(document.getElementById('ffc-recruitment-edit-import'));
+		window.FFC.RecruitmentNoticeEdit.importFromEdit(document.getElementById('ffc-recruitment-edit-import'));
 
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
 		expect(fetchSpy.mock.calls[0][0]).toBe(NOTICES + '7/promote-preview');
@@ -145,13 +141,13 @@ describe('ffcRecruitmentImportFromEdit', () => {
 
 // ---- Section 2: snapshot promote ------------------------------------
 
-describe('ffcRecruitmentSnapshotPromote', () => {
+describe('FFC.RecruitmentNoticeEdit.snapshotPromote', () => {
 	it('aborts (opens modal only) until data-ffc-confirm-ok=1', () => {
 		document.body.innerHTML = '<button id="b"></button>';
 		loadScript(SCRIPT);
 		const btn = document.getElementById('b');
 
-		expect(window.ffcRecruitmentSnapshotPromote(5, btn)).toBe(false);
+		expect(window.FFC.RecruitmentNoticeEdit.snapshotPromote(5, btn)).toBe(false);
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 
@@ -159,7 +155,7 @@ describe('ffcRecruitmentSnapshotPromote', () => {
 		document.body.innerHTML = '<button id="b" data-ffc-confirm-ok="1"></button>';
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentSnapshotPromote(5, document.getElementById('b'));
+		window.FFC.RecruitmentNoticeEdit.snapshotPromote(5, document.getElementById('b'));
 
 		expect(fetchSpy.mock.calls[0][0]).toBe(NOTICES + '5/promote-preview');
 		expect(fetchSpy.mock.calls[0][1].body.get('mode')).toBe('snapshot');
@@ -169,23 +165,23 @@ describe('ffcRecruitmentSnapshotPromote', () => {
 // ---- Section 3: attach / detach adjutancy ---------------------------
 
 describe('attach / detach adjutancy', () => {
-	it('ffcAttachAdjutancy PUTs to the notice adjutancy endpoint', () => {
+	it('FFC.RecruitmentNoticeEdit.attachAdjutancy PUTs to the notice adjutancy endpoint', () => {
 		document.body.innerHTML = `
 			<form data-notice="3"><select name="adjutancy_id"><option value="9" selected>9</option></select></form>`;
 		loadScript(SCRIPT);
 
-		const ret = window.ffcAttachAdjutancy(document.querySelector('form'));
+		const ret = window.FFC.RecruitmentNoticeEdit.attachAdjutancy(document.querySelector('form'));
 
 		expect(ret).toBe(false);
 		expect(fetchSpy.mock.calls[0][0]).toBe(NOTICES + '3/adjutancies/9');
 		expect(fetchSpy.mock.calls[0][1].method).toBe('PUT');
 	});
 
-	it('ffcDetachAdjutancy DELETEs using the link data-attributes', () => {
+	it('FFC.RecruitmentNoticeEdit.detachAdjutancy DELETEs using the link data-attributes', () => {
 		document.body.innerHTML = '<a data-notice="3" data-adjutancy="9">x</a>';
 		loadScript(SCRIPT);
 
-		window.ffcDetachAdjutancy(document.querySelector('a'));
+		window.FFC.RecruitmentNoticeEdit.detachAdjutancy(document.querySelector('a'));
 
 		expect(fetchSpy.mock.calls[0][0]).toBe(NOTICES + '3/adjutancies/9');
 		expect(fetchSpy.mock.calls[0][1].method).toBe('DELETE');
@@ -208,7 +204,7 @@ describe('bulk date/time prefill on load', () => {
 
 // ---- Section 6: bulk call + per-row actions -------------------------
 
-describe('ffcRecruitmentBulkCall', () => {
+describe('FFC.RecruitmentNoticeEdit.bulkCall', () => {
 	function installBulk(empties) {
 		document.body.innerHTML = `
 			<div data-ffc-clspanel="definitive" data-ffc-empties='${JSON.stringify(empties)}'></div>
@@ -221,7 +217,7 @@ describe('ffcRecruitmentBulkCall', () => {
 	it('refuses without date/time', () => {
 		installBulk({});
 		loadScript(SCRIPT);
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 		expect(document.getElementById('ffc-bulk-status').textContent).toBe('NO_DATE');
 	});
 
@@ -230,7 +226,7 @@ describe('ffcRecruitmentBulkCall', () => {
 		loadScript(SCRIPT);
 		document.getElementById('ffc-bulk-date').value = '2026-05-20';
 		document.getElementById('ffc-bulk-time').value = '09:00';
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 		expect(document.getElementById('ffc-bulk-status').textContent).toBe('NO_SEL');
 	});
 
@@ -244,7 +240,7 @@ describe('ffcRecruitmentBulkCall', () => {
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelectorAll('.ffc-cls-bulk-cb').forEach((cb) => { cb.checked = true; });
 
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 
 		expect(openConfirmModal).toHaveBeenCalledTimes(1);
 		const cfg = openConfirmModal.mock.calls[0][0];
@@ -263,7 +259,7 @@ describe('ffcRecruitmentBulkCall', () => {
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelectorAll('.ffc-cls-bulk-cb').forEach((cb) => { cb.checked = true; });
 
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 
 		const cfg = openConfirmModal.mock.calls[0][0];
 		expect(cfg.consequences).toContain('PAST');
@@ -282,7 +278,7 @@ describe('ffcRecruitmentBulkCall', () => {
 		// Only id 11 selected.
 		document.querySelector('.ffc-cls-bulk-cb[value="11"]').checked = true;
 
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 
 		const cfg = openConfirmModal.mock.calls[0][0];
 		expect(cfg.style).toBe('destructive');
@@ -299,7 +295,7 @@ describe('ffcRecruitmentBulkCall', () => {
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelector('.ffc-cls-bulk-cb[value="10"]').checked = true;
 
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 
 		expect(fetchSpy.mock.calls[0][0]).toBe(CLASS + 'bulk-call');
 		const payload = JSON.parse(fetchSpy.mock.calls[0][1].body);
@@ -318,7 +314,7 @@ describe('ffcRecruitmentBulkCall', () => {
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelector('.ffc-cls-bulk-cb[value="10"]').checked = true;
 
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 
 		const cfg = openConfirmModal.mock.calls[0][0];
 		expect(cfg.checkboxLabel).toBe('NOTIFY?');
@@ -337,7 +333,7 @@ describe('ffcRecruitmentBulkCall', () => {
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelector('.ffc-cls-bulk-cb[value="10"]').checked = true;
 
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 
 		const payload = JSON.parse(fetchSpy.mock.calls[0][1].body);
 		expect(payload.notify_email).toBe(true);
@@ -352,7 +348,7 @@ describe('ffcRecruitmentBulkCall', () => {
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelector('.ffc-cls-bulk-cb[value="10"]').checked = true;
 
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 
 		const cfg = openConfirmModal.mock.calls[0][0];
 		expect(cfg.checkboxLabel).toBeUndefined();
@@ -361,13 +357,13 @@ describe('ffcRecruitmentBulkCall', () => {
 	});
 });
 
-describe('ffcRecruitmentClsToggleAll', () => {
+describe('FFC.RecruitmentNoticeEdit.clsToggleAll', () => {
 	it('mirrors the master checkbox onto every enabled row box', () => {
 		document.body.innerHTML = `
 			<input type="checkbox" class="ffc-cls-bulk-cb" value="1">
 			<input type="checkbox" class="ffc-cls-bulk-cb" value="2" disabled>`;
 		loadScript(SCRIPT);
-		window.ffcRecruitmentClsToggleAll({ checked: true });
+		window.FFC.RecruitmentNoticeEdit.clsToggleAll({ checked: true });
 		expect(document.querySelector('.ffc-cls-bulk-cb[value="1"]').checked).toBe(true);
 		// Disabled box is skipped.
 		expect(document.querySelector('.ffc-cls-bulk-cb[value="2"]').checked).toBe(false);
@@ -389,7 +385,8 @@ describe('definitive list and calls CSV (#2245)', () => {
 	it('runs the batched export with the button kind and notice', () => {
 		document.body.innerHTML = '<p><button type="button" data-ffc-rec-export="calls" data-notice-id="12"><span>Export</span></button></p>';
 		const run = vi.fn();
-		window.FFCBatchedExport = { run };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run };
 		window.ffcRecruitmentNoticeEdit = { ...CFG, ajaxUrl: '/ajax', exportNonce: 'EXN' };
 		loadScript(SCRIPT);
 
@@ -401,13 +398,14 @@ describe('definitive list and calls CSV (#2245)', () => {
 		expect(cfg.ajaxUrl).toBe('/ajax');
 		expect(cfg.nonce).toBe('EXN');
 		expect(cfg.startData).toEqual({ notice_id: 12, kind: 'calls' });
-		delete window.FFCBatchedExport;
+		if (window.FFC) { delete window.FFC.BatchedExport; }
 	});
 
 	it('defaults an unknown kind to the list and does nothing without a nonce', () => {
 		document.body.innerHTML = '<button type="button" data-ffc-rec-export="bogus" data-notice-id="3">x</button>';
 		const run = vi.fn();
-		window.FFCBatchedExport = { run };
+		window.FFC = window.FFC || {};
+		window.FFC.BatchedExport = { run };
 		window.ffcRecruitmentNoticeEdit = { ...CFG, exportNonce: 'EXN' };
 		loadScript(SCRIPT);
 		document.querySelector('button').click();
@@ -421,7 +419,7 @@ describe('definitive list and calls CSV (#2245)', () => {
 		// The listener of the earlier load still holds its nonce, so only the
 		// newly loaded one may stay silent: at most the earlier one ran.
 		expect(run.mock.calls.every((c) => c[0].nonce === 'EXN')).toBe(true);
-		delete window.FFCBatchedExport;
+		if (window.FFC) { delete window.FFC.BatchedExport; }
 	});
 });
 
@@ -444,7 +442,7 @@ describe('select all across pages (#2245)', () => {
 		loadScript(SCRIPT);
 		const box = document.querySelector('.ffc-rec-select-all-pages');
 
-		window.ffcRecruitmentClsToggleAll({ checked: true });
+		window.FFC.RecruitmentNoticeEdit.clsToggleAll({ checked: true });
 		expect(box.hidden).toBe(false);
 
 		const one = document.querySelector('.ffc-cls-bulk-cb[value="11"]');
@@ -459,12 +457,12 @@ describe('select all across pages (#2245)', () => {
 		window.ffcRecruitmentAdmin = { openConfirmModal };
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsToggleAll({ checked: true });
-		window.ffcRecruitmentSelectAllPages(true);
+		window.FFC.RecruitmentNoticeEdit.clsToggleAll({ checked: true });
+		window.FFC.RecruitmentNoticeEdit.setSelectAllPages(true);
 		expect(document.querySelector('[data-ffc-select-all-every]').hidden).toBe(false);
 		expect(document.querySelector('[data-ffc-select-all-page]').hidden).toBe(true);
 
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 
 		expect(openConfirmModal.mock.calls[0][0].body).toContain('3 call(s)');
 		expect(openConfirmModal.mock.calls[0][0].style).toBe('primary');
@@ -477,18 +475,18 @@ describe('select all across pages (#2245)', () => {
 		window.ffcRecruitmentAdmin = { openConfirmModal };
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsToggleAll({ checked: true });
-		window.ffcRecruitmentSelectAllPages(true);
-		window.ffcRecruitmentSelectAllPages(false);
+		window.FFC.RecruitmentNoticeEdit.clsToggleAll({ checked: true });
+		window.FFC.RecruitmentNoticeEdit.setSelectAllPages(true);
+		window.FFC.RecruitmentNoticeEdit.setSelectAllPages(false);
 
 		expect(document.querySelectorAll('.ffc-cls-bulk-cb:checked').length).toBe(0);
 		expect(document.querySelector('.ffc-rec-select-all-pages').hidden).toBe(true);
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 		expect(document.getElementById('ffc-bulk-status').textContent).toBe('NO_SEL');
 	});
 });
 
-describe('ffcRecruitmentClsAct', () => {
+describe('FFC.RecruitmentNoticeEdit.clsAct', () => {
 	function installRow() {
 		document.body.innerHTML = `
 			<div data-ffc-clspanel="definitive" data-ffc-empties='{"adj-1":[{"id":1,"rank":1}]}'></div>
@@ -529,7 +527,7 @@ describe('ffcRecruitmentClsAct', () => {
 		const promptSpy = vi.spyOn(window, 'prompt');
 
 		// rank 3 > lowest empty rank 1 → OOO path.
-		window.ffcRecruitmentClsAct(btn);
+		window.FFC.RecruitmentNoticeEdit.clsAct(btn);
 
 		const cfg = openConfirmModal.mock.calls[0][0];
 		expect(cfg.fields.map((f) => [f.name, f.type, f.required])).toEqual([
@@ -565,7 +563,7 @@ describe('ffcRecruitmentClsAct', () => {
 		window.ffcRecruitmentNoticeEdit = { ...CFG, emailMode: 'ask' };
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 
 		const cfg = openConfirmModal.mock.calls[0][0];
 		expect(cfg.checkboxLabel).toBe('NOTIFY?');
@@ -583,7 +581,7 @@ describe('ffcRecruitmentClsAct', () => {
 		window.ffcRecruitmentNoticeEdit = { ...CFG, emailMode: 'ask' };
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 
 		expect(fetchSpy.mock.calls[0][1].body.get('notify_email')).toBe('0');
 	});
@@ -594,7 +592,7 @@ describe('ffcRecruitmentClsAct', () => {
 		window.ffcRecruitmentAdmin = { openConfirmModal };
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 
 		expect(openConfirmModal.mock.calls[0][0].checkboxLabel).toBe('');
 		expect(fetchSpy.mock.calls[0][1].body.get('notify_email')).toBeNull();
@@ -607,7 +605,7 @@ describe('ffcRecruitmentClsAct', () => {
 		window.ffcRecruitmentNoticeEdit = { ...CFG, emailMode: 'ask', siteNow: '2026-05-20T10:00', strings: { ...CFG.strings, callPastWarning: 'PAST' } };
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 
 		const onChange = openConfirmModal.mock.calls[0][0].onChange;
 		expect(onChange({ date_to_assume: '2026-05-20', time_to_assume: '09:59' })).toEqual({ warning: 'PAST', hideCheckbox: true });
@@ -623,7 +621,7 @@ describe('ffcRecruitmentClsAct', () => {
 		window.ffcRecruitmentAdmin = { openConfirmModal };
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 
 		expect(openConfirmModal.mock.calls[0][0].fields.map((f) => f.value)).toEqual(['2026-06-01', '08:30']);
 	});
@@ -633,7 +631,7 @@ describe('ffcRecruitmentClsAct', () => {
 		window.ffcRecruitmentAdmin = { openConfirmModal: vi.fn() };
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
@@ -642,7 +640,7 @@ describe('ffcRecruitmentClsAct', () => {
 		document.body.innerHTML = '<button data-cls-id="8" data-cls-action="accepted">Accept</button>';
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 
 		expect(fetchSpy.mock.calls[0][0]).toBe(CLASS + '8/status');
 		expect(fetchSpy.mock.calls[0][1].method).toBe('PUT');
@@ -657,7 +655,7 @@ describe('ffcRecruitmentClsAct', () => {
 		loadScript(SCRIPT);
 		const confirmSpy = vi.spyOn(window, 'confirm');
 
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 
 		const cfg = openConfirmModal.mock.calls[0][0];
 		expect(cfg.title).toBe('UNDO_TITLE');
@@ -676,7 +674,7 @@ describe('ffcRecruitmentClsAct', () => {
 		window.ffcRecruitmentAdmin = { openConfirmModal: vi.fn() };
 		loadScript(SCRIPT);
 
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
@@ -760,7 +758,7 @@ describe('fetch resolution branches', () => {
 		document.body.innerHTML = '<button id="b" data-ffc-confirm-ok="1"></button>';
 		window.fetch = resolvingFetch(200, { message: 'ok' });
 		loadScript(SCRIPT);
-		window.ffcRecruitmentSnapshotPromote(5, document.getElementById('b'));
+		window.FFC.RecruitmentNoticeEdit.snapshotPromote(5, document.getElementById('b'));
 		await tick();
 		expect(reloadSpy).toHaveBeenCalled();
 	});
@@ -770,7 +768,7 @@ describe('fetch resolution branches', () => {
 		window.fetch = resolvingFetch(409, { message: 'conflict' });
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 		loadScript(SCRIPT);
-		window.ffcRecruitmentSnapshotPromote(5, document.getElementById('b'));
+		window.FFC.RecruitmentNoticeEdit.snapshotPromote(5, document.getElementById('b'));
 		await tick();
 		expect(alertSpy).not.toHaveBeenCalled();
 		expect(document.getElementById('ffc-admin-status').textContent).toContain('conflict');
@@ -780,7 +778,7 @@ describe('fetch resolution branches', () => {
 		document.body.innerHTML = '<form data-notice="3"><select name="adjutancy_id"><option value="9" selected>9</option></select></form>';
 		window.fetch = resolvingFetch(200, {});
 		loadScript(SCRIPT);
-		window.ffcAttachAdjutancy(document.querySelector('form'));
+		window.FFC.RecruitmentNoticeEdit.attachAdjutancy(document.querySelector('form'));
 		await tick();
 		expect(reloadSpy).toHaveBeenCalled();
 	});
@@ -790,7 +788,7 @@ describe('fetch resolution branches', () => {
 		window.fetch = resolvingFetch(500, { message: 'boom' });
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 		loadScript(SCRIPT);
-		window.ffcDetachAdjutancy(document.querySelector('a'));
+		window.FFC.RecruitmentNoticeEdit.detachAdjutancy(document.querySelector('a'));
 		await tick();
 		expect(alertSpy).not.toHaveBeenCalled();
 		expect(document.getElementById('ffc-admin-status').textContent).toContain('boom');
@@ -810,7 +808,7 @@ describe('fetch resolution branches', () => {
 			<ul id="ffc-edit-csv-errors"></ul>`;
 		window.fetch = resolvingFetch(200, { message: 'done' });
 		loadScript(SCRIPT);
-		window.ffcRecruitmentImportFromEdit(document.getElementById('ffc-recruitment-edit-import'));
+		window.FFC.RecruitmentNoticeEdit.importFromEdit(document.getElementById('ffc-recruitment-edit-import'));
 		await tick();
 		expect(document.getElementById('ffc-edit-csv-status').textContent).toBe('OK (done)');
 		expect(reloadSpy).toHaveBeenCalled();
@@ -822,7 +820,7 @@ describe('fetch resolution branches', () => {
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 		loadScript(SCRIPT);
 		const btn = document.querySelector('button');
-		window.ffcRecruitmentClsAct(btn);
+		window.FFC.RecruitmentNoticeEdit.clsAct(btn);
 		await tick();
 		expect(alertSpy).not.toHaveBeenCalled();
 		expect(document.getElementById('ffc-admin-status').textContent).toContain('nope');
@@ -835,7 +833,7 @@ describe('fetch resolution branches', () => {
 		const openConfirmModal = vi.fn((cfg, cb) => cb('changed my mind'));
 		window.ffcRecruitmentAdmin = { openConfirmModal };
 		loadScript(SCRIPT);
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 		expect(openConfirmModal.mock.calls[0][0].reasonLabel).toBe('CANCEL?');
 		expect(openConfirmModal.mock.calls[0][0].style).toBe('destructive');
 		expect(window.fetch.mock.calls[0][0]).toBe(CLASS + '8/calls/31/cancel');
@@ -849,7 +847,7 @@ describe('fetch resolution branches', () => {
 		window.fetch = vi.fn(() => new Promise(() => {}));
 		vi.spyOn(window, 'prompt').mockReturnValue('reason');
 		loadScript(SCRIPT);
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 		expect(window.fetch).not.toHaveBeenCalled();
 	});
 
@@ -865,7 +863,7 @@ describe('fetch resolution branches', () => {
 		document.getElementById('ffc-bulk-date').value = '2026-05-20';
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelector('.ffc-cls-bulk-cb[value="10"]').checked = true;
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 		await tick();
 		expect(window.localStorage.getItem('ffcRecruitmentLastBulkDate')).toBe('2026-05-20');
 		expect(reloadSpy).toHaveBeenCalled();
@@ -903,7 +901,7 @@ describe('fetch resolution branches', () => {
 			<ul id="ffc-edit-csv-errors"></ul>`;
 		window.fetch = resolvingFetch(422, { message: 'bad rows' });
 		loadScript(SCRIPT);
-		window.ffcRecruitmentImportFromEdit(document.getElementById('ffc-recruitment-edit-import'));
+		window.FFC.RecruitmentNoticeEdit.importFromEdit(document.getElementById('ffc-recruitment-edit-import'));
 		await tick();
 		expect(document.getElementById('ffc-edit-csv-status').textContent).toBe('Error: bad rows');
 	});
@@ -922,7 +920,7 @@ describe('fetch resolution branches', () => {
 			<ul id="ffc-edit-csv-errors"></ul>`;
 		window.fetch = rejectingFetch('offline');
 		loadScript(SCRIPT);
-		window.ffcRecruitmentImportFromEdit(document.getElementById('ffc-recruitment-edit-import'));
+		window.FFC.RecruitmentNoticeEdit.importFromEdit(document.getElementById('ffc-recruitment-edit-import'));
 		await tick();
 		expect(document.getElementById('ffc-edit-csv-status').textContent).toContain('offline');
 	});
@@ -932,7 +930,7 @@ describe('fetch resolution branches', () => {
 		window.fetch = rejectingFetch('down');
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 		loadScript(SCRIPT);
-		window.ffcRecruitmentSnapshotPromote(5, document.getElementById('b'));
+		window.FFC.RecruitmentNoticeEdit.snapshotPromote(5, document.getElementById('b'));
 		await tick();
 		expect(alertSpy).not.toHaveBeenCalled();
 		expect(document.getElementById('ffc-admin-status').textContent).toContain('down');
@@ -943,7 +941,7 @@ describe('fetch resolution branches', () => {
 		window.fetch = resolvingFetch(409, { message: 'dup' });
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 		loadScript(SCRIPT);
-		window.ffcAttachAdjutancy(document.querySelector('form'));
+		window.FFC.RecruitmentNoticeEdit.attachAdjutancy(document.querySelector('form'));
 		await tick();
 		expect(alertSpy).not.toHaveBeenCalled();
 		expect(document.getElementById('ffc-admin-status').textContent).toContain('dup');
@@ -953,7 +951,7 @@ describe('fetch resolution branches', () => {
 		document.body.innerHTML = '<a data-notice="3" data-adjutancy="9">x</a>';
 		window.fetch = resolvingFetch(204, {});
 		loadScript(SCRIPT);
-		window.ffcDetachAdjutancy(document.querySelector('a'));
+		window.FFC.RecruitmentNoticeEdit.detachAdjutancy(document.querySelector('a'));
 		await tick();
 		expect(reloadSpy).toHaveBeenCalled();
 	});
@@ -964,7 +962,7 @@ describe('fetch resolution branches', () => {
 		const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
 		loadScript(SCRIPT);
 		const btn = document.querySelector('button');
-		window.ffcRecruitmentClsAct(btn);
+		window.FFC.RecruitmentNoticeEdit.clsAct(btn);
 		await tick();
 		expect(alertSpy).not.toHaveBeenCalled();
 		expect(document.getElementById('ffc-admin-status').textContent).toContain('lost');
@@ -976,7 +974,7 @@ describe('fetch resolution branches', () => {
 		window.fetch = vi.fn(() => new Promise(() => {}));
 		window.ffcRecruitmentAdmin = { openConfirmModal: vi.fn((cfg, cb) => cb('reopening')) };
 		loadScript(SCRIPT);
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 		expect(window.fetch.mock.calls[0][0]).toBe(CLASS + '8/calls/40/cancel');
 		expect(window.fetch.mock.calls[0][1].body).toContain('reason=reopening');
 	});
@@ -986,7 +984,7 @@ describe('fetch resolution branches', () => {
 		window.fetch = vi.fn(() => new Promise(() => {}));
 		window.ffcRecruitmentAdmin = { openConfirmModal: vi.fn() };
 		loadScript(SCRIPT);
-		window.ffcRecruitmentClsAct(document.querySelector('button'));
+		window.FFC.RecruitmentNoticeEdit.clsAct(document.querySelector('button'));
 		expect(window.fetch).not.toHaveBeenCalled();
 	});
 
@@ -1003,7 +1001,7 @@ describe('fetch resolution branches', () => {
 		document.getElementById('ffc-bulk-date').value = '2026-05-20';
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelector('.ffc-cls-bulk-cb[value="11"]').checked = true;
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 		await tick();
 
 		const payload = JSON.parse(window.fetch.mock.calls[0][1].body);
@@ -1023,7 +1021,7 @@ describe('fetch resolution branches', () => {
 		document.getElementById('ffc-bulk-date').value = '2026-05-20';
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelector('.ffc-cls-bulk-cb[value="10"]').checked = true;
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 		await tick();
 		expect(document.getElementById('ffc-bulk-status').textContent).toContain('netdown');
 	});
@@ -1041,7 +1039,7 @@ describe('fetch resolution branches', () => {
 		document.getElementById('ffc-bulk-date').value = '2026-05-20';
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelector('.ffc-cls-bulk-cb[value="10"]').checked = true;
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 		// Empties map parsed to {} → not OOO → primary style.
 		expect(openConfirmModal.mock.calls[0][0].style).toBe('primary');
 	});
@@ -1058,7 +1056,7 @@ describe('fetch resolution branches', () => {
 		document.getElementById('ffc-bulk-date').value = '2026-05-20';
 		document.getElementById('ffc-bulk-time').value = '09:00';
 		document.querySelector('.ffc-cls-bulk-cb[value="10"]').checked = true;
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 		// ffcRecruitmentEmptiesMap() returned {} (no panel) → in-order.
 		expect(openConfirmModal.mock.calls[0][0].style).toBe('primary');
 	});
@@ -1167,9 +1165,153 @@ describe('a bulk call whose e-mails are queued (#2694)', () => {
 		const notice = vi.spyOn(window.FFC, 'reloadWithNotice').mockImplementation(() => {});
 		fetchSpy.mockImplementation(() => Promise.resolve({ status: 200, json: () => Promise.resolve({ success: true, unreached: [], queued: 1 }) }));
 
-		window.ffcRecruitmentBulkCall();
+		window.FFC.RecruitmentNoticeEdit.bulkCall();
 		await new Promise((resolve) => setTimeout(resolve, 0));
 
 		expect(notice).toHaveBeenCalledWith('info', 'QUEUED 1');
+	});
+});
+
+// ---- Delegated wiring (#2996) ---------------------------------------
+// Every loadScript() in this file binds the document listeners again, so
+// these assert what each call did rather than how many there were.
+
+describe('delegated listeners on data-ffc-rec-* attributes', () => {
+	it('exposes the handlers on FFC.RecruitmentNoticeEdit and nothing on window', () => {
+		loadScript(SCRIPT);
+
+		expect(Object.keys(window.FFC.RecruitmentNoticeEdit).sort()).toEqual([
+			'attachAdjutancy', 'bulkCall', 'clsAct', 'clsTabSwitch', 'clsToggleAll',
+			'detachAdjutancy', 'importFromEdit', 'setSelectAllPages', 'snapshotPromote',
+		]);
+		expect(Object.keys(window).filter((k) => /^ffcRecruitment(?!NoticeEdit$|Admin$|ImportIdentity$|ImportDiff$)|^ffc(Attach|Detach)/.test(k))).toEqual([]);
+	});
+
+	it('a cls-tab link switches the panel and does not follow its href', () => {
+		document.body.innerHTML = `
+			<div class="wrap">
+				<h2 class="nav-tab-wrapper">
+					<a href="#" class="nav-tab nav-tab-active" data-ffc-clstab="preliminary" data-ffc-rec-action="cls-tab">P</a>
+					<a href="#" class="nav-tab" data-ffc-clstab="definitive" data-ffc-rec-action="cls-tab">D</a>
+				</h2>
+				<div data-ffc-clspanel="preliminary" style="display:block;">prelim</div>
+				<div data-ffc-clspanel="definitive" style="display:none;">def</div>
+			</div>`;
+		loadScript(SCRIPT);
+		const tab = document.querySelector('[data-ffc-clstab="definitive"]');
+		const event = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+
+		tab.dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(true);
+		expect(tab.classList.contains('nav-tab-active')).toBe(true);
+		expect(document.querySelector('[data-ffc-clspanel="definitive"]').style.display).toBe('block');
+	});
+
+	it('a detach link DELETEs the adjutancy it names', () => {
+		document.body.innerHTML = '<a href="#" data-notice="3" data-adjutancy="9" data-ffc-rec-action="detach-adjutancy">x</a>';
+		loadScript(SCRIPT);
+		const event = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+
+		document.querySelector('a').dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(true);
+		expect(fetchSpy).toHaveBeenCalled();
+		fetchSpy.mock.calls.forEach((call) => {
+			expect(call[0]).toBe(NOTICES + '3/adjutancies/9');
+			expect(call[1].method).toBe('DELETE');
+		});
+	});
+
+	it('the attach form PUTs instead of submitting', () => {
+		document.body.innerHTML = `
+			<form data-notice="3" data-ffc-rec-submit="attach-adjutancy">
+				<select name="adjutancy_id"><option value="9" selected>9</option></select>
+			</form>`;
+		loadScript(SCRIPT);
+		const event = new window.Event('submit', { bubbles: true, cancelable: true });
+
+		document.querySelector('form').dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(true);
+		expect(fetchSpy).toHaveBeenCalled();
+		fetchSpy.mock.calls.forEach((call) => {
+			expect(call[0]).toBe(NOTICES + '3/adjutancies/9');
+			expect(call[1].method).toBe('PUT');
+		});
+	});
+
+	it('the import form hands the preliminary flow to the batched importer', () => {
+		document.body.innerHTML = `
+			<form id="ffc-recruitment-edit-import" data-notice-id="7" data-ffc-rec-submit="import-from-edit">
+				<input type="radio" name="list_target" value="preliminary" checked>
+				<input type="file" name="csv_file">
+			</form>
+			<button id="ffc-edit-csv-submit"></button>
+			<span id="ffc-edit-csv-status"></span>
+			<ul id="ffc-edit-csv-errors"></ul>`;
+		const run = vi.fn(() => Promise.resolve());
+		loadScript(SCRIPT);
+		window.FFC.RecruitmentImportBatched = { run };
+		const event = new window.Event('submit', { bubbles: true, cancelable: true });
+
+		document.querySelector('form').dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(true);
+		expect(run).toHaveBeenCalled();
+		expect(run.mock.calls[0][0].noticeId).toBe(7);
+	});
+
+	it('a form without the marker is left to submit', () => {
+		document.body.innerHTML = '<form><input name="x"></form>';
+		loadScript(SCRIPT);
+		const event = new window.Event('submit', { bubbles: true, cancelable: true });
+
+		document.querySelector('form').dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(false);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it('the snapshot button waits for the confirmation, then promotes the notice it names', () => {
+		document.body.innerHTML = '<button type="button" data-ffc-rec-action="snapshot-promote" data-notice-id="5">A</button>';
+		loadScript(SCRIPT);
+		const btn = document.querySelector('button');
+
+		btn.click();
+		expect(fetchSpy).not.toHaveBeenCalled();
+
+		btn.setAttribute('data-ffc-confirm-ok', '1');
+		btn.click();
+		expect(fetchSpy).toHaveBeenCalled();
+		fetchSpy.mock.calls.forEach((call) => {
+			expect(call[0]).toBe(NOTICES + '5/promote-preview');
+			expect(call[1].body.get('mode')).toBe('snapshot');
+		});
+	});
+
+	it('the select-all buttons read their state from data-ffc-on', () => {
+		document.body.innerHTML = `
+			<input type="checkbox" id="ffc-cls-bulk-all" checked>
+			<input type="checkbox" class="ffc-cls-bulk-cb" checked>
+			<button type="button" data-ffc-rec-action="select-all-pages" data-ffc-on="0">Clear</button>`;
+		loadScript(SCRIPT);
+
+		document.querySelector('button').click();
+
+		expect(document.querySelector('.ffc-cls-bulk-cb').checked).toBe(false);
+		expect(document.getElementById('ffc-cls-bulk-all').checked).toBe(false);
+	});
+
+	it('the call button runs the bulk call', () => {
+		document.body.innerHTML = `
+			<input id="ffc-bulk-date" value=""><input id="ffc-bulk-time" value="">
+			<span id="ffc-bulk-status"></span>
+			<button type="button" data-ffc-rec-action="bulk-call">Call</button>`;
+		loadScript(SCRIPT);
+
+		document.querySelector('button').click();
+
+		expect(document.getElementById('ffc-bulk-status').textContent).toContain('NO_DATE');
 	});
 });

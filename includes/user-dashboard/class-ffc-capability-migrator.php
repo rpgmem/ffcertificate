@@ -1256,6 +1256,91 @@ class CapabilityMigrator {
 	}
 
 	/**
+	 * Source-to-target map for the certificate check-in cap (#2892): the
+	 * caps of the tiers that hold it, Certificates - Submissions Operator
+	 * and Certificates - Forms Manager.
+	 *
+	 * @since 7.0.0
+	 * @return array<string, array<int, string>>
+	 */
+	public static function checkin_certificates_cap_grant_map(): array {
+		return array(
+			'ffc_edit_certificates' => array( 'ffc_checkin_certificates' ),
+			'ffc_manage_forms'      => array( 'ffc_checkin_certificates' ),
+		);
+	}
+
+	/**
+	 * Idempotent migration seeding `ffc_checkin_certificates` onto every user
+	 * and role already holding `ffc_edit_certificates` or `ffc_manage_forms`,
+	 * so whoever runs certificate forms today sees their terminal readings.
+	 *
+	 * Runs once per install via {@see \FreeFormCertificate\Loader} on
+	 * `plugins_loaded`, flagged by the `ffc_checkin_certificates_cap_v1` option.
+	 *
+	 * @since 7.0.0
+	 * @return array<string, int> Per-target-cap count of users seeded.
+	 */
+	public static function migrate_checkin_certificates_cap_grant(): array {
+		return self::seed_caps( self::checkin_certificates_cap_grant_map() );
+	}
+
+	/**
+	 * Source-to-target map for the check-in terminals cap (#2744).
+	 *
+	 * @since 7.0.0
+	 * @return array<string, array<int, string>>
+	 */
+	public static function terminals_cap_grant_map(): array {
+		return array(
+			'ffc_manage_audiences' => array( 'ffc_manage_audiences_terminals' ),
+		);
+	}
+
+	/**
+	 * Idempotent migration seeding `ffc_manage_audiences_terminals` onto
+	 * every user and role already holding `ffc_manage_audiences`: the
+	 * Manager tier and above, which is where the capability sits, so nobody
+	 * who runs audience calendars today loses the terminals.
+	 *
+	 * Runs once per install via {@see \FreeFormCertificate\Loader} on
+	 * `plugins_loaded`, flagged by the `ffc_terminals_cap_v1` option.
+	 *
+	 * @since 7.0.0
+	 * @return array<string, int> Per-target-cap count of users seeded.
+	 */
+	public static function migrate_terminals_cap_grant(): array {
+		return self::seed_caps( self::terminals_cap_grant_map() );
+	}
+
+	/**
+	 * Source-to-target map for the presence devices cap (#2743).
+	 *
+	 * @since 7.0.0
+	 * @return array<string, array<int, string>>
+	 */
+	public static function presence_cap_grant_map(): array {
+		return array(
+			'ffc_manage_audiences' => array( 'ffc_manage_audiences_presence' ),
+		);
+	}
+
+	/**
+	 * Idempotent migration seeding `ffc_manage_audiences_presence` onto every
+	 * user and role already holding `ffc_manage_audiences`, so whoever runs
+	 * audience calendars today can also look after their presence devices.
+	 *
+	 * Runs once per install via {@see \FreeFormCertificate\Loader} on
+	 * `plugins_loaded`, flagged by the `ffc_presence_cap_v1` option.
+	 *
+	 * @since 7.0.0
+	 * @return array<string, int> Per-target-cap count of users seeded.
+	 */
+	public static function migrate_presence_cap_grant(): array {
+		return self::seed_caps( self::presence_cap_grant_map() );
+	}
+
+	/**
 	 * Every edge a seeding migration in this class follows: source cap =>
 	 * the caps it seeds onto the roles holding the source.
 	 *
@@ -1301,6 +1386,9 @@ class CapabilityMigrator {
 			self::audiences_pii_cap_grant_map(),
 			self::ip_pii_caps_grant_map(),
 			self::forms_api_submit_cap_grant_map(),
+			self::presence_cap_grant_map(),
+			self::terminals_cap_grant_map(),
+			self::checkin_certificates_cap_grant_map(),
 		);
 		foreach ( $multiple as $map ) {
 			foreach ( $map as $source => $targets ) {

@@ -70,30 +70,11 @@ class AudienceTreeRules {
 			return array();
 		}
 
-		global $wpdb;
-		$ids          = array_merge( array( $root_id ), AudienceReader::get_descendant_ids( $root_id ) );
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-
-		$sql = $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- {$placeholders} is %d repeated to match count( $ids ); the tables go through %i and the ids are bound as a single array.
-			"SELECT a.id, a.name, a.allow_self_join, m.id AS membership_id FROM %i m INNER JOIN %i a ON a.id = m.audience_id WHERE m.user_id = %d AND a.id IN ({$placeholders}) ORDER BY a.name ASC",
-			array_merge( array( $wpdb->prefix . 'ffc_audience_members', $wpdb->prefix . 'ffc_audiences', $user_id ), $ids )
-		);
-		if ( ! is_string( $sql ) ) {
-			return array();
-		}
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above; the sniff cannot follow a prepared string across an assignment.
-		$rows = $wpdb->get_results( $sql, ARRAY_A );
-		if ( ! is_array( $rows ) ) {
-			return array();
-		}
+		$ids  = array_merge( array( $root_id ), AudienceReader::get_descendant_ids( $root_id ) );
+		$rows = AudienceReader::membership_rows_in( $user_id, $ids );
 
 		$out = array();
 		foreach ( $rows as $row ) {
-			if ( ! is_array( $row ) ) {
-				continue;
-			}
 			$out[] = array(
 				'id'            => \FreeFormCertificate\Core\ArrayValue::int( $row, 'id' ),
 				'name'          => \FreeFormCertificate\Core\ArrayValue::string( $row, 'name' ),
@@ -152,18 +133,7 @@ class AudienceTreeRules {
 			return array();
 		}
 
-		global $wpdb;
-		$group_ids = $wpdb->get_col(
-			$wpdb->prepare(
-				'SELECT m.audience_id FROM %i m INNER JOIN %i a ON a.id = m.audience_id WHERE m.user_id = %d AND a.allow_self_join = 1',
-				$wpdb->prefix . 'ffc_audience_members',
-				$wpdb->prefix . 'ffc_audiences',
-				$user_id
-			)
-		);
-		if ( ! is_array( $group_ids ) ) {
-			return array();
-		}
+		$group_ids = AudienceReader::self_join_group_ids_of( $user_id );
 
 		$roots = array();
 		foreach ( $group_ids as $group_id ) {

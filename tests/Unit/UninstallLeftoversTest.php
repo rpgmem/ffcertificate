@@ -72,7 +72,7 @@ class UninstallLeftoversTest extends TestCase {
 		$source = $this->source();
 
 		$this->assertStringContainsString( "'meta_key'       => '_ffc_managed_page'", $source );
-		$this->assertStringContainsString( "array( '[ffc_verification]', '[user_dashboard_personal]' )", $source, 'A page is deleted only while its body is the shortcode the activation wrote.' );
+		$this->assertStringContainsString( "array( '[ffc_verification]', '[ffc_user_dashboard]', '[user_dashboard_personal]', '[ffc_event_sign_up]' )", $source, 'A page is deleted only while its body is the shortcode the activation wrote.' );
 	}
 
 	public function test_a_former_end_user_receives_the_default_role(): void {

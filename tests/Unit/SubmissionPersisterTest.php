@@ -51,6 +51,9 @@ class SubmissionPersisterTest extends TestCase {
 	/** @var Mockery\MockInterface */
 	private $wpdb;
 
+	/** @var array<string, mixed>|null The terminal reading the readings lookup returns (#2938). */
+	private ?array $reading_row = null;
+
 	/** @var mixed The `$wpdb` global an earlier test left, restored afterwards. */
 	private $wpdb_backup;
 
@@ -125,6 +128,10 @@ class SubmissionPersisterTest extends TestCase {
 				if ( false !== strpos( $q['sql'], 'ticket_hash = %s' ) || false !== strpos( $q['sql'], 'data LIKE %s' ) ) {
 					return null;
 				}
+				// A terminal reading of the person, when the test sets one (#2938).
+				if ( false !== strpos( $q['sql'], 'form_id = %d AND user_id = %d' ) ) {
+					return $this->reading_row;
+				}
 				// The one CPF/RF lookup a submission runs (#2241), shared by
 				// the reprint and the quiz attempt count.
 				if ( preg_match( '/AND (cpf_hash|rf_hash) = %s ORDER BY id DESC LIMIT 1/', $q['sql'], $m ) ) {
@@ -181,6 +188,7 @@ class SubmissionPersisterTest extends TestCase {
 		} else {
 			unset( $GLOBALS['wpdb'] );
 		}
+		\FreeFormCertificate\Core\AttendanceTargetRegistry::reset();
 		Monkey\tearDown();
 		parent::tearDown();
 	}
@@ -315,6 +323,166 @@ class SubmissionPersisterTest extends TestCase {
 		$again = $this->ctx( array( 'invite' => $invite ) );
 		$persister->apply( $again );
 		$this->assertTrue( $again->is_reprint, 'Opening the link again after answering reprints the certificate.' );
+	}
+
+	public function test_a_certificate_completed_through_a_reading_keeps_the_code_and_time_it_reserved(): void {
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'My Form' ) );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		$read_at           = 1_790_000_000;
+		$this->reading_row = array(
+			'id'            => 3,
+			'form_id'       => 1,
+			'user_id'       => 7,
+			'terminal_id'   => 2,
+			'read_at'       => $read_at,
+			'result'        => 'awaiting_data',
+			'reason'        => '',
+			'missing'       => '["school"]',
+			'submission_id' => null,
+			'reserved_code' => 'ABCD1234EFGH',
+			'updated_at'    => $read_at,
+		);
+		$this->wpdb->shouldReceive( 'update' )->andReturn( 1 );
+
+		$repo    = null;
+		$handler = $this->handlerWithRepo( $repo );
+		$handler->shouldReceive( 'process_submission' )->once()->andReturnUsing(
+			function ( $form_id, $title, &$data, $email, $fields, $config, $options = array() ) use ( $read_at ) {
+				$this->assertSame( 'ABCD1234EFGH', $data['auth_code'], 'the code the reading reserved' );
+				$this->assertSame( array( 'submission_date' => $read_at ), $options, 'issued at the reading' );
+				return 556;
+			}
+		);
+
+		$ctx = $this->ctx(
+			array(
+				'invite' => array(
+					'booking_id' => 0,
+					'user_id'    => 7,
+					'name'       => 'Ana',
+					'email'      => 'a@b.com',
+					'event'      => 'Workshop',
+					'completion' => true,
+				),
+			)
+		);
+		( new SubmissionPersister( $handler ) )->apply( $ctx );
+
+		$this->assertSame( (string) $read_at, $ctx->real_submission_date );
+	}
+
+	/**
+	 * A terminal target whose check-out requirement a test sets (#2974).
+	 *
+	 * @param bool $requires Whether it counts a person only at the check-out.
+	 */
+	private function joinTarget( bool $requires ): void {
+		$target = new class( $requires ) implements \FreeFormCertificate\Core\TerminalTargetInterface {
+			private bool $requires;
+			public function __construct( bool $requires ) {
+				$this->requires = $requires;
+			}
+			public function type(): string {
+				return 'demo_event';
+			}
+			public function record( int $target_id, int $user_id, int $checked_at, string $method, ?int $marked_by ): string {
+				return 'recorded';
+			}
+			public function terminal_windows( int $target_id ): array {
+				return array();
+			}
+			public function terminal_ends_at( int $target_id ): ?int {
+				return null;
+			}
+			public function terminal_queue_error( int $target_id ): ?\WP_Error {
+				return null;
+			}
+			public function terminal_title( int $target_id ): string {
+				return '';
+			}
+			public function terminal_join_note( int $target_id ): string {
+				return '';
+			}
+			public function terminal_offered( int $now, int $days ): array {
+				return array();
+			}
+			public function terminal_join_form( int $target_id ): int {
+				return 10;
+			}
+			public function terminal_requires_checkout( int $target_id ): bool {
+				return $this->requires;
+			}
+			public function terminal_checkouts( int $target_id, array $window ): array {
+				return array( 'required' => $this->requires, 'pending' => array(), 'done' => array() );
+			}
+			public function terminal_entry( int $target_id, array $window, int $now ): array {
+				return array( 'title' => '', 'place' => '', 'hours' => '', 'open' => false, 'closes' => 0, 'present' => 0, 'enrolled' => 0 );
+			}
+			public function terminal_read( int $target_id, array $reading ): array {
+				return \FreeFormCertificate\Core\TerminalVerdict::refused( 'demo', 'demo' );
+			}
+		};
+		\FreeFormCertificate\Core\AttendanceTargetRegistry::register( 'demo_event', static fn() => $target );
+	}
+
+	// A sign-up for a target that counts a person only at the check-out
+	// (#2974) makes the account and saves no certificate.
+	public function test_a_sign_up_for_a_check_out_target_makes_the_account_and_saves_no_certificate(): void {
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'My Form' ) );
+		$this->joinTarget( true );
+		$handler = $this->handlerWithRepo();
+		$handler->shouldNotReceive( 'process_submission' );
+		$handler->shouldReceive( 'join_account_only' )->once()->with( Mockery::type( 'array' ), 'a@b.com', 'fake-chosen-password' )->andReturn(
+			array(
+				'user_id' => 42,
+				'created' => true,
+			)
+		);
+		$ctx = $this->ctx(
+			array(
+				'join_target'   => array(
+					'target_type' => 'demo_event',
+					'target_id'   => 5,
+				),
+				'join_terminal' => 3,
+				'join_password' => 'fake-chosen-password',
+			)
+		);
+
+		( new SubmissionPersister( $handler ) )->apply( $ctx );
+
+		$this->assertTrue( $ctx->join_checkin );
+		$this->assertSame( 42, $ctx->join_user_id );
+		$this->assertSame( 0, $ctx->submission_id );
+		$this->assertSame( array( 'user_id' => 42, 'created' => true ), $ctx->join_account );
+	}
+
+	public function test_a_sign_up_for_a_target_without_check_out_still_issues_and_a_failed_account_is_refused(): void {
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'My Form' ) );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+		$this->joinTarget( false );
+		$handler = $this->handlerWithRepo();
+		$handler->shouldReceive( 'process_submission' )->once()->andReturn( 555 );
+		$handler->shouldReceive( 'join_account' )->andReturn( null );
+		$join = array(
+			'join_target'   => array(
+				'target_type' => 'demo_event',
+				'target_id'   => 5,
+			),
+			'join_password' => 'fake-chosen-password',
+		);
+		$ctx  = $this->ctx( $join );
+		( new SubmissionPersister( $handler ) )->apply( $ctx );
+		$this->assertFalse( $ctx->join_checkin );
+		$this->assertSame( 555, $ctx->submission_id );
+
+		\FreeFormCertificate\Core\AttendanceTargetRegistry::reset();
+		$this->joinTarget( true );
+		$failing = $this->handlerWithRepo();
+		$failing->shouldReceive( 'join_account_only' )->once()->andReturn( null );
+		$this->expectException( SubmissionRejected::class );
+		( new SubmissionPersister( $failing ) )->apply( $this->ctx( $join ) );
 	}
 
 	public function test_normal_flow_consumes_ticket(): void {

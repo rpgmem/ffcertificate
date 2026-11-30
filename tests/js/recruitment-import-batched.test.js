@@ -1,6 +1,6 @@
 // Tests for the batched recruitment CSV-import orchestrator
 // (`assets/js/ffc-recruitment-import-batched.js`). The script exposes a
-// single global `window.ffcRecruitmentImportBatched.run({...})` that
+// single global `window.FFC.RecruitmentImportBatched.run({...})` that
 // orchestrates the three-phase REST flow:
 //
 //   1. POST /import-job/start  (multipart, csv_file)        → { job_id, total }
@@ -15,7 +15,7 @@
 import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
-const REST_ROOT = 'https://example.test/wp-json/ffcertificate/v1/recruitment/';
+const REST_ROOT = 'https://example.test/wp-json/ffc/v1/recruitment/';
 const NONCE = 'test-nonce-XYZ';
 const NOTICE_ID = 7;
 
@@ -70,7 +70,7 @@ function mountDom() {
 }
 
 function callRun({ btn, wrap, bar, text, status }, file = new File(['x'], 'a.csv')) {
-	return window.ffcRecruitmentImportBatched.run({
+	return window.FFC.RecruitmentImportBatched.run({
 		noticeId: NOTICE_ID,
 		file,
 		restRoot: REST_ROOT,
@@ -93,14 +93,14 @@ function callRun({ btn, wrap, bar, text, status }, file = new File(['x'], 'a.csv
 	});
 }
 
-describe('ffcRecruitmentImportBatched.run — global registration', () => {
+describe('FFC.RecruitmentImportBatched.run — global registration', () => {
 	it('is exposed on window', () => {
-		expect(window.ffcRecruitmentImportBatched).toBeDefined();
-		expect(typeof window.ffcRecruitmentImportBatched.run).toBe('function');
+		expect(window.FFC.RecruitmentImportBatched).toBeDefined();
+		expect(typeof window.FFC.RecruitmentImportBatched.run).toBe('function');
 	});
 });
 
-describe('ffcRecruitmentImportBatched.run — happy path', () => {
+describe('FFC.RecruitmentImportBatched.run — happy path', () => {
 	it('orchestrates start → validate → batch → commit and reloads on success', async () => {
 		vi.useFakeTimers();
 		const els = mountDom();
@@ -180,7 +180,7 @@ describe('ffcRecruitmentImportBatched.run — happy path', () => {
 		document.body.append(errorList);
 
 		await expect(
-			window.ffcRecruitmentImportBatched.run({
+			window.FFC.RecruitmentImportBatched.run({
 				noticeId: NOTICE_ID,
 				file: new File(['x'], 'a.csv'),
 				restRoot: REST_ROOT,
@@ -236,7 +236,7 @@ describe('ffcRecruitmentImportBatched.run — happy path', () => {
 	});
 });
 
-describe('ffcRecruitmentImportBatched.run — failure handling', () => {
+describe('FFC.RecruitmentImportBatched.run — failure handling', () => {
 	it('aborts the loop and surfaces the WP_Error message when /start rejects', async () => {
 		const els = mountDom();
 
@@ -274,7 +274,7 @@ describe('ffcRecruitmentImportBatched.run — failure handling', () => {
 			}, 400)
 		);
 
-		await expect(window.ffcRecruitmentImportBatched.run({
+		await expect(window.FFC.RecruitmentImportBatched.run({
 			noticeId: NOTICE_ID,
 			file: new File(['x'], 'a.csv'),
 			restRoot: REST_ROOT,
@@ -333,7 +333,7 @@ describe('ffcRecruitmentImportBatched.run — failure handling', () => {
 	});
 });
 
-describe('ffcRecruitmentImportBatched.run — DOM side effects', () => {
+describe('FFC.RecruitmentImportBatched.run — DOM side effects', () => {
 	it('reveals the progress widget synchronously, then hides it on success', async () => {
 		const els = mountDom();
 		// Pre-disable the button the way the inline submit handler does so
@@ -365,7 +365,7 @@ describe('ffcRecruitmentImportBatched.run — DOM side effects', () => {
 	});
 });
 
-describe('ffcRecruitmentImportBatched.run — identity mismatches (#2245)', () => {
+describe('FFC.RecruitmentImportBatched.run — identity mismatches (#2245)', () => {
 	afterEach(() => {
 		delete window.ffcRecruitmentAdmin;
 		delete window.ffcRecruitmentImportIdentity;
@@ -424,7 +424,7 @@ describe('ffcRecruitmentImportBatched.run — identity mismatches (#2245)', () =
 });
 
 
-describe('ffcRecruitmentImportBatched — re-import comparison (#2245)', () => {
+describe('FFC.RecruitmentImportBatched — re-import comparison (#2245)', () => {
 	const DIFF = {
 		code: 'recruitment_reimport_needs_confirmation',
 		message: 'Review',
@@ -450,7 +450,7 @@ describe('ffcRecruitmentImportBatched — re-import comparison (#2245)', () => {
 			.mockReturnValueOnce(jsonResponse(DIFF, 409))
 			.mockReturnValueOnce(jsonResponse({ ok: true, inserted: 1 }));
 
-		await window.ffcRecruitmentImportBatched.run({
+		await window.FFC.RecruitmentImportBatched.run({
 			noticeId: NOTICE_ID, file: new File(['x'], 'a.csv'), restRoot: REST_ROOT, nonce: NONCE,
 			btn: els.btn, status: els.status, progressWrap: els.wrap, progressBar: els.bar, progressText: els.text,
 			errorList: list, strings: { done: 'OK' },
@@ -490,7 +490,7 @@ describe('ffcRecruitmentImportBatched — re-import comparison (#2245)', () => {
 			.mockResolvedValueOnce({ status: 409, body: DIFF })
 			.mockResolvedValueOnce({ status: 200, body: { success: true } });
 
-		const out = await window.ffcRecruitmentImportBatched.sendWithIdentityAck(send, null);
+		const out = await window.FFC.RecruitmentImportBatched.sendWithIdentityAck(send, null);
 
 		expect(out.status).toBe(200);
 		expect(send.mock.calls).toEqual([[false, false], [true, false], [true, true]]);
@@ -500,7 +500,7 @@ describe('ffcRecruitmentImportBatched — re-import comparison (#2245)', () => {
 		window.ffcRecruitmentAdmin = { openConfirmModal: (cfg, onConfirm, onCancel) => onCancel() };
 		const send = vi.fn().mockResolvedValueOnce({ status: 409, body: DIFF });
 
-		expect(await window.ffcRecruitmentImportBatched.sendWithIdentityAck(send, null)).toBeNull();
+		expect(await window.FFC.RecruitmentImportBatched.sendWithIdentityAck(send, null)).toBeNull();
 		expect(send).toHaveBeenCalledTimes(1);
 	});
 });
@@ -522,7 +522,7 @@ describe('confirm fallbacks without the recruitment modal (#2535)', () => {
 		const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
 		window.FFC.confirmDialog = vi.fn(() => Promise.resolve(true));
 
-		await expect(window.ffcRecruitmentImportBatched.confirmIdentity(['Line 2: name differs'], null)).resolves.toBe(true);
+		await expect(window.FFC.RecruitmentImportBatched.confirmIdentity(['Line 2: name differs'], null)).resolves.toBe(true);
 
 		expect(confirmSpy).not.toHaveBeenCalled();
 		expect(window.FFC.confirmDialog.mock.calls[0][0]).toMatchObject({
@@ -536,9 +536,9 @@ describe('confirm fallbacks without the recruitment modal (#2535)', () => {
 	it('answers no to the replace question when the dialog is declined or missing', async () => {
 		delete window.ffcRecruitmentAdmin;
 		window.FFC.confirmDialog = vi.fn(() => Promise.resolve(false));
-		await expect(window.ffcRecruitmentImportBatched.confirmDiff({ diff_summary: ['3 removed'] }, null)).resolves.toBe(false);
+		await expect(window.FFC.RecruitmentImportBatched.confirmDiff({ diff_summary: ['3 removed'] }, null)).resolves.toBe(false);
 
 		window.FFC.confirmDialog = undefined;
-		await expect(window.ffcRecruitmentImportBatched.confirmDiff({ diff_summary: ['3 removed'] }, null)).resolves.toBe(false);
+		await expect(window.FFC.RecruitmentImportBatched.confirmDiff({ diff_summary: ['3 removed'] }, null)).resolves.toBe(false);
 	});
 });

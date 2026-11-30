@@ -16,9 +16,6 @@
 
 (function($) {
     'use strict';
-    // window.ffcUtils is published once, by ffc-frontend-helpers.js, with
-    // both the legacy and the Masks names (#2344); overwriting it here with
-    // the namespace dropped the validators and the UI helpers.
 
     /**
      * 6.6.4 follow-up (#361 Sprint 1) — browser-environment diagnostic
@@ -39,8 +36,8 @@
      * Default OFF. Toggle in Settings → Debug → Browser environment.
      */
     function ffcLogBrowserEnvDiagnostics() {
-        if (typeof window.ffc_ajax === 'undefined'
-            || !window.ffc_ajax.debug_browser_env) {
+        if (typeof window.ffcAjax === 'undefined'
+            || !window.ffcAjax.debug_browser_env) {
             return;
         }
 
@@ -219,23 +216,30 @@
     }
 
     /**
-     * Start checking the signed payload of the QR code that opened the page,
-     * or return null when it carries none (#2639).
+     * Start checking the signed payload of the QR code that opened the page
+     * (#2639), or return null when the verifier is not loaded.
      *
-     * @return {Promise|null}
+     * The check always runs: a page opened without a payload verifies an
+     * empty one, which comes back malformed without touching the keys, and
+     * only the notice is skipped for it (#3068). Nothing the address carries
+     * decides whether the verification runs.
+     *
+     * @return {Promise<{present: boolean, result: object}>|null}
      */
     function startSignedCheck() {
-        if (!window.FFCSignedQr || !window.ffcSignedQr) {
+        if (!(window.FFC && window.FFC.SignedQr) || !window.ffcSignedQr) {
             return null;
         }
-        var signed = window.FFCSignedQr.signedFrom(window.location.hash);
-        return signed ? window.FFCSignedQr.verify(signed, window.ffcSignedQr.keys) : null;
+        var signed = window.FFC.SignedQr.signedFrom(window.location.hash);
+        return window.FFC.SignedQr.verify(signed, window.ffcSignedQr.keys).then(function (result) {
+            return { present: signed !== '', result: result };
+        });
     }
 
     /**
      * Put the signed QR code's result at the top of the verification result.
      *
-     * @param {Promise|null} check From startSignedCheck().
+     * @param {Promise<{present: boolean, result: object}>|null} check From startSignedCheck().
      * @param {jQuery} $container Verification container.
      * @param {string} currentHash The record hash the site holds now; '' when unknown.
      */
@@ -243,8 +247,12 @@
         if (!check) {
             return;
         }
-        check.then(function (result) {
-            var d = window.FFCSignedQr.describe(result, window.ffcSignedQr.strings, currentHash || '', window.ffcSignedQr.dates);
+        check.then(function (outcome) {
+            // A page opened without a signed payload has nothing to show.
+            if (!outcome.present) {
+                return;
+            }
+            var d = window.FFC.SignedQr.describe(outcome.result, window.ffcSignedQr.strings, currentHash || '', window.ffcSignedQr.dates);
             $container.find('[data-ffc-notice="signed-qr"]').remove();
             $container.prepend(FFC.notice(d.tone, d.icon, d.lines, d.title, { role: 'note', hook: 'signed-qr' }));
         });
@@ -275,22 +283,22 @@
         
         // Fallback: Legacy format
         var html = '<div class="ffc-verification-success">';
-        html += '<h3>' + (ffc_ajax.strings.certificateValid || 'Document Valid!') + '</h3>';
+        html += '<h3>' + (ffcAjax.strings.certificateValid || 'Document Valid!') + '</h3>';
         
         if (data.html_preview) {
             html += '<div class="ffc-certificate-preview">' + data.html_preview + '</div>';
         }
         
         if (data.form_title) {
-            html += '<p><strong>' + (ffc_ajax.strings.formTitle || 'Form') + ':</strong> ' + data.form_title + '</p>';
+            html += '<p><strong>' + (ffcAjax.strings.formTitle || 'Form') + ':</strong> ' + data.form_title + '</p>';
         }
         
         if (data.auth_code) {
-            html += '<p><strong>' + (ffc_ajax.strings.authCode || 'Auth Code') + ':</strong> ' + data.auth_code + '</p>';
+            html += '<p><strong>' + (ffcAjax.strings.authCode || 'Auth Code') + ':</strong> ' + data.auth_code + '</p>';
         }
         
         if (data.submission_date) {
-            html += '<p><strong>' + (ffc_ajax.strings.issueDate || 'Issue Date') + ':</strong> ' + data.submission_date + '</p>';
+            html += '<p><strong>' + (ffcAjax.strings.issueDate || 'Issue Date') + ':</strong> ' + data.submission_date + '</p>';
         }
         
         if (data.template || data.pdf_data) {
@@ -303,7 +311,7 @@
             
             // `ffc-download-pdf-btn` is the hook the click handler reads (#1880).
             html += FFC.buttonHtml({
-                label: ffc_ajax.strings.downloadPDF || 'Download PDF',
+                label: ffcAjax.strings.downloadPDF || 'Download PDF',
                 category: 'primary',
                 icon: 'download',
                 className: 'ffc-download-pdf-btn',
@@ -324,7 +332,7 @@
      * markup here is just structural.
      */
     function showVerificationError(message, $container) {
-        var s = (ffc_ajax && ffc_ajax.strings) || {};
+        var s = (ffcAjax && ffcAjax.strings) || {};
         // `.ffc-verification-error` kept as secondary class so the
         // 4 pre-6.7.4 `frontend-extra.test.js` cases that query it
         // (and any 3rd-party CSS hooking it) keep working.
@@ -377,7 +385,7 @@
         var authCode = ($authCode.val() || '').trim();
 
         if (!authCode) {
-            showAccessibleAlert(ffc_ajax.strings.enterCode || 'Please enter the code', $form);
+            showAccessibleAlert(ffcAjax.strings.enterCode || 'Please enter the code', $form);
             return;
         }
 
@@ -409,7 +417,7 @@
             })
             .catch(function (err) {
                 if (!(err && err.fromServer)) {
-                    showAccessibleAlert(ffc_ajax.strings.connectionError || 'Connection error', $form);
+                    showAccessibleAlert(ffcAjax.strings.connectionError || 'Connection error', $form);
                     return;
                 }
                 // Refresh captcha if the server signalled it.
@@ -417,7 +425,7 @@
                     FFC.Frontend.UI.refreshCaptcha($form, err.data);
                 }
                 // Show error inline without destroying the form.
-                var errorMsg = err.message || (ffc_ajax.strings.error || 'Error');
+                var errorMsg = err.message || (ffcAjax.strings.error || 'Error');
                 var notice = FFC.notice('danger', 'error', errorMsg, '', { role: 'alert', hook: 'verify-error' });
                 var $previous = $form.find('[data-ffc-notice="verify-error"]');
                 if ($previous.length) {
@@ -460,7 +468,7 @@
         // background image is fetched from the server. Failing fast with a
         // clear message beats html2canvas rendering a half-broken canvas.
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-            showAccessibleAlert(ffc_ajax.strings.offlineMessage || 'You appear to be offline. Reconnect to the internet and try again.', $(this).parent());
+            showAccessibleAlert(ffcAjax.strings.offlineMessage || 'You appear to be offline. Reconnect to the internet and try again.', $(this).parent());
             return;
         }
         try {
@@ -468,15 +476,15 @@
             var filename = pdfData.filename || 'certificate.pdf';
 
             // ✅ Uses shared PDF generator module
-            if (typeof window.ffcGeneratePDF === 'function') {
-                window.ffcGeneratePDF(pdfData, filename);
+            if ((window.FFC && window.FFC.PdfGenerator && typeof window.FFC.PdfGenerator.generatePDF === 'function')) {
+                window.FFC.PdfGenerator.generatePDF(pdfData, filename);
             } else {
                 console.error('[FFC] PDF generator not loaded');
-                showAccessibleAlert(ffc_ajax.strings.pdfLibrariesFailed || 'PDF generation not available', $(this).parent());
+                showAccessibleAlert(ffcAjax.strings.pdfLibrariesFailed || 'PDF generation not available', $(this).parent());
             }
         } catch (e) {
             console.error('[FFC] Error parsing PDF data:', e);
-            showAccessibleAlert(ffc_ajax.strings.error || 'Error occurred', $(this).parent());
+            showAccessibleAlert(ffcAjax.strings.error || 'Error occurred', $(this).parent());
         }
     });
 
@@ -512,8 +520,8 @@
             originalLabel = $btn.text();
             $btn.data('ffc-original-label', originalLabel);
         }
-        var copiedLabel = (ffc_ajax.strings && ffc_ajax.strings.copied) || 'Copied!';
-        var failedLabel = (ffc_ajax.strings && ffc_ajax.strings.copyFailed) || 'Could not copy';
+        var copiedLabel = (ffcAjax.strings && ffcAjax.strings.copied) || 'Copied!';
+        var failedLabel = (ffcAjax.strings && ffcAjax.strings.copyFailed) || 'Could not copy';
 
         var showFeedback = function (ok) {
             $btn.text(ok ? copiedLabel : failedLabel);
@@ -580,27 +588,27 @@
             // way to act on that. Telling them "you appear to be offline"
             // points at the actual fix.
             if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-                showAccessibleAlert(ffc_ajax.strings.offlineMessage || 'You appear to be offline. Reconnect to the internet and try again.', $form);
+                showAccessibleAlert(ffcAjax.strings.offlineMessage || 'You appear to be offline. Reconnect to the internet and try again.', $form);
                 return;
             }
 
             if (!isValid) {
-                showAccessibleAlert(ffc_ajax.strings.fillRequired || 'Please fill all required fields', $form);
+                showAccessibleAlert(ffcAjax.strings.fillRequired || 'Please fill all required fields', $form);
                 // Focus the first invalid field
                 $form.find('.is-invalid').first().focus();
                 return;
             }
             
             // Disable submit button
-            $submitBtn.prop('disabled', true).text(ffc_ajax.strings.processing || 'Processing...');
+            $submitBtn.prop('disabled', true).text(ffcAjax.strings.processing || 'Processing...');
             
             // Prepare form data (FFC.request appends action + nonce).
             var formData = $form.serialize();
 
             // The GPS reading goes with the submission: the server decides
             // the area by it (#2040).
-            var geoFields = window.FFCGeofence && typeof window.FFCGeofence.submissionFields === 'function'
-                ? window.FFCGeofence.submissionFields($form)
+            var geoFields = window.FFC && window.FFC.Geofence && typeof window.FFC.Geofence.submissionFields === 'function'
+                ? window.FFC.Geofence.submissionFields($form)
                 : Promise.resolve('');
 
             geoFields
@@ -609,14 +617,15 @@
                 })
                 .then(function (data) {
                     if (!data) {
-                        FFC.Frontend.UI.showFormError($form, ffc_ajax.strings.error || 'Error occurred');
+                        FFC.Frontend.UI.showFormError($form, ffcAjax.strings.error || 'Error occurred');
                         $submitBtn.prop('disabled', false).text(originalBtnText);
                         return;
                     }
                     // The quiz's "stay on this page" notice sits above the
                     // title, outside the form the response replaces; it is
-                    // done once the attempt is in (#1842).
-                    $form.closest('.ffc-form-wrapper').find('[data-ffc-notice="quiz-leave"]').remove();
+                    // done once the attempt is in (#1842), as is the
+                    // sign-up note above an on-site sign-up (#2968).
+                    $form.closest('.ffc-form-wrapper').find('[data-ffc-notice="quiz-leave"], [data-ffc-notice="terminal-join"]').remove();
                     if (data.html && (data.notice || (data.quiz && data.quiz.pending))) {
                         // An attempt a person has still to grade (#1732), or
                         // a reprint whose link went by e-mail (#2241), is
@@ -649,10 +658,10 @@
                         FFC.Frontend.UI.showFormSuccess($form, '');
                     }
                     // Auto-download PDF if available
-                    if (data.pdf_data && typeof window.ffcGeneratePDF === 'function') {
+                    if (data.pdf_data && (window.FFC && window.FFC.PdfGenerator && typeof window.FFC.PdfGenerator.generatePDF === 'function')) {
                         setTimeout(function () {
                             var filename = data.pdf_data.filename || 'certificate.pdf';
-                            window.ffcGeneratePDF(data.pdf_data, filename);
+                            window.FFC.PdfGenerator.generatePDF(data.pdf_data, filename);
                         }, 500);
                     }
                 })
@@ -674,18 +683,18 @@
                     // not `fromServer`; without the countdown it still reads
                     // as the server's refusal, not a connection error.
                     if (err && err.data && err.data.rate_limit) {
-                        FFC.Frontend.UI.showFormError($form, err.data.message || ffc_ajax.strings.error || 'Error occurred');
+                        FFC.Frontend.UI.showFormError($form, err.data.message || ffcAjax.strings.error || 'Error occurred');
                         $submitBtn.prop('disabled', false).text(originalBtnText);
                         return;
                     }
                     if (err && err.fromServer) {
-                        FFC.Frontend.UI.showFormError($form, err.message || ffc_ajax.strings.error || 'Error occurred');
+                        FFC.Frontend.UI.showFormError($form, err.message || ffcAjax.strings.error || 'Error occurred');
                         markQuizResults($form, err.data && err.data.quiz ? err.data.quiz.results : null);
                         if (err.data && err.data.refresh_captcha) {
                             FFC.Frontend.UI.refreshCaptcha($form, err.data);
                         }
                     } else {
-                        showAccessibleAlert(ffc_ajax.strings.connectionError || 'Connection error', $form);
+                        showAccessibleAlert(ffcAjax.strings.connectionError || 'Connection error', $form);
                     }
                     $submitBtn.prop('disabled', false).text(originalBtnText);
                 });
@@ -705,7 +714,7 @@
         if (!results || !results.fields) {
             return;
         }
-        var strings = (typeof ffc_ajax !== 'undefined' && ffc_ajax.strings) ? ffc_ajax.strings : {};
+        var strings = (typeof ffcAjax !== 'undefined' && ffcAjax.strings) ? ffcAjax.strings : {};
         Object.keys(results.fields).forEach(function(name) {
             var $input = $form.find('[name="' + name + '"], [name="' + name + '[]"]').first();
             var $field = $input.closest('.ffc-form-field');
@@ -816,7 +825,7 @@
      * need them (#2241).
      */
     function loadPdfLibrariesOnDemand() {
-        var generator = window.ffcPdfGenerator;
+        var generator = (window.FFC || {}).PdfGenerator;
         if (!generator || typeof generator.load !== 'function') {
             return;
         }
@@ -877,8 +886,8 @@
         // helper and the PDF generator, which fetches its libraries itself.
         if (window.FFC && FFC.Preflight
             && typeof FFC.request === 'function'
-            && typeof window.ffcGeneratePDF === 'function'
-            && window.ffcPdfGenerator && typeof window.ffcPdfGenerator.load === 'function') {
+            && FFC.PdfGenerator && typeof FFC.PdfGenerator.generatePDF === 'function'
+            && typeof FFC.PdfGenerator.load === 'function') {
             FFC.Preflight.ready('frontend');
         }
     });

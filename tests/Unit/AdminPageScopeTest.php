@@ -86,10 +86,13 @@ class AdminPageScopeTest extends TestCase {
 	private const SCREENS = array(
 		'ffc-page-certificates-dashboard' => 'ffc-certificates-dashboard',
 		'ffc-page-certificate-signers'    => 'ffc-certificate-signers',
+		'ffc-page-certificate-readings'   => 'ffc-certificate-readings',
 		'ffc-page-submissions'            => 'ffc-submissions',
 		'ffc-page-settings'               => 'ffc-settings',
 		'ffc-page-scheduling-audiences'   => 'ffc-scheduling-audiences',
 		'ffc-page-scheduling-bookings'    => 'ffc-scheduling-bookings',
+		'ffc-page-scheduling-presence'    => 'ffc-scheduling-presence',
+		'ffc-page-scheduling-terminals'   => 'ffc-scheduling-terminals',
 		'ffc-page-scheduling-attendance'  => 'ffc-scheduling-attendance',
 		'ffc-page-scheduling-calendars'   => 'ffc-scheduling-calendars',
 		// The parent menu `ffc-scheduling` and the submenu `ffc-scheduling-dashboard`

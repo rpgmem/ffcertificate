@@ -13,7 +13,7 @@
  * No dependency (not jQuery, not ffc-core): the standalone verifier inlines
  * this file as it is.
  *
- * Exposes window.FFCSignedQr.
+ * Exposes window.FFC.SignedQr.
  */
 (function (root) {
     'use strict';
@@ -256,7 +256,8 @@
         return { tone: 'danger', icon: 'warning', title: s.invalid, lines: [s.invalidText] };
     }
 
-    root.FFCSignedQr = {
+    root.FFC = root.FFC || {};
+    root.FFC.SignedQr = {
         split: split,
         fieldsOf: fieldsOf,
         signedFrom: signedFrom,

@@ -139,7 +139,7 @@ class FormRestController {
 		// integrators that want to build a custom form UI without holding
 		// `ffc_view_forms_api`. The trim is enforced inside the handler
 		// (see get_form_schema()) and is filterable via
-		// `ffcertificate_rest_form_schema` so projects can add or remove
+		// `ffc_rest_form_schema` so projects can add or remove
 		// keys without having to fork the controller. See issue #139.
 		register_rest_route(
 			$this->namespace,
@@ -293,10 +293,7 @@ class FormRestController {
 					'id'           => $form->ID,
 					'title'        => $form->post_title,
 					'status'       => $form->post_status,
-					// @removal 6.46.0 -- `date` / `modified` as site-local DATETIMEs with no offset; the `_iso` pair replaces them (#2342).
-					'date'         => $form->post_date,
 					'date_iso'     => \FreeFormCertificate\Core\DateFormatter::iso8601( $form->post_date ),
-					'modified'     => $form->post_modified,
 					'modified_iso' => \FreeFormCertificate\Core\DateFormatter::iso8601( $form->post_modified ),
 					'link'         => get_permalink( $form->ID ),
 				);
@@ -401,10 +398,7 @@ class FormRestController {
 				'id'           => $form->ID,
 				'title'        => $form->post_title,
 				'status'       => $form->post_status,
-				// @removal 6.46.0 -- `date` / `modified` as site-local DATETIMEs with no offset; the `_iso` pair replaces them (#2342).
-				'date'         => $form->post_date,
 				'date_iso'     => \FreeFormCertificate\Core\DateFormatter::iso8601( $form->post_date ),
-				'modified'     => $form->post_modified,
 				'modified_iso' => \FreeFormCertificate\Core\DateFormatter::iso8601( $form->post_modified ),
 				'link'         => get_permalink( $form->ID ),
 			);
@@ -431,7 +425,7 @@ class FormRestController {
 	 *
 	 * This is cheaper than /forms/{id}: it does not include the
 	 * background image, full config blob, or post dates. Integrators
-	 * can filter the payload via `ffcertificate_rest_form_schema`.
+	 * can filter the payload via `ffc_rest_form_schema`.
 	 *
 	 * @since 5.4.0
 	 * @param \WP_REST_Request $request REST request.
@@ -503,7 +497,7 @@ class FormRestController {
 			 * @param int                  $form_id Form post ID.
 			 * @param \WP_Post             $form    Form post object.
 			 */
-			$schema = (array) apply_filters( 'ffcertificate_rest_form_schema', $schema, $form_id, $form );
+			$schema = (array) apply_filters( 'ffc_rest_form_schema', $schema, $form_id, $form );
 
 			return rest_ensure_response( $schema );
 

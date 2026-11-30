@@ -18,7 +18,7 @@ use FreeFormCertificate\Recruitment\RecruitmentAdjutancyWriter;
  * @covers \FreeFormCertificate\Recruitment\RecruitmentAdjutancyReader
  * @covers \FreeFormCertificate\Recruitment\RecruitmentAdjutancyWriter
  */
-class RecruitmentRecruitmentAdjutancyRepositoryTest extends TestCase {
+class RecruitmentAdjutancyRepositoryTest extends TestCase {
 
 	use MockeryPHPUnitIntegration;
 

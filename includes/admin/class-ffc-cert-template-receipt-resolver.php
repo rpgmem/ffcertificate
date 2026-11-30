@@ -6,7 +6,7 @@
  * (#945): when a comprovante PDF is generated, this listener supplies the
  * admin-selected pool template for the calendar's scheduling mode (Regular or
  * Custom), chosen globally in Self-scheduling settings. It hooks the renderer's
- * `ffcertificate_appointment_receipt_template_html` filter, so the Generators
+ * `ffc_appointment_receipt_template_html` filter, so the Generators
  * layer stays decoupled from the pool (no cross-module reference) and simply
  * falls back to the shipped default file when nothing is configured.
  *
@@ -42,7 +42,7 @@ class CertTemplateReceiptResolver {
 	 * @return void
 	 */
 	public function register(): void {
-		add_filter( 'ffcertificate_appointment_receipt_template_html', array( $this, 'resolve' ), 10, 2 );
+		add_filter( 'ffc_appointment_receipt_template_html', array( $this, 'resolve' ), 10, 2 );
 	}
 
 	/**

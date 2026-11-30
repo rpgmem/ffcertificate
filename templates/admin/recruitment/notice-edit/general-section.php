@@ -60,7 +60,7 @@ $preview_state   = array_merge( $preview_default, $decoded );
 $preview_checked = ! empty( $preview_state['preview_reason'] );
 
 echo '<tr><th>' . esc_html__( 'Preliminary reasons', 'ffcertificate' ) . '</th><td>';
-\FreeFormCertificate\Admin\AdminUI::render_toggle(
+\FreeFormCertificate\Core\AdminUI::render_toggle(
 	array(
 		'name'    => 'public_columns[preview_reason]',
 		'id'      => 'ffc-notice-pcc-preview_reason',
@@ -73,7 +73,7 @@ echo '<p class="description">' . esc_html__( 'When on, the public shortcode will
 echo '</td></tr>';
 
 echo '</tbody></table>';
-\FreeFormCertificate\Admin\AdminUI::render_save_button( __( 'Save general', 'ffcertificate' ), array( 'value' => __( 'Save general', 'ffcertificate' ) ) );
+\FreeFormCertificate\Core\AdminUI::render_save_button( __( 'Save general', 'ffcertificate' ), array( 'value' => __( 'Save general', 'ffcertificate' ) ) );
 echo '</form>';
 
 echo '</div>';

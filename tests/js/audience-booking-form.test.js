@@ -3,7 +3,7 @@
 // selected-users chips, form validation, form-data extraction, the
 // conflict check (hard / soft-audience / soft-user / none / error) and
 // the create-booking flow. Drives the methods registered on
-// window.FFCAudience by the module.
+// window.FFC.Audience by the module.
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 import { bookingModalHtml, audienceRow } from './booking-modal-fixture.js';
@@ -41,13 +41,13 @@ beforeAll(() => {
 			wholeDaysNote: 'Whole days.',
 		},
 	};
-	window.ffc_ajax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
+	window.ffcAjax = { ajax_url: '/wp-admin/admin-ajax.php', nonce: 'n', strings: {} };
 	loadScript('assets/js/ffc-core.js');
 	loadScript('assets/js/ffc-audience.js');
 	// The form reads the space rules the calendar module registers (#1859).
 	loadScript('assets/js/ffc-audience-calendar.js');
 	loadScript('assets/js/ffc-audience-booking-form.js');
-	api = window.FFCAudience;
+	api = window.FFC.Audience;
 });
 
 // What a result says, where an alert() used to (#2534): the message of each
