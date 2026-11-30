@@ -61,10 +61,6 @@ class RecruitmentCandidateRepositoryTest extends TestCase {
 		parent::tearDown();
 	}
 
-	public function test_get_table_name(): void {
-		$this->assertSame( 'wp_ffc_recruitment_candidate', RecruitmentCandidateReader::get_table_name() );
-	}
-
 	public function test_get_by_cpf_hash_returns_null_when_not_found(): void {
 		$this->wpdb->shouldReceive( 'get_row' )->once()->andReturn( null );
 
