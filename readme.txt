@@ -228,6 +228,7 @@ The images live in the repository's `docs/screenshots/` folder and are shown in 
 17. Terminals: the paired tablets, their events and their state
 18. Presence devices: the enrolled phones and the requests that need a look
 19. The presence code in the app, with Site PWA
+20. The certificates in the app, with the newest one open
 
 == Shortcodes ==
 

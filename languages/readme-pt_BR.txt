@@ -220,6 +220,7 @@ As imagens ficam na pasta `docs/screenshots/` do repositório e aparecem no READ
 17. Terminais: os tablets pareados, seus eventos e seu estado
 18. Aparelhos de presença: os celulares cadastrados e os pedidos que precisam de atenção
 19. O código de presença no aplicativo, com o Site PWA
+20. Os certificados no aplicativo, com o mais recente aberto
 
 == Shortcodes ==
 

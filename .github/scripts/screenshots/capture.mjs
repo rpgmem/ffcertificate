@@ -194,8 +194,10 @@ if ( phone.url().includes( '/app/' ) ) {
 	await phone.locator( 'main button.ffc-btn-primary' ).first().click();
 	await phone.waitForTimeout( 4000 );
 	await shot( phone, '19-app-presence' );
+	await open( phone, `${ base }/app/s/certificates/` );
+	await shot( phone, '20-app-certificates' );
 } else {
-	console.log( '19-app-presence skipped: Site PWA is not active' );
+	console.log( '19-app-presence and 20-app-certificates skipped: Site PWA is not active' );
 }
 
 await browser.close();

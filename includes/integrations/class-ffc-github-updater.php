@@ -107,6 +107,7 @@ class GithubUpdater {
 		'17-terminals.png',
 		'18-presence-devices.png',
 		'19-app-presence.png',
+		'20-app-certificates.png',
 	);
 
 	/**
