@@ -348,6 +348,62 @@ class AbstractRepositoryTest extends TestCase {
 		$this->assertTrue( $this->repo->rollback() );
 	}
 
+	// The cases below were pinned only through FormRepositoryTest and
+	// AppointmentRepositoryTest, which run this same inherited code; they
+	// live here now, beside the class that owns it (#3057).
+
+	public function test_count_with_no_conditions_has_no_where_clause(): void {
+		$captured_sql = '';
+		$this->wpdb->shouldReceive( 'prepare' )->andReturnUsing(
+			function () use ( &$captured_sql ) {
+				$captured_sql = func_get_args()[0];
+				return $captured_sql;
+			}
+		);
+		$this->wpdb->shouldReceive( 'get_var' )->once()->andReturn( '10' );
+
+		$this->assertSame( 10, $this->repo->count() );
+		$this->assertStringContainsString( 'SELECT COUNT(*)', $captured_sql );
+		$this->assertStringNotContainsString( 'WHERE', $captured_sql );
+	}
+
+	public function test_find_all_with_a_limit_adds_limit_and_offset(): void {
+		$captured_sql = '';
+		$this->wpdb->shouldReceive( 'prepare' )->andReturnUsing(
+			function () use ( &$captured_sql ) {
+				$captured_sql = func_get_args()[0];
+				return $captured_sql;
+			}
+		);
+		$this->wpdb->shouldReceive( 'get_results' )->once()->andReturn( array() );
+
+		$this->repo->findAll( array(), 'id', 'DESC', 10, 5 );
+
+		$this->assertStringContainsString( 'LIMIT', $captured_sql );
+		$this->assertStringContainsString( 'OFFSET', $captured_sql );
+	}
+
+	public function test_delete_returns_false_when_the_database_refuses(): void {
+		$this->wpdb->shouldReceive( 'delete' )->once()->andReturn( false );
+
+		$this->assertFalse( $this->repo->delete( 1 ) );
+	}
+
+	public function test_delete_returns_zero_when_no_row_matches(): void {
+		$this->wpdb->shouldReceive( 'delete' )->once()->andReturn( 0 );
+
+		$this->assertSame( 0, $this->repo->delete( 999 ) );
+	}
+
+	public function test_begin_transaction_returns_false_when_refused(): void {
+		$this->wpdb->shouldReceive( 'query' )
+			->with( 'START TRANSACTION' )
+			->once()
+			->andReturn( false );
+
+		$this->assertFalse( $this->repo->begin_transaction() );
+	}
+
 	// ------------------------------------------------------------------
 	// Table name and cache group
 	// ------------------------------------------------------------------

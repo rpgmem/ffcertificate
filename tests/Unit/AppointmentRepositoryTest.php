@@ -219,20 +219,6 @@ class AppointmentRepositoryTest extends TestCase {
 		$this->assertCount(2, $result);
 	}
 
-	public function test_find_all_with_limit_includes_limit_clause(): void {
-		$captured_sql = '';
-		$this->wpdb->shouldReceive('prepare')->andReturnUsing(function() use (&$captured_sql) {
-			$captured_sql = func_get_args()[0];
-			return $captured_sql;
-		});
-		$this->wpdb->shouldReceive('get_results')->once()->andReturn([]);
-
-		$this->repo->findAll([], 'id', 'DESC', 10, 5);
-
-		$this->assertStringContainsString('LIMIT', $captured_sql);
-		$this->assertStringContainsString('OFFSET', $captured_sql);
-	}
-
 	/**
 	 * Every column the Appointments list sorts by must survive the ORDER BY
 	 * allowlist; a rejected one silently becomes an `id` sort (#1770).
@@ -306,21 +292,6 @@ class AppointmentRepositoryTest extends TestCase {
 		$this->assertSame(42, $result);
 	}
 
-	public function test_count_with_no_conditions(): void {
-		$captured_sql = '';
-		$this->wpdb->shouldReceive('prepare')->andReturnUsing(function() use (&$captured_sql) {
-			$captured_sql = func_get_args()[0];
-			return $captured_sql;
-		});
-		$this->wpdb->shouldReceive('get_var')->once()->andReturn('10');
-
-		$result = $this->repo->count();
-
-		$this->assertSame(10, $result);
-		$this->assertStringContainsString('SELECT COUNT(*)', $captured_sql);
-		$this->assertStringNotContainsString('WHERE', $captured_sql);
-	}
-
 	// ==================================================================
 	// insert (inherited from AbstractRepository)
 	// ==================================================================
@@ -368,74 +339,6 @@ class AppointmentRepositoryTest extends TestCase {
 		$result = $this->repo->update(1, ['status' => 'confirmed']);
 
 		$this->assertFalse($result);
-	}
-
-	// ==================================================================
-	// delete (inherited from AbstractRepository)
-	// ==================================================================
-
-	public function test_delete_returns_affected_rows(): void {
-		$this->wpdb->shouldReceive('delete')->once()->andReturn(1);
-
-		$result = $this->repo->delete(1);
-
-		$this->assertSame(1, $result);
-	}
-
-	public function test_delete_returns_false_on_error(): void {
-		$this->wpdb->shouldReceive('delete')->once()->andReturn(false);
-
-		$result = $this->repo->delete(1);
-
-		$this->assertFalse($result);
-	}
-
-	public function test_delete_returns_zero_when_row_not_found(): void {
-		$this->wpdb->shouldReceive('delete')->once()->andReturn(0);
-
-		$result = $this->repo->delete(999);
-
-		$this->assertSame(0, $result);
-	}
-
-	// ==================================================================
-	// Transaction methods (inherited from AbstractRepository)
-	// ==================================================================
-
-	public function test_begin_transaction_returns_true_on_success(): void {
-		$this->wpdb->shouldReceive('query')
-			->with('START TRANSACTION')
-			->once()
-			->andReturn(true);
-
-		$this->assertTrue($this->repo->begin_transaction());
-	}
-
-	public function test_begin_transaction_returns_false_on_failure(): void {
-		$this->wpdb->shouldReceive('query')
-			->with('START TRANSACTION')
-			->once()
-			->andReturn(false);
-
-		$this->assertFalse($this->repo->begin_transaction());
-	}
-
-	public function test_commit_returns_true_on_success(): void {
-		$this->wpdb->shouldReceive('query')
-			->with('COMMIT')
-			->once()
-			->andReturn(true);
-
-		$this->assertTrue($this->repo->commit());
-	}
-
-	public function test_rollback_returns_true_on_success(): void {
-		$this->wpdb->shouldReceive('query')
-			->with('ROLLBACK')
-			->once()
-			->andReturn(true);
-
-		$this->assertTrue($this->repo->rollback());
 	}
 
 	// ==================================================================
