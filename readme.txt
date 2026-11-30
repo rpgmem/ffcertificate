@@ -223,6 +223,11 @@ The images live in the repository's `docs/screenshots/` folder and are shown in 
 12. Short URLs with click counts
 13. Dark mode
 14. The user's own dashboard
+15. Event attendance: who is present today, and by which path
+16. The check-in terminal at the entrance, ready to read a presence code
+17. Terminals: the paired tablets, their events and their state
+18. Presence devices: the enrolled phones and the requests that need a look
+19. The presence code in the app, with Site PWA
 
 == Shortcodes ==
 

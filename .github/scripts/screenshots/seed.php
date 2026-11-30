@@ -348,6 +348,66 @@ for ( $d = 0, $e = 0; $d < 28; $d += 2 ) {
 $pages['Room calendar'] = '[ffc_audience schedule_id="' . $schedule . '"]';
 
 // -----------------------------------------------------------------------------
+// Event attendance: today's workshop with its check-in open, part of the
+// audience already checked in, and the phones enrolled for presence.
+// -----------------------------------------------------------------------------
+use FreeFormCertificate\Audience\AudienceAttendanceWriter;
+use FreeFormCertificate\Audience\AudienceCheckinWindowWriter;
+use FreeFormCertificate\Audience\AudiencePresenceWriter;
+
+$site_now  = new DateTimeImmutable( 'now', wp_timezone() );
+$today     = $site_now->format( 'Y-m-d' );
+$workshop  = AudienceBookingWriter::create(
+	array(
+		'environment_id' => $rooms[0],
+		'booking_date'   => $today,
+		'start_time'     => $site_now->modify( '-30 minutes' )->format( 'H:00:00' ),
+		// Never past midnight: an event ends on the day it starts.
+		'end_time'       => $site_now->modify( '+3 hours' )->format( 'Y-m-d' ) === $today ? $site_now->modify( '+3 hours' )->format( 'H:00:00' ) : '23:59:00',
+		'description'    => 'Digital literacy workshop',
+	)
+);
+AudienceBookingWriter::set_booking_audiences( (int) $workshop, array( (int) $teachers, (int) $staff ) );
+AudienceBookingWriter::set_checkin_settings(
+	(int) $workshop,
+	array(
+		'checkin_open'     => true,
+		'checkin_qr'       => true,
+		'checkin_terminal' => true,
+		'checkin_join'     => false,
+	),
+	30,
+	30
+);
+$now = time();
+$booking = \FreeFormCertificate\Audience\AudienceBookingReader::get_by_id( (int) $workshop );
+AudienceCheckinWindowWriter::open( (int) $workshop, $today, 60, AudienceCheckinWindowWriter::auto_close_at( $booking, $today ), 1, $now - 25 * MINUTE_IN_SECONDS );
+$methods = array( AudienceAttendanceWriter::METHOD_TERMINAL, AudienceAttendanceWriter::METHOD_TERMINAL, AudienceAttendanceWriter::METHOD_QR, AudienceAttendanceWriter::METHOD_MANUAL );
+// The participant has not checked in yet, so the app shows its code.
+foreach ( array_slice( $ids, 1, 11 ) as $i => $uid ) {
+	AudienceAttendanceWriter::record( (int) $workshop, $uid, $today, $methods[ $i % 4 ], AudienceAttendanceWriter::METHOD_MANUAL === $methods[ $i % 4 ] ? 1 : null, $now - ( 20 - $i ) * MINUTE_IN_SECONDS );
+}
+
+/**
+ * A P-256 public point in base64url, the shape a phone enrols with.
+ */
+function ffc_demo_public_key(): string {
+	$key = openssl_pkey_new( array( 'private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1' ) );
+	$ec  = openssl_pkey_get_details( $key )['ec'];
+	return rtrim( strtr( base64_encode( "\x04" . $ec['x'] . $ec['y'] ), '+/', '-_' ), '=' );
+}
+$phones = array( array( 'Android', 'Chrome' ), array( 'iOS', 'Safari' ), array( 'Android', 'Samsung Internet' ) );
+// The participant is left out: the capture activates presence on its own phone.
+foreach ( array_slice( $ids, 1, 12 ) as $i => $uid ) {
+	$phone = $phones[ $i % 3 ];
+	$device = AudiencePresenceWriter::activate( $uid, wp_generate_uuid4(), 'fake-demo-key-' . $i, ffc_demo_public_key(), null, false, $now - ( 30 - $i ) * DAY_IN_SECONDS, $phone[0], $phone[1] );
+	// The app proves the phone again whenever it is online.
+	AudiencePresenceWriter::attested( $device, $now - $i * HOUR_IN_SECONDS );
+}
+// One person changed phones and waits for an operator to approve it.
+AudiencePresenceWriter::request( $ids[3], wp_generate_uuid4(), 'New phone', $now - 2 * HOUR_IN_SECONDS );
+
+// -----------------------------------------------------------------------------
 // Date Messages: a birthday card with background artwork.
 // -----------------------------------------------------------------------------
 $art = ffc_demo_card_art();
@@ -443,6 +503,30 @@ foreach ( array( 'sample-page' => 'page', 'hello-world' => 'post' ) as $slug => 
 }
 flush_rewrite_rules();
 
+// Every account completes its profile the way the app's form does, so the
+// app opens on its home screen rather than on "Complete your details".
+foreach ( $ids as $i => $uid ) {
+	$account = get_user_by( 'id', $uid );
+	if ( $account && \FreeFormCertificate\Reregistration\ProfileCompletion::required( $account ) ) {
+		\FreeFormCertificate\Reregistration\ProfileCompletion::save(
+			$account,
+			array(
+				\FreeFormCertificate\Reregistration\ProfileCompletion::CPF_KEY  => ffc_demo_cpf(),
+				\FreeFormCertificate\Reregistration\ProfileCompletion::UNIT_KEY => $schools[ $i % count( $schools ) ],
+			)
+		);
+	}
+}
+
+// Site PWA, when it is active, serves the app the participant shots open.
+if ( class_exists( '\\SitePwa\\Settings' ) ) {
+	update_option( \SitePwa\Settings::OPTION, array_merge( \SitePwa\Settings::get(), array( 'enabled' => true, 'name' => 'Example Schools' ) ) );
+}
+
+// The notice about the pages the plugin created is for a new install's
+// administrator, not for the shots.
+update_option( \FreeFormCertificate\Admin\CreatedPagesNotice::OPTION_DISMISSED, implode( ',', \FreeFormCertificate\Core\ManagedPages::created() ), false );
+
 // One participant signs in for the user-dashboard shot.
 $participant = get_user_by( 'email', array_key_first( $user_of ) );
 wp_set_password( 'fake-demo-participant', $participant->ID );
@@ -456,6 +540,8 @@ $manifest    = array(
 	'participant'      => array( 'login' => $participant->user_login, 'password' => 'fake-demo-participant' ),
 	'certificate_url'  => add_query_arg( 'token', $token, get_permalink( (int) get_option( 'ffc_verification_page_id' ) ) ),
 	'dashboard_url'    => get_permalink( (int) get_option( 'ffc_dashboard_page_id' ) ),
+	'workshop_id'      => (int) $workshop,
+	'terminal_url'     => home_url( '/terminal/' ),
 	'pages'            => $page_urls,
 );
 if ( ! empty( $argv[2] ) ) {

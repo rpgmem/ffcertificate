@@ -12,9 +12,14 @@
  * Every shot is the light theme except one, which switches the plugin's Dark
  * Mode setting on for that capture and back off afterwards. Public pages are
  * captured signed out, so no admin bar crosses them.
+ *
+ * The check-in terminal is paired the way an operator pairs one: the admin's
+ * operator code is typed into the reading field, as a keyboard-wedge reader
+ * would, and the seeded event is ticked. The app shots need Site PWA active;
+ * without it they are skipped. Clocks read the site's timezone.
  */
 
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -73,7 +78,8 @@ const resolve = process.env.FFC_SHOT_RESOLVE;
 const browser = await chromium.launch(
 	resolve ? { args: [ `--host-resolver-rules=MAP ${ new URL( base ).hostname } ${ resolve }` ] } : {}
 );
-const context = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
+const zone = { timezoneId: 'America/Sao_Paulo' };
+const context = await browser.newContext( { viewport: { width: 1440, height: 900 }, ...zone } );
 const page = await context.newPage();
 await login( page, user, pass );
 
@@ -118,6 +124,7 @@ await shot( visitor, '09-room-calendar' );
 
 // Date Messages.
 await open( page, admin( `admin.php?page=ffc-date-messages&rule=${ m.rule_id }` ) );
+await page.click( '#ffc-tabnav-check' );
 await page.click( '.ffc-dm-message-button' );
 await page.waitForSelector( '.ffc-dm-message:not([hidden])' );
 await page.waitForTimeout( 1500 );
@@ -148,5 +155,47 @@ await login( p2, m.participant.login, m.participant.password );
 await open( p2, m.dashboard_url );
 await toTitle( p2 );
 await shot( p2, '14-user-dashboard' );
+
+// Event attendance: the day's roster, the terminal at the door, and the
+// screens that run them.
+await open( page, admin( `admin.php?page=ffc-scheduling-attendance&booking_id=${ m.workshop_id }` ) );
+await shot( page, '15-event-attendance' );
+
+const operatorCode = await page.evaluate( async () => {
+	const nonce = await ( await fetch( '/wp-admin/admin-ajax.php?action=rest-nonce' ) ).text();
+	const answer = await fetch( '/wp-json/ffc/v1/terminal/operator-code', { method: 'POST', headers: { 'X-WP-Nonce': nonce } } );
+	return ( await answer.json() ).code;
+} );
+const tablet = await ( await browser.newContext( { viewport: { width: 1280, height: 800 }, ...zone } ) ).newPage();
+await open( tablet, m.terminal_url );
+await tablet.click( '.ffc-terminal-lock' );
+await tablet.fill( '#ffc-terminal-reading', operatorCode );
+await tablet.press( '#ffc-terminal-reading', 'Enter' );
+await tablet.locator( 'input[type="checkbox"]' ).first().check( { force: true } );
+await tablet.fill( '#ffc-terminal-setup-label', 'Auditorium entrance' );
+await tablet.getByText( 'Pair this terminal' ).click();
+await tablet.waitForTimeout( 3000 );
+// The install banner is the browser's offer, not the terminal's screen.
+await tablet.locator( '.ffc-btn-icon.ffc-icon-cross' ).first().click();
+await tablet.waitForTimeout( 6000 );
+await shot( tablet, '16-checkin-terminal' );
+
+await open( page, admin( 'admin.php?page=ffc-scheduling-terminals' ) );
+await shot( page, '17-terminals' );
+
+await open( page, admin( 'admin.php?page=ffc-scheduling-presence' ) );
+await shot( page, '18-presence-devices' );
+
+// The app, on a phone: the participant activates presence and shows the code.
+const phone = await ( await browser.newContext( { ...devices[ 'Pixel 7' ], ...zone } ) ).newPage();
+await login( phone, m.participant.login, m.participant.password );
+await open( phone, `${ base }/app/s/presence/` );
+if ( phone.url().includes( '/app/' ) ) {
+	await phone.locator( 'main button.ffc-btn-primary' ).first().click();
+	await phone.waitForTimeout( 4000 );
+	await shot( phone, '19-app-presence' );
+} else {
+	console.log( '19-app-presence skipped: Site PWA is not active' );
+}
 
 await browser.close();
