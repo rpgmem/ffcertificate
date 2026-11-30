@@ -865,6 +865,10 @@ class CertTemplateAdminScreenTest extends TestCase {
 			}
 		);
 		Functions\when( 'get_option' )->justReturn( array( 'dark_mode' => 'on' ) );
+		// CertificateFonts::installed() calls post_type_exists() once
+		// get_posts exists, which an earlier test may have left defined, so
+		// the branch is chosen here rather than inherited (#3070).
+		Functions\when( 'post_type_exists' )->justReturn( false );
 
 		// Wrong hook → never reaches the screen check, no enqueue.
 		( new CertTemplatePreview() )->enqueue_preview_assets( 'post.php' );
