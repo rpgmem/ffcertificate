@@ -216,23 +216,30 @@
     }
 
     /**
-     * Start checking the signed payload of the QR code that opened the page,
-     * or return null when it carries none (#2639).
+     * Start checking the signed payload of the QR code that opened the page
+     * (#2639), or return null when the verifier is not loaded.
      *
-     * @return {Promise|null}
+     * The check always runs: a page opened without a payload verifies an
+     * empty one, which comes back malformed without touching the keys, and
+     * only the notice is skipped for it (#3068). Nothing the address carries
+     * decides whether the verification runs.
+     *
+     * @return {Promise<{present: boolean, result: object}>|null}
      */
     function startSignedCheck() {
         if (!(window.FFC && window.FFC.SignedQr) || !window.ffcSignedQr) {
             return null;
         }
         var signed = window.FFC.SignedQr.signedFrom(window.location.hash);
-        return signed ? window.FFC.SignedQr.verify(signed, window.ffcSignedQr.keys) : null;
+        return window.FFC.SignedQr.verify(signed, window.ffcSignedQr.keys).then(function (result) {
+            return { present: signed !== '', result: result };
+        });
     }
 
     /**
      * Put the signed QR code's result at the top of the verification result.
      *
-     * @param {Promise|null} check From startSignedCheck().
+     * @param {Promise<{present: boolean, result: object}>|null} check From startSignedCheck().
      * @param {jQuery} $container Verification container.
      * @param {string} currentHash The record hash the site holds now; '' when unknown.
      */
@@ -240,8 +247,12 @@
         if (!check) {
             return;
         }
-        check.then(function (result) {
-            var d = window.FFC.SignedQr.describe(result, window.ffcSignedQr.strings, currentHash || '', window.ffcSignedQr.dates);
+        check.then(function (outcome) {
+            // A page opened without a signed payload has nothing to show.
+            if (!outcome.present) {
+                return;
+            }
+            var d = window.FFC.SignedQr.describe(outcome.result, window.ffcSignedQr.strings, currentHash || '', window.ffcSignedQr.dates);
             $container.find('[data-ffc-notice="signed-qr"]').remove();
             $container.prepend(FFC.notice(d.tone, d.icon, d.lines, d.title, { role: 'note', hook: 'signed-qr' }));
         });

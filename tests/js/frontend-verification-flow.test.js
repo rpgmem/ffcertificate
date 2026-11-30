@@ -833,4 +833,39 @@ describe('frontend.handleMagicLinkVerification with a signed QR code', () => {
 
 		expect(notice().length).toBe(0);
 	});
+
+	it('runs the signature check even when the address carries no payload (#3068)', async () => {
+		window.location.hash = 'token=abc';
+		const verify = vi.spyOn(window.FFC.SignedQr, 'verify');
+		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: {
+			success: true,
+			data: { html: '<div class="result">Valid!</div>' },
+		} }));
+
+		loadScript('assets/js/ffc-frontend.js');
+		await waitFor(() => window.$('.ffc-magic-link-container .result').length === 1);
+		await flush();
+
+		expect(verify).toHaveBeenCalledTimes(1);
+		expect(verify.mock.calls[0][0]).toBe('');
+		expect(notice().length).toBe(0);
+		verify.mockRestore();
+	});
+
+	it('warns when the signature does not match the payload', async () => {
+		// The payload changed after signing, as signed-qr.test.js tampers it.
+		const [payload, signature] = vector.compact.s.split('.');
+		const text = Buffer.from(payload, 'base64url').toString('utf8').replace('A1B2', 'A1B3');
+		window.location.hash = 'token=abc&s=' + Buffer.from(text, 'utf8').toString('base64url') + '.' + signature;
+		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: {
+			success: true,
+			data: { html: '<div class="result">Valid!</div>', integrity_hash: vector.hash },
+		} }));
+
+		loadScript('assets/js/ffc-frontend.js');
+		await waitFor(() => notice().length === 1);
+
+		expect(notice().hasClass('ffc-notice-danger')).toBe(true);
+		expect(notice().text()).toContain('Signature not valid');
+	});
 });
