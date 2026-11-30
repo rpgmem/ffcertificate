@@ -250,4 +250,35 @@ class SubmissionRepositoryCentralizationTest extends TestCase {
 		$this->assertSame( array( 3 => 5, 8 => 1 ), $this->repo()->count_live_grouped_by_form() );
 		$this->assertSame( "SELECT form_id, COUNT(*) AS cnt FROM %i WHERE status != 'trash' GROUP BY form_id", $seen[0] );
 	}
+
+	// ------------------------------------------------------------------
+	// QR cache, moved from the QR generator (#3049)
+	// ------------------------------------------------------------------
+
+	public function test_find_qr_cache_answers_null_for_an_empty_column(): void {
+		$seen = $this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_var' )->once()->with( 'Q' )->andReturn( 'iVBOR' );
+		$this->assertSame( 'iVBOR', $this->repo()->find_qr_cache( 5 ) );
+		$this->assertSame( array( 'SELECT qr_code_cache FROM %i WHERE id = %d', 'wp_ffc_submissions', 5 ), $seen->getArrayCopy() );
+
+		$this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_var' )->once()->andReturn( '' );
+		$this->assertNull( $this->repo()->find_qr_cache( 5 ) );
+	}
+
+	public function test_count_qr_cache_counts_every_row_and_the_cached_ones(): void {
+		$this->wpdb->shouldReceive( 'prepare' )->twice()->andReturn( 'TOTAL', 'CACHED' );
+		$this->wpdb->shouldReceive( 'get_var' )->with( 'TOTAL' )->once()->andReturn( '12' );
+		$this->wpdb->shouldReceive( 'get_var' )->with( 'CACHED' )->once()->andReturn( '4' );
+
+		$this->assertSame( array( 'total' => 12, 'cached' => 4 ), $this->repo()->count_qr_cache() );
+	}
+
+	public function test_set_qr_cache_writes_or_clears_the_column(): void {
+		$this->wpdb->shouldReceive( 'update' )->once()->with( 'wp_ffc_submissions', array( 'qr_code_cache' => 'iVBOR' ), array( 'id' => 5 ), array( '%s' ), array( '%d' ) )->andReturn( 1 );
+		$this->assertTrue( $this->repo()->set_qr_cache( 5, 'iVBOR' ) );
+
+		$this->wpdb->shouldReceive( 'update' )->once()->with( 'wp_ffc_submissions', array( 'qr_code_cache' => null ), array( 'id' => 5 ), array( '%s' ), array( '%d' ) )->andReturn( false );
+		$this->assertFalse( $this->repo()->set_qr_cache( 5, null ), 'A refused write says so.' );
+	}
 }

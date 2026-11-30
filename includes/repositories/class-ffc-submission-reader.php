@@ -991,6 +991,34 @@ class SubmissionReader extends AbstractRepository {
 	}
 
 	/**
+	 * A submission's cached QR code (moved from the QR generator, #3049).
+	 *
+	 * @param int $id Submission ID.
+	 * @return string|null The base64 image, or null when none is cached.
+	 */
+	public function find_qr_cache( int $id ): ?string {
+		$qr = $this->wpdb->get_var(
+			$this->wpdb->prepare( 'SELECT qr_code_cache FROM %i WHERE id = %d', $this->table, $id )
+		);
+		return ! empty( $qr ) ? (string) $qr : null;
+	}
+
+	/**
+	 * How many submissions there are, and how many carry a cached QR code
+	 * (moved from the QR generator's cache statistics, #3049).
+	 *
+	 * @return array{total: int, cached: int}
+	 */
+	public function count_qr_cache(): array {
+		$total  = $this->wpdb->get_var( $this->wpdb->prepare( 'SELECT COUNT(*) FROM %i', $this->table ) );
+		$cached = $this->wpdb->get_var( $this->wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE qr_code_cache IS NOT NULL', $this->table ) );
+		return array(
+			'total'  => (int) $total,
+			'cached' => (int) $cached,
+		);
+	}
+
+	/**
 	 * How many certificates a user holds, counted as their certificate list
 	 * lists them (#1744): every one, or one per form for a user without the
 	 * history capability (#2246). For the dashboard summary (#3047).

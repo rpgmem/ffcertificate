@@ -454,4 +454,23 @@ class SubmissionWriter extends AbstractRepository {
 
 		return $this->update( $id, $data );
 	}
+
+	/**
+	 * Store a submission's QR code, or clear it with null (moved from the QR
+	 * generator, #3049).
+	 *
+	 * @param int         $id        Submission ID.
+	 * @param string|null $qr_base64 The base64 image, or null to clear it.
+	 * @return bool Whether the write ran.
+	 */
+	public function set_qr_cache( int $id, ?string $qr_base64 ): bool {
+		$result = $this->wpdb->update(
+			$this->table,
+			array( 'qr_code_cache' => $qr_base64 ),
+			array( 'id' => $id ),
+			array( '%s' ),
+			array( '%d' )
+		);
+		return false !== $result;
+	}
 }

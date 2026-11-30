@@ -367,6 +367,36 @@ class SubmissionRepository extends AbstractRepository {
 	}
 
 	/**
+	 * A submission's cached QR code.
+	 *
+	 * @param int $id Submission ID.
+	 * @return string|null
+	 */
+	public function find_qr_cache( int $id ): ?string {
+		return $this->reader->find_qr_cache( $id );
+	}
+
+	/**
+	 * How many submissions there are, and how many carry a cached QR code.
+	 *
+	 * @return array{total: int, cached: int}
+	 */
+	public function count_qr_cache(): array {
+		return $this->reader->count_qr_cache();
+	}
+
+	/**
+	 * Store a submission's QR code, or clear it with null.
+	 *
+	 * @param int         $id        Submission ID.
+	 * @param string|null $qr_base64 The base64 image, or null.
+	 * @return bool
+	 */
+	public function set_qr_cache( int $id, ?string $qr_base64 ): bool {
+		return $this->writer->set_qr_cache( $id, $qr_base64 );
+	}
+
+	/**
 	 * One submission, only when it belongs to the user.
 	 *
 	 * @param int $id      Submission ID.
