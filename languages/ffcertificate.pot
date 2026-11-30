@@ -38658,3 +38658,19 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Turn off developer options and USB debugging, and the installation of apps from unknown sources."
 msgstr ""
+
+#: includes/settings/views/documentation/overview.php
+msgid "Take attendance at the door"
+msgstr ""
+
+#: includes/settings/views/documentation/overview.php
+msgid "Participants show a presence code from their phone to a check-in terminal at the entrance, which records the attendance even offline and can issue a certificate on the spot."
+msgstr ""
+
+#: includes/settings/views/documentation/overview.php
+msgid "Recommended plugins"
+msgstr ""
+
+#: includes/settings/views/documentation/overview.php
+msgid "Two free plugins from the same authors complete this one, which works without them. Site PWA turns the user dashboard into an installable phone app, which is where participants show their presence code to the check-in terminal. Total Mail Queue queues every e-mail the plugin sends and labels it with the feature that sent it."
+msgstr ""
