@@ -305,8 +305,7 @@ class UserAudienceRestController {
 				return new \WP_Error( 'not_logged_in', __( 'You must be logged in', 'ffcertificate' ), array( 'status' => 401 ) );
 			}
 
-			global $wpdb;
-			$audiences_table = $wpdb->prefix . 'ffc_audiences';
+			$audiences_table = \FreeFormCertificate\Audience\AudienceReader::get_table_name();
 			// Schema guard for fresh / partially-upgraded installs — kept
 			// in the controller (service trusts the schema). Service
 			// degrades to `[]` gracefully if the column is missing anyway,
@@ -669,7 +668,6 @@ class UserAudienceRestController {
 	 */
 	public function leave_audience_group( $request ) {
 		try {
-			global $wpdb;
 			$ctx      = $this->resolve_user_context( $request );
 			$user_id  = $ctx['user_id'];
 			$group_id = self::param_int( $request, 'group_id' );
@@ -682,16 +680,8 @@ class UserAudienceRestController {
 				return new \WP_Error( 'missing_group', __( 'Group ID is required', 'ffcertificate' ), array( 'status' => 400 ) );
 			}
 
-			$audiences_table = $wpdb->prefix . 'ffc_audiences';
-
 			// Verify group is self-joinable (top-level or child — mirrors join()).
-			$group = $wpdb->get_row(
-				$wpdb->prepare(
-					'SELECT id, name FROM %i WHERE id = %d AND allow_self_join = 1',
-					$audiences_table,
-					$group_id
-				)
-			);
+			$group = \FreeFormCertificate\Audience\AudienceReader::get_self_joinable( $group_id );
 
 			if ( ! $group ) {
 				return new \WP_Error( 'invalid_group', __( 'Group not found or cannot be left by user', 'ffcertificate' ), array( 'status' => 404 ) );
@@ -737,7 +727,6 @@ class UserAudienceRestController {
 	 */
 	public function leave_all_audience_groups( $request ) {
 		try {
-			global $wpdb;
 			$ctx     = $this->resolve_user_context( $request );
 			$user_id = $ctx['user_id'];
 
@@ -745,31 +734,11 @@ class UserAudienceRestController {
 				return new \WP_Error( 'not_logged_in', __( 'You must be logged in', 'ffcertificate' ), array( 'status' => 401 ) );
 			}
 
-			$audiences_table = $wpdb->prefix . 'ffc_audiences';
-			$members_table   = $wpdb->prefix . 'ffc_audience_members';
-
 			// A tree that must keep the user keeps the group they joined
 			// first; every other self-join membership goes (#1918).
 			$kept     = AudienceTreeRules::groups_kept_on_leave_all( $user_id );
 			$kept_ids = array_map( 'intval', array_column( $kept, 'group_id' ) );
-			$args     = array( $members_table, $audiences_table, $user_id );
-			$exclude  = '';
-			if ( array() !== $kept_ids ) {
-				$exclude = ' AND m.audience_id NOT IN (' . implode( ',', array_fill( 0, count( $kept_ids ), '%d' ) ) . ')';
-				$args    = array_merge( $args, $kept_ids );
-			}
-
-			// Delete the memberships where the audience allows self-join.
-			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The replacements are one array: two tables, the user and one id per %d in $exclude.
-			$sql = $wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $exclude is ' AND m.audience_id NOT IN (%d,…)' with one %d per kept id, bound in $args.
-				"DELETE m FROM %i m INNER JOIN %i a ON a.id = m.audience_id WHERE m.user_id = %d AND a.allow_self_join = 1{$exclude}",
-				$args
-			);
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above.
-			$deleted = is_string( $sql ) ? $wpdb->query( $sql ) : 0;
-			// The cached audiences of the member go with the memberships (#2243).
-			\FreeFormCertificate\Audience\AudienceWriter::invalidate_user_audiences( array( $user_id ) );
+			$deleted  = \FreeFormCertificate\Audience\AudienceWriter::remove_self_join_memberships( $user_id, $kept_ids );
 
 			// `kept` names, per tree, the group left in place, so the
 			// dashboard can say what stayed and why.

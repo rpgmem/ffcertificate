@@ -861,6 +861,111 @@ class SubmissionReader extends AbstractRepository {
 	}
 
 	/**
+	 * One submission, only when it belongs to the user (moved from the user
+	 * certificates REST controller, #3047): the owner is part of the query,
+	 * so another person's certificate is not found rather than refused after
+	 * being read.
+	 *
+	 * @param int $id      Submission ID.
+	 * @param int $user_id Owner.
+	 * @return array<string, mixed>|null The row, or null.
+	 */
+	public function find_owned( int $id, int $user_id ): ?array {
+		$row = $this->wpdb->get_row(
+			$this->wpdb->prepare(
+				'SELECT * FROM %i WHERE id = %d AND user_id = %d',
+				$this->table,
+				$id,
+				$user_id
+			),
+			ARRAY_A
+		);
+
+		return is_array( $row ) ? $row : null;
+	}
+
+	/**
+	 * A user's certificates for their dashboard list, newest first, each
+	 * with its form's title and whether it carries an e-mail (moved from the
+	 * user certificates REST controller, #3047). Trash and a quiz attempt
+	 * that did not pass are not certificates (#1744).
+	 *
+	 * @param int $user_id Owner.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function certificates_for_user( int $user_id ): array {
+		$hidden = \FreeFormCertificate\Core\SubmissionStatus::NOT_A_CERTIFICATE;
+		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One %s placeholder per hidden status, filled by prepare(); Interpolated* is file-disabled above.
+		$rows = $this->wpdb->get_results(
+			$this->wpdb->prepare(
+				'SELECT s.id, s.form_id, s.submission_date, s.consent_given, s.auth_code, s.magic_token,
+                        (s.email_encrypted IS NOT NULL AND s.email_encrypted <> \'\') AS has_email,
+                        p.post_title as form_title
+                 FROM %i s
+                 LEFT JOIN %i p ON s.form_id = p.ID
+                 WHERE s.user_id = %d
+                 AND s.status NOT IN (' . implode( ', ', array_fill( 0, count( $hidden ), '%s' ) ) . ')
+                 ORDER BY s.submission_date DESC',
+				$this->table,
+				$this->wpdb->posts,
+				$user_id,
+				...$hidden
+			),
+			ARRAY_A
+		);
+		// phpcs:enable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
+	 * The `data` payloads of a user's submissions that carry one, for the
+	 * names the user has signed with (moved from `UserManager`, #3047).
+	 *
+	 * @param int $user_id Owner.
+	 * @return array<int, string>
+	 */
+	public function data_payloads_for_user( int $user_id ): array {
+		$rows = $this->wpdb->get_col(
+			$this->wpdb->prepare(
+				"SELECT data FROM %i
+             WHERE user_id = %d
+             AND data IS NOT NULL
+             AND data != ''",
+				$this->table,
+				$user_id
+			)
+		);
+
+		return array_map( 'strval', (array) $rows );
+	}
+
+	/**
+	 * How many certificates a user holds, counted as their certificate list
+	 * lists them (#1744): every one, or one per form for a user without the
+	 * history capability (#2246). For the dashboard summary (#3047).
+	 *
+	 * @param int  $user_id  User.
+	 * @param bool $per_form Count forms rather than certificates.
+	 * @return int
+	 */
+	public function count_certificates_for_user( int $user_id, bool $per_form ): int {
+		$hidden  = \FreeFormCertificate\Core\SubmissionStatus::NOT_A_CERTIFICATE;
+		$counted = $per_form ? 'COUNT(DISTINCT form_id)' : 'COUNT(*)';
+		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One %s placeholder per hidden status, filled by prepare(); `$counted` is one of two literals; Interpolated* is file-disabled above.
+		$count = $this->wpdb->get_var(
+			$this->wpdb->prepare(
+				'SELECT ' . $counted . ' FROM %i WHERE user_id = %d AND status NOT IN (' . implode( ', ', array_fill( 0, count( $hidden ), '%s' ) ) . ')',
+				$this->table,
+				$user_id,
+				...$hidden
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+		return (int) $count;
+	}
+
+	/**
 	 * The encrypted CPF and RF of a user's newest submission that carries
 	 * one (#2891): where a terminal finds the identifier of a person whose
 	 * profile holds only its hash.

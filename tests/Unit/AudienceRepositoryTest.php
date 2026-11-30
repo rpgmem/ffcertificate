@@ -1656,4 +1656,55 @@ class AudienceRepositoryTest extends TestCase {
 
 		$this->assertSame([], AudienceReader::get_user_audience_badges(0));
 	}
+
+	// ==================================================================
+	// get_self_joinable() / remove_self_join_memberships() — moved from
+	// the user audience REST controller (#3047)
+	// ==================================================================
+
+	public function test_get_self_joinable_reads_a_group_that_allows_self_join(): void {
+		$sql = '';
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function(...$args) use (&$sql) {
+			$sql = $args[0];
+			$this->assertSame(array('wp_ffc_audiences', 7), array_slice($args, 1));
+			return 'Q';
+		});
+		$row = (object) array('id' => '7', 'name' => 'Teachers');
+		$this->wpdb->shouldReceive('get_row')->once()->with('Q')->andReturn($row);
+
+		$this->assertSame($row, AudienceReader::get_self_joinable(7));
+		$this->assertSame('SELECT id, name FROM %i WHERE id = %d AND allow_self_join = 1', $sql);
+	}
+
+	public function test_get_self_joinable_is_null_when_no_group_matches(): void {
+		$this->wpdb->shouldReceive('get_row')->once()->andReturn(null);
+
+		$this->assertNull(AudienceReader::get_self_joinable(7));
+	}
+
+	public function test_remove_self_join_memberships_keeps_the_named_groups(): void {
+		$bound = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function($sql, $args) use (&$bound) {
+			$bound = array($sql, $args);
+			return 'DELETE-Q';
+		});
+		$this->wpdb->shouldReceive('query')->once()->with('DELETE-Q')->andReturn(3);
+
+		$this->assertSame(3, AudienceWriter::remove_self_join_memberships(42, array(5, 9)));
+		$this->assertStringEndsWith('AND a.allow_self_join = 1 AND m.audience_id NOT IN (%d,%d)', $bound[0]);
+		$this->assertSame(array('wp_ffc_audience_members', 'wp_ffc_audiences', 42, 5, 9), $bound[1]);
+	}
+
+	public function test_remove_self_join_memberships_without_kept_groups_removes_every_one(): void {
+		$bound = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function($sql, $args) use (&$bound) {
+			$bound = array($sql, $args);
+			return 'DELETE-Q';
+		});
+		$this->wpdb->shouldReceive('query')->once()->andReturn(false);
+
+		$this->assertSame(0, AudienceWriter::remove_self_join_memberships(42, array()), 'A failed query removed nothing.');
+		$this->assertStringEndsWith('AND a.allow_self_join = 1', $bound[0]);
+		$this->assertSame(array('wp_ffc_audience_members', 'wp_ffc_audiences', 42), $bound[1]);
+	}
 }

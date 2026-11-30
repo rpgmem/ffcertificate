@@ -121,7 +121,6 @@ class UserProfileRestController {
 	 */
 	public function get_user_profile( $request ) {
 		try {
-			global $wpdb;
 			$ctx     = $this->resolve_user_context( $request );
 			$user_id = $ctx['user_id'];
 
@@ -171,7 +170,7 @@ class UserProfileRestController {
 			}
 
 			$audience_groups = array();
-			$members_table   = $wpdb->prefix . 'ffc_audience_members';
+			$members_table   = \FreeFormCertificate\Audience\AudienceReader::get_members_table_name();
 
 			if ( self::table_exists( $members_table ) ) {
 				// Each group's tag text colour is computed over its own colour

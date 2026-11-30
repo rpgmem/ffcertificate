@@ -12,10 +12,6 @@ return array(
 	'includes/admin/class-ffc-form-list-columns.php',
 	'includes/admin/class-ffc-html-refs-notice.php',
 	'includes/admin/class-ffc-identity-merge-preview-ajax-endpoint.php',
-	'includes/api/class-ffc-user-audience-rest-controller.php',
-	'includes/api/class-ffc-user-certificates-rest-controller.php',
-	'includes/api/class-ffc-user-profile-rest-controller.php',
-	'includes/api/class-ffc-user-summary-rest-controller.php',
 	'includes/audience/class-ffc-audience-admin-dashboard.php',
 	'includes/audience/class-ffc-audience-booking-rules.php',
 	'includes/audience/class-ffc-audience-csv-importer.php',
@@ -66,5 +62,4 @@ return array(
 	'includes/user-dashboard/class-ffc-capability-migrator.php',
 	'includes/user-dashboard/class-ffc-user-cleanup.php',
 	'includes/user-dashboard/class-ffc-user-creator.php',
-	'includes/user-dashboard/class-ffc-user-manager.php',
 );
