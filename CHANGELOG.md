@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The app's Complete your details screen draws its fields** (#3079). Its fields came from the reregistration form, whose look lives in sheets that screen does not load, so labels sat beside unstyled inputs; each label now sits above a full-width field with the dashboard's text-field look, in both themes.
+
 ## [7.0.0] (2026-11-30) — `2b9b7c05`
 
 ### Added
