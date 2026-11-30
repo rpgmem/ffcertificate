@@ -700,8 +700,6 @@ class AdminAjax {
 	 * @return array<int, array<string, mixed>> Array of user results
 	 */
 	private function search_user_by_cpf( string $cpf_rf ): array {
-		global $wpdb;
-
 		// Clean CPF/RF (remove formatting).
 		$cpf_rf_clean = \FreeFormCertificate\Core\DataSanitizer::normalize_cpf_rf( $cpf_rf );
 
@@ -713,19 +711,8 @@ class AdminAjax {
 		$cpf_rf_hash = \FreeFormCertificate\Core\SensitiveFieldRegistry::hash_identifier( 'cpf', $cpf_rf_clean );
 		$hash_column = 'rf' === \FreeFormCertificate\Core\DataSanitizer::classify_cpf_rf( $cpf_rf_clean ) ? 'rf_hash' : 'cpf_hash';
 
-		$table = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-
 		// Search the specific split column.
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Column name from internal config, not user input.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lookup keyed on a hashed identifier supplied per request — caching it would put PII-derived keys in the object cache for no reuse.
-		$user_id = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT user_id FROM %i WHERE {$hash_column} = %s AND user_id IS NOT NULL LIMIT 1",
-				$table,
-				$cpf_rf_hash
-			)
-		);
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$user_id = ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->find_user_id_by_hash( $hash_column, (string) $cpf_rf_hash );
 
 		if ( ! $user_id ) {
 			return array();

@@ -941,6 +941,56 @@ class SubmissionReader extends AbstractRepository {
 	}
 
 	/**
+	 * The user a CPF or RF hash belongs to, from the first submission that
+	 * carries it with a user (moved from the admin user search, #3048).
+	 *
+	 * @param string $column `cpf_hash` or `rf_hash`; anything else answers null.
+	 * @param string $hash   The identifier's hash.
+	 * @return int|null
+	 */
+	public function find_user_id_by_hash( string $column, string $hash ): ?int {
+		if ( ! in_array( $column, array( 'cpf_hash', 'rf_hash' ), true ) ) {
+			return null;
+		}
+		$user_id = $this->wpdb->get_var(
+			$this->wpdb->prepare(
+				"SELECT user_id FROM %i WHERE {$column} = %s AND user_id IS NOT NULL LIMIT 1",
+				$this->table,
+				$hash
+			)
+		);
+		return $user_id ? (int) $user_id : null;
+	}
+
+	/**
+	 * Submissions per form, trash left out, in one GROUP BY for a list screen
+	 * (moved from the form list columns, #3048).
+	 *
+	 * @return array<int, int> Form id => count.
+	 */
+	public function count_live_grouped_by_form(): array {
+		/**
+		 * The GROUP BY projection: `form_id` and its count, each a numeric
+		 * string as `$wpdb` returns them.
+		 *
+		 * @var list<array{form_id: numeric-string, cnt: numeric-string}>|null $rows
+		 */
+		$rows = $this->wpdb->get_results(
+			$this->wpdb->prepare(
+				"SELECT form_id, COUNT(*) AS cnt FROM %i WHERE status != 'trash' GROUP BY form_id",
+				$this->table
+			),
+			ARRAY_A
+		);
+
+		$counts = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$counts[ (int) $row['form_id'] ] = (int) $row['cnt'];
+		}
+		return $counts;
+	}
+
+	/**
 	 * How many certificates a user holds, counted as their certificate list
 	 * lists them (#1744): every one, or one per form for a user without the
 	 * history capability (#2246). For the dashboard summary (#3047).

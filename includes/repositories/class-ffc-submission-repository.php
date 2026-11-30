@@ -347,6 +347,26 @@ class SubmissionRepository extends AbstractRepository {
 	}
 
 	/**
+	 * The user a CPF or RF hash belongs to.
+	 *
+	 * @param string $column `cpf_hash` or `rf_hash`.
+	 * @param string $hash   The identifier's hash.
+	 * @return int|null
+	 */
+	public function find_user_id_by_hash( string $column, string $hash ): ?int {
+		return $this->reader->find_user_id_by_hash( $column, $hash );
+	}
+
+	/**
+	 * Submissions per form, trash left out.
+	 *
+	 * @return array<int, int>
+	 */
+	public function count_live_grouped_by_form(): array {
+		return $this->reader->count_live_grouped_by_form();
+	}
+
+	/**
 	 * One submission, only when it belongs to the user.
 	 *
 	 * @param int $id      Submission ID.
