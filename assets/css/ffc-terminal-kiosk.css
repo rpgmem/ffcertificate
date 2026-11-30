@@ -89,7 +89,9 @@
 	--ffc-terminal-mark: var(--ffc-warning-text);
 }
 
-.ffc-terminal p {
+/* Zero specificity: the reset removes the browser's paragraph margin and
+   leaves any class below free to set one (#3062). */
+:where(.ffc-terminal p) {
 	margin: 0;
 }
 
