@@ -118,6 +118,28 @@ class AudienceReader {
 	}
 
 	/**
+	 * A group a member may leave on their own: one that allows self-join,
+	 * at any level of its tree (moved from the user audience REST
+	 * controller, #3047).
+	 *
+	 * @param int $audience_id Audience ID.
+	 * @return \stdClass|null The row's `id` and `name`, or null when there is no such group.
+	 */
+	public static function get_self_joinable( int $audience_id ): ?\stdClass {
+		$wpdb = self::db();
+
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT id, name FROM %i WHERE id = %d AND allow_self_join = 1',
+				self::get_table_name(),
+				$audience_id
+			)
+		);
+
+		return $row instanceof \stdClass ? $row : null;
+	}
+
+	/**
 	 * Audiences (active only) the user is a member of, including only
 	 * the columns the public profile chips need: `name`, `color`. Used
 	 * by the REST `/me/profile` endpoint — keeping the column list

@@ -49,6 +49,17 @@ class UserProfileRepository extends AbstractRepository {
 	}
 
 	/**
+	 * The profiles table's full name, for a caller that probes it before
+	 * reading (#3047), as `SubmissionRepository::get_submissions_table()` does.
+	 *
+	 * @return string
+	 */
+	public static function get_profiles_table(): string {
+		global $wpdb;
+		return $wpdb->prefix . 'ffc_user_profiles';
+	}
+
+	/**
 	 * Cache group for the inherited cache helpers.
 	 *
 	 * @return string

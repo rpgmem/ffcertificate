@@ -114,22 +114,12 @@ class UserCertificatesRestController {
 			return $denied;
 		}
 
-		global $wpdb;
 		$id         = \FreeFormCertificate\Core\ArrayValue::int( array( 'id' => $request->get_param( 'id' ) ), 'id' );
 		$submission = null;
 		if ( $id > 0 ) {
 			// The owner is part of the query, so a certificate of anyone
 			// else's is not found rather than refused after being read.
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One row of the plugin's own submissions table, read once for a reveal.
-			$submission = $wpdb->get_row(
-				$wpdb->prepare(
-					'SELECT * FROM %i WHERE id = %d AND user_id = %d',
-					\FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table(),
-					$id,
-					$user_id
-				),
-				ARRAY_A
-			);
+			$submission = ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->find_owned( $id, $user_id );
 		}
 		if ( ! is_array( $submission )
 			|| in_array( \FreeFormCertificate\Core\ArrayValue::string( $submission, 'status' ), \FreeFormCertificate\Core\SubmissionStatus::NOT_A_CERTIFICATE, true ) ) {
@@ -194,36 +184,12 @@ class UserCertificatesRestController {
 				);
 			}
 
-			global $wpdb;
-
 			if ( ! class_exists( '\FreeFormCertificate\Core\Utils' ) ) {
 				return new \WP_Error( 'missing_class', __( 'FFC_Utils class not found', 'ffcertificate' ), array( 'status' => 500 ) );
 			}
 
-			$table = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-
 			// Trash and a quiz attempt that did not pass are not certificates (#1744).
-			$hidden = \FreeFormCertificate\Core\SubmissionStatus::NOT_A_CERTIFICATE;
-			// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The IN list is `%s` repeated once per hidden status, so the sniff cannot count it.
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Joins the plugin's own submissions table to wp_posts for one user's REST payload; the response is built once per request.
-			$submissions = $wpdb->get_results(
-				$wpdb->prepare(
-					'SELECT s.id, s.form_id, s.submission_date, s.consent_given, s.auth_code, s.magic_token,
-                        (s.email_encrypted IS NOT NULL AND s.email_encrypted <> \'\') AS has_email,
-                        p.post_title as form_title
-                 FROM %i s
-                 LEFT JOIN %i p ON s.form_id = p.ID
-                 WHERE s.user_id = %d
-                 AND s.status NOT IN (' . implode( ', ', array_fill( 0, count( $hidden ), '%s' ) ) . ')
-                 ORDER BY s.submission_date DESC',
-					$table,
-					$wpdb->posts,
-					$user_id,
-					...$hidden
-				),
-				ARRAY_A
-			);
-			// phpcs:enable WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+			$submissions = ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->certificates_for_user( $user_id );
 
 			// Check per-capability permissions for the target user.
 			$can_download     = $this->user_has_capability( 'ffc_download_own_certificates', $user_id, $ctx['is_view_as'] );

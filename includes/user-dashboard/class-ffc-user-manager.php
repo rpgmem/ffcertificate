@@ -110,10 +110,7 @@ class UserManager {
 	 * @phpstan-return UserProfile|array{}
 	 */
 	public static function get_profile( int $user_id ): array {
-		global $wpdb;
-		$table = $wpdb->prefix . 'ffc_user_profiles';
-
-		if ( self::table_exists( $table ) ) {
+		if ( self::table_exists( \FreeFormCertificate\Repositories\UserProfileRepository::get_profiles_table() ) ) {
 			$row = ( new \FreeFormCertificate\Repositories\UserProfileRepository() )->findByUserId( $user_id );
 
 			if ( $row ) {
@@ -458,20 +455,7 @@ class UserManager {
 	 * @return array<int, string> Array of names
 	 */
 	public static function get_user_names( int $user_id ): array {
-		global $wpdb;
-		$table = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads one user's submission payloads from the plugin's own table; WordPress has no API for it and the caller needs the current rows.
-		$submissions = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT data FROM %i
-             WHERE user_id = %d
-             AND data IS NOT NULL
-             AND data != ''",
-				$table,
-				$user_id
-			)
-		);
+		$submissions = ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->data_payloads_for_user( $user_id );
 
 		if ( empty( $submissions ) ) {
 			$user = get_user_by( 'id', $user_id );

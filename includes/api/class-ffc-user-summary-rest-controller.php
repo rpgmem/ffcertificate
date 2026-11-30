@@ -70,8 +70,6 @@ class UserSummaryRestController {
 			$ctx     = $this->resolve_user_context( $request );
 			$user_id = $ctx['user_id'];
 
-			global $wpdb;
-
 			$summary = array(
 				'total_certificates'      => 0,
 				'next_appointment'        => null,
@@ -81,26 +79,13 @@ class UserSummaryRestController {
 
 			// Count certificates.
 			if ( $this->user_has_capability( 'ffc_view_own_certificates', $user_id, $ctx['is_view_as'] ) ) {
-				$table = \FreeFormCertificate\Repositories\SubmissionRepository::get_submissions_table();
-				// Counted as the certificate list lists them (#1744).
-				$hidden = \FreeFormCertificate\Core\SubmissionStatus::NOT_A_CERTIFICATE;
-				// Without the history capability the list keeps one certificate
-				// per form, so the card counts forms (#2246).
-				$counted = $this->user_has_capability( 'ffc_view_own_certificate_history', $user_id, $ctx['is_view_as'] )
-					? 'COUNT(*)'
-					: 'COUNT(DISTINCT form_id)';
-				// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The IN list is `%s` repeated once per hidden status, so the sniff cannot count it.
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Counts one user's rows in the plugin's own submissions table for the REST summary; the response is built once per request.
-				$summary['total_certificates'] = (int) $wpdb->get_var(
-					$wpdb->prepare(
-						// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- `$counted` is one of the two literals above, never request data.
-						'SELECT ' . $counted . ' FROM %i WHERE user_id = %d AND status NOT IN (' . implode( ', ', array_fill( 0, count( $hidden ), '%s' ) ) . ')',
-						$table,
-						$user_id,
-						...$hidden
-					)
+				// Counted as the certificate list lists them (#1744); without the
+				// history capability the list keeps one certificate per form, so
+				// the card counts forms (#2246).
+				$summary['total_certificates'] = ( new \FreeFormCertificate\Repositories\SubmissionRepository() )->count_certificates_for_user(
+					$user_id,
+					! $this->user_has_capability( 'ffc_view_own_certificate_history', $user_id, $ctx['is_view_as'] )
 				);
-				// phpcs:enable WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 			}
 
 			// Next appointment.
@@ -129,7 +114,7 @@ class UserSummaryRestController {
 
 			// Upcoming group events.
 			if ( $this->user_has_capability( 'ffc_view_own_audience_bookings', $user_id, $ctx['is_view_as'] ) ) {
-				$bookings_table = $wpdb->prefix . 'ffc_audience_bookings';
+				$bookings_table = \FreeFormCertificate\Audience\AudienceBookingReader::get_table_name();
 
 				// Schema guard stays in the controller; the service trusts
 				// the schema. The CURDATE() filter the inline query used

@@ -148,4 +148,78 @@ class SubmissionRepositoryCentralizationTest extends TestCase {
 		$this->assertStringContainsString( 'GROUP BY user_id', $sql );
 		$this->assertStringContainsString( "status != 'trash'", $sql );
 	}
+
+	// ------------------------------------------------------------------
+	// Reads moved from the dashboard controllers and UserManager (#3047)
+	// ------------------------------------------------------------------
+
+	/**
+	 * Record the SQL and arguments the next prepare() receives.
+	 *
+	 * @return \ArrayObject<int, mixed>
+	 */
+	private function capture_prepare(): \ArrayObject {
+		$seen = new \ArrayObject();
+		$this->wpdb->shouldReceive( 'prepare' )->once()->andReturnUsing(
+			static function ( ...$args ) use ( $seen ) {
+				foreach ( $args as $arg ) {
+					$seen[] = $arg;
+				}
+				return 'Q';
+			}
+		);
+		return $seen;
+	}
+
+	public function test_count_certificates_for_user_counts_rows_or_forms(): void {
+		$seen = $this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_var' )->once()->with( 'Q' )->andReturn( '4' );
+
+		$this->assertSame( 4, $this->repo()->count_certificates_for_user( 9, true ) );
+		$this->assertStringStartsWith( 'SELECT COUNT(DISTINCT form_id) FROM %i WHERE user_id = %d AND status NOT IN (', $seen[0] );
+		$this->assertSame( array( 'wp_ffc_submissions', 9 ), array( $seen[1], $seen[2] ) );
+		$this->assertSame( \FreeFormCertificate\Core\SubmissionStatus::NOT_A_CERTIFICATE, array_slice( $seen->getArrayCopy(), 3 ) );
+
+		$seen = $this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_var' )->once()->andReturn( null );
+		$this->assertSame( 0, $this->repo()->count_certificates_for_user( 9, false ) );
+		$this->assertStringStartsWith( 'SELECT COUNT(*) FROM %i', $seen[0] );
+	}
+
+	public function test_find_owned_asks_for_the_owner_in_the_query(): void {
+		$seen = $this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_row' )->once()->with( 'Q', ARRAY_A )->andReturn( array( 'id' => '5' ) );
+
+		$this->assertSame( array( 'id' => '5' ), $this->repo()->find_owned( 5, 9 ) );
+		$this->assertSame( array( 'SELECT * FROM %i WHERE id = %d AND user_id = %d', 'wp_ffc_submissions', 5, 9 ), $seen->getArrayCopy() );
+
+		$this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_row' )->once()->andReturn( null );
+		$this->assertNull( $this->repo()->find_owned( 5, 10 ), 'Another person\'s certificate is not found.' );
+	}
+
+	public function test_certificates_for_user_joins_the_form_title_newest_first(): void {
+		$this->wpdb->posts = 'wp_posts';
+		$seen              = $this->capture_prepare();
+		$rows              = array( array( 'id' => '5', 'form_title' => 'Course' ) );
+		$this->wpdb->shouldReceive( 'get_results' )->once()->with( 'Q', ARRAY_A )->andReturn( $rows );
+
+		$this->assertSame( $rows, $this->repo()->certificates_for_user( 9 ) );
+		$this->assertStringContainsString( 'LEFT JOIN %i p ON s.form_id = p.ID', $seen[0] );
+		$this->assertStringEndsWith( 'ORDER BY s.submission_date DESC', $seen[0] );
+		$this->assertSame( array( 'wp_ffc_submissions', 'wp_posts', 9 ), array( $seen[1], $seen[2], $seen[3] ) );
+
+		$this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_results' )->once()->andReturn( null );
+		$this->assertSame( array(), $this->repo()->certificates_for_user( 9 ) );
+	}
+
+	public function test_data_payloads_for_user_reads_only_rows_that_carry_one(): void {
+		$seen = $this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_col' )->once()->with( 'Q' )->andReturn( array( '{"name":"Ana"}' ) );
+
+		$this->assertSame( array( '{"name":"Ana"}' ), $this->repo()->data_payloads_for_user( 9 ) );
+		$this->assertStringContainsString( "AND data != ''", $seen[0] );
+		$this->assertSame( array( 'wp_ffc_submissions', 9 ), array( $seen[1], $seen[2] ) );
+	}
 }

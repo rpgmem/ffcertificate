@@ -347,6 +347,48 @@ class SubmissionRepository extends AbstractRepository {
 	}
 
 	/**
+	 * One submission, only when it belongs to the user.
+	 *
+	 * @param int $id      Submission ID.
+	 * @param int $user_id Owner.
+	 * @return array<string, mixed>|null
+	 */
+	public function find_owned( int $id, int $user_id ): ?array {
+		return $this->reader->find_owned( $id, $user_id );
+	}
+
+	/**
+	 * A user's certificates for their dashboard list, newest first.
+	 *
+	 * @param int $user_id Owner.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function certificates_for_user( int $user_id ): array {
+		return $this->reader->certificates_for_user( $user_id );
+	}
+
+	/**
+	 * The `data` payloads of a user's submissions that carry one.
+	 *
+	 * @param int $user_id Owner.
+	 * @return array<int, string>
+	 */
+	public function data_payloads_for_user( int $user_id ): array {
+		return $this->reader->data_payloads_for_user( $user_id );
+	}
+
+	/**
+	 * How many certificates a user holds, or how many forms they hold one for.
+	 *
+	 * @param int  $user_id  User.
+	 * @param bool $per_form Count forms rather than certificates.
+	 * @return int
+	 */
+	public function count_certificates_for_user( int $user_id, bool $per_form ): int {
+		return $this->reader->count_certificates_for_user( $user_id, $per_form );
+	}
+
+	/**
 	 * The encrypted CPF and RF of a user's newest submission that carries one.
 	 *
 	 * @param int $user_id User.
