@@ -53,7 +53,7 @@ Participants check in with their phone instead of a sign-in sheet. Each person a
 
 With [Site PWA](https://github.com/rpgmem/site-pwa) installed, the user dashboard becomes an installable app for the phone: Home with what comes next, Agenda, Presence, Certificates, Messages, Reregistration, Recruitment and Profile. The plugin's screens take the app's accent colour and corners and follow its light or dark theme, and calendars and the verification page open inside it. Operators find their terminal and check-in screens on the phone that holds their presence, once its screen lock guards the app.
 
-<img src="docs/screenshots/19-app-presence.png" alt="The presence code in the app" width="320">
+<img src="docs/screenshots/19-app-presence.png" alt="The presence code in the app" width="320"> <img src="docs/screenshots/20-app-certificates.png" alt="Certificates in the app" width="320">
 
 ## Date Messages
 
