@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.1.4
-Stable tag: 6.45.0
+Stable tag: 7.0.0
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 6.45.0 =
-⚠ Removes the legacy cron hook names, five finished migrations, the form-settings cache and public methods deprecated in 6.43.0. New: visual certificate templates, signed certificates and QR codes, Font Library fonts, signers and form event dates.
+= 7.0.0 =
+⚠ Major release: the Forms API drops the date fields deprecated in 6.44.0, scripts move under window.FFC and hooks take the ffc_ prefix (the old ones still fire, with a notice). New: event attendance at a check-in terminal, presence on the phone and an installable app with Site PWA.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one

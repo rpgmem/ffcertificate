@@ -7,6 +7,8 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [7.0.0] (2026-11-30)
+
 ### Added
 
 #### Event attendance: presence and the check-in terminal
