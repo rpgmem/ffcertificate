@@ -55,6 +55,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The data layer** (#3030, #3047, #3048, #3049, #3050). A guard freezes the files outside the data layer that use `$wpdb`, each with its reason, and fifteen left it, their SQL moved unchanged to their repositories. A transaction across several writers opens through `Core\DatabaseTransaction`, which no longer lets a nested transaction commit the outer one.
 - **The largest classes split by responsibility** (#3031, #3032, #3040, #3044). The audience bookings REST controller hands its flows to `AudienceBookingService` and its conflict check to `AudienceConflictService`. The certificate template screen keeps its list and actions; the editor (its markup under `templates/admin/certificates/`), the visual copy and the preview are classes of their own.
 - **Tests** (#3042, #3057). A booking write the database refuses is tested to answer 500, roll back and tell no listener, and twenty-two tests that repeated a case pinned elsewhere are gone.
+- The README, the plugin details (both readmes) and the documentation's overview describe event attendance at the check-in terminal, the installable app and signing in with a CPF or an RF, and recommend Site PWA and Total Mail Queue (#3060).
 
 ### Removed
 

@@ -4,7 +4,7 @@ Crie formulários dinâmicos, gere certificados em PDF e valide a autenticidade 
 
 == Description ==
 
-O Free Form Certificate é um plugin de WordPress para emitir certificados em PDF a partir de formulários dinâmicos e verificar sua autenticidade. Ele também cobre agendamento de atendimentos, agendamentos de grupos, campanhas de recadastramento, filas de candidatos de concursos públicos, URLs curtas, QR codes e e-mails por data. Cada módulo, inclusive o de certificados, pode ser ligado ou desligado em Configurações → Módulos.
+O Free Form Certificate é um plugin de WordPress para emitir certificados em PDF a partir de formulários dinâmicos e verificar sua autenticidade. Ele também cobre agendamento de atendimentos, agendamentos de grupos, presença em eventos pelo celular dos participantes e por um terminal de check-in, campanhas de recadastramento, filas de candidatos de concursos públicos, URLs curtas, QR codes e e-mails por data e, com o plugin Site PWA, um aplicativo instalável. Cada módulo, inclusive o de certificados, pode ser ligado ou desligado em Configurações → Módulos.
 
 A referência completa (cada token, shortcode, permissão e configuração) vem dentro do plugin, em Configurações → Documentação.
 
@@ -44,9 +44,26 @@ A referência completa (cada token, shortcode, permissão e configuração) vem 
 * **Agendamentos de vários dias** - Um agendamento pode cobrir um intervalo de dias, com o mesmo horário todos os dias ou do horário inicial no primeiro dia ao horário final no último. Um feriado dentro do intervalo recusa o agendamento, a menos que o operador o pule.
 * **Importação e exportação em CSV** - Importe e exporte públicos e membros, com criação de usuários.
 * **Detecção de conflitos** - Os conflitos são verificados antes de um agendamento ser confirmado.
-* **Presença** - Os participantes registram presença lendo um QR code que muda a cada poucos minutos, com cerca geográfica opcional. O organizador acompanha a lista ao vivo, marca pessoas à mão, define uma regra para agendamentos de vários dias e exporta a presença em CSV. Depois do evento, cada participante recebe por e-mail um link pessoal para um formulário de certificado, e o organizador acompanha quem respondeu.
+* **Presença** - Os participantes registram presença lendo um QR code que muda a cada poucos minutos, com cerca geográfica opcional, ou mostrando o código de presença ao terminal de check-in (veja Presença em eventos). O organizador acompanha a lista ao vivo, marca pessoas à mão, define uma regra para agendamentos de vários dias e exporta a presença em CSV. Depois do evento, cada participante recebe por e-mail um link pessoal para um formulário de certificado, e o organizador acompanha quem respondeu.
 * **Shortcodes** - A lista de Calendários de Público-alvo mostra o shortcode de cada calendário e de cada ambiente, com um botão de copiar.
 * **Notificações por e-mail** - Notificações automáticas de novos agendamentos e de cancelamentos.
+
+= Presença em eventos (aparelhos de presença e terminal de check-in) =
+
+* **Aparelhos de presença** - O participante ativa o celular uma vez, no aplicativo; uma chave que nunca sai do aparelho o liga à conta, com um celular ativo por vez. Agendamento → Aparelhos de presença revisa e libera os aparelhos.
+* **Código de presença** - No dia do evento, o aplicativo mostra um QR code redesenhado a cada 15 segundos, assinado pela chave do celular e legível sem conexão.
+* **Terminal de check-in** - Um tablet na entrada, em `/terminal/`, lê os códigos de presença com a câmera ou um leitor de código de barras e registra a presença. Ele funciona sem conexão, envia as leituras depois e é configurado ali mesmo a partir do QR code de um operador.
+* **Certificado na entrada** - Um formulário de um dia pode emitir o certificado no momento em que o código do participante é lido, a partir do perfil; o que faltar é completado depois por um link válido por sete dias.
+* **Cadastro no local** - Quem não tem o aplicativo lê um código de cadastro que o terminal desenha e se cadastra ali mesmo.
+* **Check-out** - Um evento ou formulário pode exigir uma segunda leitura depois de uma permanência mínima ou no fim do dia.
+* **Administração** - Agendamento → Terminais lista os terminais, suas leituras e filas não enviadas, e Configurações → Check-in define os caminhos, os limites e a câmera. Cada requisição do terminal é assinada com uma chave que nunca sai do tablet, então um token copiado não funciona em nenhum outro lugar.
+
+= Aplicativo instalável (com o Site PWA) =
+
+* **O painel no celular** - Com o plugin Site PWA, o painel do usuário vira um aplicativo instalável: Início, Agenda, Presença, Certificados, Mensagens, Recadastramento, Recrutamento e Perfil.
+* **Visual próprio** - As telas do plugin seguem a cor de destaque e os cantos do aplicativo, sua escolha de tema claro ou escuro, e abrem os calendários e a página de verificação dentro do aplicativo.
+* **Operadores** - Parear um terminal, o QR code de operador e a presença manual aparecem no celular do operador com presença ativa, quando o bloqueio de tela do aparelho protege o aplicativo.
+* **Identificação primeiro** - Quem não tem nome completo, CPF ou RF, ou unidade, preenche esses dados antes de qualquer outra tela.
 
 = Recadastramento =
 
@@ -93,6 +110,7 @@ A referência completa (cada token, shortcode, permissão e configuração) vem 
 * **Exportação em CSV** - Exportações em lotes, à prova de tempo limite, de submissões, agendamentos e outros dados.
 * **Migrações de dados** - Configurações → Migrações roda migrações em lotes com acompanhamento do progresso.
 * **Ferramentas de manutenção** - Limpe URLs curtas obsoletas, desligue o Acesso Público de Operador nos formulários que já terminaram e audite como as submissões estão ligadas aos usuários do WordPress. A auditoria só gera relatório.
+* **Login com CPF ou RF** - O login e o "Perdeu a senha?", no site e no aplicativo, aceitam um CPF ou um RF onde pedem o nome de usuário.
 * **Tarefas Agendadas** - Uma tela que lista cada tarefa em segundo plano com sua próxima e última execução, define os horários diários e gera a linha de cron do servidor a instalar.
 * **Resolução de identidade** - Uma auditoria de registros de identidade conflitantes (CPF/RF e e-mails compartilhados ou inválidos) entre os armazenamentos do plugin, com ações de aceitar e resolver.
 * **E-mail** - Configurações de SMTP próprias, um layout de e-mail configurável compartilhado por todas as mensagens e uma chave geral para desligar todos os e-mails.
@@ -103,7 +121,8 @@ A referência completa (cada token, shortcode, permissão e configuração) vem 
 
 = Integrações =
 
-* **Total Mail Queue** - Quando o plugin Total Mail Queue está ativo, cada e-mail entra na fila dele, identificado com o recurso do plugin que o enviou.
+* **Site PWA** (recomendado) - Transforma o painel do usuário em um aplicativo instalável para o celular, que é onde os participantes mostram o código de presença. Software livre dos mesmos autores: https://github.com/rpgmem/site-pwa
+* **Total Mail Queue** (recomendado) - Quando o plugin Total Mail Queue está ativo, cada e-mail entra na fila dele, identificado com o recurso do plugin que o enviou. Software livre dos mesmos autores: https://github.com/rpgmem/total-mail-queue
 * **Cloudflare** - No modo opcional "seguro" de IP do cliente (Configurações → Diagnóstico de IP), o Cloudflare é detectado e suas faixas de IP são atualizadas todo dia, para que os limites e o geofencing usem o IP real do visitante.
 * **Geolocalização por IP** - Geofencing por IP através do ipinfo.io, por HTTPS (uma chave gratuita aumenta o limite).
 * **Atualizações pelo GitHub** - As atualizações do plugin vêm das Releases do projeto no GitHub, pela tela de atualizações normal do WordPress, e o SHA-256 de cada pacote é conferido antes da instalação.

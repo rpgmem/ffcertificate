@@ -39,6 +39,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php esc_html_e( 'Personal appointment calendars (fixed slots) and audience calendars for shared spaces (free-form bookings), each with confirmations, reminders and ICS invites.', 'ffcertificate' ); ?>
 		</li>
 		<li>
+			<strong><?php esc_html_e( 'Take attendance at the door', 'ffcertificate' ); ?></strong><br>
+			<?php esc_html_e( 'Participants show a presence code from their phone to a check-in terminal at the entrance, which records the attendance even offline and can issue a certificate on the spot.', 'ffcertificate' ); ?>
+		</li>
+		<li>
 			<strong><?php esc_html_e( 'Run campaigns and tenders', 'ffcertificate' ); ?></strong><br>
 			<?php esc_html_e( 'Collect updated data with reregistration campaigns (and a Record PDF), or manage classified candidate queues with public rankings and call-ups.', 'ffcertificate' ); ?>
 		</li>
@@ -63,6 +67,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php esc_html_e( 'A REST API, an authenticated Forms API and dozens of action/filter hooks let developers integrate and customize everything.', 'ffcertificate' ); ?>
 		</li>
 	</ul>
+
+	<h4><?php esc_html_e( 'Recommended plugins', 'ffcertificate' ); ?></h4>
+	<p><?php esc_html_e( 'Two free plugins from the same authors complete this one, which works without them. Site PWA turns the user dashboard into an installable phone app, which is where participants show their presence code to the check-in terminal. Total Mail Queue queues every e-mail the plugin sends and labels it with the feature that sent it.', 'ffcertificate' ); ?></p>
 
 	<h4><?php esc_html_e( 'Messages on the admin screens', 'ffcertificate' ); ?></h4>
 	<p><?php esc_html_e( 'Three kinds, each with its own look. The result of an action appears at the top of the screen with an icon: a success or a note can be closed, while a warning or an error stays until the problem is gone. A box inside a page, with a coloured bar and an icon, explains or warns about that part of the screen. A short line beside a button or a switch shows its progress: saving, saved or failed.', 'ffcertificate' ); ?></p>
