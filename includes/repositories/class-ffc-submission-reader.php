@@ -969,6 +969,12 @@ class SubmissionReader extends AbstractRepository {
 	 * @return array<int, int> Form id => count.
 	 */
 	public function count_live_grouped_by_form(): array {
+		/**
+		 * The GROUP BY projection: `form_id` and its count, each a numeric
+		 * string as `$wpdb` returns them.
+		 *
+		 * @var list<array{form_id: numeric-string, cnt: numeric-string}>|null $rows
+		 */
 		$rows = $this->wpdb->get_results(
 			$this->wpdb->prepare(
 				"SELECT form_id, COUNT(*) AS cnt FROM %i WHERE status != 'trash' GROUP BY form_id",
