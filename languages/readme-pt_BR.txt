@@ -215,6 +215,11 @@ As imagens ficam na pasta `docs/screenshots/` do repositório e aparecem no READ
 12. URLs curtas com contagem de cliques
 13. Modo escuro
 14. O painel do próprio usuário
+15. Presença em eventos: quem está presente hoje e por qual caminho
+16. O terminal de check-in na entrada, pronto para ler um código de presença
+17. Terminais: os tablets pareados, seus eventos e seu estado
+18. Aparelhos de presença: os celulares cadastrados e os pedidos que precisam de atenção
+19. O código de presença no aplicativo, com o Site PWA
 
 == Shortcodes ==
 
