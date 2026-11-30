@@ -222,4 +222,32 @@ class SubmissionRepositoryCentralizationTest extends TestCase {
 		$this->assertStringContainsString( "AND data != ''", $seen[0] );
 		$this->assertSame( array( 'wp_ffc_submissions', 9 ), array( $seen[1], $seen[2] ) );
 	}
+
+	public function test_find_user_id_by_hash_reads_the_named_column_only(): void {
+		$seen = $this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_var' )->once()->with( 'Q' )->andReturn( '12' );
+
+		$this->assertSame( 12, $this->repo()->find_user_id_by_hash( 'rf_hash', 'h' ) );
+		$this->assertSame( array( 'SELECT user_id FROM %i WHERE rf_hash = %s AND user_id IS NOT NULL LIMIT 1', 'wp_ffc_submissions', 'h' ), $seen->getArrayCopy() );
+
+		$this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_var' )->once()->andReturn( null );
+		$this->assertNull( $this->repo()->find_user_id_by_hash( 'cpf_hash', 'h' ) );
+	}
+
+	public function test_find_user_id_by_hash_refuses_any_other_column(): void {
+		$this->wpdb->shouldNotReceive( 'get_var' );
+
+		$this->assertNull( $this->repo()->find_user_id_by_hash( 'email_hash', 'h' ) );
+	}
+
+	public function test_count_live_grouped_by_form_leaves_the_trash_out(): void {
+		$seen = $this->capture_prepare();
+		$this->wpdb->shouldReceive( 'get_results' )->once()->with( 'Q', ARRAY_A )->andReturn(
+			array( array( 'form_id' => '3', 'cnt' => '5' ), array( 'form_id' => '8', 'cnt' => '1' ) )
+		);
+
+		$this->assertSame( array( 3 => 5, 8 => 1 ), $this->repo()->count_live_grouped_by_form() );
+		$this->assertSame( "SELECT form_id, COUNT(*) AS cnt FROM %i WHERE status != 'trash' GROUP BY form_id", $seen[0] );
+	}
 }

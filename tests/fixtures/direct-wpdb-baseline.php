@@ -6,10 +6,8 @@
  */
 
 return array(
-	'includes/admin/class-ffc-admin-ajax.php',
 	'includes/admin/class-ffc-admin-user-columns.php',
 	'includes/admin/class-ffc-csv-exporter.php',
-	'includes/admin/class-ffc-form-list-columns.php',
 	'includes/admin/class-ffc-html-refs-notice.php',
 	'includes/admin/class-ffc-identity-merge-preview-ajax-endpoint.php',
 	'includes/audience/class-ffc-audience-admin-dashboard.php',
@@ -54,8 +52,6 @@ return array(
 	'includes/security/class-ffc-device-limiter.php',
 	'includes/security/class-ffc-rate-limit-logger.php',
 	'includes/security/class-ffc-rate-limit-stats.php',
-	'includes/self-scheduling/class-ffc-self-scheduling-editor.php',
-	'includes/self-scheduling/class-ffc-self-scheduling-save-handler.php',
 	'includes/services/class-ffc-user-identifiers-query-service.php',
 	'includes/services/class-ffc-user-service.php',
 	'includes/submissions/class-ffc-submission-lifecycle-service.php',

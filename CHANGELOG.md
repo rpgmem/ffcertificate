@@ -61,6 +61,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - An audience booking whose write the database refuses (create, a description change, a move, every date of a series) is now tested to answer 500, roll back and tell no listener (#3042).
 - The document template's sample-data preview (the preview page, its overlay and the visual editor's live preview) moved from the list screen to `CertTemplatePreview`; the screen keeps the hooks and the action slugs (#3044).
 - The dashboard's REST controllers and `UserManager` read and write through the submission, audience and profile repositories instead of querying `$wpdb`; the SQL is unchanged and five files leave the data-layer register (#3047).
+- The admin user search, the form list counts and the personal-calendar editor and save handler read through the submission and appointment repositories; the editor and the save handler now share one booking count, and four files leave the data-layer register (#3048).
 
 ### Removed
 

@@ -599,4 +599,46 @@ class AppointmentRepository extends AbstractRepository {
 	public function linkByIdentifierHash( int $user_id, string $hash_column, string $hash_value ): int {
 		return $this->writer->linkByIdentifierHash( $user_id, $hash_column, $hash_value );
 	}
+
+	/**
+	 * How many appointments the calendar of a post holds, any status.
+	 *
+	 * @param int $post_id Calendar post id.
+	 * @return int
+	 */
+	public function count_for_calendar_post( int $post_id ): int {
+		return $this->reader->count_for_calendar_post( $post_id );
+	}
+
+	/**
+	 * The sessions of a calendar post that hold an open appointment on or after a day.
+	 *
+	 * @param int    $post_id Calendar post id.
+	 * @param string $from    First day, Y-m-d.
+	 * @return list<int>
+	 */
+	public function open_session_ids_for_calendar_post( int $post_id, string $from ): array {
+		return $this->reader->open_session_ids_for_calendar_post( $post_id, $from );
+	}
+
+	/**
+	 * A calendar post's open appointments on or after a day.
+	 *
+	 * @param int    $post_id Calendar post id.
+	 * @param string $from    First day, Y-m-d.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function open_from_for_calendar_post( int $post_id, string $from ): array {
+		return $this->reader->open_from_for_calendar_post( $post_id, $from );
+	}
+
+	/**
+	 * The booked (date, start) slots of a calendar post.
+	 *
+	 * @param int $post_id Calendar post id.
+	 * @return array<int, array{d: string, s: string}>
+	 */
+	public function booked_slots_for_calendar_post( int $post_id ): array {
+		return $this->reader->booked_slots_for_calendar_post( $post_id );
+	}
 }

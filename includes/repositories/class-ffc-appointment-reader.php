@@ -1110,4 +1110,110 @@ class AppointmentReader extends AbstractRepository {
 	public function sql_user_appointment_count_subquery(): string {
 		return "(SELECT user_id, COUNT(*) AS cnt FROM {$this->table} WHERE user_id IS NOT NULL AND status != 'cancelled' GROUP BY user_id)";
 	}
+
+	/**
+	 * The calendars table, joined by the calendar-post reads below.
+	 *
+	 * @return string
+	 */
+	private function calendars_table(): string {
+		return $this->wpdb->prefix . 'ffc_self_scheduling_calendars';
+	}
+
+	/**
+	 * How many appointments the calendar of a post holds, any status: what
+	 * locks its scheduling mode and blocks once bookings exist (#941). Moved
+	 * from the calendar editor and its save handler, which each ran it
+	 * (#3048).
+	 *
+	 * @param int $post_id Calendar post id.
+	 * @return int
+	 */
+	public function count_for_calendar_post( int $post_id ): int {
+		$count = $this->wpdb->get_var(
+			$this->wpdb->prepare(
+				'SELECT COUNT(a.id) FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d',
+				$this->table,
+				$this->calendars_table(),
+				$post_id
+			)
+		);
+		return (int) $count;
+	}
+
+	/**
+	 * The sessions of a calendar post that hold an open appointment on or
+	 * after a day (moved from the save handler, #3048).
+	 *
+	 * @param int    $post_id Calendar post id.
+	 * @param string $from    First day, Y-m-d.
+	 * @return list<int>
+	 */
+	public function open_session_ids_for_calendar_post( int $post_id, string $from ): array {
+		$ids = $this->wpdb->get_col(
+			$this->wpdb->prepare(
+				"SELECT DISTINCT a.session_id FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d AND a.session_id IS NOT NULL AND a.appointment_date >= %s AND a.status IN ('pending','confirmed','waitlist')",
+				$this->table,
+				$this->calendars_table(),
+				$post_id,
+				$from
+			)
+		);
+		return array_map( static fn( $id ): int => is_numeric( $id ) ? (int) $id : 0, $ids );
+	}
+
+	/**
+	 * A calendar post's pending, confirmed and waitlisted appointments on or
+	 * after a day, in date and time order (moved from the save handler,
+	 * #3048).
+	 *
+	 * @param int    $post_id Calendar post id.
+	 * @param string $from    First day, Y-m-d.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function open_from_for_calendar_post( int $post_id, string $from ): array {
+		$rows = $this->wpdb->get_results(
+			$this->wpdb->prepare(
+				"SELECT a.id, a.appointment_date, a.start_time, a.end_time FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d AND a.status IN ('pending','confirmed','waitlist') AND a.appointment_date >= %s ORDER BY a.appointment_date ASC, a.start_time ASC",
+				$this->table,
+				$this->calendars_table(),
+				$post_id,
+				$from
+			),
+			ARRAY_A
+		);
+		/**
+		 * Rows of the four selected columns.
+		 *
+		 * @var array<int, array<string, mixed>>
+		 */
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
+	 * The distinct (date, start) slots of a calendar post that hold a
+	 * confirmed or pending appointment, aliased `d` and `s` (moved from the
+	 * save handler, #3048).
+	 *
+	 * @param int $post_id Calendar post id.
+	 * @return array<int, array{d: string, s: string}>
+	 */
+	public function booked_slots_for_calendar_post( int $post_id ): array {
+		/**
+		 * Both columns are aliased in the SELECT and `$wpdb` returns each as
+		 * a string; `start_time` is `TIME NOT NULL` (#1060).
+		 *
+		 * @var array<int, array{d: string, s: string}>|null $rows
+		 */
+		$rows = $this->wpdb->get_results(
+			$this->wpdb->prepare(
+				"SELECT DISTINCT a.appointment_date AS d, a.start_time AS s FROM %i a INNER JOIN %i c ON c.id = a.calendar_id WHERE c.post_id = %d AND a.status IN ('confirmed','pending')",
+				$this->table,
+				$this->calendars_table(),
+				$post_id
+			),
+			ARRAY_A
+		);
+		return is_array( $rows ) ? $rows : array();
+	}
 }
