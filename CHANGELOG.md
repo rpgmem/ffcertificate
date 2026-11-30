@@ -63,6 +63,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - The dashboard's REST controllers and `UserManager` read and write through the submission, audience and profile repositories instead of querying `$wpdb`; the SQL is unchanged and five files leave the data-layer register (#3047).
 - The admin user search, the form list counts and the personal-calendar editor and save handler read through the submission and appointment repositories; the editor and the save handler now share one booking count, and four files leave the data-layer register (#3048).
 - The audience tree rules and CSV import, the reregistration sweeps, the QR cache, the recruitment dashboard's counts and the recruitment import's transaction go through their repositories, `RecruitmentDashboardQuery` and `DatabaseTransaction`; six files leave the data-layer register (#3049).
+- The data-layer register gives every remaining file its reason — a data layer under another name, a workflow across modules, or a WordPress table with no API — and refuses a new file without one (#3050).
 
 ### Removed
 
