@@ -91,6 +91,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Reregistration on a phone** (#2964): working-hours rows stack when the section is narrow, and a `{{key}}` in the acknowledgment shows the member's value.
 - The QR round-trip test loads the encoder it calls, so it passes in any order (#2811).
 - **A button hidden by a script stays hidden** (#3003). The family's `display` outranked the browser's `[hidden]` rule, so the terminal showed Stop the camera beside Use the camera, and an I don't have the app button for an event that takes no sign-up, which did nothing when tapped.
+- Deleting one form's submissions from the Danger Zone with the counter reset now resets `AUTO_INCREMENT` when the table is left empty; the count was compared as an integer to the string `$wpdb` returns (#3053).
 
 ## [6.45.0] (2026-11-22) — `05300f6`
 - **The app's Agenda shows certificate forms to a person in no audience group** (#2930). It now offers them, and its Presence link, by the Presence screen's own conditions rather than the audience tab; a form open to the end of the day reads 23:59 instead of 00:00.

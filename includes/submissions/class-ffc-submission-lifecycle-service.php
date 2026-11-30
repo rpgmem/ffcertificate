@@ -302,7 +302,9 @@ class SubmissionLifecycleService {
 			if ( $reset_auto_increment ) {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Danger-zone maintenance on the plugin's own submissions table; nothing may be served from cache while the table is being emptied.
 				$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
-				if ( 0 === $count ) {
+				// $wpdb returns the count as a string; a failed query returns
+				// null, which must not read as an empty table (#3053).
+				if ( is_numeric( $count ) && 0 === (int) $count ) {
                     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Danger-zone maintenance: resets AUTO_INCREMENT on the plugin's own submissions table once it is empty. WordPress has no API for an ALTER.
 					$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i AUTO_INCREMENT = 1', $table ) );
 				}
