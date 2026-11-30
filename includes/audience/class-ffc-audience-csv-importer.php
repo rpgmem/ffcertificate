@@ -442,15 +442,7 @@ class AudienceCsvImporter {
 	 * @return int Audience ID or 0 if not found
 	 */
 	private static function get_audience_id_by_name( string $name ): int {
-		global $wpdb;
-		$table = AudienceReader::get_table_name();
-
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Name lookup against the plugin's own audiences table during an import; the import creates rows as it goes, so a cached miss would duplicate an audience.
-		$id = $wpdb->get_var(
-			$wpdb->prepare( 'SELECT id FROM %i WHERE name = %s LIMIT 1', $table, $name )
-		);
-
-		return $id ? (int) $id : 0;
+		return AudienceReader::find_id_by_name( $name );
 	}
 
 	/**
