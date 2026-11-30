@@ -35,14 +35,24 @@ class AccessControl {
 	 * Block wp-admin access for configured roles
 	 *
 	 * Redirects users to configured URL when they try to access wp-admin.
-	 * AJAX requests (admin-ajax.php) are excluded to allow frontend AJAX
-	 * endpoints (magic link verification, form submission, etc.) to work
-	 * for all users regardless of role.
+	 * AJAX requests (admin-ajax.php) and form posts (admin-post.php) are
+	 * excluded: both are endpoints the front end posts to (magic link
+	 * verification, the profile completion form, a receipt, an .ics), and
+	 * each handler checks its own nonce and capability. The block is a
+	 * redirect away from the admin screens, not an authorization layer.
 	 */
 	public static function block_wp_admin(): void {
 		// Never block AJAX requests — admin-ajax.php lives under /wp-admin/
 		// but is the standard WordPress endpoint for frontend AJAX calls.
 		if ( wp_doing_ajax() ) {
+			return;
+		}
+
+		// Nor a form post: admin-post.php fires admin_init before its
+		// admin_post_* handler, so a redirect here dropped the submission
+		// (#3081), as AdminMenuVisibility already allows.
+		global $pagenow;
+		if ( isset( $pagenow ) && 'admin-post.php' === $pagenow ) {
 			return;
 		}
 
