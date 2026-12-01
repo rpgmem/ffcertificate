@@ -9,8 +9,8 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **The icon registry draws the installed app's navigation** (#3089). `home`, `bell`, `news`, `more`, `share` and `calendar` join `Core\Icons`, so Site PWA and the sibling plugins take every icon from this registry and the five plugins draw alike.
-- **The icon registry draws Dark Mode and the parts of an e-mail model** (#3091). `dark-mode`, `layout-header`, `layout-body`, `layout-footer` and `layout-wrapper` join `Core\Icons`, for the sibling plugins' Dark Mode card and Total Mail Queue's template screen.
+- **The icon registry draws the installed app's navigation** (#3089). `home`, `bell`, `news`, `more` and `share` join `Core\Icons`, so Site PWA and the sibling plugins take every icon from this registry and the five plugins draw alike.
+- **The icon registry draws Dark Mode and the parts of an e-mail model** (#3091). `dark-mode`, `layout-header`, `layout-body`, `layout-footer` and `layout-wrapper` join `Core\Icons`, for the sibling plugins' Dark Mode card and Total Mail Queue's template screen. The duplicate `calendar` drawing that came with them left again; the `calendar` class draws `event`, as before (#3094).
 
 ## [7.0.1] (2026-12-01) — `d4f85cda`
 
