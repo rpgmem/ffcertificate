@@ -2,7 +2,7 @@
 Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
-Tested up to: 7.1.4
+Tested up to: 7.1.5
 Stable tag: 7.0.1
 Requires PHP: 8.3
 License: AGPLv3 or later
