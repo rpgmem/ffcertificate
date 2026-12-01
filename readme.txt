@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.1.4
-Stable tag: 7.0.0
+Stable tag: 7.0.1
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.0.0 =
-⚠ Major release: the Forms API drops the date fields deprecated in 6.44.0, scripts move under window.FFC and hooks take the ffc_ prefix (the old ones still fire, with a notice). New: event attendance at a check-in terminal, presence on the phone and an installable app with Site PWA.
+= 7.0.1 =
+Fixes the app's Complete your details screen: its fields are styled again, and it saves for users blocked from wp-admin. The vendored browser libraries (html2canvas-pro, ALTCHA, ThumbmarkJS) are updated.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one

@@ -7,6 +7,8 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [7.0.1] (2026-12-01)
+
 ### Changed
 
 - **The vendored browser libraries are current** (#3083). html2canvas-pro 2.6.6, ALTCHA 3.7.0 and ThumbmarkJS 1.13.0, byte for byte from upstream. Device fingerprints keep matching, and ThumbmarkJS still sends nothing with its logging off.
