@@ -3771,3 +3771,39 @@ select.ffc-cep-locked {
 	color: var(--ffc-text-muted);
 	font-size: var(--ffc-font-size-sm);
 }
+
+/* Its fields come from the reregistration renderer, whose look lives in
+   sheets this screen does not load: the field in `ffc-reregistration-frontend`
+   and the text field in `ffc-user-dashboard`, which depend on handles the app
+   screen never registers. The same look, scoped to this form (#3079). */
+.ffc-profile-completion-form .ffc-rereg-field {
+	margin-bottom: var(--ffc-spacing-xl);
+}
+
+.ffc-profile-completion-form .ffc-rereg-field label {
+	display: block;
+	margin-bottom: var(--ffc-spacing-2xs);
+	color: var(--ffc-text);
+	font-size: var(--ffc-font-size-sm);
+	font-weight: 600;
+}
+
+.ffc-profile-completion-form .ffc-rereg-field :is(input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], select, textarea) {
+	box-sizing: border-box;
+	width: 100%;
+	height: 45px;
+	padding: var(--ffc-spacing-md) var(--ffc-spacing-lg);
+	border: 1px solid var(--ffc-border);
+	border-radius: var(--ffc-radius-sm);
+	background-color: var(--ffc-bg-input);
+	color: var(--ffc-text);
+	font-size: var(--ffc-font-size-lg);
+	line-height: 1.5;
+	box-shadow: none;
+}
+
+.ffc-profile-completion-form .ffc-rereg-field :is(input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], select, textarea):focus {
+	outline: none;
+	border-color: var(--ffc-primary);
+	box-shadow: 0 0 0 3px var(--ffc-focus-ring);
+}

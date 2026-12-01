@@ -22492,7 +22492,7 @@ msgstr ""
 msgid "See User Dashboard & Access."
 msgstr ""
 
-msgid "Off by default. When on, users of the blocked roles who open wp-admin are redirected. Front-end AJAX requests are never blocked, so forms and the dashboard keep working."
+msgid "Off by default. When on, users of the blocked roles who open wp-admin are redirected. Front-end AJAX requests and form posts are never blocked, so forms, the app's screens and the dashboard keep working."
 msgstr ""
 
 msgid "The roles to keep out; the FFC End User role is selected by default. A user is blocked only when every role they hold is in the list, so someone who is also an editor keeps wp-admin access."
