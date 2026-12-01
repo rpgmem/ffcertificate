@@ -26,11 +26,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 define( 'FFC_VERSION', '7.0.0' );                  // Plugin version (WordPress Plugin Check compliance)
 // External libraries versions.
-define( 'FFC_HTML2CANVAS_PRO_VERSION', '2.6.4' ); // html2canvas-pro - https://github.com/yorickshan/html2canvas-pro (MIT, vendored at libs/js/).
+define( 'FFC_HTML2CANVAS_PRO_VERSION', '2.6.6' ); // html2canvas-pro - https://github.com/yorickshan/html2canvas-pro (MIT, vendored at libs/js/).
 define( 'FFC_JSPDF_VERSION', '4.2.1' );         // jsPDF - https://github.com/parallax/jsPDF.
-define( 'FFC_THUMBMARK_VERSION', '1.12.0' );    // thumbmarkjs - https://github.com/thumbmarkjs/thumbmarkjs (MIT, vendored at libs/js/).
+define( 'FFC_THUMBMARK_VERSION', '1.13.0' );    // thumbmarkjs - https://github.com/thumbmarkjs/thumbmarkjs (MIT, vendored at libs/js/).
 define( 'FFC_QRCODEGEN_VERSION', '1.8.0' );     // Nayuki QR Code generator - https://github.com/nayuki/QR-Code-generator (MIT, compiled from its TypeScript source, at libs/js/).
-define( 'FFC_ALTCHA_VERSION', '3.6.0' );        // ALTCHA widget - https://github.com/altcha-org/altcha (MIT, vendored at libs/js/).
+define( 'FFC_ALTCHA_VERSION', '3.7.0' );        // ALTCHA widget - https://github.com/altcha-org/altcha (MIT, vendored at libs/js/).
 
 define( 'FFC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FFC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
