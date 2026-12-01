@@ -501,8 +501,9 @@ class ReregistrationEmailHandler {
 		$days_left = ReregistrationWindow::days_left( (string) $rereg->end_date );
 		$members   = ReregistrationRepository::members_among( $reregistration_id, array_map( static fn( $sub ): int => (int) $sub->user_id, $submissions ) );
 
-		$count   = 0;
-		$last_id = $after_id;
+		$count    = 0;
+		$last_id  = $after_id;
+		$reminded = array();
 		foreach ( $submissions as $sub ) {
 			// The cursor advances even when the send fails. That is what stops a
 			// submission whose user was deleted from jamming the queue: it is
@@ -528,9 +529,13 @@ class ReregistrationEmailHandler {
 				// unmarked -- resending on the next run, which is the defect
 				// this work fixes.
 				ReregistrationSubmissionWriter::mark_reminded( (int) $sub->id );
+				$reminded[] = (int) $sub->user_id;
 				++$count;
 			}
 		}
+
+		// Beside the e-mails, to the same people, once per batch (#3093).
+		\FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::REREGISTRATION_DEADLINE, $reminded );
 
 		self::log(
 			'reregistration_reminders_sent',

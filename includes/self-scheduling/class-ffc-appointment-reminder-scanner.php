@@ -111,6 +111,10 @@ final class AppointmentReminderScanner {
 					continue;
 				}
 				$repo->markReminderSent( (int) ( $appointment['id'] ?? 0 ) );
+				// Beside the e-mail, once, after it went out: the reminder only
+				// reaches here while the person's "Appointment reminder" is on,
+				// which keeps that switch the master one for the app too (#3093).
+				\FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::APPOINTMENT_REMINDER, $user_id );
 			}
 		}
 	}

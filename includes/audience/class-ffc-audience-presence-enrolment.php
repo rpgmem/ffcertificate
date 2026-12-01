@@ -217,6 +217,9 @@ final class AudiencePresenceEnrolment {
 
 		if ( $replaced ) {
 			self::mail_replaced( $user, $now );
+			// Beside the e-mail, and sent even without an address on file:
+			// a security signal, so the app always delivers it (#3093).
+			\FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::PRESENCE_DEVICE, (int) $user->ID );
 		}
 
 		return $attestation;

@@ -38,6 +38,8 @@
  *      and is the address a certificate to complete opens (#2936).
  *   4. Both look sources are offered under the id `ffc`, and their readers
  *      answer in Site PWA's shapes; the dark root class is in Site PWA's list.
+ *      The push kinds are declared to Site PWA's own reader, on by default,
+ *      the presence-device notice left out, and the app listens (#3093).
  *   5. With `--write` only: set this plugin's Public Design and Dark Mode, point
  *      Site PWA at the `ffc` sources, and read the look and the scheme back
  *      through `Identity::current()` and `Scheme::current()`. The options are
@@ -263,6 +265,19 @@ ffc_pwa_report(
 	'dark root class in Site PWA\'s list',
 	implode( ', ', $ffc_pwa_classes )
 );
+
+// 4b. The push kinds (#3093): declared to Site PWA's own reader, on by
+// default, with the device notice left undeclared so the app always sends it.
+if ( class_exists( '\\SitePwa\\Push\\Types' ) ) {
+	$ffc_pwa_kinds = \SitePwa\Push\Types::all();
+	foreach ( array( \FreeFormCertificate\Core\AppPush::RECRUITMENT_CALL, \FreeFormCertificate\Core\AppPush::APPOINTMENT_REMINDER, \FreeFormCertificate\Core\AppPush::REREGISTRATION_DEADLINE ) as $ffc_pwa_kind ) {
+		ffc_pwa_report( true === ( $ffc_pwa_kinds[ $ffc_pwa_kind ]['default'] ?? null ), 'push kind ' . $ffc_pwa_kind . ' declared, on by default' );
+	}
+	ffc_pwa_report( ! isset( $ffc_pwa_kinds[ \FreeFormCertificate\Core\AppPush::PRESENCE_DEVICE ] ), 'presence-device notice left undeclared, always sent' );
+	ffc_pwa_report( \FreeFormCertificate\Core\AppPush::listening(), 'Site PWA listens on site_pwa_push' );
+} else {
+	ffc_pwa_report( true, 'push kinds', 'skipped: this Site PWA has no push' );
+}
 
 // 5. The look, end to end, with the settings set and restored.
 if ( $ffc_pwa_write ) {
