@@ -195,6 +195,15 @@ final class Icons {
 		'hash'           => '<path d="M6 3v2M9 3v1M12 3v2M15 3v1M18 3v2M4 7h16l-5.5 5.5h-5z"/><path d="M10.5 15v6M13.5 15v6M9 16.8h6M9 19.2h6"/>',
 		'log-clean'      => '<path d="M3 5h9M3 9h9M3 13h6M3 17h5M21 3l-5.5 7.5M13.5 9.5l3.5 2.8-3.4 7.2-5.1-3.7zM11 16.5l2 1.5"/>',
 		'map-pin-x'      => '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M10 7.5l4 4M14 7.5l-4 4"/>',
+		// The installed app's navigation and actions (#3089): Site PWA and the
+		// sibling plugins copy their icons from this registry, so a meaning they
+		// draw lives here first. `more` is three dots, filled as `grip` is.
+		'home'           => '<path d="M3 10.5L12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/>',
+		'bell'           => '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
+		'news'           => '<path d="M5 5h11v14H6a1 1 0 0 1-1-1V5zM16 9h3v9a1 1 0 0 1-1 1h-2"/><path d="M8 9h5M8 13h5M8 16h3"/>',
+		'more'           => '<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+		'share'          => '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>',
+		'calendar'       => '<rect x="4" y="5" width="16" height="16" rx="1"/><path d="M4 10h16M8 3v4M16 3v4"/>',
 	);
 
 	/**

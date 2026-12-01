@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **The icon registry draws the installed app's navigation** (#3089). `home`, `bell`, `news`, `more`, `share` and `calendar` join `Core\Icons`, so Site PWA and the sibling plugins take every icon from this registry and the five plugins draw alike.
+
 ## [7.0.1] (2026-12-01) — `d4f85cda`
 
 ### Changed
