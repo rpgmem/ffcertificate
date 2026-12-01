@@ -105,6 +105,57 @@ class AccessControlTest extends TestCase {
 		AccessControl::block_wp_admin();
 	}
 
+	// A front-end form posts to admin-post.php, which fires admin_init before
+	// its handler; redirecting there dropped the submission (#3081).
+	public function test_block_wp_admin_returns_early_for_admin_post_requests(): void {
+		global $pagenow;
+		$previous = $pagenow ?? null;
+		$pagenow  = 'admin-post.php';
+		Functions\when( 'get_option' )->justReturn( array( 'block_wp_admin' => true ) );
+		Functions\when( 'current_user_can' )->justReturn( false );
+		$user        = \Mockery::mock( 'WP_User' );
+		$user->roles = array( 'ffc_end_user' );
+		Functions\when( 'wp_get_current_user' )->justReturn( $user );
+
+		Functions\expect( 'wp_safe_redirect' )->never();
+
+		try {
+			AccessControl::block_wp_admin();
+		} finally {
+			$pagenow = $previous;
+		}
+	}
+
+	// The exemption is the endpoint, not the admin area: a screen still
+	// redirects the same user.
+	public function test_block_wp_admin_still_blocks_an_admin_screen(): void {
+		global $pagenow;
+		$previous = $pagenow ?? null;
+		$pagenow  = 'profile.php';
+		Functions\when( 'get_option' )->justReturn( array( 'block_wp_admin' => true ) );
+		Functions\when( 'current_user_can' )->justReturn( false );
+		Functions\when( 'home_url' )->justReturn( 'https://example.com' );
+		Functions\when( 'add_query_arg' )->justReturn( 'https://example.com?ffc_redirect=access_denied' );
+		$user        = \Mockery::mock( 'WP_User' );
+		$user->roles = array( 'ffc_end_user' );
+		Functions\when( 'wp_get_current_user' )->justReturn( $user );
+
+		Functions\expect( 'wp_safe_redirect' )
+			->once()
+			->andReturnUsing(
+				function () {
+					throw new \RuntimeException( 'exit_called' );
+				}
+			);
+
+		$this->expectExceptionMessage( 'exit_called' );
+		try {
+			AccessControl::block_wp_admin();
+		} finally {
+			$pagenow = $previous;
+		}
+	}
+
 	// ==================================================================
 	// block_wp_admin() — admin bypass
 	// ==================================================================

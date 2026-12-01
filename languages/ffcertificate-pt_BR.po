@@ -22571,8 +22571,8 @@ msgstr "Configurações → Acesso do Usuário mantém fora do painel administra
 msgid "See User Dashboard & Access."
 msgstr "Veja Painel do Usuário e Acesso."
 
-msgid "Off by default. When on, users of the blocked roles who open wp-admin are redirected. Front-end AJAX requests are never blocked, so forms and the dashboard keep working."
-msgstr "Desativado por padrão. Quando ativado, usuários das funções bloqueadas que abrirem o wp-admin são redirecionados. Requisições AJAX do site nunca são bloqueadas, então os formulários e o painel continuam funcionando."
+msgid "Off by default. When on, users of the blocked roles who open wp-admin are redirected. Front-end AJAX requests and form posts are never blocked, so forms, the app's screens and the dashboard keep working."
+msgstr "Desativado por padrão. Quando ativado, usuários das funções bloqueadas que abrem o wp-admin são redirecionados. Requisições AJAX e envios de formulário do site nunca são bloqueados, para que os formulários, as telas do aplicativo e o painel continuem funcionando."
 
 msgid "The roles to keep out; the FFC End User role is selected by default. A user is blocked only when every role they hold is in the list, so someone who is also an editor keeps wp-admin access."
 msgstr "As funções a manter fora; a função FFC Usuário Final vem selecionada por padrão. Um usuário só é bloqueado quando todas as funções que ele tem estão na lista, então quem também é editor mantém o acesso ao wp-admin."
