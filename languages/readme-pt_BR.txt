@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.0.0 =
-⚠ Versão major: a Forms API remove os campos de data obsoletos desde a 6.44.0, os scripts passam para window.FFC e os hooks ganham o prefixo ffc_ (os antigos ainda disparam, com aviso). Novo: presença em eventos com terminal de check-in, presença no celular e aplicativo instalável com o Site PWA.
+= 7.0.1 =
+Corrige a tela Complete seus dados do aplicativo: os campos voltam a ter estilo e ela salva para usuários bloqueados no wp-admin. As bibliotecas de navegador incluídas (html2canvas-pro, ALTCHA, ThumbmarkJS) foram atualizadas.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
