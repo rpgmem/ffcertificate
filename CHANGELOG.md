@@ -14,6 +14,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Push notifications to the installed app** (#3093, #3100). Where Site PWA's push is on, a recruitment call, an appointment reminder, a reregistration still open and a presence activated on another device also reach the app, beside the e-mail and with no personal data on the lock screen; the first three can be switched off on Preferences, each named by its area.
 - **The icon registry draws an offline Wi-Fi** (#3104). `wifi-off`, `wifi` struck through, for Site PWA's offline notice.
 - **High contrast in the installed app** (#3106). When a person turns Site PWA's high contrast on, the plugin's screens take a high-contrast palette, light and dark, every text pair at 7:1, with a thicker focus ring; Public Design and calendar colours step aside. Nothing changes outside the app.
+- **App notices can be narrowed to audiences** (#3107). Site PWA's App notice lists the active audiences as groups; a notice reaches the people in Send to who also belong to a ticked audience, its sub-audiences included, and the screen shows only how many.
 
 ### Changed
 

@@ -38808,3 +38808,11 @@ msgstr "Por e-mail"
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "Turning the app's high contrast on for one device also turns the plugin's screens inside the app to a high-contrast palette, with text at 7:1 against its ground and a thicker focus ring; the colours set in Public Design and in the calendar colours step aside while it is on. Outside the app nothing changes."
 msgstr "Ligar o alto contraste do aplicativo em um aparelho também passa as telas do plugin dentro do aplicativo para uma paleta de alto contraste, com texto a 7:1 sobre o fundo e um contorno de foco mais grosso; as cores definidas no Design Público e as cores do calendário ficam de lado enquanto ele está ligado. Fora do aplicativo nada muda."
+
+#: includes/audience/class-ffc-audience-notice-segments.php
+msgid "Free Form Certificate: audiences"
+msgstr "Free Form Certificate: públicos-alvo"
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "On Site PWA's App notice screen, the active audiences are offered as groups under Free Form Certificate: audiences, a child shown under its parent: a notice then reaches only the people chosen in Send to who also belong to one of the audiences ticked, and ticking an audience includes the members of the audiences under it. Only the number of people reached is shown, never who."
+msgstr "Na tela Aviso do app do Site PWA, os públicos-alvo ativos aparecem como grupos em Free Form Certificate: públicos-alvo, cada subpúblico abaixo do seu público: o aviso então chega só às pessoas escolhidas em Enviar para que também pertençam a um dos públicos marcados, e marcar um público inclui os membros dos públicos abaixo dele. Só aparece quantas pessoas o aviso alcança, nunca quem são."

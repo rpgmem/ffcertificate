@@ -38730,3 +38730,11 @@ msgstr ""
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "Turning the app's high contrast on for one device also turns the plugin's screens inside the app to a high-contrast palette, with text at 7:1 against its ground and a thicker focus ring; the colours set in Public Design and in the calendar colours step aside while it is on. Outside the app nothing changes."
 msgstr ""
+
+#: includes/audience/class-ffc-audience-notice-segments.php
+msgid "Free Form Certificate: audiences"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "On Site PWA's App notice screen, the active audiences are offered as groups under Free Form Certificate: audiences, a child shown under its parent: a notice then reaches only the people chosen in Send to who also belong to one of the audiences ticked, and ticking an audience includes the members of the audiences under it. Only the number of people reached is shown, never who."
+msgstr ""
