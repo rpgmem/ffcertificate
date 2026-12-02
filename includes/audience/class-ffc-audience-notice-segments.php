@@ -8,6 +8,12 @@
  * belong to any chosen audience; choosing an audience includes the members
  * of the audiences under it, as a booking for it does.
  *
+ * Each audience also carries the details the app's picker draws (#3114,
+ * site-pwa#174): its own name under its parent, its colour, how many people
+ * it reaches with the audiences under it, and its parent, as the
+ * reregistration campaign's transfer list shows them. The option's label
+ * keeps the whole path, because that is what the notice's record keeps.
+ *
  * Without Site PWA the filter is never applied and nothing here runs.
  *
  * @package FreeFormCertificate\Audience
@@ -25,7 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The audiences as a source of App notice groups.
  *
- * @phpstan-type Source array{label: string, options: array<int, string>, users: callable(list<string>): list<int>}
+ * @phpstan-type Detail array{name: string, color?: string, count: int, parent?: string}
+ * @phpstan-type Source array{label: string, options: array<int, string>, users: callable(list<string>): list<int>, details: array<int, Detail>}
  */
 final class AudienceNoticeSegments {
 
@@ -60,7 +67,8 @@ final class AudienceNoticeSegments {
 		if ( ! is_array( $sources ) ) {
 			return $sources;
 		}
-		$options = self::options();
+		$tree    = AudienceReader::get_hierarchical( 'active' );
+		$options = self::options( $tree );
 		if ( array() === $options ) {
 			return $sources;
 		}
@@ -68,6 +76,7 @@ final class AudienceNoticeSegments {
 			'label'   => __( 'Free Form Certificate: audiences', 'ffcertificate' ),
 			'options' => $options,
 			'users'   => array( self::class, 'users' ),
+			'details' => self::details( $tree, $options ),
 		);
 		return $sources;
 	}
@@ -76,12 +85,47 @@ final class AudienceNoticeSegments {
 	 * The active audiences, a child labelled under its parent ("Parent ›
 	 * Child"), in the tree's order.
 	 *
+	 * @param array<int, object>|null $tree The active tree, read when not given.
 	 * @return array<int, string> Audience id => label.
 	 */
-	public static function options(): array {
+	public static function options( ?array $tree = null ): array {
 		$options = array();
-		self::walk( AudienceReader::get_hierarchical( 'active' ), '', $options );
+		self::walk( $tree ?? AudienceReader::get_hierarchical( 'active' ), '', $options );
 		return $options;
+	}
+
+	/**
+	 * What the app's picker draws for each offered audience: its own name,
+	 * its colour when it is a `#rrggbb` one, the people it reaches with the
+	 * audiences under it (each once, as the campaign's picker counts them),
+	 * and its parent when that is offered too. The member count is one query
+	 * over the members table, which the screen asks for while it draws and
+	 * while it counts.
+	 *
+	 * @param array<int, object> $tree    The active tree.
+	 * @param array<int, string> $options The offered audiences.
+	 * @return array<int, array{name: string, color?: string, count: int, parent?: string}>
+	 */
+	public static function details( array $tree, array $options ): array {
+		$flat    = AudienceTransferList::with_member_counts( AudienceTransferList::flatten( $tree ), AudienceReader::get_member_ids_by_audience() );
+		$details = array();
+		foreach ( $flat as $node ) {
+			if ( ! isset( $options[ $node['id'] ] ) ) {
+				continue;
+			}
+			$detail = array(
+				'name'  => trim( $node['name'] ),
+				'count' => $node['members'],
+			);
+			if ( 1 === preg_match( '/^#[0-9a-f]{6}$/i', $node['color'] ) ) {
+				$detail['color'] = strtolower( $node['color'] );
+			}
+			if ( isset( $options[ $node['parent'] ] ) ) {
+				$detail['parent'] = (string) $node['parent'];
+			}
+			$details[ $node['id'] ] = $detail;
+		}
+		return $details;
 	}
 
 	/**

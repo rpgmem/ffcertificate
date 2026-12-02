@@ -19,9 +19,9 @@ final class AudienceNoticeSegmentsTest extends TestCase {
 	use \Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 
 	/**
-	 * The audiences: id => [ name, parent id or 0, status ].
+	 * The audiences: id => [ name, parent id or 0, status, colour (optional) ].
 	 *
-	 * @var array<int, array{0: string, 1: int, 2: string}>
+	 * @var array<int, array{0: string, 1: int, 2: string, 3?: string}>
 	 */
 	private array $audiences = array();
 
@@ -92,8 +92,21 @@ final class AudienceNoticeSegmentsTest extends TestCase {
 	 * @return list<object>
 	 */
 	private function answer_results( string $sql ): array {
+		if ( str_contains( $sql, 'SELECT audience_id, user_id' ) ) {
+			$rows = array();
+			foreach ( $this->members as $audience => $users ) {
+				foreach ( $users as $user ) {
+					$rows[] = array(
+						'audience_id' => (string) $audience,
+						'user_id'     => (string) $user,
+					);
+				}
+			}
+			return $rows;
+		}
 		$rows = array();
-		foreach ( $this->audiences as $id => list( $name, $parent, $status ) ) {
+		foreach ( $this->audiences as $id => $audience ) {
+			list( $name, $parent, $status ) = $audience;
 			if ( str_contains( $sql, 'parent_id = %d' ) && (int) $this->bound[1] !== $parent ) {
 				continue;
 			}
@@ -105,6 +118,7 @@ final class AudienceNoticeSegmentsTest extends TestCase {
 				'name'      => $name,
 				'parent_id' => $parent > 0 ? (string) $parent : null,
 				'status'    => $status,
+				'color'     => $audience[3] ?? '#ccc',
 			);
 		}
 		ksort( $rows );
@@ -182,6 +196,62 @@ final class AudienceNoticeSegmentsTest extends TestCase {
 		$this->assertSame( 'Free Form Certificate: audiences', $sources['ffc_audiences']['label'] );
 		$this->assertSame( array( 4 => 'Staff' ), $sources['ffc_audiences']['options'] );
 		$this->assertSame( array( AudienceNoticeSegments::class, 'users' ), $sources['ffc_audiences']['users'] );
+		$this->assertSame( array( 4 => array( 'name' => 'Staff', 'count' => 0 ) ), $sources['ffc_audiences']['details'], 'No members, and the palette\'s short default colour is not sent.' );
+	}
+
+	/**
+	 * The details the app's picker draws (#3114): the own name under the
+	 * parent, the colour, the people reached with the sub-audiences each
+	 * once, and the parent while it is offered.
+	 */
+	public function test_details_carry_name_colour_reach_and_parent(): void {
+		Functions\when( 'get_users' )->alias( static fn( array $args ): array => array_values( array_diff( $args['include'], array( 99 ) ) ) );
+		$this->audiences = array(
+			3 => array( 'Teachers', 0, 'active', '#D97706' ),
+			7 => array( ' Primary ', 3, 'active', '#2563eb' ),
+			9 => array( 'Year 1', 7, 'active', 'red' ),
+			6 => array( 'Old branch', 3, 'inactive', '#000000' ),
+		);
+		$this->members   = array(
+			3 => array( 10, 11 ),
+			7 => array( 11, 12 ),
+			9 => array( 13, 99 ),
+			6 => array( 14 ),
+		);
+
+		$source = AudienceNoticeSegments::sources( array() )['ffc_audiences'];
+
+		$this->assertSame(
+			array(
+				3 => 'Teachers',
+				7 => 'Teachers › Primary',
+				9 => 'Teachers › Primary › Year 1',
+			),
+			$source['options'],
+			'The labels keep the whole path, which the notice record keeps.'
+		);
+		$this->assertSame(
+			array(
+				3 => array(
+					'name'  => 'Teachers',
+					'count' => 4,
+					'color' => '#d97706',
+				),
+				7 => array(
+					'name'   => 'Primary',
+					'count'  => 3,
+					'color'  => '#2563eb',
+					'parent' => '3',
+				),
+				9 => array(
+					'name'   => 'Year 1',
+					'count'  => 1,
+					'parent' => '7',
+				),
+			),
+			$source['details'],
+			'A deleted account (99) and an inactive branch count for nobody; a colour that is not #rrggbb is left out.'
+		);
 	}
 
 	public function test_no_active_audience_offers_no_source(): void {

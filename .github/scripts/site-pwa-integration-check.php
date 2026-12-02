@@ -316,6 +316,14 @@ if ( class_exists( '\\SitePwa\\Push\\Notices' ) ) {
 		$ffc_pwa_source  = $ffc_pwa_groups[ \FreeFormCertificate\Audience\AudienceNoticeSegments::SOURCE ];
 		$ffc_pwa_members = call_user_func( $ffc_pwa_source['users'], array_map( 'strval', array_keys( $ffc_pwa_source['options'] ) ) );
 		ffc_pwa_report( is_array( $ffc_pwa_members ) && array_is_list( $ffc_pwa_members ) && array() === array_filter( $ffc_pwa_members, static fn( $id ): bool => ! is_int( $id ) ), 'notice group source answers a list of user ids', count( (array) $ffc_pwa_members ) . ' members' );
+		// The picker's details (#3114) survive Site PWA's validation, one per group;
+		// a Site PWA from before them returns no `details`, and that is skipped.
+		if ( array_key_exists( 'details', $ffc_pwa_source ) ) {
+			$ffc_pwa_named = array_filter( (array) $ffc_pwa_source['details'], static fn( $detail ): bool => is_array( $detail ) && isset( $detail['name'] ) && '' !== $detail['name'] );
+			ffc_pwa_report( count( $ffc_pwa_named ) === count( $ffc_pwa_source['options'] ), 'notice group source details name every group', count( $ffc_pwa_named ) . ' of ' . count( $ffc_pwa_source['options'] ) );
+		} else {
+			ffc_pwa_report( true, 'notice group details', 'skipped: this Site PWA reads no details' );
+		}
 	}
 } else {
 	ffc_pwa_report( true, 'notice groups', 'skipped: this Site PWA has no notice groups' );
