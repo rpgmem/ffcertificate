@@ -132,6 +132,17 @@ final class SitePwaContractTest extends TestCase {
 	}
 
 	/**
+	 * The e-mail toggles are a block of the app's one Notifications section
+	 * (site-pwa#131): they name its id as their `parent`, the id Site PWA
+	 * owns as `Frame::NOTIFICATIONS_SECTION`.
+	 */
+	public function test_the_email_toggles_join_the_apps_notifications_section(): void {
+		$src = self::source( 'includes/shortcodes/class-ffc-dashboard-app-screens.php' );
+		$this->assertMatchesRegularExpression( "/'parent'\s*=>\s*'notifications'/", $src );
+		$this->assertSame( 'ffc-email', \FreeFormCertificate\Shortcodes\DashboardAppScreens::EMAIL_PREFERENCES );
+	}
+
+	/**
 	 * Push notifications (#3093): sent through the action Site PWA hooks,
 	 * with the three arguments it reads, the message keys it reads, and a
 	 * screen id this plugin registers for every kind.

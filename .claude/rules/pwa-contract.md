@@ -24,7 +24,7 @@ Site PWA (`rpgmem/site-pwa`, epic #2738) turns the site into an installable app,
 | `site_pwa_register_screens` | action, `( $screens, int $api )` | `Shortcodes\DashboardAppScreens`, `Audience\AudienceAppScreens`, `Reregistration\ProfileCompletion` (the `required` screen that asks for missing details, #2962) |
 | `site_pwa_profile_line` | filter, `( string $line, WP_User $user )` | `DashboardAppScreens` |
 | `site_pwa_details_screen` | filter, `( string $id, WP_User $user )` | `DashboardAppScreens` |
-| `site_pwa_preference_sections` | filter, `( array $sections, WP_User $user )` | `DashboardAppScreens` |
+| `site_pwa_preference_sections` | filter, `( array $sections, WP_User $user )` | `DashboardAppScreens` (the e-mail toggles as the `ffc-email` block, `parent` `notifications`, of the app's one Notifications section, site-pwa#131) |
 | `site_pwa_home` | filter, `( array $home, WP_User $user, int $api )` | `Shortcodes\AppHome` |
 | `site_pwa_lock_required` | filter, `( bool $required, WP_User $user )` | `AudienceAppScreens` |
 | `site_pwa_app_url` | filter, `( string $url )` | `Shortcodes\AgendaAppScreen`, `Frontend\VerificationHandler` (for the app's Certificates screen) |

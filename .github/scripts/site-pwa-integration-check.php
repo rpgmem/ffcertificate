@@ -218,12 +218,23 @@ if ( array() !== $ffc_pwa_admins ) {
 		$ffc_pwa_messages_tab = ! empty( \FreeFormCertificate\Shortcodes\DashboardAssetManager::tab_permissions( get_current_user_id() )['messages'] );
 		$ffc_pwa_sections     = \SitePwa\App\Frame::preferenceSections( wp_get_current_user() );
 		$ffc_pwa_pref_ids     = array_column( $ffc_pwa_sections, 'id' );
-		$ffc_pwa_pref_html    = (string) ( array_column( $ffc_pwa_sections, 'html', 'id' )['notifications'] ?? '' );
+		$ffc_pwa_email        = \FreeFormCertificate\Shortcodes\DashboardAppScreens::EMAIL_PREFERENCES;
+		$ffc_pwa_pref_html    = (string) ( array_column( $ffc_pwa_sections, 'html', 'id' )[ $ffc_pwa_email ] ?? '' );
+		$ffc_pwa_pref_parent  = (string) ( array_column( $ffc_pwa_sections, 'parent', 'id' )[ $ffc_pwa_email ] ?? '' );
 		ffc_pwa_report(
-			in_array( 'notifications', $ffc_pwa_pref_ids, true ) && false !== strpos( $ffc_pwa_pref_html, 'data-key="notify_appointment_reminder"' ),
-			'Preferences carries the Notifications section with the appointment reminder',
+			in_array( $ffc_pwa_email, $ffc_pwa_pref_ids, true ) && false !== strpos( $ffc_pwa_pref_html, 'data-key="notify_appointment_reminder"' ),
+			'Preferences carries the e-mail block with the appointment reminder',
 			implode( ', ', $ffc_pwa_pref_ids )
 		);
+		// The block joins the app's one Notifications section (site-pwa#131);
+		// an app older than `parent` reports none and draws it as a section.
+		if ( defined( 'SitePwa\\App\\Frame::NOTIFICATIONS_SECTION' ) ) {
+			ffc_pwa_report(
+				\SitePwa\App\Frame::NOTIFICATIONS_SECTION === $ffc_pwa_pref_parent,
+				'the e-mail block sits in the app\'s Notifications section',
+				$ffc_pwa_pref_parent
+			);
+		}
 		ffc_pwa_report(
 			$ffc_pwa_messages_tab === ( false !== strpos( $ffc_pwa_pref_html, 'data-key="notify_date_messages"' ) ),
 			'the date-message toggles join it exactly while the Messages tab shows',

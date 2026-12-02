@@ -37075,7 +37075,7 @@ msgid "Release one more device change? The participant's current phone stops sho
 msgstr ""
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
-msgid "In the app, the notification toggles are on the Preferences screen, in a Notifications section: \"Appointment reminder\", plus \"Date messages\" and \"Announcements from this site\" for an account that has the Messages tab. The app's Profile and Messages screens leave them out."
+msgid "In the app, the e-mail toggles are on the Preferences screen, in the Notifications section under By e-mail, below the app's own On this device: \"Appointment reminder\", plus \"Date messages\" and \"Announcements from this site\" for an account that has the Messages tab. The app's Profile and Messages screens leave them out."
 msgstr ""
 
 #: includes/frontend/class-ffc-certificate-form-target.php
@@ -38725,4 +38725,8 @@ msgstr ""
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "Where Site PWA's push notifications are switched on, the app is also told, beside the e-mail and without any personal data on the lock screen: when the person is called in a recruitment, when an appointment is coming up (only while Appointment reminder is on), while a reregistration is still open for them, and when their presence is activated on another device. The first three can be switched off on Preferences; the last always arrives, being a security notice."
+msgstr ""
+
+#: includes/shortcodes/class-ffc-dashboard-app-screens.php
+msgid "By e-mail"
 msgstr ""

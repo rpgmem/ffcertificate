@@ -37154,8 +37154,8 @@ msgid "Release one more device change? The participant's current phone stops sho
 msgstr "Liberar mais uma troca de celular? O celular atual do participante deixa de mostrar códigos agora."
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
-msgid "In the app, the notification toggles are on the Preferences screen, in a Notifications section: \"Appointment reminder\", plus \"Date messages\" and \"Announcements from this site\" for an account that has the Messages tab. The app's Profile and Messages screens leave them out."
-msgstr "No aplicativo, as chaves de notificação ficam na tela Preferências, em uma seção Notificações: \"Lembrete de agendamento\", e também \"Mensagens por data\" e \"Comunicados deste site\" para uma conta que tem a aba Mensagens. As telas Perfil e Mensagens do aplicativo não as mostram."
+msgid "In the app, the e-mail toggles are on the Preferences screen, in the Notifications section under By e-mail, below the app's own On this device: \"Appointment reminder\", plus \"Date messages\" and \"Announcements from this site\" for an account that has the Messages tab. The app's Profile and Messages screens leave them out."
+msgstr "No aplicativo, as opções de e-mail ficam na tela Preferências, na seção Notificações, em Por e-mail, abaixo de Neste aparelho, do próprio aplicativo: \"Lembrete de agendamento\", e também \"Mensagens por data\" e \"Comunicados deste site\" para quem tem a aba Mensagens. As telas Perfil e Mensagens do aplicativo não as mostram."
 
 #: includes/frontend/class-ffc-certificate-form-target.php
 msgid "This certificate form does not take the terminal. Turn it on in the form's Terminal tab."
@@ -38804,3 +38804,7 @@ msgstr "Sua presença foi ativada em outro aparelho. Se não foi você, abra o a
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "Where Site PWA's push notifications are switched on, the app is also told, beside the e-mail and without any personal data on the lock screen: when the person is called in a recruitment, when an appointment is coming up (only while Appointment reminder is on), while a reregistration is still open for them, and when their presence is activated on another device. The first three can be switched off on Preferences; the last always arrives, being a security notice."
 msgstr "Onde as notificações push do Site PWA estão ligadas, o aplicativo também avisa, junto com o e-mail e sem nenhum dado pessoal na tela bloqueada: quando a pessoa é convocada num recrutamento, quando um agendamento está chegando (só enquanto o Lembrete de agendamento estiver ligado), enquanto houver um recadastramento aberto para ela, e quando a presença dela é ativada em outro aparelho. Os três primeiros podem ser desligados em Preferências; o último sempre chega, por ser um aviso de segurança."
+
+#: includes/shortcodes/class-ffc-dashboard-app-screens.php
+msgid "By e-mail"
+msgstr "Por e-mail"
