@@ -38674,3 +38674,55 @@ msgstr ""
 #: includes/settings/views/documentation/overview.php
 msgid "Two free plugins from the same authors complete this one, which works without them. Site PWA turns the user dashboard into an installable phone app, which is where participants show their presence code to the check-in terminal. Total Mail Queue queues every e-mail the plugin sends and labels it with the feature that sent it."
 msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Recruitment calls"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "When you are called in a recruitment."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Appointment reminder in the app"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Only while Appointment reminder is on."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Reregistration deadline"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "While a reregistration you must complete is open."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "New recruitment call"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "You have been called. Open the app to see the call."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "You have an appointment coming up. Open the app to see it."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration is still open. Open the app to complete it before the deadline."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Presence on a new device"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your presence was activated on another device. If it was not you, open the app and tell the event staff."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "Where Site PWA's push notifications are switched on, the app is also told, beside the e-mail and without any personal data on the lock screen: when the person is called in a recruitment, when an appointment is coming up (only while Appointment reminder is on), while a reregistration is still open for them, and when their presence is activated on another device. The first three can be switched off on Preferences; the last always arrives, being a security notice."
+msgstr ""

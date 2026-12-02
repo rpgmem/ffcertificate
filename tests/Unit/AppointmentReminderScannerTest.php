@@ -290,6 +290,42 @@ class AppointmentReminderScannerTest extends TestCase {
 	}
 
 	/**
+	 * The app gets the reminder beside the e-mail, once, to the person who
+	 * booked; with "Appointment reminder" off it gets nothing (the next
+	 * test), because that switch is the master one for both channels (#3093).
+	 */
+	public function test_the_app_is_told_beside_the_email(): void {
+		Functions\when( '__' )->returnArg();
+		add_action( 'site_pwa_push', '__return_null', 10, 3 );
+		$this->calendars = array( array( 'id' => 5, 'email_config' => self::cfg( 1, 24 ) ) );
+		$this->due       = array(
+			array(
+				'id'          => 99,
+				'calendar_id' => 5,
+				'user_id'     => '7',
+			),
+		);
+		Actions\expectDone( 'ffc_self_scheduling_appointment_reminder_email' )->once();
+		Actions\expectDone( 'site_pwa_push' )->once()->with( array( 7 ), \Mockery::type( 'array' ), \FreeFormCertificate\Core\AppPush::APPOINTMENT_REMINDER );
+		$this->runExpectingWindow( 24 );
+	}
+
+	public function test_the_app_is_not_told_when_the_reminder_is_off(): void {
+		add_action( 'site_pwa_push', '__return_null', 10, 3 );
+		$this->calendars   = array( array( 'id' => 5, 'email_config' => self::cfg( 1, 24 ) ) );
+		$this->preferences = array( 7 => (string) json_encode( array( 'notify_appointment_reminder' => false ) ) );
+		$this->due         = array(
+			array(
+				'id'          => 99,
+				'calendar_id' => 5,
+				'user_id'     => '7',
+			),
+		);
+		Actions\expectDone( 'site_pwa_push' )->never();
+		$this->runExpectingWindow( 24 );
+	}
+
+	/**
 	 * Set what the reminder handler reports for an appointment, as
 	 * `send_reminder()` does after the mailer answers.
 	 */

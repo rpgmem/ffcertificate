@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
+use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
@@ -162,6 +163,40 @@ class RecruitmentCallServiceTest extends TestCase {
 		$this->assertContains( 'START TRANSACTION', $query_log );
 		$this->assertContains( 'COMMIT', $query_log );
 		$this->assertSame( array( 10 ), $result['unreached'], 'A call whose e-mail found nobody to send to is reported, so the screen says to contact the candidate (#2245).' );
+	}
+
+	/**
+	 * Beside the e-mail, the called candidate who has an account is told in
+	 * the app (#3093); the lookups run only while Site PWA listens.
+	 */
+	public function test_call_single_tells_the_candidates_account_in_the_app(): void {
+		// setUp stubs add_action, so Site PWA's listener is stood in for here.
+		Functions\when( 'has_action' )->justReturn( 10 );
+		$classification = $this->classification_stub( 10, 'empty', 1 );
+		$call           = $this->call_stub( 7777, 10 );
+		$candidate      = (object) array( 'id' => '100', 'user_id' => '42', 'email_encrypted' => null );
+		// The service reads the classification twice; the e-mail dispatcher
+		// reads the call, the classification and the candidate, then gives up
+		// on the missing position (the notice comes from the cache); the push
+		// reads the call, the classification and the candidate again.
+		$this->wpdb->shouldReceive( 'get_row' )
+			->andReturn( $classification, $classification, $call, $classification, $candidate, null, $call, $classification, $candidate );
+		$this->wpdb->shouldReceive( 'query' )->andReturn( 1 );
+		$this->wpdb->shouldReceive( 'insert' )
+			->once()
+			->andReturnUsing(
+				function () {
+					$GLOBALS['wpdb']->insert_id = 7777;
+					return 1;
+				}
+			);
+		Actions\expectDone( 'site_pwa_push' )
+			->once()
+			->with( array( 42 ), \Mockery::type( 'array' ), \FreeFormCertificate\Core\AppPush::RECRUITMENT_CALL );
+
+		$result = RecruitmentCallService::call_single( 10, self::future(), '08:00', 1 );
+
+		$this->assertTrue( $result['success'], (string) json_encode( $result ) );
 	}
 
 	public function test_call_single_with_a_past_date_records_the_call_and_sends_nothing(): void {

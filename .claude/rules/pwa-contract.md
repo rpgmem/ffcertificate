@@ -33,6 +33,10 @@ Site PWA (`rpgmem/site-pwa`, epic #2738) turns the site into an installable app,
 | `site_pwa_scheme_sources` | filter, `( array $sources )` | `AppLook` |
 | `site_pwa_dark_root_classes` | filter, `( array $classes )` | `AppLook` |
 | `site_pwa_login_username_label` | filter, `( string $label )` | `UserDashboard\IdentifierLogin` (the app's sign-in names CPF and RF, #2960) |
+| `site_pwa_push_types` | filter, `( array $types )` | `Core\AppPush` (the push kinds a person can switch off, #3093) |
+| `site_pwa_push` | action this plugin **fires**, `( int[] $user_ids, array $message, string $kind )` | `Core\AppPush::send()`, the one place a push leaves (#3093) |
+
+**A push is sent beside an e-mail, never instead of it, and says only where to look** (#3093): the message shows on a locked screen, so it carries no name, document or detail, and its `url` opens one of the screens this plugin registers (`AppPush::SCREENS`). `AppPush::listening()` skips the lookups a send needs while Site PWA is absent. The appointment reminder reaches the app only while the person's "Appointment reminder" is on, because the scanner sends nothing past that switch; the presence-device notice is not declared, so the app always sends it.
 
 **`$api` is the contract's version, and each consumer refuses one it does not know.** `API_VERSION` on each consumer class names the version it was written for; a register call carrying another one registers nothing. Site PWA raises `$api` only for a change that would break a consumer of the previous one, so a bump there is the signal to adapt here, never a value to mirror blindly. A screen's arguments (`label`, `render` / `url`, `icon`, `place`, `slot`, `section`, `badge`, `capability`, `position`) and the reserved ids are Site PWA's to define: read its `docs/screens.md` (address above) before adding or changing one, and give the screen a capability, because the app checks it everywhere the screen appears.
 
