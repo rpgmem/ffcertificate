@@ -597,11 +597,14 @@
    is the text that reads on the accent, `--site-pwa-accent-text` the shade of
    the accent that reads on a light surface, so links and focus take that one.
 
-   Light theme only, like the app's accent; the dark palette stays this
-   sheet's. One class more than Public Design's rule, so the app wins inside
-   it, and when the app takes its look from Public Design the values agree.
-   Outside the app `.site-pwa-app` never matches, and nothing here applies. */
-:root:not(.ffc-dark-mode) .site-pwa-app .ffc-shortcode {
+   Light theme at normal contrast only, like the app's accent; the dark and
+   high-contrast palettes stay this sheet's. One class more than Public
+   Design's colour rule, which prints after this sheet and so wins a tie
+   (#3110: #3106 added a `:not()` there and the two drew level), so the app
+   wins inside it, and when the app takes its look from Public Design the
+   values agree. `PublicDesignTest` measures the two specificities. Outside
+   the app `.site-pwa-app` never matches, and nothing here applies. */
+:root:not(.ffc-dark-mode):not(.ffc-contrast-high) .site-pwa-app .ffc-shortcode {
     --ffc-primary: var(--site-pwa-accent);
     --ffc-primary-hover: var(--site-pwa-accent-text);
     --ffc-primary-light: var(--site-pwa-info-bg);
@@ -619,9 +622,10 @@
 
 /* High contrast inside the app (#3106): the accent is the shade of it Site
    PWA guarantees at 7:1 on white (`--site-pwa-accent-high`), with white text,
-   and this sheet's high-contrast primary when the app does not print one. One
-   class more than the rule above, so it wins; the dark theme keeps this
-   sheet's high-contrast dark palette, as it keeps the dark one. */
+   and this sheet's high-contrast primary when the app does not print one.
+   The rule above leaves high contrast out, and Public Design does too, so
+   this one has the mode to itself; the dark theme keeps this sheet's
+   high-contrast dark palette, as it keeps the dark one. */
 :root.ffc-contrast-high:not(.ffc-dark-mode) .site-pwa-app .ffc-shortcode {
     --ffc-primary: var(--site-pwa-accent-high, #0a4b78);
     --ffc-primary-hover: var(--site-pwa-accent-high, #043959);
