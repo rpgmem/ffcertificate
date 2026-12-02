@@ -1,6 +1,12 @@
 /**
  * The Notifications section of the app's Preferences (site-pwa#66): the
  * e-mail toggles the dashboard keeps on its Profile and Messages tabs.
+ *
+ * Only the app's Preferences enqueues this sheet, so the toggle here takes
+ * the shape of the app's own switch, which sits in the same section (#3112):
+ * label and description on the left, a 44x26 switch at the right edge. The
+ * colour already follows the app through --ffc-primary (ffc-common.css,
+ * "Inside the installable app"); the mark stays, re-centred on the knob.
  */
 
 .ffc-app-notification-preferences {
@@ -9,10 +15,60 @@
     gap: var(--ffc-spacing-md);
 }
 
+.ffc-app-notification-preferences .ffc-control-toggle {
+    display: flex;
+    gap: var(--ffc-spacing-md);
+    font-size: var(--ffc-font-size-base);
+}
+
+.ffc-app-notification-preferences .ffc-control-toggle-label {
+    flex: 1 1 auto;
+    order: -1;
+    min-width: 0;
+    font-weight: 500;
+}
+
+.ffc-app-notification-preferences .ffc-control-toggle-track {
+    width: 44px;
+    height: 26px;
+    /* Half the height: a pill, as the base track's 11px is for 22px. */
+    border-radius: 13px;
+    background: var(--site-pwa-border, var(--ffc-border));
+}
+
+.ffc-app-notification-preferences .ffc-control-toggle-track::after {
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+}
+
+.ffc-app-notification-preferences .ffc-control-toggle input[type="checkbox"]:checked + .ffc-control-toggle-track::after {
+    transform: translateX(18px);
+}
+
+.ffc-app-notification-preferences .ffc-control-toggle:active input[type="checkbox"]:not(:disabled) + .ffc-control-toggle-track::after {
+    width: 24px;
+}
+
+.ffc-app-notification-preferences .ffc-control-toggle:active input[type="checkbox"]:checked:not(:disabled) + .ffc-control-toggle-track::after {
+    transform: translateX(14px);
+}
+
+.ffc-app-notification-preferences .ffc-control-toggle-mark .ffc-control-toggle-track::before {
+    top: 8px;
+    left: 8px;
+}
+
+.ffc-app-notification-preferences .ffc-control-toggle-mark input[type="checkbox"]:checked + .ffc-control-toggle-track::before {
+    transform: translateX(18px);
+}
+
 .ffc-app-notification-preferences .ffc-app-notification-desc {
     display: block;
+    margin-top: var(--ffc-spacing-2xs);
     color: var(--ffc-text-muted);
-    font-size: var(--ffc-font-size-xs);
+    font-size: var(--ffc-font-size-sm);
     font-weight: 400;
 }
 
