@@ -15,6 +15,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The icon registry draws an offline Wi-Fi** (#3104). `wifi-off`, `wifi` struck through, for Site PWA's offline notice.
 - **High contrast in the installed app** (#3106, #3110). When a person turns Site PWA's high contrast on, the plugin's screens take a high-contrast palette, light and dark, every text pair at 7:1, with a thicker focus ring; Public Design and calendar colours step aside. Nothing changes outside the app.
 - **App notices can be narrowed to audiences** (#3107). Site PWA's App notice lists the active audiences as groups; a notice reaches the people in Send to who also belong to a ticked audience, its sub-audiences included, and the screen shows only how many.
+- **App notice's group picker shows each audience's colour, members and place in the tree** (#3114). The audiences source gives Site PWA's two-column picker each group's own name, colour, member count and parent, so it reads like a reregistration campaign's audience list.
 
 ### Changed
 
