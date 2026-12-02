@@ -87,6 +87,8 @@ class AdminUserCapabilities {
 		// layout, slug chips, origin badges and search/preset toolbar.
 		\FreeFormCertificate\Core\AssetHelper::enqueue_common_style();
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_styles( 'ffc-user-permissions' );
+		// The audience membership picker (#3118).
+		\FreeFormCertificate\Audience\AudienceTransferList::enqueue();
 		// Grant all asks through the plugin's dialog, in ffc-core (#2340).
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-core' );
 		wp_enqueue_script(
@@ -327,19 +329,20 @@ class AdminUserCapabilities {
 	}
 
 	/**
-	 * Render the editable audience-membership checklist.
+	 * Render the editable audience membership as the two-column picker.
 	 *
-	 * Lists every *active* audience as a checkbox (pre-checked when the user
-	 * is a member). Submitting the profile form syncs membership via
-	 * {@see self::sync_audience_membership()}. Only active audiences are
-	 * shown, so a membership in an inactive audience is never touched here.
+	 * Every *active* audience is offered, the user's memberships in the
+	 * Selected column (#3118). It posts `ffc_audience[]` like the checklist it
+	 * replaced, so {@see self::sync_audience_membership()} saves it unchanged,
+	 * and it does not cascade: a membership in a parent is not one in its
+	 * children. Only active audiences are shown, so a membership in an
+	 * inactive audience is never touched here.
 	 *
 	 * @param \WP_User $user User being edited.
 	 * @return void
 	 */
 	private static function render_audience_membership( \WP_User $user ): void {
 		$all_active = self::active_audiences();
-		$member_ids = self::user_audience_ids( $user->ID );
 
 		echo '<div class="ffc-cap-context-item ffc-cap-audiences">';
 		echo '<span class="ffc-cap-context-label">' . esc_html__( 'Audiences', 'ffcertificate' ) . '</span>';
@@ -347,22 +350,7 @@ class AdminUserCapabilities {
 		if ( empty( $all_active ) ) {
 			echo '<span class="ffc-cap-context-val"><em>' . esc_html__( 'No audiences defined yet.', 'ffcertificate' ) . '</em></span>';
 		} else {
-			echo '<div class="ffc-cap-audience-list" role="group" aria-label="' . esc_attr__( 'Audience membership', 'ffcertificate' ) . '">';
-			foreach ( $all_active as $audience ) {
-				$aid     = (int) $audience->id;
-				$name    = (string) $audience->name;
-				$color   = isset( $audience->color ) ? (string) $audience->color : '';
-				$checked = in_array( $aid, $member_ids, true );
-
-				echo '<label class="ffc-cap-aud">';
-				echo '<input type="checkbox" name="ffc_audience[]" value="' . esc_attr( (string) $aid ) . '"' . ( $checked ? ' checked' : '' ) . '>';
-				if ( '' !== $color ) {
-					echo '<span class="ffc-cap-aud-dot" style="--ffc-cap-chip-color:' . esc_attr( $color ) . '"></span>';
-				}
-				echo '<span class="ffc-cap-aud-name">' . esc_html( $name ) . '</span>';
-				echo '</label>';
-			}
-			echo '</div>';
+			\FreeFormCertificate\Audience\AudienceTransferList::render( self::user_audience_ids( $user->ID ), 'ffc_audience[]', false, false );
 		}
 
 		printf(

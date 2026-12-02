@@ -22,7 +22,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The app's e-mail toggles sit under "By e-mail" in its one Notifications section** (#3098). Beside Site PWA's own "On this device", instead of a second "Notifications"; an older Site PWA still shows them as a section.
 - **The app's next booking competes with other plugins' commitments** (#3102). Its card carries the booking's start time and joins another plugin's card as a candidate, so Site PWA shows the earliest still ahead instead of whichever was set first.
 - **The app's e-mail toggles look like the app's own switches** (#3112). On Preferences the label sits on the left and a 44x26 switch on the right, in the app's colours, as the push switches above them; the check mark stays on the knob.
-
+- **A user's profile chooses audience memberships in the two-column picker** (#3118). The Audiences box on the user-edit screen is the shared transfer list, with the tree, a filter and member counts, and no cascade: joining a parent never joins its children. The choice posts without the script too.
 
 ## [7.0.1] (2026-12-01) — `d4f85cda`
 

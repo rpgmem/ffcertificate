@@ -169,6 +169,10 @@ class AudienceTransferListTest extends TestCase {
 			);
 		}
 		$this->assertStringNotContainsString( 'class="button', $html );
+		// The choice posts as it is before the script runs (#3118), and the
+		// default picker cascades.
+		$this->assertStringContainsString( '<input type="hidden" name="rule[audience_ids][]" value="5">', $html );
+		$this->assertStringNotContainsString( 'data-cascade', $html );
 
 		ob_start();
 		AudienceTransferList::render( array(), 'rereg_audience_ids[]', true );
@@ -176,12 +180,18 @@ class AudienceTransferListTest extends TestCase {
 		$this->assertStringContainsString( 'data-required="1"', $required );
 		// The message the field-message standard shows under an empty picker (#1844).
 		$this->assertStringContainsString( 'data-required-message="Select at least one audience."', $required );
+		$this->assertStringNotContainsString( '<input type="hidden"', $required, 'Nothing chosen posts nothing.' );
+
+		// A membership picker moves each audience alone (#3118).
+		ob_start();
+		AudienceTransferList::render( array( 5 ), 'ffc_audience[]', false, false );
+		$this->assertStringContainsString( 'data-cascade="0"', (string) ob_get_clean() );
 
 		$this->assertSame(
 			array( 'SELECT * FROM %i WHERE status = %s ORDER BY name ASC ', 'SELECT audience_id, user_id FROM %i' ),
 			array_values( array_unique( $this->ran ) )
 		);
-		$this->assertCount( 4, $this->ran, 'Each render reads the active tree and the members once.' );
+		$this->assertCount( 6, $this->ran, 'Each render reads the active tree and the members once.' );
 	}
 
 	public function test_enqueue_brings_the_script_and_its_sheet(): void {

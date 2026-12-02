@@ -9,7 +9,8 @@
  * campaign counts the members) without this script knowing about it.
  *
  * Choosing an audience brings its whole subtree; removing it takes the
- * subtree away.
+ * subtree away. With `data-cascade="0"` each audience moves alone, because
+ * there a choice means that audience only (a person's membership, #3118).
  *
  * @since 6.35.0
  */
@@ -36,6 +37,7 @@
         var selectedIds = parse($wrap.attr('data-selected')).map(function (id) { return parseInt(id, 10); });
         var fieldName = $wrap.attr('data-field-name') || 'audience_ids[]';
         var required = '1' === $wrap.attr('data-required');
+        var cascade = '0' !== $wrap.attr('data-cascade');
         var byId = {};
         allAudiences.forEach(function (a) { byId[a.id] = a; });
 
@@ -46,6 +48,9 @@
 
         function subtree(id) {
             var ids = [id];
+            if (!cascade) {
+                return ids;
+            }
             var a = byId[id];
             (a && a.children ? a.children : []).forEach(function (childId) {
                 ids = ids.concat(subtree(childId));
