@@ -774,15 +774,14 @@ final class AdminStylesheetTokensTest extends TestCase {
 	/**
 	 * Custom properties set per element by PHP, not declared in any stylesheet.
 	 *
-	 * These are data, not palette: the audience colour an operator picked, the
-	 * capability-chip hue. They arrive through `style="--ffc-color: …"` on the
-	 * element, so no `:root` declares them and none should.
+	 * These are data, not palette: the audience colour an operator picked. They
+	 * arrive through `style="--ffc-color: …"` on the element, so no `:root`
+	 * declares them and none should.
 	 *
 	 * @var array<string, string>
 	 */
 	private const INLINE_PROPERTIES = array(
 		'--ffc-color'           => 'a cor da audiência/motivo, escrita no style= do elemento',
-		'--ffc-cap-chip-color'  => 'a cor do chip de capacidade, idem',
 		'--ffc-terminal-height' => 'the terminal window\'s measured height, written on <html> by ffc-terminal-kiosk.js (#3017)',
 	);
 

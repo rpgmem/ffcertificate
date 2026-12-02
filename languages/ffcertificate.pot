@@ -23794,8 +23794,6 @@ msgstr ""
 msgid "Audience groups and the scheduling admin."
 msgstr ""
 
-msgid "Audience membership"
-msgstr ""
 
 msgid "Audiences (groups)"
 msgstr ""
@@ -38737,4 +38735,8 @@ msgstr ""
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "On Site PWA's App notice screen, the active audiences are offered as groups under Free Form Certificate: audiences, a child shown under its parent: a notice then reaches only the people chosen in Send to who also belong to one of the audiences ticked, and ticking an audience includes the members of the audiences under it. Only the number of people reached is shown, never who."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-capabilities.php
+msgid "Its Audiences box lists the active audiences in two columns, Available and Selected, the user's memberships on the right, with a filter and how many people each one reaches; moving an audience across sets that membership alone, never its sub-audiences, and Update User saves it."
 msgstr ""

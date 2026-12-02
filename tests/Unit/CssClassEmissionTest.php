@@ -107,7 +107,7 @@ final class CssClassEmissionTest extends TestCase {
 	 *
 	 * The last four were the FIRST answer, and #2089 deleted them: the PDF
 	 * generator draws its own overlay (`#ffc-pdf-overlay`, styled inline), the
-	 * audience dot is `ffc-cap-aud-dot`, and the layout code uses
+	 * audience dot was `ffc-cap-aud-dot` (gone with its checklist in #3118), and the layout code uses
 	 * `ffc-flex-center` / `ffc-flex-wrap`. The list blocks at zero: a class
 	 * that loses its emitter fails, and the answer is one of the three above.
 	 *

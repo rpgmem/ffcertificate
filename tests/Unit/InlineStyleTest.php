@@ -217,9 +217,6 @@ final class InlineStyleTest extends TestCase {
 		'includes/admin/class-ffc-admin-menu-icons.php' => array(
 			'wp_add_inline_style: wp_add_inline_style( "admin-menu"' => array( 1, self::GENERATED ),
 		),
-		'includes/admin/class-ffc-admin-user-capabilities.php' => array(
-			'style=: style="--ffc-cap-chip-color:' => array( 1, self::OPERATOR_COLOUR ),
-		),
 		'includes/admin/class-ffc-admin-user-custom-fields.php' => array(
 			'style=: style="--ffc-color: <?php echo esc_attr( $audience->color ); ?>;' => array( 1, self::OPERATOR_COLOUR ),
 		),

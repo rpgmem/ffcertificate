@@ -184,6 +184,19 @@ class AdminUserCapabilitiesTest extends TestCase {
 					$this->assertSame( array( 'wp_ffc_audiences', 'active' ), $q['args'] );
 					return $this->audiences;
 				}
+				if ( 'SELECT audience_id, user_id FROM %i' === $q['sql'] ) {
+					// The transfer list's member counts (#3118).
+					$rows = array();
+					foreach ( $this->memberships as $user_id => $audience_ids ) {
+						foreach ( $audience_ids as $audience_id ) {
+							$rows[] = array(
+								'audience_id' => $audience_id,
+								'user_id'     => $user_id,
+							);
+						}
+					}
+					return $rows;
+				}
 				$this->fail( 'Unexpected get_results(): ' . $q['sql'] );
 			}
 		);
@@ -511,8 +524,16 @@ class AdminUserCapabilitiesTest extends TestCase {
 		$this->assertStringContainsString( 'name="ffc_cap_fields_rendered" value="1"', $output );
 	}
 
-	public function test_render_outputs_audience_membership_checklist(): void {
+	public function test_render_outputs_audience_membership_transfer_list(): void {
 		Functions\when( 'current_user_can' )->justReturn( true );
+		// The transfer list counts members whose account still exists.
+		Functions\when( 'get_users' )->alias( static fn( array $args ): array => $args['include'] );
+		// What the picker's template and the reader's query need.
+		Functions\when( 'esc_html_e' )->alias( static fn( $s ) => print $s );
+		Functions\when( 'esc_attr_e' )->alias( static fn( $s ) => print $s );
+		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
+		Functions\when( 'wp_parse_args' )->alias( static fn( $args, $defaults ) => array_merge( $defaults, $args ) );
+		Functions\when( 'sanitize_sql_orderby' )->returnArg();
 		Functions\when( 'user_can' )->justReturn( false );
 
 		$this->audiences = array(
@@ -537,14 +558,20 @@ class AdminUserCapabilitiesTest extends TestCase {
 		AdminUserCapabilities::render_capability_fields( $user );
 		$output = ob_get_clean();
 
-		// Both active audiences render as checkboxes.
-		$this->assertStringContainsString( 'name="ffc_audience[]" value="3"', $output );
-		$this->assertStringContainsString( 'name="ffc_audience[]" value="7"', $output );
+		// The membership is the shared transfer list, without the cascade
+		// (#3118): a membership in a parent is not one in its children.
+		$this->assertStringContainsString( 'class="ffc-transfer-list"', $output );
+		$this->assertStringContainsString( 'data-field-name="ffc_audience[]"', $output );
+		$this->assertStringContainsString( 'data-cascade="0"', $output );
+		$this->assertStringNotContainsString( 'data-required', $output );
 		$this->assertStringContainsString( 'Teachers', $output );
+		$this->assertStringContainsString( 'data-selected="[7]"', $output );
 
-		// The current membership (7) is pre-checked; the non-membership (3) is not.
-		$this->assertMatchesRegularExpression( '/value="7"[^>]*checked/', $output );
-		$this->assertDoesNotMatchRegularExpression( '/value="3"[^>]*checked/', $output );
+		// The current membership posts as it is before the script runs, so a
+		// save without it keeps 7 and does not add 3.
+		$this->assertStringContainsString( '<input type="hidden" name="ffc_audience[]" value="7">', $output );
+		$this->assertStringNotContainsString( 'name="ffc_audience[]" value="3"', $output );
+		$this->assertStringNotContainsString( 'type="checkbox" name="ffc_audience[]"', $output );
 	}
 
 	// ==================================================================

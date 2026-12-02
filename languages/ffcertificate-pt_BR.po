@@ -23873,8 +23873,6 @@ msgstr "Campos personalizados de público-alvo"
 msgid "Audience groups and the scheduling admin."
 msgstr "Grupos de público-alvo e o administrador de agendamento."
 
-msgid "Audience membership"
-msgstr "Membros do público-alvo"
 
 msgid "Audiences (groups)"
 msgstr "Públicos-alvo (grupos)"
@@ -38816,3 +38814,7 @@ msgstr "Free Form Certificate: públicos-alvo"
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "On Site PWA's App notice screen, the active audiences are offered as groups under Free Form Certificate: audiences, a child shown under its parent: a notice then reaches only the people chosen in Send to who also belong to one of the audiences ticked, and ticking an audience includes the members of the audiences under it. Only the number of people reached is shown, never who."
 msgstr "Na tela Aviso do app do Site PWA, os públicos-alvo ativos aparecem como grupos em Free Form Certificate: públicos-alvo, cada subpúblico abaixo do seu público: o aviso então chega só às pessoas escolhidas em Enviar para que também pertençam a um dos públicos marcados, e marcar um público inclui os membros dos públicos abaixo dele. Só aparece quantas pessoas o aviso alcança, nunca quem são."
+
+#: includes/settings/views/documentation/reference-capabilities.php
+msgid "Its Audiences box lists the active audiences in two columns, Available and Selected, the user's memberships on the right, with a filter and how many people each one reaches; moving an audience across sets that membership alone, never its sub-audiences, and Update User saves it."
+msgstr "A caixa Públicos-alvo lista os públicos-alvo ativos em duas colunas, Disponível e Selecionado, com as participações do usuário à direita, um filtro e quantas pessoas cada um alcança; passar um público-alvo de uma coluna à outra define só aquela participação, nunca a dos subpúblicos, e Atualizar usuário a salva."
