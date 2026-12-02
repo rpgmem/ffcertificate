@@ -44,7 +44,8 @@ class AppPushTest extends TestCase {
 			$this->assertTrue( $types[ $kind ]['default'], $kind . ' is on until the person switches it off' );
 			$this->assertNotSame( '', $types[ $kind ]['label'] );
 		}
-		$this->assertSame( 'Appointment reminder in the app', $types[ AppPush::APPOINTMENT_REMINDER ]['label'] );
+		$this->assertSame( 'Appointments', $types[ AppPush::APPOINTMENT_REMINDER ]['label'], 'the area only (#3100)' );
+		$this->assertSame( 'Reregistration', $types[ AppPush::REREGISTRATION_DEADLINE ]['label'] );
 		$this->assertSame( 'Only while Appointment reminder is on.', $types[ AppPush::APPOINTMENT_REMINDER ]['description'] );
 		$this->assertArrayNotHasKey( AppPush::PRESENCE_DEVICE, $types, 'a security signal no switch should hide' );
 		$this->assertSame( 'not an array', AppPush::types( 'not an array' ) );
