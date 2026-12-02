@@ -34,6 +34,7 @@ Site PWA (`rpgmem/site-pwa`, epic #2738) turns the site into an installable app,
 | `site_pwa_dark_root_classes` | filter, `( array $classes )` | `AppLook` |
 | `site_pwa_login_username_label` | filter, `( string $label )` | `UserDashboard\IdentifierLogin` (the app's sign-in names CPF and RF, #2960) |
 | `site_pwa_push_types` | filter, `( array $types )` | `Core\AppPush` (the push kinds a person can switch off, #3093) |
+| `site_pwa_notice_segments` | filter, `( array $sources )` | `Audience\AudienceNoticeSegments` (the active audiences as groups on App notice, a parent including its children, #3107) |
 | `site_pwa_push` | action this plugin **fires**, `( int[] $user_ids, array $message, string $kind )` | `Core\AppPush::send()`, the one place a push leaves (#3093) |
 
 **A push is sent beside an e-mail, never instead of it, and says only where to look** (#3093): the message shows on a locked screen, so it carries no name, document or detail, and its `url` opens one of the screens this plugin registers (`AppPush::SCREENS`). `AppPush::listening()` skips the lookups a send needs while Site PWA is absent. The appointment reminder reaches the app only while the person's "Appointment reminder" is on, because the scanner sends nothing past that switch; the presence-device notice is not declared, so the app always sends it.

@@ -290,6 +290,26 @@ if ( class_exists( '\\SitePwa\\Push\\Types' ) ) {
 	ffc_pwa_report( true, 'push kinds', 'skipped: this Site PWA has no push' );
 }
 
+// 4c. The audiences as App notice groups (#3107), in Site PWA's own reader:
+// the source answers user ids, never anything about the people.
+if ( class_exists( '\\SitePwa\\Push\\Notices' ) ) {
+	$ffc_pwa_groups = \SitePwa\Push\Notices::sources();
+	$ffc_pwa_offers = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' )
+		&& array() !== \FreeFormCertificate\Audience\AudienceNoticeSegments::options();
+	ffc_pwa_report(
+		$ffc_pwa_offers === isset( $ffc_pwa_groups[ \FreeFormCertificate\Audience\AudienceNoticeSegments::SOURCE ] ),
+		'notice group source "' . \FreeFormCertificate\Audience\AudienceNoticeSegments::SOURCE . '" offered exactly while the module is on and an audience is active',
+		implode( ', ', array_keys( $ffc_pwa_groups ) )
+	);
+	if ( isset( $ffc_pwa_groups[ \FreeFormCertificate\Audience\AudienceNoticeSegments::SOURCE ] ) ) {
+		$ffc_pwa_source  = $ffc_pwa_groups[ \FreeFormCertificate\Audience\AudienceNoticeSegments::SOURCE ];
+		$ffc_pwa_members = call_user_func( $ffc_pwa_source['users'], array_map( 'strval', array_keys( $ffc_pwa_source['options'] ) ) );
+		ffc_pwa_report( is_array( $ffc_pwa_members ) && array_is_list( $ffc_pwa_members ) && array() === array_filter( $ffc_pwa_members, static fn( $id ): bool => ! is_int( $id ) ), 'notice group source answers a list of user ids', count( (array) $ffc_pwa_members ) . ' members' );
+	}
+} else {
+	ffc_pwa_report( true, 'notice groups', 'skipped: this Site PWA has no notice groups' );
+}
+
 // 5. The look, end to end, with the settings set and restored.
 if ( $ffc_pwa_write ) {
 	$ffc_pwa_saved = array(

@@ -79,6 +79,10 @@ class AudienceLoader {
 		// unless the Site PWA plugin fires its registration action.
 		AudienceAppScreens::init();
 
+		// The audiences as groups on Site PWA's App notice screen (#3107);
+		// a no-op unless that plugin applies its segments filter.
+		AudienceNoticeSegments::init();
+
 		// Register hooks.
 		$this->register_hooks();
 
