@@ -145,7 +145,7 @@ final class CalendarAppearanceTest extends TestCase {
 		);
 
 		$this->assertSame(
-			':root:not(.ffc-dark-mode){'
+			':root:not(.ffc-dark-mode):not(.ffc-contrast-high){'
 				. '--ffc-cal-available:#6a1b9a;--ffc-cal-available-ring:#6a1b9a;'
 				. '--ffc-cal-booked:#ffd54f;--ffc-text-on-cal-booked:#000000;'
 				. '--ffc-optional-holiday:#000080;--ffc-text-on-optional-holiday:#ffffff;'

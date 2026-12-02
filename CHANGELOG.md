@@ -13,6 +13,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The icon registry draws Dark Mode and the parts of an e-mail model** (#3091). `dark-mode`, `layout-header`, `layout-body`, `layout-footer` and `layout-wrapper` join `Core\Icons`, for the sibling plugins' Dark Mode card and Total Mail Queue's template screen.
 - **Push notifications to the installed app** (#3093, #3100). Where Site PWA's push is on, a recruitment call, an appointment reminder, a reregistration still open and a presence activated on another device also reach the app, beside the e-mail and with no personal data on the lock screen; the first three can be switched off on Preferences, each named by its area.
 - **The icon registry draws an offline Wi-Fi** (#3104). `wifi-off`, `wifi` struck through, for Site PWA's offline notice.
+- **High contrast in the installed app** (#3106). When a person turns Site PWA's high contrast on, the plugin's screens take a high-contrast palette, light and dark, every text pair at 7:1, with a thicker focus ring; Public Design and calendar colours step aside. Nothing changes outside the app.
 
 ### Changed
 

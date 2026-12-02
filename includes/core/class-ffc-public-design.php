@@ -29,9 +29,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * being touched.
  *
  * The colours apply to the LIGHT theme only: they are scoped under
- * `:root:not(.ffc-dark-mode)`, so the dark palette, whose pairs
- * `DarkModeCssTest` measures, is never mixed with a colour picked for a white
- * ground. Width, corners and font have no theme and apply in both.
+ * `:root:not(.ffc-dark-mode):not(.ffc-contrast-high)`, so neither the dark
+ * palette nor the high-contrast one (#3106), whose pairs `DarkModeCssTest`
+ * measures, is mixed with a colour picked for a white ground at normal
+ * contrast. Width, corners and font have no theme and apply in all.
  *
  * Every value is validated here (a `#rrggbb` colour, a bounded integer, a
  * known font) before it reaches the stylesheet, which is what makes the CSS
@@ -338,7 +339,7 @@ final class PublicDesign {
 			);
 		}
 
-		return '.ffc-shortcode{' . $shape . '}:root:not(.ffc-dark-mode) .ffc-shortcode{' . $colors . '}';
+		return '.ffc-shortcode{' . $shape . '}:root:not(.ffc-dark-mode):not(.ffc-contrast-high) .ffc-shortcode{' . $colors . '}';
 	}
 
 	/**

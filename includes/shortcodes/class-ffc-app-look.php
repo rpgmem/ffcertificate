@@ -4,10 +4,12 @@
  *
  * Offers the installable app (Site PWA) this plugin's look: the accent and
  * corners of Settings → Public Design, the light or dark scheme of Dark Mode,
- * and the root class that turns this plugin's screens dark inside the app.
+ * and the root classes that turn this plugin's screens dark, or to high
+ * contrast, inside the app.
  *
  * Site PWA asks for these through its `site_pwa_identity_sources`,
- * `site_pwa_scheme_sources` and `site_pwa_dark_root_classes` filters, so it
+ * `site_pwa_scheme_sources`, `site_pwa_dark_root_classes` and
+ * `site_pwa_contrast_root_classes` filters, so it
  * never needs to know this plugin's class names (#2873). Without Site PWA the
  * filters never run, and nothing here does either.
  *
@@ -43,6 +45,13 @@ final class AppLook {
 	public const DARK_ROOT_CLASS = 'ffc-dark-mode';
 
 	/**
+	 * The root class this plugin's high-contrast palette hangs off
+	 * (`:root.ffc-contrast-high`, #3106). Only the app sets it: the plugin
+	 * has no setting of its own and reads no media query for it.
+	 */
+	public const CONTRAST_ROOT_CLASS = 'ffc-contrast-high';
+
+	/**
 	 * Dark Mode's values, in the app's words.
 	 */
 	private const SCHEMES = array(
@@ -60,6 +69,7 @@ final class AppLook {
 		add_filter( 'site_pwa_identity_sources', array( self::class, 'identity_sources' ) );
 		add_filter( 'site_pwa_scheme_sources', array( self::class, 'scheme_sources' ) );
 		add_filter( 'site_pwa_dark_root_classes', array( self::class, 'dark_root_classes' ) );
+		add_filter( 'site_pwa_contrast_root_classes', array( self::class, 'contrast_root_classes' ) );
 	}
 
 	/**
@@ -140,6 +150,24 @@ final class AppLook {
 		}
 		if ( ! in_array( self::DARK_ROOT_CLASS, $classes, true ) ) {
 			$classes[] = self::DARK_ROOT_CLASS;
+		}
+		return $classes;
+	}
+
+	/**
+	 * Add this plugin's high-contrast root class to the ones the app sets when
+	 * the person turns high contrast on, so the screens this plugin draws inside
+	 * the app follow it (#3106).
+	 *
+	 * @param mixed $classes Class names.
+	 * @return mixed
+	 */
+	public static function contrast_root_classes( $classes ) {
+		if ( ! is_array( $classes ) ) {
+			return $classes;
+		}
+		if ( ! in_array( self::CONTRAST_ROOT_CLASS, $classes, true ) ) {
+			$classes[] = self::CONTRAST_ROOT_CLASS;
 		}
 		return $classes;
 	}

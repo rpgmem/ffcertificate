@@ -32,6 +32,7 @@ Site PWA (`rpgmem/site-pwa`, epic #2738) turns the site into an installable app,
 | `site_pwa_identity_sources` | filter, `( array $sources )` | `Shortcodes\AppLook` |
 | `site_pwa_scheme_sources` | filter, `( array $sources )` | `AppLook` |
 | `site_pwa_dark_root_classes` | filter, `( array $classes )` | `AppLook` |
+| `site_pwa_contrast_root_classes` | filter, `( array $classes )` | `AppLook` (the app's high contrast, #3106) |
 | `site_pwa_login_username_label` | filter, `( string $label )` | `UserDashboard\IdentifierLogin` (the app's sign-in names CPF and RF, #2960) |
 | `site_pwa_push_types` | filter, `( array $types )` | `Core\AppPush` (the push kinds a person can switch off, #3093) |
 | `site_pwa_push` | action this plugin **fires**, `( int[] $user_ids, array $message, string $kind )` | `Core\AppPush::send()`, the one place a push leaves (#3093) |
@@ -62,7 +63,7 @@ The two plugins update apart, and the integration check reports both.
 `SitePwaContractTest` reads this side's source and cannot see the other repository. What crosses the boundary is checked by `.github/scripts/site-pwa-integration-check.php`. It boots a WordPress with both plugins active and asks Site PWA's own classes what this plugin gave them:
 - the `$api` each consumer here speaks against the one Site PWA sends;
 - the screens registered for an administrator, with none refused, More's "My details" opening the Profile screen, the Certificates screen carrying its badge of new certificates and being the address a certificate to complete opens, and the Notifications section in Preferences, with the date-message toggles while Date Messages is on;
-- both look sources under `ffc` and the dark root class;
+- both look sources under `ffc`, the dark root class and the high-contrast root class;
 - with `--write`, Public Design and Dark Mode read back through `Identity::current()` and `Scheme::current()`, with the options restored afterwards;
 - with `--write`, a certificate form open today joining the administrator's Presence list once, with its ticket and consent text, and a reading that waits on profile data reaching Site PWA's Home as a pending item that opens the Certificates screen, with no page carrying the form, the form and the reading removed afterwards.
 

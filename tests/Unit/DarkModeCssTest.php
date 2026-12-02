@@ -312,7 +312,7 @@ final class DarkModeCssTest extends TestCase {
 	 * still hold. Reading the dark block in isolation would measure a theme that
 	 * does not exist — hence the merge.
 	 *
-	 * @param string $theme 'light' or 'dark'.
+	 * @param string $theme 'light', 'dark', 'light-high' or 'dark-high'.
 	 * @return array<string, string> Token => value.
 	 */
 	private static function palette( string $theme ): array {
@@ -332,8 +332,19 @@ final class DarkModeCssTest extends TestCase {
 			return $out;
 		};
 
-		$light = $read( ':root' );
-		return 'dark' === $theme ? array_merge( $light, $read( ':root.ffc-dark-mode' ) ) : $light;
+		$palette = $read( ':root' );
+		if ( 'dark' === $theme || 'dark-high' === $theme ) {
+			$palette = array_merge( $palette, $read( ':root.ffc-dark-mode' ) );
+		}
+		// High contrast (#3106) is a further override, in source order: the
+		// light block applies in both schemes, the dark one only under dark mode.
+		if ( 'light-high' === $theme || 'dark-high' === $theme ) {
+			$palette = array_merge( $palette, $read( ':root.ffc-contrast-high' ) );
+		}
+		if ( 'dark-high' === $theme ) {
+			$palette = array_merge( $palette, $read( ':root.ffc-contrast-high.ffc-dark-mode' ) );
+		}
+		return $palette;
 	}
 
 	/**
@@ -401,6 +412,7 @@ final class DarkModeCssTest extends TestCase {
 			$this->assertNotNull( $b, "Token {$bg} missing or unreadable in the {$theme} theme." );
 
 			$ratio = self::contrast( $a, $b );
+			$floor = self::floor_for( $theme, $floor );
 			if ( $ratio < $floor ) {
 				$failures[] = sprintf(
 					'%s: %s on %s = %.2f:1, minimum %.1f:1  (%s / %s)',
@@ -429,9 +441,28 @@ final class DarkModeCssTest extends TestCase {
 	 */
 	public static function provider_themes(): array {
 		return array(
-			'light' => array( 'light' ),
-			'dark'  => array( 'dark' ),
+			'light'      => array( 'light' ),
+			'dark'       => array( 'dark' ),
+			'light-high' => array( 'light-high' ),
+			'dark-high'  => array( 'dark-high' ),
 		);
+	}
+
+	/**
+	 * The floor a pair must reach in a theme.
+	 *
+	 * High contrast (#3106) raises text to WCAG AAA's 7:1 (SC 1.4.6) and what
+	 * identifies a component from 3:1 to the text AA floor, 4.5:1, so a border
+	 * or a focus ring stays visible to the people who turn it on.
+	 *
+	 * @param string $theme The theme name.
+	 * @param float  $floor The pair's floor in the standard themes.
+	 */
+	private static function floor_for( string $theme, float $floor ): float {
+		if ( 'light-high' !== $theme && 'dark-high' !== $theme ) {
+			return $floor;
+		}
+		return $floor >= 4.5 ? 7.0 : 4.5;
 	}
 
 	// ==================================================================
@@ -600,7 +631,7 @@ final class DarkModeCssTest extends TestCase {
 			);
 
 			$ratio = self::contrast( $a, $b );
-			if ( $ratio >= 4.5 ) {
+			if ( $ratio >= self::floor_for( $theme, 4.5 ) ) {
 				continue;
 			}
 			if ( isset( self::DERIVED_EXCEPTIONS[ $key ] ) ) {
@@ -669,6 +700,37 @@ final class DarkModeCssTest extends TestCase {
 		$this->assertNotNull( self::resolve_colour( 'var(--ffc-text)', $palette ), '`var()` stopped resolving.' );
 		$this->assertNotNull( self::resolve_colour( 'white !important', $palette ), 'A named colour stopped resolving.' );
 		$this->assertSame( array( 255, 255, 255 ), self::resolve_colour( 'white', $palette ) );
+	}
+
+	/**
+	 * The two high-contrast blocks redefine the same tokens (#3106).
+	 *
+	 * Both weigh the same as `:root.ffc-dark-mode` and the light block applies
+	 * under dark mode too, so a token only the light block set would carry a
+	 * colour chosen for white into the dark theme, where no pair list would
+	 * think to look for it.
+	 */
+	public function test_the_high_contrast_blocks_redefine_the_same_tokens(): void {
+		$light = self::palette( 'light' );
+		$high  = array_diff_assoc( self::palette( 'light-high' ), $light );
+		$dark  = array_diff_assoc( self::palette( 'dark-high' ), self::palette( 'dark' ) );
+
+		$this->assertGreaterThan( 30, count( $high ), 'The light high-contrast block was not read.' );
+
+		$css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( self::stylesheet() ) );
+		$keys = static function ( string $selector ) use ( $css ): array {
+			preg_match( '/' . preg_quote( $selector, '/' ) . '\s*\{(.*?)\n\}/s', $css, $m );
+			preg_match_all( '/(--ffc-[a-z0-9-]+)\s*:/', $m[1] ?? '', $k );
+			sort( $k[1] );
+			return $k[1];
+		};
+
+		$this->assertSame(
+			$keys( ':root.ffc-contrast-high' ),
+			$keys( ':root.ffc-contrast-high.ffc-dark-mode' ),
+			'The light and dark high-contrast blocks must redefine the same tokens.'
+		);
+		$this->assertNotSame( array(), $dark, 'The dark high-contrast block was not read.' );
 	}
 
 	/**
