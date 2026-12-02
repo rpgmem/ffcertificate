@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 7.0.1
+Stable tag: 7.1.0
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.0.1 =
-Fixes the app's Complete your details screen: its fields are styled again, and it saves for users blocked from wp-admin. The vendored browser libraries (html2canvas-pro, ALTCHA, ThumbmarkJS) are updated.
+= 7.1.0 =
+In Site PWA's app: push notifications for recruitment calls, appointment reminders, open reregistrations and presence on another device; a high-contrast palette; App notices narrowed to audiences. A user's profile picks audiences in the two-column picker.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one
