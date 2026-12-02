@@ -91,6 +91,7 @@ final class SitePwaContractTest extends TestCase {
 			'dark root classes'           => array( 'includes/shortcodes/class-ffc-app-look.php', 'site_pwa_dark_root_classes', 1 ),
 			'post actions'                => array( 'includes/frontend/class-ffc-frontend.php', 'site_pwa_post_actions', 2 ),
 			'push types'                  => array( 'includes/core/class-ffc-app-push.php', 'site_pwa_push_types', 1 ),
+			'notice segments'             => array( 'includes/audience/class-ffc-audience-notice-segments.php', 'site_pwa_notice_segments', 1 ),
 		);
 	}
 

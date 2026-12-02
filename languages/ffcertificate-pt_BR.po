@@ -38804,3 +38804,11 @@ msgstr "Onde as notificações push do Site PWA estão ligadas, o aplicativo tam
 #: includes/shortcodes/class-ffc-dashboard-app-screens.php
 msgid "By e-mail"
 msgstr "Por e-mail"
+
+#: includes/audience/class-ffc-audience-notice-segments.php
+msgid "Free Form Certificate: audiences"
+msgstr "Free Form Certificate: públicos-alvo"
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "On Site PWA's App notice screen, the active audiences are offered as groups under Free Form Certificate: audiences, a child shown under its parent: a notice then reaches only the people chosen in Send to who also belong to one of the audiences ticked, and ticking an audience includes the members of the audiences under it. Only the number of people reached is shown, never who."
+msgstr "Na tela Aviso do app do Site PWA, os públicos-alvo ativos aparecem como grupos em Free Form Certificate: públicos-alvo, cada subpúblico abaixo do seu público: o aviso então chega só às pessoas escolhidas em Enviar para que também pertençam a um dos públicos marcados, e marcar um público inclui os membros dos públicos abaixo dele. Só aparece quantas pessoas o aviso alcança, nunca quem são."
