@@ -381,4 +381,71 @@ class PublicDesignTest extends TestCase {
 		PublicDesign::init();
 		$this->assertSame( 10, has_filter( 'style_loader_tag', array( PublicDesign::class, 'append_to_common_style' ) ) );
 	}
+
+	/**
+	 * Inside the app the app's look wins (#3110). Public Design's `<style>`
+	 * prints after `ffc-common`, so it wins any tie: every rule of the sheet
+	 * that maps a token to the app's look must outrank every rule of Public
+	 * Design setting the same token. #3106 added a `:not()` to Public Design's
+	 * colour selector, the two drew level, and the app's screens went back to
+	 * Public Design's blue.
+	 */
+	public function test_the_app_rules_outrank_the_design_inside_the_app(): void {
+		$sheet = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/ffc-common.css' );
+		$app   = array();
+		foreach ( \FreeFormCertificate\Tests\Support\CssSelectors::rules( $sheet ) as $rule ) {
+			if ( str_contains( $rule['selector'], '.site-pwa-app' ) && str_contains( $rule['body'], '--ffc-' ) ) {
+				$app[] = $rule;
+			}
+		}
+		$this->assertGreaterThanOrEqual( 3, count( $app ), 'The scan found the app rules: colours, corners and high contrast.' );
+
+		$css = ( new PublicDesign(
+			array(
+				'enabled'     => '1',
+				'accent'      => '#7a1f2b',
+				'radius'      => '0',
+				'card_radius' => '16',
+				'border'      => '#333333',
+			)
+		) )->css();
+		preg_match_all( '/([^{}]+)\{([^}]*)\}/', $css, $design, PREG_SET_ORDER );
+		$this->assertNotEmpty( $design, 'The design printed rules.' );
+
+		$compared = 0;
+		foreach ( $app as $rule ) {
+			preg_match_all( '/(--ffc-[a-z0-9-]+)\s*:/', $rule['body'], $tokens );
+			foreach ( $design as $match ) {
+				$shared = array_filter( $tokens[1], static fn( string $token ): bool => str_contains( $match[2], $token . ':' ) );
+				if ( array() === $shared ) {
+					continue;
+				}
+				++$compared;
+				$this->assertGreaterThan(
+					self::specificity( trim( $match[1] ) ),
+					self::specificity( $rule['selector'] ),
+					sprintf( '`%s` must outrank Public Design\'s `%s`, which prints later, for %s.', $rule['selector'], trim( $match[1] ), implode( ', ', $shared ) )
+				);
+			}
+		}
+		$this->assertGreaterThanOrEqual( 2, $compared, 'Colours and corners were both compared.' );
+	}
+
+	/**
+	 * A selector's specificity as one comparable number: ids, then classes,
+	 * attributes and pseudo-classes (a `:not()` counts its argument), then
+	 * elements. Enough for the selectors compared above, which use nothing
+	 * else.
+	 *
+	 * @param string $selector One selector.
+	 */
+	private static function specificity( string $selector ): int {
+		$rest = str_replace( ':not(', ' ', str_replace( ')', ' ', $selector ) );
+		$ids  = preg_match_all( '/#[\w-]+/', $rest );
+		$rest = (string) preg_replace( '/#[\w-]+/', ' ', $rest );
+		$cls  = preg_match_all( '/\.[\w-]+|\[[^\]]*\]|:[\w-]+/', $rest );
+		$rest = (string) preg_replace( '/\.[\w-]+|\[[^\]]*\]|:[\w-]+/', ' ', $rest );
+		$el   = preg_match_all( '/(?<![\w-])[a-z][\w-]*/i', $rest );
+		return (int) $ids * 10000 + (int) $cls * 100 + (int) $el;
+	}
 }
