@@ -37,7 +37,8 @@
  *      carries its badge callable, where the app draws a bar screen's badge,
  *      and is the address a certificate to complete opens (#2936).
  *   4. Both look sources are offered under the id `ffc`, and their readers
- *      answer in Site PWA's shapes; the dark root class is in Site PWA's list.
+ *      answer in Site PWA's shapes; the dark root class is in Site PWA's list,
+ *      and the high-contrast one where the app has high contrast (#3106).
  *      The push kinds are declared to Site PWA's own reader, on by default,
  *      the presence-device notice left out, and the app listens (#3093).
  *   5. With `--write` only: set this plugin's Public Design and Dark Mode, point
@@ -276,6 +277,16 @@ ffc_pwa_report(
 	'dark root class in Site PWA\'s list',
 	implode( ', ', $ffc_pwa_classes )
 );
+if ( method_exists( '\\SitePwa\\App\\Frame', 'contrastRootClasses' ) ) {
+	$ffc_pwa_contrast = \SitePwa\App\Frame::contrastRootClasses();
+	ffc_pwa_report(
+		in_array( \FreeFormCertificate\Shortcodes\AppLook::CONTRAST_ROOT_CLASS, $ffc_pwa_contrast, true ),
+		'high-contrast root class in Site PWA\'s list',
+		implode( ', ', $ffc_pwa_contrast )
+	);
+} else {
+	ffc_pwa_report( true, 'high-contrast root class', 'skipped: this Site PWA has no high contrast' );
+}
 
 // 4b. The push kinds (#3093): declared to Site PWA's own reader, on by
 // default, with the device notice left undeclared so the app always sends it.

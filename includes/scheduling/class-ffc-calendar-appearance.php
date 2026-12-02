@@ -458,8 +458,8 @@ final class CalendarAppearance {
 
 	/**
 	 * The CSS that applies the chosen colours, in the light theme only: the
-	 * dark palette is measured by `DarkModeCssTest` and a colour picked for a
-	 * white page is not mixed into it. Empty when every colour is the
+	 * dark and high-contrast (#3106) palettes are measured by `DarkModeCssTest`
+	 * and a colour picked for a white page is not mixed into them. Empty when every colour is the
 	 * default, which the stylesheet already declares.
 	 *
 	 * @return string
@@ -472,7 +472,7 @@ final class CalendarAppearance {
 			}
 			$declarations .= self::declarations( $state, $color );
 		}
-		return '' === $declarations ? '' : ':root:not(.ffc-dark-mode){' . $declarations . '}';
+		return '' === $declarations ? '' : ':root:not(.ffc-dark-mode):not(.ffc-contrast-high){' . $declarations . '}';
 	}
 
 	/**

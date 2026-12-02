@@ -35,7 +35,7 @@ final class AppLookTest extends TestCase {
 		parent::tearDown();
 	}
 
-	public function test_init_hooks_the_three_site_pwa_filters(): void {
+	public function test_init_hooks_the_four_site_pwa_filters(): void {
 		$hooked = array();
 		Functions\when( 'add_filter' )->alias(
 			static function ( $hook, $callback ) use ( &$hooked ) {
@@ -51,6 +51,7 @@ final class AppLookTest extends TestCase {
 				'site_pwa_identity_sources'  => array( AppLook::class, 'identity_sources' ),
 				'site_pwa_scheme_sources'    => array( AppLook::class, 'scheme_sources' ),
 				'site_pwa_dark_root_classes' => array( AppLook::class, 'dark_root_classes' ),
+				'site_pwa_contrast_root_classes' => array( AppLook::class, 'contrast_root_classes' ),
 			),
 			$hooked
 		);
@@ -73,6 +74,7 @@ final class AppLookTest extends TestCase {
 		$this->assertSame( 'broken', AppLook::identity_sources( 'broken' ) );
 		$this->assertNull( AppLook::scheme_sources( null ) );
 		$this->assertSame( false, AppLook::dark_root_classes( false ) );
+		$this->assertSame( 'broken', AppLook::contrast_root_classes( 'broken' ) );
 	}
 
 	public function test_identity_is_null_while_public_design_is_off(): void {
@@ -127,5 +129,10 @@ final class AppLookTest extends TestCase {
 	public function test_the_dark_root_class_is_added_once(): void {
 		$this->assertSame( array( 'theme-dark', 'ffc-dark-mode' ), AppLook::dark_root_classes( array( 'theme-dark' ) ) );
 		$this->assertSame( array( 'ffc-dark-mode' ), AppLook::dark_root_classes( array( 'ffc-dark-mode' ) ) );
+	}
+
+	public function test_the_contrast_root_class_is_added_once_after_the_others(): void {
+		$this->assertSame( array( 'theme-high', 'ffc-contrast-high' ), AppLook::contrast_root_classes( array( 'theme-high' ) ) );
+		$this->assertSame( array( 'ffc-contrast-high' ), AppLook::contrast_root_classes( array( 'ffc-contrast-high' ) ) );
 	}
 }

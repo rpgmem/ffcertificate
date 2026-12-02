@@ -140,7 +140,11 @@ final class AdminStylesheetTokensTest extends TestCase {
 		// dark theme. There grey-100 is the striped row's ground and
 		// border-light the card's, so a neutral button vanished on both; the
 		// light theme keeps those two through var().
-		'ffc-common.css'                => 134,
+		//
+		// 134 -> 268 in #3106: the high-contrast palette, a light and a dark
+		// block redefining the same colour tokens, plus the fallbacks of the
+		// app's high-contrast accent rule for a frame that prints none.
+		'ffc-common.css'                => 268,
 		'ffc-device-check.css'          => 0,
 		'ffc-code-editor-dark.css'      => 35,
 		// 12 -> 10 in #1881: the button loading state left with its two white

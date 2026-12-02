@@ -38805,6 +38805,10 @@ msgstr "Onde as notificações push do Site PWA estão ligadas, o aplicativo tam
 msgid "By e-mail"
 msgstr "Por e-mail"
 
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "Turning the app's high contrast on for one device also turns the plugin's screens inside the app to a high-contrast palette, with text at 7:1 against its ground and a thicker focus ring; the colours set in Public Design and in the calendar colours step aside while it is on. Outside the app nothing changes."
+msgstr "Ligar o alto contraste do aplicativo em um aparelho também passa as telas do plugin dentro do aplicativo para uma paleta de alto contraste, com texto a 7:1 sobre o fundo e um contorno de foco mais grosso; as cores definidas no Design Público e as cores do calendário ficam de lado enquanto ele está ligado. Fora do aplicativo nada muda."
+
 #: includes/audience/class-ffc-audience-notice-segments.php
 msgid "Free Form Certificate: audiences"
 msgstr "Free Form Certificate: públicos-alvo"
