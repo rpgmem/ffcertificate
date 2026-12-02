@@ -82,7 +82,9 @@ final class AppPush {
 	}
 
 	/**
-	 * The kinds a person can switch off on the app's Preferences.
+	 * The kinds a person can switch off on the app's Preferences. A label
+	 * names the area only, because it sits under "On this device" on a
+	 * phone and its description says the rest (#3100).
 	 *
 	 * @param mixed $types What the app or another plugin declared.
 	 * @return mixed
@@ -97,12 +99,12 @@ final class AppPush {
 			'default'     => true,
 		);
 		$types[ self::APPOINTMENT_REMINDER ]    = array(
-			'label'       => __( 'Appointment reminder in the app', 'ffcertificate' ),
+			'label'       => __( 'Appointments', 'ffcertificate' ),
 			'description' => __( 'Only while Appointment reminder is on.', 'ffcertificate' ),
 			'default'     => true,
 		);
 		$types[ self::REREGISTRATION_DEADLINE ] = array(
-			'label'       => __( 'Reregistration deadline', 'ffcertificate' ),
+			'label'       => __( 'Reregistration', 'ffcertificate' ),
 			'description' => __( 'While a reregistration you must complete is open.', 'ffcertificate' ),
 			'default'     => true,
 		);

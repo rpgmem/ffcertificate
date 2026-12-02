@@ -2149,7 +2149,7 @@ msgstr ""
 msgid "Appointment status (pending, confirmed, cancelled, completed, no_show)"
 msgstr ""
 
-#: includes/admin/class-ffc-admin-user-columns.php:112 includes/user-dashboard/class-ffc-capability-catalog.php:133 includes/user-dashboard/class-ffc-capability-catalog.php:215 includes/user-dashboard/class-ffc-capability-manager.php:483 includes/self-scheduling/class-ffc-self-scheduling-admin.php:45 includes/self-scheduling/class-ffc-self-scheduling-admin.php:46 templates/admin/audience/self-scheduling-tab.php:38 includes/self-scheduling/views/ffc-appointments-list.php:346
+#: includes/admin/class-ffc-admin-user-columns.php:112 includes/user-dashboard/class-ffc-capability-catalog.php:133 includes/user-dashboard/class-ffc-capability-catalog.php:215 includes/user-dashboard/class-ffc-capability-manager.php:483 includes/self-scheduling/class-ffc-self-scheduling-admin.php:45 includes/self-scheduling/class-ffc-self-scheduling-admin.php:46 templates/admin/audience/self-scheduling-tab.php:38 includes/self-scheduling/views/ffc-appointments-list.php:346 includes/core/class-ffc-app-push.php
 msgid "Appointments"
 msgstr ""
 
@@ -14375,7 +14375,7 @@ msgstr ""
 msgid "Requires valid ticket (consumed after use)"
 msgstr ""
 
-#: includes/shortcodes/class-ffc-dashboard-shortcode.php:217 includes/user-dashboard/class-ffc-capability-catalog.php:294 includes/reregistration/class-ffc-reregistration-admin.php:102 includes/reregistration/class-ffc-reregistration-admin.php:103 templates/admin/reregistration/list.php:21 includes/settings/views/ffc-tab-modules.php:38 includes/settings/views/ffc-tab-documentation.php:279 includes/settings/tabs/class-ffc-tab-email-texts.php:312 includes/settings/tabs/class-ffc-tab-email-texts.php:456 includes/settings/tabs/class-ffc-tab-reregistration.php:49 includes/settings/views/documentation/config-modules.php:35 includes/settings/views/documentation/reference-emails.php:69
+#: includes/shortcodes/class-ffc-dashboard-shortcode.php:217 includes/user-dashboard/class-ffc-capability-catalog.php:294 includes/reregistration/class-ffc-reregistration-admin.php:102 includes/reregistration/class-ffc-reregistration-admin.php:103 templates/admin/reregistration/list.php:21 includes/settings/views/ffc-tab-modules.php:38 includes/settings/views/ffc-tab-documentation.php:279 includes/settings/tabs/class-ffc-tab-email-texts.php:312 includes/settings/tabs/class-ffc-tab-email-texts.php:456 includes/settings/tabs/class-ffc-tab-reregistration.php:49 includes/settings/views/documentation/config-modules.php:35 includes/settings/views/documentation/reference-emails.php:69 includes/core/class-ffc-app-push.php
 msgid "Reregistration"
 msgstr ""
 
@@ -38681,10 +38681,6 @@ msgstr ""
 
 #: includes/core/class-ffc-app-push.php
 msgid "When you are called in a recruitment."
-msgstr ""
-
-#: includes/core/class-ffc-app-push.php
-msgid "Appointment reminder in the app"
 msgstr ""
 
 #: includes/core/class-ffc-app-push.php
