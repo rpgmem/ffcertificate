@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.0.1 =
-Corrige a tela Complete seus dados do aplicativo: os campos voltam a ter estilo e ela salva para usuários bloqueados no wp-admin. As bibliotecas de navegador incluídas (html2canvas-pro, ALTCHA, ThumbmarkJS) foram atualizadas.
+= 7.1.0 =
+No aplicativo do Site PWA: notificações push de convocações, lembretes de agendamento, recadastramentos abertos e presença em outro aparelho; uma paleta de alto contraste; Aviso do app limitado a públicos-alvo. O perfil do usuário escolhe públicos-alvo no seletor de duas colunas.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 

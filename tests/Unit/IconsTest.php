@@ -63,6 +63,16 @@ class IconsTest extends TestCase {
 		}
 	}
 
+	public function test_no_drawing_is_registered_under_two_names(): void {
+		$names = array();
+		foreach ( Icons::names() as $name ) {
+			$names[ Icons::paths( $name ) ][] = $name;
+		}
+		$this->assertGreaterThan( 100, count( $names ), 'the scan read the registry' );
+		$twice = array_values( array_filter( $names, static fn ( array $list ): bool => count( $list ) > 1 ) );
+		$this->assertSame( array(), $twice, 'One meaning, one drawing: a second name for it is a class in Icons::CLASSES (#3094).' );
+	}
+
 	public function test_every_utility_class_draws_an_icon_that_exists(): void {
 		$this->assertNotEmpty( Icons::classes() );
 		foreach ( Icons::classes() as $class => $icon ) {

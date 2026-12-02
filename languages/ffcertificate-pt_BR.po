@@ -2147,7 +2147,7 @@ msgstr "Agendamento autônomo de consultas e suas telas administrativas."
 msgid "Appointment status (pending, confirmed, cancelled, completed, no_show)"
 msgstr "Status do agendamento (pendente, confirmado, cancelado, concluído, não comparecimento)"
 
-#: includes/admin/class-ffc-admin-user-columns.php:112 includes/user-dashboard/class-ffc-capability-catalog.php:133 includes/user-dashboard/class-ffc-capability-catalog.php:215 includes/user-dashboard/class-ffc-capability-manager.php:483 includes/self-scheduling/class-ffc-self-scheduling-admin.php:45 includes/self-scheduling/class-ffc-self-scheduling-admin.php:46 templates/admin/audience/self-scheduling-tab.php:38 includes/self-scheduling/views/ffc-appointments-list.php:346
+#: includes/admin/class-ffc-admin-user-columns.php:112 includes/user-dashboard/class-ffc-capability-catalog.php:133 includes/user-dashboard/class-ffc-capability-catalog.php:215 includes/user-dashboard/class-ffc-capability-manager.php:483 includes/self-scheduling/class-ffc-self-scheduling-admin.php:45 includes/self-scheduling/class-ffc-self-scheduling-admin.php:46 templates/admin/audience/self-scheduling-tab.php:38 includes/self-scheduling/views/ffc-appointments-list.php:346 includes/core/class-ffc-app-push.php
 msgid "Appointments"
 msgstr "Agendamentos"
 
@@ -14403,7 +14403,7 @@ msgstr "Requer aprovação"
 msgid "Requires valid ticket (consumed after use)"
 msgstr "Requer ingresso válido (consumido após o uso)"
 
-#: includes/shortcodes/class-ffc-dashboard-shortcode.php:217 includes/user-dashboard/class-ffc-capability-catalog.php:294 includes/reregistration/class-ffc-reregistration-admin.php:102 includes/reregistration/class-ffc-reregistration-admin.php:103 templates/admin/reregistration/list.php:21 includes/settings/views/ffc-tab-modules.php:38 includes/settings/views/ffc-tab-documentation.php:279 includes/settings/tabs/class-ffc-tab-email-texts.php:312 includes/settings/tabs/class-ffc-tab-email-texts.php:456 includes/settings/tabs/class-ffc-tab-reregistration.php:49 includes/settings/views/documentation/config-modules.php:35 includes/settings/views/documentation/reference-emails.php:69
+#: includes/shortcodes/class-ffc-dashboard-shortcode.php:217 includes/user-dashboard/class-ffc-capability-catalog.php:294 includes/reregistration/class-ffc-reregistration-admin.php:102 includes/reregistration/class-ffc-reregistration-admin.php:103 templates/admin/reregistration/list.php:21 includes/settings/views/ffc-tab-modules.php:38 includes/settings/views/ffc-tab-documentation.php:279 includes/settings/tabs/class-ffc-tab-email-texts.php:312 includes/settings/tabs/class-ffc-tab-email-texts.php:456 includes/settings/tabs/class-ffc-tab-reregistration.php:49 includes/settings/views/documentation/config-modules.php:35 includes/settings/views/documentation/reference-emails.php:69 includes/core/class-ffc-app-push.php
 #| msgid "Re-registration"
 msgid "Reregistration"
 msgstr "Recadastramento"
@@ -23873,8 +23873,6 @@ msgstr "Campos personalizados de público-alvo"
 msgid "Audience groups and the scheduling admin."
 msgstr "Grupos de público-alvo e o administrador de agendamento."
 
-msgid "Audience membership"
-msgstr "Membros do público-alvo"
 
 msgid "Audiences (groups)"
 msgstr "Públicos-alvo (grupos)"
@@ -37154,8 +37152,8 @@ msgid "Release one more device change? The participant's current phone stops sho
 msgstr "Liberar mais uma troca de celular? O celular atual do participante deixa de mostrar códigos agora."
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
-msgid "In the app, the notification toggles are on the Preferences screen, in a Notifications section: \"Appointment reminder\", plus \"Date messages\" and \"Announcements from this site\" for an account that has the Messages tab. The app's Profile and Messages screens leave them out."
-msgstr "No aplicativo, as chaves de notificação ficam na tela Preferências, em uma seção Notificações: \"Lembrete de agendamento\", e também \"Mensagens por data\" e \"Comunicados deste site\" para uma conta que tem a aba Mensagens. As telas Perfil e Mensagens do aplicativo não as mostram."
+msgid "In the app, the e-mail toggles are on the Preferences screen, in the Notifications section under By e-mail, below the app's own On this device: \"Appointment reminder\", plus \"Date messages\" and \"Announcements from this site\" for an account that has the Messages tab. The app's Profile and Messages screens leave them out."
+msgstr "No aplicativo, as opções de e-mail ficam na tela Preferências, na seção Notificações, em Por e-mail, abaixo de Neste aparelho, do próprio aplicativo: \"Lembrete de agendamento\", e também \"Mensagens por data\" e \"Comunicados deste site\" para quem tem a aba Mensagens. As telas Perfil e Mensagens do aplicativo não as mostram."
 
 #: includes/frontend/class-ffc-certificate-form-target.php
 msgid "This certificate form does not take the terminal. Turn it on in the form's Terminal tab."
@@ -38752,3 +38750,71 @@ msgstr "Plugins recomendados"
 #: includes/settings/views/documentation/overview.php
 msgid "Two free plugins from the same authors complete this one, which works without them. Site PWA turns the user dashboard into an installable phone app, which is where participants show their presence code to the check-in terminal. Total Mail Queue queues every e-mail the plugin sends and labels it with the feature that sent it."
 msgstr "Dois plugins gratuitos dos mesmos autores completam este, que funciona sem eles. O Site PWA transforma o painel do usuário em um aplicativo instalável para o celular, que é onde os participantes mostram o código de presença ao terminal de check-in. O Total Mail Queue coloca na fila cada e-mail que o plugin envia e o identifica com o recurso que o enviou."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Recruitment calls"
+msgstr "Convocações"
+
+#: includes/core/class-ffc-app-push.php
+msgid "When you are called in a recruitment."
+msgstr "Quando você for convocado num recrutamento."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Only while Appointment reminder is on."
+msgstr "Só enquanto o Lembrete de agendamento estiver ligado."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Reregistration deadline"
+msgstr "Prazo do recadastramento"
+
+#: includes/core/class-ffc-app-push.php
+msgid "While a reregistration you must complete is open."
+msgstr "Enquanto houver um recadastramento aberto para você completar."
+
+#: includes/core/class-ffc-app-push.php
+msgid "New recruitment call"
+msgstr "Nova convocação"
+
+#: includes/core/class-ffc-app-push.php
+msgid "You have been called. Open the app to see the call."
+msgstr "Você foi convocado. Abra o aplicativo para ver a convocação."
+
+#: includes/core/class-ffc-app-push.php
+msgid "You have an appointment coming up. Open the app to see it."
+msgstr "Você tem um agendamento chegando. Abra o aplicativo para vê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration is still open. Open the app to complete it before the deadline."
+msgstr "Seu recadastramento ainda está aberto. Abra o aplicativo para completá-lo antes do prazo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Presence on a new device"
+msgstr "Presença em outro aparelho"
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your presence was activated on another device. If it was not you, open the app and tell the event staff."
+msgstr "Sua presença foi ativada em outro aparelho. Se não foi você, abra o aplicativo e avise a equipe do evento."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "Where Site PWA's push notifications are switched on, the app is also told, beside the e-mail and without any personal data on the lock screen: when the person is called in a recruitment, when an appointment is coming up (only while Appointment reminder is on), while a reregistration is still open for them, and when their presence is activated on another device. The first three can be switched off on Preferences; the last always arrives, being a security notice."
+msgstr "Onde as notificações push do Site PWA estão ligadas, o aplicativo também avisa, junto com o e-mail e sem nenhum dado pessoal na tela bloqueada: quando a pessoa é convocada num recrutamento, quando um agendamento está chegando (só enquanto o Lembrete de agendamento estiver ligado), enquanto houver um recadastramento aberto para ela, e quando a presença dela é ativada em outro aparelho. Os três primeiros podem ser desligados em Preferências; o último sempre chega, por ser um aviso de segurança."
+
+#: includes/shortcodes/class-ffc-dashboard-app-screens.php
+msgid "By e-mail"
+msgstr "Por e-mail"
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "Turning the app's high contrast on for one device also turns the plugin's screens inside the app to a high-contrast palette, with text at 7:1 against its ground and a thicker focus ring; the colours set in Public Design and in the calendar colours step aside while it is on. Outside the app nothing changes."
+msgstr "Ligar o alto contraste do aplicativo em um aparelho também passa as telas do plugin dentro do aplicativo para uma paleta de alto contraste, com texto a 7:1 sobre o fundo e um contorno de foco mais grosso; as cores definidas no Design Público e as cores do calendário ficam de lado enquanto ele está ligado. Fora do aplicativo nada muda."
+
+#: includes/audience/class-ffc-audience-notice-segments.php
+msgid "Free Form Certificate: audiences"
+msgstr "Free Form Certificate: públicos-alvo"
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "On Site PWA's App notice screen, the active audiences are offered as groups under Free Form Certificate: audiences, a child shown under its parent: a notice then reaches only the people chosen in Send to who also belong to one of the audiences ticked, and ticking an audience includes the members of the audiences under it. Only the number of people reached is shown, never who."
+msgstr "Na tela Aviso do app do Site PWA, os públicos-alvo ativos aparecem como grupos em Free Form Certificate: públicos-alvo, cada subpúblico abaixo do seu público: o aviso então chega só às pessoas escolhidas em Enviar para que também pertençam a um dos públicos marcados, e marcar um público inclui os membros dos públicos abaixo dele. Só aparece quantas pessoas o aviso alcança, nunca quem são."
+
+#: includes/settings/views/documentation/reference-capabilities.php
+msgid "Its Audiences box lists the active audiences in two columns, Available and Selected, the user's memberships on the right, with a filter and how many people each one reaches; moving an audience across sets that membership alone, never its sub-audiences, and Update User saves it."
+msgstr "A caixa Públicos-alvo lista os públicos-alvo ativos em duas colunas, Disponível e Selecionado, com as participações do usuário à direita, um filtro e quantas pessoas cada um alcança; passar um público-alvo de uma coluna à outra define só aquela participação, nunca a dos subpúblicos, e Atualizar usuário a salva."

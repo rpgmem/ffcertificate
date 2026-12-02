@@ -7,7 +7,23 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [7.0.1] (2026-12-01)
+## [7.1.0] (2026-12-02)
+
+### Added
+
+- **The icon registry draws the installed app's navigation, Dark Mode, the parts of an e-mail model and an offline Wi-Fi** (#3089, #3094, #3091, #3104). `home`, `bell`, `news`, `more`, `share`, `dark-mode`, the four `layout-*` parts and `wifi-off` join `Core\Icons`, so Site PWA and the sibling plugins take every icon from this registry and the five plugins draw alike.
+- **Push notifications to the installed app** (#3093, #3100). Where Site PWA's push is on, a recruitment call, an appointment reminder, a reregistration still open and a presence activated on another device also reach the app, beside the e-mail and with no personal data on the lock screen; the first three can be switched off on Preferences, each named by its area.
+- **High contrast in the installed app** (#3106, #3110). When a person turns Site PWA's high contrast on, the plugin's screens take a high-contrast palette, light and dark, every text pair at 7:1, with a thicker focus ring; Public Design and calendar colours step aside. Nothing changes outside the app.
+- **App notices can be narrowed to audiences** (#3107, #3114). Site PWA's App notice lists the active audiences as groups, each with its colour, member count and place in the tree; a notice reaches the people in Send to who also belong to a ticked audience, its sub-audiences included, and the screen shows only how many.
+
+### Changed
+
+- **The app's e-mail toggles sit under "By e-mail" in its one Notifications section** (#3098). Beside Site PWA's own "On this device", instead of a second "Notifications"; an older Site PWA still shows them as a section.
+- **The app's next booking competes with other plugins' commitments** (#3102). Its card carries the booking's start time and joins another plugin's card as a candidate, so Site PWA shows the earliest still ahead instead of whichever was set first.
+- **The app's e-mail toggles look like the app's own switches** (#3112). On Preferences the label sits on the left and a 44x26 switch on the right, in the app's colours, as the push switches above them; the check mark stays on the knob.
+- **A user's profile chooses audience memberships in the two-column picker** (#3118). The Audiences box on the user-edit screen is the shared transfer list, with the tree, a filter and member counts, and no cascade: joining a parent never joins its children. The choice posts without the script too.
+
+## [7.0.1] (2026-12-01) — `d4f85cda`
 
 ### Changed
 

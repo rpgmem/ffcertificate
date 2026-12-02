@@ -24,7 +24,7 @@ Site PWA (`rpgmem/site-pwa`, epic #2738) turns the site into an installable app,
 | `site_pwa_register_screens` | action, `( $screens, int $api )` | `Shortcodes\DashboardAppScreens`, `Audience\AudienceAppScreens`, `Reregistration\ProfileCompletion` (the `required` screen that asks for missing details, #2962) |
 | `site_pwa_profile_line` | filter, `( string $line, WP_User $user )` | `DashboardAppScreens` |
 | `site_pwa_details_screen` | filter, `( string $id, WP_User $user )` | `DashboardAppScreens` |
-| `site_pwa_preference_sections` | filter, `( array $sections, WP_User $user )` | `DashboardAppScreens` |
+| `site_pwa_preference_sections` | filter, `( array $sections, WP_User $user )` | `DashboardAppScreens` (the e-mail toggles as the `ffc-email` block, `parent` `notifications`, of the app's one Notifications section, site-pwa#131) |
 | `site_pwa_home` | filter, `( array $home, WP_User $user, int $api )` | `Shortcodes\AppHome` |
 | `site_pwa_lock_required` | filter, `( bool $required, WP_User $user )` | `AudienceAppScreens` |
 | `site_pwa_app_url` | filter, `( string $url )` | `Shortcodes\AgendaAppScreen`, `Frontend\VerificationHandler` (for the app's Certificates screen) |
@@ -32,7 +32,15 @@ Site PWA (`rpgmem/site-pwa`, epic #2738) turns the site into an installable app,
 | `site_pwa_identity_sources` | filter, `( array $sources )` | `Shortcodes\AppLook` |
 | `site_pwa_scheme_sources` | filter, `( array $sources )` | `AppLook` |
 | `site_pwa_dark_root_classes` | filter, `( array $classes )` | `AppLook` |
+| `site_pwa_contrast_root_classes` | filter, `( array $classes )` | `AppLook` (the app's high contrast, #3106) |
 | `site_pwa_login_username_label` | filter, `( string $label )` | `UserDashboard\IdentifierLogin` (the app's sign-in names CPF and RF, #2960) |
+| `site_pwa_push_types` | filter, `( array $types )` | `Core\AppPush` (the push kinds a person can switch off, #3093) |
+| `site_pwa_notice_segments` | filter, `( array $sources )` | `Audience\AudienceNoticeSegments` (the active audiences as groups on App notice, a parent including its children, #3107; with `details`, each group's name, colour, member count and parent for the picker, #3114) |
+| `site_pwa_push` | action this plugin **fires**, `( int[] $user_ids, array $message, string $kind )` | `Core\AppPush::send()`, the one place a push leaves (#3093) |
+
+**A push is sent beside an e-mail, never instead of it, and says only where to look** (#3093): the message shows on a locked screen, so it carries no name, document or detail, and its `url` opens one of the screens this plugin registers (`AppPush::SCREENS`). `AppPush::listening()` skips the lookups a send needs while Site PWA is absent. The appointment reminder reaches the app only while the person's "Appointment reminder" is on, because the scanner sends nothing past that switch; the presence-device notice is not declared, so the app always sends it.
+
+**The next booking is a candidate, never the only card** (#3102): Site PWA shows the `next` candidate whose `starts_at` is the earliest still ahead (rpgmem/site-pwa#134), so `AppHome` gives its card a `starts_at` (`AppHome::starts_at()`, the booking's wall-clock start read in the site's timezone) and `merge()` appends it with `[]` beside another plugin's card, setting it as the single card only when the place is empty, which an app from before #134 still reads.
 
 **`$api` is the contract's version, and each consumer refuses one it does not know.** `API_VERSION` on each consumer class names the version it was written for; a register call carrying another one registers nothing. Site PWA raises `$api` only for a change that would break a consumer of the previous one, so a bump there is the signal to adapt here, never a value to mirror blindly. A screen's arguments (`label`, `render` / `url`, `icon`, `place`, `slot`, `section`, `badge`, `capability`, `position`) and the reserved ids are Site PWA's to define: read its `docs/screens.md` (address above) before adding or changing one, and give the screen a capability, because the app checks it everywhere the screen appears.
 
@@ -56,7 +64,7 @@ The two plugins update apart, and the integration check reports both.
 `SitePwaContractTest` reads this side's source and cannot see the other repository. What crosses the boundary is checked by `.github/scripts/site-pwa-integration-check.php`. It boots a WordPress with both plugins active and asks Site PWA's own classes what this plugin gave them:
 - the `$api` each consumer here speaks against the one Site PWA sends;
 - the screens registered for an administrator, with none refused, More's "My details" opening the Profile screen, the Certificates screen carrying its badge of new certificates and being the address a certificate to complete opens, and the Notifications section in Preferences, with the date-message toggles while Date Messages is on;
-- both look sources under `ffc` and the dark root class;
+- both look sources under `ffc`, the dark root class and the high-contrast root class;
 - with `--write`, Public Design and Dark Mode read back through `Identity::current()` and `Scheme::current()`, with the options restored afterwards;
 - with `--write`, a certificate form open today joining the administrator's Presence list once, with its ticket and consent text, and a reading that waits on profile data reaching Site PWA's Home as a pending item that opens the Certificates screen, with no page carrying the form, the form and the reading removed afterwards.
 

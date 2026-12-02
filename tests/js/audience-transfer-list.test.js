@@ -26,7 +26,7 @@ describe('audience transfer list', () => {
 				<div class="ffc-transfer-list"
 					data-audiences='${JSON.stringify(audiences)}'
 					data-selected='${JSON.stringify(selected)}'
-					data-field-name="${opts.fieldName || 'rule[audience_ids][]'}"${opts.required === false ? '' : ' data-required="1"'}>
+					data-field-name="${opts.fieldName || 'rule[audience_ids][]'}"${opts.required === false ? '' : ' data-required="1"'}${opts.cascade === false ? ' data-cascade="0"' : ''}>
 					<input type="text" class="ffc-transfer-search">
 					<div class="ffc-transfer-available">
 						<div class="ffc-transfer-items"></div>
@@ -142,6 +142,28 @@ describe('audience transfer list', () => {
 		await flush();
 		expect(window.$('.ffc-transfer-selected .ffc-transfer-item').length).toBe(0);
 		expect(window.$('.ffc-transfer-available .ffc-transfer-item').length).toBe(3);
+	});
+
+	it('without the cascade each audience moves alone (#3118)', async () => {
+		mountTransfer({
+			audiences: [
+				{ id: 10, name: 'Parent', color: '#000', children: [11] },
+				{ id: 11, name: 'Child', color: '#111', parent: 10 },
+			],
+			selected: [11],
+			required: false,
+			cascade: false,
+		});
+		await reload();
+
+		window.$('.ffc-transfer-available .ffc-transfer-item[data-id="10"]').trigger('dblclick');
+		await flush();
+		expect(window.$('.ffc-transfer-hidden-inputs input').map((i, el) => el.value).get()).toEqual(['10', '11']);
+
+		// Leaving the parent keeps the child membership.
+		window.$('.ffc-transfer-selected .ffc-transfer-item[data-id="10"]').trigger('dblclick');
+		await flush();
+		expect(window.$('.ffc-transfer-hidden-inputs input').map((i, el) => el.value).get()).toEqual(['11']);
 	});
 
 	it('arrow button "←" moves all highlighted selected items back to available', async () => {

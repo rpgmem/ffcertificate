@@ -76,6 +76,9 @@ final class RadiusAndLayerTokensTest extends TestCase {
 	private const RADIUS_BUDGET = array(
 		'ffc-admin-settings.css'         => 2,
 		'ffc-admin.css'                  => 2,
+		// The app's 26px switch track (#3112): half its height, as the base
+		// track's 11px in ffc-common is for 22px; no step fits either.
+		'ffc-app-notification-preferences.css' => 1,
 		'ffc-audience.css'               => 1,
 		'ffc-certificates-dashboard.css' => 2,
 		'ffc-code-editor-dark.css'       => 2,

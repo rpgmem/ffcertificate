@@ -127,7 +127,7 @@ class PublicDesignTest extends TestCase {
 		) )->css();
 
 		$this->assertStringContainsString( '.ffc-shortcode{--ffc-form-width:800px;--ffc-radius-sm:0px;--ffc-radius-md:0px;--ffc-radius-lg:16px;font-family:var(--ffc-font-family);}', $css, 'Shape and font in both themes; the card corner is shape.' );
-		$this->assertStringContainsString( ':root:not(.ffc-dark-mode) .ffc-shortcode{--ffc-primary:#7a1f2b;', $css, 'Colours scoped away from the dark theme.' );
+		$this->assertStringContainsString( ':root:not(.ffc-dark-mode):not(.ffc-contrast-high) .ffc-shortcode{--ffc-primary:#7a1f2b;', $css, 'Colours scoped away from the dark theme.' );
 		$this->assertStringContainsString( '--ffc-text-on-primary:#ffffff;', $css, 'White reads best on a dark accent.' );
 		$this->assertStringContainsString( '--ffc-focus-ring:rgba(122, 31, 43, 0.75);', $css );
 		$this->assertStringNotContainsString( 'ffc-dark-mode .ffc-shortcode{--ffc-primary', str_replace( ':root:not(.ffc-dark-mode)', '', $css ), 'Nothing reaches the dark palette.' );
@@ -220,9 +220,9 @@ class PublicDesignTest extends TestCase {
 		$this->assertSame( '#f2ebf7', $design->info_background() );
 
 		$css   = $design->css();
-		$light = substr( $css, (int) strpos( $css, ':root:not(.ffc-dark-mode) .ffc-shortcode{' ) );
+		$light = substr( $css, (int) strpos( $css, ':root:not(.ffc-dark-mode):not(.ffc-contrast-high) .ffc-shortcode{' ) );
 		$this->assertStringContainsString( '--ffc-info:#6b21a8;--ffc-info-border:#6b21a8;--ffc-info-text:#6b21a8;--ffc-info-bg:#f2ebf7;--ffc-info-light:#f2ebf7;', $light );
-		$this->assertStringNotContainsString( '--ffc-info', substr( $css, 0, (int) strpos( $css, ':root:not(.ffc-dark-mode)' ) ), 'Nothing in the both-themes block.' );
+		$this->assertStringNotContainsString( '--ffc-info', substr( $css, 0, (int) strpos( $css, ':root:not(.ffc-dark-mode):not(.ffc-contrast-high)' ) ), 'Nothing in the both-themes block.' );
 		$this->assertSame( '#6b21a8', $design->to_settings()['public_design_info'] );
 	}
 
@@ -284,13 +284,13 @@ class PublicDesignTest extends TestCase {
 		$this->assertSame( '#9c27b0', $design->error );
 
 		$css   = $design->css();
-		$light = substr( $css, (int) strpos( $css, ':root:not(.ffc-dark-mode) .ffc-shortcode{' ) );
+		$light = substr( $css, (int) strpos( $css, ':root:not(.ffc-dark-mode):not(.ffc-contrast-high) .ffc-shortcode{' ) );
 		$this->assertStringContainsString(
 			'--ffc-danger-border:#9c27b0;--ffc-danger-text:#9c27b0;--ffc-danger-bg:' . $design->error_background() . ';--ffc-danger-light:' . $design->error_background() . ';',
 			$light,
 			'The tonal danger button reads --ffc-danger-bg, --ffc-danger-text and --ffc-danger-border (#1874).'
 		);
-		$this->assertStringNotContainsString( '--ffc-danger', substr( $css, 0, (int) strpos( $css, ':root:not(.ffc-dark-mode)' ) ), 'Nothing in the both-themes block.' );
+		$this->assertStringNotContainsString( '--ffc-danger', substr( $css, 0, (int) strpos( $css, ':root:not(.ffc-dark-mode):not(.ffc-contrast-high)' ) ), 'Nothing in the both-themes block.' );
 		$this->assertSame( array(), $design->weak_contrasts(), 'A dark error colour reads on its own ground.' );
 	}
 
@@ -380,5 +380,72 @@ class PublicDesignTest extends TestCase {
 	public function test_init_hooks_the_printed_tag(): void {
 		PublicDesign::init();
 		$this->assertSame( 10, has_filter( 'style_loader_tag', array( PublicDesign::class, 'append_to_common_style' ) ) );
+	}
+
+	/**
+	 * Inside the app the app's look wins (#3110). Public Design's `<style>`
+	 * prints after `ffc-common`, so it wins any tie: every rule of the sheet
+	 * that maps a token to the app's look must outrank every rule of Public
+	 * Design setting the same token. #3106 added a `:not()` to Public Design's
+	 * colour selector, the two drew level, and the app's screens went back to
+	 * Public Design's blue.
+	 */
+	public function test_the_app_rules_outrank_the_design_inside_the_app(): void {
+		$sheet = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/ffc-common.css' );
+		$app   = array();
+		foreach ( \FreeFormCertificate\Tests\Support\CssSelectors::rules( $sheet ) as $rule ) {
+			if ( str_contains( $rule['selector'], '.site-pwa-app' ) && str_contains( $rule['body'], '--ffc-' ) ) {
+				$app[] = $rule;
+			}
+		}
+		$this->assertGreaterThanOrEqual( 3, count( $app ), 'The scan found the app rules: colours, corners and high contrast.' );
+
+		$css = ( new PublicDesign(
+			array(
+				'enabled'     => '1',
+				'accent'      => '#7a1f2b',
+				'radius'      => '0',
+				'card_radius' => '16',
+				'border'      => '#333333',
+			)
+		) )->css();
+		preg_match_all( '/([^{}]+)\{([^}]*)\}/', $css, $design, PREG_SET_ORDER );
+		$this->assertNotEmpty( $design, 'The design printed rules.' );
+
+		$compared = 0;
+		foreach ( $app as $rule ) {
+			preg_match_all( '/(--ffc-[a-z0-9-]+)\s*:/', $rule['body'], $tokens );
+			foreach ( $design as $match ) {
+				$shared = array_filter( $tokens[1], static fn( string $token ): bool => str_contains( $match[2], $token . ':' ) );
+				if ( array() === $shared ) {
+					continue;
+				}
+				++$compared;
+				$this->assertGreaterThan(
+					self::specificity( trim( $match[1] ) ),
+					self::specificity( $rule['selector'] ),
+					sprintf( '`%s` must outrank Public Design\'s `%s`, which prints later, for %s.', $rule['selector'], trim( $match[1] ), implode( ', ', $shared ) )
+				);
+			}
+		}
+		$this->assertGreaterThanOrEqual( 2, $compared, 'Colours and corners were both compared.' );
+	}
+
+	/**
+	 * A selector's specificity as one comparable number: ids, then classes,
+	 * attributes and pseudo-classes (a `:not()` counts its argument), then
+	 * elements. Enough for the selectors compared above, which use nothing
+	 * else.
+	 *
+	 * @param string $selector One selector.
+	 */
+	private static function specificity( string $selector ): int {
+		$rest = str_replace( ':not(', ' ', str_replace( ')', ' ', $selector ) );
+		$ids  = preg_match_all( '/#[\w-]+/', $rest );
+		$rest = (string) preg_replace( '/#[\w-]+/', ' ', $rest );
+		$cls  = preg_match_all( '/\.[\w-]+|\[[^\]]*\]|:[\w-]+/', $rest );
+		$rest = (string) preg_replace( '/\.[\w-]+|\[[^\]]*\]|:[\w-]+/', ' ', $rest );
+		$el   = preg_match_all( '/(?<![\w-])[a-z][\w-]*/i', $rest );
+		return (int) $ids * 10000 + (int) $cls * 100 + (int) $el;
 	}
 }

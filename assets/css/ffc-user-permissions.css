@@ -66,45 +66,9 @@
 	color: var(--ffc-text);
 }
 
-/* ---- editable audience-membership checklist -------------------------- */
+/* ---- audience membership: the shared transfer list (#3118) ---------- */
 .ffc-cap-audiences {
 	grid-column: 1 / -1;
-}
-
-.ffc-cap-audience-list {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-	gap: var(--ffc-spacing-3xs) var(--ffc-spacing-lg);
-	max-height: 180px;
-	overflow-y: auto;
-	padding: var(--ffc-spacing-3xs) 0;
-}
-
-.ffc-cap-aud {
-	display: flex;
-	align-items: center;
-	gap: 7px;
-	padding: 3px 0;
-	font-size: var(--ffc-font-size-sm);
-	cursor: pointer;
-}
-
-.ffc-cap-aud input {
-	margin: 0;
-}
-
-.ffc-cap-aud-dot {
-	width: 9px;
-	height: 9px;
-	border-radius: var(--ffc-radius-full);
-	flex: 0 0 auto;
-	background: var(--ffc-cap-chip-color, var(--ffc-border));
-}
-
-.ffc-cap-aud-name {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
 /* ---- toolbar (search + presets) -------------------------------------- */

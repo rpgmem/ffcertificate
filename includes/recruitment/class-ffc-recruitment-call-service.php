@@ -131,8 +131,12 @@ final class RecruitmentCallService {
 		// never e-mails the candidate (#2245).
 		$past      = self::is_past( $schedule['date'], $schedule['time'] );
 		$unreached = array();
-		if ( ! $past && RecruitmentEmailDispatcher::should_send( $notify_email ) && ! RecruitmentCallMailQueue::deliver( $result['call_id'] ) ) {
-			$unreached[] = $classification_id;
+		if ( ! $past && RecruitmentEmailDispatcher::should_send( $notify_email ) ) {
+			if ( ! RecruitmentCallMailQueue::deliver( $result['call_id'] ) ) {
+				$unreached[] = $classification_id;
+			}
+			// Beside the e-mail, to a candidate who has an account (#3093).
+			self::push_calls( array( $result['call_id'] ) );
 		}
 
 		return array(
@@ -234,6 +238,7 @@ final class RecruitmentCallService {
 		$queued = 0;
 		if ( ! $past && RecruitmentEmailDispatcher::should_send( $notify_email ) ) {
 			$queued = RecruitmentCallMailQueue::queue( $call_ids );
+			self::push_calls( $call_ids );
 		}
 
 		return array(
@@ -244,6 +249,30 @@ final class RecruitmentCallService {
 			'queued'    => $queued,
 			'past'      => $past,
 		);
+	}
+
+	/**
+	 * Tell the called candidates in the app (#3093). A candidate is reached
+	 * only once promoted to an account; one without `user_id` hears by
+	 * e-mail alone.
+	 *
+	 * @param int[] $call_ids Committed call row IDs.
+	 * @return int How many accounts the notice was handed to the app for.
+	 */
+	private static function push_calls( array $call_ids ): int {
+		if ( ! \FreeFormCertificate\Core\AppPush::listening() ) {
+			return 0;
+		}
+		$user_ids = array();
+		foreach ( $call_ids as $call_id ) {
+			$call           = RecruitmentCallReader::get_by_id( (int) $call_id );
+			$classification = null === $call ? null : RecruitmentClassificationRepository::get_by_id( (int) $call->classification_id );
+			$candidate      = null === $classification ? null : RecruitmentCandidateReader::get_by_id( (int) $classification->candidate_id );
+			if ( null !== $candidate ) {
+				$user_ids[] = (int) ( $candidate->user_id ?? 0 );
+			}
+		}
+		return \FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::RECRUITMENT_CALL, $user_ids );
 	}
 
 	/**

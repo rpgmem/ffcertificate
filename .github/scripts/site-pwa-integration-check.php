@@ -37,7 +37,10 @@
  *      carries its badge callable, where the app draws a bar screen's badge,
  *      and is the address a certificate to complete opens (#2936).
  *   4. Both look sources are offered under the id `ffc`, and their readers
- *      answer in Site PWA's shapes; the dark root class is in Site PWA's list.
+ *      answer in Site PWA's shapes; the dark root class is in Site PWA's list,
+ *      and the high-contrast one where the app has high contrast (#3106).
+ *      The push kinds are declared to Site PWA's own reader, on by default,
+ *      the presence-device notice left out, and the app listens (#3093).
  *   5. With `--write` only: set this plugin's Public Design and Dark Mode, point
  *      Site PWA at the `ffc` sources, and read the look and the scheme back
  *      through `Identity::current()` and `Scheme::current()`. The options are
@@ -216,12 +219,23 @@ if ( array() !== $ffc_pwa_admins ) {
 		$ffc_pwa_messages_tab = ! empty( \FreeFormCertificate\Shortcodes\DashboardAssetManager::tab_permissions( get_current_user_id() )['messages'] );
 		$ffc_pwa_sections     = \SitePwa\App\Frame::preferenceSections( wp_get_current_user() );
 		$ffc_pwa_pref_ids     = array_column( $ffc_pwa_sections, 'id' );
-		$ffc_pwa_pref_html    = (string) ( array_column( $ffc_pwa_sections, 'html', 'id' )['notifications'] ?? '' );
+		$ffc_pwa_email        = \FreeFormCertificate\Shortcodes\DashboardAppScreens::EMAIL_PREFERENCES;
+		$ffc_pwa_pref_html    = (string) ( array_column( $ffc_pwa_sections, 'html', 'id' )[ $ffc_pwa_email ] ?? '' );
+		$ffc_pwa_pref_parent  = (string) ( array_column( $ffc_pwa_sections, 'parent', 'id' )[ $ffc_pwa_email ] ?? '' );
 		ffc_pwa_report(
-			in_array( 'notifications', $ffc_pwa_pref_ids, true ) && false !== strpos( $ffc_pwa_pref_html, 'data-key="notify_appointment_reminder"' ),
-			'Preferences carries the Notifications section with the appointment reminder',
+			in_array( $ffc_pwa_email, $ffc_pwa_pref_ids, true ) && false !== strpos( $ffc_pwa_pref_html, 'data-key="notify_appointment_reminder"' ),
+			'Preferences carries the e-mail block with the appointment reminder',
 			implode( ', ', $ffc_pwa_pref_ids )
 		);
+		// The block joins the app's one Notifications section (site-pwa#131);
+		// an app older than `parent` reports none and draws it as a section.
+		if ( defined( 'SitePwa\\App\\Frame::NOTIFICATIONS_SECTION' ) ) {
+			ffc_pwa_report(
+				\SitePwa\App\Frame::NOTIFICATIONS_SECTION === $ffc_pwa_pref_parent,
+				'the e-mail block sits in the app\'s Notifications section',
+				$ffc_pwa_pref_parent
+			);
+		}
 		ffc_pwa_report(
 			$ffc_pwa_messages_tab === ( false !== strpos( $ffc_pwa_pref_html, 'data-key="notify_date_messages"' ) ),
 			'the date-message toggles join it exactly while the Messages tab shows',
@@ -263,6 +277,57 @@ ffc_pwa_report(
 	'dark root class in Site PWA\'s list',
 	implode( ', ', $ffc_pwa_classes )
 );
+if ( method_exists( '\\SitePwa\\App\\Frame', 'contrastRootClasses' ) ) {
+	$ffc_pwa_contrast = \SitePwa\App\Frame::contrastRootClasses();
+	ffc_pwa_report(
+		in_array( \FreeFormCertificate\Shortcodes\AppLook::CONTRAST_ROOT_CLASS, $ffc_pwa_contrast, true ),
+		'high-contrast root class in Site PWA\'s list',
+		implode( ', ', $ffc_pwa_contrast )
+	);
+} else {
+	ffc_pwa_report( true, 'high-contrast root class', 'skipped: this Site PWA has no high contrast' );
+}
+
+// 4b. The push kinds (#3093): declared to Site PWA's own reader, on by
+// default, with the device notice left undeclared so the app always sends it.
+if ( class_exists( '\\SitePwa\\Push\\Types' ) ) {
+	$ffc_pwa_kinds = \SitePwa\Push\Types::all();
+	foreach ( array( \FreeFormCertificate\Core\AppPush::RECRUITMENT_CALL, \FreeFormCertificate\Core\AppPush::APPOINTMENT_REMINDER, \FreeFormCertificate\Core\AppPush::REREGISTRATION_DEADLINE ) as $ffc_pwa_kind ) {
+		ffc_pwa_report( true === ( $ffc_pwa_kinds[ $ffc_pwa_kind ]['default'] ?? null ), 'push kind ' . $ffc_pwa_kind . ' declared, on by default' );
+	}
+	ffc_pwa_report( ! isset( $ffc_pwa_kinds[ \FreeFormCertificate\Core\AppPush::PRESENCE_DEVICE ] ), 'presence-device notice left undeclared, always sent' );
+	ffc_pwa_report( \FreeFormCertificate\Core\AppPush::listening(), 'Site PWA listens on site_pwa_push' );
+} else {
+	ffc_pwa_report( true, 'push kinds', 'skipped: this Site PWA has no push' );
+}
+
+// 4c. The audiences as App notice groups (#3107), in Site PWA's own reader:
+// the source answers user ids, never anything about the people.
+if ( class_exists( '\\SitePwa\\Push\\Notices' ) ) {
+	$ffc_pwa_groups = \SitePwa\Push\Notices::sources();
+	$ffc_pwa_offers = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' )
+		&& array() !== \FreeFormCertificate\Audience\AudienceNoticeSegments::options();
+	ffc_pwa_report(
+		$ffc_pwa_offers === isset( $ffc_pwa_groups[ \FreeFormCertificate\Audience\AudienceNoticeSegments::SOURCE ] ),
+		'notice group source "' . \FreeFormCertificate\Audience\AudienceNoticeSegments::SOURCE . '" offered exactly while the module is on and an audience is active',
+		implode( ', ', array_keys( $ffc_pwa_groups ) )
+	);
+	if ( isset( $ffc_pwa_groups[ \FreeFormCertificate\Audience\AudienceNoticeSegments::SOURCE ] ) ) {
+		$ffc_pwa_source  = $ffc_pwa_groups[ \FreeFormCertificate\Audience\AudienceNoticeSegments::SOURCE ];
+		$ffc_pwa_members = call_user_func( $ffc_pwa_source['users'], array_map( 'strval', array_keys( $ffc_pwa_source['options'] ) ) );
+		ffc_pwa_report( is_array( $ffc_pwa_members ) && array_is_list( $ffc_pwa_members ) && array() === array_filter( $ffc_pwa_members, static fn( $id ): bool => ! is_int( $id ) ), 'notice group source answers a list of user ids', count( (array) $ffc_pwa_members ) . ' members' );
+		// The picker's details (#3114) survive Site PWA's validation, one per group;
+		// a Site PWA from before them returns no `details`, and that is skipped.
+		if ( array_key_exists( 'details', $ffc_pwa_source ) ) {
+			$ffc_pwa_named = array_filter( (array) $ffc_pwa_source['details'], static fn( $detail ): bool => is_array( $detail ) && isset( $detail['name'] ) && '' !== $detail['name'] );
+			ffc_pwa_report( count( $ffc_pwa_named ) === count( $ffc_pwa_source['options'] ), 'notice group source details name every group', count( $ffc_pwa_named ) . ' of ' . count( $ffc_pwa_source['options'] ) );
+		} else {
+			ffc_pwa_report( true, 'notice group details', 'skipped: this Site PWA reads no details' );
+		}
+	}
+} else {
+	ffc_pwa_report( true, 'notice groups', 'skipped: this Site PWA has no notice groups' );
+}
 
 // 5. The look, end to end, with the settings set and restored.
 if ( $ffc_pwa_write ) {

@@ -363,6 +363,178 @@
 }
 
 /* ==========================================================================
+   HIGH CONTRAST - Class-based, set by the installable app only (#3106)
+   ==========================================================================
+
+   Site PWA puts `.ffc-contrast-high` on <html> when the person turns high
+   contrast on in the app (`AppLook::contrast_root_classes()`); nothing else
+   sets it, and no media query reads it, so outside the app nothing changes.
+
+   Like Dark Mode it redefines colour tokens and nothing else, as an override
+   of the one palette: every text pair `DarkModeCssTest` measures reaches 7:1
+   (WCAG AAA) here, and every graphic pair too. Tinted grounds stay faint and
+   the strong colours darken (light) or lighten (dark) keeping their hue.
+   Shadows go, because a soft shadow is a contrast nobody can rely on.
+
+   The dark block must redefine every token the light one does: both weigh
+   the same as `:root.ffc-dark-mode`, so a token this block set and the dark
+   one did not would carry a light value into the dark theme.
+   `DarkModeCssTest` holds the two key sets equal. */
+:root.ffc-contrast-high {
+    --ffc-primary: #0a4b78;
+    --ffc-primary-hover: #043959;
+    --ffc-primary-light: #eef6fc;
+    --ffc-success: #0a5c1a;
+    --ffc-success-hover: #064012;
+    --ffc-success-light: #f0f8f2;
+    --ffc-warning: #5c4100;
+    --ffc-warning-light: #fffaeb;
+    --ffc-danger: #8a2424;
+    --ffc-danger-hover: #6e1c1c;
+    --ffc-danger-light: #fdf5f5;
+    --ffc-info: #004b70;
+    --ffc-info-light: #eef8fb;
+    --ffc-holiday: #5c4100;
+    --ffc-text-on-holiday: #ffffff;
+    --ffc-optional-holiday: #34495e;
+    --ffc-text-on-optional-holiday: #ffffff;
+
+    --ffc-gray-50: #ffffff;
+    --ffc-gray-100: #f6f7f7;
+    --ffc-gray-200: #ececec;
+    --ffc-gray-300: #8c8f94;
+    --ffc-gray-400: #50575e;
+    --ffc-gray-500: #3c434a;
+    --ffc-gray-600: #3c434a;
+    --ffc-gray-700: #2c3338;
+    --ffc-gray-800: #1d2327;
+
+    --ffc-shadow-sm: none;
+    --ffc-shadow-md: none;
+    --ffc-shadow-lg: none;
+
+    --ffc-bg: #ffffff;
+    --ffc-bg-alt: #f6f7f7;
+    --ffc-bg-card: #ffffff;
+    --ffc-bg-input: #ffffff;
+    --ffc-bg-overlay: rgba(0, 0, 0, 0.8);
+    --ffc-inverse-surface: #000000;
+    --ffc-inverse-on-surface: #ffffff;
+
+    --ffc-text: #000000;
+    --ffc-text-secondary: #1d2327;
+    --ffc-text-muted: #2c3338;
+    --ffc-text-light: #3c434a;
+    --ffc-text-on-primary: #ffffff;
+    --ffc-text-on-danger: #ffffff;
+    --ffc-text-on-success: #ffffff;
+    --ffc-text-on-warning: #ffffff;
+
+    --ffc-border: #50575e;
+    --ffc-border-light: #8c8f94;
+    --ffc-btn-neutral-bg: #f6f7f7;
+    --ffc-btn-neutral-border: #50575e;
+    --ffc-border-focus: #0a4b78;
+
+    --ffc-success-bg: #f0f8f2;
+    --ffc-success-border: #0a5c1a;
+    --ffc-success-text: #0a5c1a;
+    --ffc-warning-bg: #fffaeb;
+    --ffc-warning-border: #5c4100;
+    --ffc-warning-text: #5c4100;
+    --ffc-danger-bg: #fdf5f5;
+    --ffc-danger-border: #8a2424;
+    --ffc-danger-text: #8a2424;
+    --ffc-info-bg: #eef8fb;
+    --ffc-info-border: #004b70;
+    --ffc-info-text: #004b70;
+    --ffc-accent-bg: #f7f4fc;
+    --ffc-accent-border: #4b2e83;
+    --ffc-accent-text: #4b2e83;
+
+    --ffc-link: #0a4b78;
+    --ffc-link-hover: #043959;
+    --ffc-focus-ring: rgba(10, 75, 120, 1);
+}
+
+:root.ffc-contrast-high.ffc-dark-mode {
+    --ffc-primary: #8fd0ff;
+    --ffc-primary-hover: #b5e0ff;
+    --ffc-primary-light: #0b1d2b;
+    --ffc-success: #7fe08a;
+    --ffc-success-hover: #a3eaa9;
+    --ffc-success-light: #0c1f0e;
+    --ffc-warning: #ffd666;
+    --ffc-warning-light: #241c00;
+    --ffc-danger: #ffa3a3;
+    --ffc-danger-hover: #ffc2c2;
+    --ffc-danger-light: #2a0d0d;
+    --ffc-info: #8fdcff;
+    --ffc-info-light: #06202c;
+    --ffc-holiday: #ffd666;
+    --ffc-text-on-holiday: #000000;
+    --ffc-optional-holiday: #b8c9de;
+    --ffc-text-on-optional-holiday: #000000;
+
+    --ffc-gray-50: #000000;
+    --ffc-gray-100: #121212;
+    --ffc-gray-200: #1f1f1f;
+    --ffc-gray-300: #3a3a3a;
+    --ffc-gray-400: #a7aaad;
+    --ffc-gray-500: #c3c4c7;
+    --ffc-gray-600: #dcdcde;
+    --ffc-gray-700: #e7e8ea;
+    --ffc-gray-800: #f6f7f7;
+
+    --ffc-shadow-sm: none;
+    --ffc-shadow-md: none;
+    --ffc-shadow-lg: none;
+
+    --ffc-bg: #000000;
+    --ffc-bg-alt: #121212;
+    --ffc-bg-card: #1a1a1a;
+    --ffc-bg-input: #121212;
+    --ffc-bg-overlay: rgba(0, 0, 0, 0.85);
+    --ffc-inverse-surface: #ffffff;
+    --ffc-inverse-on-surface: #000000;
+
+    --ffc-text: #ffffff;
+    --ffc-text-secondary: #f0f0f1;
+    --ffc-text-muted: #dcdcde;
+    --ffc-text-light: #c3c4c7;
+    --ffc-text-on-primary: #000000;
+    --ffc-text-on-danger: #000000;
+    --ffc-text-on-success: #000000;
+    --ffc-text-on-warning: #000000;
+
+    --ffc-border: #a7aaad;
+    --ffc-border-light: #646970;
+    --ffc-btn-neutral-bg: #1f1f1f;
+    --ffc-btn-neutral-border: #a7aaad;
+    --ffc-border-focus: #8fd0ff;
+
+    --ffc-success-bg: #0c1f0e;
+    --ffc-success-border: #7fe08a;
+    --ffc-success-text: #a3eaa9;
+    --ffc-warning-bg: #241c00;
+    --ffc-warning-border: #ffd666;
+    --ffc-warning-text: #ffe39a;
+    --ffc-danger-bg: #2a0d0d;
+    --ffc-danger-border: #ffa3a3;
+    --ffc-danger-text: #ffc2c2;
+    --ffc-info-bg: #06202c;
+    --ffc-info-border: #8fdcff;
+    --ffc-info-text: #b5e8ff;
+    --ffc-accent-bg: #1d1530;
+    --ffc-accent-border: #cdb8f0;
+    --ffc-accent-text: #ddd0f5;
+
+    --ffc-link: #8fd0ff;
+    --ffc-link-hover: #b5e0ff;
+    --ffc-focus-ring: rgba(143, 208, 255, 1);
+}
+
+/* ==========================================================================
    ROOT TEXT SIZE — the safety net under every public surface (#1832)
    ==========================================================================
 
@@ -425,11 +597,14 @@
    is the text that reads on the accent, `--site-pwa-accent-text` the shade of
    the accent that reads on a light surface, so links and focus take that one.
 
-   Light theme only, like the app's accent; the dark palette stays this
-   sheet's. One class more than Public Design's rule, so the app wins inside
-   it, and when the app takes its look from Public Design the values agree.
-   Outside the app `.site-pwa-app` never matches, and nothing here applies. */
-:root:not(.ffc-dark-mode) .site-pwa-app .ffc-shortcode {
+   Light theme at normal contrast only, like the app's accent; the dark and
+   high-contrast palettes stay this sheet's. One class more than Public
+   Design's colour rule, which prints after this sheet and so wins a tie
+   (#3110: #3106 added a `:not()` there and the two drew level), so the app
+   wins inside it, and when the app takes its look from Public Design the
+   values agree. `PublicDesignTest` measures the two specificities. Outside
+   the app `.site-pwa-app` never matches, and nothing here applies. */
+:root:not(.ffc-dark-mode):not(.ffc-contrast-high) .site-pwa-app .ffc-shortcode {
     --ffc-primary: var(--site-pwa-accent);
     --ffc-primary-hover: var(--site-pwa-accent-text);
     --ffc-primary-light: var(--site-pwa-info-bg);
@@ -443,6 +618,28 @@
     --ffc-radius-sm: var(--site-pwa-control-radius);
     --ffc-radius-md: var(--site-pwa-control-radius);
     --ffc-radius-lg: var(--site-pwa-radius);
+}
+
+/* High contrast inside the app (#3106): the accent is the shade of it Site
+   PWA guarantees at 7:1 on white (`--site-pwa-accent-high`), with white text,
+   and this sheet's high-contrast primary when the app does not print one.
+   The rule above leaves high contrast out, and Public Design does too, so
+   this one has the mode to itself; the dark theme keeps this sheet's
+   high-contrast dark palette, as it keeps the dark one. */
+:root.ffc-contrast-high:not(.ffc-dark-mode) .site-pwa-app .ffc-shortcode {
+    --ffc-primary: var(--site-pwa-accent-high, #0a4b78);
+    --ffc-primary-hover: var(--site-pwa-accent-high, #043959);
+    --ffc-text-on-primary: #ffffff;
+    --ffc-link: var(--site-pwa-accent-high, #0a4b78);
+    --ffc-link-hover: var(--site-pwa-accent-high, #043959);
+    --ffc-border-focus: var(--site-pwa-accent-high, #0a4b78);
+}
+
+/* A thicker focus ring in high contrast: the ring's width is not a token, so
+   it is the one rule beyond the palette the mode needs. */
+:root.ffc-contrast-high .ffc-shortcode :focus-visible {
+    outline: 3px solid var(--ffc-border-focus);
+    outline-offset: 2px;
 }
 
 /* ==========================================================================

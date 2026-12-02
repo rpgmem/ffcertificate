@@ -2149,7 +2149,7 @@ msgstr ""
 msgid "Appointment status (pending, confirmed, cancelled, completed, no_show)"
 msgstr ""
 
-#: includes/admin/class-ffc-admin-user-columns.php:112 includes/user-dashboard/class-ffc-capability-catalog.php:133 includes/user-dashboard/class-ffc-capability-catalog.php:215 includes/user-dashboard/class-ffc-capability-manager.php:483 includes/self-scheduling/class-ffc-self-scheduling-admin.php:45 includes/self-scheduling/class-ffc-self-scheduling-admin.php:46 templates/admin/audience/self-scheduling-tab.php:38 includes/self-scheduling/views/ffc-appointments-list.php:346
+#: includes/admin/class-ffc-admin-user-columns.php:112 includes/user-dashboard/class-ffc-capability-catalog.php:133 includes/user-dashboard/class-ffc-capability-catalog.php:215 includes/user-dashboard/class-ffc-capability-manager.php:483 includes/self-scheduling/class-ffc-self-scheduling-admin.php:45 includes/self-scheduling/class-ffc-self-scheduling-admin.php:46 templates/admin/audience/self-scheduling-tab.php:38 includes/self-scheduling/views/ffc-appointments-list.php:346 includes/core/class-ffc-app-push.php
 msgid "Appointments"
 msgstr ""
 
@@ -14375,7 +14375,7 @@ msgstr ""
 msgid "Requires valid ticket (consumed after use)"
 msgstr ""
 
-#: includes/shortcodes/class-ffc-dashboard-shortcode.php:217 includes/user-dashboard/class-ffc-capability-catalog.php:294 includes/reregistration/class-ffc-reregistration-admin.php:102 includes/reregistration/class-ffc-reregistration-admin.php:103 templates/admin/reregistration/list.php:21 includes/settings/views/ffc-tab-modules.php:38 includes/settings/views/ffc-tab-documentation.php:279 includes/settings/tabs/class-ffc-tab-email-texts.php:312 includes/settings/tabs/class-ffc-tab-email-texts.php:456 includes/settings/tabs/class-ffc-tab-reregistration.php:49 includes/settings/views/documentation/config-modules.php:35 includes/settings/views/documentation/reference-emails.php:69
+#: includes/shortcodes/class-ffc-dashboard-shortcode.php:217 includes/user-dashboard/class-ffc-capability-catalog.php:294 includes/reregistration/class-ffc-reregistration-admin.php:102 includes/reregistration/class-ffc-reregistration-admin.php:103 templates/admin/reregistration/list.php:21 includes/settings/views/ffc-tab-modules.php:38 includes/settings/views/ffc-tab-documentation.php:279 includes/settings/tabs/class-ffc-tab-email-texts.php:312 includes/settings/tabs/class-ffc-tab-email-texts.php:456 includes/settings/tabs/class-ffc-tab-reregistration.php:49 includes/settings/views/documentation/config-modules.php:35 includes/settings/views/documentation/reference-emails.php:69 includes/core/class-ffc-app-push.php
 msgid "Reregistration"
 msgstr ""
 
@@ -23794,8 +23794,6 @@ msgstr ""
 msgid "Audience groups and the scheduling admin."
 msgstr ""
 
-msgid "Audience membership"
-msgstr ""
 
 msgid "Audiences (groups)"
 msgstr ""
@@ -37075,7 +37073,7 @@ msgid "Release one more device change? The participant's current phone stops sho
 msgstr ""
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
-msgid "In the app, the notification toggles are on the Preferences screen, in a Notifications section: \"Appointment reminder\", plus \"Date messages\" and \"Announcements from this site\" for an account that has the Messages tab. The app's Profile and Messages screens leave them out."
+msgid "In the app, the e-mail toggles are on the Preferences screen, in the Notifications section under By e-mail, below the app's own On this device: \"Appointment reminder\", plus \"Date messages\" and \"Announcements from this site\" for an account that has the Messages tab. The app's Profile and Messages screens leave them out."
 msgstr ""
 
 #: includes/frontend/class-ffc-certificate-form-target.php
@@ -38673,4 +38671,72 @@ msgstr ""
 
 #: includes/settings/views/documentation/overview.php
 msgid "Two free plugins from the same authors complete this one, which works without them. Site PWA turns the user dashboard into an installable phone app, which is where participants show their presence code to the check-in terminal. Total Mail Queue queues every e-mail the plugin sends and labels it with the feature that sent it."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Recruitment calls"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "When you are called in a recruitment."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Only while Appointment reminder is on."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Reregistration deadline"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "While a reregistration you must complete is open."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "New recruitment call"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "You have been called. Open the app to see the call."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "You have an appointment coming up. Open the app to see it."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration is still open. Open the app to complete it before the deadline."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Presence on a new device"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your presence was activated on another device. If it was not you, open the app and tell the event staff."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "Where Site PWA's push notifications are switched on, the app is also told, beside the e-mail and without any personal data on the lock screen: when the person is called in a recruitment, when an appointment is coming up (only while Appointment reminder is on), while a reregistration is still open for them, and when their presence is activated on another device. The first three can be switched off on Preferences; the last always arrives, being a security notice."
+msgstr ""
+
+#: includes/shortcodes/class-ffc-dashboard-app-screens.php
+msgid "By e-mail"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "Turning the app's high contrast on for one device also turns the plugin's screens inside the app to a high-contrast palette, with text at 7:1 against its ground and a thicker focus ring; the colours set in Public Design and in the calendar colours step aside while it is on. Outside the app nothing changes."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-notice-segments.php
+msgid "Free Form Certificate: audiences"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "On Site PWA's App notice screen, the active audiences are offered as groups under Free Form Certificate: audiences, a child shown under its parent: a notice then reaches only the people chosen in Send to who also belong to one of the audiences ticked, and ticking an audience includes the members of the audiences under it. Only the number of people reached is shown, never who."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-capabilities.php
+msgid "Its Audiences box lists the active audiences in two columns, Available and Selected, the user's memberships on the right, with a filter and how many people each one reaches; moving an audience across sets that membership alone, never its sub-audiences, and Update User saves it."
 msgstr ""

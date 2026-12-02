@@ -89,7 +89,10 @@ final class SitePwaContractTest extends TestCase {
 			'identity sources'            => array( 'includes/shortcodes/class-ffc-app-look.php', 'site_pwa_identity_sources', 1 ),
 			'scheme sources'              => array( 'includes/shortcodes/class-ffc-app-look.php', 'site_pwa_scheme_sources', 1 ),
 			'dark root classes'           => array( 'includes/shortcodes/class-ffc-app-look.php', 'site_pwa_dark_root_classes', 1 ),
+			'contrast root classes'       => array( 'includes/shortcodes/class-ffc-app-look.php', 'site_pwa_contrast_root_classes', 1 ),
 			'post actions'                => array( 'includes/frontend/class-ffc-frontend.php', 'site_pwa_post_actions', 2 ),
+			'push types'                  => array( 'includes/core/class-ffc-app-push.php', 'site_pwa_push_types', 1 ),
+			'notice segments'             => array( 'includes/audience/class-ffc-audience-notice-segments.php', 'site_pwa_notice_segments', 1 ),
 		);
 	}
 
@@ -128,6 +131,34 @@ final class SitePwaContractTest extends TestCase {
 	 */
 	public function test_the_agenda_asks_the_app_for_its_url(): void {
 		$this->assertStringContainsString( "apply_filters( 'site_pwa_app_url'", self::source( 'includes/shortcodes/class-ffc-agenda-app-screen.php' ) );
+	}
+
+	/**
+	 * The e-mail toggles are a block of the app's one Notifications section
+	 * (site-pwa#131): they name its id as their `parent`, the id Site PWA
+	 * owns as `Frame::NOTIFICATIONS_SECTION`.
+	 */
+	public function test_the_email_toggles_join_the_apps_notifications_section(): void {
+		$src = self::source( 'includes/shortcodes/class-ffc-dashboard-app-screens.php' );
+		$this->assertMatchesRegularExpression( "/'parent'\s*=>\s*'notifications'/", $src );
+		$this->assertSame( 'ffc-email', \FreeFormCertificate\Shortcodes\DashboardAppScreens::EMAIL_PREFERENCES );
+	}
+
+	/**
+	 * Push notifications (#3093): sent through the action Site PWA hooks,
+	 * with the three arguments it reads, the message keys it reads, and a
+	 * screen id this plugin registers for every kind.
+	 */
+	public function test_push_goes_through_site_pwas_action_and_opens_registered_screens(): void {
+		$src = self::source( 'includes/core/class-ffc-app-push.php' );
+		$this->assertMatchesRegularExpression( '/do_action\(\s*\'site_pwa_push\',\s*\$ids,\s*\$message,\s*\$kind\s*\)/', $src );
+		foreach ( array( "'title'", "'body'", "'url'", "'tag'", "'label'", "'description'", "'default'" ) as $key ) {
+			$this->assertStringContainsString( $key, $src, $key . ' is a key Site PWA reads' );
+		}
+		$registered = self::source( 'includes/shortcodes/class-ffc-dashboard-app-screens.php' ) . self::source( 'includes/audience/class-ffc-audience-app-screens.php' );
+		foreach ( \FreeFormCertificate\Core\AppPush::SCREENS as $kind => $screen ) {
+			$this->assertMatchesRegularExpression( "/'" . preg_quote( $screen, '/' ) . "'\s*=>\s*array\(/", $registered, $kind . ' opens a screen this plugin registers' );
+		}
 	}
 
 	/**

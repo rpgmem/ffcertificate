@@ -116,6 +116,10 @@ final class Icons {
 		'grid'           => '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
 		'send'           => '<path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M21 3L10 13"/>',
 		'layout'         => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
+		'layout-header'  => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M7 7h5"/>',
+		'layout-body'    => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/>',
+		'layout-footer'  => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14.5h18M7 17h5"/>',
+		'layout-wrapper' => '<rect x="2.5" y="2.5" width="19" height="19" rx="3"/><rect x="7" y="7" width="10" height="10" rx="1"/>',
 		'qr'             => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20.5 14v.01M14 20.5h.01M17.5 20.5H21v-3.5"/>',
 		'user-call'      => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.3-3.6 3.8-5.5 6.5-5.5s5.2 1.9 6.5 5.5M17 6.5a3.5 3.5 0 0 1 0 5M19.5 4a7 7 0 0 1 0 10"/>',
 		'user-check'     => '<circle cx="10" cy="8" r="4"/><path d="M3 21c1.4-3.8 4-5.8 7-5.8 1.6 0 3 .5 4.2 1.5M15.5 18.5l2 2 4-4.5"/>',
@@ -195,6 +199,17 @@ final class Icons {
 		'hash'           => '<path d="M6 3v2M9 3v1M12 3v2M15 3v1M18 3v2M4 7h16l-5.5 5.5h-5z"/><path d="M10.5 15v6M13.5 15v6M9 16.8h6M9 19.2h6"/>',
 		'log-clean'      => '<path d="M3 5h9M3 9h9M3 13h6M3 17h5M21 3l-5.5 7.5M13.5 9.5l3.5 2.8-3.4 7.2-5.1-3.7zM11 16.5l2 1.5"/>',
 		'map-pin-x'      => '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M10 7.5l4 4M14 7.5l-4 4"/>',
+		// The installed app's navigation and actions (#3089): Site PWA and the
+		// sibling plugins copy their icons from this registry, so a meaning they
+		// draw lives here first. `more` is three dots, filled as `grip` is.
+		'home'           => '<path d="M3 10.5L12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/>',
+		'bell'           => '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
+		'dark-mode'      => '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+		'news'           => '<path d="M5 5h11v14H6a1 1 0 0 1-1-1V5zM16 9h3v9a1 1 0 0 1-1 1h-2"/><path d="M8 9h5M8 13h5M8 16h3"/>',
+		'more'           => '<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+		'share'          => '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>',
+		// The app's offline notice: `wifi` struck through, as `eye-off` strikes `eye`.
+		'wifi-off'       => '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none"/><path d="M3 3l18 18"/>',
 	);
 
 	/**

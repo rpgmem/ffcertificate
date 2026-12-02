@@ -63,13 +63,18 @@ final class AudienceTransferList {
 	 * @param array<int, int|string> $selected_ids Audience ids already chosen.
 	 * @param string                 $field_name   Name of each posted hidden input, e.g. `rule[audience_ids][]`.
 	 * @param bool                   $required     Whether the form refuses to submit with nothing chosen.
+	 * @param bool                   $cascade      Whether choosing an audience brings its sub-audiences. Off where a
+	 *                                             choice means only that audience, as a person's membership does (#3118).
 	 * @return void
 	 */
-	public static function render( array $selected_ids, string $field_name, bool $required ): void {
+	public static function render( array $selected_ids, string $field_name, bool $required, bool $cascade = true ): void {
 		$flat          = self::with_member_counts( self::flatten( AudienceReader::get_hierarchical( 'active' ) ), AudienceReader::get_member_ids_by_audience() );
 		$selected_ids  = array_values( array_unique( array_filter( array_map( 'intval', $selected_ids ), static fn( int $id ): bool => $id > 0 ) ) );
 		$flat_json     = wp_json_encode( $flat );
 		$selected_json = wp_json_encode( $selected_ids );
+		// Only an offered audience posts, as the script does: a chosen id that
+		// is gone or inactive is dropped on save, never kept by the fallback.
+		$posted_ids = array_values( array_intersect( $selected_ids, array_column( $flat, 'id' ) ) );
 
 		include FFC_PLUGIN_DIR . 'templates/admin/audience/transfer-list.php';
 	}

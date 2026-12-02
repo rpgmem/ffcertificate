@@ -95,6 +95,9 @@ class Loader {
 		// The shared scripts, registered on the front end and on every admin
 		// request so an enqueue anywhere can name the handle (#1924).
 		\FreeFormCertificate\Core\AssetRegistry::init();
+		// Push notifications to the installed app, declared to Site PWA and
+		// sent beside the e-mails; nothing happens without it (#3093).
+		\FreeFormCertificate\Core\AppPush::init();
 		// Development installs (SCRIPT_DEBUG) version assets by file time, so
 		// a merge reaches the browser without a release bump.
 		\FreeFormCertificate\Core\AssetHelper::register_dev_cache_busting();

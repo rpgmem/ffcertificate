@@ -140,7 +140,11 @@ final class AdminStylesheetTokensTest extends TestCase {
 		// dark theme. There grey-100 is the striped row's ground and
 		// border-light the card's, so a neutral button vanished on both; the
 		// light theme keeps those two through var().
-		'ffc-common.css'                => 134,
+		//
+		// 134 -> 268 in #3106: the high-contrast palette, a light and a dark
+		// block redefining the same colour tokens, plus the fallbacks of the
+		// app's high-contrast accent rule for a frame that prints none.
+		'ffc-common.css'                => 268,
 		'ffc-device-check.css'          => 0,
 		'ffc-code-editor-dark.css'      => 35,
 		// 12 -> 10 in #1881: the button loading state left with its two white
@@ -770,15 +774,14 @@ final class AdminStylesheetTokensTest extends TestCase {
 	/**
 	 * Custom properties set per element by PHP, not declared in any stylesheet.
 	 *
-	 * These are data, not palette: the audience colour an operator picked, the
-	 * capability-chip hue. They arrive through `style="--ffc-color: …"` on the
-	 * element, so no `:root` declares them and none should.
+	 * These are data, not palette: the audience colour an operator picked. They
+	 * arrive through `style="--ffc-color: …"` on the element, so no `:root`
+	 * declares them and none should.
 	 *
 	 * @var array<string, string>
 	 */
 	private const INLINE_PROPERTIES = array(
 		'--ffc-color'           => 'a cor da audiência/motivo, escrita no style= do elemento',
-		'--ffc-cap-chip-color'  => 'a cor do chip de capacidade, idem',
 		'--ffc-terminal-height' => 'the terminal window\'s measured height, written on <html> by ffc-terminal-kiosk.js (#3017)',
 	);
 
