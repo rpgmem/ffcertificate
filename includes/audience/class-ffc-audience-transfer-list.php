@@ -72,6 +72,9 @@ final class AudienceTransferList {
 		$selected_ids  = array_values( array_unique( array_filter( array_map( 'intval', $selected_ids ), static fn( int $id ): bool => $id > 0 ) ) );
 		$flat_json     = wp_json_encode( $flat );
 		$selected_json = wp_json_encode( $selected_ids );
+		// Only an offered audience posts, as the script does: a chosen id that
+		// is gone or inactive is dropped on save, never kept by the fallback.
+		$posted_ids = array_values( array_intersect( $selected_ids, array_column( $flat, 'id' ) ) );
 
 		include FFC_PLUGIN_DIR . 'templates/admin/audience/transfer-list.php';
 	}

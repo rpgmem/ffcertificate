@@ -10,7 +10,7 @@
  * @var string       $field_name    Name of each posted hidden input.
  * @var bool         $required      Whether a submit with nothing chosen is refused.
  * @var bool         $cascade       Whether choosing an audience brings its sub-audiences.
- * @var list<int>    $selected_ids  Chosen ids, posted as they are until the script runs.
+ * @var list<int>    $posted_ids    Chosen ids among the offered audiences, posted as they are until the script runs.
  *
  * @package FreeFormCertificate\Audience
  * @since   6.12.0
@@ -71,7 +71,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php
 		// The chosen ids post as they are without the script, so a save that
 		// runs before it (or without it) keeps the choice instead of emptying it.
-		foreach ( $selected_ids as $selected_id ) :
+		foreach ( $posted_ids as $selected_id ) :
 			?>
 			<input type="hidden" name="<?php echo esc_attr( $field_name ); ?>" value="<?php echo esc_attr( (string) $selected_id ); ?>">
 		<?php endforeach; ?>
