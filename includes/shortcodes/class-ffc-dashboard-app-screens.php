@@ -39,6 +39,11 @@ final class DashboardAppScreens {
 	public const API_VERSION = 1;
 
 	/**
+	 * The id of the e-mail toggles' block in the app's Preferences.
+	 */
+	public const EMAIL_PREFERENCES = 'ffc-email';
+
+	/**
 	 * The id of the screen that holds the person's details.
 	 */
 	public const PROFILE_SCREEN = 'profile';
@@ -56,8 +61,9 @@ final class DashboardAppScreens {
 	}
 
 	/**
-	 * The Notifications section of the app's Preferences (site-pwa#66): the
-	 * e-mail toggles the dashboard keeps on its Profile and Messages tabs.
+	 * The "By e-mail" block of the app's Notifications section (site-pwa#66,
+	 * site-pwa#131): the e-mail toggles the dashboard keeps on its Profile
+	 * and Messages tabs.
 	 * The appointment reminder is everyone's, as on Profile; the two
 	 * date-message toggles join it for a person who sees the Messages tab.
 	 *
@@ -69,12 +75,16 @@ final class DashboardAppScreens {
 		if ( ! is_array( $sections ) || ! $user instanceof \WP_User || $user->ID <= 0 ) {
 			return $sections;
 		}
-		// Sections are keyed by id; one another plugin named `notifications` is kept.
-		if ( ! isset( $sections['notifications'] ) ) {
-			$user_id                   = (int) $user->ID;
-			$sections['notifications'] = array(
-				'label'  => __( 'Notifications', 'ffcertificate' ),
-				'render' => static fn(): string => self::notification_preferences( $user_id ),
+		// A block of the app's one Notifications section (site-pwa#131): the
+		// e-mail toggles sit under "By e-mail", beside the app's own "On this
+		// device". An app older than `parent` draws it as a section instead.
+		if ( ! isset( $sections[ self::EMAIL_PREFERENCES ] ) ) {
+			$user_id                             = (int) $user->ID;
+			$sections[ self::EMAIL_PREFERENCES ] = array(
+				'label'    => __( 'By e-mail', 'ffcertificate' ),
+				'parent'   => 'notifications',
+				'position' => 20,
+				'render'   => static fn(): string => self::notification_preferences( $user_id ),
 			);
 		}
 		if ( ! isset( $sections['device-check'] ) ) {

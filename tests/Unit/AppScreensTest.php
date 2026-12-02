@@ -796,20 +796,22 @@ class AppScreensTest extends TestCase {
 		$this->assertSame( array(), DashboardAppScreens::preference_sections( array(), $this->user( 0 ) ) );
 	}
 
-	public function test_preference_sections_add_notifications_after_what_was_there(): void {
+	public function test_preference_sections_add_the_email_block_after_what_was_there(): void {
 		$sections = DashboardAppScreens::preference_sections( array( 'other' => array( 'label' => 'Other' ) ), $this->user( 7 ) );
 
-		$this->assertSame( array( 'other', 'notifications', 'device-check' ), array_keys( $sections ) );
-		$this->assertSame( 'Notifications', $sections['notifications']['label'] );
-		$this->assertIsCallable( $sections['notifications']['render'] );
+		$this->assertSame( array( 'other', 'ffc-email', 'device-check' ), array_keys( $sections ) );
+		$this->assertSame( 'By e-mail', $sections['ffc-email']['label'] );
+		$this->assertSame( 'notifications', $sections['ffc-email']['parent'], 'a block of the app\'s one Notifications section (site-pwa#131)' );
+		$this->assertSame( 20, $sections['ffc-email']['position'], 'after the app\'s own On this device' );
+		$this->assertIsCallable( $sections['ffc-email']['render'] );
 		$this->assertSame( 'Device test', $sections['device-check']['label'] );
 		$this->assertIsCallable( $sections['device-check']['render'] );
 	}
 
 	public function test_preference_sections_keep_the_sections_another_plugin_set(): void {
 		$theirs = array(
-			'notifications' => array( 'label' => 'Theirs' ),
-			'device-check'  => array( 'label' => 'Their test' ),
+			'ffc-email'    => array( 'label' => 'Theirs' ),
+			'device-check' => array( 'label' => 'Their test' ),
 		);
 
 		$this->assertSame( $theirs, DashboardAppScreens::preference_sections( $theirs, $this->user( 7 ) ) );
