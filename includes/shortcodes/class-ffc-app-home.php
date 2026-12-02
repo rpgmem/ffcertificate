@@ -74,8 +74,11 @@ final class AppHome {
 
 	/**
 	 * What the app was handed, with FFC's items added: banners and pending
-	 * items after the ones already there, and the next commitment only when
-	 * no other plugin set one.
+	 * items after the ones already there, and the next commitment as one
+	 * card when the place is empty, or appended as a candidate beside
+	 * another plugin's (#3102). Site PWA shows the candidate whose
+	 * `starts_at` is the earliest still ahead (rpgmem/site-pwa#134); one
+	 * from before that keeps reading the card set first, as it always did.
 	 *
 	 * @param array<mixed> $home  The app's home items.
 	 * @param array<mixed> $items FFC's items, as build() returns them.
@@ -88,8 +91,12 @@ final class AppHome {
 				is_array( $items[ $list ] ?? null ) ? $items[ $list ] : array()
 			);
 		}
-		if ( null === ( $home['next'] ?? null ) && null !== ( $items['next'] ?? null ) ) {
-			$home['next'] = $items['next'];
+		if ( null !== ( $items['next'] ?? null ) ) {
+			if ( is_array( $home['next'] ?? null ) && array() !== $home['next'] ) {
+				$home['next'][] = $items['next'];
+			} else {
+				$home['next'] = $items['next'];
+			}
 		}
 		return $home;
 	}
@@ -120,11 +127,11 @@ final class AppHome {
 	/**
 	 * The items, from what was read.
 	 *
-	 * @param list<array<string, mixed>>                                           $pending     The Presence screen's pending list (confirmations and post-event forms).
-	 * @param array{title: string, place: string, date: string, time: string}|null $event       The next booking.
-	 * @param array<int, array<string, mixed>>                                     $campaigns   The person's reregistration campaigns.
-	 * @param array{id: int, form_title: string, submission_date: int}|null        $certificate The newest recent certificate.
-	 * @param list<array{title: string, url: string, until: string}>               $to_complete Certificates waiting on profile data after a terminal reading (#2893).
+	 * @param list<array<string, mixed>>                                                            $pending     The Presence screen's pending list (confirmations and post-event forms).
+	 * @param array{title: string, place: string, date: string, time: string, starts_at?: int}|null $event The next booking.
+	 * @param array<int, array<string, mixed>>                                                      $campaigns   The person's reregistration campaigns.
+	 * @param array{id: int, form_title: string, submission_date: int}|null                         $certificate The newest recent certificate.
+	 * @param list<array{title: string, url: string, until: string}>                                $to_complete Certificates waiting on profile data after a terminal reading (#2893).
 	 * @return array{banners: list<array<string, string>>, next: array<string, mixed>|null, pending: list<array<string, string>>}
 	 */
 	public static function build( array $pending, ?array $event, array $campaigns, ?array $certificate, array $to_complete = array() ): array {
@@ -162,9 +169,11 @@ final class AppHome {
 
 		if ( null !== $event ) {
 			$next = array(
-				'title'   => $event['title'],
-				'meta'    => implode( ' · ', array_filter( array( $event['place'], $event['date'], $event['time'] ), static fn( string $part ): bool => '' !== $part ) ),
-				'actions' => array(
+				'title'     => $event['title'],
+				// When it starts, so Site PWA can pick between candidates (#3102).
+				'starts_at' => (int) ( $event['starts_at'] ?? 0 ),
+				'meta'      => implode( ' · ', array_filter( array( $event['place'], $event['date'], $event['time'] ), static fn( string $part ): bool => '' !== $part ) ),
+				'actions'   => array(
 					array(
 						'label'   => __( 'Presence QR', 'ffcertificate' ),
 						'screen'  => 'presence',
@@ -232,7 +241,7 @@ final class AppHome {
 	 *
 	 * @param int $user_id User.
 	 * @param int $now     Unix time.
-	 * @return array{title: string, place: string, date: string, time: string}|null
+	 * @return array{title: string, place: string, date: string, time: string, starts_at: int}|null
 	 */
 	private static function next_event( int $user_id, int $now ): ?array {
 		$bookings = AudienceQueryService::find_user_bookings(
@@ -253,13 +262,36 @@ final class AppHome {
 			$event = AudiencePresenceEvents::event( $booking, $user_id, $now );
 			if ( null !== $event ) {
 				return array(
-					'title' => $event['title'],
-					'place' => $event['place'],
-					'date'  => $event['date'],
-					'time'  => $event['time'],
+					'title'     => $event['title'],
+					'place'     => $event['place'],
+					'date'      => $event['date'],
+					'time'      => $event['time'],
+					'starts_at' => self::starts_at( $booking ),
 				);
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * When a booking starts, as a Unix UTC timestamp: its first day and
+	 * start time (midnight for an all-day one) are wall-clock values, read
+	 * in the site's timezone (`CLAUDE.md` "Date / time storage convention",
+	 * Category B). 0 when the date does not parse.
+	 *
+	 * @param array<string, mixed> $booking Booking row.
+	 */
+	public static function starts_at( array $booking ): int {
+		$date = (string) ( $booking['booking_date'] ?? '' );
+		$time = empty( $booking['is_all_day'] ) ? (string) ( $booking['start_time'] ?? '' ) : '';
+		$time = 1 === preg_match( '/^\d{2}:\d{2}(:\d{2})?$/', $time ) ? $time : '00:00';
+		if ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+			return 0;
+		}
+		try {
+			return ( new \DateTimeImmutable( $date . ' ' . $time, wp_timezone() ) )->getTimestamp();
+		} catch ( \Exception $e ) {
+			return 0;
+		}
 	}
 }

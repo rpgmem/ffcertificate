@@ -71,12 +71,13 @@ class AppHomeTest extends TestCase {
 	public function test_the_next_event_becomes_the_card_with_the_presence_and_agenda_screens(): void {
 		$items = AppHome::build(
 			array(),
-			array( 'title' => 'Reunião pedagógica', 'place' => 'Auditório', 'date' => 'ter, 25/11', 'time' => '' ),
+			array( 'title' => 'Reunião pedagógica', 'place' => 'Auditório', 'date' => 'ter, 25/11', 'time' => '', 'starts_at' => 1764079200 ),
 			array(),
 			null
 		);
 
 		$this->assertSame( 'Reunião pedagógica', $items['next']['title'] );
+		$this->assertSame( 1764079200, $items['next']['starts_at'], 'Site PWA picks between candidates by it (#3102)' );
 		$this->assertSame( 'Auditório · ter, 25/11', $items['next']['meta'], 'an empty part leaves no separator' );
 		$this->assertSame( array( 'presence', 'calendar' ), array_column( $items['next']['actions'], 'screen' ) );
 		$this->assertTrue( $items['next']['actions'][0]['primary'] );
@@ -123,6 +124,33 @@ class AppHomeTest extends TestCase {
 		$this->assertArrayNotHasKey( 'url', $items['pending'][0] );
 	}
 
+	public function test_a_booking_starts_at_its_first_day_and_time_in_the_sites_timezone(): void {
+		Functions\when( 'wp_timezone' )->justReturn( new \DateTimeZone( 'America/Sao_Paulo' ) );
+
+		$this->assertSame( 1764090000, AppHome::starts_at( array( 'booking_date' => '2025-11-25', 'start_time' => '14:00:00' ) ), '14:00 in São Paulo is 17:00 UTC' );
+		$this->assertSame( 1764039600, AppHome::starts_at( array( 'booking_date' => '2025-11-25', 'start_time' => '14:00:00', 'is_all_day' => 1 ) ), 'an all-day booking starts at midnight' );
+		$this->assertSame( 1764039600, AppHome::starts_at( array( 'booking_date' => '2025-11-25', 'start_time' => 'nonsense' ) ) );
+		$this->assertSame( 0, AppHome::starts_at( array( 'booking_date' => '25/11/2025', 'start_time' => '14:00' ) ) );
+		$this->assertSame( 0, AppHome::starts_at( array() ) );
+	}
+
+	public function test_ffcs_next_card_is_set_alone_or_appended_beside_anothers(): void {
+		$ours = array( 'next' => array( 'title' => 'Ours', 'starts_at' => 10 ) );
+
+		$this->assertSame( 'Ours', AppHome::merge( array( 'next' => null ), $ours )['next']['title'], 'alone it is the single card every Site PWA reads' );
+		$this->assertSame( 'Ours', AppHome::merge( array(), $ours )['next']['title'] );
+		$this->assertSame( 'Ours', AppHome::merge( array( 'next' => array() ), $ours )['next']['title'] );
+
+		$merged = AppHome::merge( array( 'next' => array( 'title' => 'Theirs' ) ), $ours );
+		$this->assertSame( 'Theirs', $merged['next']['title'], 'theirs stays where a Site PWA before site-pwa#134 reads it' );
+		$this->assertSame( 'Ours', $merged['next'][0]['title'], 'ours joins as a candidate' );
+
+		$merged = AppHome::merge( array( 'next' => array( array( 'title' => 'Appended' ) ) ), $ours );
+		$this->assertSame( array( 'Appended', 'Ours' ), array_column( $merged['next'], 'title' ) );
+
+		$this->assertNull( AppHome::merge( array( 'next' => null ), array( 'next' => null ) )['next'] );
+	}
+
 	public function test_ffcs_items_join_the_others_and_never_replace_a_next_card_already_set(): void {
 		$theirs = array(
 			'banners' => array( array( 'id' => 'other' ) ),
@@ -139,6 +167,7 @@ class AppHomeTest extends TestCase {
 		$this->assertSame( array( 'other', 'ffc' ), array_column( $merged['banners'], 'id' ) );
 		$this->assertSame( array( 'Other', 'FFC' ), array_column( $merged['pending'], 'label' ) );
 		$this->assertSame( 'Theirs', $merged['next']['title'] );
+		$this->assertSame( 'Ours', $merged['next'][0]['title'] );
 
 		$theirs['next'] = null;
 		$this->assertSame( 'Ours', AppHome::merge( $theirs, $ours )['next']['title'] );

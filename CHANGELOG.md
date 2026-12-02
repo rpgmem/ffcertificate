@@ -16,6 +16,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **The app's e-mail toggles sit under "By e-mail" in its one Notifications section** (#3098). Beside Site PWA's own "On this device", instead of a second "Notifications"; an older Site PWA still shows them as a section.
+- **The app's next booking competes with other plugins' commitments** (#3102). Its card carries the booking's start time and joins another plugin's card as a candidate, so Site PWA shows the earliest still ahead instead of whichever was set first.
 
 ## [7.0.1] (2026-12-01) — `d4f85cda`
 
