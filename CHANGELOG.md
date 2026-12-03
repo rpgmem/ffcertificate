@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **App screens read a member's audiences, profile fields and campaigns in a fixed number of queries** (#3129). The profile check every Site PWA screen runs, and the app home, queried once per membership and level; a member of eight audiences now costs half the queries per screen.
+
 ## [7.1.1] (2026-12-03) — `4410743c`
 
 ### Changed

@@ -730,19 +730,60 @@ class ReregistrationRepository {
 			return array();
 		}
 
+		// Every membership's chain from the cache, then one query for all of
+		// them instead of one per membership (#3129). The result keeps
+		// get_active_for_audience()'s order per membership, in membership order.
+		$ids = array_map( static fn( object $audience ): int => (int) $audience->id, $audiences );
+		AudienceReader::prime_ancestry( $ids );
+		$chains = array();
+		foreach ( $ids as $id ) {
+			$chains[ $id ] = array_flip( AudienceReader::get_ancestor_ids( $id ) );
+		}
+		$all_ids = array_keys( array_replace( ...array_values( $chains ) ) );
+
+		$wpdb         = self::db();
+		$placeholders = implode( ',', array_fill( 0, count( $all_ids ), '%d' ) );
+        // phpcs:disable WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $placeholders is %d repeated to match count($all_ids); $wpdb->prepare accepts a single array of args. Interpolated* and UnfinishedPrepare are file-disabled above.
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT r.*, ra.audience_id AS ffc_via_audience FROM %i r
+                 JOIN %i ra ON r.id = ra.reregistration_id
+                 WHERE ra.audience_id IN ({$placeholders})
+                 AND r.status = 'active'
+                 ORDER BY r.start_date ASC, r.id ASC",
+				array_merge( array( self::get_table_name(), self::get_audiences_table_name() ), $all_ids )
+			)
+		);
+        // phpcs:enable WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+		$results = is_array( $results ) ? $results : array();
+
+		$rows = array();
+		$via  = array();
+		foreach ( $results as $row ) {
+			$reg_id = (int) $row->id;
+			$via[ $reg_id ][ (int) $row->ffc_via_audience ] = true;
+			if ( ! isset( $rows[ $reg_id ] ) ) {
+				unset( $row->ffc_via_audience );
+				$rows[ $reg_id ] = $row;
+			}
+		}
+
 		$all_regs = array();
 		$seen_ids = array();
-
-		foreach ( $audiences as $audience ) {
-			$regs = self::get_active_for_audience( (int) $audience->id );
-			foreach ( $regs as $reg ) {
-				if ( ! isset( $seen_ids[ (int) $reg->id ] ) ) {
-					$seen_ids[ (int) $reg->id ] = true;
-					$all_regs[]                 = $reg;
+		foreach ( $chains as $chain ) {
+			foreach ( $rows as $reg_id => $reg ) {
+				if ( ! isset( $seen_ids[ $reg_id ] ) && array() !== array_intersect_key( $via[ $reg_id ], $chain ) ) {
+					$seen_ids[ $reg_id ] = true;
+					$all_regs[]          = $reg;
 				}
 			}
 		}
 
+		/**
+		 * Cast wpdb result to typed shape.
+		 *
+		 * @var list<ReregistrationRow> $all_regs
+		 */
 		return $all_regs;
 	}
 

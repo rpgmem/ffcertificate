@@ -400,9 +400,10 @@ class ReregistrationFrontendTest extends TestCase {
 				if (false !== strpos($sql, 'm.user_id = 7')) {
 					return array($audience);
 				}
-				// The audience's active campaigns.
-				if (false !== strpos($sql, 'SELECT DISTINCT r.*')) {
-					return array($rereg);
+				// The active campaigns of the user's audiences, with the
+				// audience each one was reached through (#3129).
+				if (false !== strpos($sql, 'AS ffc_via_audience')) {
+					return array((object) array_merge((array) $rereg, array('ffc_via_audience' => 3)));
 				}
 				return array();
 			}
@@ -725,6 +726,8 @@ class ReregistrationFrontendTest extends TestCase {
 			'id'            => 5,
 			'title'         => 'Campaign 2026',
 			'audience_name' => 'Teachers',
+			// The membership it was reached through (#3129).
+			'ffc_via_audience' => 5,
 			'start_date'    => '2026-01-01',
 			'end_date'      => '2026-06-30',
 			'auto_approve'  => 0,
@@ -752,7 +755,7 @@ class ReregistrationFrontendTest extends TestCase {
 	 */
 	public function test_the_banner_row_carries_the_reason_and_the_retract_flag(string $status, ?string $notes, string $reason, bool $can_retract): void {
 		global $wpdb;
-		$rereg = (object) array('id' => 5, 'title' => 'Campaign 2026', 'audience_name' => 'Teachers', 'start_date' => '2026-01-01', 'end_date' => '2026-06-30', 'auto_approve' => 0);
+		$rereg = (object) array('id' => 5, 'title' => 'Campaign 2026', 'audience_name' => 'Teachers', 'start_date' => '2026-01-01', 'end_date' => '2026-06-30', 'auto_approve' => 0, 'ffc_via_audience' => 5);
 		$wpdb->shouldReceive('get_results')->andReturn(array($rereg));
 		$audience = (object) array('id' => 5, 'name' => 'Teachers', 'parent_id' => 0);
 		$wpdb->shouldReceive('get_row')->andReturnValues(array($audience, (object) array('id' => 20, 'status' => $status, 'user_id' => 1, 'notes' => $notes)));
@@ -816,6 +819,8 @@ class ReregistrationFrontendTest extends TestCase {
 			'end_date'     => $end_date,
 			'auto_approve' => 0,
 			'status'       => 'expired',
+			// The membership it was reached through (#3129).
+			'ffc_via_audience' => $id,
 		);
 	}
 
@@ -910,6 +915,8 @@ class ReregistrationFrontendTest extends TestCase {
 			'id'            => 5,
 			'title'         => 'Campaign 2026',
 			'audience_name' => 'Teachers',
+			// The membership it was reached through (#3129).
+			'ffc_via_audience' => 5,
 			'start_date'    => '2026-01-01',
 			'end_date'      => '2026-06-30',
 			'auto_approve'  => 0,
@@ -957,6 +964,8 @@ class ReregistrationFrontendTest extends TestCase {
 			'id'            => 5,
 			'title'         => 'Campaign 2026',
 			'audience_name' => 'Teachers',
+			// The membership it was reached through (#3129).
+			'ffc_via_audience' => 5,
 			'start_date'    => '2026-01-01',
 			'end_date'      => '2026-06-30',
 			'auto_approve'  => 0,

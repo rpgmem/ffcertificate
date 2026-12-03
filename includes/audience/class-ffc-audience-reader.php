@@ -374,6 +374,80 @@ class AudienceReader {
 	}
 
 	/**
+	 * Load several audiences into the cache {@see self::get_by_id()} reads, in
+	 * one query for the ones not cached yet (#3129). A missing id stays
+	 * uncached, as get_by_id() leaves it.
+	 *
+	 * @param array<int|string> $ids Audience ids.
+	 * @return list<AudienceRow> The rows found, cached or loaded.
+	 */
+	public static function prime( array $ids ): array {
+		$ids     = array_values( array_unique( array_filter( array_map( 'intval', $ids ), static fn( int $id ): bool => $id > 0 ) ) );
+		$rows    = array();
+		$missing = array();
+		foreach ( $ids as $id ) {
+			/**
+			 * The key {@see self::get_by_id()} writes.
+			 *
+			 * @var AudienceRow|false $cached
+			 */
+			$cached = static::cache_get( "id_{$id}" );
+			if ( false === $cached ) {
+				$missing[] = $id;
+			} else {
+				$rows[] = $cached;
+			}
+		}
+		if ( array() === $missing ) {
+			return $rows;
+		}
+
+		$wpdb         = self::db();
+		$placeholders = implode( ',', array_fill( 0, count( $missing ), '%d' ) );
+		$found        = $wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- {$placeholders} is %d repeated to match count( $missing ); the table goes through %i and the ids are bound as a single array.
+			$wpdb->prepare( "SELECT * FROM %i WHERE id IN ({$placeholders})", array_merge( array( self::get_table_name() ), $missing ) )
+		);
+		/**
+		 * Cast wpdb result to typed shape.
+		 *
+		 * @var list<AudienceRow> $found
+		 */
+		$found = is_array( $found ) ? $found : array();
+		foreach ( $found as $row ) {
+			static::cache_set( 'id_' . (int) $row->id, $row );
+			$rows[] = $row;
+		}
+		return $rows;
+	}
+
+	/**
+	 * Load the audiences and every ancestor of each into the cache, one query
+	 * per level of the hierarchy instead of one per audience (#3129), so the
+	 * walks up the chain that follow ({@see self::get_ancestor_ids()}, the
+	 * custom-field levels, the reregistration lookups) read from the cache.
+	 *
+	 * @param array<int|string> $ids Audience ids.
+	 * @return void
+	 */
+	public static function prime_ancestry( array $ids ): void {
+		$visited = array();
+		// The hierarchy is at most three levels deep; the bound also stops a
+		// stored cycle (#2243).
+		for ( $level = 0; $level < 8 && array() !== $ids; $level++ ) {
+			$next = array();
+			foreach ( self::prime( $ids ) as $row ) {
+				$visited[ (int) $row->id ] = true;
+				$parent                    = (int) ( $row->parent_id ?? 0 );
+				if ( $parent > 0 && ! isset( $visited[ $parent ] ) ) {
+					$next[] = $parent;
+				}
+			}
+			$ids = array_values( array_unique( $next ) );
+		}
+	}
+
+	/**
 	 * Get parent audiences (top-level groups)
 	 *
 	 * @param string|null $status Optional status filter.
