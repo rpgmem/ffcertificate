@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The User Dashboard documentation explains Site PWA's lean app screens** (#3131). Free Form Certificate always loads in the app and its screens need neither the site's theme nor other plugins; posts opened in the app keep every plugin and the theme.
+
 ## [7.1.1] (2026-12-03) — `4410743c`
 
 ### Changed
