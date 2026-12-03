@@ -38748,3 +38748,7 @@ msgstr ""
 #: includes/settings/views/documentation/reference-capabilities.php
 msgid "Its Audiences box lists the active audiences in two columns, Available and Selected, the user's memberships on the right, with a filter and how many people each one reaches; moving an audience across sets that membership alone, never its sub-audiences, and Update User saves it."
 msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "Site PWA runs its app screens lean on purpose: they load only Site PWA, the plugins that add screens to the app and the ones its administrator moves to Loaded in the app, on a minimal theme of its own instead of the site's theme. Free Form Certificate adds screens, so it always loads there and its screens work as described above, without the site's theme or any other plugin. A post or page opened in the app still loads every plugin and the site's theme, so the plugin's shortcodes in content keep working. The decision and the list are explained in Site PWA's own documentation, under Lean app."
+msgstr ""
