@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.1.0 =
-No aplicativo do Site PWA: notificações push de convocações, lembretes de agendamento, recadastramentos abertos e presença em outro aparelho; uma paleta de alto contraste; Aviso do app limitado a públicos-alvo. O perfil do usuário escolhe públicos-alvo no seletor de duas colunas.
+= 7.1.1 =
+A lista pública do edital pede aos mecanismos de busca que não indexem suas visões filtradas e paginadas, e os links das páginas levam nofollow, para que os robôs não carreguem cada página da lista.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
