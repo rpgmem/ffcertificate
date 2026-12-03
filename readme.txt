@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 7.1.0
+Stable tag: 7.1.1
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.1.0 =
-In Site PWA's app: push notifications for recruitment calls, appointment reminders, open reregistrations and presence on another device; a high-contrast palette; App notices narrowed to audiences. A user's profile picks audiences in the two-column picker.
+= 7.1.1 =
+The public recruitment list asks search engines not to index its filtered and paginated views, and its page links carry nofollow, so crawlers stop loading every page of each list.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one
