@@ -383,6 +383,8 @@ class RecruitmentPublicShortcodeRenderPipelineTest extends TestCase {
 		);
 
 		$this->assertStringContainsString( 'ffc-recruitment-pagination', $out );
+		// Every page link is nofollow (#3124): crawlers do not walk the pages.
+		$this->assertStringContainsString( 'rel="nofollow" href=', $out );
 	}
 
 	public function test_render_section_clamps_current_page_past_last(): void {

@@ -667,6 +667,14 @@ msgstr "(abrir um horário específico diretamente),"
 msgid "(pagination)."
 msgstr "(paginação)."
 
+#: includes/settings/views/documentation/reference-shortcodes.php
+msgid "Search engines:"
+msgstr "Mecanismos de busca:"
+
+#: includes/settings/views/documentation/reference-shortcodes.php
+msgid "an address carrying any of these filters tells search engines not to index it (noindex, follow), and the page links carry nofollow, so only the page itself appears in search results and crawlers do not load every page of the list."
+msgstr "um endereço com qualquer um desses filtros pede aos mecanismos de busca que não o indexem (noindex, follow), e os links das páginas levam nofollow, para que só a própria página apareça nos resultados de busca e os robôs não carreguem cada página da lista."
+
 #: includes/settings/views/documentation/reference-shortcodes.php:80
 msgid "(pcd / geral),"
 msgstr "(pcd / geral),"

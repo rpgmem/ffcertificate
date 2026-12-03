@@ -67,6 +67,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class RecruitmentPublicShortcode {
 
+	/**
+	 * Query arguments that choose a view of the list rather than the page
+	 * itself (#3124): a page of either list, a typed name, a subscription or
+	 * adjutancy filter, and the notice picked in the selector.
+	 */
+	public const VIEW_PARAMS = array( 'page_top', 'page_bottom', 'q', 'subscription', 'adjutancy', self::NOTICE_PARAM );
+
 	/** Tag registered with `add_shortcode`. */
 	public const SHORTCODE_TAG = 'ffc_recruitment_queue';
 
@@ -134,6 +141,46 @@ final class RecruitmentPublicShortcode {
 		add_shortcode( self::SHORTCODE_TAG, array( self::class, 'render' ) );
 		add_action( self::CACHE_DIRTY_ACTION, array( self::class, 'invalidate_public_cache' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'maybe_enqueue_early' ) );
+		// `wp_robots` fires inside `wp_head`, before the shortcode renders, so
+		// the decision reads the queried post (default priority: nothing here
+		// depends on another filter's answer).
+		add_filter( 'wp_robots', array( self::class, 'robots' ) );
+	}
+
+	/**
+	 * Keep the list's views out of search results (#3124).
+	 *
+	 * Every page of each list, every filter and every typed name is an
+	 * address of its own, so a crawler that follows them loads the notice
+	 * page hundreds of times, each render a query, for content the page
+	 * without arguments already offers. A request that carries one of
+	 * {@see self::VIEW_PARAMS} on a post with the shortcode answers
+	 * `noindex, follow`; the page itself stays indexable. The canonical needs
+	 * nothing: WordPress's `wp_get_canonical_url()` is the permalink, without
+	 * these arguments.
+	 *
+	 * Like {@see self::maybe_enqueue_early()}, it sees only the queried
+	 * post's content, not a shortcode in a widget or a template part.
+	 *
+	 * @param array<string, bool|string> $robots Directives from `wp_robots`.
+	 * @return array<string, bool|string>
+	 */
+	public static function robots( array $robots ): array {
+		$post = get_post();
+		if ( ! $post instanceof \WP_Post || ! has_shortcode( (string) $post->post_content, self::SHORTCODE_TAG ) ) {
+			return $robots;
+		}
+
+		foreach ( self::VIEW_PARAMS as $param ) {
+			if ( '' !== RequestInput::get_get_string( $param ) ) {
+				$robots['noindex'] = true;
+				$robots['follow']  = true;
+				unset( $robots['index'] );
+				return $robots;
+			}
+		}
+
+		return $robots;
 	}
 
 	/**

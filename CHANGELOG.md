@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The public recruitment list keeps its views out of search engines** (#3124). An address with a page, a name, a filter or a picked notice answers `noindex, follow`, and the pager links carry `nofollow`, so crawlers stop loading every page of each list.
+
 ## [7.1.0] (2026-12-02) — `5b92e664`
 
 ### Added
