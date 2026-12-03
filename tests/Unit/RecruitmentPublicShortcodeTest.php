@@ -462,6 +462,14 @@ class RecruitmentPublicShortcodeTest extends TestCase {
 			}
 		);
 
+		$filters = array();
+		Functions\when( 'add_filter' )->alias(
+			static function ( $hook, $cb ) use ( &$filters ) {
+				$filters[ $hook ] = $cb;
+				return true;
+			}
+		);
+
 		RecruitmentPublicShortcode::register();
 
 		$this->assertArrayHasKey( 'wp_enqueue_scripts', $hooks );
@@ -469,6 +477,83 @@ class RecruitmentPublicShortcodeTest extends TestCase {
 			array( RecruitmentPublicShortcode::class, 'maybe_enqueue_early' ),
 			$hooks['wp_enqueue_scripts']
 		);
+		$this->assertSame( array( RecruitmentPublicShortcode::class, 'robots' ), $filters['wp_robots'] ?? null );
+	}
+
+	/**
+	 * Each view parameter on a post with the shortcode turns the page into
+	 * `noindex, follow` (#3124).
+	 *
+	 * @dataProvider view_params
+	 *
+	 * @param string $param A view parameter.
+	 */
+	public function test_robots_marks_a_list_view_noindex_follow( string $param ): void {
+		$post               = new \WP_Post();
+		$post->post_content = '[ffc_recruitment_queue]';
+		Functions\when( 'get_post' )->justReturn( $post );
+		Functions\when( 'has_shortcode' )->justReturn( true );
+		$_GET = array( $param => '3' );
+
+		$robots = RecruitmentPublicShortcode::robots( array( 'index' => true, 'max-image-preview' => 'large' ) );
+
+		$this->assertTrue( $robots['noindex'] ?? false );
+		$this->assertTrue( $robots['follow'] ?? false );
+		$this->assertArrayNotHasKey( 'index', $robots );
+		$this->assertSame( 'large', $robots['max-image-preview'] );
+	}
+
+	/**
+	 * Every view parameter the shortcode reads.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function view_params(): array {
+		return array(
+			'page_top'     => array( 'page_top' ),
+			'page_bottom'  => array( 'page_bottom' ),
+			'q'            => array( 'q' ),
+			'subscription' => array( 'subscription' ),
+			'adjutancy'    => array( 'adjutancy' ),
+			'notice'       => array( 'notice' ),
+		);
+	}
+
+	/**
+	 * The page without view parameters stays indexable, and so does an
+	 * empty parameter or one the list does not read.
+	 */
+	public function test_robots_leaves_the_page_itself_indexable(): void {
+		$post               = new \WP_Post();
+		$post->post_content = '[ffc_recruitment_queue]';
+		Functions\when( 'get_post' )->justReturn( $post );
+		Functions\when( 'has_shortcode' )->justReturn( true );
+		$_GET = array( 'q' => '', 'utm_source' => 'x' );
+
+		$this->assertSame( array( 'index' => true ), RecruitmentPublicShortcode::robots( array( 'index' => true ) ) );
+	}
+
+	/**
+	 * Another page with the same arguments is not the list's business.
+	 */
+	public function test_robots_ignores_a_post_without_the_shortcode(): void {
+		$post               = new \WP_Post();
+		$post->post_content = 'nothing here';
+		Functions\when( 'get_post' )->justReturn( $post );
+		Functions\when( 'has_shortcode' )->justReturn( false );
+		$_GET = array( 'page_top' => '2' );
+
+		$this->assertSame( array(), RecruitmentPublicShortcode::robots( array() ) );
+	}
+
+	/**
+	 * No queried post (an archive, a 404) reads no content.
+	 */
+	public function test_robots_ignores_a_request_without_a_post(): void {
+		Functions\when( 'get_post' )->justReturn( null );
+		$_GET = array( 'page_top' => '2' );
+
+		$this->assertSame( array(), RecruitmentPublicShortcode::robots( array() ) );
 	}
 
 	/**
