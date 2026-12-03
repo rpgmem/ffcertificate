@@ -267,6 +267,28 @@ class AdminAjaxTest extends TestCase {
 					}
 					return $rows;
 				}
+				if ( 1 === preg_match( '/^SELECT \* FROM wp_ffc_audiences WHERE id IN \(([\d,]+)\)/', $sql, $m ) ) {
+					// AudienceReader::prime() (#3129).
+					$ids  = array_map( 'intval', explode( ',', $m[1] ) );
+					$rows = array();
+					foreach ( $this->tables['wp_ffc_audiences'] ?? array() as $audience ) {
+						if ( in_array( (int) $audience['id'], $ids, true ) ) {
+							$rows[] = (object) $audience;
+						}
+					}
+					return $rows;
+				}
+				if ( 1 === preg_match( '/^SELECT \* FROM wp_ffc_custom_fields WHERE audience_id IN \(([\d,]+)\) AND is_active = 1/', $sql, $m ) ) {
+					// CustomFieldReader::get_all_for_user()'s preload (#3129).
+					$ids  = array_map( 'intval', explode( ',', $m[1] ) );
+					$rows = array();
+					foreach ( $this->tables['wp_ffc_custom_fields'] ?? array() as $field ) {
+						if ( in_array( (int) $field['audience_id'], $ids, true ) ) {
+							$rows[] = (object) $field;
+						}
+					}
+					return $rows;
+				}
 				if ( 1 === preg_match( '/^SELECT \* FROM wp_ffc_custom_fields WHERE audience_id = (\d+) AND is_active = 1/', $sql, $m ) ) {
 					$rows = array();
 					foreach ( $this->tables['wp_ffc_custom_fields'] ?? array() as $field ) {

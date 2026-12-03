@@ -1755,4 +1755,63 @@ class AudienceRepositoryTest extends TestCase {
 		$this->wpdb->shouldReceive('get_var')->once()->with('Q2')->andReturn(null);
 		$this->assertSame(0, AudienceReader::find_id_by_name('Nobody'));
 	}
+
+	// ==================================================================
+	// prime() / prime_ancestry() (#3129)
+	// ==================================================================
+
+	/**
+	 * Wire a working object cache and an `id IN (...)` read over $audiences.
+	 *
+	 * @param array<int, object> $audiences Audiences by id.
+	 * @param list<list<int>>    $asked     Each IN read's ids, in order.
+	 */
+	private function wire_prime(array $audiences, array &$asked): void {
+		$cache = array();
+		Functions\when('wp_cache_get')->alias(static function ($key, $group = '') use (&$cache) {
+			return $cache[$group . '|' . $key] ?? false;
+		});
+		Functions\when('wp_cache_set')->alias(static function ($key, $value, $group = '') use (&$cache) {
+			$cache[$group . '|' . $key] = $value;
+			return true;
+		});
+		$this->wpdb->shouldReceive('prepare')->andReturnUsing(static function ($sql, $args) {
+			return array('sql' => $sql, 'args' => $args);
+		});
+		$this->wpdb->shouldReceive('get_results')->andReturnUsing(static function ($q) use ($audiences, &$asked) {
+			$ids     = array_map('intval', array_slice($q['args'], 1));
+			$asked[] = $ids;
+			return array_values(array_map(static fn($id) => clone $audiences[$id], array_filter($ids, static fn($id) => isset($audiences[$id]))));
+		});
+	}
+
+	public function test_prime_reads_only_what_the_cache_lacks_and_fills_it(): void {
+		$asked = array();
+		$this->wire_prime(array(1 => (object) array('id' => 1, 'parent_id' => null), 2 => (object) array('id' => 2, 'parent_id' => 1)), $asked);
+
+		$this->assertCount(2, AudienceReader::prime(array(1, 2, 2, 0, -3)));
+		$this->assertCount(2, AudienceReader::prime(array(2, 1)));
+		$this->wpdb->shouldNotReceive('get_row');
+		$this->assertSame(1, (int) AudienceReader::get_by_id(2)->parent_id);
+
+		$this->assertSame(array(array(1, 2)), $asked, 'one read, of the distinct positive ids; the second call is served by the cache');
+	}
+
+	public function test_prime_ancestry_reads_one_level_at_a_time_and_stops_on_a_cycle(): void {
+		$asked = array();
+		// 3 -> 2 -> 1 -> 3: a stored cycle (#2243) must not loop.
+		$this->wire_prime(
+			array(
+				1 => (object) array('id' => 1, 'parent_id' => 3),
+				2 => (object) array('id' => 2, 'parent_id' => 1),
+				3 => (object) array('id' => 3, 'parent_id' => 2),
+				4 => (object) array('id' => 4, 'parent_id' => 2),
+			),
+			$asked
+		);
+
+		AudienceReader::prime_ancestry(array(3, 4));
+
+		$this->assertSame(array(array(3, 4), array(2), array(1)), $asked);
+	}
 }
