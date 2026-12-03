@@ -1585,8 +1585,9 @@ class ReregistrationRepositoryTest extends TestCase {
 
 	/**
 	 * The app home's read (#3129): eight memberships cost one memberships
-	 * read, one ancestry read per level and one campaign read, where it was a
-	 * campaign read per membership.
+	 * read, one ancestry read per level above the members (the memberships
+	 * read caches the leaves) and one campaign read, where it was a campaign
+	 * read per membership.
 	 */
 	public function test_get_active_for_user_reads_a_fixed_number_of_times_whatever_the_memberships(): void {
 		$audiences = array(1 => (object) array('id' => 1, 'name' => 'Root', 'parent_id' => null, 'status' => 'active'));
@@ -1605,6 +1606,6 @@ class ReregistrationRepositoryTest extends TestCase {
 		$result = ReregistrationRepository::get_active_for_user(7);
 
 		$this->assertCount(1, $result);
-		$this->assertSame(array('get_results' => 5, 'get_row' => 0), $calls);
+		$this->assertSame(array('get_results' => 4, 'get_row' => 0), $calls);
 	}
 }

@@ -272,6 +272,10 @@ class ReregistrationFrontendFlowTest extends TestCase {
 					$this->latest_lookups[] = array_slice( $q['args'], 2, 2 );
 					return null !== $this->latest_approved ? clone $this->latest_approved : null;
 				}
+				if ( 'SELECT * FROM %i WHERE user_id = %d' === $q['sql'] && 'wp_ffc_user_profiles' === $q['args'][0] ) {
+					// No profile row: the renderer falls back to the account (#3129).
+					return null;
+				}
 				$this->fail( 'Unexpected get_row(): ' . $q['sql'] );
 			}
 		);
@@ -357,10 +361,6 @@ class ReregistrationFrontendFlowTest extends TestCase {
 				$this->ran[] = $q['sql'];
 				if ( false !== strpos( $q['sql'], 'auth_code = %s' ) || false !== strpos( $q['sql'], 'validation_code = %s' ) ) {
 					// No other record already holds the drawn code.
-					return null;
-				}
-				if ( 'SHOW TABLES LIKE %s' === $q['sql'] ) {
-					// No profile table: the renderer falls back to the account.
 					return null;
 				}
 				$this->fail( 'Unexpected get_var(): ' . $q['sql'] );

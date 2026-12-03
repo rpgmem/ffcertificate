@@ -149,11 +149,10 @@ class DashboardShortcode {
 		$is_admin_viewing = $view_as_user_id && get_current_user_id() !== $view_as_user_id;
 
 		// Enqueue assets — delegated to DashboardAssetManager.
-		DashboardAssetManager::enqueue_assets( $view_as_user_id );
-
-		// Check user permissions: one answer shared with the localized script.
+		// Check user permissions: one answer shared with the localized script,
+		// worked out once (#3129).
+		$tabs                       = DashboardAssetManager::enqueue_assets( $view_as_user_id );
 		$user_id                    = $view_as_user_id ? $view_as_user_id : get_current_user_id();
-		$tabs                       = DashboardAssetManager::tab_permissions( (int) $user_id );
 		$can_view_certificates      = $tabs['certificates'];
 		$can_view_appointments      = $tabs['appointments'];
 		$can_view_audience_bookings = $tabs['audience'];

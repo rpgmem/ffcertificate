@@ -381,6 +381,37 @@ class ReregistrationSubmissionRepositoryTest extends TestCase {
 	}
 
 	// ==================================================================
+	// get_by_reregistrations_and_user() (#3129)
+	// ==================================================================
+
+	public function test_get_by_reregistrations_and_user_reads_every_campaign_in_one_query_keyed_by_campaign(): void {
+		$prepared = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function ($sql, $args) use (&$prepared) {
+			$prepared = array($sql, $args);
+			return 'QUERY';
+		});
+		$this->wpdb->shouldReceive('get_results')->once()->with('QUERY')->andReturn(array(
+			(object) array('id' => 31, 'reregistration_id' => 7, 'user_id' => 42),
+			(object) array('id' => 30, 'reregistration_id' => 5, 'user_id' => 42),
+		));
+
+		$result = ReregistrationSubmissionReader::get_by_reregistrations_and_user(array(5, 7, 5, 0, 9), 42);
+
+		$this->assertSame(array(7, 5), array_keys($result));
+		$this->assertSame(30, $result[5]->id);
+		$this->assertStringContainsString('reregistration_id IN (%d,%d,%d)', $prepared[0]);
+		$this->assertSame(array('wp_ffc_reregistration_submissions', 42, 5, 7, 9), $prepared[1], 'Duplicate and invalid ids are dropped before the query.');
+	}
+
+	public function test_get_by_reregistrations_and_user_reads_nothing_without_a_campaign(): void {
+		$this->wpdb->shouldNotReceive('get_results');
+
+		$this->assertSame(array(), ReregistrationSubmissionReader::get_by_reregistrations_and_user(array(), 42));
+		$this->assertSame(array(), ReregistrationSubmissionReader::get_by_reregistrations_and_user(array(0), 42));
+		$this->assertSame(array(), ReregistrationSubmissionReader::get_by_reregistrations_and_user(array(5), 0));
+	}
+
+	// ==================================================================
 	// create()
 	// ==================================================================
 

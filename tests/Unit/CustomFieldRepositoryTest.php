@@ -1237,9 +1237,10 @@ class CustomFieldRepositoryTest extends TestCase {
 
 		$result = CustomFieldReader::get_all_for_user(42);
 
-		// 1 memberships + 3 ancestry levels + 1 fields = 5, against 26 field
-		// reads and 12 audience reads for the same tree before #3129.
-		$this->assertSame(array('get_results' => 5, 'get_row' => 0), $calls);
+		// 1 memberships + 2 ancestry levels + 1 fields = 4, against 26 field
+		// reads and 12 audience reads for the same tree before #3129: the
+		// membership read caches the leaves, so the ancestry walk starts above them.
+		$this->assertSame(array('get_results' => 4, 'get_row' => 0), $calls);
 		// Every field reached once: global, root, both mids and the eight leaves.
 		$this->assertCount(12, $result);
 		$this->assertCount(12, array_unique(array_map(static fn($f) => (int) $f->id, $result)));

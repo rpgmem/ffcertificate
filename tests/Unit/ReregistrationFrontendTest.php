@@ -719,6 +719,20 @@ class ReregistrationFrontendTest extends TestCase {
 		$this->assertEmpty($result);
 	}
 
+	/**
+	 * Answer the campaign reads with the one campaign and the batched
+	 * submission read (#3129) with the given rows.
+	 *
+	 * @param object       $rereg       The active campaign.
+	 * @param list<object> $submissions The person's submissions.
+	 */
+	private function campaignsWithSubmissions(object $rereg, array $submissions): void {
+		global $wpdb;
+		$wpdb->shouldReceive('get_results')->andReturnUsing(
+			static fn($sql) => str_contains((string) $sql, 'reregistration_id IN (') ? $submissions : array($rereg)
+		);
+	}
+
 	public function test_get_user_reregistrations_maps_can_submit_for_pending(): void {
 		global $wpdb;
 
@@ -733,12 +747,11 @@ class ReregistrationFrontendTest extends TestCase {
 			'auto_approve'  => 0,
 		);
 
-		// First get_results: get_active_for_user -> campaigns
-		$wpdb->shouldReceive('get_results')->andReturn(array($rereg));
-
-		$submission = (object) array('id' => 20, 'status' => 'pending', 'user_id' => 1, 'magic_token' => '');
-		$wpdb->shouldReceive('get_row')
-			->andReturn($submission);
+		// get_results: get_active_for_user -> campaigns, then every campaign's
+		// submission in one read (#3129).
+		$submission = (object) array('id' => 20, 'reregistration_id' => 5, 'status' => 'pending', 'user_id' => 1, 'magic_token' => '');
+		$this->campaignsWithSubmissions($rereg, array($submission));
+		$wpdb->shouldReceive('get_row')->andReturn((object) array('id' => 5, 'name' => 'Teachers', 'parent_id' => 0));
 
 		$result = ReregistrationFrontend::get_user_reregistrations(1);
 
@@ -756,9 +769,8 @@ class ReregistrationFrontendTest extends TestCase {
 	public function test_the_banner_row_carries_the_reason_and_the_retract_flag(string $status, ?string $notes, string $reason, bool $can_retract): void {
 		global $wpdb;
 		$rereg = (object) array('id' => 5, 'title' => 'Campaign 2026', 'audience_name' => 'Teachers', 'start_date' => '2026-01-01', 'end_date' => '2026-06-30', 'auto_approve' => 0, 'ffc_via_audience' => 5);
-		$wpdb->shouldReceive('get_results')->andReturn(array($rereg));
-		$audience = (object) array('id' => 5, 'name' => 'Teachers', 'parent_id' => 0);
-		$wpdb->shouldReceive('get_row')->andReturnValues(array($audience, (object) array('id' => 20, 'status' => $status, 'user_id' => 1, 'notes' => $notes)));
+		$this->campaignsWithSubmissions($rereg, array((object) array('id' => 20, 'reregistration_id' => 5, 'status' => $status, 'user_id' => 1, 'notes' => $notes)));
+		$wpdb->shouldReceive('get_row')->andReturn((object) array('id' => 5, 'name' => 'Teachers', 'parent_id' => 0));
 
 		$result = ReregistrationFrontend::get_user_reregistrations(1);
 
@@ -921,22 +933,18 @@ class ReregistrationFrontendTest extends TestCase {
 			'end_date'      => '2026-06-30',
 			'auto_approve'  => 0,
 		);
-		$wpdb->shouldReceive('get_results')->andReturn(array($rereg));
-
 		$submission = '' === $status
 			? null
-			: (object) array('id' => 20, 'status' => $status, 'user_id' => 1, 'magic_token' => 'tok');
+			: (object) array('id' => 20, 'reregistration_id' => 5, 'status' => $status, 'user_id' => 1, 'magic_token' => 'tok');
+		// The campaigns, then every campaign's submission in one read (#3129).
+		$this->campaignsWithSubmissions($rereg, null === $submission ? array() : array($submission));
 
 		/*
-		 * Two different `get_row` calls happen, in this order, and conflating
-		 * them is what made the null case look like "no campaign" instead of
-		 * "no submission": ReregistrationRepository::get_active_for_audience()
-		 * resolves the audience through AudienceReader::get_by_id() FIRST, and
-		 * returns early when that is null — so a blanket null never reached the
-		 * submission lookup at all.
+		 * The audience must resolve: ReregistrationRepository resolves it
+		 * through AudienceReader::get_by_id() and returns early when that is
+		 * null, which would read as "no campaign" instead of "no submission".
 		 */
-		$audience = (object) array('id' => 5, 'name' => 'Teachers', 'parent_id' => 0);
-		$wpdb->shouldReceive('get_row')->andReturnValues(array($audience, $submission));
+		$wpdb->shouldReceive('get_row')->andReturn((object) array('id' => 5, 'name' => 'Teachers', 'parent_id' => 0));
 
 		// submitted/approved build a magic link on the way out; the link is not
 		// what this test measures, so the page lookup is stubbed flat.
@@ -970,9 +978,8 @@ class ReregistrationFrontendTest extends TestCase {
 			'end_date'      => '2026-06-30',
 			'auto_approve'  => 0,
 		);
-		$wpdb->shouldReceive('get_results')->andReturn(array($rereg));
-		$audience = (object) array('id' => 5, 'name' => 'Teachers', 'parent_id' => 0);
-		$wpdb->shouldReceive('get_row')->andReturnValues(array($audience, (object) array('id' => 20, 'status' => 'pending', 'user_id' => 1, 'magic_token' => '')));
+		$this->campaignsWithSubmissions($rereg, array((object) array('id' => 20, 'reregistration_id' => 5, 'status' => 'pending', 'user_id' => 1, 'magic_token' => '')));
+		$wpdb->shouldReceive('get_row')->andReturn((object) array('id' => 5, 'name' => 'Teachers', 'parent_id' => 0));
 
 		$result = ReregistrationFrontend::get_user_reregistrations(1);
 

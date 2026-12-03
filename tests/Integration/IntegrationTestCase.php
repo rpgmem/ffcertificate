@@ -245,6 +245,9 @@ abstract class IntegrationTestCase extends TestCase {
 			}
 		);
 
+		// Loader::init_plugin() primes its per-request options (#3129).
+		Functions\when( 'wp_prime_option_caches' )->justReturn( null );
+
 		// --- Registration APIs: harmless no-ops. ------------------------------
 		Functions\when( 'register_activation_hook' )->justReturn( true );
 		Functions\when( 'register_deactivation_hook' )->justReturn( true );

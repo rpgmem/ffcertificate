@@ -488,9 +488,14 @@ class ReregistrationFrontend {
 	public static function get_user_reregistrations( int $user_id ): array {
 		$active = ReregistrationRepository::get_active_for_user( $user_id );
 		$result = array();
+		// Every campaign's submission in one read, not one per campaign (#3129).
+		$submissions = ReregistrationSubmissionReader::get_by_reregistrations_and_user(
+			array_map( static fn( object $rereg ): int => (int) $rereg->id, $active ),
+			$user_id
+		);
 
 		foreach ( $active as $rereg ) {
-			$submission = ReregistrationSubmissionReader::get_by_reregistration_and_user( (int) $rereg->id, $user_id );
+			$submission = $submissions[ (int) $rereg->id ] ?? null;
 			$sub_status = $submission ? $submission->status : self::STATUS_NO_SUBMISSION;
 
 			$result[] = array(

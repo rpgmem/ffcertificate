@@ -179,12 +179,6 @@ class UserManagerTest extends TestCase {
 			'updated_at'   => '2025-06-01 00:00:00',
 		);
 
-		// table_exists returns true
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->once()
-			->andReturn( 'wp_ffc_user_profiles' );
-
 		// get_row returns the profile
 		$this->wpdb->shouldReceive( 'get_row' )
 			->once()
@@ -205,9 +199,6 @@ class UserManagerTest extends TestCase {
 	 * behave differently depending on whether the install has a profile row.
 	 */
 	public function test_get_profile_returns_the_same_shape_from_both_branches(): void {
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->andReturn( 'wp_ffc_user_profiles' );
 		$this->wpdb->shouldReceive( 'get_row' )
 			->once()
 			->andReturn(
@@ -250,12 +241,6 @@ class UserManagerTest extends TestCase {
 	}
 
 	public function test_get_profile_falls_back_to_userdata_when_table_exists_but_no_row(): void {
-		// table_exists returns true
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->once()
-			->andReturn( 'wp_ffc_user_profiles' );
-
 		// get_row returns null (no profile in custom table)
 		$this->wpdb->shouldReceive( 'get_row' )
 			->once()
@@ -284,11 +269,10 @@ class UserManagerTest extends TestCase {
 	}
 
 	public function test_get_profile_falls_back_to_userdata_when_table_not_exists(): void {
-		// table_exists returns false
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->once()
-			->andReturn( null );
+		// No table: the read answers no row, as $wpdb does on an error,
+		// and nothing probes for the table first (#3129).
+		$this->wpdb->shouldNotReceive( 'get_var' );
+		$this->wpdb->shouldReceive( 'get_row' )->once()->andReturn( null );
 
 		$mock_user                  = new \stdClass();
 		$mock_user->display_name    = 'Carol';
@@ -306,11 +290,10 @@ class UserManagerTest extends TestCase {
 	}
 
 	public function test_get_profile_returns_empty_array_when_no_table_and_no_user(): void {
-		// table_exists returns false
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->once()
-			->andReturn( null );
+		// No table: the read answers no row, as $wpdb does on an error,
+		// and nothing probes for the table first (#3129).
+		$this->wpdb->shouldNotReceive( 'get_var' );
+		$this->wpdb->shouldReceive( 'get_row' )->once()->andReturn( null );
 
 		Functions\expect( 'get_userdata' )
 			->once()
