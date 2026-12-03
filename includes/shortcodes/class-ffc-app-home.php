@@ -18,7 +18,6 @@ namespace FreeFormCertificate\Shortcodes;
 
 use FreeFormCertificate\Audience\AudienceAppScreens;
 use FreeFormCertificate\Audience\AudiencePresenceEvents;
-use FreeFormCertificate\Audience\AudienceQueryService;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Frontend\CertificateCompletionLink;
 use FreeFormCertificate\Reregistration\ReregistrationFrontend;
@@ -115,9 +114,13 @@ final class AppHome {
 			? ( new SubmissionRepository() )->latest_certificate_for_user( $user_id, $now - self::NEW_CERTIFICATE_DAYS * DAY_IN_SECONDS )
 			: null;
 
+		// One read of the person's bookings serves both the pending list and
+		// the next event (#3129).
+		$bookings = $attendance ? AudiencePresenceEvents::bookings_around( $user_id, $now ) : array();
+
 		return self::build(
-			$attendance ? AudiencePresenceEvents::pending( $user_id, $now ) : array(),
-			$attendance ? self::next_event( $user_id, $now ) : null,
+			$attendance ? AudiencePresenceEvents::pending( $user_id, $now, $bookings ) : array(),
+			$attendance ? self::next_event( $bookings, $user_id, $now ) : null,
 			$campaigns,
 			$latest,
 			SettingsReader::module_enabled( 'certificates' ) ? CertificateCompletionLink::pending_for_user( $user_id, $now ) : array()
@@ -239,18 +242,16 @@ final class AppHome {
 	 * they take part in, never an event merely open to everyone, which the
 	 * Presence screen lists but nobody has committed to.
 	 *
-	 * @param int $user_id User.
-	 * @param int $now     Unix time.
+	 * @param list<array<string, mixed>> $bookings From {@see AudiencePresenceEvents::bookings_around()}.
+	 * @param int                        $user_id  User.
+	 * @param int                        $now      Unix time.
 	 * @return array{title: string, place: string, date: string, time: string, starts_at: int}|null
 	 */
-	private static function next_event( int $user_id, int $now ): ?array {
-		$bookings = AudienceQueryService::find_user_bookings(
-			$user_id,
-			array(
-				'start_date'     => (string) wp_date( 'Y-m-d', $now ),
-				'end_date'       => (string) wp_date( 'Y-m-d', $now + AudiencePresenceEvents::DAYS_AHEAD * DAY_IN_SECONDS ),
-				'exclude_status' => 'cancelled',
-			)
+	private static function next_event( array $bookings, int $user_id, int $now ): ?array {
+		$bookings = AudiencePresenceEvents::within(
+			$bookings,
+			(string) wp_date( 'Y-m-d', $now ),
+			(string) wp_date( 'Y-m-d', $now + AudiencePresenceEvents::DAYS_AHEAD * DAY_IN_SECONDS )
 		);
 		usort(
 			$bookings,

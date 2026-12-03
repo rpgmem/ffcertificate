@@ -9,6 +9,7 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Loader;
+use FreeFormCertificate\Tests\Support\CallLog;
 
 /**
  * Tests for Loader's admin-capability seeding + orchestration helpers that
@@ -31,6 +32,13 @@ class LoaderCapabilitiesTest extends TestCase {
 
 	/** @var bool Whether `$wpdb` was set before the test. */
 	private bool $had_wpdb = false;
+
+	/**
+	 * Calls to wp_prime_option_caches() during the last boot.
+	 *
+	 * @var CallLog|null
+	 */
+	private ?CallLog $primed = null;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -824,6 +832,7 @@ class LoaderCapabilitiesTest extends TestCase {
 		Functions\when( 'home_url' )->alias( static fn( $path = '' ) => 'https://example.test/' . ltrim( (string) $path, '/' ) );
 		Functions\when( 'admin_url' )->alias( static fn( $path = '' ) => 'https://example.test/wp-admin/' . ltrim( (string) $path, '/' ) );
 
+		$this->primed = CallLog::record( 'wp_prime_option_caches', null );
 		( new Loader() )->init_plugin();
 	}
 
@@ -843,6 +852,18 @@ class LoaderCapabilitiesTest extends TestCase {
 			'recruitment'             => 'init|FreeFormCertificate\Recruitment\RecruitmentLoader::register_shortcode',
 			'date_messages (cron)'    => \FreeFormCertificate\DateMessages\DateMessagesCron::CRON_HOOK . '|FreeFormCertificate\DateMessages\Runner::run_daily',
 		);
+	}
+
+	public function test_init_plugin_reads_the_per_request_options_in_one_query(): void {
+		$this->boot( array() );
+
+		$this->assertNotNull( $this->primed );
+		$this->assertSame( 1, $this->primed->count(), 'One read for every option FFC needs on each request (#3129).' );
+		$this->assertSame(
+			array( 'ffc_role_cap_overrides', 'ffc_user_access_settings', 'ffc_event_sign_up_page_id', 'ffc_custom_fields_id_map' ),
+			$this->primed->calls()[0][0]
+		);
+		$this->assertNotContains( 'ffc_presence_keys', $this->primed->calls()[0][0], 'Key material is read only where it is used.' );
 	}
 
 	public function test_init_plugin_wires_the_full_module_graph(): void {

@@ -213,7 +213,7 @@ class ReregistrationSubmissionReader {
 		 *
 		 * @var ReregistrationSubmissionRow|null $row
 		 */
-		$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uncached by decision (#1034): the three callers are separate AJAX entry points that read it once each, and the fourth is a loop keyed on a different campaign per iteration — so a cache would never be hit.
+		$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uncached by decision (#1034): its callers are separate AJAX entry points that read it once each, so a cache would never be hit; the campaign list reads through get_by_reregistrations_and_user().
 			$wpdb->prepare(
 				'SELECT * FROM %i WHERE reregistration_id = %d AND user_id = %d',
 				$table,
@@ -222,6 +222,45 @@ class ReregistrationSubmissionReader {
 			)
 		);
 		return $row;
+	}
+
+	/**
+	 * One person's submissions to several campaigns, in one query (#3129),
+	 * keyed by campaign id. A campaign holds at most one submission per
+	 * person (`UNIQUE (reregistration_id, user_id)`), so each key carries the
+	 * row {@see self::get_by_reregistration_and_user()} returns, and a
+	 * campaign with none is absent.
+	 *
+	 * @param array $reregistration_ids Campaign ids.
+	 * @phpstan-param list<int> $reregistration_ids
+	 * @param int   $user_id            User ID.
+	 * @return array<int, ReregistrationSubmissionRow>
+	 */
+	public static function get_by_reregistrations_and_user( array $reregistration_ids, int $user_id ): array {
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $reregistration_ids ), static fn( int $id ): bool => $id > 0 ) ) );
+		if ( array() === $ids || $user_id <= 0 ) {
+			return array();
+		}
+		$wpdb  = self::db();
+		$table = self::get_table_name();
+
+		/**
+		 * Cast wpdb result to typed shape.
+		 *
+		 * @var list<ReregistrationSubmissionRow>|null $rows
+		 */
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read once per request by the campaign list; uncached like the single-campaign read beside it (#1034).
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE user_id = %d AND reregistration_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')',
+				array_merge( array( $table, $user_id ), $ids )
+			)
+		);
+
+		$out = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$out[ (int) $row->reregistration_id ] = $row;
+		}
+		return $out;
 	}
 
 	/**

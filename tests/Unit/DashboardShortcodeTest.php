@@ -262,6 +262,18 @@ class DashboardShortcodeTest extends TestCase {
 						$this->active_campaigns
 					);
 				}
+				if ( false !== strpos( $text, 'AND reregistration_id IN (' ) ) {
+					// ReregistrationSubmissionReader::get_by_reregistrations_and_user() (#3129).
+					$rows = array();
+					foreach ( array_map( 'intval', array_slice( $bound, 3 ) ) as $id ) {
+						if ( isset( $this->submissions_by_campaign[ $id ] ) ) {
+							$row                    = clone $this->submissions_by_campaign[ $id ];
+							$row->reregistration_id = $id;
+							$rows[]                 = $row;
+						}
+					}
+					return $rows;
+				}
 				if ( false !== strpos( $text, 'JOIN %i ra ON r.id = ra.reregistration_id' ) ) {
 					return $this->active_campaigns;
 				}

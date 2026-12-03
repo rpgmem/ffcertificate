@@ -262,16 +262,16 @@ class AdminUserCustomFieldsTest extends TestCase {
 				if ( self::AUDIENCES === $bound[0] && false !== strpos( (string) $sql, 'WHERE id = %d' ) ) {
 					return isset( $this->audiences[ (int) $bound[1] ] ) ? clone $this->audiences[ (int) $bound[1] ] : null;
 				}
+				if ( self::PROFILES === $bound[0] && false !== strpos( (string) $sql, 'SELECT * FROM %i WHERE user_id = %d' ) ) {
+					// No profile row to read: UserManager falls back to the account (#3129).
+					return null;
+				}
 				$this->fail( 'Unexpected get_row(): ' . $sql );
 			}
 		);
 		$wpdb->shouldReceive( 'get_var' )->andReturnUsing(
 			function ( $sql ) {
 				$bound = $this->bound( (string) $sql );
-				if ( false !== strpos( (string) $sql, 'SHOW TABLES LIKE' ) && self::PROFILES === $bound[0] ) {
-					// No profile row to read: UserManager falls back to the account.
-					return null;
-				}
 				if ( self::PROFILES === $bound[0] && false !== strpos( (string) $sql, 'SELECT id FROM %i WHERE user_id = %d' ) ) {
 					return null;
 				}

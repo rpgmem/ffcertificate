@@ -771,6 +771,11 @@ class AudienceReader {
 		 * @var list<AudienceRow> $audiences
 		 */
 		$audiences = is_array( $audiences_raw ) ? $audiences_raw : array();
+		// Each row is the whole audience, as get_by_id() reads it, so the
+		// ancestry walk the profile check runs next finds them cached (#3129).
+		foreach ( $audiences as $audience ) {
+			static::cache_set( 'id_' . (int) $audience->id, $audience );
+		}
 
 		// Include all ancestor audiences if requested (walks up the full chain).
 		if ( $include_parents && ! empty( $audiences ) ) {
