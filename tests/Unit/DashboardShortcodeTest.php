@@ -750,6 +750,8 @@ class DashboardShortcodeTest extends TestCase {
 		// Reregistration form panel present when reregistrations tab visible.
 		$this->assertStringContainsString( 'ffc-rereg-form-panel', $output );
 		$this->assertSame( 1, $this->preparedWith( 'SELECT s.*, r.title AS reregistration_title' )[0][3] ?? null, 'The tab gate reads the current user\'s submissions.' );
+		// The tabs are worked out once, for the assets and the markup (#3129).
+		$this->assertCount( 1, $this->preparedWith( 'SELECT s.*, r.title AS reregistration_title' ), 'The tab gate reads the submissions once a request.' );
 	}
 
 	/**

@@ -230,16 +230,16 @@ class AdminAjaxTest extends TestCase {
 					}
 					return ARRAY_A === $output ? $row : (object) $row;
 				}
+				if ( 0 === strpos( $sql, 'SELECT * FROM wp_ffc_user_profiles WHERE user_id = ' ) ) {
+					// No profile row: UserManager falls back to the account (#3129).
+					return null;
+				}
 				$this->fail( 'Unexpected get_row(): ' . $sql );
 			}
 		);
 		$wpdb->shouldReceive( 'get_var' )->andReturnUsing(
 			function ( $sql ) {
 				$this->queries[] = $sql;
-				if ( 0 === strpos( $sql, 'SHOW TABLES LIKE ' ) ) {
-					// No profile table: UserManager falls back to the account.
-					return null;
-				}
 				if ( 1 === preg_match( '/^SELECT COUNT\(\*\) FROM wp_ffc_audience_members WHERE user_id = (\d+)$/', $sql, $m ) ) {
 					return in_array( (int) $m[1], $this->audience_members, true ) ? '1' : '0';
 				}

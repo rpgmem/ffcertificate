@@ -265,6 +265,10 @@ class DateMessagesRunnerTest extends TestCase {
 				if ( 'SELECT * FROM %i WHERE id = %d' === $q['sql'] && 'wp_ffc_date_message_rules' === $q['args'][0] ) {
 					return $this->rules[ $q['args'][1] ] ?? null;
 				}
+				if ( 'SELECT * FROM %i WHERE user_id = %d' === $q['sql'] && 'wp_ffc_user_profiles' === $q['args'][0] ) {
+					// No profile row: the profile falls back to the account (#3129).
+					return null;
+				}
 				$this->fail( 'Unexpected get_row(): ' . $q['sql'] );
 			}
 		);
@@ -323,10 +327,6 @@ class DateMessagesRunnerTest extends TestCase {
 		);
 		$wpdb->shouldReceive( 'get_var' )->andReturnUsing(
 			function ( $q ) {
-				if ( 'SHOW TABLES LIKE %s' === $q['sql'] ) {
-					// No profile table: the profile falls back to the account.
-					return null;
-				}
 				$this->fail( 'Unexpected get_var(): ' . $q['sql'] );
 			}
 		);
