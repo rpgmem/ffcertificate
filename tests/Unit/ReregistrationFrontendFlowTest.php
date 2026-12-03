@@ -297,6 +297,45 @@ class ReregistrationFrontendFlowTest extends TestCase {
 						? array_map( fn ( $id ) => clone $this->audiences[ $id ], $this->user_audiences )
 						: array();
 				}
+				if ( false !== strpos( $q['sql'], 'WHERE id IN (' ) ) {
+					// AudienceReader::prime(): one level of the user's ancestry (#3129).
+					$rows = array();
+					foreach ( array_slice( $q['args'], 1 ) as $id ) {
+						if ( isset( $this->audiences[ (int) $id ] ) ) {
+							$rows[] = clone $this->audiences[ (int) $id ];
+						}
+					}
+					return $rows;
+				}
+				if ( false !== strpos( $q['sql'], 'WHERE audience_id IN (' ) ) {
+					// CustomFieldReader::get_all_for_user()'s preload (#3129), by audience.
+					$ids = array_map( 'intval', array_slice( $q['args'], 1 ) );
+					sort( $ids );
+					$rows = array();
+					foreach ( $ids as $id ) {
+						foreach ( $this->fields[ $id ] ?? array() as $field ) {
+							$rows[] = clone $field;
+						}
+					}
+					return $rows;
+				}
+				if ( false !== strpos( $q['sql'], 'AS ffc_via_audience' ) ) {
+					// ReregistrationRepository::get_active_for_user() (#3129): one row
+					// per campaign and requested audience it is linked to.
+					$audience_ids = array_slice( $q['args'], 2 );
+					$rows         = array();
+					foreach ( $this->campaign_audiences as $campaign_id => $linked ) {
+						if ( ! isset( $this->campaigns[ $campaign_id ] ) || 'active' !== $this->campaigns[ $campaign_id ]->status ) {
+							continue;
+						}
+						foreach ( array_intersect( $linked, $audience_ids ) as $via ) {
+							$row                   = clone $this->campaigns[ $campaign_id ];
+							$row->ffc_via_audience = $via;
+							$rows[]                = $row;
+						}
+					}
+					return $rows;
+				}
 				if ( false !== strpos( $q['sql'], 'JOIN %i ra ON r.id = ra.reregistration_id' ) ) {
 					$audience_ids = array_slice( $q['args'], 2 );
 					$rows         = array();

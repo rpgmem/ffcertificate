@@ -1120,20 +1120,66 @@ class CustomFieldRepositoryTest extends TestCase {
 		$this->assertSame([], $result);
 	}
 
+	/**
+	 * Wire $wpdb as a tiny store over audiences, memberships and fields, with
+	 * a working object cache, and count every read that reaches it.
+	 *
+	 * @param array<int, object>    $audiences Audiences by id.
+	 * @param list<int>             $members   The user's direct memberships, in order.
+	 * @param list<object>          $fields    Field rows.
+	 * @param array<string, int>    $calls     Read counter, by method.
+	 */
+	private function wire_store(array $audiences, array $members, array $fields, array &$calls): void {
+		$cache = array();
+		Functions\when('wp_cache_get')->alias(static function ($key, $group = '') use (&$cache) {
+			return $cache[$group . '|' . $key] ?? false;
+		});
+		Functions\when('wp_cache_set')->alias(static function ($key, $value, $group = '') use (&$cache) {
+			$cache[$group . '|' . $key] = $value;
+			return true;
+		});
+
+		$this->wpdb->shouldReceive('prepare')->andReturnUsing(static function (...$args) {
+			$sql  = array_shift($args);
+			$flat = 1 === count($args) && is_array($args[0]) ? $args[0] : $args;
+			return array('sql' => $sql, 'args' => $flat);
+		});
+		$calls = array('get_results' => 0, 'get_row' => 0);
+		$this->wpdb->shouldReceive('get_results')->andReturnUsing(static function ($q) use ($audiences, $members, $fields, &$calls) {
+			++$calls['get_results'];
+			$sql  = $q['sql'];
+			$args = array_map('intval', array_slice($q['args'], 1));
+			if (str_contains($sql, 'm.user_id = %d')) {
+				return array_map(static fn($id) => clone $audiences[$id], $members);
+			}
+			if (str_contains($sql, 'WHERE id IN (')) {
+				return array_values(array_map(static fn($id) => clone $audiences[$id], array_filter($args, static fn($id) => isset($audiences[$id]))));
+			}
+			if (str_contains($sql, 'WHERE audience_id IN (')) {
+				$rows = array_values(array_filter($fields, static fn($f) => in_array((int) $f->audience_id, $args, true) && 1 === (int) $f->is_active));
+				usort($rows, static fn($a, $b) => array((int) $a->audience_id, (int) $a->sort_order, (int) $a->id) <=> array((int) $b->audience_id, (int) $b->sort_order, (int) $b->id));
+				return $rows;
+			}
+			if (str_contains($sql, 'WHERE audience_id = %d')) {
+				return array_values(array_filter($fields, static fn($f) => (int) $f->audience_id === $args[0] && 1 === (int) $f->is_active));
+			}
+			throw new \RuntimeException('Unexpected get_results(): ' . $sql);
+		});
+		$this->wpdb->shouldReceive('get_row')->andReturnUsing(static function ($q) use ($audiences, &$calls) {
+			++$calls['get_row'];
+			$id = (int) ($q['args'][1] ?? 0);
+			return isset($audiences[$id]) ? clone $audiences[$id] : null;
+		});
+	}
+
 	public function test_get_all_for_user_returns_fields_from_user_audiences(): void {
-		// User belongs to audience 10, which is a root audience
-		$audience = $this->make_audience(10, 'Audience A', null);
-		$field = $this->make_field(['id' => 1, 'audience_id' => 10]);
-
-		// get_user_audiences: returns audience list via get_results
-		$this->wpdb->shouldReceive('get_results')
-			->andReturn(
-				[$audience],  // get_user_audiences
-				[$field]      // get_by_audience (inside get_by_audience_with_parents)
-			);
-
-		// AudienceReader::get_by_id(10) via get_row
-		$this->wpdb->shouldReceive('get_row')->andReturn($audience);
+		$calls = array();
+		$this->wire_store(
+			array(10 => $this->make_audience(10, 'Audience A', null)),
+			array(10),
+			array($this->make_field(['id' => 1, 'audience_id' => 10])),
+			$calls
+		);
 
 		$result = CustomFieldReader::get_all_for_user(42);
 
@@ -1142,44 +1188,80 @@ class CustomFieldRepositoryTest extends TestCase {
 	}
 
 	public function test_get_all_for_user_deduplicates_fields_from_sibling_audiences(): void {
-		// User belongs to two sibling audiences (20, 30) sharing parent (10)
-		$parent_audience  = $this->make_audience(10, 'Parent', null);
-		$sibling_a        = $this->make_audience(20, 'Sibling A', 10);
-		$sibling_b        = $this->make_audience(30, 'Sibling B', 10);
-
-		$parent_field = $this->make_field(['id' => 100, 'audience_id' => 10]);
-		$sibling_a_field = $this->make_field(['id' => 200, 'audience_id' => 20]);
-		$sibling_b_field = $this->make_field(['id' => 300, 'audience_id' => 30]);
-
-		// get_user_audiences returns both siblings
-		$this->wpdb->shouldReceive('get_results')
-			->andReturn(
-				[$sibling_a, $sibling_b],   // get_user_audiences
-				[$parent_field],            // get_by_audience(10) for sibling_a chain
-				[$sibling_a_field],         // get_by_audience(20) for sibling_a chain
-				[$parent_field],            // get_by_audience(10) for sibling_b chain
-				[$sibling_b_field]          // get_by_audience(30) for sibling_b chain
-			);
-
-		// get_by_id calls: sibling_a(20)->parent(10), sibling_b(30)->parent(10)
-		$this->wpdb->shouldReceive('get_row')
-			->andReturn(
-				$sibling_a,        // get_by_id(20)
-				$parent_audience,  // get_by_id(10) - parent of sibling_a
-				$sibling_b,        // get_by_id(30)
-				$parent_audience   // get_by_id(10) - parent of sibling_b
-			);
+		// User belongs to two sibling audiences (20, 30) sharing parent (10).
+		$calls = array();
+		$this->wire_store(
+			array(
+				10 => $this->make_audience(10, 'Parent', null),
+				20 => $this->make_audience(20, 'Sibling A', 10),
+				30 => $this->make_audience(30, 'Sibling B', 10),
+			),
+			array(20, 30),
+			array(
+				$this->make_field(['id' => 100, 'audience_id' => 10]),
+				$this->make_field(['id' => 200, 'audience_id' => 20]),
+				$this->make_field(['id' => 300, 'audience_id' => 30]),
+			),
+			$calls
+		);
 
 		$result = CustomFieldReader::get_all_for_user(42);
 
-		// Field 100 (parent) should only appear once, plus 200 and 300
-		$ids = array_map(function($f) { return (int) $f->id; }, $result);
-		$this->assertCount(3, $result);
-		$this->assertContains(100, $ids);
-		$this->assertContains(200, $ids);
-		$this->assertContains(300, $ids);
-		// Ensure no duplicates
-		$this->assertCount(3, array_unique($ids));
+		// The parent's field once, then each sibling's, in membership order.
+		$this->assertSame(array(100, 200, 300), array_map(static fn($f) => (int) $f->id, $result));
+	}
+
+	/**
+	 * The read every app screen makes (#3129): its query count does not grow
+	 * with the memberships. Eight memberships across a three-level tree cost
+	 * one memberships read, one ancestry read per level and one fields read;
+	 * before, it was a fields read per membership and level plus an audience
+	 * read per ancestor.
+	 */
+	public function test_get_all_for_user_reads_a_fixed_number_of_times_whatever_the_memberships(): void {
+		$audiences = array(1 => $this->make_audience(1, 'Root', null));
+		$fields    = array($this->make_field(['id' => 1, 'audience_id' => 1, 'field_key' => 'root']), $this->make_field(['id' => 2, 'audience_id' => 0, 'field_key' => 'global']));
+		$members   = array();
+		foreach (array(10, 20) as $mid) {
+			$audiences[$mid] = $this->make_audience($mid, 'Mid ' . $mid, 1);
+			$fields[]        = $this->make_field(['id' => 100 + $mid, 'audience_id' => $mid, 'field_key' => 'mid_' . $mid]);
+			for ($leaf = 1; $leaf <= 4; $leaf++) {
+				$id             = $mid + $leaf;
+				$audiences[$id] = $this->make_audience($id, 'Leaf ' . $id, $mid);
+				$fields[]       = $this->make_field(['id' => 1000 + $id, 'audience_id' => $id, 'field_key' => 'leaf_' . $id]);
+				$members[]      = $id;
+			}
+		}
+		$calls = array();
+		$this->wire_store($audiences, $members, $fields, $calls);
+
+		$result = CustomFieldReader::get_all_for_user(42);
+
+		// 1 memberships + 3 ancestry levels + 1 fields = 5, against 26 field
+		// reads and 12 audience reads for the same tree before #3129.
+		$this->assertSame(array('get_results' => 5, 'get_row' => 0), $calls);
+		// Every field reached once: global, root, both mids and the eight leaves.
+		$this->assertCount(12, $result);
+		$this->assertCount(12, array_unique(array_map(static fn($f) => (int) $f->id, $result)));
+	}
+
+	/**
+	 * The preload lives for one call: a later single-audience read queries
+	 * again, so a write in between is never hidden behind it.
+	 */
+	public function test_the_preload_does_not_outlive_get_all_for_user(): void {
+		$calls = array();
+		$this->wire_store(
+			array(10 => $this->make_audience(10, 'Audience A', null)),
+			array(10),
+			array($this->make_field(['id' => 1, 'audience_id' => 10])),
+			$calls
+		);
+		CustomFieldReader::get_all_for_user(42);
+		$before = $calls['get_results'];
+
+		$this->assertCount(1, CustomFieldReader::get_by_audience(10));
+		$this->assertSame($before + 1, $calls['get_results']);
 	}
 
 	// ==================================================================

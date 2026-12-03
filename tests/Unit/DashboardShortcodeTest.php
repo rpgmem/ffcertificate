@@ -245,6 +245,23 @@ class DashboardShortcodeTest extends TestCase {
 				if ( false !== strpos( $text, 'INNER JOIN %i m ON a.id = m.audience_id' ) ) {
 					return $this->user_audiences;
 				}
+				if ( false !== strpos( $text, 'WHERE id IN (' ) && 'wp_ffc_audiences' === ( $bound[1] ?? null ) ) {
+					// AudienceReader::prime() (#3129): the memberships are roots here.
+					$ids = array_map( 'intval', array_slice( $bound, 2 ) );
+					return array_values( array_filter( $this->user_audiences, static fn( $a ) => in_array( (int) $a->id, $ids, true ) ) );
+				}
+				if ( false !== strpos( $text, 'AS ffc_via_audience' ) ) {
+					// ReregistrationRepository::get_active_for_user() (#3129): every
+					// campaign reached through the first membership.
+					return array_map(
+						static function ( $campaign ) use ( $bound ) {
+							$row                   = clone $campaign;
+							$row->ffc_via_audience = (int) $bound[3];
+							return $row;
+						},
+						$this->active_campaigns
+					);
+				}
 				if ( false !== strpos( $text, 'JOIN %i ra ON r.id = ra.reregistration_id' ) ) {
 					return $this->active_campaigns;
 				}

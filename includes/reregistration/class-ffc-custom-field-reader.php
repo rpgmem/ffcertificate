@@ -101,6 +101,15 @@ class CustomFieldReader {
 	public const USER_META_KEY = 'ffc_custom_fields_data';
 
 	/**
+	 * Field rows read ahead for one {@see self::get_all_for_user()} call,
+	 * by `active_only` flag and audience id (#3129). Set and cleared inside
+	 * that call only, so no write can make it stale.
+	 *
+	 * @var array<int, array<int, list<CustomFieldRow>>>|null
+	 */
+	private static ?array $preloaded = null;
+
+	/**
 	 * Cache group for custom field queries.
 	 *
 	 * Must match {@see CustomFieldWriter::cache_group()} so writes invalidate
@@ -170,6 +179,11 @@ class CustomFieldReader {
 	 * @return list<CustomFieldRow>
 	 */
 	public static function get_by_audience( int $audience_id, bool $active_only = true ): array {
+		$flag = (int) $active_only;
+		if ( isset( self::$preloaded[ $flag ] ) ) {
+			return self::$preloaded[ $flag ][ $audience_id ] ?? array();
+		}
+
 		$wpdb  = self::db();
 		$table = self::get_table_name();
 
@@ -468,21 +482,69 @@ class CustomFieldReader {
 			return array();
 		}
 
+		// Every audience and its ancestors, then every level's fields, in a
+		// few queries instead of a few per membership (#3129): the walk below
+		// reads them from the cache and the preload.
+		$ids = array_map( static fn( object $audience ): int => (int) $audience->id, $audiences );
+		AudienceReader::prime_ancestry( $ids );
+		$levels = array( 0 );
+		foreach ( $ids as $id ) {
+			$levels = array_merge( $levels, AudienceReader::get_ancestor_ids( $id ) );
+		}
+		self::$preloaded = array( (int) $active_only => self::by_audiences( $levels, $active_only ) );
+
 		$all_fields = array();
 		$seen_ids   = array();
 
-		foreach ( $audiences as $audience ) {
-			$fields = self::get_by_audience_with_parents( (int) $audience->id, $active_only );
-			foreach ( $fields as $field ) {
-				// Avoid duplicates when user belongs to sibling audiences sharing a parent.
-				if ( ! isset( $seen_ids[ (int) $field->id ] ) ) {
-					$seen_ids[ (int) $field->id ] = true;
-					$all_fields[]                 = $field;
+		try {
+			foreach ( $audiences as $audience ) {
+				$fields = self::get_by_audience_with_parents( (int) $audience->id, $active_only );
+				foreach ( $fields as $field ) {
+					// Avoid duplicates when user belongs to sibling audiences sharing a parent.
+					if ( ! isset( $seen_ids[ (int) $field->id ] ) ) {
+						$seen_ids[ (int) $field->id ] = true;
+						$all_fields[]                 = $field;
+					}
 				}
 			}
+		} finally {
+			self::$preloaded = null;
 		}
 
 		return $all_fields;
+	}
+
+	/**
+	 * The fields of several audiences in one query, grouped by audience in
+	 * {@see self::get_by_audience()}'s order. An audience with no field
+	 * maps to an empty list, so a lookup never falls through to a query.
+	 *
+	 * @param array<int> $audience_ids Audience ids (0 is the global list).
+	 * @param bool       $active_only  Only active fields.
+	 * @return array<int, list<CustomFieldRow>>
+	 */
+	private static function by_audiences( array $audience_ids, bool $active_only ): array {
+		$audience_ids = array_values( array_unique( array_map( 'intval', $audience_ids ) ) );
+		$grouped      = array_fill_keys( $audience_ids, array() );
+		$wpdb         = self::db();
+		$placeholders = implode( ',', array_fill( 0, count( $audience_ids ), '%d' ) );
+		$active       = $active_only ? ' AND is_active = 1' : '';
+		$rows         = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM %i WHERE audience_id IN ({$placeholders}){$active} ORDER BY audience_id ASC, sort_order ASC, id ASC",
+				array_merge( array( self::get_table_name() ), $audience_ids )
+			)
+		);
+		/**
+		 * Cast wpdb result to typed shape.
+		 *
+		 * @var list<CustomFieldRow> $rows
+		 */
+		$rows = is_array( $rows ) ? $rows : array();
+		foreach ( $rows as $row ) {
+			$grouped[ (int) $row->audience_id ][] = $row;
+		}
+		return $grouped;
 	}
 
 	/**
