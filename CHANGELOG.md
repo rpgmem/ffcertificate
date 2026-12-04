@@ -15,6 +15,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The dashboard's profile and joinable-groups reads cost a fixed number of queries** (#3133). Custom fields are read for every audience at once and the sections built once; the group trees are walked one level at a time with one memberships query.
 - **The dashboard's profile read fetches the profile row and the identifiers once** (#3136). The row is read once and handed to every reader, and the CPF/RF rows are read and decrypted once for both lists; nothing personal is cached.
 
+### Fixed
+
+- **The Appointments list keeps a masked e-mail on one line** (#3138). The ID, Time, Status and E-mail columns take their own width, so the e-mail no longer breaks inside its domain, and its Reveal button sits below it. The README screenshots were recaptured from a neutral domain.
+
 ## [7.1.1] (2026-12-03) — `4410743c`
 
 ### Changed
