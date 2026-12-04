@@ -298,6 +298,16 @@ class RecruitmentActivator {
 				list( $nullable, $indexes ) = $spec;
 				// The import-jobs table is keyed by job_id (#2763).
 				self::migrate_datetime_column_to_unix( $table, $column, $nullable, array_keys( $indexes ), $indexes, 'import_jobs' === $suffix ? 'job_id' : 'id' );
+				// A table created before the column existed never had it, and
+				// the conversion leaves a missing column alone: add it as the
+				// CREATE TABLE declares it, or this step never completes and
+				// runs again on every request (#3147).
+				if ( ! self::column_exists( $table, $column ) ) {
+					self::add_column_if_missing( $table, $column, $nullable ? 'BIGINT(20) UNSIGNED DEFAULT NULL' : 'BIGINT(20) UNSIGNED NOT NULL DEFAULT 0' );
+					foreach ( $indexes as $index => $spec ) {
+						self::add_index_if_missing( $table, $index, $spec );
+					}
+				}
 				$type = strtolower( (string) self::column_type( $table, $column ) );
 				if ( 0 !== strpos( $type, 'bigint' ) ) {
 					$done = false;

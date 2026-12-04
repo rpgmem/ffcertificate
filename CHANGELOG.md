@@ -11,6 +11,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **An admin request with nothing to migrate no longer writes to the database** (#3145). The capability migrations record that they ran for this version and return on one autoloaded read, without taking their lock; the form-save warnings are read on the form screen only.
 
+### Fixed
+
+- **Recruitment's timestamp migration finishes where a table lacked a column** (#3147). It added nothing for a column an older table never had, so it never completed and ran 83 schema queries on every request; it now adds the column as an instant and records itself.
+
 ## [7.1.2] (2026-12-04) — `12d43cb6`
 
 ### Changed
