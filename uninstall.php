@@ -318,6 +318,9 @@ $ffcertificate_options = array(
 	// Lock of the one-shot capability migrations (#2340): present only while
 	// a request runs them, or left behind by one that died.
 	'ffc_capability_migrations_lock',
+	// Stamp of the capability migrations (#3145): the version and step list
+	// they last ran to the end for, so later requests skip the set.
+	'ffc_capability_migrations_done',
 	// Lock of the activity log's creation-time conversion (#2340): present
 	// only while a request converts the column, or left behind by one that died.
 	'ffc_activity_log_instants_lock',

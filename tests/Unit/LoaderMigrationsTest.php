@@ -300,6 +300,84 @@ class LoaderMigrationsTest extends TestCase {
 		$this->assertArrayNotHasKey( Loader::CAPABILITY_MIGRATIONS_LOCK, $this->options );
 	}
 
+	/** The stamp run_capability_migrations() writes when the set finished. */
+	private function stamp(): string {
+		$ref = new \ReflectionMethod( Loader::class, 'capability_migrations_stamp' );
+		$ref->setAccessible( true );
+		return (string) $ref->invoke( null );
+	}
+
+	public function test_a_finished_set_writes_the_stamp(): void {
+		$this->context( true );
+
+		$this->invoke_private( new Loader(), 'run_capability_migrations' );
+
+		$this->assertSame( $this->stamp(), $this->options[ Loader::CAPABILITY_MIGRATIONS_DONE ] ?? null );
+		$this->assertStringStartsWith( FFC_VERSION . '|', $this->stamp(), 'The stamp names the version, so an update runs the set again.' );
+	}
+
+	public function test_a_current_stamp_skips_the_set_without_touching_the_lock(): void {
+		$this->context( true );
+		$this->options[ Loader::CAPABILITY_MIGRATIONS_DONE ] = $this->stamp();
+		$lock_calls = 0;
+		Functions\when( 'add_option' )->alias(
+			function () use ( &$lock_calls ) {
+				++$lock_calls;
+				return true;
+			}
+		);
+		$role = $this->store_role( self::PROBE, array( 'ffc_manage_certificates' => true ) );
+
+		$this->invoke_private( new Loader(), 'run_capability_migrations' );
+
+		$this->assertSame( 0, $lock_calls, 'No lock is written on a request with nothing to do (#3145).' );
+		$this->assertArrayNotHasKey( 'ffc_delete_certificates', $role->capabilities );
+		$this->assertArrayNotHasKey( 'ffc_delete_caps_granted_v1', $this->options );
+	}
+
+	public function test_a_stamp_from_another_version_runs_the_set_again(): void {
+		$this->context( true );
+		$this->options[ Loader::CAPABILITY_MIGRATIONS_DONE ] = '0.0.1|' . md5( 'older list' );
+		$role = $this->store_role( self::PROBE, array( 'ffc_manage_certificates' => true ) );
+
+		$this->invoke_private( new Loader(), 'run_capability_migrations' );
+
+		$this->assertTrue( $role->capabilities['ffc_delete_certificates'] ?? false );
+		$this->assertSame( $this->stamp(), $this->options[ Loader::CAPABILITY_MIGRATIONS_DONE ] );
+	}
+
+	public function test_a_set_that_failed_leaves_no_stamp(): void {
+		$this->context( true );
+		Functions\when( 'get_users' )->alias(
+			static function () {
+				throw new \RuntimeException( 'database went away' );
+			}
+		);
+		$this->store_role( self::PROBE, array( 'ffc_manage_certificates' => true ) );
+
+		try {
+			$this->invoke_private( new Loader(), 'run_capability_migrations' );
+			$this->fail( 'The failure reaches the caller.' );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 'database went away', $e->getMessage() );
+		}
+
+		$this->assertArrayNotHasKey( Loader::CAPABILITY_MIGRATIONS_DONE, $this->options, 'The next request retries.' );
+		$this->assertArrayNotHasKey( Loader::CAPABILITY_MIGRATIONS_LOCK, $this->options, 'The lock is released.' );
+	}
+
+	public function test_every_step_on_the_list_exists(): void {
+		$ref   = new \ReflectionClass( Loader::class );
+		$steps = $ref->getConstant( 'CAPABILITY_MIGRATIONS' );
+
+		$this->assertIsArray( $steps );
+		$this->assertNotEmpty( $steps );
+		foreach ( $steps as $step ) {
+			$this->assertTrue( $ref->hasMethod( $step ), "Loader::{$step}() exists." );
+		}
+		$this->assertSame( array_values( array_unique( $steps ) ), $steps, 'No step runs twice.' );
+	}
+
 	// ==================================================================
 	// ensure_role_tiers_applied() / ensure_module_role_labels_applied()
 	public function test_capability_migrations_wait_for_init_after_the_roles(): void {
