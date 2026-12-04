@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 7.1.1
+Stable tag: 7.1.2
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.1.1 =
-The public recruitment list asks search engines not to index its filtered and paginated views, and its page links carry nofollow, so crawlers stop loading every page of each list.
+= 7.1.2 =
+Free Form Certificate's Site PWA screens and the user dashboard need fewer database queries per page, and the Appointments list keeps a masked e-mail on one line.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one
