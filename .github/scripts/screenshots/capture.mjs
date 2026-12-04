@@ -76,7 +76,13 @@ async function toTitle( page ) {
 
 const resolve = process.env.FFC_SHOT_RESOLVE;
 const browser = await chromium.launch(
-	resolve ? { args: [ `--host-resolver-rules=MAP ${ new URL( base ).hostname } ${ resolve }` ] } : {}
+	// The app's presence key needs a secure context, which a plain-HTTP
+	// fictitious domain is not; the flag makes it one for this run only, and
+	// only the full Chromium build honours it, not the headless shell.
+	resolve ? { channel: 'chromium', args: [
+		`--host-resolver-rules=MAP ${ new URL( base ).hostname } ${ resolve }`,
+		`--unsafely-treat-insecure-origin-as-secure=${ new URL( base ).origin }`,
+	] } : {}
 );
 const zone = { timezoneId: 'America/Sao_Paulo' };
 const context = await browser.newContext( { viewport: { width: 1440, height: 900 }, ...zone } );
@@ -92,7 +98,9 @@ await page.click( '#ffc-tabnav-builder' );
 await shot( page, '02-form-builder' );
 
 await page.click( '#ffc-tabnav-layout' );
-await page.click( '#ffc_btn_preview' );
+// The seed links the form to a pool template, so the preview is the
+// template panel's own button, not the one of the own-layout editor.
+await page.click( '.ffc-layout-template-panel:not([hidden]) .ffc-btn-preview-template' );
 await page.waitForTimeout( 1500 );
 await shot( page, '03-certificate-preview' );
 
@@ -128,8 +136,9 @@ await page.click( '#ffc-tabnav-check' );
 await page.click( '.ffc-dm-message-button' );
 await page.waitForSelector( '.ffc-dm-message:not([hidden])' );
 await page.waitForTimeout( 1500 );
-await page.locator( '.ffc-dm-message' ).scrollIntoViewIfNeeded();
-await page.evaluate( () => window.scrollBy( 0, -120 ) );
+// The preview fits under the screen's title, so the shot keeps the title.
+await page.locator( '.ffc-dm-message' ).waitFor();
+await page.evaluate( () => window.scrollTo( 0, 0 ) );
 await shot( page, '10-date-message-preview' );
 
 // Short URLs and QR codes.

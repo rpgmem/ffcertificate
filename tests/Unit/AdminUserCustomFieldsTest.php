@@ -226,6 +226,29 @@ class AdminUserCustomFieldsTest extends TestCase {
 					}
 					return $rows;
 				}
+				if ( self::AUDIENCES === $bound[0] && false !== strpos( (string) $sql, 'WHERE id IN (' ) ) {
+					// AudienceReader::prime(): one level of the members' ancestry (#3129).
+					$rows = array();
+					foreach ( array_slice( $bound, 1 ) as $id ) {
+						if ( isset( $this->audiences[ (int) $id ] ) ) {
+							$rows[] = clone $this->audiences[ (int) $id ];
+						}
+					}
+					return $rows;
+				}
+				if ( self::FIELDS === $bound[0] && false !== strpos( (string) $sql, 'WHERE audience_id IN (' ) ) {
+					// CustomFieldReader::get_all_for_user()'s preload (#3129), in its ORDER BY.
+					$active_only = false !== strpos( (string) $sql, 'is_active = 1' );
+					$ids         = array_map( 'intval', array_slice( $bound, 1 ) );
+					$rows        = array();
+					foreach ( $this->fields as $field ) {
+						if ( in_array( (int) $field->audience_id, $ids, true ) && ( ! $active_only || 1 === (int) $field->is_active ) ) {
+							$rows[] = clone $field;
+						}
+					}
+					usort( $rows, static fn( $a, $b ) => array( (int) $a->audience_id, (int) $a->sort_order, (int) $a->id ) <=> array( (int) $b->audience_id, (int) $b->sort_order, (int) $b->id ) );
+					return $rows;
+				}
 				// ReregistrationFieldOptions::second_post_answers() (#2688).
 				if ( false !== strpos( (string) $sql, "field_source = 'standard' AND field_key = %s" ) ) {
 					return array();
@@ -239,16 +262,16 @@ class AdminUserCustomFieldsTest extends TestCase {
 				if ( self::AUDIENCES === $bound[0] && false !== strpos( (string) $sql, 'WHERE id = %d' ) ) {
 					return isset( $this->audiences[ (int) $bound[1] ] ) ? clone $this->audiences[ (int) $bound[1] ] : null;
 				}
+				if ( self::PROFILES === $bound[0] && false !== strpos( (string) $sql, 'SELECT * FROM %i WHERE user_id = %d' ) ) {
+					// No profile row to read: UserManager falls back to the account (#3129).
+					return null;
+				}
 				$this->fail( 'Unexpected get_row(): ' . $sql );
 			}
 		);
 		$wpdb->shouldReceive( 'get_var' )->andReturnUsing(
 			function ( $sql ) {
 				$bound = $this->bound( (string) $sql );
-				if ( false !== strpos( (string) $sql, 'SHOW TABLES LIKE' ) && self::PROFILES === $bound[0] ) {
-					// No profile row to read: UserManager falls back to the account.
-					return null;
-				}
 				if ( self::PROFILES === $bound[0] && false !== strpos( (string) $sql, 'SELECT id FROM %i WHERE user_id = %d' ) ) {
 					return null;
 				}

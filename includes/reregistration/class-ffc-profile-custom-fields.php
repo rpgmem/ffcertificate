@@ -28,6 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Read, display and save a user's audience custom fields.
  *
  * @phpstan-import-type CustomFieldRow from CustomFieldReader
+ * @phpstan-import-type AudienceRow from \FreeFormCertificate\Audience\AudienceReader
  * @phpstan-type ProfileFieldView array{id: int, label: string, type: string, required: bool, display: string, masked: bool, read_only: string, inherited_from: string}
  * @phpstan-type ProfileFieldSection array{audience_id: int, name: string, color: string, fields: list<ProfileFieldView>}
  * @phpstan-type ProfileFieldSaveResult array{errors: array<int, string>, kept: list<string>, incomplete: list<array{label: string, day: mixed, missing: mixed}>}
@@ -126,14 +127,15 @@ final class ProfileCustomFields {
 	 * The stored value of every field, by field id: the profile for a
 	 * profile-mapped field, the custom-field snapshot otherwise.
 	 *
-	 * @param int           $user_id User ID.
-	 * @param array<object> $fields  Field definitions.
+	 * @param int                       $user_id User ID.
+	 * @param array<object>             $fields  Field definitions.
+	 * @param array<string, mixed>|null $profile The user's profile row, when the caller already read it (#3136); null reads it.
 	 * @phpstan-param list<CustomFieldRow> $fields
 	 * @return array<int, mixed>
 	 */
-	public static function stored_values( int $user_id, array $fields ): array {
+	public static function stored_values( int $user_id, array $fields, ?array $profile = null ): array {
 		$user_data = CustomFieldReader::get_user_data( $user_id );
-		$profile   = self::profile_values( $user_id, $fields );
+		$profile   = self::profile_values( $user_id, $fields, $profile );
 		$values    = array();
 		foreach ( $fields as $field ) {
 			$values[ (int) $field->id ] = empty( $field->field_profile_key )
@@ -149,12 +151,13 @@ final class ProfileCustomFields {
 	 * The same read the reregistration form pre-fills from, so the screens
 	 * cannot show different values for one field.
 	 *
-	 * @param int           $user_id User ID.
-	 * @param array<object> $fields  Field definitions.
+	 * @param int                       $user_id User ID.
+	 * @param array<object>             $fields  Field definitions.
+	 * @param array<string, mixed>|null $profile The user's profile row, when the caller already read it (#3136); null reads it.
 	 * @phpstan-param list<CustomFieldRow> $fields
 	 * @return array<string, mixed> profile_key => value.
 	 */
-	public static function profile_values( int $user_id, array $fields ): array {
+	public static function profile_values( int $user_id, array $fields, ?array $profile = null ): array {
 		$keys      = array();
 		$sensitive = array();
 		foreach ( $fields as $field ) {
@@ -171,7 +174,7 @@ final class ProfileCustomFields {
 			return array();
 		}
 
-		return UserManager::get_extended_profile( $user_id, array_values( array_unique( $keys ) ), $sensitive );
+		return UserManager::get_extended_profile( $user_id, array_values( array_unique( $keys ) ), $sensitive, $profile );
 	}
 
 	/**
@@ -313,19 +316,99 @@ final class ProfileCustomFields {
 	 * @return list<ProfileFieldSection>
 	 */
 	public static function sections( int $user_id ): array {
+		$loaded = self::load( $user_id );
+		return null === $loaded ? array() : self::build_sections( $loaded );
+	}
+
+	/**
+	 * The edit form's fields as HTML, drawn by the reregistration form's own
+	 * renderer so masks, dependent selects and working hours behave alike.
+	 * A sensitive value is drawn masked and disabled until it is revealed;
+	 * a read-only field shows its value.
+	 *
+	 * @param int $user_id User ID.
+	 * @return string HTML; '' when the user has no fields.
+	 */
+	public static function form_html( int $user_id ): string {
+		$loaded = self::load( $user_id );
+		return null === $loaded ? '' : self::render_form( $loaded, self::build_sections( $loaded ) );
+	}
+
+	/**
+	 * The read view and the edit form together, from one read of the
+	 * audiences, the fields and the stored values (#3133).
+	 *
+	 * @param int                       $user_id User ID.
+	 * @param array<string, mixed>|null $profile The user's profile row, when the caller already read it (#3136); null reads it.
+	 * @return array{sections: list<ProfileFieldSection>, form: string}
+	 */
+	public static function view( int $user_id, ?array $profile = null ): array {
+		$loaded = self::load( $user_id, $profile );
+		if ( null === $loaded ) {
+			return array(
+				'sections' => array(),
+				'form'     => '',
+			);
+		}
+		$sections = self::build_sections( $loaded );
+		return array(
+			'sections' => $sections,
+			'form'     => self::render_form( $loaded, $sections ),
+		);
+	}
+
+	/**
+	 * What the read view and the edit form are built from: the user's
+	 * audiences, each audience's fields, every field once and their stored
+	 * values, read in a fixed number of queries (#3133).
+	 *
+	 * @param int                       $user_id User ID.
+	 * @param array<string, mixed>|null $profile The user's profile row, when the caller already read it (#3136); null reads it.
+	 * @return array{audiences: list<AudienceRow>, by_audience: array<int, list<CustomFieldRow>>, fields: list<CustomFieldRow>, stored: array<int, mixed>}|null
+	 *         Null when the user belongs to no audience.
+	 */
+	private static function load( int $user_id, ?array $profile = null ): ?array {
 		$audiences = AudienceReader::get_user_audiences( $user_id );
 		if ( empty( $audiences ) ) {
-			return array();
+			return null;
 		}
 
-		$fields   = self::fields( $user_id );
-		$stored   = self::stored_values( $user_id, $fields );
-		$sections = array();
-		$seen     = array();
+		$by_audience = CustomFieldReader::get_by_audiences_with_parents(
+			array_map( static fn( object $audience ): int => (int) $audience->id, $audiences ),
+			true
+		);
+		$fields      = array();
+		foreach ( $by_audience as $list ) {
+			foreach ( $list as $field ) {
+				$fields[ (int) $field->id ] ??= $field;
+			}
+		}
+		$fields = array_values( $fields );
+
+		return array(
+			'audiences'   => $audiences,
+			'by_audience' => $by_audience,
+			'fields'      => $fields,
+			'stored'      => self::stored_values( $user_id, $fields, $profile ),
+		);
+	}
+
+	/**
+	 * The read view's sections from what {@see self::load()} read.
+	 *
+	 * @param array $loaded What load() returned.
+	 * @phpstan-param array{audiences: list<AudienceRow>, by_audience: array<int, list<CustomFieldRow>>, fields: list<CustomFieldRow>, stored: array<int, mixed>} $loaded
+	 * @return list<ProfileFieldSection>
+	 */
+	private static function build_sections( array $loaded ): array {
+		$audiences = $loaded['audiences'];
+		$stored    = $loaded['stored'];
+		$sections  = array();
+		$seen      = array();
 
 		foreach ( $audiences as $audience ) {
 			$views = array();
-			foreach ( CustomFieldReader::get_by_audience_with_parents( (int) $audience->id, true ) as $field ) {
+			foreach ( $loaded['by_audience'][ (int) $audience->id ] ?? array() as $field ) {
 				$id = (int) $field->id;
 				if ( isset( $seen[ $id ] ) || in_array( (string) $field->field_type, CustomFieldReader::DISPLAY_ONLY_TYPES, true ) ) {
 					continue;
@@ -363,25 +446,25 @@ final class ProfileCustomFields {
 	}
 
 	/**
-	 * The edit form's fields as HTML, drawn by the reregistration form's own
-	 * renderer so masks, dependent selects and working hours behave alike.
-	 * A sensitive value is drawn masked and disabled until it is revealed;
-	 * a read-only field shows its value.
+	 * The edit form from what {@see self::load()} read and the sections
+	 * built from it.
 	 *
-	 * @param int $user_id User ID.
-	 * @return string HTML; '' when the user has no fields.
+	 * @param array $loaded   What load() returned.
+	 * @phpstan-param array{audiences: list<AudienceRow>, by_audience: array<int, list<CustomFieldRow>>, fields: list<CustomFieldRow>, stored: array<int, mixed>} $loaded
+	 * @param array $sections The read view's sections.
+	 * @phpstan-param list<ProfileFieldSection> $sections
+	 * @return string HTML; '' when there is no section.
 	 */
-	public static function form_html( int $user_id ): string {
-		$sections = self::sections( $user_id );
+	private static function render_form( array $loaded, array $sections ): string {
 		if ( empty( $sections ) ) {
 			return '';
 		}
 
 		$by_id = array();
-		foreach ( self::fields( $user_id ) as $field ) {
+		foreach ( $loaded['fields'] as $field ) {
 			$by_id[ (int) $field->id ] = $field;
 		}
-		$stored = self::stored_values( $user_id, array_values( $by_id ) );
+		$stored = $loaded['stored'];
 
 		ob_start();
 		foreach ( $sections as $section ) {

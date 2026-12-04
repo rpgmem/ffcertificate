@@ -230,16 +230,16 @@ class AdminAjaxTest extends TestCase {
 					}
 					return ARRAY_A === $output ? $row : (object) $row;
 				}
+				if ( 0 === strpos( $sql, 'SELECT * FROM wp_ffc_user_profiles WHERE user_id = ' ) ) {
+					// No profile row: UserManager falls back to the account (#3129).
+					return null;
+				}
 				$this->fail( 'Unexpected get_row(): ' . $sql );
 			}
 		);
 		$wpdb->shouldReceive( 'get_var' )->andReturnUsing(
 			function ( $sql ) {
 				$this->queries[] = $sql;
-				if ( 0 === strpos( $sql, 'SHOW TABLES LIKE ' ) ) {
-					// No profile table: UserManager falls back to the account.
-					return null;
-				}
 				if ( 1 === preg_match( '/^SELECT COUNT\(\*\) FROM wp_ffc_audience_members WHERE user_id = (\d+)$/', $sql, $m ) ) {
 					return in_array( (int) $m[1], $this->audience_members, true ) ? '1' : '0';
 				}
@@ -263,6 +263,28 @@ class AdminAjaxTest extends TestCase {
 					foreach ( $this->tables['wp_ffc_audiences'] ?? array() as $audience ) {
 						if ( in_array( (int) $m[1], $audience['members'], true ) ) {
 							$rows[] = (object) $audience;
+						}
+					}
+					return $rows;
+				}
+				if ( 1 === preg_match( '/^SELECT \* FROM wp_ffc_audiences WHERE id IN \(([\d,]+)\)/', $sql, $m ) ) {
+					// AudienceReader::prime() (#3129).
+					$ids  = array_map( 'intval', explode( ',', $m[1] ) );
+					$rows = array();
+					foreach ( $this->tables['wp_ffc_audiences'] ?? array() as $audience ) {
+						if ( in_array( (int) $audience['id'], $ids, true ) ) {
+							$rows[] = (object) $audience;
+						}
+					}
+					return $rows;
+				}
+				if ( 1 === preg_match( '/^SELECT \* FROM wp_ffc_custom_fields WHERE audience_id IN \(([\d,]+)\) AND is_active = 1/', $sql, $m ) ) {
+					// CustomFieldReader::get_all_for_user()'s preload (#3129).
+					$ids  = array_map( 'intval', explode( ',', $m[1] ) );
+					$rows = array();
+					foreach ( $this->tables['wp_ffc_custom_fields'] ?? array() as $field ) {
+						if ( in_array( (int) $field['audience_id'], $ids, true ) ) {
+							$rows[] = (object) $field;
 						}
 					}
 					return $rows;

@@ -102,8 +102,11 @@ class DashboardAssetManager {
 	 * Enqueue dashboard assets
 	 *
 	 * @param int|false $view_as_user_id User ID in view-as mode.
+	 * @return array{certificates: bool, appointments: bool, audience: bool, reregistrations: bool, messages: bool}
+	 *         The tabs it worked out, so the shortcode draws the same ones
+	 *         without reading them again (#3129).
 	 */
-	public static function enqueue_assets( $view_as_user_id = false ): void {
+	public static function enqueue_assets( $view_as_user_id = false ): array {
 		// Get user permissions (based on capabilities, not just role).
 		$user_id = $view_as_user_id ? $view_as_user_id : get_current_user_id();
 
@@ -481,5 +484,7 @@ class DashboardAssetManager {
 				),
 			)
 		);
+
+		return $tabs;
 	}
 }

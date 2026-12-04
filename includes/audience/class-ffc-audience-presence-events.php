@@ -194,21 +194,28 @@ final class AudiencePresenceEvents {
 	 * Built from what the site already holds and sent with the events, so the
 	 * app asks for nothing per item and keeps the list for when it is offline.
 	 *
-	 * @param int $user_id User.
-	 * @param int $now     Unix time.
+	 * A caller that already holds the person's bookings over a wider window
+	 * (the app home, #3129) passes them, and only the ones this list reaches
+	 * are kept, so the list is the same whichever way it was read.
+	 *
+	 * @param int                             $user_id  User.
+	 * @param int                             $now      Unix time.
+	 * @param list<array<string, mixed>>|null $bookings Bookings from {@see self::bookings_around()}, or null to read them.
 	 * @return list<PresencePending>
 	 */
-	public static function pending( int $user_id, int $now ): array {
-		// A form stays open up to the longest window after its event.
-		$since    = wp_date( 'Y-m-d', $now - ( AudiencePostEventForm::MAX_WINDOW_DAYS + 1 ) * DAY_IN_SECONDS );
-		$bookings = AudienceQueryService::find_user_bookings(
-			$user_id,
-			array(
-				'start_date'     => (string) $since,
-				'end_date'       => (string) wp_date( 'Y-m-d', $now ),
-				'exclude_status' => 'cancelled',
+	public static function pending( int $user_id, int $now, ?array $bookings = null ): array {
+		$since    = self::pending_since( $now );
+		$today    = (string) wp_date( 'Y-m-d', $now );
+		$bookings = null === $bookings
+			? AudienceQueryService::find_user_bookings(
+				$user_id,
+				array(
+					'start_date'     => $since,
+					'end_date'       => $today,
+					'exclude_status' => 'cancelled',
+				)
 			)
-		);
+			: self::within( $bookings, $since, $today );
 
 		$items = AudienceAttendanceStatus::confirmations( $user_id, $bookings, $now );
 		foreach ( $bookings as $booking ) {
@@ -229,6 +236,59 @@ final class AudiencePresenceEvents {
 			);
 		}
 		return $items;
+	}
+
+	/**
+	 * The person's bookings from the first day {@see self::pending()} reaches
+	 * to the last day the upcoming list reaches, in one read, for a screen
+	 * that shows both (the app home, #3129). Same rows and order as
+	 * {@see AudienceQueryService::find_user_bookings()}.
+	 *
+	 * @param int $user_id User.
+	 * @param int $now     Unix time.
+	 * @return list<array<string, mixed>>
+	 */
+	public static function bookings_around( int $user_id, int $now ): array {
+		return AudienceQueryService::find_user_bookings(
+			$user_id,
+			array(
+				'start_date'     => self::pending_since( $now ),
+				'end_date'       => (string) wp_date( 'Y-m-d', $now + self::DAYS_AHEAD * DAY_IN_SECONDS ),
+				'exclude_status' => 'cancelled',
+			)
+		);
+	}
+
+	/**
+	 * The bookings that reach into a range of days, by the rule the query's
+	 * date filter applies: the last day (its end date, or its date) on or
+	 * after `$from`, the first day on or before `$to`. Order is kept.
+	 *
+	 * @param list<array<string, mixed>> $bookings Booking rows.
+	 * @param string                     $from     First day, Y-m-d.
+	 * @param string                     $to       Last day, Y-m-d.
+	 * @return list<array<string, mixed>>
+	 */
+	public static function within( array $bookings, string $from, string $to ): array {
+		$out = array();
+		foreach ( $bookings as $booking ) {
+			$first = (string) ( $booking['booking_date'] ?? '' );
+			$last  = isset( $booking['end_date'] ) ? (string) $booking['end_date'] : $first;
+			if ( $last >= $from && $first <= $to ) {
+				$out[] = $booking;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The first day a pending item can come from: a post-event form stays
+	 * open up to the longest window after its event.
+	 *
+	 * @param int $now Unix time.
+	 */
+	private static function pending_since( int $now ): string {
+		return (string) wp_date( 'Y-m-d', $now - ( AudiencePostEventForm::MAX_WINDOW_DAYS + 1 ) * DAY_IN_SECONDS );
 	}
 
 	/**

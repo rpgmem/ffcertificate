@@ -179,12 +179,6 @@ class UserManagerTest extends TestCase {
 			'updated_at'   => '2025-06-01 00:00:00',
 		);
 
-		// table_exists returns true
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->once()
-			->andReturn( 'wp_ffc_user_profiles' );
-
 		// get_row returns the profile
 		$this->wpdb->shouldReceive( 'get_row' )
 			->once()
@@ -205,9 +199,6 @@ class UserManagerTest extends TestCase {
 	 * behave differently depending on whether the install has a profile row.
 	 */
 	public function test_get_profile_returns_the_same_shape_from_both_branches(): void {
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->andReturn( 'wp_ffc_user_profiles' );
 		$this->wpdb->shouldReceive( 'get_row' )
 			->once()
 			->andReturn(
@@ -250,12 +241,6 @@ class UserManagerTest extends TestCase {
 	}
 
 	public function test_get_profile_falls_back_to_userdata_when_table_exists_but_no_row(): void {
-		// table_exists returns true
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->once()
-			->andReturn( 'wp_ffc_user_profiles' );
-
 		// get_row returns null (no profile in custom table)
 		$this->wpdb->shouldReceive( 'get_row' )
 			->once()
@@ -284,11 +269,10 @@ class UserManagerTest extends TestCase {
 	}
 
 	public function test_get_profile_falls_back_to_userdata_when_table_not_exists(): void {
-		// table_exists returns false
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->once()
-			->andReturn( null );
+		// No table: the read answers no row, as $wpdb does on an error,
+		// and nothing probes for the table first (#3129).
+		$this->wpdb->shouldNotReceive( 'get_var' );
+		$this->wpdb->shouldReceive( 'get_row' )->once()->andReturn( null );
 
 		$mock_user                  = new \stdClass();
 		$mock_user->display_name    = 'Carol';
@@ -306,11 +290,10 @@ class UserManagerTest extends TestCase {
 	}
 
 	public function test_get_profile_returns_empty_array_when_no_table_and_no_user(): void {
-		// table_exists returns false
-		$this->wpdb->shouldReceive( 'get_var' )
-			->with( 'SHOW TABLES LIKE %s' )
-			->once()
-			->andReturn( null );
+		// No table: the read answers no row, as $wpdb does on an error,
+		// and nothing probes for the table first (#3129).
+		$this->wpdb->shouldNotReceive( 'get_var' );
+		$this->wpdb->shouldReceive( 'get_row' )->once()->andReturn( null );
 
 		Functions\expect( 'get_userdata' )
 			->once()
@@ -1255,6 +1238,31 @@ class UserManagerTest extends TestCase {
 		$this->assertSame( 'blue', $profile['custom_color'] );
 	}
 
+	/**
+	 * A caller that already read the profile row hands it over, and the
+	 * table is not read again (#3136).
+	 */
+	public function test_get_extended_profile_uses_a_row_the_caller_already_read(): void {
+		$this->wpdb->shouldReceive( 'get_row' )->never();
+
+		Functions\when( 'sanitize_key' )->returnArg();
+		Functions\when( 'get_user_meta' )->justReturn( '' );
+
+		$profile = UserManager::get_extended_profile(
+			42,
+			array( 'custom_color' ),
+			array(),
+			array(
+				'display_name' => 'Alice',
+				'phone'        => '555-0100',
+			)
+		);
+
+		$this->assertSame( 'Alice', $profile['display_name'] );
+		$this->assertSame( '555-0100', $profile['phone'] );
+		$this->assertSame( '', $profile['custom_color'] );
+	}
+
 	public function test_get_extended_profile_decrypts_sensitive_extra_meta(): void {
 		$stored = $this->encrypted( Identifiers::CPF_A );
 
@@ -1332,7 +1340,7 @@ class UserManagerTest extends TestCase {
 		$ref = new \ReflectionMethod( UserManager::class, 'get_extended_profile' );
 		$this->assertTrue( $ref->isStatic() );
 		$this->assertTrue( $ref->isPublic() );
-		$this->assertCount( 3, $ref->getParameters() );
+		$this->assertCount( 4, $ref->getParameters() );
 		$this->assertSame( 'array', $ref->getReturnType()->getName() );
 	}
 	/**

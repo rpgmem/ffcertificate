@@ -1488,4 +1488,124 @@ class ReregistrationRepositoryTest extends TestCase {
 
 		$this->assertSame(array(), ReregistrationRepository::get_reminders_due('2026-11-30'));
 	}
+
+	// ==================================================================
+	// get_active_for_user() — one campaign read for every membership (#3129)
+	// ==================================================================
+
+	/**
+	 * Wire the audiences, the memberships and the campaign junction, with a
+	 * working object cache, counting every read.
+	 *
+	 * @param array<int, object>      $audiences Audiences by id.
+	 * @param list<int>               $members   Direct memberships, in order.
+	 * @param list<array{object,int}> $links     Campaign and the audience it targets.
+	 * @param array<string, int>      $calls     Read counter.
+	 */
+	private function wire_campaigns(array $audiences, array $members, array $links, array &$calls): void {
+		$cache = array();
+		Functions\when('wp_cache_get')->alias(static function ($key, $group = '') use (&$cache) {
+			return $cache[$group . '|' . $key] ?? false;
+		});
+		Functions\when('wp_cache_set')->alias(static function ($key, $value, $group = '') use (&$cache) {
+			$cache[$group . '|' . $key] = $value;
+			return true;
+		});
+		$this->wpdb->shouldReceive('prepare')->andReturnUsing(static function (...$args) {
+			$sql  = array_shift($args);
+			$flat = 1 === count($args) && is_array($args[0]) ? $args[0] : $args;
+			return array('sql' => $sql, 'args' => $flat);
+		});
+		$calls = array('get_results' => 0, 'get_row' => 0);
+		$this->wpdb->shouldReceive('get_results')->andReturnUsing(static function ($q) use ($audiences, $members, $links, &$calls) {
+			++$calls['get_results'];
+			$sql = $q['sql'];
+			if (str_contains($sql, 'm.user_id = %d')) {
+				return array_map(static fn($id) => clone $audiences[$id], $members);
+			}
+			if (str_contains($sql, 'WHERE id IN (')) {
+				$ids = array_map('intval', array_slice($q['args'], 1));
+				return array_values(array_map(static fn($id) => clone $audiences[$id], array_filter($ids, static fn($id) => isset($audiences[$id]))));
+			}
+			if (str_contains($sql, 'AS ffc_via_audience')) {
+				$ids  = array_map('intval', array_slice($q['args'], 2));
+				$rows = array();
+				foreach ($links as [$campaign, $audience_id]) {
+					if (in_array($audience_id, $ids, true)) {
+						$rows[] = (object) array_merge((array) $campaign, array('ffc_via_audience' => $audience_id));
+					}
+				}
+				usort($rows, static fn($a, $b) => array($a->start_date, (int) $a->id) <=> array($b->start_date, (int) $b->id));
+				return $rows;
+			}
+			throw new \RuntimeException('Unexpected get_results(): ' . $sql);
+		});
+		$this->wpdb->shouldReceive('get_row')->andReturnUsing(static function ($q) use ($audiences, &$calls) {
+			++$calls['get_row'];
+			$id = (int) ($q['args'][1] ?? 0);
+			return isset($audiences[$id]) ? clone $audiences[$id] : null;
+		});
+	}
+
+	public function test_get_active_for_user_returns_empty_without_memberships(): void {
+		$calls = array();
+		$this->wire_campaigns(array(), array(), array(), $calls);
+
+		$this->assertSame(array(), ReregistrationRepository::get_active_for_user(7));
+		$this->assertSame(1, $calls['get_results']);
+	}
+
+	/**
+	 * Membership order first, then each chain's campaigns by start date, each
+	 * campaign once, and no row carries the junction column it was found by.
+	 */
+	public function test_get_active_for_user_keeps_the_per_membership_order_and_dedupes(): void {
+		$root  = (object) array('id' => 1, 'name' => 'Root', 'parent_id' => null, 'status' => 'active');
+		$a     = (object) array('id' => 2, 'name' => 'A', 'parent_id' => 1, 'status' => 'active');
+		$b     = (object) array('id' => 3, 'name' => 'B', 'parent_id' => 1, 'status' => 'active');
+		$c_root = (object) array('id' => 50, 'status' => 'active', 'start_date' => '2026-03-01');
+		$c_b    = (object) array('id' => 60, 'status' => 'active', 'start_date' => '2026-01-01');
+		$c_a    = (object) array('id' => 70, 'status' => 'active', 'start_date' => '2026-02-01');
+		$calls  = array();
+		$this->wire_campaigns(
+			array(1 => $root, 2 => $a, 3 => $b),
+			array(2, 3),
+			array(array($c_root, 1), array($c_b, 3), array($c_a, 2), array($c_root, 3)),
+			$calls
+		);
+
+		$result = ReregistrationRepository::get_active_for_user(7);
+
+		// A's chain (A, Root) by start date, then B's new one.
+		$this->assertSame(array(70, 50, 60), array_map(static fn($r) => (int) $r->id, $result));
+		foreach ($result as $row) {
+			$this->assertObjectNotHasProperty('ffc_via_audience', $row);
+		}
+	}
+
+	/**
+	 * The app home's read (#3129): eight memberships cost one memberships
+	 * read, one ancestry read per level above the members (the memberships
+	 * read caches the leaves) and one campaign read, where it was a campaign
+	 * read per membership.
+	 */
+	public function test_get_active_for_user_reads_a_fixed_number_of_times_whatever_the_memberships(): void {
+		$audiences = array(1 => (object) array('id' => 1, 'name' => 'Root', 'parent_id' => null, 'status' => 'active'));
+		$members   = array();
+		foreach (array(10, 20) as $mid) {
+			$audiences[$mid] = (object) array('id' => $mid, 'name' => 'Mid', 'parent_id' => 1, 'status' => 'active');
+			for ($leaf = 1; $leaf <= 4; $leaf++) {
+				$audiences[$mid + $leaf] = (object) array('id' => $mid + $leaf, 'name' => 'Leaf', 'parent_id' => $mid, 'status' => 'active');
+				$members[]               = $mid + $leaf;
+			}
+		}
+		$campaign = (object) array('id' => 9, 'status' => 'active', 'start_date' => '2026-01-01');
+		$calls    = array();
+		$this->wire_campaigns($audiences, $members, array(array($campaign, 1)), $calls);
+
+		$result = ReregistrationRepository::get_active_for_user(7);
+
+		$this->assertCount(1, $result);
+		$this->assertSame(array('get_results' => 4, 'get_row' => 0), $calls);
+	}
 }

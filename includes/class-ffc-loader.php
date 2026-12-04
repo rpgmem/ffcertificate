@@ -88,6 +88,23 @@ class Loader {
 	protected $audience_loader;
 
 	/**
+	 * Options read on every request that are not autoloaded, or do not exist
+	 * until something writes them (#3129). Read together at `plugins_loaded`,
+	 * one query instead of one each: WordPress keeps an option's absence for
+	 * the request only, so an absent option cost a query on every request.
+	 * The presence keys stay out: they are key material, and only the app's
+	 * home reads them.
+	 *
+	 * @var list<string>
+	 */
+	private const PRIMED_OPTIONS = array(
+		\FreeFormCertificate\UserDashboard\RoleRegistrar::OVERRIDES_OPTION,
+		'ffc_user_access_settings',
+		\FreeFormCertificate\Frontend\EventSignUpPage::OPTION,
+		\FreeFormCertificate\Reregistration\CustomFieldAnswerMerge::MAP_OPTION,
+	);
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -115,6 +132,8 @@ class Loader {
 	 * Initialize plugin.
 	 */
 	public function init_plugin(): void {
+		wp_prime_option_caches( self::PRIMED_OPTIONS );
+
 		// Core schema an in-place update never received from activate(): the
 		// submissions table, its UNIQUE auth_code, composite indexes and the
 		// user foreign keys (#2343). Once per FFC_VERSION.

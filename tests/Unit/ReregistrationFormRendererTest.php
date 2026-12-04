@@ -189,7 +189,8 @@ class ReregistrationFormRendererTest extends TestCase {
 				if ( str_contains( (string) $sql, 'INNER JOIN wp_ffc_reregistrations r' ) && str_contains( (string) $sql, "AND s.status = approved" ) ) {
 					return $this->import_source;
 				}
-				if ( 'SELECT * FROM wp_ffc_user_profiles WHERE user_id = 10' === $sql && null !== $this->profile_row ) {
+				if ( str_starts_with( (string) $sql, 'SELECT * FROM wp_ffc_user_profiles WHERE user_id = ' ) ) {
+					// No row reads as no profile, as a missing table does (#3129).
 					return $this->profile_row;
 				}
 				$this->fail( 'Unexpected get_row: ' . $sql );
@@ -199,9 +200,6 @@ class ReregistrationFormRendererTest extends TestCase {
 		$wpdb->shouldReceive( 'get_var' )->andReturnUsing(
 			function ( $sql ) {
 				$this->queries[] = (string) $sql;
-				if ( 'SHOW TABLES LIKE wp_ffc_user_profiles' === $sql ) {
-					return null !== $this->profile_row ? 'wp_ffc_user_profiles' : null;
-				}
 				$this->fail( 'Unexpected get_var: ' . $sql );
 			}
 		);
@@ -923,10 +921,7 @@ class ReregistrationFormRendererTest extends TestCase {
 		// The profile was read once, for user 10, over exactly the mapped keys:
 		// `phone` from the profile row, the other two from the extended meta.
 		$this->assertSame(
-			array(
-				'SHOW TABLES LIKE wp_ffc_user_profiles',
-				'SELECT * FROM wp_ffc_user_profiles WHERE user_id = 10',
-			),
+			array( 'SELECT * FROM wp_ffc_user_profiles WHERE user_id = 10' ),
 			$this->queries
 		);
 		$this->assertSame( array( array( 10, 'ffc_user_cpf' ), array( 10, 'ffc_user_empty_key' ) ), $meta_reads );

@@ -135,7 +135,12 @@ class UserProfileRestController {
 			// User existence + wp_users ↔ ffc_user_profiles merge are now
 			// owned by UserService (#322). Returns null when the user
 			// doesn't resolve so the 404 path stays one-shot.
-			$full_profile = \FreeFormCertificate\Services\UserService::get_full_profile( $user_id );
+			// The profile row is read once and handed to every reader below
+			// (#3136): it holds personal data, so it is never cached.
+			$ffc_profile  = class_exists( '\FreeFormCertificate\UserDashboard\UserManager' )
+				? \FreeFormCertificate\UserDashboard\UserManager::get_profile( $user_id )
+				: null;
+			$full_profile = \FreeFormCertificate\Services\UserService::get_full_profile( $user_id, $ffc_profile );
 			if ( null === $full_profile ) {
 				return new \WP_Error(
 					'user_not_found',
@@ -150,8 +155,13 @@ class UserProfileRestController {
 				'rfs'  => array(),
 			);
 			if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-				$cpfs_masked = \FreeFormCertificate\UserDashboard\UserManager::get_user_cpfs_masked( $user_id );
-				$identifiers = \FreeFormCertificate\UserDashboard\UserManager::get_user_identifiers_masked( $user_id );
+				// Both shapes from one read and one decryption per value (#3136).
+				$masked      = \FreeFormCertificate\Services\UserIdentifiersQueryService::get_masked_identifiers_for_user( $user_id );
+				$cpfs_masked = $masked['all'];
+				$identifiers = array(
+					'cpfs' => $masked['cpfs'],
+					'rfs'  => $masked['rfs'],
+				);
 			}
 
 			$emails = array();
@@ -208,6 +218,8 @@ class UserProfileRestController {
 			$birth_display = \FreeFormCertificate\Core\DocumentFormatter::mask_birth_date( $birth_date );
 			$birth_date    = '';
 			$can_reveal    = \FreeFormCertificate\Core\PiiAccessPolicy::TIER_MASKED !== \FreeFormCertificate\Core\PiiAccessPolicy::resolve_on_screen( self::PII_CAP, $user_id );
+			// The read view and the edit form from one read (#3133).
+			$custom_fields = \FreeFormCertificate\Reregistration\ProfileCustomFields::view( $user_id, $ffc_profile );
 
 			return rest_ensure_response(
 				array(
@@ -234,8 +246,8 @@ class UserProfileRestController {
 					// The custom fields of the user's audiences (#2850): the
 					// read view as data, the edit form as HTML drawn by the
 					// reregistration form's own renderer.
-					'audience_fields'    => \FreeFormCertificate\Reregistration\ProfileCustomFields::sections( $user_id ),
-					'audience_form'      => \FreeFormCertificate\Reregistration\ProfileCustomFields::form_html( $user_id ),
+					'audience_fields'    => $custom_fields['sections'],
+					'audience_form'      => $custom_fields['form'],
 				)
 			);
 

@@ -372,6 +372,27 @@ class UserAudienceRestControllerTest extends TestCase {
 			usort( $rows, static fn( $a, $b ) => strcmp( $a['name'], $b['name'] ) );
 			return $rows;
 		}
+		if ( false !== strpos( $sql, 'SELECT * FROM %i WHERE id IN (' ) && 'wp_ffc_audiences' === $bound[1] ) {
+			// AudienceReader::prime(): one level of the shown roots' ancestry (#3133).
+			$rows = array();
+			foreach ( array_slice( $bound, 2 ) as $id ) {
+				if ( isset( $this->audiences[ (int) $id ] ) ) {
+					$rows[] = (object) $this->audiences[ (int) $id ];
+				}
+			}
+			return $rows;
+		}
+		if ( false !== strpos( $sql, 'SELECT * FROM %i WHERE parent_id IN (' ) && 'wp_ffc_audiences' === $bound[1] ) {
+			// AudienceReader's level-at-a-time walk (#3133).
+			$parents = array_map( 'intval', array_slice( $bound, 2 ) );
+			$rows    = array();
+			foreach ( $this->audiences as $audience ) {
+				if ( in_array( $audience['parent_id'], $parents, true ) ) {
+					$rows[] = (object) $audience;
+				}
+			}
+			return $rows;
+		}
 		if ( false !== strpos( $sql, 'SELECT * FROM %i WHERE parent_id = %d' ) && 'wp_ffc_audiences' === $bound[1] ) {
 			// AudienceReader::get_children().
 			$rows = array();
@@ -1044,6 +1065,58 @@ class UserAudienceRestControllerTest extends TestCase {
 		$this->assertTrue( $solo['joinable'] );
 		$this->assertTrue( $solo['is_member'] );
 		$this->assertArrayNotHasKey( 'children', $solo );
+	}
+
+	/**
+	 * The joinable-groups read costs a fixed number of queries per tree level,
+	 * whatever the number of trees and audiences on each level (#3133).
+	 */
+	public function test_get_joinable_groups_reads_a_fixed_number_of_queries_whatever_the_width(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		Functions\when( 'current_user_can' )->justReturn( false );
+
+		// The request's object cache, as WordPress keeps it without a
+		// persistent backend: what AudienceReader primes is read back.
+		$cache = array();
+		Functions\when( 'wp_cache_get' )->alias(
+			static function ( $key, $group = '' ) use ( &$cache ) {
+				return $cache[ $group . ':' . $key ] ?? false;
+			}
+		);
+		Functions\when( 'wp_cache_set' )->alias(
+			static function ( $key, $value, $group = '' ) use ( &$cache ) {
+				$cache[ $group . ':' . $key ] = $value;
+				return true;
+			}
+		);
+
+		$counts = array();
+		foreach ( array( 100 => 1, 200 => 4 ) as $base => $width ) {
+			$this->audiences   = array();
+			$this->memberships = array();
+			$this->prepared    = array();
+			$id                = $base;
+			for ( $r = 0; $r < $width; $r++ ) {
+				$root = ++$id;
+				// A tree that must keep the user also reads what "Leave all groups" keeps.
+				$this->audience( $root, 'Root ' . $root, null, false, array( 'require_membership' => 1 ) );
+				for ( $c = 0; $c < $width; $c++ ) {
+					$child = ++$id;
+					$this->audience( $child, 'Group ' . $child, $root, true );
+					$this->audience( ++$id, 'Team ' . $id, $child, true );
+					$this->member( $id, 5 );
+				}
+			}
+
+			$result = ( new UserAudienceRestController( 'ffc/v1' ) )->get_joinable_groups( $this->make_request() );
+
+			$this->assertIsArray( $result );
+			$this->assertCount( $width, $result['parents'] );
+			$this->assertSame( $width * $width, $result['joined_count'] );
+			$counts[ $width ] = count( $this->prepared );
+		}
+
+		$this->assertSame( $counts[1], $counts[4], 'The query count grew with the number of audiences.' );
 	}
 
 	public function test_get_joinable_groups_node_can_be_both_button_and_parent(): void {

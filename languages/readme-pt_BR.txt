@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.1.1 =
-A lista pública do edital pede aos mecanismos de busca que não indexem suas visões filtradas e paginadas, e os links das páginas levam nofollow, para que os robôs não carreguem cada página da lista.
+= 7.1.2 =
+As telas do Free Form Certificate no Site PWA e o painel do usuário fazem menos consultas ao banco por página, e a lista de Agendamentos mantém o e-mail mascarado numa linha.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 

@@ -245,6 +245,35 @@ class DashboardShortcodeTest extends TestCase {
 				if ( false !== strpos( $text, 'INNER JOIN %i m ON a.id = m.audience_id' ) ) {
 					return $this->user_audiences;
 				}
+				if ( false !== strpos( $text, 'WHERE id IN (' ) && 'wp_ffc_audiences' === ( $bound[1] ?? null ) ) {
+					// AudienceReader::prime() (#3129): the memberships are roots here.
+					$ids = array_map( 'intval', array_slice( $bound, 2 ) );
+					return array_values( array_filter( $this->user_audiences, static fn( $a ) => in_array( (int) $a->id, $ids, true ) ) );
+				}
+				if ( false !== strpos( $text, 'AS ffc_via_audience' ) ) {
+					// ReregistrationRepository::get_active_for_user() (#3129): every
+					// campaign reached through the first membership.
+					return array_map(
+						static function ( $campaign ) use ( $bound ) {
+							$row                   = clone $campaign;
+							$row->ffc_via_audience = (int) $bound[3];
+							return $row;
+						},
+						$this->active_campaigns
+					);
+				}
+				if ( false !== strpos( $text, 'AND reregistration_id IN (' ) ) {
+					// ReregistrationSubmissionReader::get_by_reregistrations_and_user() (#3129).
+					$rows = array();
+					foreach ( array_map( 'intval', array_slice( $bound, 3 ) ) as $id ) {
+						if ( isset( $this->submissions_by_campaign[ $id ] ) ) {
+							$row                    = clone $this->submissions_by_campaign[ $id ];
+							$row->reregistration_id = $id;
+							$rows[]                 = $row;
+						}
+					}
+					return $rows;
+				}
 				if ( false !== strpos( $text, 'JOIN %i ra ON r.id = ra.reregistration_id' ) ) {
 					return $this->active_campaigns;
 				}
@@ -721,6 +750,8 @@ class DashboardShortcodeTest extends TestCase {
 		// Reregistration form panel present when reregistrations tab visible.
 		$this->assertStringContainsString( 'ffc-rereg-form-panel', $output );
 		$this->assertSame( 1, $this->preparedWith( 'SELECT s.*, r.title AS reregistration_title' )[0][3] ?? null, 'The tab gate reads the current user\'s submissions.' );
+		// The tabs are worked out once, for the assets and the markup (#3129).
+		$this->assertCount( 1, $this->preparedWith( 'SELECT s.*, r.title AS reregistration_title' ), 'The tab gate reads the submissions once a request.' );
 	}
 
 	/**

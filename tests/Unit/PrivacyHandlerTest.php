@@ -74,6 +74,8 @@ class PrivacyHandlerTest extends TestCase {
 		$this->wpdb->shouldReceive('get_results')->andReturn(array())->byDefault();
 		$this->wpdb->shouldReceive('get_col')->andReturn(array())->byDefault();
 		$this->wpdb->shouldReceive('get_var')->andReturn(null)->byDefault();
+		// No profile row unless a test supplies one: the profile read runs without a table probe (#3129).
+		$this->wpdb->shouldReceive('get_row')->andReturn(null)->byDefault();
 		$this->wpdb->shouldReceive('delete')->andReturn(0)->byDefault();
 		Functions\when('is_email')->alias(static fn ($v) => false !== strpos((string) $v, '@') ? $v : false);
 		$this->wpdb->shouldReceive('esc_like')->andReturnUsing(static fn ($v) => addcslashes((string) $v, '_%\\'))->byDefault();

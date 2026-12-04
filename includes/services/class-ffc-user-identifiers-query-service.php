@@ -43,42 +43,7 @@ final class UserIdentifiersQueryService {
 	 * @return array<int, string>
 	 */
 	public static function get_cpfs_masked_for_user( int $user_id ): array {
-		$rows = self::fetch_encrypted_cpf_rf_rows( $user_id );
-
-		$out = array();
-		foreach ( $rows as $row ) {
-			try {
-				$masked = '';
-				if ( ! empty( $row['cpf_encrypted'] ) ) {
-					$plain = \FreeFormCertificate\Core\Encryption::decrypt( $row['cpf_encrypted'] );
-					if ( ! empty( $plain ) ) {
-						$masked = \FreeFormCertificate\Core\DocumentFormatter::mask_cpf( $plain );
-					}
-				} elseif ( ! empty( $row['rf_encrypted'] ) ) {
-					// An RF takes its own shape (#2342): the CPF mask on seven digits is no shape at all.
-					$plain = \FreeFormCertificate\Core\Encryption::decrypt( $row['rf_encrypted'] );
-					if ( ! empty( $plain ) ) {
-						$masked = \FreeFormCertificate\Core\DocumentFormatter::mask_rf( $plain );
-					}
-				}
-
-				if ( '' !== $masked && ! in_array( $masked, $out, true ) ) {
-					$out[] = $masked;
-				}
-			} catch ( \Exception $e ) {
-				if ( class_exists( '\FreeFormCertificate\Core\Debug' ) ) {
-					\FreeFormCertificate\Core\Debug::log_user_manager(
-						'Failed to decrypt CPF/RF',
-						array(
-							'user_id' => $user_id,
-							'error'   => $e->getMessage(),
-						)
-					);
-				}
-				continue;
-			}
-		}
-		return $out;
+		return self::get_masked_identifiers_for_user( $user_id )['all'];
 	}
 
 	/**
@@ -133,39 +98,75 @@ final class UserIdentifiersQueryService {
 	 * @return array{cpfs: array<int, string>, rfs: array<int, string>}
 	 */
 	public static function get_typed_identifiers_for_user( int $user_id ): array {
-		$rows = self::fetch_encrypted_cpf_rf_rows( $user_id );
+		$masked = self::get_masked_identifiers_for_user( $user_id );
+		return array(
+			'cpfs' => $masked['cpfs'],
+			'rfs'  => $masked['rfs'],
+		);
+	}
 
-		$cpfs = array();
-		$rfs  = array();
+	/**
+	 * Both shapes of the user's masked identifiers from one read (#3136):
+	 * `all` is {@see self::get_cpfs_masked_for_user()}'s flat list, in row
+	 * order, and `cpfs` / `rfs` are
+	 * {@see self::get_typed_identifiers_for_user()}'s buckets. The rows are
+	 * read and each value decrypted once, for a caller that shows both;
+	 * nothing is cached, because the values are personal data.
+	 *
+	 * @param int $user_id WordPress user ID.
+	 * @return array{all: list<string>, cpfs: list<string>, rfs: list<string>}
+	 */
+	public static function get_masked_identifiers_for_user( int $user_id ): array {
+		$out = array(
+			'all'  => array(),
+			'cpfs' => array(),
+			'rfs'  => array(),
+		);
 
-		foreach ( $rows as $row ) {
+		foreach ( self::fetch_encrypted_cpf_rf_rows( $user_id ) as $row ) {
 			try {
+				// The CPF takes precedence when both columns are populated.
+				$masked = '';
+				$bucket = '';
 				if ( ! empty( $row['cpf_encrypted'] ) ) {
 					$plain = \FreeFormCertificate\Core\Encryption::decrypt( $row['cpf_encrypted'] );
 					if ( ! empty( $plain ) ) {
 						$masked = \FreeFormCertificate\Core\DocumentFormatter::mask_cpf( $plain );
-						if ( ! empty( $masked ) && ! in_array( $masked, $cpfs, true ) ) {
-							$cpfs[] = $masked;
-						}
+						$bucket = 'cpfs';
 					}
 				} elseif ( ! empty( $row['rf_encrypted'] ) ) {
+					// An RF takes its own shape (#2342): the CPF mask on seven digits is no shape at all.
 					$plain = \FreeFormCertificate\Core\Encryption::decrypt( $row['rf_encrypted'] );
 					if ( ! empty( $plain ) ) {
 						$masked = \FreeFormCertificate\Core\DocumentFormatter::mask_rf( $plain );
-						if ( ! empty( $masked ) && ! in_array( $masked, $rfs, true ) ) {
-							$rfs[] = $masked;
-						}
+						$bucket = 'rfs';
 					}
 				}
+
+				if ( '' === $masked ) {
+					continue;
+				}
+				if ( ! in_array( $masked, $out['all'], true ) ) {
+					$out['all'][] = $masked;
+				}
+				if ( ! in_array( $masked, $out[ $bucket ], true ) ) {
+					$out[ $bucket ][] = $masked;
+				}
 			} catch ( \Exception $e ) {
+				if ( class_exists( '\FreeFormCertificate\Core\Debug' ) ) {
+					\FreeFormCertificate\Core\Debug::log_user_manager(
+						'Failed to decrypt CPF/RF',
+						array(
+							'user_id' => $user_id,
+							'error'   => $e->getMessage(),
+						)
+					);
+				}
 				continue;
 			}
 		}
 
-		return array(
-			'cpfs' => $cpfs,
-			'rfs'  => $rfs,
-		);
+		return $out;
 	}
 
 	/**
