@@ -38,10 +38,11 @@ class UserService {
 	/**
 	 * Get full user profile (WP data + FFC profile + capabilities)
 	 *
-	 * @param int $user_id WordPress user ID.
+	 * @param int                       $user_id     WordPress user ID.
+	 * @param array<string, mixed>|null $ffc_profile The row `UserManager::get_profile()` returned, when the caller already read it (#3136); null reads it.
 	 * @return array<string, mixed>|null Profile data or null if user not found
 	 */
-	public static function get_full_profile( int $user_id ): ?array {
+	public static function get_full_profile( int $user_id, ?array $ffc_profile = null ): ?array {
 		$user = get_userdata( $user_id );
 		if ( ! $user ) {
 			return null;
@@ -57,7 +58,7 @@ class UserService {
 
 		// Merge FFC profile data.
 		if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
-			$ffc_profile             = \FreeFormCertificate\UserDashboard\UserManager::get_profile( $user_id );
+			$ffc_profile             = $ffc_profile ?? \FreeFormCertificate\UserDashboard\UserManager::get_profile( $user_id );
 			$profile['phone']        = $ffc_profile['phone'] ?? '';
 			$profile['department']   = $ffc_profile['department'] ?? '';
 			$profile['organization'] = $ffc_profile['organization'] ?? '';
@@ -79,7 +80,7 @@ class UserService {
 			// The canonical birth date (#1538), decrypted, in ISO `Y-m-d`,
 			// or '' when none is stored. Read here so the dashboard and the
 			// LGPD export share one read instead of each decrypting it.
-			$extended              = \FreeFormCertificate\UserDashboard\UserManager::get_extended_profile( $user_id, array( 'birth_date' ) );
+			$extended              = \FreeFormCertificate\UserDashboard\UserManager::get_extended_profile( $user_id, array( 'birth_date' ), array(), $ffc_profile );
 			$stored                = $extended['birth_date'] ?? '';
 			$profile['birth_date'] = is_string( $stored ) ? (string) \FreeFormCertificate\Core\BirthDate::normalize( $stored ) : '';
 		}

@@ -555,6 +555,40 @@ class UserProfileRestControllerTest extends TestCase {
 		$this->assertSame( array(), $result['audience_groups'], 'No audience table: no groups.' );
 	}
 
+	/**
+	 * One request reads the profile row once and the identifiers once, and
+	 * still answers both identifier shapes (#3136).
+	 */
+	public function test_get_user_profile_reads_the_profile_row_and_the_identifiers_once(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		Functions\when( 'current_user_can' )->justReturn( false );
+		$user = $this->make_user( 5 );
+		Functions\when( 'get_user_by' )->justReturn( $user );
+		Functions\when( 'get_userdata' )->justReturn( $user );
+		$this->identifier_rows = array(
+			$this->identifier_row( Identifiers::CPF_A, null ),
+			$this->identifier_row( null, Identifiers::RF_A ),
+		);
+
+		$result = ( new UserProfileRestController( 'ffc/v1' ) )->get_user_profile( $this->make_request() );
+
+		$this->assertIsArray( $result );
+		$profile_reads = array_filter(
+			$this->prepared,
+			static fn( array $statement ): bool => 'SELECT * FROM %i WHERE user_id = %d' === $statement[0] && 'wp_ffc_user_profiles' === $statement[1][0]
+		);
+		$this->assertCount( 1, $profile_reads, 'The profile row is read once.' );
+		$this->assertSame( array( 5 ), $this->identifier_reads(), 'The identifiers are read once.' );
+		$this->assertSame( array( \FreeFormCertificate\Core\DocumentFormatter::mask_cpf( Identifiers::CPF_A ), \FreeFormCertificate\Core\DocumentFormatter::mask_rf( Identifiers::RF_A ) ), $result['cpfs_masked'] );
+		$this->assertSame(
+			array(
+				'cpfs' => array( \FreeFormCertificate\Core\DocumentFormatter::mask_cpf( Identifiers::CPF_A ) ),
+				'rfs'  => array( \FreeFormCertificate\Core\DocumentFormatter::mask_rf( Identifiers::RF_A ) ),
+			),
+			$result['identifiers']
+		);
+	}
+
 	// ------------------------------------------------------------------
 	// View as user (#1863)
 	// ------------------------------------------------------------------
