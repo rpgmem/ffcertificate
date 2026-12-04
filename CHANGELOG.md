@@ -7,6 +7,8 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [7.1.3] (2026-12-04)
+
 ### Changed
 
 - **An admin request with nothing to migrate no longer writes to the database** (#3145). The capability migrations record that they ran for this version and return on one autoloaded read, without taking their lock; the form-save warnings are read on the form screen only.
