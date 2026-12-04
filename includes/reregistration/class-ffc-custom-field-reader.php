@@ -477,41 +477,69 @@ class CustomFieldReader {
 	 * @return list<CustomFieldRow> Fields grouped conceptually, with source_audience_* properties.
 	 */
 	public static function get_all_for_user( int $user_id, bool $active_only = true ): array {
-		$audiences = AudienceReader::get_user_audiences( $user_id );
-		if ( empty( $audiences ) ) {
+		$all_fields = array();
+		$seen_ids   = array();
+		foreach ( self::get_for_user_by_audience( $user_id, $active_only ) as $fields ) {
+			foreach ( $fields as $field ) {
+				// Avoid duplicates when user belongs to sibling audiences sharing a parent.
+				if ( ! isset( $seen_ids[ (int) $field->id ] ) ) {
+					$seen_ids[ (int) $field->id ] = true;
+					$all_fields[]                 = $field;
+				}
+			}
+		}
+		return $all_fields;
+	}
+
+	/**
+	 * Each of a user's audiences with the fields it asks, in the order
+	 * {@see AudienceReader::get_user_audiences()} returns the audiences.
+	 *
+	 * @param int  $user_id     User ID.
+	 * @param bool $active_only Only return active fields.
+	 * @return array<int, list<CustomFieldRow>> Audience id => its fields.
+	 */
+	public static function get_for_user_by_audience( int $user_id, bool $active_only = true ): array {
+		$ids = array_map(
+			static fn( object $audience ): int => (int) $audience->id,
+			AudienceReader::get_user_audiences( $user_id )
+		);
+		return self::get_by_audiences_with_parents( $ids, $active_only );
+	}
+
+	/**
+	 * {@see self::get_by_audience_with_parents()} for several audiences,
+	 * read in a few queries whatever their number (#3129, #3133): the
+	 * audiences' ancestry one level at a time, then every level's fields in
+	 * one query.
+	 *
+	 * @param array<int> $audience_ids Audience ids, in the order wanted.
+	 * @phpstan-param list<int> $audience_ids
+	 * @param bool       $active_only  Only return active fields.
+	 * @return array<int, list<CustomFieldRow>> Audience id => its fields.
+	 */
+	public static function get_by_audiences_with_parents( array $audience_ids, bool $active_only = true ): array {
+		if ( empty( $audience_ids ) ) {
 			return array();
 		}
 
-		// Every audience and its ancestors, then every level's fields, in a
-		// few queries instead of a few per membership (#3129): the walk below
-		// reads them from the cache and the preload.
-		$ids = array_map( static fn( object $audience ): int => (int) $audience->id, $audiences );
-		AudienceReader::prime_ancestry( $ids );
+		AudienceReader::prime_ancestry( $audience_ids );
 		$levels = array( 0 );
-		foreach ( $ids as $id ) {
-			$levels = array_merge( $levels, AudienceReader::get_ancestor_ids( $id ) );
+		foreach ( $audience_ids as $id ) {
+			$levels = array_merge( $levels, AudienceReader::get_ancestor_ids( (int) $id ) );
 		}
 		self::$preloaded = array( (int) $active_only => self::by_audiences( $levels, $active_only ) );
 
-		$all_fields = array();
-		$seen_ids   = array();
-
+		$by_audience = array();
 		try {
-			foreach ( $audiences as $audience ) {
-				$fields = self::get_by_audience_with_parents( (int) $audience->id, $active_only );
-				foreach ( $fields as $field ) {
-					// Avoid duplicates when user belongs to sibling audiences sharing a parent.
-					if ( ! isset( $seen_ids[ (int) $field->id ] ) ) {
-						$seen_ids[ (int) $field->id ] = true;
-						$all_fields[]                 = $field;
-					}
-				}
+			foreach ( $audience_ids as $id ) {
+				$by_audience[ (int) $id ] = self::get_by_audience_with_parents( (int) $id, $active_only );
 			}
 		} finally {
 			self::$preloaded = null;
 		}
 
-		return $all_fields;
+		return $by_audience;
 	}
 
 	/**

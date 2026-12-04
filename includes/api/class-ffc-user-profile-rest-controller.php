@@ -208,6 +208,8 @@ class UserProfileRestController {
 			$birth_display = \FreeFormCertificate\Core\DocumentFormatter::mask_birth_date( $birth_date );
 			$birth_date    = '';
 			$can_reveal    = \FreeFormCertificate\Core\PiiAccessPolicy::TIER_MASKED !== \FreeFormCertificate\Core\PiiAccessPolicy::resolve_on_screen( self::PII_CAP, $user_id );
+			// The read view and the edit form from one read (#3133).
+			$custom_fields = \FreeFormCertificate\Reregistration\ProfileCustomFields::view( $user_id );
 
 			return rest_ensure_response(
 				array(
@@ -234,8 +236,8 @@ class UserProfileRestController {
 					// The custom fields of the user's audiences (#2850): the
 					// read view as data, the edit form as HTML drawn by the
 					// reregistration form's own renderer.
-					'audience_fields'    => \FreeFormCertificate\Reregistration\ProfileCustomFields::sections( $user_id ),
-					'audience_form'      => \FreeFormCertificate\Reregistration\ProfileCustomFields::form_html( $user_id ),
+					'audience_fields'    => $custom_fields['sections'],
+					'audience_form'      => $custom_fields['form'],
 				)
 			);
 

@@ -1056,6 +1056,104 @@ class AudienceReader {
 	}
 
 	/**
+	 * The descendant ids of several audiences, by audience, each list in
+	 * {@see self::get_descendant_ids()}'s order (#3133).
+	 *
+	 * @param array<int> $audience_ids Audience ids.
+	 * @phpstan-param list<int> $audience_ids
+	 * @return array<int, list<int>> Audience id => its descendant ids.
+	 */
+	public static function get_descendant_ids_of( array $audience_ids ): array {
+		return array_map(
+			static fn( array $rows ): array => array_column( $rows, 'id' ),
+			self::descendant_rows_of( $audience_ids )
+		);
+	}
+
+	/**
+	 * The descendant rows of several audiences, breadth-first, each once
+	 * per audience, in one query per level whatever their number (#3133).
+	 * A level's children are walked in the order a per-parent read gave
+	 * them, each parent's children by name; a visited set per audience
+	 * stops a stored cycle (#2243).
+	 *
+	 * @param array<int> $audience_ids Audience ids.
+	 * @phpstan-param list<int> $audience_ids
+	 * @return array<int, list<array{id: int, depth: int, allow_self_join: int}>> Audience id => its descendants.
+	 */
+	private static function descendant_rows_of( array $audience_ids ): array {
+		$rows     = array();
+		$visited  = array();
+		$frontier = array();
+		foreach ( $audience_ids as $root ) {
+			$root                      = (int) $root;
+			$rows[ $root ]             = array();
+			$visited[ $root ][ $root ] = true;
+			$frontier[]                = array( $root, $root );
+		}
+		$depth = 0;
+		while ( array() !== $frontier ) {
+			++$depth;
+			$children = self::children_of( array_values( array_unique( array_column( $frontier, 1 ) ) ) );
+			$next     = array();
+			foreach ( $frontier as list( $root, $parent_id ) ) {
+				foreach ( $children[ $parent_id ] ?? array() as $child ) {
+					$child_id = (int) $child->id;
+					if ( isset( $visited[ $root ][ $child_id ] ) ) {
+						continue;
+					}
+					$visited[ $root ][ $child_id ] = true;
+					$rows[ $root ][]               = array(
+						'id'              => $child_id,
+						'depth'           => $depth,
+						'allow_self_join' => empty( $child->allow_self_join ) ? 0 : 1,
+					);
+					$next[]                        = array( $root, $child_id );
+				}
+			}
+			$frontier = $next;
+		}
+		return $rows;
+	}
+
+	/**
+	 * The children of several audiences in one query, by parent, each
+	 * parent's in {@see self::get_children()}'s order (by name).
+	 *
+	 * @param array<int> $parent_ids Parent audience ids.
+	 * @phpstan-param list<int> $parent_ids
+	 * @return array<int, list<AudienceRow>> Parent id => its children.
+	 */
+	private static function children_of( array $parent_ids ): array {
+		$wpdb         = self::db();
+		$placeholders = implode( ',', array_fill( 0, count( $parent_ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- {$placeholders} is %d repeated to match count( $parent_ids ); the table goes through %i and the ids arrive as one array.
+		$sql = $wpdb->prepare(
+			"SELECT * FROM %i WHERE parent_id IN ({$placeholders}) ORDER BY name ASC",
+			array_merge( array( self::get_table_name() ), $parent_ids )
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+		if ( ! is_string( $sql ) ) {
+			return array();
+		}
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above; the sniff cannot follow a prepared string across an assignment.
+		$rows = $wpdb->get_results( $sql );
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+		/**
+		 * Cast wpdb result to typed shape.
+		 *
+		 * @var list<AudienceRow> $rows
+		 */
+		$rows = is_array( $rows ) ? $rows : array();
+
+		$by_parent = array();
+		foreach ( $rows as $row ) {
+			$by_parent[ (int) $row->parent_id ][] = $row;
+		}
+		return $by_parent;
+	}
+
+	/**
 	 * How many levels sit above an audience: 0 for a top-level one.
 	 *
 	 * @param int $audience_id Audience ID.
