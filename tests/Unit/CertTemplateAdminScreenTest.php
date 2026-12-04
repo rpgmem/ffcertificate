@@ -44,6 +44,12 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'wp_nonce_url' )->alias( static fn( $url ) => $url );
 		// render_edit_metabox marks a default's textarea readonly (#865 #11).
 		Functions\when( 'wp_readonly' )->justReturn( null );
+		// CertificateFonts caches the installed families and calls
+		// post_type_exists() only once get_posts exists, which an earlier
+		// test may have left defined: every test here reads a site with no
+		// families, whatever ran before (#3070, #3143).
+		Functions\when( 'post_type_exists' )->justReturn( false );
+		\FreeFormCertificate\Core\CertificateFonts::reset();
 	}
 
 	protected function tearDown(): void {
@@ -329,10 +335,8 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'wp_nonce_field' )->justReturn( '' );
 		Functions\when( 'wp_kses_post' )->returnArg();
 		Functions\when( '_n' )->alias( static fn( $single, $plural, $number ) => 1 === $number ? $single : $plural );
-		Functions\when( 'post_type_exists' )->justReturn( false );
 		Functions\when( 'current_user_can' )->justReturn( false );
 		Functions\when( 'wp_is_block_theme' )->justReturn( false );
-		\FreeFormCertificate\Core\CertificateFonts::reset();
 		Functions\when( 'get_post_meta' )->justReturn( '<p style="font-family: Lobster, Georgia, serif">Body</p>' );
 
 		$html = $this->capture(
@@ -865,10 +869,6 @@ class CertTemplateAdminScreenTest extends TestCase {
 			}
 		);
 		Functions\when( 'get_option' )->justReturn( array( 'dark_mode' => 'on' ) );
-		// CertificateFonts::installed() calls post_type_exists() once
-		// get_posts exists, which an earlier test may have left defined, so
-		// the branch is chosen here rather than inherited (#3070).
-		Functions\when( 'post_type_exists' )->justReturn( false );
 
 		// Wrong hook → never reaches the screen check, no enqueue.
 		( new CertTemplatePreview() )->enqueue_preview_assets( 'post.php' );
@@ -1608,7 +1608,6 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'get_post' )->justReturn( $this->pool_post( 5 ) );
 		Functions\when( 'absint' )->alias( static fn( $v ) => abs( (int) $v ) );
 		Functions\when( 'get_post_meta' )->justReturn( '#fafafa' );
-		Functions\when( 'post_type_exists' )->justReturn( false );
 		Functions\when( 'wp_send_json_success' )->alias(
 			static function ( $data ) use ( &$reply ) {
 				$reply = array(
@@ -1767,7 +1766,6 @@ class CertTemplateAdminScreenTest extends TestCase {
 
 	public function test_the_properties_panel_has_one_set_of_controls_per_type_and_posts_nothing(): void {
 		Functions\when( 'esc_html_e' )->alias( static fn( $t ) => print( $t ) );
-		Functions\when( 'post_type_exists' )->justReturn( false );
 
 		$html = $this->capture( fn() => ( new CertTemplateEditor() )->render_properties_metabox() );
 
@@ -1790,7 +1788,6 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'sanitize_key' )->returnArg();
 		Functions\when( 'wp_unslash' )->returnArg();
 		Functions\when( 'get_post_meta' )->justReturn( '' );
-		Functions\when( 'post_type_exists' )->justReturn( false );
 		$_GET['ffc_converted'] = '1';
 
 		$html = $this->capture( fn() => ( new CertTemplateEditor() )->render_edit_metabox( $this->pool_post( 5 ) ) );
@@ -1903,7 +1900,6 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'wp_kses_post' )->returnArg();
 		Functions\when( 'sanitize_key' )->returnArg();
 		Functions\when( 'wp_unslash' )->returnArg();
-		Functions\when( 'post_type_exists' )->justReturn( false );
 
 		$actions = ( new CertTemplateAdminScreen() )->row_actions( array(), $this->pool_post( 5 ) );
 		$this->assertStringContainsString( 'action=ffc_visual_copy_cert_template&post=5', $actions['ffc_visual_copy'] );
@@ -2037,7 +2033,6 @@ class CertTemplateAdminScreenTest extends TestCase {
 		Functions\when( 'wp_nonce_field' )->justReturn( '' );
 		Functions\when( 'wp_kses_post' )->returnArg();
 		Functions\when( 'get_current_user_id' )->justReturn( 3 );
-		Functions\when( 'post_type_exists' )->justReturn( false );
 		Functions\when( 'get_post_meta' )->alias(
 			static fn( $id, $key ) => array(
 				\FreeFormCertificate\Core\VisualLayout::META_EDITOR => 'visual',

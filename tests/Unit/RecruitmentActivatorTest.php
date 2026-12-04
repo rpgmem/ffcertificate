@@ -361,10 +361,12 @@ class RecruitmentActivatorTest extends TestCase {
 		$this->wpdb->shouldReceive( 'get_results' )->andReturnUsing(
 			static function ( $query ) use ( $log, $legacy_rows, &$rows_served ) {
 				$normalized = str_replace( '\\', '', $query );
-				if ( preg_match( "/SHOW COLUMNS FROM '[^']+' LIKE '([^']+)'/", $normalized, $m ) ) {
-					$name = $m[1];
-					return isset( $log['columns'][ $name ] )
-						? array( (object) array( 'Field' => $name, 'Type' => $log['columns'][ $name ] ) )
+				if ( preg_match( "/SHOW COLUMNS FROM '([^']+)' LIKE '([^']+)'/", $normalized, $m ) ) {
+					$name = $m[2];
+					// A column added to one table is keyed by that table (#3147).
+					$type = $log['columns'][ $name ] ?? $log['columns'][ $m[1] . '.' . $name ] ?? null;
+					return null !== $type
+						? array( (object) array( 'Field' => $name, 'Type' => $type ) )
 						: array();
 				}
 				if ( false !== strpos( $normalized, 'SELECT id, called_at' ) ) {
@@ -388,6 +390,11 @@ class RecruitmentActivatorTest extends TestCase {
 				// the staging one renamed over it (the v7 and V13 swaps).
 				if ( preg_match( "/ADD COLUMN '([a-z_]+_ts)'/", $query, $m ) ) {
 					$columns[ $m[1] ] = 'bigint(20) unsigned';
+				}
+				// A V13 column a table never had, added as an instant to that
+				// table only, so each table of the plan adds its own (#3147).
+				if ( preg_match( "/ALTER TABLE '([^']+)' ADD COLUMN '([a-z_]+)' BIGINT/", $query, $m ) ) {
+					$columns[ $m[1] . '.' . $m[2] ] = 'bigint(20) unsigned';
 				}
 				if ( preg_match( "/DROP COLUMN '([a-z_]+)'/", $query, $m ) ) {
 					unset( $columns[ $m[1] ] );
@@ -466,7 +473,9 @@ class RecruitmentActivatorTest extends TestCase {
 
 		RecruitmentActivator::maybe_migrate();
 
-		$this->assertSame( array( 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ), $writes->getArrayCopy() );
+		// The legacy tables lack the V13 timestamps, which V13 adds, so the
+		// whole chain completes (#3147).
+		$this->assertSame( array( 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 ), $writes->getArrayCopy() );
 
 		// v2 + v3: widen, rename, narrow — twice.
 		$this->assertCount( 1, $this->queries_matching( $log, "SET status = 'definitive' WHERE status = 'active'" ) );
@@ -540,6 +549,32 @@ class RecruitmentActivatorTest extends TestCase {
 		$this->assertSame( array(), $writes->getArrayCopy() );
 	}
 
+	/**
+	 * A table created before its timestamp columns existed never had them
+	 * (#3147). V13 adds them as the CREATE TABLE declares them, with the index
+	 * the plan names, and records itself, instead of reporting "not done" and
+	 * running again on every request.
+	 */
+	public function test_v13_adds_a_column_a_table_never_had_and_records_itself(): void {
+		$writes = $this->record_schema_versions( 12 );
+		$log    = $this->stub_schema(
+			true,
+			array(
+				'opened_at' => 'bigint(20) unsigned',
+				'closed_at' => 'bigint(20) unsigned',
+			)
+		);
+
+		RecruitmentActivator::maybe_migrate();
+
+		$this->assertCount( 7, $this->queries_matching( $log, "ADD COLUMN 'created_at' BIGINT(20) UNSIGNED NOT NULL DEFAULT 0" ), 'One per table of the plan.' );
+		$this->assertCount( 7, $this->queries_matching( $log, "ADD COLUMN 'updated_at' BIGINT(20) UNSIGNED NOT NULL DEFAULT 0" ) );
+		$this->assertNotEmpty( $this->queries_matching( $log, "ADD INDEX 'idx_created' (created_at)" ) );
+		$this->assertNotEmpty( $this->queries_matching( $log, "ADD INDEX 'idx_cleanup' (created_at)" ) );
+		$this->assertSame( array(), $this->queries_matching( $log, "ADD COLUMN 'created_at_ts'" ), 'Nothing to convert, so nothing is staged.' );
+		$this->assertSame( array( 13 ), $writes->getArrayCopy(), 'The step completes, so the next request skips it.' );
+	}
+
 	public function test_maybe_migrate_on_a_bare_database_only_creates_the_late_tables(): void {
 		$writes = $this->record_schema_versions( array() );
 		$log    = $this->stub_schema( false, array() );
@@ -586,7 +621,7 @@ class RecruitmentActivatorTest extends TestCase {
 
 		$this->assertSame( array(), $this->queries_matching( $log, 'ADD COLUMN color' ) );
 		$this->assertSame( array(), $this->queries_matching( $log, 'ADD COLUMN preview' ) );
-		$this->assertSame( array(), $this->queries_matching( $log, 'ADD INDEX' ) );
+		$this->assertSame( array(), $this->queries_matching( $log, 'ADD INDEX idx_preview' ) );
 		$this->assertSame( array(), $this->queries_matching( $log, 'ADD COLUMN time_points' ) );
 		$this->assertSame( array(), $this->queries_matching( $log, 'ADD COLUMN hab_emebs' ) );
 		$this->assertSame( array(), $log['updates'], 'No legacy row, so nothing is back-filled.' );
@@ -646,7 +681,7 @@ class RecruitmentActivatorTest extends TestCase {
 	}
 
 	public function test_maybe_migrate_does_nothing_when_already_current(): void {
-		$writes = $this->record_schema_versions( '12' );
+		$writes = $this->record_schema_versions( '13' );
 		$log    = $this->stub_schema( true, array() );
 
 		RecruitmentActivator::maybe_migrate();
@@ -661,7 +696,8 @@ class RecruitmentActivatorTest extends TestCase {
 
 		RecruitmentActivator::maybe_migrate();
 
-		$this->assertSame( array( 12 ), $writes->getArrayCopy() );
+		// V13 follows and adds the timestamps these tables lack (#3147).
+		$this->assertSame( array( 12, 13 ), $writes->getArrayCopy() );
 		$added = $this->queries_matching( $log, 'ADD COLUMN pcd_hash varchar(64) DEFAULT NULL' );
 		$this->assertCount( 2, $added );
 		$this->assertStringContainsString( 'wp_ffc_recruitment_classification', $added[0] );
@@ -685,7 +721,7 @@ class RecruitmentActivatorTest extends TestCase {
 
 		RecruitmentActivator::maybe_migrate();
 
-		$this->assertSame( array( 9, 10, 11, 12 ), $writes->getArrayCopy() );
+		$this->assertSame( array( 9, 10, 11, 12, 13 ), $writes->getArrayCopy() );
 		$this->assertCount( 0, $this->queries_matching( $log, 'MODIFY list_type' ) );
 		$this->assertCount( 1, $this->queries_matching( $log, "DELETE FROM 'wp_ffc_recruitment_classification'" ) );
 	}

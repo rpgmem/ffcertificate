@@ -67,7 +67,7 @@ class RecruitmentActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '5';
+	public const SCHEMA_REVISION = '6';
 
 	/**
 	 * Option holding the revision last applied. Listed in `uninstall.php`.
@@ -288,6 +288,8 @@ class RecruitmentActivator {
 			),
 		);
 
+		self::add_missing_instants();
+
 		$done = true;
 		foreach ( $plan as $suffix => $columns ) {
 			$table = $p . $suffix;
@@ -305,6 +307,69 @@ class RecruitmentActivator {
 			}
 		}
 		return $done;
+	}
+
+	/**
+	 * Adds the instants a table created before them never had (#3147).
+	 *
+	 * The conversion above leaves a missing column alone, so without this the
+	 * V13 step never completes and runs again on every request. Each column is
+	 * added as its CREATE TABLE declares it, and only where it is missing; the
+	 * names stay literal so the schema guards can compare them with the CREATE.
+	 *
+	 * @return void
+	 */
+	private static function add_missing_instants(): void {
+		global $wpdb;
+		$required = 'BIGINT(20) UNSIGNED NOT NULL DEFAULT 0';
+		$optional = 'BIGINT(20) UNSIGNED DEFAULT NULL';
+
+		$adjutancy = $wpdb->prefix . 'ffc_recruitment_adjutancy';
+		if ( self::table_exists( $adjutancy ) ) {
+			self::add_column_if_missing( $adjutancy, 'created_at', $required );
+			self::add_column_if_missing( $adjutancy, 'updated_at', $required );
+		}
+
+		$notice = $wpdb->prefix . 'ffc_recruitment_notice';
+		if ( self::table_exists( $notice ) ) {
+			self::add_column_if_missing( $notice, 'opened_at', $optional );
+			self::add_column_if_missing( $notice, 'closed_at', $optional );
+			self::add_column_if_missing( $notice, 'created_at', $required );
+			self::add_column_if_missing( $notice, 'updated_at', $required );
+			self::add_index_if_missing( $notice, 'idx_created', '(created_at)' );
+		}
+
+		$candidate = $wpdb->prefix . 'ffc_recruitment_candidate';
+		if ( self::table_exists( $candidate ) ) {
+			self::add_column_if_missing( $candidate, 'created_at', $required );
+			self::add_column_if_missing( $candidate, 'updated_at', $required );
+			self::add_index_if_missing( $candidate, 'idx_created', '(created_at)' );
+		}
+
+		$classification = $wpdb->prefix . 'ffc_recruitment_classification';
+		if ( self::table_exists( $classification ) ) {
+			self::add_column_if_missing( $classification, 'created_at', $required );
+			self::add_column_if_missing( $classification, 'updated_at', $required );
+		}
+
+		$call = $wpdb->prefix . 'ffc_recruitment_call';
+		if ( self::table_exists( $call ) ) {
+			self::add_column_if_missing( $call, 'created_at', $required );
+			self::add_column_if_missing( $call, 'updated_at', $required );
+		}
+
+		$reason = $wpdb->prefix . 'ffc_recruitment_reason';
+		if ( self::table_exists( $reason ) ) {
+			self::add_column_if_missing( $reason, 'created_at', $required );
+			self::add_column_if_missing( $reason, 'updated_at', $required );
+		}
+
+		$jobs = $wpdb->prefix . 'ffc_recruitment_import_jobs';
+		if ( self::table_exists( $jobs ) ) {
+			self::add_column_if_missing( $jobs, 'created_at', $required );
+			self::add_column_if_missing( $jobs, 'updated_at', $required );
+			self::add_index_if_missing( $jobs, 'idx_cleanup', '(created_at)' );
+		}
 	}
 
 	/**

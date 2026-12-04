@@ -771,6 +771,60 @@ class Loader {
 	private const CAPABILITY_MIGRATIONS_LOCK_TTL = 600;
 
 	/**
+	 * The option that records the set has run for this version and list.
+	 *
+	 * @var string
+	 */
+	public const CAPABILITY_MIGRATIONS_DONE = 'ffc_capability_migrations_done';
+
+	/**
+	 * The capability and role migrations, in the order they run.
+	 *
+	 * The list is part of the completion stamp, so adding a step here runs
+	 * the set again on every install, with no version bump.
+	 *
+	 * @var list<string>
+	 */
+	private const CAPABILITY_MIGRATIONS = array(
+		'ensure_admin_capabilities',
+		'ensure_admin_role_assigned',
+		'ensure_taxonomy_renamed',
+		'ensure_delete_caps_granted',
+		'ensure_export_caps_granted',
+		'ensure_import_caps_granted',
+		'ensure_reasons_caps_wired',
+		'ensure_settings_split_caps_granted',
+		'ensure_email_templates_cap_granted',
+		'ensure_identities_cap_granted',
+		'ensure_identity_verbs_cap_granted',
+		'ensure_grade_cap_granted',
+		'ensure_reregistration_pii_cap_granted',
+		'ensure_audiences_pii_cap_granted',
+		'ensure_ip_pii_caps_granted',
+		'ensure_forms_api_submit_cap_granted',
+		'ensure_presence_cap_granted',
+		'ensure_terminals_cap_granted',
+		'ensure_checkin_certificates_cap_granted',
+		'ensure_activity_log_export_cap_granted',
+		'ensure_url_shortener_export_cap_granted',
+		'ensure_date_messages_send_cap_granted',
+		'ensure_date_messages_delete_cap_granted',
+		'ensure_rbac_caps_renamed',
+		'ensure_rbac_roles_renamed',
+		'ensure_false_ffc_caps_stripped',
+		'ensure_import_capability_granted',
+	);
+
+	/**
+	 * The completion stamp for this version and list of migrations.
+	 *
+	 * @return string
+	 */
+	private static function capability_migrations_stamp(): string {
+		return FFC_VERSION . '|' . md5( implode( ',', self::CAPABILITY_MIGRATIONS ) );
+	}
+
+	/**
 	 * Run the one-shot capability and role migrations (#2340).
 	 *
 	 * Each keeps its own completion flag and returns at once when it is set,
@@ -782,43 +836,29 @@ class Loader {
 	 * the later flags unset and its lock expires, so the next one resumes
 	 * where it stopped.
 	 *
+	 * Once the whole set has run, the stamp in `ffc_capability_migrations_done`
+	 * says so, and every later request returns on that one autoloaded read,
+	 * without the lock's write and delete or the flags' reads (#3145). The
+	 * stamp names the version and the list of steps, so an update or a new
+	 * step runs the set again, and each step still decides from its own flag.
+	 *
 	 * @return void
 	 */
 	public function run_capability_migrations(): void {
 		if ( ! self::may_run_capability_migrations() ) {
 			return;
 		}
+		if ( self::capability_migrations_stamp() === get_option( self::CAPABILITY_MIGRATIONS_DONE, '' ) ) {
+			return;
+		}
 		if ( ! self::take_capability_migrations_lock() ) {
 			return;
 		}
 		try {
-			$this->ensure_admin_capabilities();
-			$this->ensure_admin_role_assigned();
-			$this->ensure_taxonomy_renamed();
-			$this->ensure_delete_caps_granted();
-			$this->ensure_export_caps_granted();
-			$this->ensure_import_caps_granted();
-			$this->ensure_reasons_caps_wired();
-			$this->ensure_settings_split_caps_granted();
-			$this->ensure_email_templates_cap_granted();
-			$this->ensure_identities_cap_granted();
-			$this->ensure_identity_verbs_cap_granted();
-			$this->ensure_grade_cap_granted();
-			$this->ensure_reregistration_pii_cap_granted();
-			$this->ensure_audiences_pii_cap_granted();
-			$this->ensure_ip_pii_caps_granted();
-			$this->ensure_forms_api_submit_cap_granted();
-			$this->ensure_presence_cap_granted();
-			$this->ensure_terminals_cap_granted();
-			$this->ensure_checkin_certificates_cap_granted();
-			$this->ensure_activity_log_export_cap_granted();
-			$this->ensure_url_shortener_export_cap_granted();
-			$this->ensure_date_messages_send_cap_granted();
-			$this->ensure_date_messages_delete_cap_granted();
-			$this->ensure_rbac_caps_renamed();
-			$this->ensure_rbac_roles_renamed();
-			$this->ensure_false_ffc_caps_stripped();
-			$this->ensure_import_capability_granted();
+			foreach ( self::CAPABILITY_MIGRATIONS as $migration ) {
+				$this->{$migration}();
+			}
+			update_option( self::CAPABILITY_MIGRATIONS_DONE, self::capability_migrations_stamp(), true );
 		} finally {
 			delete_option( self::CAPABILITY_MIGRATIONS_LOCK );
 		}

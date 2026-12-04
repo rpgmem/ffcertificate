@@ -35,8 +35,8 @@ return array(
 	),
 	'includes/recruitment/class-ffc-recruitment-activator.php' => array(
 		'class'       => 'FreeFormCertificate\\Recruitment\\RecruitmentActivator',
-		'revision'    => '5',
-		'fingerprint' => 'bd29612d5a8b799543fcf53d67181c16106cc563',
+		'revision'    => '6',
+		'fingerprint' => 'c798d2dca6267f76f6d7212812d2d152495ec0e8',
 	),
 	'includes/reregistration/class-ffc-reregistration-activator.php' => array(
 		'class'       => 'FreeFormCertificate\\Reregistration\\ReregistrationActivator',

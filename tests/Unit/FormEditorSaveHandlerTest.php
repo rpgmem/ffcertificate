@@ -581,6 +581,7 @@ class FormEditorSaveHandlerTest extends TestCase {
 
 	public function test_display_save_errors_renders_html_lint_warning(): void {
 		Functions\when( 'get_current_user_id' )->justReturn( 7 );
+		$this->on_screen( 'ffc_form' );
 		Functions\when( 'esc_html' )->returnArg();
 		Functions\when( 'esc_html_e' )->alias( static function ( $t ) { echo $t; } );
 		Functions\when( 'esc_html__' )->returnArg();
@@ -615,6 +616,7 @@ class FormEditorSaveHandlerTest extends TestCase {
 
 	public function test_display_save_errors_silent_when_no_html_lint(): void {
 		Functions\when( 'get_current_user_id' )->justReturn( 7 );
+		$this->on_screen( 'ffc_form' );
 		Functions\when( 'get_transient' )->justReturn( false );
 		Functions\when( 'delete_transient' )->justReturn( true );
 
@@ -2157,6 +2159,52 @@ class FormEditorSaveHandlerTest extends TestCase {
 	}
 
 	/**
+	 * Answer get_current_screen() with a screen of the given post type.
+	 *
+	 * @param string $post_type Post type of the screen.
+	 */
+	private function on_screen( string $post_type ): void {
+		$screen            = new \stdClass();
+		$screen->post_type = $post_type;
+		Functions\when( 'get_current_screen' )->justReturn( $screen );
+	}
+
+	public function test_display_save_errors_reads_nothing_outside_the_form_screen(): void {
+		foreach ( array( 'post', '' ) as $post_type ) {
+			$this->on_screen( $post_type );
+			$reads = 0;
+			Functions\when( 'get_transient' )->alias(
+				static function () use ( &$reads ) {
+					++$reads;
+					return array( '{{name}}' );
+				}
+			);
+
+			ob_start();
+			$this->handler->display_save_errors();
+			$html = (string) ob_get_clean();
+
+			$this->assertSame( 0, $reads, "No transient is read on a '{$post_type}' screen (#3145)." );
+			$this->assertSame( '', $html );
+		}
+	}
+
+	public function test_display_save_errors_reads_nothing_without_a_screen(): void {
+		Functions\when( 'get_current_screen' )->justReturn( null );
+		$reads = 0;
+		Functions\when( 'get_transient' )->alias(
+			static function () use ( &$reads ) {
+				++$reads;
+				return false;
+			}
+		);
+
+		$this->handler->display_save_errors();
+
+		$this->assertSame( 0, $reads );
+	}
+
+	/**
 	 * Run display_save_errors() with the given transients present.
 	 *
 	 * @param array<string, mixed> $transients Key (without the user suffix) => value.
@@ -2164,6 +2212,7 @@ class FormEditorSaveHandlerTest extends TestCase {
 	 */
 	private function display_with( array $transients ): array {
 		Functions\when( 'get_current_user_id' )->justReturn( 7 );
+		$this->on_screen( 'ffc_form' );
 		Functions\when( 'esc_html' )->returnArg();
 		Functions\when( 'esc_html_e' )->alias( static function ( $t ) { echo $t; } );
 		Functions\when( 'get_transient' )->alias(
