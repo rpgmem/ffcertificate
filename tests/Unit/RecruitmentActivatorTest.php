@@ -361,10 +361,12 @@ class RecruitmentActivatorTest extends TestCase {
 		$this->wpdb->shouldReceive( 'get_results' )->andReturnUsing(
 			static function ( $query ) use ( $log, $legacy_rows, &$rows_served ) {
 				$normalized = str_replace( '\\', '', $query );
-				if ( preg_match( "/SHOW COLUMNS FROM '[^']+' LIKE '([^']+)'/", $normalized, $m ) ) {
-					$name = $m[1];
-					return isset( $log['columns'][ $name ] )
-						? array( (object) array( 'Field' => $name, 'Type' => $log['columns'][ $name ] ) )
+				if ( preg_match( "/SHOW COLUMNS FROM '([^']+)' LIKE '([^']+)'/", $normalized, $m ) ) {
+					$name = $m[2];
+					// A column added to one table is keyed by that table (#3147).
+					$type = $log['columns'][ $name ] ?? $log['columns'][ $m[1] . '.' . $name ] ?? null;
+					return null !== $type
+						? array( (object) array( 'Field' => $name, 'Type' => $type ) )
 						: array();
 				}
 				if ( false !== strpos( $normalized, 'SELECT id, called_at' ) ) {
@@ -389,9 +391,10 @@ class RecruitmentActivatorTest extends TestCase {
 				if ( preg_match( "/ADD COLUMN '([a-z_]+_ts)'/", $query, $m ) ) {
 					$columns[ $m[1] ] = 'bigint(20) unsigned';
 				}
-				// A V13 column a table never had, added as an instant (#3147).
-				if ( preg_match( "/ADD COLUMN '([a-z_]+)' BIGINT/", $query, $m ) ) {
-					$columns[ $m[1] ] = 'bigint(20) unsigned';
+				// A V13 column a table never had, added as an instant to that
+				// table only, so each table of the plan adds its own (#3147).
+				if ( preg_match( "/ALTER TABLE '([^']+)' ADD COLUMN '([a-z_]+)' BIGINT/", $query, $m ) ) {
+					$columns[ $m[1] . '.' . $m[2] ] = 'bigint(20) unsigned';
 				}
 				if ( preg_match( "/DROP COLUMN '([a-z_]+)'/", $query, $m ) ) {
 					unset( $columns[ $m[1] ] );
@@ -564,8 +567,8 @@ class RecruitmentActivatorTest extends TestCase {
 
 		RecruitmentActivator::maybe_migrate();
 
-		$this->assertNotEmpty( $this->queries_matching( $log, "ADD COLUMN 'created_at' BIGINT(20) UNSIGNED NOT NULL DEFAULT 0" ) );
-		$this->assertNotEmpty( $this->queries_matching( $log, "ADD COLUMN 'updated_at' BIGINT(20) UNSIGNED NOT NULL DEFAULT 0" ) );
+		$this->assertCount( 7, $this->queries_matching( $log, "ADD COLUMN 'created_at' BIGINT(20) UNSIGNED NOT NULL DEFAULT 0" ), 'One per table of the plan.' );
+		$this->assertCount( 7, $this->queries_matching( $log, "ADD COLUMN 'updated_at' BIGINT(20) UNSIGNED NOT NULL DEFAULT 0" ) );
 		$this->assertNotEmpty( $this->queries_matching( $log, "ADD INDEX 'idx_created' (created_at)" ) );
 		$this->assertNotEmpty( $this->queries_matching( $log, "ADD INDEX 'idx_cleanup' (created_at)" ) );
 		$this->assertSame( array(), $this->queries_matching( $log, "ADD COLUMN 'created_at_ts'" ), 'Nothing to convert, so nothing is staged.' );
