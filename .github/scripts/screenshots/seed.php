@@ -90,9 +90,25 @@ update_option( 'ffc_settings', $settings );
 // -----------------------------------------------------------------------------
 // Certificate forms.
 // -----------------------------------------------------------------------------
-$layouts = array();
+// Each form references a shipped model from the template pool, as one picked
+// in the editor does, so the preview fills its {{model:*}} fields with the
+// model's defaults. The body stays the form's own copy, as the editor keeps it.
+\FreeFormCertificate\Admin\CertTemplateSeeder::maybe_seed();
+$layouts   = array();
+$templates = array();
 foreach ( array( 1, 2, 3 ) as $n ) {
-	$layouts[ $n ] = (string) file_get_contents( FFC_PLUGIN_DIR . "templates/certificate-defaults/default_certificate_{$n}.html" );
+	$layouts[ $n ]   = (string) file_get_contents( FFC_PLUGIN_DIR . "templates/certificate-defaults/default_certificate_{$n}.html" );
+	$found           = get_posts(
+		array(
+			'post_type'   => \FreeFormCertificate\Admin\CertTemplateCpt::POST_TYPE,
+			'post_status' => 'publish',
+			'fields'      => 'ids',
+			'numberposts' => 1,
+			'meta_key'    => \FreeFormCertificate\Admin\CertTemplateCpt::META_DEFAULT_SLUG,
+			'meta_value'  => "default_certificate_{$n}",
+		)
+	);
+	$templates[ $n ] = $found ? (int) $found[0] : 0;
 }
 
 $base_fields = array(
@@ -133,6 +149,9 @@ foreach ( $forms as $f ) {
 			'quiz_enabled'       => '0',
 		)
 	);
+	if ( $templates[ $layout ] ) {
+		update_post_meta( $id, \FreeFormCertificate\Core\CertificateTemplateLink::META_TEMPLATE_ID, $templates[ $layout ] );
+	}
 	$form_ids[ $title ] = array( (int) $id, $count );
 }
 
@@ -300,7 +319,7 @@ $schedule = AudienceScheduleRepository::create(
 	array(
 		'name'              => 'Shared Rooms',
 		'description'       => 'Rooms any department can book for meetings and classes.',
-		'environment_label' => 'Room',
+		'environment_label' => 'Rooms',
 		'visibility'        => 'public',
 	)
 );
@@ -530,6 +549,15 @@ update_option( \FreeFormCertificate\Admin\CreatedPagesNotice::OPTION_DISMISSED, 
 // One participant signs in for the user-dashboard shot.
 $participant = get_user_by( 'email', array_key_first( $user_of ) );
 wp_set_password( 'fake-demo-participant', $participant->ID );
+
+// The app shots need Site PWA open to the participant; a fresh activation
+// leaves it off.
+if ( defined( 'SITE_PWA_VERSION' ) ) {
+	$app_settings           = (array) get_option( 'site_pwa_settings', array() );
+	$app_settings['access'] = 'everyone';
+	update_option( 'site_pwa_settings', $app_settings );
+	flush_rewrite_rules( false );
+}
 
 // What the capture script needs to find its screens.
 $token       = $wpdb->get_var( $wpdb->prepare( 'SELECT magic_token FROM %i WHERE user_id = %d ORDER BY id LIMIT 1', $table, $participant->ID ) );

@@ -84,6 +84,27 @@
     width: 9em;
 }
 
+/* The fixed layout gave the ID, Time and Status columns the same share as
+   the text columns, so a masked e-mail broke inside its domain. The short
+   columns take what they hold, the text columns share the rest, and the
+   e-mail keeps a line of its own above its Reveal button. */
+.ffc-page-appointments .wp-list-table .column-id {
+    width: 4.5em;
+}
+
+.ffc-page-appointments .wp-list-table .column-email {
+    width: 11em;
+}
+
+.ffc-page-appointments .wp-list-table .column-email .ffc-pii-value {
+    display: block;
+}
+
+.ffc-page-appointments .wp-list-table .column-time,
+.ffc-page-appointments .wp-list-table .column-status {
+    width: 8em;
+}
+
 .ffc-page-appointments .ffc-row-buttons .ffc-btn {
     white-space: nowrap;
 }
