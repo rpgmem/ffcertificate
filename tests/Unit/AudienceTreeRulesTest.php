@@ -73,6 +73,16 @@ class AudienceTreeRulesTest extends TestCase {
 					$parent = (int) $this->bound[1];
 					return array_values( array_filter( $this->rows, static fn( $row ) => (int) $row->parent_id === $parent ) );
 				}
+				if ( str_contains( (string) $sql, 'parent_id IN (' ) ) {
+					// AudienceReader's level-at-a-time walk (#3133).
+					$parents = array_map( 'intval', array_slice( $this->bound, 1 ) );
+					return array_values( array_filter( $this->rows, static fn( $row ) => in_array( (int) $row->parent_id, $parents, true ) ) );
+				}
+				if ( str_contains( (string) $sql, 'SELECT * FROM %i WHERE id IN (' ) ) {
+					// AudienceReader::prime_ancestry(): one level of the groups' ancestry (#3133).
+					$ids = array_map( 'intval', array_slice( $this->bound, 1 ) );
+					return array_values( array_filter( $this->rows, static fn( $row ) => in_array( (int) $row->id, $ids, true ) ) );
+				}
 				$ids = array_map( 'intval', array_slice( $this->bound, 3 ) );
 				return array_values( array_filter( $this->memberships, static fn( $row ) => in_array( (int) $row['id'], $ids, true ) ) );
 			}

@@ -66,21 +66,50 @@ class AudienceTreeRules {
 	 * @return list<array{id: int, name: string, self_join: bool, membership_id: int}>
 	 */
 	public static function memberships( int $root_id, int $user_id ): array {
-		if ( $root_id <= 0 || $user_id <= 0 ) {
+		if ( $root_id <= 0 ) {
 			return array();
 		}
+		return self::memberships_of( array( $root_id ), $user_id )[ $root_id ];
+	}
 
-		$ids  = array_merge( array( $root_id ), AudienceReader::get_descendant_ids( $root_id ) );
-		$rows = AudienceReader::membership_rows_in( $user_id, $ids );
+	/**
+	 * {@see self::memberships()} for several trees, in one query per level
+	 * of the deepest tree plus one for the memberships (#3133).
+	 *
+	 * @param array<int> $root_ids Top-level audience IDs.
+	 * @phpstan-param list<int> $root_ids
+	 * @param int        $user_id  User ID.
+	 * @return array<int, list<array{id: int, name: string, self_join: bool, membership_id: int}>> Root id => its memberships.
+	 */
+	public static function memberships_of( array $root_ids, int $user_id ): array {
+		$root_ids = array_values( array_unique( array_filter( array_map( 'intval', $root_ids ), static fn( int $id ): bool => $id > 0 ) ) );
+		$out      = array_fill_keys( $root_ids, array() );
+		if ( array() === $root_ids || $user_id <= 0 ) {
+			return $out;
+		}
 
-		$out = array();
+		$trees = array();
+		$all   = array();
+		foreach ( AudienceReader::get_descendant_ids_of( $root_ids ) as $root_id => $descendants ) {
+			$trees[ $root_id ] = array_fill_keys( array_merge( array( $root_id ), $descendants ), true );
+			$all               = array_merge( $all, array_keys( $trees[ $root_id ] ) );
+		}
+		$rows = AudienceReader::membership_rows_in( $user_id, array_values( array_unique( $all ) ) );
+
+		// The rows come ordered by name; each tree keeps that order.
 		foreach ( $rows as $row ) {
-			$out[] = array(
-				'id'            => \FreeFormCertificate\Core\ArrayValue::int( $row, 'id' ),
+			$id         = \FreeFormCertificate\Core\ArrayValue::int( $row, 'id' );
+			$membership = array(
+				'id'            => $id,
 				'name'          => \FreeFormCertificate\Core\ArrayValue::string( $row, 'name' ),
 				'self_join'     => 1 === \FreeFormCertificate\Core\ArrayValue::int( $row, 'allow_self_join' ),
 				'membership_id' => \FreeFormCertificate\Core\ArrayValue::int( $row, 'membership_id' ),
 			);
+			foreach ( $trees as $root_id => $members ) {
+				if ( isset( $members[ $id ] ) ) {
+					$out[ $root_id ][] = $membership;
+				}
+			}
 		}
 		return $out;
 	}
@@ -134,18 +163,21 @@ class AudienceTreeRules {
 		}
 
 		$group_ids = AudienceReader::self_join_group_ids_of( $user_id );
+		// The groups' ancestry one level at a time, for root_id() (#3133).
+		AudienceReader::prime_ancestry( $group_ids );
 
 		$roots = array();
 		foreach ( $group_ids as $group_id ) {
-			$roots[ self::root_id( is_numeric( $group_id ) ? (int) $group_id : 0 ) ] = true;
+			$root_id = self::root_id( is_numeric( $group_id ) ? (int) $group_id : 0 );
+			if ( self::access( $root_id )['require_membership'] ) {
+				$roots[ $root_id ] = true;
+			}
 		}
+		$memberships = array() === $roots ? array() : self::memberships_of( array_keys( $roots ), $user_id );
 
 		$kept = array();
 		foreach ( array_keys( $roots ) as $root_id ) {
-			if ( ! self::access( $root_id )['require_membership'] ) {
-				continue;
-			}
-			$held  = self::memberships( $root_id, $user_id );
+			$held  = $memberships[ $root_id ] ?? array();
 			$first = null;
 			foreach ( $held as $membership ) {
 				if ( ! $membership['self_join'] ) {

@@ -1247,6 +1247,63 @@ class CustomFieldRepositoryTest extends TestCase {
 	}
 
 	/**
+	 * A tree of 1 root, 2 mids and $leaves leaves under each, the user a
+	 * member of every leaf, one field per audience plus a global one.
+	 *
+	 * @return array{0: array<int, object>, 1: list<int>, 2: list<object>}
+	 */
+	private function leaf_tree(int $leaves): array {
+		$audiences = array(1 => $this->make_audience(1, 'Root', null));
+		$fields    = array($this->make_field(['id' => 1, 'audience_id' => 1, 'field_key' => 'root']), $this->make_field(['id' => 2, 'audience_id' => 0, 'field_key' => 'global']));
+		$members   = array();
+		foreach (array(10, 20) as $mid) {
+			$audiences[$mid] = $this->make_audience($mid, 'Mid ' . $mid, 1);
+			$fields[]        = $this->make_field(['id' => 100 + $mid, 'audience_id' => $mid, 'field_key' => 'mid_' . $mid]);
+			for ($leaf = 1; $leaf <= $leaves; $leaf++) {
+				$id             = $mid + $leaf;
+				$audiences[$id] = $this->make_audience($id, 'Leaf ' . $id, $mid);
+				$fields[]       = $this->make_field(['id' => 1000 + $id, 'audience_id' => $id, 'field_key' => 'leaf_' . $id]);
+				$members[]      = $id;
+			}
+		}
+		return array($audiences, $members, $fields);
+	}
+
+	/**
+	 * The dashboard's profile read (#3133): the read view costs the same
+	 * queries for one membership per mid as for four, where it read each
+	 * audience's fields and each ancestor's again per membership.
+	 */
+	public function test_profile_sections_read_a_fixed_number_of_times_whatever_the_memberships(): void {
+		Functions\when('get_user_meta')->justReturn('');
+		$counts = array();
+		foreach (array(1, 4) as $leaves) {
+			list($audiences, $members, $fields) = $this->leaf_tree($leaves);
+			$calls                              = array();
+			// A fresh double per tree: the first matching expectation wins.
+			$GLOBALS['wpdb']             = Mockery::mock('wpdb');
+			$GLOBALS['wpdb']->prefix     = 'wp_';
+			$GLOBALS['wpdb']->last_error = '';
+			$this->wpdb                  = $GLOBALS['wpdb'];
+			$this->wire_store($audiences, $members, $fields, $calls);
+
+			$sections = \FreeFormCertificate\Reregistration\ProfileCustomFields::sections(42);
+
+			$this->assertCount(2 * $leaves, $sections, 'One section per membership.');
+			// Every field drawn once across the sections: global, root, both mids and the leaves.
+			$ids = array();
+			foreach ($sections as $section) {
+				$ids = array_merge($ids, array_column($section['fields'], 'id'));
+			}
+			$this->assertCount(4 + 2 * $leaves, array_unique($ids));
+			$this->assertCount(count($ids), array_unique($ids));
+			$counts[$leaves] = $calls;
+		}
+		$this->assertSame($counts[1], $counts[4], 'The read view costs the same whatever the memberships.');
+		$this->assertSame(0, $counts[4]['get_row']);
+	}
+
+	/**
 	 * The preload lives for one call: a later single-audience read queries
 	 * again, so a write in between is never hidden behind it.
 	 */

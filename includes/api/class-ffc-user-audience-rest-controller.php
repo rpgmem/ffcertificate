@@ -367,10 +367,19 @@ class UserAudienceRestController {
 			$joined_count = 0;
 			$result       = array();
 			$trees        = array();
+			// The shown roots' ancestry one level at a time, for root_id()
+			// below (#3133).
+			\FreeFormCertificate\Audience\AudienceReader::prime_ancestry( array_map( static fn( array $root ): int => (int) $root['id'], $roots ) );
+			$tree_ids = array();
 			foreach ( $roots as $root ) {
-				$tree_id = AudienceTreeRules::root_id( (int) $root['id'] );
+				$tree_ids[] = AudienceTreeRules::root_id( (int) $root['id'] );
+			}
+			// Every tree's memberships together, not one walk per tree.
+			$memberships = AudienceTreeRules::memberships_of( $tree_ids, $user_id );
+			foreach ( $roots as $index => $root ) {
+				$tree_id = $tree_ids[ $index ];
 				if ( ! isset( $trees[ $tree_id ] ) ) {
-					$trees[ $tree_id ] = $this->describe_tree( $tree_id, $user_id );
+					$trees[ $tree_id ] = $this->describe_tree( $tree_id, $memberships[ $tree_id ] ?? array() );
 				}
 				$tree = $trees[ $tree_id ];
 				if ( $tree['members_only'] && 0 === $tree['total'] ) {
@@ -431,14 +440,14 @@ class UserAudienceRestController {
 	 * its groups the user holds, and the self-join ones among them — the
 	 * groups a switch may replace.
 	 *
-	 * @param int $tree_id Top-level audience ID.
-	 * @param int $user_id User ID.
+	 * @param int   $tree_id     Top-level audience ID.
+	 * @param array $memberships The user's groups in the tree ({@see AudienceTreeRules::memberships()}).
+	 * @phpstan-param list<array{id: int, name: string, self_join: bool, membership_id: int}> $memberships
 	 * @return array{members_only: bool, require_membership: bool, total: int, held: list<array{id: int, name: string}>, only_id: int}
 	 */
-	private function describe_tree( int $tree_id, int $user_id ): array {
-		$access      = AudienceTreeRules::access( $tree_id );
-		$memberships = AudienceTreeRules::memberships( $tree_id, $user_id );
-		$held        = array();
+	private function describe_tree( int $tree_id, array $memberships ): array {
+		$access = AudienceTreeRules::access( $tree_id );
+		$held   = array();
 		foreach ( $memberships as $membership ) {
 			if ( $membership['self_join'] ) {
 				$held[] = array(
