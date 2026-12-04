@@ -1010,9 +1010,19 @@ class FormEditorSaveHandler {
 	}
 
 	/**
-	 * Displays validation warnings after saving
+	 * Displays validation warnings after saving.
+	 *
+	 * The warnings are left by a save of a form, and the save returns to the
+	 * form's edit screen, so they are read there only: `admin_notices` fires
+	 * on every wp-admin page, and each read is an options query on a site
+	 * without a persistent object cache (#3145).
 	 */
 	public function display_save_errors(): void {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'ffc_form' !== $screen->post_type ) {
+			return;
+		}
+
 		// Display PDF layout errors.
 		// `get_transient()` is mixed: these three reads carry whatever a
 		// previous save wrote, and the renderers below iterate and echo it
