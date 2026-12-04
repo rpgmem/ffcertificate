@@ -127,14 +127,15 @@ final class ProfileCustomFields {
 	 * The stored value of every field, by field id: the profile for a
 	 * profile-mapped field, the custom-field snapshot otherwise.
 	 *
-	 * @param int           $user_id User ID.
-	 * @param array<object> $fields  Field definitions.
+	 * @param int                       $user_id User ID.
+	 * @param array<object>             $fields  Field definitions.
+	 * @param array<string, mixed>|null $profile The user's profile row, when the caller already read it (#3136); null reads it.
 	 * @phpstan-param list<CustomFieldRow> $fields
 	 * @return array<int, mixed>
 	 */
-	public static function stored_values( int $user_id, array $fields ): array {
+	public static function stored_values( int $user_id, array $fields, ?array $profile = null ): array {
 		$user_data = CustomFieldReader::get_user_data( $user_id );
-		$profile   = self::profile_values( $user_id, $fields );
+		$profile   = self::profile_values( $user_id, $fields, $profile );
 		$values    = array();
 		foreach ( $fields as $field ) {
 			$values[ (int) $field->id ] = empty( $field->field_profile_key )
@@ -150,12 +151,13 @@ final class ProfileCustomFields {
 	 * The same read the reregistration form pre-fills from, so the screens
 	 * cannot show different values for one field.
 	 *
-	 * @param int           $user_id User ID.
-	 * @param array<object> $fields  Field definitions.
+	 * @param int                       $user_id User ID.
+	 * @param array<object>             $fields  Field definitions.
+	 * @param array<string, mixed>|null $profile The user's profile row, when the caller already read it (#3136); null reads it.
 	 * @phpstan-param list<CustomFieldRow> $fields
 	 * @return array<string, mixed> profile_key => value.
 	 */
-	public static function profile_values( int $user_id, array $fields ): array {
+	public static function profile_values( int $user_id, array $fields, ?array $profile = null ): array {
 		$keys      = array();
 		$sensitive = array();
 		foreach ( $fields as $field ) {
@@ -172,7 +174,7 @@ final class ProfileCustomFields {
 			return array();
 		}
 
-		return UserManager::get_extended_profile( $user_id, array_values( array_unique( $keys ) ), $sensitive );
+		return UserManager::get_extended_profile( $user_id, array_values( array_unique( $keys ) ), $sensitive, $profile );
 	}
 
 	/**
@@ -336,11 +338,12 @@ final class ProfileCustomFields {
 	 * The read view and the edit form together, from one read of the
 	 * audiences, the fields and the stored values (#3133).
 	 *
-	 * @param int $user_id User ID.
+	 * @param int                       $user_id User ID.
+	 * @param array<string, mixed>|null $profile The user's profile row, when the caller already read it (#3136); null reads it.
 	 * @return array{sections: list<ProfileFieldSection>, form: string}
 	 */
-	public static function view( int $user_id ): array {
-		$loaded = self::load( $user_id );
+	public static function view( int $user_id, ?array $profile = null ): array {
+		$loaded = self::load( $user_id, $profile );
 		if ( null === $loaded ) {
 			return array(
 				'sections' => array(),
@@ -359,11 +362,12 @@ final class ProfileCustomFields {
 	 * audiences, each audience's fields, every field once and their stored
 	 * values, read in a fixed number of queries (#3133).
 	 *
-	 * @param int $user_id User ID.
+	 * @param int                       $user_id User ID.
+	 * @param array<string, mixed>|null $profile The user's profile row, when the caller already read it (#3136); null reads it.
 	 * @return array{audiences: list<AudienceRow>, by_audience: array<int, list<CustomFieldRow>>, fields: list<CustomFieldRow>, stored: array<int, mixed>}|null
 	 *         Null when the user belongs to no audience.
 	 */
-	private static function load( int $user_id ): ?array {
+	private static function load( int $user_id, ?array $profile = null ): ?array {
 		$audiences = AudienceReader::get_user_audiences( $user_id );
 		if ( empty( $audiences ) ) {
 			return null;
@@ -385,7 +389,7 @@ final class ProfileCustomFields {
 			'audiences'   => $audiences,
 			'by_audience' => $by_audience,
 			'fields'      => $fields,
-			'stored'      => self::stored_values( $user_id, $fields ),
+			'stored'      => self::stored_values( $user_id, $fields, $profile ),
 		);
 	}
 

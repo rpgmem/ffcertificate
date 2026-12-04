@@ -1238,6 +1238,31 @@ class UserManagerTest extends TestCase {
 		$this->assertSame( 'blue', $profile['custom_color'] );
 	}
 
+	/**
+	 * A caller that already read the profile row hands it over, and the
+	 * table is not read again (#3136).
+	 */
+	public function test_get_extended_profile_uses_a_row_the_caller_already_read(): void {
+		$this->wpdb->shouldReceive( 'get_row' )->never();
+
+		Functions\when( 'sanitize_key' )->returnArg();
+		Functions\when( 'get_user_meta' )->justReturn( '' );
+
+		$profile = UserManager::get_extended_profile(
+			42,
+			array( 'custom_color' ),
+			array(),
+			array(
+				'display_name' => 'Alice',
+				'phone'        => '555-0100',
+			)
+		);
+
+		$this->assertSame( 'Alice', $profile['display_name'] );
+		$this->assertSame( '555-0100', $profile['phone'] );
+		$this->assertSame( '', $profile['custom_color'] );
+	}
+
 	public function test_get_extended_profile_decrypts_sensitive_extra_meta(): void {
 		$stored = $this->encrypted( Identifiers::CPF_A );
 
@@ -1315,7 +1340,7 @@ class UserManagerTest extends TestCase {
 		$ref = new \ReflectionMethod( UserManager::class, 'get_extended_profile' );
 		$this->assertTrue( $ref->isStatic() );
 		$this->assertTrue( $ref->isPublic() );
-		$this->assertCount( 3, $ref->getParameters() );
+		$this->assertCount( 4, $ref->getParameters() );
 		$this->assertSame( 'array', $ref->getReturnType()->getName() );
 	}
 	/**

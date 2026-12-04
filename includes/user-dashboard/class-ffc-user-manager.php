@@ -367,13 +367,14 @@ class UserManager {
 	 * transparently decrypted.
 	 *
 	 * @since 5.0.0
-	 * @param int                $user_id        WordPress user ID.
-	 * @param array<int, string> $extra_keys     Non-table keys to fetch from usermeta.
-	 * @param array<int, string> $sensitive_keys Keys whose stored values are encrypted.
+	 * @param int                       $user_id        WordPress user ID.
+	 * @param array<int, string>        $extra_keys     Non-table keys to fetch from usermeta.
+	 * @param array<int, string>        $sensitive_keys Keys whose stored values are encrypted.
+	 * @param array<string, mixed>|null $profile The row {@see self::get_profile()} returned, when the caller already read it (#3136); null reads it.
 	 * @return array<string, mixed>
 	 */
-	public static function get_extended_profile( int $user_id, array $extra_keys = array(), array $sensitive_keys = array() ): array {
-		$profile = self::get_profile( $user_id );
+	public static function get_extended_profile( int $user_id, array $extra_keys = array(), array $sensitive_keys = array(), ?array $profile = null ): array {
+		$profile = $profile ?? self::get_profile( $user_id );
 
 		$sensitive_map = array_flip( $sensitive_keys );
 
