@@ -204,7 +204,7 @@ final class UserCalendarFile {
 			return null;
 		}
 
-		$days = AudienceBookingRules::ics_fields(
+		$days  = AudienceBookingRules::ics_fields(
 			(string) $booking['booking_date'],
 			isset( $booking['end_date'] ) ? (string) $booking['end_date'] : null,
 			isset( $booking['time_mode'] ) ? (string) $booking['time_mode'] : null,
