@@ -25,7 +25,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * without the camera reader and the screen kept on, is not installable.
  *
  * The hook names live here and nowhere else, as `AppPush` does for the push
- * notifications. Every call is an action or a filter, so nothing here needs
+ * notifications. The calls spell them as literals, which the prefix sniff
+ * and the naming guard read; the constants name them for callers and tests. Every call is an action or a filter, so nothing here needs
  * Site PWA's classes.
  */
 final class AppDevice {
@@ -56,7 +57,7 @@ final class AppDevice {
 	 * @return bool
 	 */
 	public static function available(): bool {
-		return (int) apply_filters( self::API_FILTER, 0 ) >= self::API_VERSION;
+		return (int) apply_filters( 'site_pwa_device_api', 0 ) >= self::API_VERSION;
 	}
 
 	/**
@@ -66,7 +67,7 @@ final class AppDevice {
 	 * @return void
 	 */
 	public static function request(): void {
-		do_action( self::ACTION );
+		do_action( 'site_pwa_device' );
 	}
 
 	/**
@@ -76,7 +77,7 @@ final class AppDevice {
 	 * @return list<string>
 	 */
 	public static function assets(): array {
-		$urls = apply_filters( self::ASSETS_FILTER, array() );
+		$urls = apply_filters( 'site_pwa_device_assets', array() );
 		if ( ! is_array( $urls ) ) {
 			return array();
 		}
