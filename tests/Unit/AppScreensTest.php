@@ -231,7 +231,7 @@ class AppScreensTest extends TestCase {
 		$html = VerifyAppScreen::render();
 
 		$this->assertStringContainsString( 'data-ffc-app-verify', $html );
-		$this->assertStringContainsString( 'data-ffc-app-part="video"', $html );
+		$this->assertStringNotContainsString( '<video', $html, 'the camera is the app\'s own dialog (#3165)' );
 		$this->assertMatchesRegularExpression( '/<button[^>]*data-ffc-app-part="retry"[^>]*hidden/', $html, 'Scan again waits until a reading ends' );
 		$this->assertStringContainsString( 'href="https://example.com/app/?p=9"', $html, 'the code is typed on the verification page inside the app' );
 		$this->assertArrayHasKey( 'ffc-app-verify-css', $styles );
@@ -245,9 +245,10 @@ class AppScreensTest extends TestCase {
 			),
 			$config['verify']
 		);
-		foreach ( array( 'starting', 'scanning', 'opening', 'foreign', 'unsupported', 'denied' ) as $key ) {
+		foreach ( array( 'scanning', 'opening', 'foreign', 'unsupported', 'denied' ) as $key ) {
 			$this->assertNotSame( '', $config['strings'][ $key ] ?? '', $key );
 		}
+		$this->assertArrayNotHasKey( 'starting', $config['strings'], 'no camera of its own to start' );
 	}
 
 	public function test_the_certificates_badge_counts_what_was_issued_since_the_screen_was_last_opened(): void {

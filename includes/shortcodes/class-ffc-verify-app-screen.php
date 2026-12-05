@@ -64,7 +64,6 @@ final class VerifyAppScreen {
 			array(
 				'verify'  => $addresses,
 				'strings' => array(
-					'starting'    => __( 'Starting the camera…', 'ffcertificate' ),
 					'scanning'    => __( 'Point the camera at the certificate\'s QR code.', 'ffcertificate' ),
 					'opening'     => __( 'Certificate found. Opening it…', 'ffcertificate' ),
 					'foreign'     => __( 'This QR code is not a certificate of this site.', 'ffcertificate' ),
