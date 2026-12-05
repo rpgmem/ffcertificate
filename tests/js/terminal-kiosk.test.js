@@ -6,7 +6,7 @@
  * device camera through BarcodeDetector (#2747); keeping the screen on
  * while it has an event (#2775).
  */
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import { loadScript } from './helpers.js';
 import { memoryIndexedDB } from './memory-indexeddb.js';
@@ -1621,6 +1621,124 @@ describe('camera', () => {
 
 		c = paired({ BarcodeDetector: detectorClass(Promise.reject(new Error('no')), []), mediaDevices: { getUserMedia: () => Promise.reject(new Error('x')) } });
 		expect(await c.controls.camera.ready).toBe('unsupported');
+	});
+
+	describe('jsQR where the browser reads no QR code (#3169)', () => {
+		const JSQR = 'https://example.test/libs/js/jsqr-1.4.0.js';
+		const jsqrConfig = () => ({ ...config(), jsqr: JSQR });
+		let context;
+
+		beforeEach(() => {
+			context = {
+				setTransform: vi.fn(),
+				drawImage: vi.fn(),
+				getImageData: vi.fn((x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h })),
+			};
+			vi.spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => context);
+		});
+		afterEach(() => vi.restoreAllMocks());
+
+		function video(width = 640, height = 480) {
+			Object.defineProperty(node('camera-video'), 'videoWidth', { value: width, configurable: true });
+			Object.defineProperty(node('camera-video'), 'videoHeight', { value: height, configurable: true });
+		}
+
+		it('loads the reader once, before the camera, and reads a code with it', async () => {
+			const feed = stream();
+			const loads = [];
+			const results = [null, { data: 'FFP1ABC' }];
+			const decode = vi.fn(() => results.shift() || null);
+			const { e, calls, controls } = paired(
+				{
+					mediaDevices: { getUserMedia: () => Promise.resolve(feed) },
+					loadScript: (src) => { loads.push(src); return Promise.resolve(); },
+					jsQR: () => decode,
+				},
+				{ 'POST readings': [200, { status: 'recorded', message: 'Recorded.', name: 'Maria S.' }] },
+				jsqrConfig()
+			);
+			expect(await controls.camera.ready).toBe('ok');
+			await settle();
+			expect(loads).toEqual([JSQR]);
+			expect(node('camera-video').srcObject).toBe(feed);
+
+			video();
+			await scanned(e, controls);
+			await settle();
+			const [data, width, height, options] = decode.mock.calls[0];
+			expect([data.length, width, height]).toEqual([640 * 480 * 4, 640, 480]);
+			expect(options).toEqual({ inversionAttempts: 'attemptBoth' });
+			// Nothing in the frame as it came: it is read again flipped, which
+			// holds the code (#2786).
+			expect(decode).toHaveBeenCalledTimes(2);
+			expect(context.setTransform).toHaveBeenCalledWith(-1, 0, 0, 1, 640, 0);
+			expect(calls.filter((c) => c[1] === 'readings')).toHaveLength(1);
+
+			node('camera-stop').click();
+			node('camera-start').click();
+			await settle();
+			expect(loads).toHaveLength(1);
+		});
+
+		it('reads nothing from a video with no frame yet', async () => {
+			const decode = vi.fn(() => null);
+			const { controls } = paired(
+				{ mediaDevices: { getUserMedia: () => Promise.resolve(stream()) }, loadScript: () => Promise.resolve(), jsQR: () => decode },
+				{},
+				jsqrConfig()
+			);
+			await controls.camera.ready;
+			await settle();
+			video(0, 0);
+			expect(await controls.camera.scan()).toBe(null);
+			expect(decode).not.toHaveBeenCalled();
+		});
+
+		it('says the camera failed, without opening it, when the reader does not load', async () => {
+			let starts = 0;
+			let loads = 0;
+			const { controls } = paired(
+				{
+					mediaDevices: { getUserMedia: () => { starts += 1; return Promise.resolve(stream()); } },
+					loadScript: () => { loads += 1; return 1 === loads ? Promise.reject(new Error('offline')) : Promise.resolve(); },
+					jsQR: () => undefined,
+				},
+				{},
+				jsqrConfig()
+			);
+			expect(await controls.camera.ready).toBe('ok');
+			expect(await controls.camera.start()).toBe(false);
+			expect(starts).toBe(0);
+			expect(text('camera-note')).toBe('could not start');
+			expect(node('camera-start').disabled).toBe(false);
+			// Tried again on the next tap; a file that loads without the
+			// reader in it fails the same way.
+			expect(await controls.camera.start()).toBe(false);
+			expect(loads).toBe(2);
+			expect(starts).toBe(0);
+		});
+
+		it('stays unsupported without the reader\'s address', async () => {
+			const { controls } = paired({ mediaDevices: { getUserMedia: () => Promise.resolve(stream()) }, loadScript: () => Promise.resolve(), jsQR: () => vi.fn() });
+			expect(await controls.camera.ready).toBe('unsupported');
+		});
+
+		it('prefers the browser\'s own reader where it has one', async () => {
+			const loads = [];
+			const { controls } = paired(
+				{
+					BarcodeDetector: detectorClass(Promise.resolve(['qr_code']), []),
+					mediaDevices: { getUserMedia: () => Promise.resolve(stream()) },
+					loadScript: (src) => { loads.push(src); return Promise.resolve(); },
+					jsQR: () => vi.fn(),
+				},
+				{},
+				jsqrConfig()
+			);
+			expect(await controls.camera.ready).toBe('ok');
+			await settle();
+			expect(loads).toEqual([]);
+		});
 	});
 
 	it('explains the permission prompt, then reads a code from the viewfinder like the reader would', async () => {
