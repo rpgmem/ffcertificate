@@ -2,8 +2,8 @@
 /**
  * The app's "Verify a certificate" screen (#3156).
  *
- * The markup only: `assets/js/ffc-app-verify.js` opens the camera, reads
- * the QR code and follows it, or shows the typed-code fallback.
+ * The markup only: `assets/js/ffc-app-verify.js` asks the app's camera
+ * dialog for the QR code and follows it, or shows the typed-code fallback.
  *
  * @package FreeFormCertificate\Shortcodes
  */
@@ -26,10 +26,6 @@ $type_url = isset( $type_url ) && is_string( $type_url ) ? $type_url : '';
 	<noscript>
 		<?php echo Notice::render( 'warning', 'warning', __( 'This screen needs JavaScript. Turn it on in the browser and open it again.', 'ffcertificate' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes its own output. ?>
 	</noscript>
-	<div class="ffc-app-verify-camera" data-ffc-app-part="camera" hidden>
-		<video class="ffc-app-verify-video" data-ffc-app-part="video" muted playsinline></video>
-		<span class="ffc-app-verify-frame" aria-hidden="true"></span>
-	</div>
 	<p class="ffc-app-verify-status" role="status" aria-live="polite" data-ffc-app-part="status"></p>
 	<?php
 	Button::render(

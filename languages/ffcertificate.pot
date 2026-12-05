@@ -38866,10 +38866,6 @@ msgid "Verify a certificate"
 msgstr ""
 
 #: includes/shortcodes/class-ffc-verify-app-screen.php
-msgid "Starting the camera…"
-msgstr ""
-
-#: includes/shortcodes/class-ffc-verify-app-screen.php
 msgid "Point the camera at the certificate's QR code."
 msgstr ""
 
