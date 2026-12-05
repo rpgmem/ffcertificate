@@ -2115,9 +2115,9 @@
 
         // Camera (#2747) ------------------------------------------------------
         //
-        // Only where the browser reads QR codes by itself (BarcodeDetector),
-        // in a secure context, and where the site allows it. The decision is
-        // made from what the browser offers, never from its name.
+        // In a secure context with a camera, where the site allows it; the
+        // browser's own reader where it has one, jsQR otherwise. The decision
+        // is made from what the browser offers, never from its name.
 
         var camera = { stream: null, detector: null, timer: null, last: '', lastAt: 0, tried: false, flip: null, activeAt: 0, asleep: false, resume: false };
         var cameraStrings = strings.camera || {};
@@ -2130,19 +2130,86 @@
             }
         }
 
+        // How codes are read: `native` where the browser reads QR codes by
+        // itself (BarcodeDetector), `js` with the vendored jsQR where it
+        // cannot (an iPad, an older Android), loaded only then (#3169).
+        var reader = null;
+
+        function nativeQr() {
+            if (!env.BarcodeDetector) {
+                return Promise.resolve(false);
+            }
+            var formats = env.BarcodeDetector.getSupportedFormats ? env.BarcodeDetector.getSupportedFormats() : Promise.resolve(['qr_code']);
+            return Promise.resolve(formats).then(function (list) {
+                return (list || []).indexOf('qr_code') >= 0;
+            }, function () {
+                return false;
+            });
+        }
+
         function cameraSupport() {
             if (!env.secure) {
                 return Promise.resolve('insecure');
             }
-            if (!env.BarcodeDetector || !env.mediaDevices || !env.mediaDevices.getUserMedia) {
+            if (!env.mediaDevices || !env.mediaDevices.getUserMedia) {
                 return Promise.resolve('unsupported');
             }
-            var formats = env.BarcodeDetector.getSupportedFormats ? env.BarcodeDetector.getSupportedFormats() : Promise.resolve(['qr_code']);
-            return Promise.resolve(formats).then(function (list) {
-                return (list || []).indexOf('qr_code') >= 0 ? 'ok' : 'unsupported';
-            }, function () {
+            return nativeQr().then(function (native) {
+                if (native) {
+                    reader = 'native';
+                    return 'ok';
+                }
+                if (config.jsqr && env.loadScript && env.jsQR) {
+                    reader = 'js';
+                    return 'ok';
+                }
                 return 'unsupported';
             });
+        }
+
+        // A detector with BarcodeDetector's shape over jsQR: it reads the
+        // video's current frame, or a canvas already drawn (the flipped one).
+        function jsDetector(decode) {
+            var canvas = null;
+            return {
+                detect: function (source) {
+                    var image = source;
+                    if (!source || !source.getContext) {
+                        canvas = canvas || el.ownerDocument.createElement('canvas');
+                        image = frame(canvas, false);
+                    }
+                    var context = image && image.getContext ? image.getContext('2d') : null;
+                    if (!context || !image.width || !image.height) {
+                        return Promise.resolve([]);
+                    }
+                    var pixels = context.getImageData(0, 0, image.width, image.height);
+                    var code = decode(pixels.data, pixels.width, pixels.height, { inversionAttempts: 'attemptBoth' });
+                    return Promise.resolve(code && code.data ? [{ rawValue: code.data }] : []);
+                }
+            };
+        }
+
+        var detectorReady = null;
+
+        // The detector the camera reads with, made once. jsQR is fetched the
+        // first time; the worker keeps its file for a terminal offline.
+        function makeDetector() {
+            if ('native' === reader) {
+                return Promise.resolve(new env.BarcodeDetector({ formats: ['qr_code'] }));
+            }
+            if (!detectorReady) {
+                detectorReady = Promise.resolve(env.loadScript(config.jsqr)).then(function () {
+                    var decode = env.jsQR();
+                    if ('function' !== typeof decode) {
+                        throw new Error('jsQR');
+                    }
+                    return jsDetector(decode);
+                });
+                detectorReady.catch(function () {
+                    detectorReady = null;
+                });
+            }
+            return detectorReady;
         }
 
         // The viewfinder is one element that moves to the screen in front
@@ -2357,33 +2424,40 @@
 
         function startCamera() {
             part('camera-start').disabled = true;
-            return env.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
-                camera.stream = stream;
-                camera.detector = new env.BarcodeDetector({ formats: ['qr_code'] });
-                camera.activeAt = env.now();
-                camera.asleep = false;
-                camera.resume = false;
-                var video = part('camera-video');
-                video.srcObject = stream;
-                cameraLayout(true);
-                part('camera-start').hidden = true;
+            var failed = function () {
                 part('camera-start').disabled = false;
-                part('camera-stop').hidden = false;
-                cameraNote(cameraStrings.reading);
-                return Promise.resolve(video.play ? video.play() : null).catch(function () { return null; }).then(function () {
-                    camera.timer = env.setTimeout(scan, CAMERA_SCAN_MS);
-                    if ('ready' === screen || 'unlock' === screen) {
-                        // A tap on the button took the focus: the reader types
-                        // into the reading field again.
-                        focusReading();
-                    }
-                    return true;
-                });
-            }, function (error) {
-                part('camera-start').disabled = false;
-                cameraNote(error && 'NotAllowedError' === error.name ? cameraDenied() : cameraStrings.failed);
+                cameraNote(cameraStrings.failed);
                 return false;
-            });
+            };
+            return makeDetector().then(function (detector) {
+                return env.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
+                    camera.stream = stream;
+                    camera.detector = detector;
+                    camera.activeAt = env.now();
+                    camera.asleep = false;
+                    camera.resume = false;
+                    var video = part('camera-video');
+                    video.srcObject = stream;
+                    cameraLayout(true);
+                    part('camera-start').hidden = true;
+                    part('camera-start').disabled = false;
+                    part('camera-stop').hidden = false;
+                    cameraNote(cameraStrings.reading);
+                    return Promise.resolve(video.play ? video.play() : null).catch(function () { return null; }).then(function () {
+                        camera.timer = env.setTimeout(scan, CAMERA_SCAN_MS);
+                        if ('ready' === screen || 'unlock' === screen) {
+                            // A tap on the button took the focus: the reader types
+                            // into the reading field again.
+                            focusReading();
+                        }
+                        return true;
+                    });
+                }, function (error) {
+                    part('camera-start').disabled = false;
+                    cameraNote(error && 'NotAllowedError' === error.name ? cameraDenied() : cameraStrings.failed);
+                    return false;
+                });
+            }, failed);
         }
 
         // With the camera allowed and supported, the ready screen reads with
@@ -2697,6 +2771,17 @@
                 online: function () { return false !== root.navigator.onLine; },
                 secure: !!root.isSecureContext,
                 BarcodeDetector: root.BarcodeDetector,
+                jsQR: function () { return root.jsQR; },
+                loadScript: function (src) {
+                    return new Promise(function (resolve, reject) {
+                        var tag = root.document.createElement('script');
+                        tag.src = src;
+                        tag.async = true;
+                        tag.onload = resolve;
+                        tag.onerror = reject;
+                        root.document.head.appendChild(tag);
+                    });
+                },
                 mediaDevices: root.navigator.mediaDevices,
                 permissions: root.navigator.permissions,
                 touchPoints: root.navigator.maxTouchPoints || 0,
@@ -2720,6 +2805,11 @@
                 secure: !!root.isSecureContext,
                 assets: function () {
                     var urls = [root.location.href];
+                    // The QR reader is loaded only where the browser has none,
+                    // so it is kept here for a terminal that goes offline.
+                    if (root.ffcTerminal && root.ffcTerminal.jsqr) {
+                        urls.push(root.ffcTerminal.jsqr);
+                    }
                     var nodes = root.document.querySelectorAll('link[rel="stylesheet"][href], link[rel="manifest"][href], script[src]');
                     for (var i = 0; i < nodes.length; i++) {
                         urls.push(nodes[i].href || nodes[i].src);

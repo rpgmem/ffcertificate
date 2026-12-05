@@ -675,6 +675,9 @@ final class AudienceTerminalPage {
 				'rest'     => esc_url_raw( rest_url( AudienceTerminalRestController::NAMESPACE . '/' . AudienceTerminalRestController::REST_BASE . '/' ) ),
 				'presence' => esc_url_raw( rest_url( AudiencePresenceRestController::NAMESPACE . '/' . AudiencePresenceRestController::REST_BASE . '/' ) ),
 				'camera'   => self::camera_allowed(),
+				// The QR reader for a browser without one of its own (#3169),
+				// loaded only there and kept by the worker for offline use.
+				'jsqr'     => self::camera_allowed() ? FFC_PLUGIN_URL . 'libs/js/jsqr-' . FFC_JSQR_VERSION . '.js' : '',
 				'worker'   => self::worker_url(),
 				// The shell version this page opened with (#3001): an answer
 				// naming another one means a release reached the site.
