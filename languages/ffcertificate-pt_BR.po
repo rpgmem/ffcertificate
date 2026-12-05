@@ -5805,10 +5805,6 @@ msgstr "Modelos de documento"
 msgid "Document Templates hub"
 msgstr "Central de Modelos de Documentos"
 
-#: includes/frontend/class-ffc-frontend.php:297
-msgid "Document Valid!"
-msgstr "Documento Válido!"
-
 #: templates/emails/certificate-user.php:27
 msgid "Document:"
 msgstr "Documento:"
@@ -5898,10 +5894,6 @@ msgstr "Limite de Download"
 #: includes/user-dashboard/class-ffc-capability-catalog.php:122
 msgid "Download own certificates"
 msgstr "Baixe seus próprios certificados"
-
-#: includes/self-scheduling/class-ffc-appointment-receipt-handler.php:398 includes/frontend/class-ffc-frontend.php:302
-msgid "Download PDF"
-msgstr "Baixar PDF"
 
 #: templates/submission-success.php:92
 msgid "Download PDF again"
@@ -10302,10 +10294,6 @@ msgstr "Quais são as exigências para os candidatos selecionados?"
 #: includes/settings/views/documentation/overview.php:27
 msgid "Issue certificates from any form"
 msgstr "Emita certificados a partir de qualquer formulário"
-
-#: includes/frontend/class-ffc-frontend.php:301
-msgid "Issue Date"
-msgstr "Data de Emissão"
 
 #: templates/certificate-preview.php:51
 msgid "Issued on:"

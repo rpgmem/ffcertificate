@@ -2,8 +2,8 @@
 //
 // Generic plain-DOM IIFE: for every `.ffc-js-dismiss-notice`, when WordPress's
 // `.notice-dismiss` button is clicked, POST `action` + `_ajax_nonce` (read from
-// data-attributes) to the global `ajaxurl` via fetch, falling back to
-// XMLHttpRequest. Bails when no such notice exists.
+// data-attributes) to the global `ajaxurl` via fetch. Bails when no such
+// notice exists.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
@@ -99,33 +99,5 @@ describe('ffc-dismissible-notice', () => {
 
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
 		expect(fetchSpy.mock.calls[0][1].body).toBe('action=other_action&_ajax_nonce=n2');
-	});
-
-	it('falls back to XMLHttpRequest when fetch is unavailable', () => {
-		installNotice();
-		const realFetch = window.fetch;
-		window.fetch = undefined;
-
-		const open = vi.fn();
-		const setRequestHeader = vi.fn();
-		const send = vi.fn();
-		const XhrMock = vi.fn(function () {
-			this.open = open;
-			this.setRequestHeader = setRequestHeader;
-			this.send = send;
-		});
-		const realXHR = window.XMLHttpRequest;
-		window.XMLHttpRequest = XhrMock;
-
-		loadScript(SCRIPT);
-		document.querySelector('.notice-dismiss').click();
-
-		expect(open).toHaveBeenCalledWith('POST', window.ajaxurl, true);
-		expect(send).toHaveBeenCalledWith(
-			'action=ffc_dismiss_encryption_key_health&_ajax_nonce=sig123'
-		);
-
-		window.XMLHttpRequest = realXHR;
-		window.fetch = realFetch;
 	});
 });

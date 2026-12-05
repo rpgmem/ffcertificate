@@ -125,6 +125,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - ⚠ **Forms API: the date fields deprecated in 6.44.0 are gone, which is why this release is a major version** (#2987). `submission_date` and `revoked_at` (unix seconds), the appointment's `created_at` and the form's `date` and `modified` (site-local, no offset) left the REST responses; read their `_iso` twins, in ISO 8601 with the site's offset.
 - ⚠ `window.FFCRateLimit` is gone; it duplicated `FFC.Frontend.RateLimit`, which stays (#2990).
 - ⚠ The default record template file is `templates/documents/default_record_template.html`; a `ffcertificate_record_template_file` callback that compared the old `default_ficha_template.html` path no longer matches (#2992).
+- Browser fallbacks for answers and browsers the plugin no longer meets are gone: the `XMLHttpRequest` path of a dismissible notice, the bare-string template load and the legacy verification block, with its five unused strings (#3167).
 
 ### Deprecated
 

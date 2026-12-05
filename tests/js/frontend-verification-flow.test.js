@@ -3,7 +3,6 @@
 //
 //   - handleMagicLinkVerification (load-time AJAX driven by token in
 //     data attribute / hash / query string / no-token bail).
-//   - displayVerificationResult legacy fallback (no `html` field).
 //   - showVerificationError (rendered after a magic-link failure).
 //   - .ffc-verification-form submit — empty / valid / refresh_captcha /
 //     network error.
@@ -52,12 +51,7 @@ beforeAll(async () => {
 			processing: 'Processing…',
 			error: 'Error',
 			connectionError: 'Connection error',
-			certificateValid: 'Document Valid!',
 			certificateInvalid: 'Document Invalid',
-			formTitle: 'Form',
-			authCode: 'Auth Code',
-			issueDate: 'Issue Date',
-			downloadPDF: 'Download PDF',
 			tryManually: 'Or try manual verification',
 			enterAuthCode: 'Enter auth code',
 			verify: 'Verify',
@@ -259,47 +253,18 @@ describe('frontend.handleMagicLinkVerification', () => {
 		expect(JSON.parse($btn.attr('data-pdf-data'))).toEqual({ template: 'A', form_title: 'T' });
 	});
 
-	it('on success=true legacy (no html): renders the success block from fields', async () => {
+	it('on success=true without html: leaves the container empty', async () => {
 		mountContainer({ withToken: true });
+		window.$('.ffc-magic-link-container').append('<p class="stale">old</p>');
 		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: {
 				success: true,
-				data: {
-					form_title: 'My Form',
-					auth_code: 'AAAA-1111',
-					submission_date: '2026-05-01',
-					template: 'tpl',
-				},
+				data: { form_title: 'My Form' },
 			} }));
 
 		loadScript('assets/js/ffc-frontend.js');
-		await waitFor(() => window.$('.ffc-magic-link-container .ffc-verification-success').length === 1);
+		await waitFor(() => window.$('.ffc-magic-link-container .stale').length === 0);
 
-		const $container = window.$('.ffc-magic-link-container');
-		expect($container.find('.ffc-verification-success').length).toBe(1);
-		expect($container.text()).toContain('My Form');
-		expect($container.text()).toContain('AAAA-1111');
-		// Download button gets the pdf_data shape composed from legacy fields.
-		const $btn = $container.find('.ffc-download-pdf-btn');
-		expect($btn.length).toBe(1);
-		// A family button (#1880): primary with the download icon, the hook kept.
-		['ffc-btn', 'ffc-btn-primary', 'ffc-icon-download'].forEach((cls) => expect($btn.hasClass(cls)).toBe(true));
-		expect(JSON.parse($btn.attr('data-pdf-data'))).toMatchObject({ template: 'tpl', form_title: 'My Form' });
-	});
-
-	it('legacy block renders the certificate preview when html_preview is present', async () => {
-		mountContainer({ withToken: true });
-		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: {
-				success: true,
-				data: {
-					form_title: 'My Form',
-					html_preview: '<span class="preview-content">PREVIEW</span>',
-				},
-			} }));
-
-		loadScript('assets/js/ffc-frontend.js');
-		await waitFor(() => window.$('.ffc-certificate-preview').length === 1);
-
-		expect(window.$('.ffc-certificate-preview .preview-content').text()).toBe('PREVIEW');
+		expect(window.$('.ffc-magic-link-container').html()).toBe('');
 	});
 });
 
