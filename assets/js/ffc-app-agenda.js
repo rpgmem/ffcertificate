@@ -93,6 +93,7 @@
                 status: row.status,
                 past: !!row.is_past,
                 receipt: row.receipt_url || '',
+                calendar: row.calendar_url || '',
                 attendance: null,
                 form: null
             };
@@ -106,6 +107,7 @@
             status: row.status,
             past: !!row.is_past,
             receipt: '',
+            calendar: row.calendar_url || '',
             attendance: row.attendance || null,
             form: row.post_event && row.post_event.url ? row.post_event : null
         };
@@ -308,6 +310,12 @@
             var form = withClass('a', 'ffc-app-agenda-action ffc-icon-edit', format(strings.form, item.form.closes_label || ''));
             form.href = item.form.url;
             actions.appendChild(form);
+        }
+        // The server sends the link only for what is still ahead (#3160).
+        if (item.calendar && !item.past) {
+            var add = withClass('a', 'ffc-app-agenda-action ffc-icon-calendar', strings.toCalendar);
+            add.href = item.calendar;
+            actions.appendChild(add);
         }
         if (item.receipt && !item.past) {
             var receipt = withClass('a', 'ffc-app-agenda-action ffc-icon-file', strings.receipt);

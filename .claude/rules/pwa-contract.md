@@ -25,7 +25,7 @@ Site PWA (`rpgmem/site-pwa`, epic #2738) turns the site into an installable app,
 | `site_pwa_profile_line` | filter, `( string $line, WP_User $user )` | `DashboardAppScreens` |
 | `site_pwa_details_screen` | filter, `( string $id, WP_User $user )` | `DashboardAppScreens` |
 | `site_pwa_preference_sections` | filter, `( array $sections, WP_User $user )` | `DashboardAppScreens` (the e-mail toggles as the `ffc-email` block, `parent` `notifications`, of the app's one Notifications section, site-pwa#131) |
-| `site_pwa_home` | filter, `( array $home, WP_User $user, int $api )` | `Shortcodes\AppHome` |
+| `site_pwa_home` | filter, `( array $home, WP_User $user, int $api )` | `Shortcodes\AppHome`, `Recruitment\RecruitmentAppHome` (the next recruitment call as a `next` candidate, #3160) |
 | `site_pwa_badge` | filter, `( array $counts, WP_User $user, int $api )` | `Shortcodes\AppBadge` (the icon counts what Home lists as something to do, under the key `ffc`, #3154) |
 | `site_pwa_lock_required` | filter, `( bool $required, WP_User $user )` | `AudienceAppScreens` |
 | `site_pwa_app_url` | filter, `( string $url )` | `Shortcodes\AgendaAppScreen`, `Frontend\VerificationHandler` (for the app's Certificates screen) |
@@ -39,7 +39,7 @@ Site PWA (`rpgmem/site-pwa`, epic #2738) turns the site into an installable app,
 | `site_pwa_notice_segments` | filter, `( array $sources )` | `Audience\AudienceNoticeSegments` (the active audiences as groups on App notice, a parent including its children, #3107; with `details`, each group's name, colour, member count and parent for the picker, #3114) |
 | `site_pwa_push` | action this plugin **fires**, `( int[] $user_ids, array $message, string $kind )` | `Core\AppPush::send()`, the one place a push leaves (#3093) |
 
-**A push is sent beside an e-mail, never instead of it, and says only where to look** (#3093): the message shows on a locked screen, so it carries no name, document or detail, and its `url` opens one of the screens this plugin registers (`AppPush::SCREENS`). `AppPush::listening()` skips the lookups a send needs while Site PWA is absent. The appointment reminder reaches the app only while the person's "Appointment reminder" is on, because the scanner sends nothing past that switch; the presence-device notice is not declared, so the app always sends it.
+**A push is sent beside an e-mail, never instead of it, and says only where to look** (#3093): the message shows on a locked screen, so it carries no name, document or detail, and its `url` opens one of the screens this plugin registers (`AppPush::SCREENS`). `AppPush::listening()` skips the lookups a send needs while Site PWA is absent. The appointment reminder reaches the app only while the person's "Appointment reminder" is on, because the scanner sends nothing past that switch; the presence-device notice is not declared, so the app always sends it. The post-event form's closing reminder (`form_closing`, #3160) is a push with no e-mail beside it, on purpose: the invitation e-mail already went out, and the reminder only nudges inside the app.
 
 **The next booking is a candidate, never the only card** (#3102): Site PWA shows the `next` candidate whose `starts_at` is the earliest still ahead (rpgmem/site-pwa#134), so `AppHome` gives its card a `starts_at` (`AppHome::starts_at()`, the booking's wall-clock start read in the site's timezone) and `merge()` appends it with `[]` beside another plugin's card, setting it as the single card only when the place is empty, which an app from before #134 still reads.
 

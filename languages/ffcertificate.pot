@@ -38750,7 +38750,7 @@ msgid "When an appointment is approved, cancelled or leaves the waiting list, an
 msgstr ""
 
 #: includes/core/class-ffc-app-push.php
-msgid "When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you."
+msgid "When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you or is about to close."
 msgstr ""
 
 #: includes/core/class-ffc-app-push.php
@@ -38899,4 +38899,33 @@ msgstr ""
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "An account that has the Certificates tab also finds Verify a certificate under More: the phone's rear camera reads a certificate's QR code, and a code of this site opens the verification page inside the app; a code from anywhere else is refused. A phone whose browser cannot read QR codes inside the app (an iPhone, today) is told to use the phone's camera instead, and Type the code opens the verification page to type the authentication code."
+msgstr ""
+
+#: includes/api/class-ffc-user-calendar-file.php
+msgid "This booking is not available."
+msgstr ""
+
+#. translators: %s: the subject of the recruitment the person was called for
+#: includes/recruitment/class-ffc-recruitment-app-home.php
+msgid "Recruitment call: %s"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Post-event form closing"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "A form about an event you attended closes within a day. Open the app to fill it in."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "A confirmed appointment or a booking still ahead also has Add to calendar, which opens the phone's calendar with the event in the time zone set in WordPress; a range of days is added as one event over its booked days."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "A candidate with an active recruitment call also finds it there, with the notice, the presentation date and time, Add to calendar and Details, which opens My Calls; the app shows whichever commitment comes first, the call or a booking."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "When a post-event form closes within a day, the app also reminds, once per event, everyone who can still fill it in and has not; there is no reminder e-mail, and a form open for less than two days gets no reminder, since its invitation is still recent."
 msgstr ""

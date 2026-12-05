@@ -98,6 +98,10 @@ class UserAppointmentsRestControllerTest extends TestCase {
 		Functions\when( 'absint' )->alias( function( $val ) { return abs( intval( $val ) ); } );
 		Functions\when( 'rest_ensure_response' )->alias( function( $data ) { return $data; } );
 		Functions\when( 'is_wp_error' )->alias( function( $thing ) { return $thing instanceof \WP_Error; } );
+		// The "Add to calendar" link of a row ahead (#3160).
+		Functions\when( 'admin_url' )->alias( static fn( $path = '' ) => 'https://example.test/wp-admin/' . $path );
+		Functions\when( 'wp_create_nonce' )->justReturn( 'fake-nonce' );
+		Functions\when( 'add_query_arg' )->alias( static fn( ...$args ) => is_array( $args[0] ) ? $args[1] . '?' . http_build_query( $args[0] ) : $args[2] . '?' . $args[0] . '=' . $args[1] );
 		Functions\when( 'get_current_user_id' )->justReturn( 0 );
 		Functions\when( 'current_user_can' )->justReturn( false );
 		Functions\when( 'user_can' )->justReturn( false );

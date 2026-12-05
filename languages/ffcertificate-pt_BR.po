@@ -38828,8 +38828,8 @@ msgid "When an appointment is approved, cancelled or leaves the waiting list, an
 msgstr "Quando um agendamento é aprovado, cancelado ou sai da lista de espera, e lembretes enquanto o Lembrete de agendamento estiver ligado."
 
 #: includes/core/class-ffc-app-push.php
-msgid "When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you."
-msgstr "Quando você é incluído num evento, uma reserva muda ou é cancelada, e quando um formulário pós-evento espera por você."
+msgid "When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you or is about to close."
+msgstr "Quando você é incluído num evento, uma reserva muda ou é cancelada, e quando um formulário pós-evento espera por você ou está para fechar."
 
 #: includes/core/class-ffc-app-push.php
 msgid "When a certificate is issued to you or a quiz is graded."
@@ -38978,3 +38978,32 @@ msgstr "Digitar o código"
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "An account that has the Certificates tab also finds Verify a certificate under More: the phone's rear camera reads a certificate's QR code, and a code of this site opens the verification page inside the app; a code from anywhere else is refused. A phone whose browser cannot read QR codes inside the app (an iPhone, today) is told to use the phone's camera instead, and Type the code opens the verification page to type the authentication code."
 msgstr "Uma conta que tem a aba Certificados também encontra Verificar certificado em Mais: a câmera traseira do celular lê o QR code de um certificado, e um código deste site abre a página de verificação dentro do aplicativo; um código de qualquer outro lugar é recusado. Um celular cujo navegador não lê QR codes dentro do aplicativo (um iPhone, hoje) é orientado a usar a câmera do próprio celular, e Digitar o código abre a página de verificação para digitar o código de autenticação."
+
+#: includes/api/class-ffc-user-calendar-file.php
+msgid "This booking is not available."
+msgstr "Este agendamento não está disponível."
+
+#. translators: %s: the subject of the recruitment the person was called for
+#: includes/recruitment/class-ffc-recruitment-app-home.php
+msgid "Recruitment call: %s"
+msgstr "Convocação: %s"
+
+#: includes/core/class-ffc-app-push.php
+msgid "Post-event form closing"
+msgstr "Formulário pós-evento fechando"
+
+#: includes/core/class-ffc-app-push.php
+msgid "A form about an event you attended closes within a day. Open the app to fill it in."
+msgstr "Um formulário sobre um evento de que você participou fecha em menos de um dia. Abra o aplicativo para preenchê-lo."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "A confirmed appointment or a booking still ahead also has Add to calendar, which opens the phone's calendar with the event in the time zone set in WordPress; a range of days is added as one event over its booked days."
+msgstr "Um agendamento confirmado ou uma reserva ainda por vir também tem Adicionar ao calendário, que abre o calendário do celular com o evento no fuso horário definido no WordPress; um período de vários dias é adicionado como um único evento sobre os dias reservados."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "A candidate with an active recruitment call also finds it there, with the notice, the presentation date and time, Add to calendar and Details, which opens My Calls; the app shows whichever commitment comes first, the call or a booking."
+msgstr "Um candidato com uma convocação ativa também a encontra ali, com o edital, a data e a hora de apresentação, Adicionar ao calendário e Detalhes, que abre Minhas Convocações; o aplicativo mostra o compromisso que vier primeiro, a convocação ou uma reserva."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "When a post-event form closes within a day, the app also reminds, once per event, everyone who can still fill it in and has not; there is no reminder e-mail, and a form open for less than two days gets no reminder, since its invitation is still recent."
+msgstr "Quando um formulário pós-evento fecha em menos de um dia, o aplicativo também lembra, uma vez por evento, todos que ainda podem preenchê-lo e não o fizeram; não há e-mail de lembrete, e um formulário aberto por menos de dois dias não recebe lembrete, pois o convite ainda é recente."

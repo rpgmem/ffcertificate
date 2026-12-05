@@ -260,6 +260,8 @@ $ffcertificate_options = array(
 	// The audience columns' own revision gate, which heals a column added
 	// between releases on installs that keep the same FFC_VERSION (#1918).
 	'ffc_audience_schema_revision',
+	// The bookings whose post-event form closing reminder went to the app (#3160).
+	'ffc_audience_form_reminders',
 	// The same revision gate for the self-scheduling columns (#2405).
 	'ffc_self_scheduling_schema_revision',
 	'ffc_url_shortener_schema_revision',

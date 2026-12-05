@@ -12,6 +12,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The installed app tells each person what concerns them** (#3152). Through Site PWA's push, beside the e-mail: appointment, event booking and recruitment changes, a post-event form, a certificate or quiz grade, a reregistration decision and announcements; one switch per area on Preferences.
 - **The installed app's icon counts what waits for the person** (#3154). Post-event forms still open, reregistrations they can still submit and certificates to complete join Site PWA's icon count; news, such as a certificate just issued, does not.
 - **A certificate can be verified by scanning it inside the app** (#3156). Verify a certificate, under More, reads the QR code with the phone's camera and opens a code of this site on the verification page inside the app; a phone that cannot read codes there is offered Type the code.
+- **The app adds bookings to the phone's calendar, shows a recruitment call on Home and reminds before a form closes** (#3160). Agenda cards ahead carry Add to calendar; the next active call competes for Home's next card; a push goes once to who has not answered a post-event form in its last day.
 
 ## [7.1.3] (2026-12-04) — `5eb3b6c7`
 
