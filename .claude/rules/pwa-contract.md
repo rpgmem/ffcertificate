@@ -64,7 +64,7 @@ The two plugins update apart, and the integration check reports both.
 
 `SitePwaContractTest` reads this side's source and cannot see the other repository. What crosses the boundary is checked by `.github/scripts/site-pwa-integration-check.php`. It boots a WordPress with both plugins active and asks Site PWA's own classes what this plugin gave them:
 - the `$api` each consumer here speaks against the one Site PWA sends;
-- the screens registered for an administrator, with none refused, More's "My details" opening the Profile screen, the Certificates screen carrying its badge of new certificates and being the address a certificate to complete opens, and the Notifications section in Preferences, with the date-message toggles while Date Messages is on;
+- the screens registered for an administrator, with none refused, More's "My details" opening the Profile screen, the Certificates screen carrying its badge of new certificates and being the address a certificate to complete opens, Verify a certificate registered under More beside it (#3156), and the Notifications section in Preferences, with the date-message toggles while Date Messages is on;
 - both look sources under `ffc`, the dark root class and the high-contrast root class;
 - with `--write`, Public Design and Dark Mode read back through `Identity::current()` and `Scheme::current()`, with the options restored afterwards;
 - with `--write`, a certificate form open today joining the administrator's Presence list once, with its ticket and consent text, and a reading that waits on profile data reaching Site PWA's Home as a pending item that opens the Certificates screen, with no page carrying the form, the form and the reading removed afterwards.

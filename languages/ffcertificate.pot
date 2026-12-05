@@ -38860,3 +38860,43 @@ msgstr ""
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "On a phone that supports it, the installed app's icon also shows how many of those pending items wait for the person: post-event forms still open, reregistrations they can still submit and certificates to complete. A certificate just issued is not counted, since Certificates in the bottom bar carries its own count."
 msgstr ""
+
+#: includes/shortcodes/class-ffc-dashboard-app-screens.php
+msgid "Verify a certificate"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "Starting the camera…"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "Point the camera at the certificate's QR code."
+msgstr ""
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "Certificate found. Opening it…"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "This QR code is not a certificate of this site."
+msgstr ""
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "This phone cannot read QR codes inside the app. Use the phone's camera, or type the code."
+msgstr ""
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "The camera could not be opened. Allow it in the browser's settings, or type the code."
+msgstr ""
+
+#: templates/public/app/verify.php
+msgid "Scan again"
+msgstr ""
+
+#: templates/public/app/verify.php
+msgid "Type the code"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "An account that has the Certificates tab also finds Verify a certificate under More: the phone's rear camera reads a certificate's QR code, and a code of this site opens the verification page inside the app; a code from anywhere else is refused. A phone whose browser cannot read QR codes inside the app (an iPhone, today) is told to use the phone's camera instead, and Type the code opens the verification page to type the authentication code."
+msgstr ""

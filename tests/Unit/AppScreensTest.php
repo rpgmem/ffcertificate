@@ -11,6 +11,7 @@ use FreeFormCertificate\Audience\AudiencePresenceDeviceCookie;
 use FreeFormCertificate\Shortcodes\AgendaAppScreen;
 use FreeFormCertificate\Shortcodes\CertificatesAppScreen;
 use FreeFormCertificate\Shortcodes\DashboardAppScreens;
+use FreeFormCertificate\Shortcodes\VerifyAppScreen;
 use FreeFormCertificate\Tests\Support\CallLog;
 use FreeFormCertificate\Tests\Support\FakeCredentials;
 use FreeFormCertificate\Tests\Support\FakeTerminalTables;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Shortcodes\DashboardAppScreens
  * @covers \FreeFormCertificate\Shortcodes\AgendaAppScreen
  * @covers \FreeFormCertificate\Shortcodes\CertificatesAppScreen
+ * @covers \FreeFormCertificate\Shortcodes\VerifyAppScreen
  * @covers \FreeFormCertificate\Audience\AudienceAppScreens
  * @covers \FreeFormCertificate\Audience\AudiencePresenceDeviceCookie
  */
@@ -137,7 +139,8 @@ class AppScreensTest extends TestCase {
 
 		DashboardAppScreens::register( $registry, 1 );
 
-		$this->assertSame( array( 'calendar', 'certificates', 'messages', 'profile' ), array_keys( $registry->added ) );
+		$this->assertSame( array( 'calendar', 'certificates', 'messages', 'verify', 'profile' ), array_keys( $registry->added ) );
+		$this->assertSame( 'more', $registry->added['verify']['place'], 'the scanner follows the Certificates tab, under More (#3156)' );
 		$this->assertSame( 'nav', $registry->added['calendar']['place'] );
 		$this->assertSame( 1, $registry->added['calendar']['position'] );
 		$this->assertSame( 'nav', $registry->added['certificates']['place'] );
@@ -199,6 +202,52 @@ class AppScreensTest extends TestCase {
 			'a certificate opens in the app when Site PWA can draw the verification page'
 		);
 		$this->assertStringContainsString( '%s', $config['strings']['issued'] );
+	}
+
+	public function test_the_verify_screen_draws_the_scanner_and_hands_the_script_both_addresses(): void {
+		$this->assertSame( array( VerifyAppScreen::class, 'render' ), DashboardAppScreens::definitions()['verify']['render'] );
+		$this->assertSame( array( 'certificates' ), DashboardAppScreens::definitions()['verify']['tabs'], 'shown to whoever sees the Certificates tab' );
+
+		$styles    = array();
+		$scripts   = array();
+		$localized = array();
+		Functions\when( 'wp_enqueue_style' )->alias( static function ( $handle, $src = '' ) use ( &$styles ) {
+			$styles[ $handle ] = $src;
+		} );
+		Functions\when( 'wp_enqueue_script' )->alias( static function ( $handle, $src = '', $deps = array() ) use ( &$scripts ) {
+			$scripts[ $handle ] = array( $src, $deps );
+		} );
+		Functions\when( 'wp_localize_script' )->alias( static function ( $handle, $name, $data ) use ( &$localized ) {
+			$localized[ $handle ] = array( $name, $data );
+			return true;
+		} );
+		Functions\when( 'wp_style_is' )->justReturn( false );
+		Functions\when( 'esc_html' )->returnArg();
+		Functions\when( 'esc_attr' )->returnArg();
+		Functions\when( 'esc_url' )->returnArg();
+		Functions\when( 'home_url' )->alias( static fn( $path = '' ) => 'https://example.com' . $path );
+		Filters\expectApplied( 'site_pwa_app_url' )->once()->with( 'https://example.com/valid/' )->andReturn( 'https://example.com/app/?p=9' );
+
+		$html = VerifyAppScreen::render();
+
+		$this->assertStringContainsString( 'data-ffc-app-verify', $html );
+		$this->assertStringContainsString( 'data-ffc-app-part="video"', $html );
+		$this->assertMatchesRegularExpression( '/<button[^>]*data-ffc-app-part="retry"[^>]*hidden/', $html, 'Scan again waits until a reading ends' );
+		$this->assertStringContainsString( 'href="https://example.com/app/?p=9"', $html, 'the code is typed on the verification page inside the app' );
+		$this->assertArrayHasKey( 'ffc-app-verify-css', $styles );
+		$this->assertStringContainsString( 'assets/js/ffc-app-verify', $scripts['ffc-app-verify'][0] );
+		$this->assertSame( 'ffcAppVerify', $localized['ffc-app-verify'][0] );
+		$config = $localized['ffc-app-verify'][1];
+		$this->assertSame(
+			array(
+				'page' => 'https://example.com/valid/',
+				'app'  => 'https://example.com/app/?p=9',
+			),
+			$config['verify']
+		);
+		foreach ( array( 'starting', 'scanning', 'opening', 'foreign', 'unsupported', 'denied' ) as $key ) {
+			$this->assertNotSame( '', $config['strings'][ $key ] ?? '', $key );
+		}
 	}
 
 	public function test_the_certificates_badge_counts_what_was_issued_since_the_screen_was_last_opened(): void {

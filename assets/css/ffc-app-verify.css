@@ -1,0 +1,65 @@
+/**
+ * "Verify a certificate" screen of the installable app (#3156): the camera's
+ * picture with a square to aim at, a status line and two actions.
+ */
+
+.ffc-app-verify {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-md);
+	/* The app's frame sets the width, so the screen lines up with its title (#2932). */
+	color: var(--ffc-text);
+}
+
+.ffc-app-verify-camera {
+	position: relative;
+	overflow: hidden;
+	aspect-ratio: 1;
+	border-radius: var(--ffc-radius-lg);
+	background: var(--ffc-text);
+}
+
+.ffc-app-verify-camera[hidden] {
+	display: none;
+}
+
+.ffc-app-verify-video {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* The square to aim at, drawn over the picture. */
+.ffc-app-verify-frame {
+	position: absolute;
+	inset: 18%;
+	border: 3px solid var(--ffc-bg-card);
+	border-radius: var(--ffc-radius-lg);
+	pointer-events: none;
+}
+
+.ffc-app-verify-status {
+	margin: 0;
+	text-align: center;
+}
+
+.ffc-app-verify-status:empty {
+	display: none;
+}
+
+.ffc-app-verify .ffc-btn {
+	justify-content: center;
+	width: 100%;
+}
+
+.ffc-app-verify .ffc-btn[hidden] {
+	display: none;
+}
+
+/* The square keeps its line when forced colors drop the camera's ground. */
+@media (forced-colors: active) {
+	.ffc-app-verify-frame {
+		border-color: CanvasText;
+	}
+}

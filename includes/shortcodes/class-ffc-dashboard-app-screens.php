@@ -344,6 +344,15 @@ final class DashboardAppScreens {
 				'position' => 22,
 				'tabs'     => array( 'recruitment' ),
 			),
+			'verify'             => array(
+				'label'    => __( 'Verify a certificate', 'ffcertificate' ),
+				'icon'     => 'qr',
+				'place'    => 'more',
+				'position' => 23,
+				'tabs'     => array( 'certificates' ),
+				// The camera reads a certificate's QR code inside the app (#3156).
+				'render'   => array( VerifyAppScreen::class, 'render' ),
+			),
 			self::PROFILE_SCREEN => array(
 				'label'    => __( 'Profile', 'ffcertificate' ),
 				'icon'     => 'user',
