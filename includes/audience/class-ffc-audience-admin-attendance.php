@@ -14,6 +14,7 @@ namespace FreeFormCertificate\Audience;
 
 use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\AssetHelper;
+use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\CheckoutRule;
 use FreeFormCertificate\Core\DateFormatter;
@@ -1708,6 +1709,15 @@ class AudienceAdminAttendance {
 		/* translators: 1: people present, 2: people expected */
 		echo '<p class="ffc-attendance-stage-count">' . wp_kses_post( sprintf( __( '%1$s of %2$s present', 'ffcertificate' ), '<strong class="ffc-attendance-present">' . (int) $state['present'] . '</strong>', '<strong>' . (int) $state['total'] . '</strong>' ) ) . '</p>';
 		echo '<progress class="ffc-attendance-timer" aria-hidden="true" max="' . esc_attr( (string) ( $state['rotation'] ?? 60 ) ) . '" value="' . esc_attr( (string) ( $state['seconds_remaining'] ?? 0 ) ) . '"></progress>';
+		// Hidden until the script finds the Fullscreen API (#3171).
+		Button::render(
+			array(
+				'label' => __( 'Full screen', 'ffcertificate' ),
+				'icon'  => 'monitor',
+				'class' => 'ffc-attendance-fullscreen',
+				'attrs' => array( 'hidden' => true ),
+			)
+		);
 		echo '</main>';
 		wp_print_footer_scripts();
 		echo '</body></html>';

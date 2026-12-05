@@ -14,6 +14,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **A certificate can be verified by scanning it inside the app** (#3156, #3163, #3165). Verify a certificate, under More, reads the QR code through the app's camera dialog (Site PWA's `scan()`), an iPhone included, and opens a code of this site on the verification page inside the app; a phone without a camera is offered Type the code.
 - **The app adds bookings to the phone's calendar, shows a recruitment call on Home and reminds before a form closes** (#3160). Agenda cards ahead carry Add to calendar; the next active call competes for Home's next card; a push goes once to who has not answered a post-event form in its last day.
 - **The check-in terminal's camera reads QR codes on every browser that has a camera** (#3169). Where the browser has no reader of its own (an iPad, an older Android), the terminal reads with jsQR, vendored in `libs/js/`, fetched the first time the camera starts and kept for use offline.
+- **The projected check-in QR keeps its screen awake and can fill the screen** (#3171). While check-in is open the page holds the browser's screen Wake Lock, asking again when it comes back into view, and Full screen shows where the browser offers it.
 
 ### Removed
 
