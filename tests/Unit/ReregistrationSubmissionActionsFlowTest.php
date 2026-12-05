@@ -392,6 +392,8 @@ class ReregistrationSubmissionActionsFlowTest extends TestCase {
 		$this->single( 'approve' );
 
 		$this->runHandler( 'handle_approve' );
+
+		$this->assertCount( 1, $this->submission_writes(), 'the push follows a decision that was written' );
 	}
 
 	public function test_reject_tells_the_member_in_the_app(): void {
@@ -400,6 +402,8 @@ class ReregistrationSubmissionActionsFlowTest extends TestCase {
 		$this->decide( 'reject', array( '21' ) );
 
 		$this->runHandler( 'handle_review_decision' );
+
+		$this->assertCount( 1, $this->submission_writes(), 'the push follows a decision that was written' );
 	}
 
 	public function test_return_to_draft_tells_the_member_in_the_app(): void {
@@ -408,6 +412,8 @@ class ReregistrationSubmissionActionsFlowTest extends TestCase {
 		$this->decide( 'return_to_draft', array( '21' ) );
 
 		$this->runHandler( 'handle_review_decision' );
+
+		$this->assertCount( 1, $this->submission_writes(), 'the push follows a decision that was written' );
 	}
 
 	public function test_a_row_of_another_campaign_sends_no_push(): void {
