@@ -28,6 +28,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * address opens the matching app screen. Site PWA checks, per account,
  * that the app is there for it and that it wants the kind.
  *
+ * Each kind is an area a person can switch off on the app's Preferences;
+ * an event names what happened inside it and picks the wording (#3152), so
+ * a new event joins an existing area without a new switch.
+ *
  * Decided with the maintainer on #3093: the appointment reminder obeys both
  * preferences (the dashboard's "Appointment reminder" is the master switch,
  * because the reminder is only sent while it is on; the app's kind only
@@ -60,6 +64,36 @@ final class AppPush {
 	public const PRESENCE_DEVICE = 'ffc_presence_device';
 
 	/**
+	 * An audience booking of the person changed (#3152).
+	 */
+	public const AUDIENCE_BOOKING = 'ffc_audience_booking';
+
+	/**
+	 * A certificate or a quiz result of the person (#3152).
+	 */
+	public const CERTIFICATE = 'ffc_certificate';
+
+	/**
+	 * An announcement for the person (#3152).
+	 */
+	public const ANNOUNCEMENT = 'ffc_announcement';
+
+	/**
+	 * Events inside a kind (#3152). The empty event is the kind's original
+	 * notice.
+	 */
+	public const EVENT_APPROVED      = 'approved';
+	public const EVENT_CANCELLED     = 'cancelled';
+	public const EVENT_PROMOTED      = 'promoted';
+	public const EVENT_CREATED       = 'created';
+	public const EVENT_CHANGED       = 'changed';
+	public const EVENT_FORM          = 'form';
+	public const EVENT_ISSUED        = 'issued';
+	public const EVENT_GRADED        = 'graded';
+	public const EVENT_RETURNED      = 'returned';
+	public const EVENT_REJECTED      = 'rejected';
+
+	/**
 	 * Kind => the app screen its notification opens (the ids the dashboard
 	 * and the audience module register).
 	 */
@@ -68,6 +102,9 @@ final class AppPush {
 		self::APPOINTMENT_REMINDER    => 'calendar',
 		self::REREGISTRATION_DEADLINE => 'reregistration',
 		self::PRESENCE_DEVICE         => 'presence',
+		self::AUDIENCE_BOOKING        => 'calendar',
+		self::CERTIFICATE             => 'certificates',
+		self::ANNOUNCEMENT            => 'messages',
 	);
 
 	/**
@@ -95,17 +132,32 @@ final class AppPush {
 		}
 		$types[ self::RECRUITMENT_CALL ]        = array(
 			'label'       => __( 'Recruitment calls', 'ffcertificate' ),
-			'description' => __( 'When you are called in a recruitment.', 'ffcertificate' ),
+			'description' => __( 'When you are called in a recruitment, or a call is cancelled.', 'ffcertificate' ),
 			'default'     => true,
 		);
 		$types[ self::APPOINTMENT_REMINDER ]    = array(
 			'label'       => __( 'Appointments', 'ffcertificate' ),
-			'description' => __( 'Only while Appointment reminder is on.', 'ffcertificate' ),
+			'description' => __( 'When an appointment is approved, cancelled or leaves the waiting list, and reminders while Appointment reminder is on.', 'ffcertificate' ),
+			'default'     => true,
+		);
+		$types[ self::AUDIENCE_BOOKING ]        = array(
+			'label'       => __( 'Events', 'ffcertificate' ),
+			'description' => __( 'When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you.', 'ffcertificate' ),
+			'default'     => true,
+		);
+		$types[ self::CERTIFICATE ]             = array(
+			'label'       => __( 'Certificates', 'ffcertificate' ),
+			'description' => __( 'When a certificate is issued to you or a quiz is graded.', 'ffcertificate' ),
 			'default'     => true,
 		);
 		$types[ self::REREGISTRATION_DEADLINE ] = array(
 			'label'       => __( 'Reregistration', 'ffcertificate' ),
-			'description' => __( 'While a reregistration you must complete is open.', 'ffcertificate' ),
+			'description' => __( 'While a reregistration you must complete is open, and when yours is returned, approved or rejected.', 'ffcertificate' ),
+			'default'     => true,
+		);
+		$types[ self::ANNOUNCEMENT ]            = array(
+			'label'       => __( 'Announcements', 'ffcertificate' ),
+			'description' => __( 'When the site sends you an announcement.', 'ffcertificate' ),
 			'default'     => true,
 		);
 		return $types;
@@ -116,13 +168,14 @@ final class AppPush {
 	 *
 	 * @param string    $kind     One of the class constants.
 	 * @param int|int[] $user_ids An account or a list of accounts.
+	 * @param string    $event    One of the EVENT_* constants, or '' for the kind's own notice.
 	 * @return int How many accounts it was handed to the app for.
 	 */
-	public static function send( string $kind, $user_ids ): int {
+	public static function send( string $kind, $user_ids, string $event = '' ): int {
 		if ( ! self::listening() ) {
 			return 0;
 		}
-		$message = self::message( $kind );
+		$message = self::message( $kind, $event );
 		if ( null === $message ) {
 			return 0;
 		}
@@ -152,39 +205,90 @@ final class AppPush {
 	}
 
 	/**
-	 * The message for a kind: where to look, never who or what.
+	 * The message for a kind and an event: where to look, never who or what.
 	 *
-	 * @param string $kind One of the class constants.
+	 * @param string $kind  One of the class constants.
+	 * @param string $event One of the EVENT_* constants, or ''.
 	 * @return array{title: string, body: string, url: string, tag: string}|null
 	 */
-	public static function message( string $kind ): ?array {
-		switch ( $kind ) {
-			case self::RECRUITMENT_CALL:
-				$title = __( 'New recruitment call', 'ffcertificate' );
-				$body  = __( 'You have been called. Open the app to see the call.', 'ffcertificate' );
-				break;
-			case self::APPOINTMENT_REMINDER:
-				$title = __( 'Appointment reminder', 'ffcertificate' );
-				$body  = __( 'You have an appointment coming up. Open the app to see it.', 'ffcertificate' );
-				break;
-			case self::REREGISTRATION_DEADLINE:
-				$title = __( 'Reregistration deadline', 'ffcertificate' );
-				$body  = __( 'Your reregistration is still open. Open the app to complete it before the deadline.', 'ffcertificate' );
-				break;
-			case self::PRESENCE_DEVICE:
-				$title = __( 'Presence on a new device', 'ffcertificate' );
-				$body  = __( 'Your presence was activated on another device. If it was not you, open the app and tell the event staff.', 'ffcertificate' );
-				break;
-			default:
-				return null;
+	public static function message( string $kind, string $event = '' ): ?array {
+		$text = self::text( $kind, $event );
+		if ( null === $text ) {
+			return null;
 		}
 		return array(
-			'title' => $title,
-			'body'  => $body,
+			'title' => $text[0],
+			'body'  => $text[1],
 			'url'   => self::screen_url( self::SCREENS[ $kind ] ),
-			// A newer notice of the same kind replaces the older one.
-			'tag'   => $kind,
+			// A newer notice of the same kind and event replaces the older one.
+			'tag'   => '' === $event ? $kind : $kind . '-' . $event,
 		);
+	}
+
+	/**
+	 * Every kind and event that has a message, as `kind => events`.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	public static function events(): array {
+		return array(
+			self::RECRUITMENT_CALL        => array( '', self::EVENT_CANCELLED ),
+			self::APPOINTMENT_REMINDER    => array( '', self::EVENT_APPROVED, self::EVENT_CANCELLED, self::EVENT_PROMOTED ),
+			self::REREGISTRATION_DEADLINE => array( '', self::EVENT_RETURNED, self::EVENT_APPROVED, self::EVENT_REJECTED ),
+			self::PRESENCE_DEVICE         => array( '' ),
+			self::AUDIENCE_BOOKING        => array( self::EVENT_CREATED, self::EVENT_CHANGED, self::EVENT_CANCELLED, self::EVENT_FORM ),
+			self::CERTIFICATE             => array( self::EVENT_ISSUED, self::EVENT_GRADED ),
+			self::ANNOUNCEMENT            => array( '' ),
+		);
+	}
+
+	/**
+	 * The title and the body for a kind and an event.
+	 *
+	 * @param string $kind  One of the class constants.
+	 * @param string $event One of the EVENT_* constants, or ''.
+	 * @return array{0: string, 1: string}|null
+	 */
+	private static function text( string $kind, string $event ): ?array {
+		switch ( $kind . '|' . $event ) {
+			case self::RECRUITMENT_CALL . '|':
+				return array( __( 'New recruitment call', 'ffcertificate' ), __( 'You have been called. Open the app to see the call.', 'ffcertificate' ) );
+			case self::RECRUITMENT_CALL . '|' . self::EVENT_CANCELLED:
+				return array( __( 'Recruitment call cancelled', 'ffcertificate' ), __( 'A call you received was cancelled. Open the app to see your calls.', 'ffcertificate' ) );
+			case self::APPOINTMENT_REMINDER . '|':
+				return array( __( 'Appointment reminder', 'ffcertificate' ), __( 'You have an appointment coming up. Open the app to see it.', 'ffcertificate' ) );
+			case self::APPOINTMENT_REMINDER . '|' . self::EVENT_APPROVED:
+				return array( __( 'Appointment confirmed', 'ffcertificate' ), __( 'An appointment of yours was approved. Open the app to see it.', 'ffcertificate' ) );
+			case self::APPOINTMENT_REMINDER . '|' . self::EVENT_CANCELLED:
+				return array( __( 'Appointment cancelled', 'ffcertificate' ), __( 'An appointment of yours was cancelled. Open the app to see your agenda.', 'ffcertificate' ) );
+			case self::APPOINTMENT_REMINDER . '|' . self::EVENT_PROMOTED:
+				return array( __( 'A place opened up', 'ffcertificate' ), __( 'You left the waiting list and have an appointment. Open the app to see it.', 'ffcertificate' ) );
+			case self::REREGISTRATION_DEADLINE . '|':
+				return array( __( 'Reregistration deadline', 'ffcertificate' ), __( 'Your reregistration is still open. Open the app to complete it before the deadline.', 'ffcertificate' ) );
+			case self::REREGISTRATION_DEADLINE . '|' . self::EVENT_RETURNED:
+				return array( __( 'Reregistration returned', 'ffcertificate' ), __( 'Your reregistration needs a correction. Open the app to see what to change.', 'ffcertificate' ) );
+			case self::REREGISTRATION_DEADLINE . '|' . self::EVENT_APPROVED:
+				return array( __( 'Reregistration approved', 'ffcertificate' ), __( 'Your reregistration was approved. Open the app to see it.', 'ffcertificate' ) );
+			case self::REREGISTRATION_DEADLINE . '|' . self::EVENT_REJECTED:
+				return array( __( 'Reregistration rejected', 'ffcertificate' ), __( 'Your reregistration was not accepted. Open the app to see why.', 'ffcertificate' ) );
+			case self::PRESENCE_DEVICE . '|':
+				return array( __( 'Presence on a new device', 'ffcertificate' ), __( 'Your presence was activated on another device. If it was not you, open the app and tell the event staff.', 'ffcertificate' ) );
+			case self::AUDIENCE_BOOKING . '|' . self::EVENT_CREATED:
+				return array( __( 'New event booking', 'ffcertificate' ), __( 'You were booked for an event. Open the app to see your agenda.', 'ffcertificate' ) );
+			case self::AUDIENCE_BOOKING . '|' . self::EVENT_CHANGED:
+				return array( __( 'Event booking changed', 'ffcertificate' ), __( 'An event you are booked for changed. Open the app to see the details.', 'ffcertificate' ) );
+			case self::AUDIENCE_BOOKING . '|' . self::EVENT_CANCELLED:
+				return array( __( 'Event booking cancelled', 'ffcertificate' ), __( 'An event you were booked for was cancelled. Open the app to see your agenda.', 'ffcertificate' ) );
+			case self::AUDIENCE_BOOKING . '|' . self::EVENT_FORM:
+				return array( __( 'Post-event form', 'ffcertificate' ), __( 'A form about an event you attended is waiting for you. Open the app to fill it in.', 'ffcertificate' ) );
+			case self::CERTIFICATE . '|' . self::EVENT_ISSUED:
+				return array( __( 'New certificate', 'ffcertificate' ), __( 'A certificate was issued to you. Open the app to see it.', 'ffcertificate' ) );
+			case self::CERTIFICATE . '|' . self::EVENT_GRADED:
+				return array( __( 'Quiz graded', 'ffcertificate' ), __( 'A quiz of yours was graded. Open the app to see the result.', 'ffcertificate' ) );
+			case self::ANNOUNCEMENT . '|':
+				return array( __( 'New announcement', 'ffcertificate' ), __( 'The site sent you an announcement. Open the app to read it.', 'ffcertificate' ) );
+		}
+		return null;
 	}
 
 	/**
