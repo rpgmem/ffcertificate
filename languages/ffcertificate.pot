@@ -5799,10 +5799,6 @@ msgstr ""
 msgid "Document Templates hub"
 msgstr ""
 
-#: includes/frontend/class-ffc-frontend.php:297
-msgid "Document Valid!"
-msgstr ""
-
 #: templates/emails/certificate-user.php:27
 msgid "Document:"
 msgstr ""
@@ -5891,10 +5887,6 @@ msgstr ""
 
 #: includes/user-dashboard/class-ffc-capability-catalog.php:122
 msgid "Download own certificates"
-msgstr ""
-
-#: includes/self-scheduling/class-ffc-appointment-receipt-handler.php:398 includes/frontend/class-ffc-frontend.php:302
-msgid "Download PDF"
 msgstr ""
 
 #: templates/submission-success.php:92
@@ -10289,10 +10281,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/overview.php:27
 msgid "Issue certificates from any form"
-msgstr ""
-
-#: includes/frontend/class-ffc-frontend.php:301
-msgid "Issue Date"
 msgstr ""
 
 #: templates/certificate-preview.php:51
