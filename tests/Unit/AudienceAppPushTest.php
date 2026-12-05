@@ -89,10 +89,10 @@ class AudienceAppPushTest extends TestCase {
 	public function test_without_the_app_no_booking_is_read(): void {
 		Actions\expectDone( 'site_pwa_push' )->never();
 
-		$this->assertSame( 0, AudienceAppPush::created( 3 ) );
-		$this->assertSame( 0, AudienceAppPush::changed( 3 ) );
-		$this->assertSame( 0, AudienceAppPush::cancelled( 3 ) );
-		$this->assertSame( 0, AudienceAppPush::overridden( 3 ) );
+		AudienceAppPush::created( 3 );
+		AudienceAppPush::changed( 3 );
+		AudienceAppPush::cancelled( 3 );
+		AudienceAppPush::overridden( 3 );
 		$this->assertSame( array(), $this->read, 'the lookups run only while Site PWA listens' );
 	}
 
@@ -109,11 +109,11 @@ class AudienceAppPushTest extends TestCase {
 				}
 			);
 
-		$this->assertSame( 2, AudienceAppPush::created( 3 ) );
-		$this->assertSame( 2, AudienceAppPush::changed( 3 ) );
-		$this->assertSame( 2, AudienceAppPush::cancelled( 3, 'reason', array() ) );
-		$this->assertSame( 2, AudienceAppPush::overridden( 3, 8, 'reason', array() ) );
-		$this->assertSame( 2, AudienceAppPush::overridden( 3, 8, 'reason', array( '2026-12-10' ) ) );
+		AudienceAppPush::created( 3 );
+		AudienceAppPush::changed( 3 );
+		AudienceAppPush::cancelled( 3, 'reason', array() );
+		AudienceAppPush::overridden( 3, 8, 'reason', array() );
+		AudienceAppPush::overridden( 3, 8, 'reason', array( '2026-12-10' ) );
 
 		$this->assertSame(
 			array( 'ffc_audience_booking-created', 'ffc_audience_booking-changed', 'ffc_audience_booking-cancelled', 'ffc_audience_booking-cancelled', 'ffc_audience_booking-changed' ),
@@ -126,7 +126,7 @@ class AudienceAppPushTest extends TestCase {
 		Functions\when( 'has_action' )->justReturn( 10 );
 		Actions\expectDone( 'site_pwa_push' )->once();
 
-		$this->assertSame( 0, AudienceAppPush::cancelled( 12, 'reason', array( 'series_lead' => 10 ) ) );
-		$this->assertSame( 2, AudienceAppPush::cancelled( 10, 'reason', array( 'series_lead' => 10 ) ) );
+		AudienceAppPush::cancelled( 12, 'reason', array( 'series_lead' => 10 ) );
+		AudienceAppPush::cancelled( 10, 'reason', array( 'series_lead' => 10 ) );
 	}
 }

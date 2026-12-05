@@ -47,26 +47,26 @@ final class AudienceAppPush {
 	 * A booking was made.
 	 *
 	 * @param int $booking_id The booking.
-	 * @return int How many accounts the notice was handed to the app for.
+	 * @return void
 	 */
-	public static function created( int $booking_id ): int {
+	public static function created( int $booking_id ): void {
 		if ( ! AppPush::listening() ) {
-			return 0;
+			return;
 		}
-		return self::send( AudienceBookingReader::get_all_affected_users( $booking_id ), AppPush::EVENT_CREATED );
+		self::send( AudienceBookingReader::get_all_affected_users( $booking_id ), AppPush::EVENT_CREATED );
 	}
 
 	/**
 	 * A booking was edited or moved.
 	 *
 	 * @param int $booking_id The booking.
-	 * @return int How many accounts the notice was handed to the app for.
+	 * @return void
 	 */
-	public static function changed( int $booking_id ): int {
+	public static function changed( int $booking_id ): void {
 		if ( ! AppPush::listening() ) {
-			return 0;
+			return;
 		}
-		return self::send( AudienceBookingReader::get_all_affected_users( $booking_id ), AppPush::EVENT_CHANGED );
+		self::send( AudienceBookingReader::get_all_affected_users( $booking_id ), AppPush::EVENT_CHANGED );
 	}
 
 	/**
@@ -76,19 +76,19 @@ final class AudienceAppPush {
 	 * @param int                  $booking_id The booking.
 	 * @param string               $reason     Cancellation reason (unused: the notice names nothing).
 	 * @param array<string, mixed> $context    `series_lead` when a series was cancelled together.
-	 * @return int How many accounts the notice was handed to the app for.
+	 * @return void
 	 */
-	public static function cancelled( int $booking_id, string $reason = '', array $context = array() ): int {
+	public static function cancelled( int $booking_id, string $reason = '', array $context = array() ): void {
 		unset( $reason );
 		if ( ! AppPush::listening() ) {
-			return 0;
+			return;
 		}
 		$lead = (int) ( $context['series_lead'] ?? 0 );
 		if ( $lead > 0 && $lead !== $booking_id ) {
-			return 0;
+			return;
 		}
 
-		return self::send( AudienceBookingReader::get_booking_users( $booking_id ), AppPush::EVENT_CANCELLED );
+		self::send( AudienceBookingReader::get_booking_users( $booking_id ), AppPush::EVENT_CANCELLED );
 	}
 
 	/**
@@ -99,17 +99,19 @@ final class AudienceAppPush {
 	 * @param int      $new_booking_id The booking that took the slot (unused).
 	 * @param string   $reason         The operator's reason (unused).
 	 * @param string[] $lost_days      The days it lost; empty when cancelled whole.
-	 * @return int How many accounts the notice was handed to the app for.
+	 * @return void
 	 */
-	public static function overridden( int $booking_id, int $new_booking_id = 0, string $reason = '', array $lost_days = array() ): int {
+	public static function overridden( int $booking_id, int $new_booking_id = 0, string $reason = '', array $lost_days = array() ): void {
 		unset( $new_booking_id, $reason );
 		if ( ! AppPush::listening() ) {
-			return 0;
+			return;
 		}
 
-		return array() === $lost_days
-			? self::send( AudienceBookingReader::get_booking_users( $booking_id ), AppPush::EVENT_CANCELLED )
-			: self::send( AudienceBookingReader::get_all_affected_users( $booking_id ), AppPush::EVENT_CHANGED );
+		if ( array() === $lost_days ) {
+			self::send( AudienceBookingReader::get_booking_users( $booking_id ), AppPush::EVENT_CANCELLED );
+		} else {
+			self::send( AudienceBookingReader::get_all_affected_users( $booking_id ), AppPush::EVENT_CHANGED );
+		}
 	}
 
 	/**
