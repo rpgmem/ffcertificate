@@ -52,7 +52,7 @@ A referência completa (cada token, shortcode, permissão e configuração) vem 
 
 * **Aparelhos de presença** - O participante ativa o celular uma vez, no aplicativo; uma chave que nunca sai do aparelho o liga à conta, com um celular ativo por vez. Agendamento → Aparelhos de presença revisa e libera os aparelhos.
 * **Código de presença** - No dia do evento, o aplicativo mostra um QR code redesenhado a cada 15 segundos, assinado pela chave do celular e legível sem conexão.
-* **Terminal de check-in** - Um tablet na entrada, em `/terminal/`, lê os códigos de presença com a câmera ou um leitor de código de barras e registra a presença. Ele funciona sem conexão, envia as leituras depois e é configurado ali mesmo a partir do QR code de um operador.
+* **Terminal de check-in** - Um tablet na entrada, em `/terminal/`, lê os códigos de presença com a câmera ou um leitor de código de barras e registra a presença. Ele funciona sem conexão, envia as leituras depois e é configurado ali mesmo a partir do QR code de um operador. Ele precisa do plugin Site PWA, que lê os códigos com a câmera e mantém a tela ligada.
 * **Certificado na entrada** - Um formulário de um dia pode emitir o certificado no momento em que o código do participante é lido, a partir do perfil; o que faltar é completado depois por um link válido por sete dias.
 * **Cadastro no local** - Quem não tem o aplicativo lê um código de cadastro que o terminal desenha e se cadastra ali mesmo.
 * **Check-out** - Um evento ou formulário pode exigir uma segunda leitura depois de uma permanência mínima ou no fim do dia.
@@ -121,7 +121,7 @@ A referência completa (cada token, shortcode, permissão e configuração) vem 
 
 = Integrações =
 
-* **Site PWA** (recomendado) - Transforma o painel do usuário em um aplicativo instalável para o celular, que é onde os participantes mostram o código de presença. Software livre dos mesmos autores: https://github.com/rpgmem/site-pwa
+* **Site PWA** (recomendado) - Transforma o painel do usuário em um aplicativo instalável para o celular, que é onde os participantes mostram o código de presença; o terminal de check-in exige o plugin, e o QR de check-in projetado o usa para manter a tela ligada e ocupá-la toda. Software livre dos mesmos autores: https://github.com/rpgmem/site-pwa
 * **Total Mail Queue** (recomendado) - Quando o plugin Total Mail Queue está ativo, cada e-mail entra na fila dele, identificado com o recurso do plugin que o enviou. Software livre dos mesmos autores: https://github.com/rpgmem/total-mail-queue
 * **Cloudflare** - No modo opcional "seguro" de IP do cliente (Configurações → Diagnóstico de IP), o Cloudflare é detectado e suas faixas de IP são atualizadas todo dia, para que os limites e o geofencing usem o IP real do visitante.
 * **Geolocalização por IP** - Geofencing por IP através do ipinfo.io, por HTTPS (uma chave gratuita aumenta o limite).

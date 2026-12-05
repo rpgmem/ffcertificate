@@ -231,6 +231,38 @@ class AudienceTerminalPageTest extends TestCase {
 		$this->assertSame( array( 'style:ffc-terminal-kiosk', 'script:ffc-terminal-install' ), $printed );
 	}
 
+	// What a tablet sees while Site PWA is missing (#3173): why the terminal
+	// is paused, a refresh that asks again, and nothing to install or pair.
+	public function test_without_site_pwa_the_page_says_the_terminal_is_paused_and_asks_again(): void {
+		$printed = array();
+		$this->pretty();
+		Functions\when( 'get_language_attributes' )->justReturn( 'lang="pt-BR"' );
+		Functions\when( 'get_bloginfo' )->justReturn( 'Example' );
+		Functions\when( 'wp_style_is' )->justReturn( false );
+		Functions\when( 'wp_enqueue_style' )->justReturn( null );
+		Functions\when( 'wp_enqueue_script' )->justReturn( null );
+		Functions\when( 'wp_register_script' )->justReturn( true );
+		Functions\when( 'wp_localize_script' )->justReturn( true );
+		Functions\when( 'wp_add_inline_script' )->justReturn( true );
+		Functions\when( 'wp_print_styles' )->alias( static function ( $handles ) use ( &$printed ) {
+			$printed[] = 'style:' . implode( ',', $handles );
+		} );
+		Functions\when( 'esc_url' )->returnArg();
+
+		$html = AudienceTerminalPage::unavailable_document();
+
+		$this->assertStringStartsWith( '<!DOCTYPE html><html lang="pt-BR" class="ffc-dark-mode"><head>', $html );
+		$this->assertStringContainsString( '<meta http-equiv="refresh" content="60">', $html, 'the page asks again on its own, so a paired tablet resumes once Site PWA is back' );
+		$this->assertStringContainsString( '<meta name="robots" content="noindex,nofollow,noarchive">', $html );
+		$this->assertStringContainsString( 'data-ffc-terminal-needs="site-pwa"', $html );
+		$this->assertStringContainsString( 'role="alert"', $html );
+		$this->assertStringContainsString( 'The terminal is paused', $html );
+		$this->assertStringContainsString( 'activates Site PWA in Plugins', $html );
+		$this->assertStringNotContainsString( 'rel="manifest"', $html, 'nothing to install without Site PWA' );
+		$this->assertStringNotContainsString( 'ffcTerminal', $html, 'no pairing data and no script' );
+		$this->assertSame( array( 'style:ffc-terminal-kiosk' ), $printed );
+	}
+
 	// What a phone sees when it opens a terminal's sign-up code (#2968): in
 	// the install page's look, why a code is refused, and no pairing data.
 	public function test_a_refused_sign_up_code_says_why_in_the_terminals_look(): void {
@@ -283,14 +315,17 @@ class AudienceTerminalPageTest extends TestCase {
 		Functions\when( 'wp_print_styles' )->alias( static function ( $handles ) use ( &$printed ) {
 			$printed[] = 'style:' . implode( ',', $handles );
 		} );
-		Functions\when( 'wp_print_scripts' )->alias( static function ( $handles ) use ( &$printed ) {
-			$printed[] = 'script:' . implode( ',', $handles );
+		Functions\when( 'wp_print_scripts' )->alias( static function ( $handles = false ) use ( &$printed ) {
+			$printed[] = 'script:' . ( false === $handles ? '(queue)' : implode( ',', $handles ) );
 		} );
 		Functions\when( 'esc_url_raw' )->returnArg();
 		Functions\when( 'esc_url' )->returnArg();
 		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
 		Functions\when( 'add_query_arg' )->alias( static fn ( $key, $value, $url ) => $url . '?' . $key . '=' . $value );
 		Functions\when( 'rest_url' )->alias( static fn ( $path ) => 'https://example.com/wp-json/' . $path );
+		// Site PWA's device helpers, as its filters answer them (#3173).
+		\Brain\Monkey\Actions\expectDone( 'site_pwa_device' )->once();
+		\Brain\Monkey\Filters\expectApplied( 'site_pwa_device_assets' )->andReturn( array( 'https://example.com/wp-content/plugins/site-pwa/assets/js/device.min.js', 42, '' ) );
 
 		$html = AudienceTerminalPage::document();
 
@@ -335,7 +370,7 @@ class AudienceTerminalPageTest extends TestCase {
 		$this->assertStringContainsString( 'id="ffc-terminal-reading"', $html );
 		$this->assertMatchesRegularExpression( '/role="status"[^>]*data-ffc-terminal-part="result-ok"/', $html, 'a recorded result is announced politely' );
 		$this->assertMatchesRegularExpression( '/role="alert"[^>]*data-ffc-terminal-part="result-refused"/', $html, 'a refusal is announced at once' );
-		$this->assertSame( array( 'style:ffc-terminal-kiosk', 'script:ffc-terminal-kiosk,ffc-terminal-install' ), $printed, 'the dark-mode toggle is never printed, so the setting cannot turn the terminal light' );
+		$this->assertSame( array( 'style:ffc-terminal-kiosk', 'script:(queue)' ), $printed, 'the whole queue prints, Site PWA\'s device helpers with it (#3173); the dark-mode toggle is never enqueued, so the setting cannot turn the terminal light' );
 		$this->assertMatchesRegularExpression( '/<aside class="ffc-terminal-install-banner" data-ffc-terminal-install-banner[^>]*hidden>/', $html, 'the install banner starts hidden; the script shows it in a browser tab only (#2813)' );
 		$this->assertStringContainsString( 'href="https://example.com/?ffc_terminal=install"', $html, 'it leads to the install page' );
 		$this->assertSame( array( 'ffc-common' ), $enqueued['style:ffc-terminal-kiosk'][1] ?? null );
@@ -346,6 +381,8 @@ class AudienceTerminalPageTest extends TestCase {
 		$this->assertSame( 'https://example.com/wp-json/ffc/v1/presence/', $config['presence'] );
 		$this->assertArrayNotHasKey( 'nonce', $config, 'a terminal has no account to carry a nonce for' );
 		$this->assertFalse( $config['camera'], 'the camera is off until an administrator allows it' );
+		$this->assertSame( array( 'https://example.com/wp-content/plugins/site-pwa/assets/js/device.min.js' ), $config['device'], 'the worker keeps Site PWA\'s device files for a terminal offline, and nothing but addresses (#3173)' );
+		$this->assertArrayNotHasKey( 'jsqr', $config, 'the plugin keeps no QR decoder of its own (#3173)' );
 		$this->assertSame( '', $config['worker'], 'the query form registers no worker, which would claim the whole site (#2783)' );
 		$this->assertSame( 'https://example.com/', $config['joinBase'], 'a sign-up code opens the site (#2968)' );
 		$this->assertSame( AudienceTerminalPage::cache_name(), $config['shell'], 'the kiosk knows the shell it opened with, to see a release (#3001)' );
@@ -359,7 +396,7 @@ class AudienceTerminalPageTest extends TestCase {
 		$this->assertSame( array( 'Ios', 'Android', 'Desktop', 'IosApp', 'AndroidApp' ), array_keys( $config['strings']['camera']['how'] ), 'a refused camera says where to allow it, in a tab or in the installed app (#2954)' );
 		$this->assertStringContainsString( 'data-ffc-terminal-part="camera-start"', $html );
 		$this->assertMatchesRegularExpression( '/<video[^>]*playsinline[^>]*muted/', $html, 'the viewfinder plays inline and silent' );
-		$this->assertSame( array( 'offlinePairing', 'storage', 'paired', 'failed', 'events', 'until', 'expired', 'pairAgain', 'noKey', 'revoked', 'operator', 'clockOff', 'ended', 'joinLeft', 'queued', 'alreadyQueued', 'queue', 'sent', 'nowChecking', 'nextEvent', 'openUntil', 'notOpen', 'opensAt', 'noEvents', 'idleRefused', 'unpairedRefused', 'terminalTitle', 'notPaired', 'checkinUntil', 'present', 'presentOnly', 'opensIn', 'readyTitle', 'readyLead', 'cameraTitle', 'cameraLead', 'recordedTitle', 'alreadyTitle', 'queuedTitle', 'refusedTitle', 'recordedDetail', 'openBadge', 'openDetail', 'help', 'nextPerson', 'unlockWait', 'connIdle', 'connQueue', 'connOffline', 'connCamera', 'setup', 'checkouts', 'queueEdit', 'ticketHeld', 'ticketEmpty', 'queuedCertificate', 'pausedLead', 'pausedMenu', 'ticketFirst', 'titles', 'wakeUnsupported', 'wakeRefused', 'check', 'camera', 'offline' ), array_keys( $config['strings'] ) );
+		$this->assertSame( array( 'offlinePairing', 'storage', 'paired', 'failed', 'events', 'until', 'expired', 'pairAgain', 'noKey', 'revoked', 'operator', 'clockOff', 'ended', 'joinLeft', 'queued', 'alreadyQueued', 'queue', 'sent', 'nowChecking', 'nextEvent', 'openUntil', 'notOpen', 'opensAt', 'noEvents', 'idleRefused', 'unpairedRefused', 'terminalTitle', 'notPaired', 'checkinUntil', 'present', 'presentOnly', 'opensIn', 'readyTitle', 'readyLead', 'cameraTitle', 'cameraLead', 'recordedTitle', 'alreadyTitle', 'queuedTitle', 'refusedTitle', 'recordedDetail', 'openBadge', 'openDetail', 'help', 'nextPerson', 'unlockWait', 'connIdle', 'connQueue', 'connOffline', 'connCamera', 'setup', 'checkouts', 'queueEdit', 'ticketHeld', 'ticketEmpty', 'queuedCertificate', 'pausedLead', 'pausedMenu', 'ticketFirst', 'titles', 'wakeUnsupported', 'check', 'camera', 'offline' ), array_keys( $config['strings'] ) );
 	}
 
 	public function test_the_camera_follows_its_option(): void {

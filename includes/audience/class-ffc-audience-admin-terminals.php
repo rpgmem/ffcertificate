@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Audience;
 
 use FreeFormCertificate\Core\AdminUI;
+use FreeFormCertificate\Core\AppDevice;
 use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\Notice;
@@ -253,7 +254,7 @@ class AudienceAdminTerminals {
 			$this->render_editor( $editing, $now );
 		} else {
 			$this->render_stats( $terminals, $now );
-			echo self::reuse_notices( $terminals ) . self::network_notices( $terminals, $now ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
+			echo self::site_pwa_notice( $now ) . self::reuse_notices( $terminals ) . self::network_notices( $terminals, $now ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
 			echo '<div class="ffc-terminals-layout">';
 			$this->render_list( $terminals, $all, $now );
 			$this->render_install();
@@ -566,6 +567,27 @@ class AudienceAdminTerminals {
 			return sprintf( __( '%s ago', 'ffcertificate' ), human_time_diff( $last_seen, $now ) );
 		}
 		return DateFormatter::format_datetime( $last_seen );
+	}
+
+	/**
+	 * A warning while terminals are active and Site PWA, whose device
+	 * helpers the terminal reads codes and keeps the screen on with, is not
+	 * (#3173). The Attendance screen shows it too.
+	 *
+	 * @param int $now Unix time.
+	 * @return string
+	 */
+	public static function site_pwa_notice( int $now ): string {
+		if ( AppDevice::available() || array() === AudienceTerminalReader::active_terminals( $now ) ) {
+			return '';
+		}
+		return Notice::render(
+			'warning',
+			'warning',
+			__( 'Site PWA is not active, so the check-in terminals are paused: they read codes with the camera and keep the screen on through it. A paired terminal shows that it is paused, tries again every minute and resumes once Site PWA is active again; one without a connection keeps reading codes from the copy it saved. Install or activate Site PWA in Plugins.', 'ffcertificate' ),
+			'',
+			array( 'role' => 'alert' )
+		);
 	}
 
 	/**

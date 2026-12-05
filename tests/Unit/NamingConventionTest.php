@@ -59,6 +59,9 @@ final class NamingConventionTest extends TestCase {
 		'litespeed_purge_url'          => 'LiteSpeed Cache: purges one page embedding a form.',
 		'site_pwa_app_url'             => 'Site PWA: the app URL of a screen (.claude/rules/pwa-contract.md).',
 		'site_pwa_push'                => 'Site PWA: hands a push notification to the installed app (.claude/rules/pwa-contract.md).',
+		'site_pwa_device'              => 'Site PWA: loads its device helpers on the page (.claude/rules/pwa-contract.md).',
+		'site_pwa_device_api'          => 'Site PWA: the device helpers\' version, 0 without it (.claude/rules/pwa-contract.md).',
+		'site_pwa_device_assets'       => 'Site PWA: the device helpers\' files, for an offline worker (.claude/rules/pwa-contract.md).',
 	);
 
 	/**

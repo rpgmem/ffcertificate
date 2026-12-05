@@ -779,7 +779,16 @@
         // or when the browser refuses, nothing else changes: the operator
         // menu says the screen may dim.
 
-        var awake = { sentinel: null, pending: false, note: '' };
+        // The screen is kept on by Site PWA's device helpers (#3173), under a
+        // name of the terminal's own, which they ask for again each time the
+        // page is shown. Without them the terminal says so.
+        var AWAKE = 'ffc-terminal';
+        var awake = { held: false, note: '' };
+
+        function helpers() {
+            var lent = env.device ? env.device() : null;
+            return lent && 'function' === typeof lent.supports ? lent : null;
+        }
 
         function wakeNote(text) {
             awake.note = text || '';
@@ -803,12 +812,13 @@
         }
 
         function releaseAwake() {
-            var sentinel = awake.sentinel;
-            awake.sentinel = null;
-            if (!sentinel) {
-                return Promise.resolve(false);
+            var lent = helpers();
+            var held = awake.held;
+            awake.held = false;
+            if (held && lent) {
+                lent.keepAwake(AWAKE, false);
             }
-            return Promise.resolve(sentinel.release ? sentinel.release() : null).then(function () { return false; }, function () { return false; });
+            return Promise.resolve(false);
         }
 
         function keepAwake() {
@@ -816,34 +826,15 @@
                 wakeNote('');
                 return releaseAwake();
             }
-            if (env.visible && !env.visible()) {
-                return Promise.resolve(false);
-            }
-            if (!env.wakeLock || !env.wakeLock.request) {
+            var lent = helpers();
+            if (!lent || !lent.supports('keepAwake')) {
                 wakeNote(strings.wakeUnsupported);
                 return Promise.resolve(false);
             }
-            if ((awake.sentinel && !awake.sentinel.released) || awake.pending) {
-                return Promise.resolve(!!awake.sentinel);
-            }
-            awake.pending = true;
-            return Promise.resolve(env.wakeLock.request('screen')).then(function (sentinel) {
-                awake.pending = false;
-                awake.sentinel = sentinel || null;
-                if (sentinel && sentinel.addEventListener) {
-                    sentinel.addEventListener('release', function () {
-                        if (awake.sentinel === sentinel) {
-                            awake.sentinel = null;
-                        }
-                    });
-                }
-                wakeNote('');
-                return !!sentinel;
-            }, function () {
-                awake.pending = false;
-                wakeNote(strings.wakeRefused);
-                return false;
-            });
+            awake.held = true;
+            lent.keepAwake(AWAKE);
+            wakeNote('');
+            return Promise.resolve(true);
         }
 
         function url(path) {
@@ -1662,9 +1653,10 @@
                 var camera = 'ok' === support
                     ? (config.camera ? check.cameraOn : check.cameraOff)
                     : ('insecure' === support ? check.cameraInsecure : check.cameraUnsupported);
-                var wake = !env.wakeLock || !env.wakeLock.request
+                var lent = helpers();
+                var wake = !lent || !lent.supports('keepAwake')
                     ? check.wakeUnsupported
-                    : (awake.sentinel ? check.wakeActive : check.wakeAvailable);
+                    : (lent.isAwake && lent.isAwake() ? check.wakeActive : check.wakeAvailable);
                 var rows = [
                     [check.secureLabel, env.secure ? check.yes : check.no],
                     [check.cameraLabel, camera],
@@ -2115,9 +2107,9 @@
 
         // Camera (#2747) ------------------------------------------------------
         //
-        // In a secure context with a camera, where the site allows it; the
-        // browser's own reader where it has one, jsQR otherwise. The decision
-        // is made from what the browser offers, never from its name.
+        // In a secure context with a camera, where the site allows it, read
+        // through Site PWA's QR reader (#3173). The decision is made from what
+        // the browser offers, never from its name.
 
         var camera = { stream: null, detector: null, timer: null, last: '', lastAt: 0, tried: false, flip: null, activeAt: 0, asleep: false, resume: false };
         var cameraStrings = strings.camera || {};
@@ -2130,23 +2122,6 @@
             }
         }
 
-        // How codes are read: `native` where the browser reads QR codes by
-        // itself (BarcodeDetector), `js` with the vendored jsQR where it
-        // cannot (an iPad, an older Android), loaded only then (#3169).
-        var reader = null;
-
-        function nativeQr() {
-            if (!env.BarcodeDetector) {
-                return Promise.resolve(false);
-            }
-            var formats = env.BarcodeDetector.getSupportedFormats ? env.BarcodeDetector.getSupportedFormats() : Promise.resolve(['qr_code']);
-            return Promise.resolve(formats).then(function (list) {
-                return (list || []).indexOf('qr_code') >= 0;
-            }, function () {
-                return false;
-            });
-        }
-
         function cameraSupport() {
             if (!env.secure) {
                 return Promise.resolve('insecure');
@@ -2154,56 +2129,34 @@
             if (!env.mediaDevices || !env.mediaDevices.getUserMedia) {
                 return Promise.resolve('unsupported');
             }
-            return nativeQr().then(function (native) {
-                if (native) {
-                    reader = 'native';
-                    return 'ok';
-                }
-                if (config.jsqr && env.loadScript && env.jsQR) {
-                    reader = 'js';
-                    return 'ok';
-                }
-                return 'unsupported';
-            });
-        }
-
-        // A detector with BarcodeDetector's shape over jsQR: it reads the
-        // video's current frame, or a canvas already drawn (the flipped one).
-        function jsDetector(decode) {
-            var canvas = null;
-            return {
-                detect: function (source) {
-                    var image = source;
-                    if (!source || !source.getContext) {
-                        canvas = canvas || el.ownerDocument.createElement('canvas');
-                        image = frame(canvas, false);
-                    }
-                    var context = image && image.getContext ? image.getContext('2d') : null;
-                    if (!context || !image.width || !image.height) {
-                        return Promise.resolve([]);
-                    }
-                    var pixels = context.getImageData(0, 0, image.width, image.height);
-                    var code = decode(pixels.data, pixels.width, pixels.height, { inversionAttempts: 'attemptBoth' });
-                    return Promise.resolve(code && code.data ? [{ rawValue: code.data }] : []);
-                }
-            };
+            var lent = helpers();
+            return Promise.resolve(lent && lent.supports('qrReader') ? 'ok' : 'unsupported');
         }
 
         var detectorReady = null;
 
-        // The detector the camera reads with, made once. jsQR is fetched the
-        // first time; the worker keeps its file for a terminal offline.
+        // The detector the camera reads with, made once: Site PWA's reader
+        // (#3173), the browser's own where it has one and the plugin's QR
+        // decoder elsewhere, which the worker keeps for a terminal offline.
+        // It answers in BarcodeDetector's shape, a list of `{ rawValue }`.
         function makeDetector() {
-            if ('native' === reader) {
-                return Promise.resolve(new env.BarcodeDetector({ formats: ['qr_code'] }));
+            var lent = helpers();
+            if (!lent) {
+                return Promise.reject(new Error('Site PWA'));
             }
             if (!detectorReady) {
-                detectorReady = Promise.resolve(env.loadScript(config.jsqr)).then(function () {
-                    var decode = env.jsQR();
-                    if ('function' !== typeof decode) {
-                        throw new Error('jsQR');
+                detectorReady = Promise.resolve(lent.qrReader({ formats: ['qr_code'] })).then(function (result) {
+                    if (!result || !result.ok || !result.value || 'function' !== typeof result.value.detect) {
+                        throw new Error(result && result.error ? result.error : 'qrReader');
                     }
-                    return jsDetector(decode);
+                    var read = result.value;
+                    return {
+                        detect: function (source) {
+                            return Promise.resolve(read.detect(source)).then(function (code) {
+                                return code && code.text ? [{ rawValue: code.text }] : [];
+                            });
+                        }
+                    };
                 });
                 detectorReady.catch(function () {
                     detectorReady = null;
@@ -2770,25 +2723,14 @@
                 indexedDB: (function () { try { return root.indexedDB; } catch (e) { return null; } })(),
                 online: function () { return false !== root.navigator.onLine; },
                 secure: !!root.isSecureContext,
-                BarcodeDetector: root.BarcodeDetector,
-                jsQR: function () { return root.jsQR; },
-                loadScript: function (src) {
-                    return new Promise(function (resolve, reject) {
-                        var tag = root.document.createElement('script');
-                        tag.src = src;
-                        tag.async = true;
-                        tag.onload = resolve;
-                        tag.onerror = reject;
-                        root.document.head.appendChild(tag);
-                    });
-                },
+                // Site PWA's device helpers (#3173), read when used.
+                device: function () { return root.SitePwa || null; },
                 mediaDevices: root.navigator.mediaDevices,
                 permissions: root.navigator.permissions,
                 touchPoints: root.navigator.maxTouchPoints || 0,
                 standalone: function () { return installedApp(root); },
                 onOnline: function (fn) { root.addEventListener('online', fn); },
                 onOffline: function (fn) { root.addEventListener('offline', fn); },
-                wakeLock: root.navigator.wakeLock,
                 userAgent: root.navigator.userAgent,
                 view: root,
                 visible: function () { return 'visible' === root.document.visibilityState; },
@@ -2805,11 +2747,11 @@
                 secure: !!root.isSecureContext,
                 assets: function () {
                     var urls = [root.location.href];
-                    // The QR reader is loaded only where the browser has none,
-                    // so it is kept here for a terminal that goes offline.
-                    if (root.ffcTerminal && root.ffcTerminal.jsqr) {
-                        urls.push(root.ffcTerminal.jsqr);
-                    }
+                    // Site PWA's device files (#3173), its QR decoder included,
+                    // which loads only where the browser has no reader, so it
+                    // is kept here for a terminal that goes offline.
+                    var files = root.ffcTerminal && Array.isArray(root.ffcTerminal.device) ? root.ffcTerminal.device : [];
+                    urls = urls.concat(files);
                     var nodes = root.document.querySelectorAll('link[rel="stylesheet"][href], link[rel="manifest"][href], script[src]');
                     for (var i = 0; i < nodes.length; i++) {
                         urls.push(nodes[i].href || nodes[i].src);

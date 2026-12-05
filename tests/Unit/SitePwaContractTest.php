@@ -164,6 +164,31 @@ final class SitePwaContractTest extends TestCase {
 	}
 
 	/**
+	 * The device helpers (#3173): the names Site PWA hooks and reads live in
+	 * `Core\AppDevice` alone, every page that reaches the device goes
+	 * through it, and the browser half calls the helpers by the names the
+	 * app publishes on `window.SitePwa`.
+	 */
+	public function test_the_device_helpers_go_through_site_pwas_hooks(): void {
+		$src = self::source( 'includes/core/class-ffc-app-device.php' );
+		$this->assertStringContainsString( "ACTION = 'site_pwa_device';", $src );
+		$this->assertStringContainsString( "API_FILTER = 'site_pwa_device_api';", $src );
+		$this->assertStringContainsString( "ASSETS_FILTER = 'site_pwa_device_assets';", $src );
+		$this->assertStringContainsString( 'API_VERSION = 1;', $src, 'window.SitePwa.api this plugin was written for' );
+		foreach ( array( 'includes/audience/class-ffc-audience-terminal-page.php', 'includes/audience/class-ffc-audience-admin-attendance.php' ) as $path ) {
+			$this->assertStringContainsString( 'AppDevice::request()', self::source( $path ), $path . ' loads the helpers' );
+		}
+		$kiosk = self::source( 'assets/js/ffc-terminal-kiosk.js' );
+		foreach ( array( "supports('keepAwake')", "supports('qrReader')", '.keepAwake(', '.qrReader(', '.isAwake(' ) as $call ) {
+			$this->assertStringContainsString( $call, $kiosk, 'the terminal calls ' . $call );
+		}
+		$projection = self::source( 'assets/js/ffc-audience-attendance.js' );
+		foreach ( array( "supports('kiosk')", '.kiosk(', '.keepAwake(' ) as $call ) {
+			$this->assertStringContainsString( $call, $projection, 'the projection calls ' . $call );
+		}
+	}
+
+	/**
 	 * The "complete your certificate" link opens the app's Certificates
 	 * screen (#2936): it reads Site PWA's routes by name, guarded, and the
 	 * screen id it appends is the one this plugin registers.
