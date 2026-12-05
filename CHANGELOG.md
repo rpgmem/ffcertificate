@@ -9,7 +9,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **The installed app tells each person what concerns them, beside the e-mail** (#3152). Through Site PWA's push: a recruitment call cancelled, an appointment approved, cancelled or promoted, an event booking made, changed or cancelled, a post-event form, a certificate issued, a quiz graded, a reregistration decided and an announcement; one switch per area on Preferences.
+- **The installed app tells each person what concerns them** (#3152). Through Site PWA's push, beside the e-mail: appointment, event booking and recruitment changes, a post-event form, a certificate or quiz grade, a reregistration decision and announcements; one switch per area on Preferences.
 
 ## [7.1.3] (2026-12-04) — `5eb3b6c7`
 
