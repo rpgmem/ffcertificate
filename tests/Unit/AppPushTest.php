@@ -35,18 +35,21 @@ class AppPushTest extends TestCase {
 		$this->assertNotFalse( has_filter( 'site_pwa_push_types', array( AppPush::class, 'types' ) ) );
 	}
 
-	public function test_three_kinds_are_declared_on_by_default_and_the_device_notice_is_not(): void {
+	public function test_the_areas_are_declared_on_by_default_and_the_device_notice_is_not(): void {
 		$types = AppPush::types( array( 'other_plugin' => array( 'label' => 'Kept' ) ) );
 
 		$this->assertSame( array( 'label' => 'Kept' ), $types['other_plugin'], 'another plugin\'s kind is kept' );
-		foreach ( array( AppPush::RECRUITMENT_CALL, AppPush::APPOINTMENT_REMINDER, AppPush::REREGISTRATION_DEADLINE ) as $kind ) {
+		$kinds = array( AppPush::RECRUITMENT_CALL, AppPush::APPOINTMENT_REMINDER, AppPush::REREGISTRATION_DEADLINE, AppPush::AUDIENCE_BOOKING, AppPush::CERTIFICATE, AppPush::ANNOUNCEMENT );
+		$this->assertCount( count( $kinds ) + 1, $types, 'one switch per area, and nothing else (#3152)' );
+		foreach ( $kinds as $kind ) {
 			$this->assertArrayHasKey( $kind, $types );
 			$this->assertTrue( $types[ $kind ]['default'], $kind . ' is on until the person switches it off' );
 			$this->assertNotSame( '', $types[ $kind ]['label'] );
 		}
 		$this->assertSame( 'Appointments', $types[ AppPush::APPOINTMENT_REMINDER ]['label'], 'the area only (#3100)' );
 		$this->assertSame( 'Reregistration', $types[ AppPush::REREGISTRATION_DEADLINE ]['label'] );
-		$this->assertSame( 'Only while Appointment reminder is on.', $types[ AppPush::APPOINTMENT_REMINDER ]['description'] );
+		$this->assertStringContainsString( 'approved, cancelled or leaves the waiting list', $types[ AppPush::APPOINTMENT_REMINDER ]['description'] );
+		$this->assertSame( 'Certificates', $types[ AppPush::CERTIFICATE ]['label'] );
 		$this->assertArrayNotHasKey( AppPush::PRESENCE_DEVICE, $types, 'a security signal no switch should hide' );
 		$this->assertSame( 'not an array', AppPush::types( 'not an array' ) );
 	}
@@ -86,23 +89,44 @@ class AppPushTest extends TestCase {
 	}
 
 	public function test_every_message_says_where_to_look_and_opens_its_screen(): void {
-		foreach ( AppPush::SCREENS as $kind => $screen ) {
-			$message = AppPush::message( $kind );
-			$this->assertIsArray( $message, $kind );
-			$this->assertNotSame( '', $message['title'] );
-			$this->assertStringContainsStringIgnoringCase( 'open the app', $message['body'], $kind );
-			$this->assertLessThanOrEqual( 80, strlen( $message['title'] ), 'Site PWA cuts a title at 80 characters' );
-			$this->assertLessThanOrEqual( 240, strlen( $message['body'] ), 'and a body at 240' );
-			$this->assertDoesNotMatchRegularExpression( '/\{\{|%s|%d/', $message['title'] . $message['body'], 'a fixed text: nothing personal is filled in' );
-			$this->assertSame( $kind, $message['tag'] );
+		$this->assertSame( array_keys( AppPush::SCREENS ), array_keys( AppPush::events() ), 'every kind lists its events' );
+		$titles = array();
+		foreach ( AppPush::events() as $kind => $events ) {
+			foreach ( $events as $event ) {
+				$label   = $kind . '|' . $event;
+				$message = AppPush::message( $kind, $event );
+				$this->assertIsArray( $message, $label );
+				$this->assertNotSame( '', $message['title'] );
+				$this->assertStringContainsStringIgnoringCase( 'open the app', $message['body'], $label );
+				$this->assertLessThanOrEqual( 80, strlen( $message['title'] ), 'Site PWA cuts a title at 80 characters' );
+				$this->assertLessThanOrEqual( 240, strlen( $message['body'] ), 'and a body at 240' );
+				$this->assertDoesNotMatchRegularExpression( '/\{\{|%s|%d/', $message['title'] . $message['body'], 'a fixed text: nothing personal is filled in' );
+				$this->assertSame( '' === $event ? $kind : $kind . '-' . $event, $message['tag'], 'one notice per event replaces the last of its kind' );
+				$titles[] = $message['title'];
+			}
 		}
+		$this->assertSame( $titles, array_unique( $titles ), 'each event says something of its own' );
 		$this->assertNull( AppPush::message( 'ffc_unknown' ) );
+		$this->assertNull( AppPush::message( AppPush::CERTIFICATE, 'promoted' ), 'an event its kind does not have' );
+	}
+
+	public function test_an_event_reaches_site_pwa_in_the_message_tag_and_the_kind_stays_the_area(): void {
+		add_action( 'site_pwa_push', '__return_null', 10, 3 );
+		Actions\expectDone( 'site_pwa_push' )
+			->once()
+			->with(
+				array( 4 ),
+				\Mockery::on( static fn( $message ): bool => is_array( $message ) && 'ffc_certificate-issued' === $message['tag'] ),
+				AppPush::CERTIFICATE
+			);
+
+		$this->assertSame( 1, AppPush::send( AppPush::CERTIFICATE, 4, AppPush::EVENT_ISSUED ) );
 	}
 
 	public function test_a_screen_address_comes_from_site_pwa(): void {
 		$this->assertSame( '', AppPush::screen_url( 'recruitment', '\\Nowhere\\Routes' ), 'without Site PWA the app opens its home' );
 		$this->assertSame( 'https://example.test/app/s/recruitment/', AppPush::screen_url( 'recruitment', AppPushRoutesDouble::class ) );
-		$this->assertSame( array( 'recruitment', 'calendar', 'reregistration', 'presence' ), array_values( AppPush::SCREENS ) );
+		$this->assertSame( array( 'recruitment', 'calendar', 'reregistration', 'presence', 'calendar', 'certificates', 'messages' ), array_values( AppPush::SCREENS ) );
 	}
 }
 

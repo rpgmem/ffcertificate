@@ -83,6 +83,10 @@ class AudienceLoader {
 		// a no-op unless that plugin applies its segments filter.
 		AudienceNoticeSegments::init();
 
+		// The booking notices in the installable app (#3152); a no-op unless
+		// the Site PWA plugin listens to its push action.
+		AudienceAppPush::init();
+
 		// Register hooks.
 		$this->register_hooks();
 

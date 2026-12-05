@@ -38764,20 +38764,8 @@ msgid "Recruitment calls"
 msgstr "Convocações"
 
 #: includes/core/class-ffc-app-push.php
-msgid "When you are called in a recruitment."
-msgstr "Quando você for convocado num recrutamento."
-
-#: includes/core/class-ffc-app-push.php
-msgid "Only while Appointment reminder is on."
-msgstr "Só enquanto o Lembrete de agendamento estiver ligado."
-
-#: includes/core/class-ffc-app-push.php
 msgid "Reregistration deadline"
 msgstr "Prazo do recadastramento"
-
-#: includes/core/class-ffc-app-push.php
-msgid "While a reregistration you must complete is open."
-msgstr "Enquanto houver um recadastramento aberto para você completar."
 
 #: includes/core/class-ffc-app-push.php
 msgid "New recruitment call"
@@ -38804,8 +38792,8 @@ msgid "Your presence was activated on another device. If it was not you, open th
 msgstr "Sua presença foi ativada em outro aparelho. Se não foi você, abra o aplicativo e avise a equipe do evento."
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
-msgid "Where Site PWA's push notifications are switched on, the app is also told, beside the e-mail and without any personal data on the lock screen: when the person is called in a recruitment, when an appointment is coming up (only while Appointment reminder is on), while a reregistration is still open for them, and when their presence is activated on another device. The first three can be switched off on Preferences; the last always arrives, being a security notice."
-msgstr "Onde as notificações push do Site PWA estão ligadas, o aplicativo também avisa, junto com o e-mail e sem nenhum dado pessoal na tela bloqueada: quando a pessoa é convocada num recrutamento, quando um agendamento está chegando (só enquanto o Lembrete de agendamento estiver ligado), enquanto houver um recadastramento aberto para ela, e quando a presença dela é ativada em outro aparelho. Os três primeiros podem ser desligados em Preferências; o último sempre chega, por ser um aviso de segurança."
+msgid "Where Site PWA's push notifications are switched on, the app also tells the person, beside the e-mail and without any personal data on the lock screen, what concerns them: a recruitment call and its cancellation; an appointment approved, cancelled, leaving the waiting list or coming up (reminders only while Appointment reminder is on); an event booking made, changed or cancelled, and a post-event form waiting; a certificate issued or a quiz graded; a reregistration still open, returned, approved or rejected; an announcement; and their presence activated on another device. Nobody is told of a change they made to their own appointment or booking. Each area can be switched off on Preferences, except the presence notice, which always arrives, being a security notice."
+msgstr "Onde as notificações push do Site PWA estão ligadas, o aplicativo também avisa a pessoa, junto com o e-mail e sem nenhum dado pessoal na tela bloqueada, do que diz respeito a ela: uma convocação de recrutamento e o seu cancelamento; um agendamento aprovado, cancelado, que saiu da lista de espera ou que está chegando (lembretes só enquanto o Lembrete de agendamento estiver ligado); uma reserva de evento feita, alterada ou cancelada, e um formulário pós-evento à espera; um certificado emitido ou um questionário corrigido; um recadastramento ainda aberto, devolvido, aprovado ou recusado; um comunicado; e a presença dela ativada em outro aparelho. Ninguém é avisado de uma alteração que fez no próprio agendamento ou reserva. Cada área pode ser desligada em Preferências, exceto o aviso de presença, que sempre chega, por ser um aviso de segurança."
 
 #: includes/shortcodes/class-ffc-dashboard-app-screens.php
 msgid "By e-mail"
@@ -38830,3 +38818,119 @@ msgstr "A caixa Públicos-alvo lista os públicos-alvo ativos em duas colunas, D
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "Site PWA runs its app screens lean on purpose: they load only Site PWA, the plugins that add screens to the app and the ones its administrator moves to Loaded in the app, on a minimal theme of its own instead of the site's theme. Free Form Certificate adds screens, so it always loads there and its screens work as described above, without the site's theme or any other plugin. A post or page opened in the app still loads every plugin and the site's theme, so the plugin's shortcodes in content keep working. The decision and the list are explained in Site PWA's own documentation, under Lean app."
 msgstr "O Site PWA roda as telas do app de forma enxuta, de propósito: elas carregam só o Site PWA, os plugins que adicionam telas ao app e os que o administrador mover para Carregam no app, num tema mínimo próprio em vez do tema do site. O Free Form Certificate adiciona telas, então sempre carrega ali e as telas dele funcionam como descrito acima, sem o tema do site nem qualquer outro plugin. Um post ou página aberto no app continua carregando todos os plugins e o tema do site, então os shortcodes do plugin no conteúdo continuam funcionando. A decisão e a lista são explicadas na documentação do próprio Site PWA, em App enxuto."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When you are called in a recruitment, or a call is cancelled."
+msgstr "Quando você é convocado num recrutamento, ou uma convocação é cancelada."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When an appointment is approved, cancelled or leaves the waiting list, and reminders while Appointment reminder is on."
+msgstr "Quando um agendamento é aprovado, cancelado ou sai da lista de espera, e lembretes enquanto o Lembrete de agendamento estiver ligado."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you."
+msgstr "Quando você é incluído num evento, uma reserva muda ou é cancelada, e quando um formulário pós-evento espera por você."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When a certificate is issued to you or a quiz is graded."
+msgstr "Quando um certificado é emitido para você ou um questionário é corrigido."
+
+#: includes/core/class-ffc-app-push.php
+msgid "While a reregistration you must complete is open, and when yours is returned, approved or rejected."
+msgstr "Enquanto houver um recadastramento aberto que você precisa fazer, e quando o seu é devolvido, aprovado ou recusado."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When the site sends you an announcement."
+msgstr "Quando o site envia um comunicado para você."
+
+#: includes/core/class-ffc-app-push.php
+msgid "A call you received was cancelled. Open the app to see your calls."
+msgstr "Uma convocação que você recebeu foi cancelada. Abra o aplicativo para ver as suas convocações."
+
+#: includes/core/class-ffc-app-push.php
+msgid "An appointment of yours was approved. Open the app to see it."
+msgstr "Um agendamento seu foi aprovado. Abra o aplicativo para vê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "An appointment of yours was cancelled. Open the app to see your agenda."
+msgstr "Um agendamento seu foi cancelado. Abra o aplicativo para ver a sua agenda."
+
+#: includes/core/class-ffc-app-push.php
+msgid "A place opened up"
+msgstr "Abriu uma vaga"
+
+#: includes/core/class-ffc-app-push.php
+msgid "You left the waiting list and have an appointment. Open the app to see it."
+msgstr "Você saiu da lista de espera e tem um agendamento. Abra o aplicativo para vê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Reregistration returned"
+msgstr "Recadastramento devolvido"
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration needs a correction. Open the app to see what to change."
+msgstr "O seu recadastramento precisa de correção. Abra o aplicativo para ver o que mudar."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration was approved. Open the app to see it."
+msgstr "O seu recadastramento foi aprovado. Abra o aplicativo para vê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Reregistration rejected"
+msgstr "Recadastramento recusado"
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration was not accepted. Open the app to see why."
+msgstr "O seu recadastramento não foi aceito. Abra o aplicativo para ver o motivo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "New event booking"
+msgstr "Nova reserva de evento"
+
+#: includes/core/class-ffc-app-push.php
+msgid "You were booked for an event. Open the app to see your agenda."
+msgstr "Você foi incluído num evento. Abra o aplicativo para ver a sua agenda."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Event booking changed"
+msgstr "Reserva de evento alterada"
+
+#: includes/core/class-ffc-app-push.php
+msgid "An event you are booked for changed. Open the app to see the details."
+msgstr "Um evento em que você está incluído mudou. Abra o aplicativo para ver os detalhes."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Event booking cancelled"
+msgstr "Reserva de evento cancelada"
+
+#: includes/core/class-ffc-app-push.php
+msgid "An event you were booked for was cancelled. Open the app to see your agenda."
+msgstr "Um evento em que você estava incluído foi cancelado. Abra o aplicativo para ver a sua agenda."
+
+#: includes/core/class-ffc-app-push.php
+msgid "A form about an event you attended is waiting for you. Open the app to fill it in."
+msgstr "Um formulário sobre um evento de que você participou está esperando por você. Abra o aplicativo para preenchê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "New certificate"
+msgstr "Novo certificado"
+
+#: includes/core/class-ffc-app-push.php
+msgid "A certificate was issued to you. Open the app to see it."
+msgstr "Um certificado foi emitido para você. Abra o aplicativo para vê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Quiz graded"
+msgstr "Questionário corrigido"
+
+#: includes/core/class-ffc-app-push.php
+msgid "A quiz of yours was graded. Open the app to see the result."
+msgstr "Um questionário seu foi corrigido. Abra o aplicativo para ver o resultado."
+
+#: includes/core/class-ffc-app-push.php
+msgid "New announcement"
+msgstr "Novo comunicado"
+
+#: includes/core/class-ffc-app-push.php
+msgid "The site sent you an announcement. Open the app to read it."
+msgstr "O site enviou um comunicado para você. Abra o aplicativo para lê-lo."

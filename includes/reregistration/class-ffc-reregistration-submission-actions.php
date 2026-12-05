@@ -68,6 +68,7 @@ class ReregistrationSubmissionActions {
 		}
 
 		ReregistrationEmailHandler::send_approval( $sub_id );
+		\FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::REREGISTRATION_DEADLINE, (int) $sub->user_id, \FreeFormCertificate\Core\AppPush::EVENT_APPROVED );
 
 		if ( class_exists( '\FreeFormCertificate\Core\ActivityLog' ) ) {
 			\FreeFormCertificate\Core\ActivityLog::log(
@@ -165,6 +166,11 @@ class ReregistrationSubmissionActions {
 		}
 
 		ReregistrationEmailHandler::send_review_decision( $sub_id, $decision, $reason );
+		\FreeFormCertificate\Core\AppPush::send(
+			\FreeFormCertificate\Core\AppPush::REREGISTRATION_DEADLINE,
+			(int) $sub->user_id,
+			'reject' === $decision ? \FreeFormCertificate\Core\AppPush::EVENT_REJECTED : \FreeFormCertificate\Core\AppPush::EVENT_RETURNED
+		);
 
 		if ( class_exists( '\FreeFormCertificate\Core\ActivityLog' ) ) {
 			// Two literal calls, so the activity-log label guard sees both actions.

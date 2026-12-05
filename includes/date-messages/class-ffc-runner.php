@@ -318,6 +318,9 @@ final class Runner {
 		$already = array_map( static fn( array $row ): int => $row['user_id'], array_filter( $page['rows'], static fn( array $row ): bool => RecipientResolver::ALREADY_SENT === $row['decision'] ) );
 		$own     = array() === $already ? array() : DeliveryLog::delivered_among( $rule->id, $occurrence, $already, 'user', $run_id );
 
+		// The people an announcement reached in this batch, told in the app
+		// with one push (#3152).
+		$pushed = array();
 		foreach ( $page['rows'] as $row ) {
 			switch ( $row['decision'] ) {
 				case RecipientResolver::WILL_SEND:
@@ -327,7 +330,9 @@ final class Runner {
 						DeliveryLog::count_once( $run_id, $rule->id, $row['user_id'], $occurrence, 'listed' );
 						break;
 					}
-					self::deliver( $run_id, $rule, $source, $row, $day, $today );
+					if ( self::deliver( $run_id, $rule, $source, $row, $day, $today ) && $rule->is_announcement() ) {
+						$pushed[] = $row['user_id'];
+					}
 					break;
 				case RecipientResolver::ALREADY_SENT:
 					if ( ! isset( $own[ $row['user_id'] ] ) ) {
@@ -341,6 +346,8 @@ final class Runner {
 					break;
 			}
 		}
+
+		\FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::ANNOUNCEMENT, $pushed );
 
 		// The batch completed: its retry is not needed.
 		$pending = wp_next_scheduled( self::BATCH_HOOK, $retry );
@@ -362,11 +369,11 @@ final class Runner {
 	 * @param array{user_id: int, email: string, name: string, decision: string, forced: bool} $row Recipient.
 	 * @param \DateTimeImmutable                                                               $day    Target day.
 	 * @param \DateTimeImmutable                                                               $today  Today.
-	 * @return void
+	 * @return bool Whether the e-mail went out.
 	 */
-	private static function deliver( int $run_id, Rule $rule, ?DateSourceInterface $source, array $row, \DateTimeImmutable $day, \DateTimeImmutable $today ): void {
+	private static function deliver( int $run_id, Rule $rule, ?DateSourceInterface $source, array $row, \DateTimeImmutable $day, \DateTimeImmutable $today ): bool {
 		if ( null === $source ) {
-			return;
+			return false;
 		}
 
 		// A dated rule once per date, an announcement once per rule (#2336).
@@ -374,7 +381,7 @@ final class Runner {
 
 		// Claim first: a concurrent run that loses the insert does not send.
 		if ( ! DeliveryLog::claim( $run_id, $rule->id, $row['user_id'], $occurrence ) ) {
-			return;
+			return false;
 		}
 
 		try {
@@ -396,7 +403,7 @@ final class Runner {
 			if ( $row['forced'] ) {
 				DeliveryLog::bump( $run_id, 'forced' );
 			}
-			return;
+			return true;
 		}
 
 		// Refused before it left the plugin: count the failure and release the
@@ -404,6 +411,7 @@ final class Runner {
 		// never does: it only ever looks at today's target.
 		DeliveryLog::release( $rule->id, $row['user_id'], $occurrence );
 		DeliveryLog::count_once( $run_id, $rule->id, $row['user_id'], $occurrence, 'failed' );
+		return false;
 	}
 
 	/**

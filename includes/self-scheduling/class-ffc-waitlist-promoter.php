@@ -205,6 +205,14 @@ class WaitlistPromoter {
 	 * @return void
 	 */
 	private function notify_promoted( int $appointment_id, array $calendar ): void {
+		$appointment = $this->appointment_repository->findById( $appointment_id );
+		if ( ! is_array( $appointment ) ) {
+			return;
+		}
+
+		// The app is told whatever the e-mail switches say (#3152).
+		AppointmentAppPush::notify( array( $appointment ), 'promoted' );
+
 		if ( self::ffc_emails_disabled() ) {
 			return;
 		}
@@ -214,9 +222,6 @@ class WaitlistPromoter {
 			return;
 		}
 
-		$appointment = $this->appointment_repository->findById( $appointment_id );
-		if ( is_array( $appointment ) ) {
-			do_action( 'ffc_self_scheduling_appointment_promoted_email', $appointment, $calendar );
-		}
+		do_action( 'ffc_self_scheduling_appointment_promoted_email', $appointment, $calendar );
 	}
 }

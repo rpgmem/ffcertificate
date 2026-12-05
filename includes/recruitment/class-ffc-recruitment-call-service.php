@@ -256,10 +256,11 @@ final class RecruitmentCallService {
 	 * only once promoted to an account; one without `user_id` hears by
 	 * e-mail alone.
 	 *
-	 * @param int[] $call_ids Committed call row IDs.
+	 * @param int[]  $call_ids Committed call row IDs.
+	 * @param string $event    An AppPush event: '' for the call, EVENT_CANCELLED for its cancellation (#3152).
 	 * @return int How many accounts the notice was handed to the app for.
 	 */
-	private static function push_calls( array $call_ids ): int {
+	private static function push_calls( array $call_ids, string $event = '' ): int {
 		if ( ! \FreeFormCertificate\Core\AppPush::listening() ) {
 			return 0;
 		}
@@ -272,7 +273,7 @@ final class RecruitmentCallService {
 				$user_ids[] = (int) ( $candidate->user_id ?? 0 );
 			}
 		}
-		return \FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::RECRUITMENT_CALL, $user_ids );
+		return \FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::RECRUITMENT_CALL, $user_ids, $event );
 	}
 
 	/**
@@ -360,6 +361,10 @@ final class RecruitmentCallService {
 		// come, so it sends nothing.
 		if ( 'not_shown' !== $current_status && RecruitmentEmailDispatcher::should_send( $notify_email ) ) {
 			RecruitmentEmailDispatcher::send_for_cancellation( $call_id );
+		}
+		// The app hears of it whatever the e-mail choice, as of the call (#3152).
+		if ( 'not_shown' !== $current_status ) {
+			self::push_calls( array( $call_id ), \FreeFormCertificate\Core\AppPush::EVENT_CANCELLED );
 		}
 
 		return array(
