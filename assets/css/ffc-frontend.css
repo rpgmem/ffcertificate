@@ -136,13 +136,6 @@
     line-height: 1.5;
 }
 
-/* The heading of the legacy verification result, which `ffc-frontend.js`
-   still builds when a response carries no `html` block. It had no rule at
-   all; the root net leaves headings alone, so it is named here (#1832). */
-.ffc-shortcode .ffc-verification-success h3 {
-    font-size: var(--ffc-font-size-xl);
-}
-
 .ffc-shortcode .ffc-radio-group {
     display: flex;
     flex-direction: column;
