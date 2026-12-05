@@ -499,24 +499,26 @@ describe('admin copy-to-clipboard', () => {
 		expect(getBtn().textContent).toBe('Copy failed');
 	});
 
-	it('falls back to execCommand when navigator.clipboard is unavailable', () => {
+	it('falls back to execCommand when navigator.clipboard is unavailable', async () => {
 		Object.defineProperty(window.navigator, 'clipboard', {
 			value: undefined,
 			configurable: true,
 		});
 		document.execCommand = vi.fn().mockReturnValue(true);
 		getBtn().click();
+		await flush();
 		expect(document.execCommand).toHaveBeenCalledWith('copy');
 		expect(getBtn().textContent).toBe('Copied!');
 	});
 
-	it('shows Copy failed when execCommand throws in the legacy fallback', () => {
+	it('shows Copy failed when execCommand throws in the legacy fallback', async () => {
 		Object.defineProperty(window.navigator, 'clipboard', {
 			value: undefined,
 			configurable: true,
 		});
 		document.execCommand = vi.fn(() => { throw new Error('boom'); });
 		getBtn().click();
+		await flush();
 		expect(getBtn().textContent).toBe('Copy failed');
 	});
 });

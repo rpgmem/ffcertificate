@@ -455,8 +455,8 @@
 
     /**
      * Copy-to-clipboard handler for the success card (auth code + magic
-     * link). Falls back to the legacy document.execCommand path on
-     * browsers without async clipboard (older mobile Safari).
+     * link), through FFC.copyText(), which goes through the app inside it
+     * and falls back to a selection where the async clipboard is missing.
      */
     $(document).on('click', '.ffc-copy-btn', function () {
         var $btn = $(this);
@@ -479,28 +479,8 @@
             }, 2000);
         };
 
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-            navigator.clipboard.writeText(text).then(function () {
-                showFeedback(true);
-            }, function () {
-                showFeedback(legacyClipboardCopy(text));
-            });
-            return;
-        }
-        showFeedback(legacyClipboardCopy(text));
+        FFC.copyText(text).then(showFeedback);
     });
-
-    function legacyClipboardCopy(text) {
-        try {
-            var $ta = $('<textarea>').css({ position: 'fixed', top: '-1000px', opacity: 0 }).val(text).appendTo('body');
-            $ta[0].select();
-            var ok = document.execCommand && document.execCommand('copy');
-            $ta.remove();
-            return !!ok;
-        } catch (e) {
-            return false;
-        }
-    }
 
     /**
      * Handle form submission

@@ -216,7 +216,9 @@ describe('device check (#2040)', () => {
 	it('says to take a screenshot when the clipboard is unavailable', async () => {
 		define(window.navigator, 'clipboard', undefined);
 		await run();
+		document.execCommand = () => false;
 		document.querySelector('.ffc-device-check-copy').click();
+		await flush();
 		expect(document.querySelector('.ffc-device-check-copy .ffc-btn-label').textContent).toContain('screenshot');
 	});
 });
