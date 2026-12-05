@@ -2,11 +2,11 @@
 /**
  * VerifyAppScreen
  *
- * The app's "Verify a certificate" screen (#3156): the rear camera reads a
- * certificate's QR code with the browser's own BarcodeDetector, and a code
- * that points at this site's verification page opens there, inside the app.
- * No library ships for it; a browser without the detector (iPhone today)
- * is offered the verification page to type the code instead.
+ * The app's "Verify a certificate" screen (#3156): the app's camera dialog
+ * (`SitePwa.scan()`, #3163) reads a certificate's QR code, and a code that
+ * points at this site's verification page opens there, inside the app. A
+ * phone without a camera is offered the verification page to type the
+ * code instead.
  *
  * @package FreeFormCertificate\Shortcodes
  * @since   7.2.0

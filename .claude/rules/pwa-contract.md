@@ -58,6 +58,8 @@ Site PWA reads no class of this plugin by name (rpgmem/site-pwa#49, #2877): ever
 
 This side also calls one function of the app's in the browser, guarded the same way: **`window.SitePwa.busy( name, on )`** (rpgmem/site-pwa#84), which keeps the app from reloading a screen onto a new release while the screen holds it. `assets/js/ffc-presence-app.js` holds `ffc-presence` while the presence code is up, and `FFC.watchUnsentForms()` in `assets/js/ffc-core.js` holds `ffc-form` while a form inside `.ffc-shortcode` has input that was not sent. Each name is released only by its holder, and outside the app `window.SitePwa` is not defined, so nothing happens.
 
+**`window.SitePwa.scan( { hint } )`** (rpgmem/site-pwa#231) reads a QR code through the app's camera dialog for Verify a certificate (`assets/js/ffc-app-verify.js`, #3163). The screen keeps its own `BarcodeDetector` reader only for a Site PWA that predates `scan()`; once every install runs one that has it, that reader is dead code to delete.
+
 The two plugins update apart, and the integration check reports both.
 
 ## Checked with both plugins running (#2875)
