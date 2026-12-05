@@ -83,6 +83,7 @@ final class AdminStylesheetTokensTest extends TestCase {
 		'ffc-app-certificates.css'      => 0,
 		'ffc-app-notification-preferences.css' => 0,
 		'ffc-app-agenda.css'            => 0,
+		'ffc-app-verify.css'            => 0,
 		'ffc-terminal-kiosk.css'        => 0,
 		'ffc-terminal-operator.css'     => 0,
 		'ffc-certificates-dashboard.css' => 0,

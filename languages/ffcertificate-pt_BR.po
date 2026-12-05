@@ -38938,3 +38938,43 @@ msgstr "O site enviou um comunicado para você. Abra o aplicativo para lê-lo."
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "On a phone that supports it, the installed app's icon also shows how many of those pending items wait for the person: post-event forms still open, reregistrations they can still submit and certificates to complete. A certificate just issued is not counted, since Certificates in the bottom bar carries its own count."
 msgstr "Num celular que permite, o ícone do aplicativo instalado também mostra quantos desses itens pendentes esperam pela pessoa: formulários pós-evento ainda abertos, recadastramentos que ela ainda pode enviar e certificados a completar. Um certificado recém-emitido não entra na conta, porque Certificados, na barra inferior, já tem a sua própria contagem."
+
+#: includes/shortcodes/class-ffc-dashboard-app-screens.php
+msgid "Verify a certificate"
+msgstr "Verificar certificado"
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "Starting the camera…"
+msgstr "Abrindo a câmera…"
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "Point the camera at the certificate's QR code."
+msgstr "Aponte a câmera para o QR code do certificado."
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "Certificate found. Opening it…"
+msgstr "Certificado encontrado. Abrindo…"
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "This QR code is not a certificate of this site."
+msgstr "Este QR code não é de um certificado deste site."
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "This phone cannot read QR codes inside the app. Use the phone's camera, or type the code."
+msgstr "Este celular não lê QR codes dentro do aplicativo. Use a câmera do celular ou digite o código."
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "The camera could not be opened. Allow it in the browser's settings, or type the code."
+msgstr "Não foi possível abrir a câmera. Permita o acesso nas configurações do navegador ou digite o código."
+
+#: templates/public/app/verify.php
+msgid "Scan again"
+msgstr "Ler de novo"
+
+#: templates/public/app/verify.php
+msgid "Type the code"
+msgstr "Digitar o código"
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "An account that has the Certificates tab also finds Verify a certificate under More: the phone's rear camera reads a certificate's QR code, and a code of this site opens the verification page inside the app; a code from anywhere else is refused. A phone whose browser cannot read QR codes inside the app (an iPhone, today) is told to use the phone's camera instead, and Type the code opens the verification page to type the authentication code."
+msgstr "Uma conta que tem a aba Certificados também encontra Verificar certificado em Mais: a câmera traseira do celular lê o QR code de um certificado, e um código deste site abre a página de verificação dentro do aplicativo; um código de qualquer outro lugar é recusado. Um celular cujo navegador não lê QR codes dentro do aplicativo (um iPhone, hoje) é orientado a usar a câmera do próprio celular, e Digitar o código abre a página de verificação para digitar o código de autenticação."
