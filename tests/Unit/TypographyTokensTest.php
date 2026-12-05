@@ -94,6 +94,7 @@ class TypographyTokensTest extends TestCase {
 		'ffc-app-certificates.css'         => 0,
 		'ffc-app-notification-preferences.css' => 0,
 		'ffc-app-agenda.css'               => 0,
+		'ffc-app-verify.css'               => 0,
 		'ffc-terminal-kiosk.css'           => 0,
 		'ffc-terminal-operator.css'        => 0,
 		'ffc-reregistration-admin.css'     => 0,

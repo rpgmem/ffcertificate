@@ -220,6 +220,17 @@ if ( array() !== $ffc_pwa_admins ) {
 			$ffc_pwa_complete_at
 		);
 	}
+	// The scanner follows the Certificates tab (#3156): registered wherever
+	// Certificates is, under More, and its code opens the verification page
+	// at the address the app draws it.
+	if ( null !== $ffc_pwa_certificates ) {
+		$ffc_pwa_verify = \SitePwa\App\Screens::find( 'verify' );
+		ffc_pwa_report(
+			null !== $ffc_pwa_verify && 'more' === ( $ffc_pwa_verify['place'] ?? '' ),
+			'Verify a certificate is registered under More beside Certificates',
+			null === $ffc_pwa_verify ? 'not registered' : (string) ( $ffc_pwa_verify['place'] ?? '' )
+		);
+	}
 	// The notification toggles in Preferences (site-pwa#66); an older app
 	// has no such sections.
 	if ( method_exists( '\\SitePwa\\App\\Frame', 'preferenceSections' ) ) {
