@@ -60,7 +60,7 @@ The full reference (every token, shortcode, capability and setting) ships inside
 
 * **Presence Devices** - A participant activates their phone once, in the app; a key that never leaves the phone binds it to their account, one active phone at a time. Scheduling → Presence devices reviews and releases them.
 * **Presence Code** - On the event day the app shows a QR code redrawn every 15 seconds, signed by the phone's key and readable offline.
-* **Check-in Terminal** - A tablet at the entrance, at `/terminal/`, reads presence codes with its camera or a barcode reader and records the attendance. It keeps working without a connection, sends its readings later, and is set up on the spot from an operator's QR code.
+* **Check-in Terminal** - A tablet at the entrance, at `/terminal/`, reads presence codes with its camera or a barcode reader and records the attendance. It keeps working without a connection, sends its readings later, and is set up on the spot from an operator's QR code. It needs the Site PWA plugin, which reads the codes with the camera and keeps the screen on.
 * **Certificates at the Door** - A one-day form can issue its certificate the moment the participant's code is read, from their profile; anything missing is completed later through a seven-day link.
 * **On-site Sign-up** - People without the app scan a sign-up code the terminal draws and register on the spot.
 * **Check-out** - An event or a form can require a second reading after a minimum stay or at the end of the day.
@@ -129,7 +129,7 @@ The full reference (every token, shortcode, capability and setting) ships inside
 
 = Integrations =
 
-* **Site PWA** (recommended) - Turns the user dashboard into an installable phone app, which is where participants show their presence code. Free software from the same authors: https://github.com/rpgmem/site-pwa
+* **Site PWA** (recommended) - Turns the user dashboard into an installable phone app, which is where participants show their presence code; the check-in terminal requires it, and the projected check-in QR uses it to keep the screen on and fill it. Free software from the same authors: https://github.com/rpgmem/site-pwa
 * **Total Mail Queue** (recommended) - When the Total Mail Queue plugin is active, every e-mail is queued through it and labelled with the plugin feature that sent it. Free software from the same authors: https://github.com/rpgmem/total-mail-queue
 * **Cloudflare** - In the opt-in "secure" client-IP mode (Settings → IP Diagnostics), Cloudflare is detected and its IP ranges are refreshed daily, so limits and geofencing use the real visitor IP.
 * **IP Geolocation** - IP-based geofencing through ipinfo.io, over HTTPS (a free key raises the limit).

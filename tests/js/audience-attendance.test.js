@@ -69,7 +69,7 @@ describe('ffc-audience-attendance.js', () => {
 		expect(document.querySelector('.ffc-attendance-timer').hidden).toBe(true);
 	});
 
-	describe('screen awake and full screen on the projection (#3171)', () => {
+	describe('screen awake and full screen on the projection, through Site PWA (#3171, #3173)', () => {
 		const STAGE =
 			'<main class="ffc-attendance-stage"><div class="ffc-attendance-qr"><svg></svg></div>' +
 			'<strong class="ffc-attendance-present">0</strong><progress class="ffc-attendance-timer" max="60" value="30"></progress>' +
@@ -82,118 +82,88 @@ describe('ffc-audience-attendance.js', () => {
 			loadScript('assets/js/ffc-audience-attendance.js');
 		}
 
-		function sentinel() {
-			return { released: false, release: vi.fn(function () { this.released = true; return Promise.resolve(); }) };
+		/** Site PWA's device helpers as the projection sees them; `kiosk` remembers its exit callback. */
+		function sitePwa(can) {
+			const lent = {
+				onExit: null,
+				supports: vi.fn((name) => can.includes(name)),
+				keepAwake: vi.fn(() => true),
+				kiosk: vi.fn((options) => {
+					lent.onExit = options.onExit;
+					return Promise.resolve({ ok: true, value: { exit: vi.fn() } });
+				}),
+			};
+			window.SitePwa = lent;
+			return lent;
 		}
 
-		let visibility;
-		let added;
-		const addListener = document.addEventListener;
-
-		beforeEach(() => {
-			visibility = 'visible';
-			// Each load adds its listeners to the one document; remove them after,
-			// so an earlier test's projection does not ask for the lock again.
-			added = [];
-			document.addEventListener = function (type, fn, opts) {
-				added.push([type, fn, opts]);
-				return addListener.call(document, type, fn, opts);
-			};
-			Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility });
-		});
-
 		afterEach(() => {
-			document.addEventListener = addListener;
-			added.forEach(([type, fn, opts]) => document.removeEventListener(type, fn, opts));
-			delete navigator.wakeLock;
-			delete document.visibilityState;
-			delete document.fullscreenEnabled;
-			delete document.fullscreenElement;
-			delete document.documentElement.requestFullscreen;
+			delete window.SitePwa;
 		});
 
-		it('holds the screen awake while check-in is open and asks again on return', async () => {
-			const held = sentinel();
-			Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: vi.fn(() => Promise.resolve(held)) } });
+		it('holds the screen awake through Site PWA while check-in is open', async () => {
+			const lent = sitePwa(['keepAwake', 'kiosk']);
 			project(true);
 			await flush();
 
-			expect(navigator.wakeLock.request).toHaveBeenCalledWith('screen');
-			expect(navigator.wakeLock.request).toHaveBeenCalledTimes(1);
-
-			held.released = true; // The browser drops the lock when the page hides.
-			visibility = 'hidden';
-			document.dispatchEvent(new Event('visibilitychange'));
-			expect(navigator.wakeLock.request).toHaveBeenCalledTimes(1);
-
-			visibility = 'visible';
-			document.dispatchEvent(new Event('visibilitychange'));
-			await flush();
-			expect(navigator.wakeLock.request).toHaveBeenCalledTimes(2);
+			expect(lent.keepAwake).toHaveBeenCalledWith('ffc-checkin-projection');
+			expect(lent.keepAwake).not.toHaveBeenCalledWith('ffc-checkin-projection', false);
 		});
 
 		it('lets the screen sleep once check-in closes', async () => {
-			const held = sentinel();
-			Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: vi.fn(() => Promise.resolve(held)) } });
+			const lent = sitePwa(['keepAwake']);
 			project(false);
 			await flush();
-			expect(navigator.wakeLock.request).toHaveBeenCalledTimes(1);
+			expect(lent.keepAwake).toHaveBeenCalledWith('ffc-checkin-projection');
 
 			vi.advanceTimersByTime(30000);
 			await flush();
 
-			expect(held.release).toHaveBeenCalled();
-			visibility = 'visible';
-			document.dispatchEvent(new Event('visibilitychange'));
-			await flush();
-			expect(navigator.wakeLock.request).toHaveBeenCalledTimes(1);
+			expect(lent.keepAwake).toHaveBeenLastCalledWith('ffc-checkin-projection', false);
 		});
 
 		it('does not ask for the lock on a projection that opened closed', async () => {
-			Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: vi.fn(() => Promise.resolve(sentinel())) } });
+			const lent = sitePwa(['keepAwake']);
 			document.body.innerHTML = STAGE.replace('<div class="ffc-attendance-qr">', '<p class="ffc-attendance-stage-closed">Closed.</p><div class="ffc-attendance-qr">');
 			window.ffcAttendance = { ajaxUrl: '/ajax', action: 'a', nonce: 'n', bookingId: 5, date: '2027-03-01', projection: true, strings: {} };
 			window.fetch = vi.fn(() => respond({ present: 0, total: 9, open: false }));
 			loadScript('assets/js/ffc-audience-attendance.js');
 			await flush();
 
-			expect(navigator.wakeLock.request).not.toHaveBeenCalled();
+			expect(lent.keepAwake).not.toHaveBeenCalledWith('ffc-checkin-projection');
 		});
 
-		it('keeps working where the browser has no wake lock and a refusal is quiet', async () => {
-			project(true);
-			await flush();
-			expect(document.querySelector('.ffc-attendance-qr svg')).not.toBeNull();
-
-			Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: vi.fn(() => Promise.reject(new Error('NotAllowedError'))) } });
-			visibility = 'visible';
-			document.dispatchEvent(new Event('visibilitychange'));
-			await flush();
-			expect(navigator.wakeLock.request).toHaveBeenCalledTimes(1);
+		it('works as before without Site PWA: no lock and no Full screen', async () => {
+			const request = vi.fn();
+			Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
+			try {
+				project(true);
+				await flush();
+				expect(document.querySelector('.ffc-attendance-qr svg')).not.toBeNull();
+				expect(request).not.toHaveBeenCalled();
+				expect(document.querySelector('.ffc-attendance-fullscreen').hidden).toBe(true);
+			} finally {
+				delete navigator.wakeLock;
+			}
 		});
 
-		it('shows Full screen where the browser can do it and hides it in full screen', async () => {
-			Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
-			let full = null;
-			Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => full });
-			document.documentElement.requestFullscreen = vi.fn(() => Promise.resolve());
+		it('shows Full screen where Site PWA can do it, hides it in full screen and brings it back on exit', async () => {
+			const lent = sitePwa(['keepAwake', 'kiosk']);
 			project(true);
 			const button = document.querySelector('.ffc-attendance-fullscreen');
 
 			expect(button.hidden).toBe(false);
 			button.click();
-			expect(document.documentElement.requestFullscreen).toHaveBeenCalled();
-
-			full = document.documentElement;
-			document.dispatchEvent(new Event('fullscreenchange'));
+			expect(lent.kiosk).toHaveBeenCalledTimes(1);
+			await flush();
 			expect(button.hidden).toBe(true);
 
-			full = null;
-			document.dispatchEvent(new Event('fullscreenchange'));
+			lent.onExit();
 			expect(button.hidden).toBe(false);
 		});
 
-		it('keeps Full screen hidden where the browser cannot do it', () => {
+		it('keeps Full screen hidden where Site PWA cannot do it', () => {
+			sitePwa(['keepAwake']);
 			project(true);
 			expect(document.querySelector('.ffc-attendance-fullscreen').hidden).toBe(true);
 		});

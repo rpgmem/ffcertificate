@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
+use FreeFormCertificate\Core\AppDevice;
 use FreeFormCertificate\Core\AssetHelper;
 use FreeFormCertificate\Core\AttendanceTargetRegistry;
 use FreeFormCertificate\Core\TerminalJoinPass;
@@ -48,6 +49,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * The page builds its own document but loads its sheets and scripts through
  * their registered handles, so the asset guards see them like any other.
+ *
+ * The camera reader and the screen kept on are Site PWA's device helpers
+ * (#3173), loaded through `Core\AppDevice`. Without them the terminal
+ * cannot work, so it is not installable: the manifest and the worker are
+ * not served, and the page and the install page say why instead
+ * ({@see self::unavailable_document()}), answering 503 so the worker of a
+ * tablet already paired never keeps that answer as its shell.
  */
 final class AudienceTerminalPage {
 
@@ -103,6 +111,11 @@ final class AudienceTerminalPage {
 	 * manifest takes a literal colour, and the page is always dark.
 	 */
 	private const BACKGROUND = '#1d2327';
+
+	/**
+	 * How often, in seconds, the page asks again while Site PWA is missing.
+	 */
+	private const RETRY_SECONDS = 60;
 
 	/**
 	 * What every response tells search engines.
@@ -306,6 +319,20 @@ final class AudienceTerminalPage {
 		if ( ! SettingsReader::module_enabled( 'audiences' ) ) {
 			return;
 		}
+		if ( ! AppDevice::available() ) {
+			// Nothing to install without Site PWA (#3173): the manifest and
+			// the worker fall through to WordPress's 404, and an existing
+			// worker keeps the shell it had for a tablet offline.
+			if ( 'manifest' === $route || 'worker' === $route ) {
+				return;
+			}
+			self::send_headers( 'text/html; charset=utf-8', 503 );
+			if ( ! headers_sent() ) {
+				header( 'Retry-After: ' . self::RETRY_SECONDS );
+			}
+			echo self::unavailable_document(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- unavailable_document() escapes every value it prints.
+			exit;
+		}
 		if ( 'manifest' === $route ) {
 			self::send_headers( 'application/manifest+json' );
 			echo wp_json_encode( self::manifest(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a JSON document served as application/manifest+json, encoded by wp_json_encode().
@@ -334,14 +361,15 @@ final class AudienceTerminalPage {
 	 * may not fetch the page never reads its noindex.
 	 *
 	 * @param string $content_type The response's content type.
+	 * @param int    $status       The response's status.
 	 * @return void
 	 */
-	private static function send_headers( string $content_type ): void {
+	private static function send_headers( string $content_type, int $status = 200 ): void {
 		if ( headers_sent() ) {
 			return;
 		}
 		nocache_headers();
-		status_header( 200 );
+		status_header( $status );
 		foreach ( self::headers( $content_type ) as $name => $value ) {
 			header( $name . ': ' . $value );
 		}
@@ -487,7 +515,10 @@ final class AudienceTerminalPage {
 		$ffc_terminal_logo        = (string) get_site_icon_url( 96 );
 		$ffc_terminal_install_url = self::install_url();
 		include FFC_PLUGIN_DIR . 'templates/public/terminal/kiosk.php';
-		wp_print_scripts( array( 'ffc-terminal-kiosk', 'ffc-terminal-install' ) );
+		// The whole queue, so Site PWA's device helpers, queued under a
+		// handle of its own by the action in enqueue(), print with the
+		// terminal's scripts (#3173).
+		wp_print_scripts();
 		echo '</body></html>';
 		return (string) ob_get_clean();
 	}
@@ -520,6 +551,35 @@ final class AudienceTerminalPage {
 		$ffc_terminal_install_url = self::install_url();
 		include FFC_PLUGIN_DIR . 'templates/public/terminal/install.php';
 		wp_print_scripts( array( 'ffc-terminal-install' ) );
+		echo '</body></html>';
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * What the page and the install page show while Site PWA is not active
+	 * (#3173): why the terminal is paused, in the install page's look, and a
+	 * refresh that asks again every {@see self::RETRY_SECONDS} seconds, so a
+	 * paired tablet opens the terminal on its own once the plugin is back.
+	 *
+	 * @return string
+	 */
+	public static function unavailable_document(): string {
+		AssetHelper::enqueue_common_style();
+		AssetHelper::enqueue_dark_mode();
+		self::enqueue_sheet();
+
+		ob_start();
+		echo '<!DOCTYPE html><html ' . get_language_attributes() . self::root_class() . '><head>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_language_attributes() returns a safe attribute string; root_class() returns one literal.
+		echo '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
+		echo '<meta name="robots" content="noindex,nofollow,noarchive">';
+		echo '<meta http-equiv="refresh" content="' . esc_attr( (string) self::RETRY_SECONDS ) . '">';
+		echo '<meta name="theme-color" content="' . esc_attr( self::BACKGROUND ) . '">';
+		echo '<title>' . esc_html__( 'Check-in terminal', 'ffcertificate' ) . ' — ' . esc_html( get_bloginfo( 'name' ) ) . '</title>';
+		wp_print_styles( array( 'ffc-terminal-kiosk' ) );
+		echo '</head><body class="ffc-shortcode ffc-terminal-page">';
+		$ffc_terminal_logo = (string) get_site_icon_url( 192 );
+		$ffc_terminal_logo = '' !== $ffc_terminal_logo ? $ffc_terminal_logo : self::bundled_icon_url( 192 );
+		include FFC_PLUGIN_DIR . 'templates/public/terminal/needs-site-pwa.php';
 		echo '</body></html>';
 		return (string) ob_get_clean();
 	}
@@ -650,6 +710,10 @@ final class AudienceTerminalPage {
 	 * @return void
 	 */
 	private static function enqueue(): void {
+		// Site PWA's device helpers (#3173): the camera reader and the screen
+		// kept on. First, so the library is in the queue ahead of the page's
+		// own scripts.
+		AppDevice::request();
 		AssetHelper::enqueue_common_style();
 		// Registered for the palette guard; the page prints the dark class itself
 		// and never the toggle, so the site's setting cannot turn it light.
@@ -675,9 +739,10 @@ final class AudienceTerminalPage {
 				'rest'     => esc_url_raw( rest_url( AudienceTerminalRestController::NAMESPACE . '/' . AudienceTerminalRestController::REST_BASE . '/' ) ),
 				'presence' => esc_url_raw( rest_url( AudiencePresenceRestController::NAMESPACE . '/' . AudiencePresenceRestController::REST_BASE . '/' ) ),
 				'camera'   => self::camera_allowed(),
-				// The QR reader for a browser without one of its own (#3169),
-				// loaded only there and kept by the worker for offline use.
-				'jsqr'     => self::camera_allowed() ? FFC_PLUGIN_URL . 'libs/js/jsqr-' . FFC_JSQR_VERSION . '.js' : '',
+				// The device helpers' files, the QR decoder they load on a
+				// browser without a reader of its own included, which the
+				// worker keeps for a terminal offline (#3173).
+				'device'   => AppDevice::assets(),
 				'worker'   => self::worker_url(),
 				// The shell version this page opened with (#3001): an answer
 				// naming another one means a release reached the site.
@@ -839,7 +904,6 @@ final class AudienceTerminalPage {
 						'full'                             => __( 'Terminal full', 'ffcertificate' ),
 					),
 					'wakeUnsupported'   => __( 'This browser cannot keep the screen on. Set the device\'s screen timeout so the screen does not turn off during the event.', 'ffcertificate' ),
-					'wakeRefused'       => __( 'The browser did not keep the screen on, for instance in battery saver. Set the device\'s screen timeout so the screen does not turn off during the event.', 'ffcertificate' ),
 					'check'             => array(
 						'secureLabel'       => __( 'Secure page (HTTPS)', 'ffcertificate' ),
 						'cameraLabel'       => __( 'Camera reading', 'ffcertificate' ),

@@ -72,12 +72,12 @@ final class VendoredBundleInventoryTest extends TestCase {
 	/**
 	 * Everything `libs/js/` is allowed to contain, frozen.
 	 *
-	 * Six bundles, each with its licence beside it, named for the same
+	 * Five bundles, each with its licence beside it, named for the same
 	 * version (#1952). The fifth, qrcodegen, arrived with the presence QR
-	 * code (#2742), which the phone draws offline; the sixth, jsQR, with the
-	 * terminal's camera on a browser that reads no QR code by itself
-	 * (#3169). The #1208 decision each triggered is recorded in CLAUDE.md
-	 * "Parked architecture decisions".
+	 * code (#2742), which the phone draws offline. jsQR came for the
+	 * terminal's camera (#3169) and left before any release, when the
+	 * terminal took Site PWA's reader (#3173). The #1208 decision each
+	 * triggered is recorded in CLAUDE.md "Parked architecture decisions".
 	 * Read the failure message before editing this list.
 	 *
 	 * @var array<int, string>
@@ -89,8 +89,6 @@ final class VendoredBundleInventoryTest extends TestCase {
 		'html2canvas-pro-2.6.6.min.js',
 		'jspdf-4.2.1.LICENSE.txt',
 		'jspdf-4.2.1.umd.min.js',
-		'jsqr-1.4.0.LICENSE.txt',
-		'jsqr-1.4.0.js',
 		'qrcodegen-1.8.0.LICENSE.txt',
 		'qrcodegen-1.8.0.js',
 		'thumbmark-1.13.0.LICENSE.txt',

@@ -6,6 +6,10 @@ paths:
   - "includes/core/class-ffc-public-design.php"
   - "includes/frontend/class-ffc-frontend.php"
   - "includes/frontend/class-ffc-device-check.php"
+  - "includes/core/class-ffc-app-device.php"
+  - "includes/audience/class-ffc-audience-terminal-page.php"
+  - "assets/js/ffc-terminal-kiosk.js"
+  - "assets/js/ffc-audience-attendance.js"
   - "includes/core/class-ffc-settings-reader.php"
   - "includes/admin/class-ffc-settings-save-handler.php"
   - "assets/js/ffc-dark-mode.js"
@@ -38,6 +42,8 @@ Site PWA (`rpgmem/site-pwa`, epic #2738) turns the site into an installable app,
 | `site_pwa_push_types` | filter, `( array $types )` | `Core\AppPush` (the push kinds a person can switch off, #3093) |
 | `site_pwa_notice_segments` | filter, `( array $sources )` | `Audience\AudienceNoticeSegments` (the active audiences as groups on App notice, a parent including its children, #3107; with `details`, each group's name, colour, member count and parent for the picker, #3114) |
 | `site_pwa_push` | action this plugin **fires**, `( int[] $user_ids, array $message, string $kind )` | `Core\AppPush::send()`, the one place a push leaves (#3093) |
+| `site_pwa_device` | action this plugin **fires**, no arguments | `Core\AppDevice::request()`: the terminal page and the projection load Site PWA's device helpers (#3173) |
+| `site_pwa_device_api` / `site_pwa_device_assets` | filters this plugin **reads** | `Core\AppDevice::available()` (the helpers' version, 0 without Site PWA) and `::assets()` (their files, which the terminal's worker keeps offline) |
 
 **A push is sent beside an e-mail, never instead of it, and says only where to look** (#3093): the message shows on a locked screen, so it carries no name, document or detail, and its `url` opens one of the screens this plugin registers (`AppPush::SCREENS`). `AppPush::listening()` skips the lookups a send needs while Site PWA is absent. The appointment reminder reaches the app only while the person's "Appointment reminder" is on, because the scanner sends nothing past that switch; the presence-device notice is not declared, so the app always sends it. The post-event form's closing reminder (`form_closing`, #3160) is a push with no e-mail beside it, on purpose: the invitation e-mail already went out, and the reminder only nudges inside the app.
 
@@ -59,6 +65,8 @@ Site PWA reads no class of this plugin by name (rpgmem/site-pwa#49, #2877): ever
 This side also calls two functions of the app's in the browser, each guarded the same way. **`window.SitePwa.busy( name, on )`** (rpgmem/site-pwa#84), which keeps the app from reloading a screen onto a new release while the screen holds it. `assets/js/ffc-presence-app.js` holds `ffc-presence` while the presence code is up, and `FFC.watchUnsentForms()` in `assets/js/ffc-core.js` holds `ffc-form` while a form inside `.ffc-shortcode` has input that was not sent. Each name is released only by its holder, and outside the app `window.SitePwa` is not defined, so nothing happens.
 
 **`window.SitePwa.scan( { hint } )`** (rpgmem/site-pwa#231) reads a QR code through the app's camera dialog for Verify a certificate (`assets/js/ffc-app-verify.js`, #3163). The screen has no camera of its own since #3165: on a Site PWA that predates `scan()` it says the phone cannot read codes and offers Type the code, so a release of this plugin carrying it ships after Site PWA's release with `scan()`.
+
+**The phone helpers are Site PWA's, and this plugin keeps no copy or fallback** (#3173, rpgmem/site-pwa#251). The check-in terminal reads codes through `window.SitePwa.qrReader()` and keeps the screen on through `keepAwake()`, and the projected check-in QR holds `keepAwake()` and offers `kiosk()` for Full screen, each behind `supports()`. Without Site PWA the projection draws neither, and the terminal is paused: `AppDevice::available()` is false, so its manifest and worker are not served and its page answers 503 with a notice that asks again every minute, which a paired tablet's worker never keeps as its shell. A release of this plugin carrying it ships after Site PWA 1.4.0.
 
 The two plugins update apart, and the integration check reports both.
 

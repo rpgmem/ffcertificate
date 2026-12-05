@@ -98,48 +98,39 @@
 		var timer = stage.querySelector('.ffc-attendance-timer');
 		var remaining = timer ? Number(timer.value) || 0 : 0;
 		var open = !stage.querySelector('.ffc-attendance-stage-closed');
-		var sentinel = null;
-		var pending = false;
+		// Site PWA's device helpers (#3173), lent to this page by the
+		// projection's own request: the screen kept on while check-in is open
+		// and the full screen. Without them the page is a plain page.
+		var device = window.SitePwa && 'function' === typeof window.SitePwa.supports ? window.SitePwa : null;
+		var AWAKE = 'ffc-checkin-projection';
 
-		// A wake lock ends whenever the page is hidden; asking again on the
-		// way back is the only way to keep it.
 		function keepAwake() {
-			var lock = navigator.wakeLock;
-			if (!open || !lock || !lock.request || 'visible' !== document.visibilityState || pending || (sentinel && !sentinel.released)) {
-				return;
+			if (open && device) {
+				device.keepAwake(AWAKE);
 			}
-			pending = true;
-			Promise.resolve(lock.request('screen')).then(function (held) {
-				pending = false;
-				sentinel = held || null;
-				if (!open) {
-					release();
-				}
-			}, function () {
-				pending = false;
-			});
 		}
 
 		function release() {
-			var held = sentinel;
-			sentinel = null;
-			if (held && held.release) {
-				Promise.resolve(held.release()).catch(function () {});
+			if (device) {
+				device.keepAwake(AWAKE, false);
 			}
 		}
 
 		function initFullscreen() {
 			var button = stage.querySelector('.ffc-attendance-fullscreen');
-			var page = document.documentElement;
-			if (!button || !document.fullscreenEnabled || !page.requestFullscreen) {
+			if (!button || !device || !device.supports('kiosk')) {
 				return;
 			}
 			button.hidden = false;
 			button.addEventListener('click', function () {
-				Promise.resolve(page.requestFullscreen()).catch(function () {});
-			});
-			document.addEventListener('fullscreenchange', function () {
-				button.hidden = !!document.fullscreenElement;
+				// Asked for inside the tap, which the browser requires.
+				device.kiosk({
+					onExit: function () {
+						button.hidden = false;
+					}
+				}).then(function (result) {
+					button.hidden = !!(result && result.ok);
+				});
 			});
 		}
 
@@ -193,7 +184,6 @@
 			});
 		}, LIST_INTERVAL);
 
-		document.addEventListener('visibilitychange', keepAwake);
 		keepAwake();
 		initFullscreen();
 		schedule(remaining || 1);
