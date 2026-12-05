@@ -11,7 +11,7 @@ const STRINGS = {
 	noBook: 'no book', onTheSpot: 'Certificate on the spot', issued: 'Certificate issued',
 	showQr: 'Show my QR', ticket: 'bring your ticket', consent: 'Showing the QR accepts: %s', terms: 'Read the terms',
 	howTo: 'show your QR at the entrance', toComplete: 'To complete', recorded: 'Attendance recorded, fill in the rest',
-	completeIn: 'Complete in Certificates', viewIn: 'View in Certificates',
+	completeIn: 'Complete in Certificates', viewIn: 'View in Certificates', toCalendar: 'Add to calendar',
 };
 const DATES = {
 	months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -19,12 +19,12 @@ const DATES = {
 };
 
 const APPOINTMENTS = [
-	{ id: 1, calendar_title: 'School supervision', session_name: '', appointment_date_raw: '2026-11-21', start_time: '16:30', end_time: '17:00', status: 'confirmed', is_past: false, receipt_url: 'https://example.org/r/1' },
+	{ id: 1, calendar_title: 'School supervision', session_name: '', appointment_date_raw: '2026-11-21', start_time: '16:30', end_time: '17:00', status: 'confirmed', is_past: false, receipt_url: 'https://example.org/r/1', calendar_url: 'https://example.org/ics/apt-1' },
 	{ id: 2, calendar_title: 'Cancelled one', appointment_date_raw: '2026-11-22', status: 'cancelled', is_past: false },
 ];
 const BOOKINGS = [
-	{ id: 7, description: 'Teaching meeting', environment_name: 'Auditorium', booking_date_raw: '2026-11-25', last_date_raw: '2026-11-25', time_label: '14:00 – 17:00', status: 'active', is_past: false, attendance: null, post_event: null },
-	{ id: 6, description: 'Coordinators', environment_name: 'Hall', booking_date_raw: '2026-11-18', last_date_raw: '2026-11-18', time_label: '09:00', status: 'active', is_past: true, attendance: { met: true, detail: 'Present · terminal 13:41' }, post_event: { url: 'https://example.org/f', closes_label: '28/11' } },
+	{ id: 7, description: 'Teaching meeting', environment_name: 'Auditorium', booking_date_raw: '2026-11-25', last_date_raw: '2026-11-25', time_label: '14:00 – 17:00', status: 'active', is_past: false, attendance: null, post_event: null, calendar_url: 'https://example.org/ics/booking-7' },
+	{ id: 6, description: 'Coordinators', environment_name: 'Hall', booking_date_raw: '2026-11-18', last_date_raw: '2026-11-18', time_label: '09:00', status: 'active', is_past: true, calendar_url: 'https://example.org/ics/booking-6', attendance: { met: true, detail: 'Present · terminal 13:41' }, post_event: { url: 'https://example.org/f', closes_label: '28/11' } },
 ];
 
 beforeAll(() => {
@@ -88,6 +88,18 @@ describe('app agenda screen', () => {
 		expect(card.querySelector('.ffc-app-agenda-chip-success').textContent).toBe('Present · terminal 13:41');
 		expect(card.querySelector('.ffc-icon-edit').textContent).toBe('Form · until 28/11');
 		expect(card.querySelector('.ffc-icon-qr')).toBeNull();
+	});
+
+	it('offers the calendar file on the cards ahead only (#3160)', async () => {
+		const el = markup();
+		window.FFC.AppAgenda.boot({ fetch: fetchBoth(), presenceUrl: 'x' });
+		await settle();
+		const cards = el.querySelectorAll('[data-ffc-app-part="list"] > li');
+		const add = cards[0].querySelector('.ffc-icon-calendar');
+		expect(add.textContent).toBe('Add to calendar');
+		expect(add.getAttribute('href')).toBe('https://example.org/ics/apt-1');
+		expect(cards[1].querySelector('.ffc-icon-calendar').getAttribute('href')).toBe('https://example.org/ics/booking-7');
+		expect(el.querySelector('[data-ffc-app-part="past-list"] .ffc-icon-calendar'), 'a held booking has none').toBeNull();
 	});
 
 	it('switches to Book from its tab, and lists the calendars', async () => {

@@ -91,4 +91,22 @@ class RecruitmentLoaderTest extends TestCase {
 		$this->assertNotEmpty( $by_ns['ffc/v1'] );
 		$this->assertSame( $by_ns['ffc/v1'], $by_ns['ffcertificate/v1'], 'The legacy namespace must answer exactly the canonical routes.' );
 	}
+
+	public function test_the_next_call_answers_the_app_home(): void {
+		$filters = array();
+		Functions\when( 'add_filter' )->alias(
+			static function ( $hook, $cb, $priority = 10, $accepted = 1 ) use ( &$filters ): bool {
+				$filters[ $hook ] = array( $cb, $priority, $accepted );
+				return true;
+			}
+		);
+
+		( new RecruitmentLoader() )->init();
+
+		$this->assertSame(
+			array( array( \FreeFormCertificate\Recruitment\RecruitmentAppHome::class, 'feed' ), 10, 3 ),
+			$filters['site_pwa_home'] ?? null,
+			'The loader must hook the next call onto the app Home.'
+		);
+	}
 }

@@ -82,16 +82,17 @@ final class AppPush {
 	 * Events inside a kind (#3152). The empty event is the kind's original
 	 * notice.
 	 */
-	public const EVENT_APPROVED  = 'approved';
-	public const EVENT_CANCELLED = 'cancelled';
-	public const EVENT_PROMOTED  = 'promoted';
-	public const EVENT_CREATED   = 'created';
-	public const EVENT_CHANGED   = 'changed';
-	public const EVENT_FORM      = 'form';
-	public const EVENT_ISSUED    = 'issued';
-	public const EVENT_GRADED    = 'graded';
-	public const EVENT_RETURNED  = 'returned';
-	public const EVENT_REJECTED  = 'rejected';
+	public const EVENT_APPROVED     = 'approved';
+	public const EVENT_CANCELLED    = 'cancelled';
+	public const EVENT_PROMOTED     = 'promoted';
+	public const EVENT_CREATED      = 'created';
+	public const EVENT_CHANGED      = 'changed';
+	public const EVENT_FORM         = 'form';
+	public const EVENT_FORM_CLOSING = 'form_closing';
+	public const EVENT_ISSUED       = 'issued';
+	public const EVENT_GRADED       = 'graded';
+	public const EVENT_RETURNED     = 'returned';
+	public const EVENT_REJECTED     = 'rejected';
 
 	/**
 	 * Kind => the app screen its notification opens (the ids the dashboard
@@ -142,7 +143,7 @@ final class AppPush {
 		);
 		$types[ self::AUDIENCE_BOOKING ]        = array(
 			'label'       => __( 'Events', 'ffcertificate' ),
-			'description' => __( 'When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you.', 'ffcertificate' ),
+			'description' => __( 'When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you or is about to close.', 'ffcertificate' ),
 			'default'     => true,
 		);
 		$types[ self::CERTIFICATE ]             = array(
@@ -236,7 +237,7 @@ final class AppPush {
 			self::APPOINTMENT_REMINDER    => array( '', self::EVENT_APPROVED, self::EVENT_CANCELLED, self::EVENT_PROMOTED ),
 			self::REREGISTRATION_DEADLINE => array( '', self::EVENT_RETURNED, self::EVENT_APPROVED, self::EVENT_REJECTED ),
 			self::PRESENCE_DEVICE         => array( '' ),
-			self::AUDIENCE_BOOKING        => array( self::EVENT_CREATED, self::EVENT_CHANGED, self::EVENT_CANCELLED, self::EVENT_FORM ),
+			self::AUDIENCE_BOOKING        => array( self::EVENT_CREATED, self::EVENT_CHANGED, self::EVENT_CANCELLED, self::EVENT_FORM, self::EVENT_FORM_CLOSING ),
 			self::CERTIFICATE             => array( self::EVENT_ISSUED, self::EVENT_GRADED ),
 			self::ANNOUNCEMENT            => array( '' ),
 		);
@@ -281,6 +282,8 @@ final class AppPush {
 				return array( __( 'Event booking cancelled', 'ffcertificate' ), __( 'An event you were booked for was cancelled. Open the app to see your agenda.', 'ffcertificate' ) );
 			case self::AUDIENCE_BOOKING . '|' . self::EVENT_FORM:
 				return array( __( 'Post-event form', 'ffcertificate' ), __( 'A form about an event you attended is waiting for you. Open the app to fill it in.', 'ffcertificate' ) );
+			case self::AUDIENCE_BOOKING . '|' . self::EVENT_FORM_CLOSING:
+				return array( __( 'Post-event form closing', 'ffcertificate' ), __( 'A form about an event you attended closes within a day. Open the app to fill it in.', 'ffcertificate' ) );
 			case self::CERTIFICATE . '|' . self::EVENT_ISSUED:
 				return array( __( 'New certificate', 'ffcertificate' ), __( 'A certificate was issued to you. Open the app to see it.', 'ffcertificate' ) );
 			case self::CERTIFICATE . '|' . self::EVENT_GRADED:

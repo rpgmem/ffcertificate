@@ -142,7 +142,7 @@ if ( array() !== $ffc_pwa_missing || ! defined( 'FFC_VERSION' ) ) {
 // 2. One contract version on both sides.
 $ffc_pwa_versions = array(
 	'site_pwa_register_screens' => array( \SitePwa\App\Screens::API_VERSION, array( \FreeFormCertificate\Shortcodes\DashboardAppScreens::class, \FreeFormCertificate\Audience\AudienceAppScreens::class ) ),
-	'site_pwa_home'             => array( \SitePwa\App\Home::API_VERSION, array( \FreeFormCertificate\Shortcodes\AppHome::class ) ),
+	'site_pwa_home'             => array( \SitePwa\App\Home::API_VERSION, array( \FreeFormCertificate\Shortcodes\AppHome::class, \FreeFormCertificate\Recruitment\RecruitmentAppHome::class ) ),
 );
 // The icon's count (#3154) is newer than the other hooks, so an app from
 // before it is reported, not failed.

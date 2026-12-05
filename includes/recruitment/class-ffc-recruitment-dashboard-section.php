@@ -167,6 +167,37 @@ final class RecruitmentDashboardSection {
 	}
 
 	/**
+	 * The candidate's earliest active call, for the app's Home (#3160): the
+	 * first of the Called section, which build_sections() sorts by
+	 * presentation, so Home and "My Calls" agree on what is next.
+	 *
+	 * @param int $user_id WP user id.
+	 * @param int $now     Unix time the deadline rule reads.
+	 * @return array{call_id: int, subject: string, notice: string, date: string, time: string}|null
+	 */
+	public static function next_call( int $user_id, int $now ): ?array {
+		if ( $user_id <= 0 ) {
+			return null;
+		}
+		$entries = self::collect_entries( $user_id );
+		if ( empty( $entries ) ) {
+			return null;
+		}
+		$item = self::build_sections( $entries, $now )['called'][0] ?? null;
+		if ( null === $item || null === $item['call'] ) {
+			return null;
+		}
+		$call = $item['call'];
+		return array(
+			'call_id' => (int) $call->id,
+			'subject' => self::subject_name( $item['classification'] ),
+			'notice'  => (string) $item['notice']->name,
+			'date'    => (string) $call->date_to_assume,
+			'time'    => (string) $call->time_to_assume,
+		);
+	}
+
+	/**
 	 * The candidate's classifications that a notice shows, each with its
 	 * notice and its calls (most recent first).
 	 *

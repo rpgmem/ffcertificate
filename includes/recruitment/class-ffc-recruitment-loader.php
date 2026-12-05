@@ -54,6 +54,9 @@ final class RecruitmentLoader {
 		add_filter( \FreeFormCertificate\Shortcodes\DashboardShortcode::RECRUITMENT_SECTION_FILTER, array( RecruitmentDashboardSection::class, 'dashboard_html' ), 10, 2 );
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ), 10 );
 		RecruitmentAccountLinker::register();
+		// The next call on the app's Home (#3160); Site PWA's filter, so
+		// nothing runs without it.
+		RecruitmentAppHome::init();
 		RecruitmentCallMailQueue::register();
 		RecruitmentAdminAssetsManager::register();
 		RecruitmentNoticeEditPage::register();
