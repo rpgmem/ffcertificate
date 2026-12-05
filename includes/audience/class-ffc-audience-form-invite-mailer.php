@@ -121,6 +121,7 @@ class AudienceFormInviteMailer {
 		}
 
 		AudienceFormInviteWriter::record_sent( $booking_id, $user_id, $settings['form_id'], $now );
+		\FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::AUDIENCE_BOOKING, $user_id, \FreeFormCertificate\Core\AppPush::EVENT_FORM );
 
 		return true;
 	}

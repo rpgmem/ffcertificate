@@ -258,13 +258,15 @@ class SelfSchedulingCleanupHandler {
 		$reason = __( 'Cancelled by the calendar administrator.', 'ffcertificate' );
 		$actor  = get_current_user_id();
 		$ids    = array();
+		$done   = array();
 
 		foreach ( $rows as $row ) {
 			$id = isset( $row['id'] ) ? (int) $row['id'] : 0;
 			if ( $id <= 0 || false === $repo->cancel( $id, $actor > 0 ? $actor : null, $reason ) ) {
 				continue;
 			}
-			$ids[] = $id;
+			$ids[]  = $id;
+			$done[] = $row;
 
 			if ( $notify ) {
 				$row['status']              = 'cancelled';
@@ -273,6 +275,9 @@ class SelfSchedulingCleanupHandler {
 				do_action( 'ffc_self_scheduling_appointment_cancelled_email', $row, $calendar );
 			}
 		}
+
+		// One push for the run, whatever the e-mail choice (#3152).
+		AppointmentAppPush::notify( $done, 'cancelled' );
 
 		return $ids;
 	}

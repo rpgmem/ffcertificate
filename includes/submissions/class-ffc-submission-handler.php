@@ -543,6 +543,10 @@ class SubmissionHandler {
 			return;
 		}
 
+		// The certificate is final here, so the app hears of it whatever the
+		// e-mail settings say (#3152).
+		\FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::CERTIFICATE, (int) ( $submission['user_id'] ?? 0 ), \FreeFormCertificate\Core\AppPush::EVENT_ISSUED );
+
 		$form_id     = isset( $submission['form_id'] ) ? (int) $submission['form_id'] : 0;
 		$user_email  = isset( $submission['email'] ) ? (string) $submission['email'] : '';
 		$magic_token = isset( $submission['magic_token'] ) ? (string) $submission['magic_token'] : '';

@@ -5,6 +5,7 @@ namespace FreeFormCertificate\Tests\Unit;
 
 use FreeFormCertificate\Tests\Support\FakeCredentials;
 use Brain\Monkey;
+use Brain\Monkey\Actions;
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\DateMessages\Digest;
@@ -684,6 +685,42 @@ class DateMessagesRunnerTest extends TestCase {
 		Runner::process( 7, '2026-10-10', 0 );
 
 		$this->assertSame( array( array( 'wp_ffc_date_message_log', 7, 3, 1, 'once', 'user' ) ), $this->claims );
+	}
+
+	/**
+	 * The people an announcement reached are told in the app with one push
+	 * per batch, and only those the e-mail reached (#3152).
+	 */
+	public function test_an_announcement_tells_the_app_once_for_the_people_it_reached(): void {
+		$this->store_rule(
+			array(
+				'kind'   => 'announcement',
+				'source' => 'announcement',
+			)
+		);
+		$this->candidates = array( $this->candidate( 1 ), $this->candidate( 4 ) );
+		Functions\when( 'has_action' )->justReturn( 10 );
+		Actions\expectDone( 'site_pwa_push' )
+			->once()
+			->with( array( 1, 4 ), Mockery::type( 'array' ), \FreeFormCertificate\Core\AppPush::ANNOUNCEMENT );
+
+		Runner::process( 7, '2026-10-10', 0 );
+
+		$this->assertCount( 2, $this->mailed );
+	}
+
+	/**
+	 * A dated message (a birthday) is personal by nature and stays in the
+	 * e-mail: the app is told only of announcements.
+	 */
+	public function test_a_dated_message_tells_the_app_nothing(): void {
+		$this->one_sendable_candidate();
+		Functions\when( 'has_action' )->justReturn( 10 );
+		Actions\expectDone( 'site_pwa_push' )->never();
+
+		Runner::process( 7, '2026-10-10', 0 );
+
+		$this->assertCount( 1, $this->mailed );
 	}
 
 	/**

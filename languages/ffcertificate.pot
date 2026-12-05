@@ -38686,19 +38686,7 @@ msgid "Recruitment calls"
 msgstr ""
 
 #: includes/core/class-ffc-app-push.php
-msgid "When you are called in a recruitment."
-msgstr ""
-
-#: includes/core/class-ffc-app-push.php
-msgid "Only while Appointment reminder is on."
-msgstr ""
-
-#: includes/core/class-ffc-app-push.php
 msgid "Reregistration deadline"
-msgstr ""
-
-#: includes/core/class-ffc-app-push.php
-msgid "While a reregistration you must complete is open."
 msgstr ""
 
 #: includes/core/class-ffc-app-push.php
@@ -38726,7 +38714,7 @@ msgid "Your presence was activated on another device. If it was not you, open th
 msgstr ""
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
-msgid "Where Site PWA's push notifications are switched on, the app is also told, beside the e-mail and without any personal data on the lock screen: when the person is called in a recruitment, when an appointment is coming up (only while Appointment reminder is on), while a reregistration is still open for them, and when their presence is activated on another device. The first three can be switched off on Preferences; the last always arrives, being a security notice."
+msgid "Where Site PWA's push notifications are switched on, the app also tells the person, beside the e-mail and without any personal data on the lock screen, what concerns them: a recruitment call and its cancellation; an appointment approved, cancelled, leaving the waiting list or coming up (reminders only while Appointment reminder is on); an event booking made, changed or cancelled, and a post-event form waiting; a certificate issued or a quiz graded; a reregistration still open, returned, approved or rejected; an announcement; and their presence activated on another device. Nobody is told of a change they made to their own appointment or booking. Each area can be switched off on Preferences, except the presence notice, which always arrives, being a security notice."
 msgstr ""
 
 #: includes/shortcodes/class-ffc-dashboard-app-screens.php
@@ -38751,4 +38739,120 @@ msgstr ""
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "Site PWA runs its app screens lean on purpose: they load only Site PWA, the plugins that add screens to the app and the ones its administrator moves to Loaded in the app, on a minimal theme of its own instead of the site's theme. Free Form Certificate adds screens, so it always loads there and its screens work as described above, without the site's theme or any other plugin. A post or page opened in the app still loads every plugin and the site's theme, so the plugin's shortcodes in content keep working. The decision and the list are explained in Site PWA's own documentation, under Lean app."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "When you are called in a recruitment, or a call is cancelled."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "When an appointment is approved, cancelled or leaves the waiting list, and reminders while Appointment reminder is on."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "When a certificate is issued to you or a quiz is graded."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "While a reregistration you must complete is open, and when yours is returned, approved or rejected."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "When the site sends you an announcement."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "A call you received was cancelled. Open the app to see your calls."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "An appointment of yours was approved. Open the app to see it."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "An appointment of yours was cancelled. Open the app to see your agenda."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "A place opened up"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "You left the waiting list and have an appointment. Open the app to see it."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Reregistration returned"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration needs a correction. Open the app to see what to change."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration was approved. Open the app to see it."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Reregistration rejected"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration was not accepted. Open the app to see why."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "New event booking"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "You were booked for an event. Open the app to see your agenda."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Event booking changed"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "An event you are booked for changed. Open the app to see the details."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Event booking cancelled"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "An event you were booked for was cancelled. Open the app to see your agenda."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "A form about an event you attended is waiting for you. Open the app to fill it in."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "New certificate"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "A certificate was issued to you. Open the app to see it."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "Quiz graded"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "A quiz of yours was graded. Open the app to see the result."
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "New announcement"
+msgstr ""
+
+#: includes/core/class-ffc-app-push.php
+msgid "The site sent you an announcement. Open the app to read it."
 msgstr ""
