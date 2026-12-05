@@ -38,6 +38,9 @@ class RecruitmentAppHomeTest extends TestCase {
 		Functions\when( 'admin_url' )->alias( static fn ( $path ) => 'https://example.test/wp-admin/' . $path );
 		Functions\when( 'add_query_arg' )->alias( static fn ( array $args, string $url ) => $url . '?' . http_build_query( $args ) );
 		Functions\when( 'wp_create_nonce' )->justReturn( 'fake-nonce' );
+		Functions\when( 'wp_date' )->alias(
+			static fn ( string $format, int $ts, ?\DateTimeZone $tz = null ) => ( new \DateTimeImmutable( '@' . $ts ) )->setTimezone( $tz ?? new \DateTimeZone( 'UTC' ) )->format( $format )
+		);
 	}
 
 	protected function tearDown(): void {
