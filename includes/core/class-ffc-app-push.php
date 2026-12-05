@@ -82,16 +82,16 @@ final class AppPush {
 	 * Events inside a kind (#3152). The empty event is the kind's original
 	 * notice.
 	 */
-	public const EVENT_APPROVED      = 'approved';
-	public const EVENT_CANCELLED     = 'cancelled';
-	public const EVENT_PROMOTED      = 'promoted';
-	public const EVENT_CREATED       = 'created';
-	public const EVENT_CHANGED       = 'changed';
-	public const EVENT_FORM          = 'form';
-	public const EVENT_ISSUED        = 'issued';
-	public const EVENT_GRADED        = 'graded';
-	public const EVENT_RETURNED      = 'returned';
-	public const EVENT_REJECTED      = 'rejected';
+	public const EVENT_APPROVED  = 'approved';
+	public const EVENT_CANCELLED = 'cancelled';
+	public const EVENT_PROMOTED  = 'promoted';
+	public const EVENT_CREATED   = 'created';
+	public const EVENT_CHANGED   = 'changed';
+	public const EVENT_FORM      = 'form';
+	public const EVENT_ISSUED    = 'issued';
+	public const EVENT_GRADED    = 'graded';
+	public const EVENT_RETURNED  = 'returned';
+	public const EVENT_REJECTED  = 'rejected';
 
 	/**
 	 * Kind => the app screen its notification opens (the ids the dashboard
