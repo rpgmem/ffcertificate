@@ -346,7 +346,7 @@ final class DashboardAppScreens {
 			),
 			'verify'             => array(
 				'label'    => __( 'Verify a certificate', 'ffcertificate' ),
-				'icon'     => 'scan',
+				'icon'     => 'qr',
 				'place'    => 'more',
 				'position' => 23,
 				'tabs'     => array( 'certificates' ),

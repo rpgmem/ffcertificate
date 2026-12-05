@@ -36,7 +36,7 @@ $type_url = isset( $type_url ) && is_string( $type_url ) ? $type_url : '';
 		array(
 			'label'    => __( 'Scan again', 'ffcertificate' ),
 			'category' => 'primary',
-			'icon'     => 'scan',
+			'icon'     => 'qr',
 			'class'    => 'ffc-app-verify-retry',
 			'attrs'    => array(
 				'data-ffc-app-part' => 'retry',
