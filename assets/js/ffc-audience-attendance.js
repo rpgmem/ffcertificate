@@ -5,6 +5,12 @@
  * rotation boundary the server names, and shows how long the code has left;
  * the screen refreshes who is present. The QR is drawn on the server, so the
  * signing key never reaches the browser.
+ *
+ * The projection is left on a projector for the whole check-in, so it holds
+ * the browser's own screen Wake Lock while check-in is open, and offers Full
+ * screen where the browser can do it (#3171). It is its own document, with
+ * no Site PWA frame, so it uses the browser's APIs directly, as the terminal
+ * does.
  */
 (function () {
 	'use strict';
@@ -91,6 +97,51 @@
 		var qr = stage.querySelector('.ffc-attendance-qr');
 		var timer = stage.querySelector('.ffc-attendance-timer');
 		var remaining = timer ? Number(timer.value) || 0 : 0;
+		var open = !stage.querySelector('.ffc-attendance-stage-closed');
+		var sentinel = null;
+		var pending = false;
+
+		// A wake lock ends whenever the page is hidden; asking again on the
+		// way back is the only way to keep it.
+		function keepAwake() {
+			var lock = navigator.wakeLock;
+			if (!open || !lock || !lock.request || 'visible' !== document.visibilityState || pending || (sentinel && !sentinel.released)) {
+				return;
+			}
+			pending = true;
+			Promise.resolve(lock.request('screen')).then(function (held) {
+				pending = false;
+				sentinel = held || null;
+				if (!open) {
+					release();
+				}
+			}, function () {
+				pending = false;
+			});
+		}
+
+		function release() {
+			var held = sentinel;
+			sentinel = null;
+			if (held && held.release) {
+				Promise.resolve(held.release()).catch(function () {});
+			}
+		}
+
+		function initFullscreen() {
+			var button = stage.querySelector('.ffc-attendance-fullscreen');
+			var page = document.documentElement;
+			if (!button || !document.fullscreenEnabled || !page.requestFullscreen) {
+				return;
+			}
+			button.hidden = false;
+			button.addEventListener('click', function () {
+				Promise.resolve(page.requestFullscreen()).catch(function () {});
+			});
+			document.addEventListener('fullscreenchange', function () {
+				button.hidden = !!document.fullscreenElement;
+			});
+		}
 
 		function apply(state) {
 			if (!state) {
@@ -99,6 +150,8 @@
 			}
 			setCount(stage, state);
 			if (!state.open) {
+				open = false;
+				release();
 				qr.textContent = '';
 				var closed = document.createElement('p');
 				closed.className = 'ffc-attendance-stage-closed';
@@ -140,6 +193,9 @@
 			});
 		}, LIST_INTERVAL);
 
+		document.addEventListener('visibilitychange', keepAwake);
+		keepAwake();
+		initFullscreen();
 		schedule(remaining || 1);
 	}
 
