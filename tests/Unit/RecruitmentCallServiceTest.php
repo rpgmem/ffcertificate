@@ -581,6 +581,34 @@ class RecruitmentCallServiceTest extends TestCase {
 		$this->assertContains( 'COMMIT', $query_log );
 	}
 
+	/**
+	 * A cancelled call reaches the candidate's account in the app too, with
+	 * the cancellation as its event (#3152).
+	 */
+	public function test_cancel_call_tells_the_candidates_account_in_the_app(): void {
+		// setUp stubs add_action, so Site PWA's listener is stood in for here.
+		Functions\when( 'has_action' )->justReturn( 10 );
+		$call           = $this->call_stub( 7, 10 );
+		$classification = $this->classification_stub( 10, 'called' );
+		$candidate      = (object) array( 'id' => '100', 'user_id' => '42', 'email_encrypted' => null );
+		// The cancel reads the call and the classification twice; the e-mail
+		// finds nothing and stops; the push reads the call, the
+		// classification and the candidate.
+		$this->wpdb->shouldReceive( 'get_row' )->andReturn( $call, $classification, $classification, null, $call, $classification, $candidate );
+		$this->wpdb->shouldReceive( 'query' )->andReturn( 1 );
+		Actions\expectDone( 'site_pwa_push' )
+			->once()
+			->with(
+				array( 42 ),
+				\Mockery::on( static fn( $message ): bool => is_array( $message ) && \FreeFormCertificate\Core\AppPush::RECRUITMENT_CALL . '-' . \FreeFormCertificate\Core\AppPush::EVENT_CANCELLED === $message['tag'] ),
+				\FreeFormCertificate\Core\AppPush::RECRUITMENT_CALL
+			);
+
+		$result = RecruitmentCallService::cancel_call( 7, 'Admin reverted', 1 );
+
+		$this->assertTrue( $result['success'] );
+	}
+
 	public function test_cancel_call_refuses_a_call_of_another_classification(): void {
 		$this->wpdb->shouldReceive( 'get_row' )->once()->andReturn( $this->call_stub( 7, 10 ) );
 		$this->wpdb->shouldNotReceive( 'query' );
