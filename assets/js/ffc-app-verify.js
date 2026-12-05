@@ -1,12 +1,15 @@
 /**
  * "Verify a certificate" screen of the installable app (#3156).
  *
- * Opens the rear camera and reads QR codes with the browser's own
- * BarcodeDetector, so no library ships for it. A code that points at this
- * site's verification page opens on the app's verification address with
- * the same token, so the certificate shows inside the app; any other code
- * is refused. Without the detector (iPhone today) or the camera, the screen
- * says so and leaves the typed-code link.
+ * Reads the QR code through Site PWA's `SitePwa.scan()` (#3163): the app's
+ * own camera dialog, with the browser's BarcodeDetector where there is one
+ * and the app's bundled decoder elsewhere, so an iPhone reads codes too. A
+ * Site PWA that predates `scan()` leaves the screen's own reader, which
+ * needs the browser's detector. A code that points at this site's
+ * verification page opens on the app's verification address with the same
+ * token, so the certificate shows inside the app; any other code is
+ * refused. Without a camera, or a reader, the screen says so and leaves the
+ * typed-code link.
  *
  * @since 7.2.0
  */
@@ -105,6 +108,9 @@
      */
     Screen.prototype.start = function () {
         var self = this;
+        if ('function' === typeof self.deps.scan) {
+            return self.startInApp();
+        }
         var Detector = self.deps.BarcodeDetector;
         var media = self.deps.mediaDevices;
         self.retryShown(false);
@@ -150,6 +156,51 @@
             });
     };
 
+    /**
+     * Read one code through the app's camera dialog and act on it.
+     *
+     * @return {Promise<void>}
+     */
+    Screen.prototype.startInApp = function () {
+        var self = this;
+        self.retryShown(false);
+        self.say('scanning');
+        return Promise.resolve(self.deps.scan({ hint: (self.config.strings || {}).scanning || '' }))
+            .then(function (result) {
+                if (result && result.ok) {
+                    self.follow(result.value && result.value.text);
+                    return;
+                }
+                var error = result && result.error;
+                if ('unsupported' === error) {
+                    self.say('unsupported');
+                    return;
+                }
+                // Closing the dialog is the person's choice: no message, only Scan again.
+                self.say('cancelled' === error ? '' : 'denied');
+                self.retryShown(true);
+            }, function () {
+                self.say('denied');
+                self.retryShown(true);
+            });
+    };
+
+    /**
+     * Open a scanned code inside the app, or refuse it.
+     *
+     * @param {string} text The code's text.
+     */
+    Screen.prototype.follow = function (text) {
+        var href = target(this.config.verify, text);
+        if (null === href) {
+            this.say('foreign');
+            this.retryShown(true);
+            return;
+        }
+        this.say('opening');
+        this.deps.navigate(href);
+    };
+
     Screen.prototype.schedule = function () {
         var self = this;
         self.timer = self.deps.setTimeout(function () {
@@ -178,15 +229,8 @@
                     self.schedule();
                     return;
                 }
-                var href = target(self.config.verify, code.rawValue);
                 self.stop();
-                if (null === href) {
-                    self.say('foreign');
-                    self.retryShown(true);
-                    return;
-                }
-                self.say('opening');
-                self.deps.navigate(href);
+                self.follow(code.rawValue);
             })
             .catch(function () {
                 // A frame the detector could not take (the video not ready yet).
@@ -229,7 +273,9 @@
         }
         deps = deps || {};
         var nav = root.navigator || {};
+        var app = root.SitePwa || {};
         var options = {
+            scan: 'scan' in deps ? deps.scan : ('function' === typeof app.scan ? app.scan : null),
             BarcodeDetector: 'BarcodeDetector' in deps ? deps.BarcodeDetector : root.BarcodeDetector,
             mediaDevices: 'mediaDevices' in deps ? deps.mediaDevices : nav.mediaDevices,
             navigate: deps.navigate || function (href) { root.location.assign(href); },
