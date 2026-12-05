@@ -167,8 +167,10 @@ final class InlineStyleTest extends TestCase {
 			'style=: style="width:'                                        => array( 1, self::OWN_DOCUMENT ),
 			'<style>: <style'                                              => array( 1, self::OWN_DOCUMENT ),
 		),
+		'assets/js/ffc-core.js' => array(
+			'.css(): .css({' => array( 1, self::OFFSCREEN ),
+		),
 		'assets/js/ffc-frontend.js' => array(
-			'.css(): .css({'                                                                         => array( 1, self::OFFSCREEN ),
 			'.style.setProperty: .style.setProperty("height", "auto", "important"'                   => array( 1, self::RUNTIME_VALUE ),
 			'.style.setProperty: .style.setProperty("height", this.scrollHeight + "px", "important"' => array( 1, self::RUNTIME_VALUE ),
 		),

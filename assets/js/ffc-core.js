@@ -1922,6 +1922,63 @@
         return formatParts(dateConfig().time, { y: 2000, m: 1, d: 1, h: +match[1], i: +match[2], s: +(match[3] || 0) });
     };
 
+    /**
+     * Site PWA's device helpers, when the page runs inside the app (#3175).
+     * The app prints them as `window.SitePwa`; outside it the name is not
+     * defined, and a page keeps the browser's own APIs. A version below 1
+     * is a contract this plugin was not written for.
+     *
+     * @returns {?Object} The helpers, or null outside the app.
+     */
+    core.appDevice = function() {
+        var app = window.SitePwa;
+        if (!app || typeof app.supports !== 'function' || !(Number(app.api) >= 1)) {
+            return null;
+        }
+        return app;
+    };
+
+    /**
+     * Put a text on the clipboard (#3175). Inside the app through Site PWA's
+     * `copy()`, which owns the fallback; elsewhere through the async
+     * clipboard, then an off-screen selection for a browser without it.
+     *
+     * @param {string} text
+     * @returns {Promise<boolean>} Whether the text was copied.
+     */
+    core.copyText = function(text) {
+        var value = String(text == null ? '' : text);
+        var app = core.appDevice();
+        if (app && typeof app.copy === 'function' && app.supports('copy')) {
+            return Promise.resolve(app.copy(value, { notice: false })).then(function(result) {
+                return !!(result && result.ok);
+            }, function() {
+                return false;
+            });
+        }
+        var select = function() {
+            if (typeof jQuery === 'undefined' || !document.body) {
+                return false;
+            }
+            try {
+                var $ta = jQuery('<textarea readonly>').css({ position: 'fixed', top: '-1000px', opacity: 0 }).val(value).appendTo('body');
+                $ta[0].select();
+                var ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+                $ta.remove();
+                return !!ok;
+            } catch (e) {
+                return false;
+            }
+        };
+        var clipboard = window.navigator && window.navigator.clipboard;
+        if (clipboard && typeof clipboard.writeText === 'function') {
+            return clipboard.writeText(value).then(function() {
+                return true;
+            }, select);
+        }
+        return Promise.resolve(select());
+    };
+
     // A script printed before this one may already have created the
     // namespace for its own module (`window.FFC = window.FFC || {}`).
     // Keep what it put there, but always install the core API: skipping
@@ -1973,8 +2030,7 @@
     /**
      * Copy-to-clipboard buttons. Any `.ffc-copy-link` carrying
      * `data-ffc-copy-target="<selector>"` writes the .val() of the matched
-     * input to the clipboard, falling back to execCommand where
-     * navigator.clipboard is unavailable. Delegated on document, so it is
+     * input to the clipboard through FFC.copyText(). Delegated on document, so it is
      * bound once at load and covers markup added later.
      */
     if (typeof jQuery !== 'undefined') {
@@ -1998,21 +2054,7 @@
                 $btn.text(ok ? copiedText : copyFailedText);
                 setTimeout(function() { $btn.text(original); }, 1500);
             };
-            if (window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText) {
-                window.navigator.clipboard.writeText(text).then(
-                    function() { done(true); },
-                    function() { done(false); }
-                );
-            } else {
-                // Legacy fallback for non-secure contexts / older browsers.
-                try {
-                    $source[0].select();
-                    document.execCommand('copy');
-                    done(true);
-                } catch (err) {
-                    done(false);
-                }
-            }
+            core.copyText(text).then(done);
         });
     }
 

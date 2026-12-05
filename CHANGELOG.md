@@ -15,6 +15,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The app adds bookings to the phone's calendar, shows a recruitment call on Home and reminds before a form closes** (#3160). Agenda cards ahead carry Add to calendar; the next active call competes for Home's next card; a push goes once to who has not answered a post-event form in its last day.
 - **The check-in terminal runs on Site PWA's device library, and its camera reads QR codes on every browser** (#3169, #3173). It reads codes and keeps the screen on through Site PWA, iPad included; without it the terminal is paused, not installable, and retries each minute, offline tablets keep working and the admin is warned.
 - **The projected check-in QR keeps its screen awake and can fill the screen** (#3171, #3173). With Site PWA active, the page holds the screen on while check-in is open and offers Full screen; without it the page works as before.
+- **Inside the app, the device test and the copy buttons reach the phone through Site PWA** (#3175). The device test reads the location through the app, which honours its Location switch and points at it on a refusal, and copying goes through the app; site pages and wp-admin are unchanged.
 
 ### Removed
 

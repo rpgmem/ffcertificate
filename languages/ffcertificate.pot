@@ -37848,7 +37848,7 @@ msgstr ""
 msgid "Test this device"
 msgstr ""
 
-msgid "Inside the app the test is one tap away: Preferences has a Device test section whose Test this device opens it in the app's own frame when Site PWA can draw the verification page. A Mode row says whether the test runs in the installed app or in a browser tab, and a blocked location's help names the app's own settings there, since the app has no address bar."
+msgid "Inside the app the test is one tap away: Preferences has a Device test section whose Test this device opens it in the app's own frame when Site PWA can draw the verification page. A Mode row says whether the test runs in the installed app or in a browser tab, and a blocked location's help names the app's own settings there, since the app has no address bar. There the location is read through the app, so its Location switch on Preferences applies, and a refusal points at that switch; Copy the results goes through the app too."
 msgstr ""
 
 msgid "This CPF or RF belongs to more than one account. Ask an administrator."
@@ -38933,4 +38933,8 @@ msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "The terminal needs the Site PWA plugin, through which it reads codes with the camera and keeps the screen on. Without it the terminal cannot be installed, and its page says the terminal is paused instead of opening it; a tablet already paired shows that notice, tries again every minute and opens the terminal on its own once Site PWA is active again, keeping its pairing and the readings it saved. A tablet with no connection keeps working from the copy it saved. While Site PWA is not active and a terminal is, Scheduling → Terminals and the attendance screen show a warning."
+msgstr ""
+
+#: includes/frontend/class-ffc-device-check.php
+msgid "In the app, open More → Preferences and turn on Location under This device. If it is on already, allow location for the app in the phone's settings and try again."
 msgstr ""

@@ -397,6 +397,7 @@ final class DeviceCheck {
 			// The installed app has no address bar (#2956).
 			'helpLocationIosApp'     => __( 'Turn on Settings → Privacy & Security → Location Services, then set Safari Websites to "While Using the App". Close the app and open it again.', 'ffcertificate' ),
 			'helpLocationAndroidApp' => __( 'Turn on the phone\'s Location in the quick settings. Then touch and hold the app\'s icon → App info → Permissions (or Site settings) → Location → Allow, and open the app again.', 'ffcertificate' ),
+			'helpLocationAppSwitch'  => __( 'In the app, open More → Preferences and turn on Location under This device. If it is on already, allow location for the app in the phone\'s settings and try again.', 'ffcertificate' ),
 			'helpNoGeolocation'      => __( 'Use an up-to-date Chrome, Safari, Firefox or Edge: this browser cannot give a location.', 'ffcertificate' ),
 			'helpAccuracy'           => __( 'Turn on the device\'s location with high accuracy (Google Location Accuracy on Android, Precise Location on iPhone), go outdoors or near a window, wait a few seconds and test again.', 'ffcertificate' ),
 			/* translators: %s: radius in metres of the reference area the test grades against. */

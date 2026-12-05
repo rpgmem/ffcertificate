@@ -68,6 +68,8 @@ This side also calls two functions of the app's in the browser, each guarded the
 
 **The phone helpers are Site PWA's, and this plugin keeps no copy or fallback** (#3173, rpgmem/site-pwa#251). The check-in terminal reads codes through `window.SitePwa.qrReader()` and keeps the screen on through `keepAwake()`, and the projected check-in QR holds `keepAwake()` and offers `kiosk()` for Full screen, each behind `supports()`. Without Site PWA the projection draws neither, and the terminal is paused: `AppDevice::available()` is false, so its manifest and worker are not served and its page answers 503 with a notice that asks again every minute, which a paired tablet's worker never keeps as its shell. A release of this plugin carrying it ships after Site PWA 1.4.0.
 
+**Inside the app, the device test and the copy buttons go through the app too** (#3175). `FFC.appDevice()` in `ffc-core.js` returns `window.SitePwa` where it speaks API 1 or later, null elsewhere; `FFC.copyText()` copies through its `copy()` and falls back to the browser's clipboard outside the app; the device test reads the location through `locate()`, so the app's Location switch applies. Site pages and wp-admin keep the browser's APIs: the forms' geofence and the participant check-in run in a browser tab, outside the app.
+
 The two plugins update apart, and the integration check reports both.
 
 ## Checked with both plugins running (#2875)
