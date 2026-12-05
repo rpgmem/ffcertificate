@@ -10,6 +10,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **The installed app tells each person what concerns them** (#3152). Through Site PWA's push, beside the e-mail: appointment, event booking and recruitment changes, a post-event form, a certificate or quiz grade, a reregistration decision and announcements; one switch per area on Preferences.
+- **The installed app's icon counts what waits for the person** (#3154). Post-event forms still open, reregistrations they can still submit and certificates to complete join Site PWA's icon count; news, such as a certificate just issued, does not.
 
 ## [7.1.3] (2026-12-04) — `5eb3b6c7`
 

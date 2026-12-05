@@ -38856,3 +38856,7 @@ msgstr ""
 #: includes/core/class-ffc-app-push.php
 msgid "The site sent you an announcement. Open the app to read it."
 msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "On a phone that supports it, the installed app's icon also shows how many of those pending items wait for the person: post-event forms still open, reregistrations they can still submit and certificates to complete. A certificate just issued is not counted, since Certificates in the bottom bar carries its own count."
+msgstr ""

@@ -85,6 +85,7 @@ final class SitePwaContractTest extends TestCase {
 			'details screen'              => array( 'includes/shortcodes/class-ffc-dashboard-app-screens.php', 'site_pwa_details_screen', 1 ),
 			'preference sections'         => array( 'includes/shortcodes/class-ffc-dashboard-app-screens.php', 'site_pwa_preference_sections', 2 ),
 			'home'                        => array( 'includes/shortcodes/class-ffc-app-home.php', 'site_pwa_home', 3 ),
+			'badge'                       => array( 'includes/shortcodes/class-ffc-app-badge.php', 'site_pwa_badge', 3 ),
 			'lock required'               => array( 'includes/audience/class-ffc-audience-app-screens.php', 'site_pwa_lock_required', 2 ),
 			'identity sources'            => array( 'includes/shortcodes/class-ffc-app-look.php', 'site_pwa_identity_sources', 1 ),
 			'scheme sources'              => array( 'includes/shortcodes/class-ffc-app-look.php', 'site_pwa_scheme_sources', 1 ),
