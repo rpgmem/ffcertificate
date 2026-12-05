@@ -38934,3 +38934,7 @@ msgstr "Novo comunicado"
 #: includes/core/class-ffc-app-push.php
 msgid "The site sent you an announcement. Open the app to read it."
 msgstr "O site enviou um comunicado para você. Abra o aplicativo para lê-lo."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "On a phone that supports it, the installed app's icon also shows how many of those pending items wait for the person: post-event forms still open, reregistrations they can still submit and certificates to complete. A certificate just issued is not counted, since Certificates in the bottom bar carries its own count."
+msgstr "Num celular que permite, o ícone do aplicativo instalado também mostra quantos desses itens pendentes esperam pela pessoa: formulários pós-evento ainda abertos, recadastramentos que ela ainda pode enviar e certificados a completar. Um certificado recém-emitido não entra na conta, porque Certificados, na barra inferior, já tem a sua própria contagem."

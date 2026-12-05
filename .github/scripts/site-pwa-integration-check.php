@@ -144,6 +144,13 @@ $ffc_pwa_versions = array(
 	'site_pwa_register_screens' => array( \SitePwa\App\Screens::API_VERSION, array( \FreeFormCertificate\Shortcodes\DashboardAppScreens::class, \FreeFormCertificate\Audience\AudienceAppScreens::class ) ),
 	'site_pwa_home'             => array( \SitePwa\App\Home::API_VERSION, array( \FreeFormCertificate\Shortcodes\AppHome::class ) ),
 );
+// The icon's count (#3154) is newer than the other hooks, so an app from
+// before it is reported, not failed.
+if ( class_exists( '\\SitePwa\\App\\Badge' ) ) {
+	$ffc_pwa_versions['site_pwa_badge'] = array( \SitePwa\App\Badge::API_VERSION, array( \FreeFormCertificate\Shortcodes\AppBadge::class ) );
+} else {
+	echo "  NOTE: this Site PWA has no icon count (SitePwa\\App\\Badge), so site_pwa_badge is not checked.\n";
+}
 foreach ( $ffc_pwa_versions as $ffc_pwa_hook => list( $ffc_pwa_sent, $ffc_pwa_consumers ) ) {
 	foreach ( $ffc_pwa_consumers as $ffc_pwa_consumer ) {
 		$ffc_pwa_spoken = defined( $ffc_pwa_consumer . '::API_VERSION' ) ? (int) constant( $ffc_pwa_consumer . '::API_VERSION' ) : null;
@@ -464,6 +471,14 @@ if ( $ffc_pwa_write && array() !== $ffc_pwa_admins && class_exists( '\\SitePwa\\
 			'a reading that waits on profile data reaches the app\'s Home as a pending item leading to Certificates',
 			(string) wp_json_encode( array_column( $ffc_pwa_home['pending'], 'label' ) )
 		);
+		if ( class_exists( '\\SitePwa\\App\\Badge' ) ) {
+			$ffc_pwa_counts = apply_filters( 'site_pwa_badge', array(), get_userdata( $ffc_pwa_user ), \SitePwa\App\Badge::API_VERSION );
+			ffc_pwa_report(
+				is_array( $ffc_pwa_counts ) && is_int( $ffc_pwa_counts['ffc'] ?? null ) && $ffc_pwa_counts['ffc'] >= 1 && \SitePwa\App\Badge::count( get_userdata( $ffc_pwa_user ) ) >= 1,
+				'the same reading counts on the app\'s icon, under the ffc key',
+				(string) wp_json_encode( $ffc_pwa_counts )
+			);
+		}
 	} finally {
 		if ( $ffc_pwa_form > 0 ) {
 			global $wpdb;
