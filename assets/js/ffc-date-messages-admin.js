@@ -93,7 +93,8 @@ jQuery(function ($) {
 		apply();
 	}
 
-	// The send tab asks for dates only when the chosen rule is dated (#1949).
+	// The send tab asks for dates only when the chosen rule is dated (#1949),
+	// and offers the panels only for an announcement (#3181).
 	function initSendRule() {
 		var $rule = $('.ffc-dm-rule');
 		if (!$rule.length) {
@@ -102,6 +103,10 @@ jQuery(function ($) {
 		function apply() {
 			var kind = String($rule.find('option:selected').attr('data-ffc-dm-kind') || '');
 			$('[data-ffc-dm-dated-only]').prop('hidden', 'announcement' === kind);
+			// The panels take an announcement only (#3181); the minutes field
+			// is required, so it stays out of a hidden row's validation.
+			$('[data-ffc-dm-announcement-only]').prop('hidden', 'announcement' !== kind)
+				.find('input[type="number"]').prop('disabled', 'announcement' !== kind);
 		}
 		$rule.on('change', apply);
 		apply();

@@ -444,6 +444,24 @@ describe('ffc-date-messages-admin', () => {
 		expect(window.$('[data-ffc-dm-dated-only]').prop('hidden')).toBe(true);
 	});
 
+	it('offers the panels only for an announcement, and keeps their minutes out of a hidden row (#3181)', async () => {
+		document.body.innerHTML = '';
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<select class="ffc-dm-rule"><option value="1" data-ffc-dm-kind="dated" selected>D</option><option value="2" data-ffc-dm-kind="announcement">A</option></select>' +
+				'<table><tr data-ffc-dm-announcement-only><td><input type="number" name="panel_minutes" required></td></tr></table>'
+		);
+		await loadOnReady();
+
+		const $row = window.$('[data-ffc-dm-announcement-only]');
+		const $minutes = window.$('input[name="panel_minutes"]');
+		expect($row.prop('hidden')).toBe(true);
+		expect($minutes.prop('disabled')).toBe(true);
+		window.$('.ffc-dm-rule').val('2').trigger('change');
+		expect($row.prop('hidden')).toBe(false);
+		expect($minutes.prop('disabled')).toBe(false);
+	});
+
 	it('keeps the "This rule" card in step with the form before it is saved (#2498)', async () => {
 		document.body.innerHTML = `
 			<form id="ffc-dm-rule-form">

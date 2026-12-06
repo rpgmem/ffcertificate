@@ -38978,3 +38978,47 @@ msgstr ""
 #: includes/settings/views/documentation/feature-self-scheduling.php
 msgid "With the WaitCast plugin active, personal calendars are offered to it as a booking source named Personal Calendars. A WaitCast service linked to a calendar takes the QR on the appointment's receipt: read at an issuer, a confirmed appointment for the day gives a ticket under the booked name, and a pending, waitlisted, cancelled, attended or no-show appointment is refused with the reason. Finishing that ticket at a desk marks the appointment attended, under the same date rule as the Attended action on the Appointments list; calling it absent changes nothing. Without WaitCast nothing of this runs."
 msgstr ""
+
+#: includes/integrations/class-ffc-wait-cast-panels.php
+msgid "WaitCast did not answer, so nothing went to the panels."
+msgstr ""
+
+#. translators: %s: why the panels refused the message.
+#: includes/date-messages/class-ffc-date-messages-admin-page.php
+#, php-format
+msgid "The panels did not take it: %s"
+msgstr ""
+
+#: templates/admin/date-messages/send.php
+msgid "Also show on panels"
+msgstr ""
+
+#: templates/admin/date-messages/send.php
+msgid "WaitCast panels"
+msgstr ""
+
+#. translators: 1: a panel's name, 2: its location.
+#: templates/admin/date-messages/send.php
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: templates/admin/date-messages/send.php
+msgid "Minutes on screen"
+msgstr ""
+
+#: templates/admin/date-messages/send.php
+msgid "The ticked WaitCast panels show the subject and the start of the text in place of their media, then go back to it. Personal fields such as the name are left out: a panel is a public screen."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-date-messages.php
+msgid "With WaitCast active, Send now also offers \"Also show on panels\" for an announcement, listing the panels you may send to in WaitCast. The ticked panels show the subject and the start of the text in place of their media for the minutes chosen, play the chime once and go back to their media. Personal fields such as the name are left out, because a panel is a public screen. When WaitCast refuses, its reason is shown beside the send result, and the e-mails go out either way."
+msgstr ""
+
+#. translators: %d: how many panels show the announcement.
+#: includes/date-messages/class-ffc-date-messages-admin-page.php
+#, php-format
+msgid "It also shows on %d panel."
+msgid_plural "It also shows on %d panels."
+msgstr[0] ""
+msgstr[1] ""

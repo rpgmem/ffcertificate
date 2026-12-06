@@ -8,6 +8,7 @@
  * @var array<int, \FreeFormCertificate\DateMessages\Rule> $rules       Every rule.
  * @var bool                                             $queue_ready Whether a mail queue is active.
  * @var \DateTimeImmutable                               $today       Today, site timezone.
+ * @var list<array{id: int, label: string, location: string}>|null $panels WaitCast's panels, null without WaitCast (#3181).
  *
  * @package FreeFormCertificate\DateMessages
  * @since   6.33.0
@@ -15,6 +16,7 @@
 
 use FreeFormCertificate\DateMessages\DateMessagesAdminPage;
 use FreeFormCertificate\DateMessages\Runner;
+use FreeFormCertificate\Integrations\WaitCastPanels;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -89,6 +91,34 @@ $ffc_dm_first_ann = array() !== $ffc_dm_sendable && $ffc_dm_sendable[0]->is_anno
 						<label><?php esc_html_e( 'To', 'ffcertificate' ); ?> <input type="date" name="to" class="ffc-dm-to" value="<?php echo esc_attr( $today->format( 'Y-m-d' ) ); ?>"></label>
 					</td>
 				</tr>
+				<?php if ( $can_send && is_array( $panels ) && array() !== $panels ) : ?>
+					<tr data-ffc-dm-announcement-only
+					<?php
+					if ( ! $ffc_dm_first_ann ) :
+						?>
+						hidden<?php endif; ?>>
+						<th scope="row"><?php esc_html_e( 'Also show on panels', 'ffcertificate' ); ?></th>
+						<td>
+							<fieldset class="ffc-dm-panels">
+								<legend class="screen-reader-text"><?php esc_html_e( 'WaitCast panels', 'ffcertificate' ); ?></legend>
+								<?php foreach ( $panels as $ffc_dm_panel ) : ?>
+									<label>
+										<input type="checkbox" name="panels[]" value="<?php echo esc_attr( (string) $ffc_dm_panel['id'] ); ?>">
+										<?php
+										/* translators: 1: a panel's name, 2: its location. */
+										echo esc_html( sprintf( __( '%1$s (%2$s)', 'ffcertificate' ), $ffc_dm_panel['label'], $ffc_dm_panel['location'] ) );
+										?>
+									</label>
+								<?php endforeach; ?>
+							</fieldset>
+							<label class="ffc-dm-panel-minutes">
+								<?php esc_html_e( 'Minutes on screen', 'ffcertificate' ); ?>
+								<input type="number" name="panel_minutes" min="1" max="240" required value="<?php echo esc_attr( (string) WaitCastPanels::DEFAULT_MINUTES ); ?>">
+							</label>
+							<p class="description"><?php esc_html_e( 'The ticked WaitCast panels show the subject and the start of the text in place of their media, then go back to it. Personal fields such as the name are left out: a panel is a public screen.', 'ffcertificate' ); ?></p>
+						</td>
+					</tr>
+				<?php endif; ?>
 			</table>
 			<p>
 				<?php

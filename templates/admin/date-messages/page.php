@@ -22,6 +22,7 @@
  * @var string                                                $send_time   Daily send time, HH:MM.
  * @var int|false                                             $next_run    Next daily run.
  * @var bool                                                  $queue_ready Whether a mail queue is active.
+ * @var list<array{id: int, label: string, location: string}>|null $panels WaitCast's panels the user may send to, on the send tab only (#3181).
  * @var array<string, mixed>|null                             $upcoming    The upcoming-dates panel's data, on that tab only.
  * @var string                                                $period      Upcoming-dates period key.
  * @var int                                                   $upcoming_rule      Upcoming-dates rule filter, 0 for every active rule.
