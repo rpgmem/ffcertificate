@@ -133,7 +133,7 @@ class WaitCastBookingSource {
 	 *
 	 * @param string $scanned The text read from the code.
 	 * @param int    $now     The moment, Unix UTC seconds (unused: WaitCast checks the day).
-	 * @return array{ref: string, name: string, calendar: string, day: string}|\WP_Error|null
+	 * @return array{ref: string, name: string, calendar: string, day: string, user?: int}|\WP_Error|null
 	 */
 	public function resolve( string $scanned, int $now = 0 ) {
 		unset( $now );
@@ -150,21 +150,27 @@ class WaitCastBookingSource {
 			return new \WP_Error( 'ffc_booking_' . ( '' === $status ? 'unknown' : $status ), self::refusal( $status ) );
 		}
 
-		$name = trim( \FreeFormCertificate\Core\ArrayValue::string( $appointment, 'name' ) );
+		$user_id = \FreeFormCertificate\Core\ArrayValue::int( $appointment, 'user_id' );
+		$name    = trim( \FreeFormCertificate\Core\ArrayValue::string( $appointment, 'name' ) );
 		if ( '' === $name ) {
-			$user = get_userdata( \FreeFormCertificate\Core\ArrayValue::int( $appointment, 'user_id' ) );
+			$user = get_userdata( $user_id );
 			$name = $user instanceof \WP_User ? trim( (string) $user->display_name ) : '';
 		}
 		if ( '' === $name ) {
 			return new \WP_Error( 'ffc_booking_no_name', __( 'This booking has no name. Take a ticket without it.', 'ffcertificate' ) );
 		}
 
-		return array(
+		$booking = array(
 			'ref'      => (string) \FreeFormCertificate\Core\ArrayValue::int( $appointment, 'id' ),
 			'name'     => $name,
 			'calendar' => (string) \FreeFormCertificate\Core\ArrayValue::int( $appointment, 'calendar_id' ),
 			'day'      => \FreeFormCertificate\Core\ArrayValue::string( $appointment, 'appointment_date' ),
 		);
+		// The account the appointment belongs to, so WaitCast can send its push notices to it (#3183).
+		if ( $user_id > 0 ) {
+			$booking['user'] = $user_id;
+		}
+		return $booking;
 	}
 
 	/**
