@@ -20,6 +20,7 @@ use FreeFormCertificate\SelfScheduling\SelfSchedulingCPT;
 use FreeFormCertificate\SelfScheduling\SelfSchedulingEditor;
 use FreeFormCertificate\SelfScheduling\SelfSchedulingLoader;
 use FreeFormCertificate\SelfScheduling\SelfSchedulingShortcode;
+use FreeFormCertificate\SelfScheduling\WaitCastBookingSource;
 use FreeFormCertificate\SelfScheduling\WaitlistPromoter;
 
 /**
@@ -175,6 +176,7 @@ class SelfSchedulingLoaderTest extends TestCase {
 			'AppointmentCancellationHandler' => array( 'action', 'template_redirect', AppointmentCancellationHandler::class, 'handle_cancellation_request' ),
 			'SelfSchedulingShortcode'        => array( 'shortcode', 'ffc_self_scheduling', SelfSchedulingShortcode::class, 'render_calendar' ),
 			'WaitlistPromoter'               => array( 'action', 'ffc_appointment_cancelled', WaitlistPromoter::class, 'on_appointment_cancelled' ),
+			'WaitCastBookingSource'          => array( 'action', WaitCastBookingSource::ACTION, WaitCastBookingSource::class, 'add' ),
 		);
 	}
 

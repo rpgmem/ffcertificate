@@ -86,6 +86,13 @@ class SelfSchedulingLoader {
 	protected ?WaitlistPromoter $waitlist_promoter = null;
 
 	/**
+	 * WaitCast booking source — held to keep the action listener alive (#3179).
+	 *
+	 * @var WaitCastBookingSource|null
+	 */
+	protected ?WaitCastBookingSource $waitcast_source = null;
+
+	/**
 	 * Wire the module's admin + frontend surface.
 	 *
 	 * Order matches the previous inline sequence in `Loader::init_plugin()`:
@@ -133,5 +140,10 @@ class SelfSchedulingLoader {
 		// promotes the next queued booking when a spot frees up.
 		$this->waitlist_promoter = new WaitlistPromoter();
 		$this->waitlist_promoter->register();
+
+		// WaitCast booking source (#3179): joins WaitCast's own action, which
+		// never fires without that plugin, so nothing runs here otherwise.
+		$this->waitcast_source = new WaitCastBookingSource();
+		$this->waitcast_source->register();
 	}
 }

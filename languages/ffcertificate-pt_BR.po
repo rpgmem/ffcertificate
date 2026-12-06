@@ -39016,3 +39016,43 @@ msgstr "O terminal precisa do plugin Site PWA, pelo qual lê códigos com a câm
 #: includes/frontend/class-ffc-device-check.php
 msgid "In the app, open More → Preferences and turn on Location under This device. If it is on already, allow location for the app in the phone's settings and try again."
 msgstr "No aplicativo, abra Mais → Preferências e ligue Localização em Este aparelho. Se já estiver ligada, permita a localização para o aplicativo nos ajustes do celular e tente de novo."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking was not found."
+msgstr "Este agendamento não foi encontrado."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking has no name. Take a ticket without it."
+msgstr "Este agendamento não tem nome. Retire uma senha sem ele."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking is waiting for approval."
+msgstr "Este agendamento está aguardando aprovação."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking is on the waiting list."
+msgstr "Este agendamento está na lista de espera."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking was cancelled."
+msgstr "Este agendamento foi cancelado."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking was already attended."
+msgstr "Este agendamento já foi atendido."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking was marked as a no-show."
+msgstr "Este agendamento foi marcado como ausência."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking cannot be used now."
+msgstr "Este agendamento não pode ser usado agora."
+
+#: includes/settings/views/documentation/feature-self-scheduling.php
+msgid "WaitCast service tickets"
+msgstr "Senhas de atendimento do WaitCast"
+
+#: includes/settings/views/documentation/feature-self-scheduling.php
+msgid "With the WaitCast plugin active, personal calendars are offered to it as a booking source named Personal Calendars. A WaitCast service linked to a calendar takes the QR on the appointment's receipt: read at an issuer, a confirmed appointment for the day gives a ticket under the booked name, and a pending, waitlisted, cancelled, attended or no-show appointment is refused with the reason. Finishing that ticket at a desk marks the appointment attended, under the same date rule as the Attended action on the Appointments list; calling it absent changes nothing. Without WaitCast nothing of this runs."
+msgstr "Com o plugin WaitCast ativo, as agendas pessoais são oferecidas a ele como uma origem de agendamentos chamada Calendários Pessoais. Um serviço do WaitCast vinculado a uma agenda aceita o QR do comprovante do agendamento: lido em um emissor, um agendamento confirmado para o dia gera uma senha com o nome agendado, e um agendamento pendente, na lista de espera, cancelado, atendido ou marcado como ausência é recusado com o motivo. Finalizar essa senha em um guichê marca o agendamento como atendido, pela mesma regra de data da ação Compareceu na lista de Agendamentos; chamar como ausente não altera nada. Sem o WaitCast, nada disso é executado."
