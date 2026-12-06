@@ -20,6 +20,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Personal-calendar appointments give WaitCast service tickets** (#3179, #3183). With WaitCast active, a receipt's QR read at its issuer gives a ticket under the booked name for a confirmed appointment of the day, and finishing the ticket marks the appointment attended; an appointment of an account ties the ticket to it, for its notices.
 - **An announcement can also show on WaitCast's panels** (#3181). With WaitCast active, Send now offers the panels the operator may send to: the subject and the start of the text take their media area for the minutes chosen, with the chime and no personal field.
 - **A music icon in the registry** (#3185). `Core\Icons` draws `music` (two beamed notes), which WaitCast's panels put before the track that is playing.
+- **A music track icon in the registry** (#3187). `Core\Icons` draws `music-track` (one note with sound waves), which WaitCast puts beside each track of its music list.
 
 ### Removed
 
