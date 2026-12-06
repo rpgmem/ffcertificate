@@ -215,6 +215,8 @@ final class Icons {
 		'wifi-off'       => '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none"/><path d="M3 3l18 18"/>',
 		// A music track (WaitCast's panels name the one playing): two beamed notes.
 		'music'          => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+		// One track in a list of music (WaitCast's content screen): a note with sound waves.
+		'music-track'    => '<path d="M10 17V4l7 2"/><circle cx="7" cy="17" r="3"/><path d="M17 12.5a3 3 0 0 1 0 4M19.5 10a6.5 6.5 0 0 1 0 9"/>',
 	);
 
 	/**
