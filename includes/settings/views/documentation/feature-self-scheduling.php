@@ -130,4 +130,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<tr><td><code>{{qr_code}}</code>, <code>{{validation_url}}</code></td><td><?php esc_html_e( 'QR image and validation link (same options as certificates)', 'ffcertificate' ); ?></td></tr>
 		</tbody>
 	</table>
+
+	<h4><?php esc_html_e( 'WaitCast service tickets', 'ffcertificate' ); ?></h4>
+	<p><?php esc_html_e( 'With the WaitCast plugin active, personal calendars are offered to it as a booking source named Personal Calendars. A WaitCast service linked to a calendar takes the QR on the appointment\'s receipt: read at an issuer, a confirmed appointment for the day gives a ticket under the booked name, and a pending, waitlisted, cancelled, attended or no-show appointment is refused with the reason. Finishing that ticket at a desk marks the appointment attended, under the same date rule as the Attended action on the Appointments list; calling it absent changes nothing. Without WaitCast nothing of this runs.', 'ffcertificate' ); ?></p>
 </div>
