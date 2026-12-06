@@ -112,7 +112,7 @@ class WaitCastBookingSource {
 	/**
 	 * The active personal calendars, id => title.
 	 *
-	 * @return array<string, string>
+	 * @return array<int, string>
 	 */
 	public function calendars(): array {
 		$list = array();
@@ -120,7 +120,7 @@ class WaitCastBookingSource {
 			$id    = \FreeFormCertificate\Core\ArrayValue::int( $calendar, 'id' );
 			$title = \FreeFormCertificate\Core\ArrayValue::string( $calendar, 'title' );
 			if ( $id > 0 && '' !== $title ) {
-				$list[ (string) $id ] = $title;
+				$list[ $id ] = $title;
 			}
 		}
 		return $list;
