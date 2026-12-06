@@ -39056,3 +39056,47 @@ msgstr "Senhas de atendimento do WaitCast"
 #: includes/settings/views/documentation/feature-self-scheduling.php
 msgid "With the WaitCast plugin active, personal calendars are offered to it as a booking source named Personal Calendars. A WaitCast service linked to a calendar takes the QR on the appointment's receipt: read at an issuer, a confirmed appointment for the day gives a ticket under the booked name, and a pending, waitlisted, cancelled, attended or no-show appointment is refused with the reason. Finishing that ticket at a desk marks the appointment attended, under the same date rule as the Attended action on the Appointments list; calling it absent changes nothing. Without WaitCast nothing of this runs."
 msgstr "Com o plugin WaitCast ativo, as agendas pessoais são oferecidas a ele como uma origem de agendamentos chamada Calendários Pessoais. Um serviço do WaitCast vinculado a uma agenda aceita o QR do comprovante do agendamento: lido em um emissor, um agendamento confirmado para o dia gera uma senha com o nome agendado, e um agendamento pendente, na lista de espera, cancelado, atendido ou marcado como ausência é recusado com o motivo. Finalizar essa senha em um guichê marca o agendamento como atendido, pela mesma regra de data da ação Compareceu na lista de Agendamentos; chamar como ausente não altera nada. Sem o WaitCast, nada disso é executado."
+
+#: includes/integrations/class-ffc-wait-cast-panels.php
+msgid "WaitCast did not answer, so nothing went to the panels."
+msgstr "O WaitCast não respondeu, então nada foi para os painéis."
+
+#. translators: %s: why the panels refused the message.
+#: includes/date-messages/class-ffc-date-messages-admin-page.php
+#, php-format
+msgid "The panels did not take it: %s"
+msgstr "Os painéis não aceitaram: %s"
+
+#: templates/admin/date-messages/send.php
+msgid "Also show on panels"
+msgstr "Mostrar também nos painéis"
+
+#: templates/admin/date-messages/send.php
+msgid "WaitCast panels"
+msgstr "Painéis do WaitCast"
+
+#. translators: 1: a panel's name, 2: its location.
+#: templates/admin/date-messages/send.php
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+#: templates/admin/date-messages/send.php
+msgid "Minutes on screen"
+msgstr "Minutos na tela"
+
+#: templates/admin/date-messages/send.php
+msgid "The ticked WaitCast panels show the subject and the start of the text in place of their media, then go back to it. Personal fields such as the name are left out: a panel is a public screen."
+msgstr "Os painéis do WaitCast marcados mostram o assunto e o início do texto no lugar das mídias, e depois voltam a elas. Campos pessoais, como o nome, ficam de fora: um painel é uma tela pública."
+
+#: includes/settings/views/documentation/feature-date-messages.php
+msgid "With WaitCast active, Send now also offers \"Also show on panels\" for an announcement, listing the panels you may send to in WaitCast. The ticked panels show the subject and the start of the text in place of their media for the minutes chosen, play the chime once and go back to their media. Personal fields such as the name are left out, because a panel is a public screen. When WaitCast refuses, its reason is shown beside the send result, and the e-mails go out either way."
+msgstr "Com o WaitCast ativo, Enviar agora também oferece \"Mostrar também nos painéis\" para um comunicado, com os painéis aos quais você pode enviar no WaitCast. Os painéis marcados mostram o assunto e o início do texto no lugar das mídias pelos minutos escolhidos, tocam o sinal sonoro uma vez e voltam às mídias. Campos pessoais, como o nome, ficam de fora, porque um painel é uma tela pública. Quando o WaitCast recusa, o motivo aparece junto ao resultado do envio, e os e-mails saem de qualquer forma."
+
+#. translators: %d: how many panels show the announcement.
+#: includes/date-messages/class-ffc-date-messages-admin-page.php
+#, php-format
+msgid "It also shows on %d panel."
+msgid_plural "It also shows on %d panels."
+msgstr[0] "Também aparece em %d painel."
+msgstr[1] "Também aparece em %d painéis."

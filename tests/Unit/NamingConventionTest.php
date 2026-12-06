@@ -62,6 +62,8 @@ final class NamingConventionTest extends TestCase {
 		'site_pwa_device'              => 'Site PWA: loads its device helpers on the page (.claude/rules/pwa-contract.md).',
 		'site_pwa_device_api'          => 'Site PWA: the device helpers\' version, 0 without it (.claude/rules/pwa-contract.md).',
 		'site_pwa_device_assets'       => 'Site PWA: the device helpers\' files, for an offline worker (.claude/rules/pwa-contract.md).',
+		'waitcast_panel_message_panels' => 'WaitCast: the panels an announcement can go to (Integrations\\WaitCastPanels, #3181).',
+		'waitcast_send_panel_message'  => 'WaitCast: puts an announcement on its panels (Integrations\\WaitCastPanels, #3181).',
 	);
 
 	/**

@@ -4,11 +4,13 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Core\EmailTemplates;
 use FreeFormCertificate\DateMessages\DateMessagesAdminPage;
 use FreeFormCertificate\DateMessages\MessageBuilder;
 use FreeFormCertificate\DateMessages\Rule;
+use FreeFormCertificate\Integrations\WaitCastPanels;
 use FreeFormCertificate\DateMessages\Runner;
 use FreeFormCertificate\Migrations\Strategies\BirthDateBackfillMigrationStrategy;
 use Mockery;
@@ -1613,5 +1615,44 @@ class DateMessagesAdminPageTest extends TestCase {
 		$this->assertSame( 1, preg_match( '/max-width:\s*<\?php echo esc_attr\( \(string\) \( \$ffc_max \+ (\d+) \) \); \?>px/', $layout, $breakpoint ) );
 		$this->assertSame( 1, preg_match( '/\$ffc_dm_desktop = \(int\) \$ffc_dm_model\[\'body_max_width\'\] \+ (\d+);/', $form, $preview ) );
 		$this->assertGreaterThan( (int) $breakpoint[1], (int) $preview[1] );
+	}
+
+	public function test_panels_take_an_announcement_only(): void {
+		$this->assertNull( DateMessagesAdminPage::send_to_panels( $this->rule(), array( 4 ), 10 ) );
+	}
+
+	public function test_no_panel_ticked_sends_nothing_to_waitcast(): void {
+		Filters\expectApplied( WaitCastPanels::SEND_FILTER )->never();
+
+		$this->assertNull( DateMessagesAdminPage::send_to_panels( $this->rule( array( 'kind' => Rule::KIND_ANNOUNCEMENT ) ), array( 0 ), 10 ) );
+	}
+
+	public function test_panels_report_how_many_took_the_announcement(): void {
+		Functions\when( '_n' )->alias( static fn( $one, $many, $n ) => 1 === $n ? $one : $many );
+		Functions\when( 'get_bloginfo' )->justReturn( 'Site' );
+		Functions\when( 'wp_strip_all_tags' )->alias( static fn( $v ) => strip_tags( (string) $v ) );
+		Filters\expectApplied( WaitCastPanels::SEND_FILTER )->once()->andReturn( array( 4, 6 ) );
+
+		$this->assertSame(
+			array(
+				'type'    => 'success',
+				'message' => 'It also shows on 2 panels.',
+			),
+			DateMessagesAdminPage::send_to_panels( $this->rule( array( 'kind' => Rule::KIND_ANNOUNCEMENT ) ), array( 4, 6 ), 10 )
+		);
+	}
+
+	public function test_a_panel_refusal_is_reported_as_an_error_beside_the_send(): void {
+		Functions\when( 'get_bloginfo' )->justReturn( 'Site' );
+		Functions\when( 'wp_strip_all_tags' )->alias( static fn( $v ) => strip_tags( (string) $v ) );
+		Filters\expectApplied( WaitCastPanels::SEND_FILTER )->once()->andReturn( new \WP_Error( 'waitcast_message_panels', 'Choose at least one panel.' ) );
+
+		$this->assertSame(
+			array(
+				'type'    => 'error',
+				'message' => 'The panels did not take it: Choose at least one panel.',
+			),
+			DateMessagesAdminPage::send_to_panels( $this->rule( array( 'kind' => Rule::KIND_ANNOUNCEMENT ) ), array( 4 ), 10 )
+		);
 	}
 }
