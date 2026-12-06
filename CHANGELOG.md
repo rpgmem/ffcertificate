@@ -16,6 +16,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The check-in terminal runs on Site PWA's device library, and its camera reads QR codes on every browser** (#3169, #3173). It reads codes and keeps the screen on through Site PWA, iPad included; without it the terminal is paused, not installable, and retries each minute, offline tablets keep working and the admin is warned.
 - **The projected check-in QR keeps its screen awake and can fill the screen** (#3171, #3173). With Site PWA active, the page holds the screen on while check-in is open and offers Full screen; without it the page works as before.
 - **Inside the app, the device test and the copy buttons reach the phone through Site PWA** (#3175). The device test reads the location through the app, which honours its Location switch and points at it on a refusal, and copying goes through the app; site pages and wp-admin are unchanged.
+- **Three icons for WaitCast's ticket issuer** (#3177): `priority`, `arrow-right` and `backspace` join `Core\Icons`, so WaitCast copies them as the other plugins copy the registry.
 
 ### Removed
 
