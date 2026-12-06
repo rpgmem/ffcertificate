@@ -148,6 +148,18 @@ class WaitCastBookingSourceTest extends TestCase {
 		$this->assertSame( 'ffc_booking_no_name', $none->get_error_code() );
 	}
 
+	public function test_a_booking_of_an_account_names_it_and_one_without_leaves_it_out(): void {
+		$this->appointments->shouldReceive( 'findByConfirmationToken' )->andReturn( self::row( array( 'user_id' => '5' ) ), self::row() );
+
+		$booking = $this->source->resolve( self::TOKEN, time() );
+		$this->assertIsArray( $booking );
+		$this->assertSame( 5, $booking['user'] ?? null, 'The appointment\'s account travels with the booking.' );
+
+		$guest = $this->source->resolve( self::TOKEN, time() );
+		$this->assertIsArray( $guest );
+		$this->assertArrayNotHasKey( 'user', $guest, 'An appointment with no account names none.' );
+	}
+
 	public function test_an_unknown_token_and_every_status_but_confirmed_are_refused_with_a_reason(): void {
 		$this->appointments->shouldReceive( 'findByConfirmationToken' )->once()->andReturn( null );
 		$missing = $this->source->resolve( self::TOKEN, time() );

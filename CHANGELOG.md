@@ -17,7 +17,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The projected check-in QR keeps its screen awake and can fill the screen** (#3171, #3173). With Site PWA active, the page holds the screen on while check-in is open and offers Full screen; without it the page works as before.
 - **Inside the app, the device test and the copy buttons reach the phone through Site PWA** (#3175). The device test reads the location through the app, which honours its Location switch and points at it on a refusal, and copying goes through the app; site pages and wp-admin are unchanged.
 - **Three icons for WaitCast's ticket issuer** (#3177): `priority`, `arrow-right` and `backspace` join `Core\Icons`, so WaitCast copies them as the other plugins copy the registry.
-- **Personal-calendar appointments give WaitCast service tickets** (#3179). With WaitCast active, a receipt's QR read at its issuer gives a ticket under the booked name for a confirmed appointment of the day, and finishing the ticket marks the appointment attended.
+- **Personal-calendar appointments give WaitCast service tickets** (#3179, #3183). With WaitCast active, a receipt's QR read at its issuer gives a ticket under the booked name for a confirmed appointment of the day, and finishing the ticket marks the appointment attended; an appointment of an account ties the ticket to it, for its notices.
 - **An announcement can also show on WaitCast's panels** (#3181). With WaitCast active, Send now offers the panels the operator may send to: the subject and the start of the text take their media area for the minutes chosen, with the chime and no personal field.
 
 ### Removed
