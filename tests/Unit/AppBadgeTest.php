@@ -7,6 +7,7 @@ use Brain\Monkey;
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Shortcodes\AppBadge;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,6 +17,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Shortcodes\AppBadge
  */
 class AppBadgeTest extends TestCase {
+
+	use MockeryPHPUnitIntegration;
 
 	protected function setUp(): void {
 		parent::setUp();
