@@ -26,6 +26,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - Browser fallbacks for answers and browsers the plugin no longer meets are gone: the `XMLHttpRequest` path of a dismissible notice, the bare-string template load and the legacy verification block, with its five unused strings (#3167).
+- ⚠ **The deprecation cycles opened in 7.0.0 are closed** (#3194). Gone: the `ffcertificate_*` hook names (listen on `ffc_*`), the Recruitment routes under `ffcertificate/v1` (use `ffc/v1`), the old names of the classes moved between modules, `DateBlockingService::is_audience_holiday()`, `EmailHandler::resend_link()` / `resend_unsent_links()` and `?tab=modulos`.
 
 ### Security
 

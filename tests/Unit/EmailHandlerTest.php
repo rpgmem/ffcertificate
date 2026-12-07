@@ -660,27 +660,4 @@ class EmailHandlerTest extends TestCase {
 		$this->assertSame( 1, $counts['failed'] );
 		$this->assertSame( 0, $counts['sent'] );
 	}
-
-	/**
-	 * The old entry points on the adapter still work until 7.2.0, and say so.
-	 */
-	public function test_the_deprecated_resend_methods_forward_to_the_resender(): void {
-		$deprecated = \FreeFormCertificate\Tests\Support\CallLog::record( '_deprecated_function' );
-		$counts = ( new EmailHandler() )->resend_unsent_links( array() );
-
-		$this->assertSame(
-			array(
-				'sent'         => 0,
-				'already_sent' => 0,
-				'skipped'      => 0,
-				'failed'       => 0,
-			),
-			$counts
-		);
-		$this->assertSame( 1, $deprecated->count() );
-		$this->assertSame(
-			array( EmailHandler::class . '::resend_unsent_links', '7.0.0', SubmissionLinkResender::class . '::resend_unsent()' ),
-			$deprecated->calls()[0]
-		);
-	}
 }

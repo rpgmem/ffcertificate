@@ -38568,17 +38568,9 @@ msgstr "Decidido em"
 msgid "A recently revoked presence device is kept until it can no longer judge an offline reading; ask again in two weeks to remove it."
 msgstr "Um aparelho de presença revogado há pouco é mantido até não poder mais julgar uma leitura feita offline; peça de novo em duas semanas para removê-lo."
 
-#: includes/settings/views/documentation/developer-hooks-api.php:21
-msgid "Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name."
-msgstr "Todo hook começa com ffc_. Até a 7.0.0 o plugin os disparava como ffcertificate_*; um listener no nome antigo continua sendo executado, com um aviso de depreciação sob WP_DEBUG, até a 7.2.0. Mude-o para o nome ffc_."
-
 #: includes/settings/views/documentation/developer-hooks-api.php:123
 msgid "Every endpoint lives under"
 msgstr "Todo endpoint fica em"
-
-#: includes/settings/views/documentation/developer-hooks-api.php:123
-msgid "The Recruitment routes lived under ffcertificate/v1 until 7.0.0; that namespace still answers them until 7.2.0. Move an integration to ffc/v1."
-msgstr "As rotas do Recrutamento ficavam em ffcertificate/v1 até a 7.0.0; esse namespace continua respondendo a elas até a 7.2.0. Mude a integração para ffc/v1."
 
 #: includes/settings/views/documentation/reference-shortcodes.php
 msgid "Its name until 7.0.0, [user_dashboard_personal], still works, so pages built before the rename need no change."
