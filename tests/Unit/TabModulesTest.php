@@ -73,32 +73,6 @@ class TabModulesTest extends TestCase {
 		$this->assertSame( 'modules', $this->tab->get_id() );
 	}
 
-	/**
-	 * The tab was `modulos` until #2990, and a bookmarked `?tab=modulos` still
-	 * opens it rather than falling back to the first tab.
-	 */
-	public function test_the_old_slug_still_opens_the_tab(): void {
-		Functions\when( 'wp_unslash' )->returnArg();
-		Functions\when( 'sanitize_key' )->returnArg();
-
-		$settings = ( new \ReflectionClass( \FreeFormCertificate\Admin\Settings::class ) )->newInstanceWithoutConstructor();
-		$resolve  = new \ReflectionMethod( \FreeFormCertificate\Admin\Settings::class, 'resolve_active_tab' );
-		$resolve->setAccessible( true );
-		$visible = array(
-			'general' => new \stdClass(),
-			'modules' => $this->tab,
-		);
-
-		$_GET['tab'] = 'modulos';
-		try {
-			$this->assertSame( 'modules', $resolve->invoke( $settings, $visible ) );
-			$_GET['tab'] = 'modules';
-			$this->assertSame( 'modules', $resolve->invoke( $settings, $visible ) );
-		} finally {
-			unset( $_GET['tab'] );
-		}
-	}
-
 	public function test_tab_title_is_modules(): void {
 		$this->assertSame( 'Modules', $this->tab->get_title() );
 	}

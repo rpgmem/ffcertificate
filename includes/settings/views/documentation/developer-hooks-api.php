@@ -17,8 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="card">
 	<h3 id="developer-hooks-api" class="ffc-icon-code"><?php esc_html_e( 'Hooks, REST & Forms API', 'ffcertificate' ); ?></h3>
 	<p><?php esc_html_e( 'The plugin\'s developer surface: action/filter hooks to extend behavior, a REST API for integrations, and the authenticated Forms API. For the front-end shortcodes see the Shortcodes reference.', 'ffcertificate' ); ?> <a href="#reference-shortcodes"><?php esc_html_e( 'Shortcodes', 'ffcertificate' ); ?></a>.</p>
-	<?php // @removal 7.2.0 -- the sentence below names the release that drops the ffcertificate_* hook names. ?>
-	<p><?php esc_html_e( 'Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name.', 'ffcertificate' ); ?></p>
 
 	<div class="ffc-doc-example">
 		<h4><?php esc_html_e( 'Filters', 'ffcertificate' ); ?></h4>
@@ -121,8 +119,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="ffc-doc-example">
 		<h4><?php esc_html_e( 'REST API', 'ffcertificate' ); ?></h4>
 		<p><?php esc_html_e( 'Every endpoint lives under', 'ffcertificate' ); ?> <code>ffc/v1</code>. <?php esc_html_e( 'Auth ranges from public, to logged-in, to capability-gated.', 'ffcertificate' ); ?></p>
-		<?php // @removal 7.2.0 -- the sentence below names the release that drops the ffcertificate/v1 alias. ?>
-		<p><?php esc_html_e( 'The Recruitment routes lived under ffcertificate/v1 until 7.0.0; that namespace still answers them until 7.2.0. Move an integration to ffc/v1.', 'ffcertificate' ); ?></p>
 		<table class="widefat striped">
 			<thead>
 				<tr>
