@@ -865,6 +865,24 @@
 	 */
 	var geo = { perm: null, acc: null, reading: false };
 
+	/**
+	 * Site PWA's device helpers when the test runs inside the app (#3175):
+	 * there the reading goes through the app, which owns the Location switch
+	 * on Preferences and the explanation before the browser asks.
+	 *
+	 * @returns {?Object}
+	 */
+	function appDevice() {
+		var ns = window.FFC;
+		return ns && typeof ns.appDevice === 'function' ? ns.appDevice() : null;
+	}
+
+	/** Whether a location can be read here: through the app, or the browser. */
+	function canLocate() {
+		var app = appDevice();
+		return app ? !!app.supports('locate') : !!navigator.geolocation;
+	}
+
 	function paintLocation() {
 		if (geo.reading || !geo.perm) {
 			return;
@@ -874,7 +892,7 @@
 		var worst = acc && RANK[acc.state] > RANK[perm.state] ? acc : perm;
 		// Until the visitor reads the location, the test is not finished
 		// (#2065): the row says so and the verdict asks for the step.
-		var owed = !acc && !!navigator.geolocation;
+		var owed = !acc && canLocate();
 		var el = row('location');
 		if (el) {
 			if (owed) {
@@ -896,7 +914,7 @@
 	}
 
 	function checkLocationPermission() {
-		if (!navigator.geolocation) {
+		if (!canLocate()) {
 			noGeolocation();
 			return;
 		}
@@ -956,7 +974,7 @@
 	}
 
 	function readAccuracy() {
-		if (!navigator.geolocation) {
+		if (!canLocate()) {
 			noGeolocation();
 			return;
 		}
@@ -969,16 +987,44 @@
 			// The permission may have just been granted, or refused.
 			checkLocationPermission();
 		};
+		var graded = function (accuracy) {
+			if (typeof accuracy !== 'number' || !isFinite(accuracy)) {
+				return { state: 'fail', value: text('accuracyFailed', 'Could not be read: move to an open area and try again.'), help: 'helpAccuracy' };
+			}
+			var grade = gradeAccuracy(accuracy);
+			return {
+				state: grade.state,
+				value: grade.template
+					.replace('%1$s', decimal(accuracy))
+					.replace('%2$s', decimal((Date.now() - started) / 1000)),
+				help: grade.help
+			};
+		};
+		var app = appDevice();
+		if (app) {
+			// The same reading the browser branch asks for: precise, fresh,
+			// and 15 s at most. The app says nothing itself (notice: false),
+			// because this row is where the answer is shown.
+			app.locate({ accuracy: 'high', timeout: 15000, maxAge: 0, notice: false }).then(function (result) {
+				if (result && result.ok) {
+					done(graded(result.value && result.value.accuracy));
+				} else if (result && result.error === 'cancelled') {
+					// The person closed the app's explanation: nothing was
+					// read, so the step is still owed.
+					done(null);
+				} else if (result && result.error === 'denied') {
+					done({ state: 'fail', value: text('accuracyDenied', 'Refused by the browser or by you.'), help: 'helpLocationAppSwitch' });
+				} else {
+					done({ state: 'fail', value: text('accuracyFailed', 'Could not be read: move to an open area and try again.'), help: 'helpAccuracy' });
+				}
+			}, function () {
+				done({ state: 'fail', value: text('accuracyFailed', 'Could not be read: move to an open area and try again.'), help: 'helpAccuracy' });
+			});
+			return;
+		}
 		navigator.geolocation.getCurrentPosition(
 			function (position) {
-				var grade = gradeAccuracy(position.coords.accuracy);
-				done({
-					state: grade.state,
-					value: grade.template
-						.replace('%1$s', decimal(position.coords.accuracy))
-						.replace('%2$s', decimal((Date.now() - started) / 1000)),
-					help: grade.help
-				});
+				done(graded(position.coords.accuracy));
 			},
 			function (error) {
 				var code = error && error.code;
@@ -1045,12 +1091,10 @@
 				label.textContent = before;
 			}, 2500);
 		};
-		if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-			navigator.clipboard.writeText(summary()).then(function () {
-				done(true);
-			}, function () {
-				done(false);
-			});
+		// Through the app inside it, else the browser's clipboard (#3175).
+		var ns = window.FFC;
+		if (ns && typeof ns.copyText === 'function') {
+			ns.copyText(summary()).then(done);
 		} else {
 			done(false);
 		}

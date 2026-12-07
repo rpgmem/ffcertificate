@@ -238,6 +238,8 @@ class UserAppointmentsRestController {
 				}
 				$reschedule_note = '' !== $reschedule_url ? self::interval_note( $appointment, $appointments, (array) $calendar ) : '';
 
+				$is_past = ( (string) ( $appointment['appointment_date'] ?? '' ) < $site_today ) || in_array( $status, array( 'completed', 'no_show' ), true );
+
 				$appointments_formatted[] = array(
 					'id'                   => (int) $appointment['id'],
 					'calendar_id'          => (int) ( $appointment['calendar_id'] ?? 0 ),
@@ -252,7 +254,7 @@ class UserAppointmentsRestController {
 					'end_time_raw'         => $appointment['end_time'] ?? '',
 					'status'               => $status,
 					'status_label'         => $status_labels[ $status ] ?? $status,
-					'is_past'              => ( (string) ( $appointment['appointment_date'] ?? '' ) < $site_today ) || in_array( $status, array( 'completed', 'no_show' ), true ),
+					'is_past'              => $is_past,
 					'name'                 => $appointment['name'] ?? '',
 					'email'                => $email_display,
 					'phone'                => $phone_display,
@@ -264,6 +266,11 @@ class UserAppointmentsRestController {
 					'receipt_url'          => $receipt_url,
 					'reschedule_url'       => $reschedule_url,
 					'reschedule_note'      => $reschedule_note,
+					// The app's "Add to calendar" (#3160): a confirmed appointment
+					// still ahead, never while someone views as the user.
+					'calendar_url'         => 'confirmed' === $status && ! $is_past && ! $ctx['is_view_as']
+						? UserCalendarFile::url( UserCalendarFile::KIND_APPOINTMENT, (int) $appointment['id'] )
+						: '',
 				);
 			}
 

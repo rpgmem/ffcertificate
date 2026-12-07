@@ -68,4 +68,104 @@ describe('ffc-audience-attendance.js', () => {
 		expect(document.querySelector('.ffc-attendance-qr').textContent).toBe('Closed.');
 		expect(document.querySelector('.ffc-attendance-timer').hidden).toBe(true);
 	});
+
+	describe('screen awake and full screen on the projection, through Site PWA (#3171, #3173)', () => {
+		const STAGE =
+			'<main class="ffc-attendance-stage"><div class="ffc-attendance-qr"><svg></svg></div>' +
+			'<strong class="ffc-attendance-present">0</strong><progress class="ffc-attendance-timer" max="60" value="30"></progress>' +
+			'<button type="button" class="ffc-btn ffc-attendance-fullscreen" hidden>Full screen</button></main>';
+
+		function project(open) {
+			document.body.innerHTML = STAGE;
+			window.ffcAttendance = { ajaxUrl: '/ajax', action: 'a', nonce: 'n', bookingId: 5, date: '2027-03-01', projection: true, strings: { closed: 'Closed.' } };
+			window.fetch = vi.fn(() => respond({ present: 1, total: 9, open: open, qr: '<svg></svg>', seconds_remaining: 60, rotation: 60 }));
+			loadScript('assets/js/ffc-audience-attendance.js');
+		}
+
+		/** Site PWA's device helpers as the projection sees them; `kiosk` remembers its exit callback. */
+		function sitePwa(can) {
+			const lent = {
+				onExit: null,
+				supports: vi.fn((name) => can.includes(name)),
+				keepAwake: vi.fn(() => true),
+				kiosk: vi.fn((options) => {
+					lent.onExit = options.onExit;
+					return Promise.resolve({ ok: true, value: { exit: vi.fn() } });
+				}),
+			};
+			window.SitePwa = lent;
+			return lent;
+		}
+
+		afterEach(() => {
+			delete window.SitePwa;
+		});
+
+		it('holds the screen awake through Site PWA while check-in is open', async () => {
+			const lent = sitePwa(['keepAwake', 'kiosk']);
+			project(true);
+			await flush();
+
+			expect(lent.keepAwake).toHaveBeenCalledWith('ffc-checkin-projection');
+			expect(lent.keepAwake).not.toHaveBeenCalledWith('ffc-checkin-projection', false);
+		});
+
+		it('lets the screen sleep once check-in closes', async () => {
+			const lent = sitePwa(['keepAwake']);
+			project(false);
+			await flush();
+			expect(lent.keepAwake).toHaveBeenCalledWith('ffc-checkin-projection');
+
+			vi.advanceTimersByTime(30000);
+			await flush();
+
+			expect(lent.keepAwake).toHaveBeenLastCalledWith('ffc-checkin-projection', false);
+		});
+
+		it('does not ask for the lock on a projection that opened closed', async () => {
+			const lent = sitePwa(['keepAwake']);
+			document.body.innerHTML = STAGE.replace('<div class="ffc-attendance-qr">', '<p class="ffc-attendance-stage-closed">Closed.</p><div class="ffc-attendance-qr">');
+			window.ffcAttendance = { ajaxUrl: '/ajax', action: 'a', nonce: 'n', bookingId: 5, date: '2027-03-01', projection: true, strings: {} };
+			window.fetch = vi.fn(() => respond({ present: 0, total: 9, open: false }));
+			loadScript('assets/js/ffc-audience-attendance.js');
+			await flush();
+
+			expect(lent.keepAwake).not.toHaveBeenCalledWith('ffc-checkin-projection');
+		});
+
+		it('works as before without Site PWA: no lock and no Full screen', async () => {
+			const request = vi.fn();
+			Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
+			try {
+				project(true);
+				await flush();
+				expect(document.querySelector('.ffc-attendance-qr svg')).not.toBeNull();
+				expect(request).not.toHaveBeenCalled();
+				expect(document.querySelector('.ffc-attendance-fullscreen').hidden).toBe(true);
+			} finally {
+				delete navigator.wakeLock;
+			}
+		});
+
+		it('shows Full screen where Site PWA can do it, hides it in full screen and brings it back on exit', async () => {
+			const lent = sitePwa(['keepAwake', 'kiosk']);
+			project(true);
+			const button = document.querySelector('.ffc-attendance-fullscreen');
+
+			expect(button.hidden).toBe(false);
+			button.click();
+			expect(lent.kiosk).toHaveBeenCalledTimes(1);
+			await flush();
+			expect(button.hidden).toBe(true);
+
+			lent.onExit();
+			expect(button.hidden).toBe(false);
+		});
+
+		it('keeps Full screen hidden where Site PWA cannot do it', () => {
+			sitePwa(['keepAwake']);
+			project(true);
+			expect(document.querySelector('.ffc-attendance-fullscreen').hidden).toBe(true);
+		});
+	});
 });

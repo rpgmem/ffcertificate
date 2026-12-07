@@ -42,10 +42,11 @@ class DateMessagesSendTemplateTest extends TestCase {
 	 * A rule.
 	 *
 	 * @param int  $id     Id.
-	 * @param bool $active Whether it is active.
+	 * @param bool   $active Whether it is active.
+	 * @param string $kind   The rule's kind.
 	 * @return Rule
 	 */
-	private function rule( int $id, bool $active ): Rule {
+	private function rule( int $id, bool $active, string $kind = Rule::KIND_DATED ): Rule {
 		$rule = Rule::from_array(
 			array(
 				'id'        => $id,
@@ -53,6 +54,7 @@ class DateMessagesSendTemplateTest extends TestCase {
 				'subject'   => 's',
 				'body'      => 'b',
 				'is_active' => $active ? '1' : '0',
+				'kind'      => $kind,
 			)
 		);
 		$this->assertInstanceOf( Rule::class, $rule );
@@ -62,11 +64,12 @@ class DateMessagesSendTemplateTest extends TestCase {
 	/**
 	 * Render the tab.
 	 *
-	 * @param array<int, Rule> $rules    Every rule.
-	 * @param bool             $can_send Whether the user may send.
+	 * @param array<int, Rule>                                            $rules    Every rule.
+	 * @param bool                                                        $can_send Whether the user may send.
+	 * @param list<array{id: int, label: string, location: string}>|null $panels   WaitCast's panels, null without WaitCast.
 	 * @return string
 	 */
-	private function render( array $rules, bool $can_send ): string {
+	private function render( array $rules, bool $can_send, ?array $panels = null ): string {
 		$queue_ready = true;
 		$today       = new \DateTimeImmutable( '2026-11-05', new \DateTimeZone( 'UTC' ) );
 		ob_start();
@@ -94,5 +97,42 @@ class DateMessagesSendTemplateTest extends TestCase {
 
 		$this->assertStringNotContainsString( 'Send date messages', $sender );
 		$this->assertStringContainsString( 'sending takes the "Send date messages" capability', $viewer );
+	}
+
+	public function test_without_waitcast_no_panel_is_offered(): void {
+		$html = $this->render( array( $this->rule( 2, true, Rule::KIND_ANNOUNCEMENT ) ), true );
+
+		$this->assertStringNotContainsString( 'data-ffc-dm-announcement-only', $html );
+		$this->assertStringNotContainsString( 'panels[]', $html );
+	}
+
+	public function test_an_empty_panel_list_offers_nothing(): void {
+		$html = $this->render( array( $this->rule( 2, true, Rule::KIND_ANNOUNCEMENT ) ), true, array() );
+
+		$this->assertStringNotContainsString( 'panels[]', $html );
+	}
+
+	public function test_waitcasts_panels_are_offered_with_the_minutes_required(): void {
+		$panels = array( array( 'id' => 4, 'label' => 'Hall', 'location' => 'Main' ) );
+		$html   = $this->render( array( $this->rule( 2, true, Rule::KIND_ANNOUNCEMENT ) ), true, $panels );
+
+		$this->assertStringContainsString( 'name="panels[]" value="4"', $html );
+		$this->assertStringContainsString( 'Hall (Main)', $html );
+		$this->assertMatchesRegularExpression( '/<input type="number" name="panel_minutes" min="1" max="240" required value="10">/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/<tr data-ffc-dm-announcement-only\s+hidden/', $html, 'The first rule is an announcement, so the row starts shown.' );
+	}
+
+	public function test_the_panel_row_starts_hidden_when_the_first_rule_is_dated(): void {
+		$panels = array( array( 'id' => 4, 'label' => 'Hall', 'location' => 'Main' ) );
+		$html   = $this->render( array( $this->rule( 2, true ) ), true, $panels );
+
+		$this->assertMatchesRegularExpression( '/<tr data-ffc-dm-announcement-only\s+hidden>/', $html );
+	}
+
+	public function test_an_account_that_may_not_send_gets_no_panels(): void {
+		$panels = array( array( 'id' => 4, 'label' => 'Hall', 'location' => 'Main' ) );
+		$html   = $this->render( array( $this->rule( 2, true, Rule::KIND_ANNOUNCEMENT ) ), false, $panels );
+
+		$this->assertStringNotContainsString( 'panels[]', $html );
 	}
 }

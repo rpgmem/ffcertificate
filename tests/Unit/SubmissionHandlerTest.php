@@ -1230,6 +1230,49 @@ class SubmissionHandlerTest extends TestCase {
 	}
 
 	/**
+	 * Run the pipeline with Site PWA listening, and return the pushes it was
+	 * handed (#3152).
+	 *
+	 * @return list<array<int, mixed>>
+	 */
+	private function pushesOfPipeline(): array {
+		Functions\when( 'has_action' )->justReturn( 10 );
+		$pushes = array();
+		Functions\when( 'do_action' )->alias(
+			static function () use ( &$pushes ) {
+				$args = func_get_args();
+				if ( 'site_pwa_push' === $args[0] ) {
+					$pushes[] = array_slice( $args, 1 );
+				}
+				return null;
+			}
+		);
+		Functions\when( 'get_the_title' )->justReturn( '' );
+		Functions\when( 'get_post_meta' )->justReturn( array() );
+
+		$this->handler->dispatch_async_pipeline( 77 );
+
+		return $pushes;
+	}
+
+	public function test_dispatch_async_pipeline_tells_the_account_its_certificate_was_issued(): void {
+		$this->mockRepo->shouldReceive( 'findById' )->once()->andReturn( $this->encryptedRow( array( 'user_id' => '30' ) ) );
+
+		$pushes = $this->pushesOfPipeline();
+
+		$this->assertCount( 1, $pushes );
+		$this->assertSame( array( 30 ), $pushes[0][0] );
+		$this->assertSame( \FreeFormCertificate\Core\AppPush::CERTIFICATE . '-' . \FreeFormCertificate\Core\AppPush::EVENT_ISSUED, $pushes[0][1]['tag'] );
+		$this->assertSame( \FreeFormCertificate\Core\AppPush::CERTIFICATE, $pushes[0][2] );
+	}
+
+	public function test_dispatch_async_pipeline_sends_no_push_for_a_quiz_attempt_that_did_not_pass(): void {
+		$this->mockRepo->shouldReceive( 'findById' )->once()->andReturn( $this->encryptedRow( array( 'user_id' => '30', 'status' => 'quiz_failed' ) ) );
+
+		$this->assertSame( array(), $this->pushesOfPipeline() );
+	}
+
+	/**
 	 * An invalid id does not even query the database.
 	 */
 	public function test_dispatch_async_pipeline_ignores_a_non_positive_id(): void {

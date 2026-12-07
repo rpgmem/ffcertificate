@@ -1,0 +1,1 @@
+.ffc-app-verify{display:flex;flex-direction:column;gap:var(--ffc-spacing-md);color:var(--ffc-text)}.ffc-app-verify-status{margin:0;text-align:center}.ffc-app-verify-status:empty{display:none}.ffc-app-verify .ffc-btn{justify-content:center;width:100%}.ffc-app-verify .ffc-btn[hidden]{display:none}

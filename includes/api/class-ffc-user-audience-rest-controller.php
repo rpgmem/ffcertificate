@@ -249,6 +249,11 @@ class UserAudienceRestController {
 					'audiences'           => \FreeFormCertificate\Core\BadgeHtml::with_row_colors( $booking['audiences'] ),
 					'post_event'          => $post_event,
 					'attendance'          => $attendance[ (int) $booking['id'] ] ?? null,
+					// The app's "Add to calendar" (#3160), for a booking still
+					// ahead, never while someone views as the user.
+					'calendar_url'        => 'cancelled' !== $status && ! $is_past && ! $ctx['is_view_as']
+						? UserCalendarFile::url( UserCalendarFile::KIND_BOOKING, (int) $booking['id'] )
+						: '',
 				);
 			}
 

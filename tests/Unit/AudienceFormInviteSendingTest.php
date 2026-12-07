@@ -5,6 +5,7 @@ namespace FreeFormCertificate\Tests\Unit;
 
 use FreeFormCertificate\Tests\Support\FakeCredentials;
 use Brain\Monkey;
+use Brain\Monkey\Actions;
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Audience\AudienceFormInvite;
@@ -521,6 +522,27 @@ class AudienceFormInviteSendingTest extends TestCase {
 		$this->assertSame( 'no_email', AudienceFormInviteMailer::send( $this->booking(), 99, $this->now )->get_error_code(), 'A deleted account.' );
 		$this->assertSame( 'send_failed', AudienceFormInviteMailer::send( $this->booking(), 7, $this->now )->get_error_code() );
 		$this->assertSame( array(), $this->writes, 'Nothing is recorded.' );
+	}
+
+	public function test_a_sent_invitation_tells_the_account_in_the_app(): void {
+		add_action( 'site_pwa_push', '__return_null', 10, 3 );
+		Actions\expectDone( 'site_pwa_push' )
+			->once()
+			->with(
+				array( 7 ),
+				Mockery::on( static fn( $message ): bool => is_array( $message ) && \FreeFormCertificate\Core\AppPush::AUDIENCE_BOOKING . '-' . \FreeFormCertificate\Core\AppPush::EVENT_FORM === $message['tag'] ),
+				\FreeFormCertificate\Core\AppPush::AUDIENCE_BOOKING
+			);
+
+		$this->assertTrue( AudienceFormInviteMailer::send( $this->booking(), 7, $this->now ) );
+	}
+
+	public function test_an_invitation_that_did_not_go_out_sends_no_push(): void {
+		add_action( 'site_pwa_push', '__return_null', 10, 3 );
+		Actions\expectDone( 'site_pwa_push' )->never();
+		$this->transport = false;
+
+		$this->assertSame( 'send_failed', AudienceFormInviteMailer::send( $this->booking(), 7, $this->now )->get_error_code() );
 	}
 
 	public function test_a_form_no_page_embeds_has_no_link(): void {

@@ -1,0 +1,30 @@
+/**
+ * "Verify a certificate" screen of the installable app (#3156): a status
+ * line and two actions; the camera is the app's own dialog (#3163).
+ */
+
+.ffc-app-verify {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-md);
+	/* The app's frame sets the width, so the screen lines up with its title (#2932). */
+	color: var(--ffc-text);
+}
+
+.ffc-app-verify-status {
+	margin: 0;
+	text-align: center;
+}
+
+.ffc-app-verify-status:empty {
+	display: none;
+}
+
+.ffc-app-verify .ffc-btn {
+	justify-content: center;
+	width: 100%;
+}
+
+.ffc-app-verify .ffc-btn[hidden] {
+	display: none;
+}

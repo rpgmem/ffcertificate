@@ -53,6 +53,8 @@ class DashboardShortcode {
 		// unless the Site PWA plugin fires its registration action.
 		DashboardAppScreens::init();
 		AppHome::init();
+		// The count on the app's icon (#3154), through Site PWA's filter.
+		AppBadge::init();
 		// The site's look offered to the app (#2873), through its filters.
 		AppLook::init();
 	}

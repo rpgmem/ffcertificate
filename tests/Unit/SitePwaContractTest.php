@@ -85,6 +85,8 @@ final class SitePwaContractTest extends TestCase {
 			'details screen'              => array( 'includes/shortcodes/class-ffc-dashboard-app-screens.php', 'site_pwa_details_screen', 1 ),
 			'preference sections'         => array( 'includes/shortcodes/class-ffc-dashboard-app-screens.php', 'site_pwa_preference_sections', 2 ),
 			'home'                        => array( 'includes/shortcodes/class-ffc-app-home.php', 'site_pwa_home', 3 ),
+			'home, recruitment call'      => array( 'includes/recruitment/class-ffc-recruitment-app-home.php', 'site_pwa_home', 3 ),
+			'badge'                       => array( 'includes/shortcodes/class-ffc-app-badge.php', 'site_pwa_badge', 3 ),
 			'lock required'               => array( 'includes/audience/class-ffc-audience-app-screens.php', 'site_pwa_lock_required', 2 ),
 			'identity sources'            => array( 'includes/shortcodes/class-ffc-app-look.php', 'site_pwa_identity_sources', 1 ),
 			'scheme sources'              => array( 'includes/shortcodes/class-ffc-app-look.php', 'site_pwa_scheme_sources', 1 ),
@@ -158,6 +160,31 @@ final class SitePwaContractTest extends TestCase {
 		$registered = self::source( 'includes/shortcodes/class-ffc-dashboard-app-screens.php' ) . self::source( 'includes/audience/class-ffc-audience-app-screens.php' );
 		foreach ( \FreeFormCertificate\Core\AppPush::SCREENS as $kind => $screen ) {
 			$this->assertMatchesRegularExpression( "/'" . preg_quote( $screen, '/' ) . "'\s*=>\s*array\(/", $registered, $kind . ' opens a screen this plugin registers' );
+		}
+	}
+
+	/**
+	 * The device helpers (#3173): the names Site PWA hooks and reads live in
+	 * `Core\AppDevice` alone, every page that reaches the device goes
+	 * through it, and the browser half calls the helpers by the names the
+	 * app publishes on `window.SitePwa`.
+	 */
+	public function test_the_device_helpers_go_through_site_pwas_hooks(): void {
+		$src = self::source( 'includes/core/class-ffc-app-device.php' );
+		$this->assertStringContainsString( "ACTION = 'site_pwa_device';", $src );
+		$this->assertStringContainsString( "API_FILTER = 'site_pwa_device_api';", $src );
+		$this->assertStringContainsString( "ASSETS_FILTER = 'site_pwa_device_assets';", $src );
+		$this->assertStringContainsString( 'API_VERSION = 1;', $src, 'window.SitePwa.api this plugin was written for' );
+		foreach ( array( 'includes/audience/class-ffc-audience-terminal-page.php', 'includes/audience/class-ffc-audience-admin-attendance.php' ) as $path ) {
+			$this->assertStringContainsString( 'AppDevice::request()', self::source( $path ), $path . ' loads the helpers' );
+		}
+		$kiosk = self::source( 'assets/js/ffc-terminal-kiosk.js' );
+		foreach ( array( "supports('keepAwake')", "supports('qrReader')", '.keepAwake(', '.qrReader(', '.isAwake(' ) as $call ) {
+			$this->assertStringContainsString( $call, $kiosk, 'the terminal calls ' . $call );
+		}
+		$projection = self::source( 'assets/js/ffc-audience-attendance.js' );
+		foreach ( array( "supports('kiosk')", '.kiosk(', '.keepAwake(' ) as $call ) {
+			$this->assertStringContainsString( $call, $projection, 'the projection calls ' . $call );
 		}
 	}
 

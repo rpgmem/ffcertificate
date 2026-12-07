@@ -75,7 +75,7 @@ class RecruitmentLoaderTest extends TestCase {
 		$this->assertContains( 10, $init_priorities, 'Feature bootstrap init hooks (shortcode/dashboard) must still wire.' );
 	}
 
-	public function test_routes_answer_under_both_namespaces_until_the_alias_is_removed(): void {
+	public function test_routes_answer_only_under_the_canonical_namespace(): void {
 		Functions\when( '__' )->returnArg();
 		$by_ns = array();
 		Functions\when( 'register_rest_route' )->alias(
@@ -87,8 +87,26 @@ class RecruitmentLoaderTest extends TestCase {
 
 		( new RecruitmentLoader() )->register_rest_routes();
 
-		$this->assertSame( array( 'ffc/v1', 'ffcertificate/v1' ), array_keys( $by_ns ) );
+		// The ffcertificate/v1 alias left in 7.2.0 (#3194).
+		$this->assertSame( array( 'ffc/v1' ), array_keys( $by_ns ) );
 		$this->assertNotEmpty( $by_ns['ffc/v1'] );
-		$this->assertSame( $by_ns['ffc/v1'], $by_ns['ffcertificate/v1'], 'The legacy namespace must answer exactly the canonical routes.' );
+	}
+
+	public function test_the_next_call_answers_the_app_home(): void {
+		$filters = array();
+		Functions\when( 'add_filter' )->alias(
+			static function ( $hook, $cb, $priority = 10, $accepted = 1 ) use ( &$filters ): bool {
+				$filters[ $hook ] = array( $cb, $priority, $accepted );
+				return true;
+			}
+		);
+
+		( new RecruitmentLoader() )->init();
+
+		$this->assertSame(
+			array( array( \FreeFormCertificate\Recruitment\RecruitmentAppHome::class, 'feed' ), 10, 3 ),
+			$filters['site_pwa_home'] ?? null,
+			'The loader must hook the next call onto the app Home.'
+		);
 	}
 }

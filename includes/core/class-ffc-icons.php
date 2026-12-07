@@ -109,6 +109,7 @@ final class Icons {
 		'robot'          => '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4.5V8M9 13v1M15 13v1M9 17h6"/><circle cx="12" cy="3.5" r="1"/>',
 		'inbox'          => '<path d="M3 13l2.5-8h13L21 13v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>',
 		'user'           => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+		'priority'       => '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6h5l2 6M12 10H9"/><path d="M14.5 21a5.5 5.5 0 1 1-6-8.4"/>',
 		'users'          => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',
 		'id-card'        => '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M6.5 15V9M10 9h2.5a3 3 0 0 1 0 6H10z"/>',
 		'map-pin'        => '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -147,6 +148,7 @@ final class Icons {
 		'upload'         => '<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
 		'chevron-left'   => '<path d="M15 6l-6 6 6 6"/>',
 		'chevron-right'  => '<path d="M9 6l6 6-6 6"/>',
+		'arrow-right'    => '<path d="M5 12h14M13 6l6 6-6 6"/>',
 		'chevron-up'     => '<path d="M6 15l6-6 6 6"/>',
 		'chevron-down'   => '<path d="M6 9l6 6 6-6"/>',
 		'building'       => '<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/>',
@@ -158,6 +160,7 @@ final class Icons {
 		// external-link arrow, and a bulk generation a single plus.
 		'save'           => '<path d="M5 4h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
 		'eraser'         => '<path d="M14.5 4.5l5 5a1.5 1.5 0 0 1 0 2.1L12 19H8l-3.5-3.5a1.5 1.5 0 0 1 0-2.1l7.9-7.9a1.5 1.5 0 0 1 2.1 0z"/><path d="M9 9.5l5.5 5.5M8 19h12"/>',
+		'backspace'      => '<path d="M20 5H9l-6 7 6 7h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/>',
 		'panel-open'     => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 13l3 3 3-3"/>',
 		'stack-plus'     => '<rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11M13.5 10.5v6M10.5 13.5h6"/>',
 		// The public buttons' pair to logout and to cancelling (#1874): signing
@@ -210,6 +213,22 @@ final class Icons {
 		'share'          => '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>',
 		// The app's offline notice: `wifi` struck through, as `eye-off` strikes `eye`.
 		'wifi-off'       => '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none"/><path d="M3 3l18 18"/>',
+		// A music track (WaitCast's panels name the one playing): two beamed notes.
+		'music'          => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+		// One track in a list of music (WaitCast's content screen): a note with sound waves.
+		'music-track'    => '<path d="M10 17V4l7 2"/><circle cx="7" cy="17" r="3"/><path d="M17 12.5a3 3 0 0 1 0 4M19.5 10a6.5 6.5 0 0 1 0 9"/>',
+		// The weather WaitCast's panels show beside the clock (#3189): a clear sky by
+		// day and by night, a sky partly covered, then `cloud` for an overcast one
+		// and a smaller cloud over what falls from it.
+		'clear-sky'      => '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+		'clear-night'    => '<path d="M18 14.5A7 7 0 1 1 9.5 6a5.5 5.5 0 0 0 8.5 8.5z"/><path d="M18 3v3M16.5 4.5h3"/>',
+		'partly-cloudy'  => '<path d="M9 2v1.5M2 9h1.5M4 4l1 1M14 4l-1 1"/><path d="M5.6 12.6A4 4 0 0 1 12.9 7.6"/><path d="M10 21a4 4 0 0 1-.4-7.98A5 5 0 0 1 19 12.5a4.25 4.25 0 0 1-.5 8.5z"/>',
+		'cloudy-night'   => '<path d="M13 7.5A5 5 0 0 1 6 2.5a5.5 5.5 0 0 0 .1 10.5"/><path d="M10 21a4 4 0 0 1-.4-7.98A5 5 0 0 1 19 12.5a4.25 4.25 0 0 1-.5 8.5z"/>',
+		'fog'            => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M4 18h16M7 21.5h10"/>',
+		'drizzle'        => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M8 17.5v1M12 19.5v1M16 17.5v1"/>',
+		'rain'           => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M8.5 17l-1.5 4M12.5 17l-1.5 4M16.5 17l-1.5 4"/>',
+		'storm'          => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M13 15l-3 4h4l-3 4"/>',
+		'snow'           => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M8 18h.01M12 18h.01M16 18h.01M10 21.5h.01M14 21.5h.01"/>',
 	);
 
 	/**

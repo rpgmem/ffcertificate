@@ -24,19 +24,12 @@
 				return;
 			}
 			var body = 'action=' + encodeURIComponent( action ) + '&_ajax_nonce=' + encodeURIComponent( nonce );
-			if ( typeof window.fetch === 'function' ) {
-				window.fetch( ajaxurl, {
-					method: 'POST',
-					credentials: 'same-origin',
-					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-					body: body
-				} );
-			} else if ( window.XMLHttpRequest ) {
-				var xhr = new XMLHttpRequest();
-				xhr.open( 'POST', ajaxurl, true );
-				xhr.setRequestHeader( 'Content-Type', 'application/x-www-form-urlencoded' );
-				xhr.send( body );
-			}
+			window.fetch( ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: body
+			} );
 		} );
 	} );
 }());

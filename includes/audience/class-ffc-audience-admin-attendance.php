@@ -13,7 +13,9 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Audience;
 
 use FreeFormCertificate\Core\AdminUI;
+use FreeFormCertificate\Core\AppDevice;
 use FreeFormCertificate\Core\AssetHelper;
+use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\CheckoutRule;
 use FreeFormCertificate\Core\DateFormatter;
@@ -507,6 +509,8 @@ class AudienceAdminAttendance {
 		if ( null !== $message ) {
 			echo '<div class="notice notice-' . esc_attr( $message[1] ) . ' is-dismissible"><p>' . esc_html( $message[0] ) . '</p></div>';
 		}
+		// The terminals read codes through Site PWA (#3173).
+		echo AudienceAdminTerminals::site_pwa_notice( $now ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
 
 		echo '<p class="ffc-attendance-event"><strong>' . esc_html( (string) ( $booking->description ?? '' ) ) . '</strong> · ' . esc_html( self::event_line( $booking, $date, (int) $roster['total'] ) ) . '</p>';
 
@@ -1687,6 +1691,9 @@ class AudienceAdminAttendance {
 		$state = AudienceAttendanceAjax::state( $booking, $date, true, time() );
 
 		nocache_headers();
+		// Site PWA's device helpers keep the screen on and offer the full
+		// screen (#3173); without them the page works as before, plainly.
+		AppDevice::request();
 		AssetHelper::enqueue_common_style();
 		AssetHelper::enqueue_dark_mode();
 		$this->enqueue_screen_assets( $booking, $date, true );
@@ -1708,6 +1715,15 @@ class AudienceAdminAttendance {
 		/* translators: 1: people present, 2: people expected */
 		echo '<p class="ffc-attendance-stage-count">' . wp_kses_post( sprintf( __( '%1$s of %2$s present', 'ffcertificate' ), '<strong class="ffc-attendance-present">' . (int) $state['present'] . '</strong>', '<strong>' . (int) $state['total'] . '</strong>' ) ) . '</p>';
 		echo '<progress class="ffc-attendance-timer" aria-hidden="true" max="' . esc_attr( (string) ( $state['rotation'] ?? 60 ) ) . '" value="' . esc_attr( (string) ( $state['seconds_remaining'] ?? 0 ) ) . '"></progress>';
+		// Hidden until the script finds Site PWA's full screen (#3171, #3173).
+		Button::render(
+			array(
+				'label' => __( 'Full screen', 'ffcertificate' ),
+				'icon'  => 'monitor',
+				'class' => 'ffc-attendance-fullscreen',
+				'attrs' => array( 'hidden' => true ),
+			)
+		);
 		echo '</main>';
 		wp_print_footer_scripts();
 		echo '</body></html>';

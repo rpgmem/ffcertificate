@@ -4,7 +4,7 @@
  * Plugin URI:         https://github.com/rpgmem/ffcertificate
  * Update URI:         https://github.com/rpgmem/ffcertificate
  * Description:        Allows creation of dynamic forms, saves submissions, generates a PDF certificate, and enables CSV export.
- * Version:            7.1.3
+ * Version:            7.2.0
  * Requires at least:  6.8
  * Requires PHP:       8.3
  * Author:             Alex Meusburger
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Centralized version management
  */
-define( 'FFC_VERSION', '7.1.3' );                  // Plugin version (WordPress Plugin Check compliance)
+define( 'FFC_VERSION', '7.2.0' );                  // Plugin version (WordPress Plugin Check compliance)
 // External libraries versions.
 define( 'FFC_HTML2CANVAS_PRO_VERSION', '2.6.6' ); // html2canvas-pro - https://github.com/yorickshan/html2canvas-pro (MIT, vendored at libs/js/).
 define( 'FFC_JSPDF_VERSION', '4.2.1' );         // jsPDF - https://github.com/parallax/jsPDF.
@@ -41,10 +41,6 @@ require_once FFC_PLUGIN_DIR . 'includes/class-ffc-autoloader.php';
 // Register the autoloader.
 $ffc_autoloader = new FFC_Autoloader( FFC_PLUGIN_DIR . 'includes' );
 $ffc_autoloader->register();
-
-// The hooks were `ffcertificate_*` before 7.0.0; keep the old names firing for
-// their listeners, before anything below can fire a hook (#2994).
-\FreeFormCertificate\Core\LegacyHookNames::register();
 
 /**
  * Register activation hook

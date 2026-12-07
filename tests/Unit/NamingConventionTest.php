@@ -5,9 +5,9 @@
  * Options, tables, AJAX actions, capabilities and cron hooks were all `ffc_`
  * long before anything checked them, and the hooks were the exception: 70 of
  * the ones the plugin fired were `ffcertificate_*` beside 25 that were
- * `ffc_*`, with nothing saying which was meant. #2994 renamed them and kept the
- * old names alive through `Core\LegacyHookNames`; this guard is what stops the
- * split from growing back.
+ * `ffc_*`, with nothing saying which was meant. #2994 renamed them, the old
+ * names fired as deprecated aliases until 7.2.0 (#3194), and this guard is
+ * what stops the split from growing back.
  *
  * It reads every `do_action()` / `apply_filters()` call (and their `_ref_array`
  * forms) under `includes/` and `templates/` from tokens, resolves a hook name
@@ -20,8 +20,8 @@
  * it is declared: the REST namespace (`ffc/v1`), the one browser global
  * (`window.FFC`), the objects `wp_localize_script()` hands a script (`ffc` +
  * camelCase), the shortcodes (`ffc_`) and the meta keys (`_ffc_` on a post,
- * `ffc_` on a user). The exceptions are dated aliases; the browser globals
- * that predated the rule left in #2996, and that half blocks at zero.
+ * `ffc_` on a user). The browser globals that predated the rule left in
+ * #2996, and that half blocks at zero.
  *
  * @package FreeFormCertificate\Tests\Unit
  */
@@ -30,8 +30,6 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Tests\Unit;
 
-use FreeFormCertificate\Core\LegacyHookNames;
-use FreeFormCertificate\Recruitment\RecruitmentLoader;
 use FreeFormCertificate\Shortcodes\DashboardShortcode;
 use FreeFormCertificate\Tests\Support\CoreButtonClasses;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +57,11 @@ final class NamingConventionTest extends TestCase {
 		'litespeed_purge_url'          => 'LiteSpeed Cache: purges one page embedding a form.',
 		'site_pwa_app_url'             => 'Site PWA: the app URL of a screen (.claude/rules/pwa-contract.md).',
 		'site_pwa_push'                => 'Site PWA: hands a push notification to the installed app (.claude/rules/pwa-contract.md).',
+		'site_pwa_device'              => 'Site PWA: loads its device helpers on the page (.claude/rules/pwa-contract.md).',
+		'site_pwa_device_api'          => 'Site PWA: the device helpers\' version, 0 without it (.claude/rules/pwa-contract.md).',
+		'site_pwa_device_assets'       => 'Site PWA: the device helpers\' files, for an offline worker (.claude/rules/pwa-contract.md).',
+		'waitcast_panel_message_panels' => 'WaitCast: the panels an announcement can go to (Integrations\\WaitCastPanels, #3181).',
+		'waitcast_send_panel_message'  => 'WaitCast: puts an announcement on its panels (Integrations\\WaitCastPanels, #3181).',
 	);
 
 	/**
@@ -110,83 +113,6 @@ final class NamingConventionTest extends TestCase {
 	}
 
 	/**
-	 * The bridge's lists are true: every renamed name is fired as `ffc_<name>`,
-	 * filters through `apply_filters`, actions through `do_action`.
-	 */
-	public function test_the_bridge_lists_only_hooks_the_plugin_fires_by_kind(): void {
-		$kinds = array();
-		foreach ( self::fire_sites() as $site ) {
-			if ( null !== $site['name'] ) {
-				$kinds[ $site['name'] ][] = 0 === strpos( $site['function'], 'apply_filters' ) ? 'filter' : 'action';
-			}
-		}
-
-		foreach ( LegacyHookNames::FILTERS as $name ) {
-			$this->assertContains( 'filter', $kinds[ 'ffc_' . $name ] ?? array(), "ffc_{$name} is bridged as a filter but not fired as one." );
-		}
-		foreach ( LegacyHookNames::ACTIONS as $name ) {
-			$this->assertContains( 'action', $kinds[ 'ffc_' . $name ] ?? array(), "ffc_{$name} is bridged as an action but not fired as one." );
-		}
-		$this->assertSame( array(), array_intersect( LegacyHookNames::FILTERS, LegacyHookNames::ACTIONS ), 'A name is bridged as both kinds.' );
-	}
-
-	/**
-	 * A listener on the old name runs with every argument the new hook got,
-	 * and the bridge names the new hook as the replacement.
-	 */
-	public function test_the_bridge_calls_the_old_name_with_every_argument(): void {
-		$bridges = array();
-		$calls   = array();
-		\Brain\Monkey\setUp();
-		try {
-			\Brain\Monkey\Functions\when( 'add_filter' )->alias(
-				static function ( $hook, $callback, $priority, $args ) use ( &$bridges ) {
-					$bridges[ $hook ] = array( $callback, $priority, $args );
-					return true;
-				}
-			);
-			\Brain\Monkey\Functions\when( 'add_action' )->alias(
-				static function ( $hook, $callback, $priority, $args ) use ( &$bridges ) {
-					$bridges[ $hook ] = array( $callback, $priority, $args );
-					return true;
-				}
-			);
-			\Brain\Monkey\Functions\when( 'apply_filters_deprecated' )->alias(
-				static function ( $hook, $args, $version, $replacement ) use ( &$calls ) {
-					$calls[] = array( $hook, $args, $version, $replacement );
-					return 'filtered';
-				}
-			);
-			\Brain\Monkey\Functions\when( 'do_action_deprecated' )->alias(
-				static function ( $hook, $args, $version, $replacement ) use ( &$calls ) {
-					$calls[] = array( $hook, $args, $version, $replacement );
-				}
-			);
-
-			LegacyHookNames::register();
-
-			$this->assertCount( count( LegacyHookNames::FILTERS ) + count( LegacyHookNames::ACTIONS ), $bridges );
-
-			$filter = 'ffc_' . LegacyHookNames::FILTERS[0];
-			$this->assertSame( 10, $bridges[ $filter ][1] );
-			$this->assertSame( 'filtered', ( $bridges[ $filter ][0] )( 'value', 7, array( 'x' ) ) );
-
-			$action = 'ffc_' . LegacyHookNames::ACTIONS[0];
-			( $bridges[ $action ][0] )( 1, 'two' );
-
-			$this->assertSame(
-				array(
-					array( 'ffcertificate_' . LegacyHookNames::FILTERS[0], array( 'value', 7, array( 'x' ) ), '7.0.0', $filter ),
-					array( 'ffcertificate_' . LegacyHookNames::ACTIONS[0], array( 1, 'two' ), '7.0.0', $action ),
-				),
-				$calls
-			);
-		} finally {
-			\Brain\Monkey\tearDown();
-		}
-	}
-
-	/**
 	 * The fire-site reader reads the shapes the tree uses: a literal across
 	 * lines, a class constant, an interpolated name, and a method named like a
 	 * WordPress function, which is not a call to it.
@@ -227,8 +153,7 @@ final class NamingConventionTest extends TestCase {
 		}
 
 		$this->assertArrayHasKey( 'ffc/v1', $found, 'The scan should see the plugin\'s namespace.' );
-		$this->assertSame( array( 'includes/recruitment/class-ffc-recruitment-loader.php' ), $found[ RecruitmentLoader::LEGACY_REST_NAMESPACE ] ?? array(), 'The old namespace is named once, as the dated alias.' );
-		unset( $found['ffc/v1'], $found[ RecruitmentLoader::LEGACY_REST_NAMESPACE ] );
+		unset( $found['ffc/v1'] );
 		$this->assertSame( array(), $found, 'Every REST route lives under ffc/v1.' );
 	}
 

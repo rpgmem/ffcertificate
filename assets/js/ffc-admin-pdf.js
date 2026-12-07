@@ -219,21 +219,18 @@
                 if (response && response.success) {
                     var $htmlField = $('#ffc_pdf_layout');
                     if ($htmlField.length) {
-                        // #865: the load response is a structured payload
-                        // { html, bg_image, bg_color }. Tolerate the legacy bare-string
-                        // shape (older responses) by using response.data as-is.
-                        var data = response.data;
-                        var html = (data && typeof data === 'object') ? (data.html || '') : data;
-                        setLayoutContent($htmlField, html);
+                        // #865: the load response is { html, bg_image, bg_color }.
+                        var data = response.data || {};
+                        setLayoutContent($htmlField, data.html || '');
                         // Carry the template's background image into the form's
                         // Background Image URL field so a loaded template brings
                         // its background with it (empty clears any prior value).
-                        if (data && typeof data === 'object' && 'bg_image' in data) {
+                        if ('bg_image' in data) {
                             $('#ffc_bg_image_input').val(data.bg_image || '').trigger('change');
                         }
                         // The page colour travels the same way; a model saved
                         // without one is white, as the defaults are drawn.
-                        if (data && typeof data === 'object' && 'bg_color' in data) {
+                        if ('bg_color' in data) {
                             $('#ffc_bg_color_input').val(data.bg_color || '#ffffff').trigger('change');
                         }
                         var successTemplate = strings.templateLoadedSuccess || 'Template "%s" loaded successfully!';

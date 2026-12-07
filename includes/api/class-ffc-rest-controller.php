@@ -71,6 +71,10 @@ class RestController {
 		// Suppress PHP notices/warnings in REST API responses to prevent JSON corruption.
 		add_action( 'rest_api_init', array( $this, 'suppress_rest_api_notices' ) );
 
+		// The app's "Add to calendar" download (#3160), an admin-post handler
+		// beside the routes that hand out its links.
+		UserCalendarFile::register();
+
 		// Send a refused request's wait as a Retry-After header.
 		add_filter( 'rest_post_dispatch', array( $this, 'add_rate_limit_headers' ), 10, 3 );
 	}

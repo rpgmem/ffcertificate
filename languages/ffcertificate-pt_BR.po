@@ -5805,10 +5805,6 @@ msgstr "Modelos de documento"
 msgid "Document Templates hub"
 msgstr "Central de Modelos de Documentos"
 
-#: includes/frontend/class-ffc-frontend.php:297
-msgid "Document Valid!"
-msgstr "Documento Válido!"
-
 #: templates/emails/certificate-user.php:27
 msgid "Document:"
 msgstr "Documento:"
@@ -5898,10 +5894,6 @@ msgstr "Limite de Download"
 #: includes/user-dashboard/class-ffc-capability-catalog.php:122
 msgid "Download own certificates"
 msgstr "Baixe seus próprios certificados"
-
-#: includes/self-scheduling/class-ffc-appointment-receipt-handler.php:398 includes/frontend/class-ffc-frontend.php:302
-msgid "Download PDF"
-msgstr "Baixar PDF"
 
 #: templates/submission-success.php:92
 msgid "Download PDF again"
@@ -10302,10 +10294,6 @@ msgstr "Quais são as exigências para os candidatos selecionados?"
 #: includes/settings/views/documentation/overview.php:27
 msgid "Issue certificates from any form"
 msgstr "Emita certificados a partir de qualquer formulário"
-
-#: includes/frontend/class-ffc-frontend.php:301
-msgid "Issue Date"
-msgstr "Data de Emissão"
 
 #: templates/certificate-preview.php:51
 msgid "Issued on:"
@@ -36296,11 +36284,8 @@ msgstr "Aberto"
 msgid "This browser cannot keep the screen on. Set the device's screen timeout so the screen does not turn off during the event."
 msgstr "Este navegador não consegue manter a tela ligada. Ajuste o tempo de desligamento da tela do aparelho para que ela não apague durante o evento."
 
-msgid "The browser did not keep the screen on, for instance in battery saver. Set the device's screen timeout so the screen does not turn off during the event."
-msgstr "O navegador não manteve a tela ligada, por exemplo na economia de bateria. Ajuste o tempo de desligamento da tela do aparelho para que ela não apague durante o evento."
-
-msgid "While the terminal is paired and has an event now or next, it asks the browser to keep the screen on, and asks again whenever the page comes back to the front; once no event is left, or the terminal ends, the screen dims as usual. A browser that cannot keep the screen on, or refuses to (for instance in battery saver), leaves the terminal working as before, and the operator menu says so: set the device's screen timeout instead. Keeping the screen on does not stop someone from leaving the page: to hold the tablet on the terminal, use the device's own kiosk mode, Screen pinning on Android or Guided Access on iPad."
-msgstr "Enquanto o terminal está pareado e tem um evento agora ou a seguir, ele pede ao navegador para manter a tela ligada, e pede de novo sempre que a página volta para a frente; quando não resta evento, ou o terminal é encerrado, a tela apaga como de costume. Um navegador que não consegue manter a tela ligada, ou se recusa (por exemplo na economia de bateria), deixa o terminal funcionando como antes, e o menu do operador avisa: ajuste então o tempo de desligamento da tela do aparelho. Manter a tela ligada não impede alguém de sair da página: para prender o tablet no terminal, use o modo quiosque do próprio aparelho, a Fixação de tela no Android ou o Acesso Guiado no iPad."
+msgid "While the terminal is paired and has an event now or next, it keeps the screen on through the Site PWA plugin, which asks again whenever the page comes back to the front; once no event is left, or the terminal ends, the screen dims as usual. A browser that cannot keep the screen on, or refuses to (for instance in battery saver), leaves the terminal working as before, and the operator menu says when the browser cannot: set the device's screen timeout instead. Keeping the screen on does not stop someone from leaving the page: to hold the tablet on the terminal, use the device's own kiosk mode, Screen pinning on Android or Guided Access on iPad."
+msgstr "Enquanto o terminal está pareado e tem um evento agora ou a seguir, ele mantém a tela ligada pelo plugin Site PWA, que pede de novo sempre que a página volta para a frente; quando não resta evento, ou o terminal é encerrado, a tela apaga como de costume. Um navegador que não consegue manter a tela ligada, ou se recusa (por exemplo na economia de bateria), deixa o terminal funcionando como antes, e o menu do operador avisa quando o navegador não consegue: ajuste então o tempo de desligamento da tela do aparelho. Manter a tela ligada não impede alguém de sair da página: para prender o tablet no terminal, use o modo quiosque do próprio aparelho, a Fixação de tela no Android ou o Acesso Guiado no iPad."
 
 msgid "Device check"
 msgstr "Verificação do aparelho"
@@ -36821,8 +36806,8 @@ msgstr "Hoje: %1$d de %2$d."
 msgid "Scheduling → Settings → Check-in holds the check-in settings in five sections, saved together by Save changes, for whoever holds ffc_manage_audiences: the check-in paths a new event starts with; the terminals, with how many may be active on the site (1 to 100, default 10, beside how many are active today) and on one event or fixed place (1 to 20, default 3), and how long a terminal outlives the last of its events (1, 2 or 4 hours, default 2; it applies to terminals paired or changed afterwards); QR reading, with the camera; and the fixed rules of the pairing lock and of presence devices, with a link to the Presence devices screen. An emptied number keeps the value it had."
 msgstr "Agendamento → Configurações → Check-in reúne as configurações de check-in em cinco seções, salvas juntas por Salvar alterações, para quem tem ffc_manage_audiences: os caminhos de check-in com que um evento novo começa; os terminais, com quantos podem estar ativos no site (1 a 100, padrão 10, ao lado de quantos estão ativos hoje) e num evento ou local fixo (1 a 20, padrão 3), e por quanto tempo um terminal dura depois do último dos seus eventos (1, 2 ou 4 horas, padrão 2; vale para terminais pareados ou alterados depois); a leitura do QR, com a câmera; e as regras fixas do bloqueio de pareamento e dos aparelhos de presença, com um link para a tela Aparelhos de presença. Um número apagado mantém o valor que tinha."
 
-msgid "A terminal can also read codes with its own camera when Scheduling → Settings → Check-in has Allow the device camera on, which needs ffc_manage_audiences. The option is offered only where the browser can read QR codes by itself (the BarcodeDetector interface) and the site is served over HTTPS; elsewhere it shows as unavailable with its reason, and the decision is made from what the browser offers, never from its name. Use the camera opens a framed viewfinder with the front camera, after the browser asks for permission, and a code held in it is read exactly as the reader would type it. The same code held still is read once every five seconds. A reader connected to the device stays the recommended way: it works in every browser and in poor light. The camera is off by default."
-msgstr "Um terminal também pode ler códigos com a própria câmera quando Agendamento → Configurações → Check-in tem Permitir a câmera do aparelho ativado, o que exige ffc_manage_audiences. A opção só é oferecida onde o navegador consegue ler códigos QR sozinho (a interface BarcodeDetector) e o site é servido por HTTPS; nos demais casos aparece como indisponível, com o motivo, e a decisão vem do que o navegador oferece, nunca do nome dele. Usar a câmera abre um visor emoldurado com a câmera frontal, depois que o navegador pede permissão, e um código segurado nele é lido exatamente como o leitor o digitaria. O mesmo código parado é lido uma vez a cada cinco segundos. Um leitor conectado ao aparelho continua sendo a forma recomendada: funciona em todo navegador e com pouca luz. A câmera vem desligada."
+msgid "A terminal can also read codes with its own camera when Scheduling → Settings → Check-in has Allow the device camera on, which needs ffc_manage_audiences. The camera needs the site served over HTTPS and a browser that offers one; elsewhere it shows as unavailable with its reason, and the decision is made from what the browser offers, never from its name. The codes are read through the Site PWA plugin, which uses the browser's own QR reader where there is one and, elsewhere, an iPad among them, a reader it carries, fetched the first time the camera starts and kept for use offline. Use the camera opens a framed viewfinder with the front camera, after the browser asks for permission, and a code held in it is read exactly as the reader would type it. The same code held still is read once every five seconds. A reader connected to the device stays the recommended way: it works in every browser and in poor light. The camera is off by default."
+msgstr "Um terminal também pode ler códigos com a própria câmera quando Agendamento → Configurações → Check-in tem Permitir a câmera do aparelho ativado, o que exige ffc_manage_audiences. A câmera exige o site servido por HTTPS e um navegador que a ofereça; nos demais casos aparece como indisponível, com o motivo, e a decisão vem do que o navegador oferece, nunca do nome dele. Os códigos são lidos pelo plugin Site PWA, que usa o leitor de QR do próprio navegador onde existe um e, nos demais, um iPad entre eles, um leitor que ele traz, baixado na primeira vez que a câmera liga e guardado para uso offline. Usar a câmera abre um visor emoldurado com a câmera frontal, depois que o navegador pede permissão, e um código segurado nele é lido exatamente como o leitor o digitaria. O mesmo código parado é lido uma vez a cada cinco segundos. Um leitor conectado ao aparelho continua sendo a forma recomendada: funciona em todo navegador e com pouca luz. A câmera vem desligada."
 
 msgid "%1$d terminal has not sent its readings yet (%2$s). The list may be incomplete until it does."
 msgid_plural "%1$d terminals have not sent their readings yet (%2$s). The list may be incomplete until they do."
@@ -36891,8 +36876,8 @@ msgstr "de %s"
 msgid "seen %s"
 msgstr "visto em %s"
 
-msgid "The Attendance link in a booking's row of Audience Bookings opens its attendance screen, in four tabs: Participants, which opens first, Check-in, Attendance rule and Post-event form. Beside them a summary shows the day, how many are present, the check-in, the rule and the form. On the day itself, inside the event's check-in window, Open check-in starts a check-in for that day: choose how often the code changes (1, 2, 3, 5 or 10 minutes) and, optionally, the saved geolocation areas the participant must be inside. Project the QR code opens a full-screen page for a projector or a screen; the code changes on its own and the page counts who is present. Check-in closes when you press Close check-in, or on its own when the window closes. Opening it again starts a new check-in, and codes from the previous one stop working."
-msgstr "O link Presenças na linha de uma reserva em Reservas de público abre a tela de presença, em quatro abas: Participantes, que abre primeiro, Check-in, Regra de presença e Formulário pós-evento. Ao lado, um resumo mostra o dia, quantos estão presentes, o check-in, a regra e o formulário. No próprio dia, dentro da janela de check-in do evento, Abrir check-in inicia um check-in daquele dia: escolha a frequência com que o código muda (1, 2, 3, 5 ou 10 minutos) e, se quiser, as áreas de geolocalização salvas em que o participante precisa estar. Projetar o QR code abre uma página em tela cheia para um projetor ou uma tela; o código muda sozinho e a página conta quem está presente. O check-in fecha quando você aperta Fechar check-in, ou sozinho quando a janela fecha. Abrir de novo inicia um novo check-in, e os códigos do anterior deixam de valer."
+msgid "The Attendance link in a booking's row of Audience Bookings opens its attendance screen, in four tabs: Participants, which opens first, Check-in, Attendance rule and Post-event form. Beside them a summary shows the day, how many are present, the check-in, the rule and the form. On the day itself, inside the event's check-in window, Open check-in starts a check-in for that day: choose how often the code changes (1, 2, 3, 5 or 10 minutes) and, optionally, the saved geolocation areas the participant must be inside. Project the QR code opens a page for a projector or a screen; the code changes on its own and the page counts who is present. With the Site PWA plugin active, the page also keeps the screen from turning off while check-in is open, and Full screen fills the screen (Esc leaves it); without it, the page works with neither. Check-in closes when you press Close check-in, or on its own when the window closes. Opening it again starts a new check-in, and codes from the previous one stop working."
+msgstr "O link Presenças na linha de uma reserva em Reservas de público abre a tela de presença, em quatro abas: Participantes, que abre primeiro, Check-in, Regra de presença e Formulário pós-evento. Ao lado, um resumo mostra o dia, quantos estão presentes, o check-in, a regra e o formulário. No próprio dia, dentro da janela de check-in do evento, Abrir check-in inicia um check-in daquele dia: escolha a frequência com que o código muda (1, 2, 3, 5 ou 10 minutos) e, se quiser, as áreas de geolocalização salvas em que o participante precisa estar. Projetar o QR code abre uma página para um projetor ou uma tela; o código muda sozinho e a página conta quem está presente. Com o plugin Site PWA ativo, a página também impede que a tela se apague enquanto o check-in está aberto, e Tela cheia ocupa a tela toda (Esc sai); sem ele, a página funciona sem nenhum dos dois. O check-in fecha quando você aperta Fechar check-in, ou sozinho quando a janela fecha. Abrir de novo inicia um novo check-in, e os códigos do anterior deixam de valer."
 
 msgid "The Check-in tab starts with the check-in window: Opens is the earliest time Open check-in works, and Closes is when an open check-in closes on its own; by default the window runs from the start of the event to 30 minutes after its end. On an event of several days, each day keeps the same distance from its own start and end, and either time may lie up to 12 hours from the event's hours. Below it come who may check in and the paths the event takes. The times, who and the paths are saved together by Save changes in the side column, which only whoever holds ffc_manage_audiences sees. Who may check in is Enrolled only, the default, or Open: anyone signed in can check in, and the attendance is recorded without enrolling the person, so it is listed as not enrolled, counts toward no attendance rule and earns no post-event invitation. An open event that takes terminals is also listed in the app of every person signed in, so they can show a code for it. The paths are the projected QR code and the terminal; a new event takes the paths set under Scheduling → Settings → Check-in, and an event that already existed has both on. A path that is off refuses its readings: the projected code cannot be shown or scanned, and a terminal cannot hold the event or record a reading for it. With only the terminal on, Open check-in still opens the window the terminals need; with both off, the event takes no check-in and attendance is marked by hand."
 msgstr "A aba Check-in começa pela janela de check-in: Abre é o horário mais cedo em que Abrir check-in funciona, e Fecha é quando um check-in aberto fecha sozinho; por padrão a janela vai do início do evento até 30 minutos depois do fim. Num evento de vários dias, cada dia mantém a mesma distância do seu próprio início e fim, e cada horário pode ficar a até 12 horas do horário do evento. Abaixo vêm quem pode fazer check-in e os caminhos do evento. Os horários, quem e os caminhos são salvos juntos por Salvar alterações na coluna lateral, que só aparece para quem tem ffc_manage_audiences."
@@ -37941,8 +37926,8 @@ msgstr "Confira se este celular consegue ler sua localização, baixar um certif
 msgid "Test this device"
 msgstr "Testar este aparelho"
 
-msgid "Inside the app the test is one tap away: Preferences has a Device test section whose Test this device opens it in the app's own frame when Site PWA can draw the verification page. A Mode row says whether the test runs in the installed app or in a browser tab, and a blocked location's help names the app's own settings there, since the app has no address bar."
-msgstr "Dentro do aplicativo o teste fica a um toque: Preferências tem a seção Teste do aparelho, cujo botão Testar este aparelho o abre no próprio aplicativo quando o Site PWA consegue desenhar a página de verificação. Uma linha Modo diz se o teste roda no aplicativo instalado ou numa aba do navegador, e a ajuda de uma localização bloqueada indica as configurações do próprio aplicativo nesse caso, já que o aplicativo não tem barra de endereço."
+msgid "Inside the app the test is one tap away: Preferences has a Device test section whose Test this device opens it in the app's own frame when Site PWA can draw the verification page. A Mode row says whether the test runs in the installed app or in a browser tab, and a blocked location's help names the app's own settings there, since the app has no address bar. There the location is read through the app, so its Location switch on Preferences applies, and a refusal points at that switch; Copy the results goes through the app too."
+msgstr "Dentro do aplicativo o teste fica a um toque: Preferências tem a seção Teste do aparelho, cujo botão Testar este aparelho o abre no próprio aplicativo quando o Site PWA consegue desenhar a página de verificação. Uma linha Modo diz se o teste roda no aplicativo instalado ou numa aba do navegador, e a ajuda de uma localização bloqueada indica as configurações do próprio aplicativo nesse caso, já que o aplicativo não tem barra de endereço. Ali a localização é lida pelo aplicativo, então vale o seu botão Localização em Preferências, e uma recusa aponta para esse botão; Copiar os resultados também passa pelo aplicativo."
 
 msgid "This CPF or RF belongs to more than one account. Ask an administrator."
 msgstr "Este CPF ou RF está em mais de uma conta. Procure um administrador."
@@ -38583,17 +38568,9 @@ msgstr "Decidido em"
 msgid "A recently revoked presence device is kept until it can no longer judge an offline reading; ask again in two weeks to remove it."
 msgstr "Um aparelho de presença revogado há pouco é mantido até não poder mais julgar uma leitura feita offline; peça de novo em duas semanas para removê-lo."
 
-#: includes/settings/views/documentation/developer-hooks-api.php:21
-msgid "Every hook starts with ffc_. Until 7.0.0 the plugin fired them as ffcertificate_*; a listener on an old name still runs, with a deprecation notice under WP_DEBUG, until 7.2.0. Move it to the ffc_ name."
-msgstr "Todo hook começa com ffc_. Até a 7.0.0 o plugin os disparava como ffcertificate_*; um listener no nome antigo continua sendo executado, com um aviso de depreciação sob WP_DEBUG, até a 7.2.0. Mude-o para o nome ffc_."
-
 #: includes/settings/views/documentation/developer-hooks-api.php:123
 msgid "Every endpoint lives under"
 msgstr "Todo endpoint fica em"
-
-#: includes/settings/views/documentation/developer-hooks-api.php:123
-msgid "The Recruitment routes lived under ffcertificate/v1 until 7.0.0; that namespace still answers them until 7.2.0. Move an integration to ffc/v1."
-msgstr "As rotas do Recrutamento ficavam em ffcertificate/v1 até a 7.0.0; esse namespace continua respondendo a elas até a 7.2.0. Mude a integração para ffc/v1."
 
 #: includes/settings/views/documentation/reference-shortcodes.php
 msgid "Its name until 7.0.0, [user_dashboard_personal], still works, so pages built before the rename need no change."
@@ -38764,20 +38741,8 @@ msgid "Recruitment calls"
 msgstr "Convocações"
 
 #: includes/core/class-ffc-app-push.php
-msgid "When you are called in a recruitment."
-msgstr "Quando você for convocado num recrutamento."
-
-#: includes/core/class-ffc-app-push.php
-msgid "Only while Appointment reminder is on."
-msgstr "Só enquanto o Lembrete de agendamento estiver ligado."
-
-#: includes/core/class-ffc-app-push.php
 msgid "Reregistration deadline"
 msgstr "Prazo do recadastramento"
-
-#: includes/core/class-ffc-app-push.php
-msgid "While a reregistration you must complete is open."
-msgstr "Enquanto houver um recadastramento aberto para você completar."
 
 #: includes/core/class-ffc-app-push.php
 msgid "New recruitment call"
@@ -38804,8 +38769,8 @@ msgid "Your presence was activated on another device. If it was not you, open th
 msgstr "Sua presença foi ativada em outro aparelho. Se não foi você, abra o aplicativo e avise a equipe do evento."
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
-msgid "Where Site PWA's push notifications are switched on, the app is also told, beside the e-mail and without any personal data on the lock screen: when the person is called in a recruitment, when an appointment is coming up (only while Appointment reminder is on), while a reregistration is still open for them, and when their presence is activated on another device. The first three can be switched off on Preferences; the last always arrives, being a security notice."
-msgstr "Onde as notificações push do Site PWA estão ligadas, o aplicativo também avisa, junto com o e-mail e sem nenhum dado pessoal na tela bloqueada: quando a pessoa é convocada num recrutamento, quando um agendamento está chegando (só enquanto o Lembrete de agendamento estiver ligado), enquanto houver um recadastramento aberto para ela, e quando a presença dela é ativada em outro aparelho. Os três primeiros podem ser desligados em Preferências; o último sempre chega, por ser um aviso de segurança."
+msgid "Where Site PWA's push notifications are switched on, the app also tells the person, beside the e-mail and without any personal data on the lock screen, what concerns them: a recruitment call and its cancellation; an appointment approved, cancelled, leaving the waiting list or coming up (reminders only while Appointment reminder is on); an event booking made, changed or cancelled, and a post-event form waiting; a certificate issued or a quiz graded; a reregistration still open, returned, approved or rejected; an announcement; and their presence activated on another device. Nobody is told of a change they made to their own appointment or booking. Each area can be switched off on Preferences, except the presence notice, which always arrives, being a security notice."
+msgstr "Onde as notificações push do Site PWA estão ligadas, o aplicativo também avisa a pessoa, junto com o e-mail e sem nenhum dado pessoal na tela bloqueada, do que diz respeito a ela: uma convocação de recrutamento e o seu cancelamento; um agendamento aprovado, cancelado, que saiu da lista de espera ou que está chegando (lembretes só enquanto o Lembrete de agendamento estiver ligado); uma reserva de evento feita, alterada ou cancelada, e um formulário pós-evento à espera; um certificado emitido ou um questionário corrigido; um recadastramento ainda aberto, devolvido, aprovado ou recusado; um comunicado; e a presença dela ativada em outro aparelho. Ninguém é avisado de uma alteração que fez no próprio agendamento ou reserva. Cada área pode ser desligada em Preferências, exceto o aviso de presença, que sempre chega, por ser um aviso de segurança."
 
 #: includes/shortcodes/class-ffc-dashboard-app-screens.php
 msgid "By e-mail"
@@ -38830,3 +38795,300 @@ msgstr "A caixa Públicos-alvo lista os públicos-alvo ativos em duas colunas, D
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "Site PWA runs its app screens lean on purpose: they load only Site PWA, the plugins that add screens to the app and the ones its administrator moves to Loaded in the app, on a minimal theme of its own instead of the site's theme. Free Form Certificate adds screens, so it always loads there and its screens work as described above, without the site's theme or any other plugin. A post or page opened in the app still loads every plugin and the site's theme, so the plugin's shortcodes in content keep working. The decision and the list are explained in Site PWA's own documentation, under Lean app."
 msgstr "O Site PWA roda as telas do app de forma enxuta, de propósito: elas carregam só o Site PWA, os plugins que adicionam telas ao app e os que o administrador mover para Carregam no app, num tema mínimo próprio em vez do tema do site. O Free Form Certificate adiciona telas, então sempre carrega ali e as telas dele funcionam como descrito acima, sem o tema do site nem qualquer outro plugin. Um post ou página aberto no app continua carregando todos os plugins e o tema do site, então os shortcodes do plugin no conteúdo continuam funcionando. A decisão e a lista são explicadas na documentação do próprio Site PWA, em App enxuto."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When you are called in a recruitment, or a call is cancelled."
+msgstr "Quando você é convocado num recrutamento, ou uma convocação é cancelada."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When an appointment is approved, cancelled or leaves the waiting list, and reminders while Appointment reminder is on."
+msgstr "Quando um agendamento é aprovado, cancelado ou sai da lista de espera, e lembretes enquanto o Lembrete de agendamento estiver ligado."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When you are booked for an event, a booking changes or is cancelled, and when a post-event form waits for you or is about to close."
+msgstr "Quando você é incluído num evento, uma reserva muda ou é cancelada, e quando um formulário pós-evento espera por você ou está para fechar."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When a certificate is issued to you or a quiz is graded."
+msgstr "Quando um certificado é emitido para você ou um questionário é corrigido."
+
+#: includes/core/class-ffc-app-push.php
+msgid "While a reregistration you must complete is open, and when yours is returned, approved or rejected."
+msgstr "Enquanto houver um recadastramento aberto que você precisa fazer, e quando o seu é devolvido, aprovado ou recusado."
+
+#: includes/core/class-ffc-app-push.php
+msgid "When the site sends you an announcement."
+msgstr "Quando o site envia um comunicado para você."
+
+#: includes/core/class-ffc-app-push.php
+msgid "A call you received was cancelled. Open the app to see your calls."
+msgstr "Uma convocação que você recebeu foi cancelada. Abra o aplicativo para ver as suas convocações."
+
+#: includes/core/class-ffc-app-push.php
+msgid "An appointment of yours was approved. Open the app to see it."
+msgstr "Um agendamento seu foi aprovado. Abra o aplicativo para vê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "An appointment of yours was cancelled. Open the app to see your agenda."
+msgstr "Um agendamento seu foi cancelado. Abra o aplicativo para ver a sua agenda."
+
+#: includes/core/class-ffc-app-push.php
+msgid "A place opened up"
+msgstr "Abriu uma vaga"
+
+#: includes/core/class-ffc-app-push.php
+msgid "You left the waiting list and have an appointment. Open the app to see it."
+msgstr "Você saiu da lista de espera e tem um agendamento. Abra o aplicativo para vê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Reregistration returned"
+msgstr "Recadastramento devolvido"
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration needs a correction. Open the app to see what to change."
+msgstr "O seu recadastramento precisa de correção. Abra o aplicativo para ver o que mudar."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration was approved. Open the app to see it."
+msgstr "O seu recadastramento foi aprovado. Abra o aplicativo para vê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Reregistration rejected"
+msgstr "Recadastramento recusado"
+
+#: includes/core/class-ffc-app-push.php
+msgid "Your reregistration was not accepted. Open the app to see why."
+msgstr "O seu recadastramento não foi aceito. Abra o aplicativo para ver o motivo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "New event booking"
+msgstr "Nova reserva de evento"
+
+#: includes/core/class-ffc-app-push.php
+msgid "You were booked for an event. Open the app to see your agenda."
+msgstr "Você foi incluído num evento. Abra o aplicativo para ver a sua agenda."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Event booking changed"
+msgstr "Reserva de evento alterada"
+
+#: includes/core/class-ffc-app-push.php
+msgid "An event you are booked for changed. Open the app to see the details."
+msgstr "Um evento em que você está incluído mudou. Abra o aplicativo para ver os detalhes."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Event booking cancelled"
+msgstr "Reserva de evento cancelada"
+
+#: includes/core/class-ffc-app-push.php
+msgid "An event you were booked for was cancelled. Open the app to see your agenda."
+msgstr "Um evento em que você estava incluído foi cancelado. Abra o aplicativo para ver a sua agenda."
+
+#: includes/core/class-ffc-app-push.php
+msgid "A form about an event you attended is waiting for you. Open the app to fill it in."
+msgstr "Um formulário sobre um evento de que você participou está esperando por você. Abra o aplicativo para preenchê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "New certificate"
+msgstr "Novo certificado"
+
+#: includes/core/class-ffc-app-push.php
+msgid "A certificate was issued to you. Open the app to see it."
+msgstr "Um certificado foi emitido para você. Abra o aplicativo para vê-lo."
+
+#: includes/core/class-ffc-app-push.php
+msgid "Quiz graded"
+msgstr "Questionário corrigido"
+
+#: includes/core/class-ffc-app-push.php
+msgid "A quiz of yours was graded. Open the app to see the result."
+msgstr "Um questionário seu foi corrigido. Abra o aplicativo para ver o resultado."
+
+#: includes/core/class-ffc-app-push.php
+msgid "New announcement"
+msgstr "Novo comunicado"
+
+#: includes/core/class-ffc-app-push.php
+msgid "The site sent you an announcement. Open the app to read it."
+msgstr "O site enviou um comunicado para você. Abra o aplicativo para lê-lo."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "On a phone that supports it, the installed app's icon also shows how many of those pending items wait for the person: post-event forms still open, reregistrations they can still submit and certificates to complete. A certificate just issued is not counted, since Certificates in the bottom bar carries its own count."
+msgstr "Num celular que permite, o ícone do aplicativo instalado também mostra quantos desses itens pendentes esperam pela pessoa: formulários pós-evento ainda abertos, recadastramentos que ela ainda pode enviar e certificados a completar. Um certificado recém-emitido não entra na conta, porque Certificados, na barra inferior, já tem a sua própria contagem."
+
+#: includes/shortcodes/class-ffc-dashboard-app-screens.php
+msgid "Verify a certificate"
+msgstr "Verificar certificado"
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "Point the camera at the certificate's QR code."
+msgstr "Aponte a câmera para o QR code do certificado."
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "Certificate found. Opening it…"
+msgstr "Certificado encontrado. Abrindo…"
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "This QR code is not a certificate of this site."
+msgstr "Este QR code não é de um certificado deste site."
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "This phone cannot read QR codes inside the app. Use the phone's camera, or type the code."
+msgstr "Este celular não lê QR codes dentro do aplicativo. Use a câmera do celular ou digite o código."
+
+#: includes/shortcodes/class-ffc-verify-app-screen.php
+msgid "The camera could not be opened. Allow it in the browser's settings, or type the code."
+msgstr "Não foi possível abrir a câmera. Permita o acesso nas configurações do navegador ou digite o código."
+
+#: templates/public/app/verify.php
+msgid "Scan again"
+msgstr "Ler de novo"
+
+#: templates/public/app/verify.php
+msgid "Type the code"
+msgstr "Digitar o código"
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "An account that has the Certificates tab also finds Verify a certificate under More: the phone's rear camera reads a certificate's QR code, and a code of this site opens the verification page inside the app; a code from anywhere else is refused. A phone whose browser cannot read QR codes inside the app (an iPhone, today) is told to use the phone's camera instead, and Type the code opens the verification page to type the authentication code."
+msgstr "Uma conta que tem a aba Certificados também encontra Verificar certificado em Mais: a câmera traseira do celular lê o QR code de um certificado, e um código deste site abre a página de verificação dentro do aplicativo; um código de qualquer outro lugar é recusado. Um celular cujo navegador não lê QR codes dentro do aplicativo (um iPhone, hoje) é orientado a usar a câmera do próprio celular, e Digitar o código abre a página de verificação para digitar o código de autenticação."
+
+#: includes/api/class-ffc-user-calendar-file.php
+msgid "This booking is not available."
+msgstr "Este agendamento não está disponível."
+
+#. translators: %s: the subject of the recruitment the person was called for
+#: includes/recruitment/class-ffc-recruitment-app-home.php
+msgid "Recruitment call: %s"
+msgstr "Convocação: %s"
+
+#: includes/core/class-ffc-app-push.php
+msgid "Post-event form closing"
+msgstr "Formulário pós-evento fechando"
+
+#: includes/core/class-ffc-app-push.php
+msgid "A form about an event you attended closes within a day. Open the app to fill it in."
+msgstr "Um formulário sobre um evento de que você participou fecha em menos de um dia. Abra o aplicativo para preenchê-lo."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "A confirmed appointment or a booking still ahead also has Add to calendar, which opens the phone's calendar with the event in the time zone set in WordPress; a range of days is added as one event over its booked days."
+msgstr "Um agendamento confirmado ou uma reserva ainda por vir também tem Adicionar ao calendário, que abre o calendário do celular com o evento no fuso horário definido no WordPress; um período de vários dias é adicionado como um único evento sobre os dias reservados."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "A candidate with an active recruitment call also finds it there, with the notice, the presentation date and time, Add to calendar and Details, which opens My Calls; the app shows whichever commitment comes first, the call or a booking."
+msgstr "Um candidato com uma convocação ativa também a encontra ali, com o edital, a data e a hora de apresentação, Adicionar ao calendário e Detalhes, que abre Minhas Convocações; o aplicativo mostra o compromisso que vier primeiro, a convocação ou uma reserva."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "When a post-event form closes within a day, the app also reminds, once per event, everyone who can still fill it in and has not; there is no reminder e-mail, and a form open for less than two days gets no reminder, since its invitation is still recent."
+msgstr "Quando um formulário pós-evento fecha em menos de um dia, o aplicativo também lembra, uma vez por evento, todos que ainda podem preenchê-lo e não o fizeram; não há e-mail de lembrete, e um formulário aberto por menos de dois dias não recebe lembrete, pois o convite ainda é recente."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Full screen"
+msgstr "Tela cheia"
+
+#: templates/public/terminal/needs-site-pwa.php
+msgid "The terminal is paused"
+msgstr "O terminal está pausado"
+
+#: templates/public/terminal/needs-site-pwa.php
+msgid "The terminal needs the Site PWA plugin, which reads the codes with the camera and keeps the screen on, and it is not active on this site. An administrator installs or activates Site PWA in Plugins."
+msgstr "O terminal precisa do plugin Site PWA, que lê os códigos com a câmera e mantém a tela ligada, e ele não está ativo neste site. Um administrador instala ou ativa o Site PWA em Plugins."
+
+#: templates/public/terminal/needs-site-pwa.php
+msgid "This page tries again every minute and opens the terminal as soon as Site PWA is back. The pairing and the readings saved on this tablet are kept."
+msgstr "Esta página tenta de novo a cada minuto e abre o terminal assim que o Site PWA voltar. O pareamento e as leituras guardadas neste tablet são mantidos."
+
+#: includes/audience/class-ffc-audience-admin-terminals.php
+msgid "Site PWA is not active, so the check-in terminals are paused: they read codes with the camera and keep the screen on through it. A paired terminal shows that it is paused, tries again every minute and resumes once Site PWA is active again; one without a connection keeps reading codes from the copy it saved. Install or activate Site PWA in Plugins."
+msgstr "O Site PWA não está ativo, por isso os terminais de check-in estão pausados: é por ele que leem os códigos com a câmera e mantêm a tela ligada. Um terminal pareado mostra que está pausado, tenta de novo a cada minuto e volta a funcionar quando o Site PWA estiver ativo de novo; um sem conexão continua lendo códigos pela cópia que guardou. Instale ou ative o Site PWA em Plugins."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The terminal needs the Site PWA plugin, through which it reads codes with the camera and keeps the screen on. Without it the terminal cannot be installed, and its page says the terminal is paused instead of opening it; a tablet already paired shows that notice, tries again every minute and opens the terminal on its own once Site PWA is active again, keeping its pairing and the readings it saved. A tablet with no connection keeps working from the copy it saved. While Site PWA is not active and a terminal is, Scheduling → Terminals and the attendance screen show a warning."
+msgstr "O terminal precisa do plugin Site PWA, pelo qual lê códigos com a câmera e mantém a tela ligada. Sem ele o terminal não pode ser instalado, e a página dele diz que o terminal está pausado em vez de abri-lo; um tablet já pareado mostra esse aviso, tenta de novo a cada minuto e abre o terminal sozinho quando o Site PWA estiver ativo de novo, mantendo o pareamento e as leituras que guardou. Um tablet sem conexão continua funcionando pela cópia que guardou. Enquanto o Site PWA não está ativo e algum terminal está, Agendamento → Terminais e a tela de presença mostram um aviso."
+
+#: includes/frontend/class-ffc-device-check.php
+msgid "In the app, open More → Preferences and turn on Location under This device. If it is on already, allow location for the app in the phone's settings and try again."
+msgstr "No aplicativo, abra Mais → Preferências e ligue Localização em Este aparelho. Se já estiver ligada, permita a localização para o aplicativo nos ajustes do celular e tente de novo."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking was not found."
+msgstr "Este agendamento não foi encontrado."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking has no name. Take a ticket without it."
+msgstr "Este agendamento não tem nome. Retire uma senha sem ele."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking is waiting for approval."
+msgstr "Este agendamento está aguardando aprovação."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking is on the waiting list."
+msgstr "Este agendamento está na lista de espera."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking was cancelled."
+msgstr "Este agendamento foi cancelado."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking was already attended."
+msgstr "Este agendamento já foi atendido."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking was marked as a no-show."
+msgstr "Este agendamento foi marcado como ausência."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This booking cannot be used now."
+msgstr "Este agendamento não pode ser usado agora."
+
+#: includes/settings/views/documentation/feature-self-scheduling.php
+msgid "WaitCast service tickets"
+msgstr "Senhas de atendimento do WaitCast"
+
+#: includes/settings/views/documentation/feature-self-scheduling.php
+msgid "With the WaitCast plugin active, personal calendars are offered to it as a booking source named Personal Calendars. A WaitCast service linked to a calendar takes the QR on the appointment's receipt: read at an issuer, a confirmed appointment for the day gives a ticket under the booked name, and a pending, waitlisted, cancelled, attended or no-show appointment is refused with the reason. Finishing that ticket at a desk marks the appointment attended, under the same date rule as the Attended action on the Appointments list; calling it absent changes nothing. Without WaitCast nothing of this runs."
+msgstr "Com o plugin WaitCast ativo, as agendas pessoais são oferecidas a ele como uma origem de agendamentos chamada Calendários Pessoais. Um serviço do WaitCast vinculado a uma agenda aceita o QR do comprovante do agendamento: lido em um emissor, um agendamento confirmado para o dia gera uma senha com o nome agendado, e um agendamento pendente, na lista de espera, cancelado, atendido ou marcado como ausência é recusado com o motivo. Finalizar essa senha em um guichê marca o agendamento como atendido, pela mesma regra de data da ação Compareceu na lista de Agendamentos; chamar como ausente não altera nada. Sem o WaitCast, nada disso é executado."
+
+#: includes/integrations/class-ffc-wait-cast-panels.php
+msgid "WaitCast did not answer, so nothing went to the panels."
+msgstr "O WaitCast não respondeu, então nada foi para os painéis."
+
+#. translators: %s: why the panels refused the message.
+#: includes/date-messages/class-ffc-date-messages-admin-page.php
+#, php-format
+msgid "The panels did not take it: %s"
+msgstr "Os painéis não aceitaram: %s"
+
+#: templates/admin/date-messages/send.php
+msgid "Also show on panels"
+msgstr "Mostrar também nos painéis"
+
+#: templates/admin/date-messages/send.php
+msgid "WaitCast panels"
+msgstr "Painéis do WaitCast"
+
+#. translators: 1: a panel's name, 2: its location.
+#: templates/admin/date-messages/send.php
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
+
+#: templates/admin/date-messages/send.php
+msgid "Minutes on screen"
+msgstr "Minutos na tela"
+
+#: templates/admin/date-messages/send.php
+msgid "The ticked WaitCast panels show the subject and the start of the text in place of their media, then go back to it. Personal fields such as the name are left out: a panel is a public screen."
+msgstr "Os painéis do WaitCast marcados mostram o assunto e o início do texto no lugar das mídias, e depois voltam a elas. Campos pessoais, como o nome, ficam de fora: um painel é uma tela pública."
+
+#: includes/settings/views/documentation/feature-date-messages.php
+msgid "With WaitCast active, Send now also offers \"Also show on panels\" for an announcement, listing the panels you may send to in WaitCast. The ticked panels show the subject and the start of the text in place of their media for the minutes chosen, play the chime once and go back to their media. Personal fields such as the name are left out, because a panel is a public screen. When WaitCast refuses, its reason is shown beside the send result, and the e-mails go out either way."
+msgstr "Com o WaitCast ativo, Enviar agora também oferece \"Mostrar também nos painéis\" para um comunicado, com os painéis aos quais você pode enviar no WaitCast. Os painéis marcados mostram o assunto e o início do texto no lugar das mídias pelos minutos escolhidos, tocam o sinal sonoro uma vez e voltam às mídias. Campos pessoais, como o nome, ficam de fora, porque um painel é uma tela pública. Quando o WaitCast recusa, o motivo aparece junto ao resultado do envio, e os e-mails saem de qualquer forma."
+
+#. translators: %d: how many panels show the announcement.
+#: includes/date-messages/class-ffc-date-messages-admin-page.php
+#, php-format
+msgid "It also shows on %d panel."
+msgid_plural "It also shows on %d panels."
+msgstr[0] "Também aparece em %d painel."
+msgstr[1] "Também aparece em %d painéis."

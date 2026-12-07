@@ -74,7 +74,9 @@ final class VendoredBundleInventoryTest extends TestCase {
 	 *
 	 * Five bundles, each with its licence beside it, named for the same
 	 * version (#1952). The fifth, qrcodegen, arrived with the presence QR
-	 * code (#2742), which the phone draws offline; the #1208 decision it
+	 * code (#2742), which the phone draws offline. jsQR came for the
+	 * terminal's camera (#3169) and left before any release, when the
+	 * terminal took Site PWA's reader (#3173). The #1208 decision each
 	 * triggered is recorded in CLAUDE.md "Parked architecture decisions".
 	 * Read the failure message before editing this list.
 	 *

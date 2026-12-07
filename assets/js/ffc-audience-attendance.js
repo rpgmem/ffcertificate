@@ -5,6 +5,12 @@
  * rotation boundary the server names, and shows how long the code has left;
  * the screen refreshes who is present. The QR is drawn on the server, so the
  * signing key never reaches the browser.
+ *
+ * The projection is left on a projector for the whole check-in, so it holds
+ * the browser's own screen Wake Lock while check-in is open, and offers Full
+ * screen where the browser can do it (#3171). It is its own document, with
+ * no Site PWA frame, so it uses the browser's APIs directly, as the terminal
+ * does.
  */
 (function () {
 	'use strict';
@@ -91,6 +97,42 @@
 		var qr = stage.querySelector('.ffc-attendance-qr');
 		var timer = stage.querySelector('.ffc-attendance-timer');
 		var remaining = timer ? Number(timer.value) || 0 : 0;
+		var open = !stage.querySelector('.ffc-attendance-stage-closed');
+		// Site PWA's device helpers (#3173), lent to this page by the
+		// projection's own request: the screen kept on while check-in is open
+		// and the full screen. Without them the page is a plain page.
+		var device = window.SitePwa && 'function' === typeof window.SitePwa.supports ? window.SitePwa : null;
+		var AWAKE = 'ffc-checkin-projection';
+
+		function keepAwake() {
+			if (open && device) {
+				device.keepAwake(AWAKE);
+			}
+		}
+
+		function release() {
+			if (device) {
+				device.keepAwake(AWAKE, false);
+			}
+		}
+
+		function initFullscreen() {
+			var button = stage.querySelector('.ffc-attendance-fullscreen');
+			if (!button || !device || !device.supports('kiosk')) {
+				return;
+			}
+			button.hidden = false;
+			button.addEventListener('click', function () {
+				// Asked for inside the tap, which the browser requires.
+				device.kiosk({
+					onExit: function () {
+						button.hidden = false;
+					}
+				}).then(function (result) {
+					button.hidden = !!(result && result.ok);
+				});
+			});
+		}
 
 		function apply(state) {
 			if (!state) {
@@ -99,6 +141,8 @@
 			}
 			setCount(stage, state);
 			if (!state.open) {
+				open = false;
+				release();
 				qr.textContent = '';
 				var closed = document.createElement('p');
 				closed.className = 'ffc-attendance-stage-closed';
@@ -140,6 +184,8 @@
 			});
 		}, LIST_INTERVAL);
 
+		keepAwake();
+		initFullscreen();
 		schedule(remaining || 1);
 	}
 

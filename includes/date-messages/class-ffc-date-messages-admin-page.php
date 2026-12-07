@@ -14,6 +14,7 @@ use FreeFormCertificate\UserDashboard\UserManager;
 
 use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Integrations\WaitCastPanels;
 use FreeFormCertificate\Migrations\Strategies\BirthDateBackfillMigrationStrategy;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -531,6 +532,7 @@ final class DateMessagesAdminPage {
 
 		$send_time   = DateMessagesCron::send_time();
 		$next_run    = wp_next_scheduled( DateMessagesCron::CRON_HOOK );
+		$panels      = 'send' === $tab && self::can_send() ? WaitCastPanels::panels() : null;
 		$queue_ready = class_exists( \FreeFormCertificate\Integrations\MailQueue::class ) && \FreeFormCertificate\Integrations\MailQueue::is_active();
 		$today       = Runner::today();
 		$dashboard   = 'dashboard' === $tab ? self::dashboard( $rules ) : array();
@@ -833,10 +835,45 @@ final class DateMessagesAdminPage {
 			$this->finish( 'error', $run->get_error_message(), $back );
 		}
 
-		$this->finish(
-			'success',
-			__( 'Sending started. The first batch went out now; the rest continues in the background. Follow it in History.', 'ffcertificate' ),
-			array( 'tab' => 'history' )
+		$message = __( 'Sending started. The first batch went out now; the rest continues in the background. Follow it in History.', 'ffcertificate' );
+		$panels  = self::send_to_panels(
+			$rule,
+			array_map( 'absint', RequestInput::get_post_array( 'panels' ) ),
+			RequestInput::get_post_int( 'panel_minutes' )
+		);
+		if ( null !== $panels ) {
+			$message .= ' ' . $panels['message'];
+		}
+		$this->finish( $panels['type'] ?? 'success', $message, array( 'tab' => 'history' ) );
+	}
+
+	/**
+	 * Put an announcement on WaitCast's panels too, after its e-mail run
+	 * started (#3181). A dated rule, or no panel ticked, sends nothing. A
+	 * refusal does not undo the e-mail: it is reported beside it.
+	 *
+	 * @param Rule            $rule      The rule sent.
+	 * @param array<int, int> $panel_ids The panels ticked.
+	 * @param int             $minutes   Minutes on screen.
+	 * @return array{type: string, message: string}|null What to add to the outcome, or null for nothing.
+	 */
+	public static function send_to_panels( Rule $rule, array $panel_ids, int $minutes ): ?array {
+		$panel_ids = array_values( array_filter( $panel_ids ) );
+		if ( ! $rule->is_announcement() || array() === $panel_ids ) {
+			return null;
+		}
+		$sent = WaitCastPanels::send( $panel_ids, $rule->subject, $rule->body, $minutes );
+		if ( is_wp_error( $sent ) ) {
+			return array(
+				'type'    => 'error',
+				/* translators: %s: why the panels refused the message. */
+				'message' => sprintf( __( 'The panels did not take it: %s', 'ffcertificate' ), $sent->get_error_message() ),
+			);
+		}
+		return array(
+			'type'    => 'success',
+			/* translators: %d: how many panels show the announcement. */
+			'message' => sprintf( _n( 'It also shows on %d panel.', 'It also shows on %d panels.', $sent, 'ffcertificate' ), $sent ),
 		);
 	}
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
+use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Admin\QuizGradingHandler;
+use FreeFormCertificate\Core\AppPush;
 use FreeFormCertificate\Core\SubmissionStatus;
 use FreeFormCertificate\Tests\Support\ActivityLogBuffer;
 use Mockery;
@@ -456,6 +458,46 @@ class QuizGradingHandlerTest extends TestCase {
 		$this->assertCount( 1, $spy->sent );
 		$this->assertStringContainsString( '#token=' . self::TOKEN, $spy->sent[0]['body'] );
 		$this->assertSame( array( 'auth_ABCD1234EFGH', 'token_' . self::TOKEN ), $this->cache_deleted );
+	}
+
+	/**
+	 * Site PWA listens, and the push is expected the given number of times,
+	 * for the account that made the attempt (#3152).
+	 *
+	 * @param int $times How many pushes.
+	 */
+	private function expect_push( int $times ): void {
+		add_action( 'site_pwa_push', '__return_null', 10, 3 );
+		Actions\expectDone( 'site_pwa_push' )
+			->times( $times )
+			->with(
+				array( 30 ),
+				Mockery::on( static fn( $message ): bool => is_array( $message ) && AppPush::CERTIFICATE . '-' . AppPush::EVENT_GRADED === $message['tag'] ),
+				AppPush::CERTIFICATE
+			);
+	}
+
+	public function test_a_grade_tells_the_account_in_the_app(): void {
+		$this->expect_push( 1 );
+		$spy = $this->grader( array( 'user_id' => 30 ) + $this->row() );
+
+		$this->assertSame( 'quiz_graded_not_passed', $spy->grade( 5, array( 'essay' => 0 ) ) );
+	}
+
+	public function test_a_regrade_that_changes_the_outcome_tells_the_account_in_the_app(): void {
+		$this->log_on();
+		$this->expect_push( 1 );
+		$spy = $this->grader( array( 'user_id' => 30 ) + $this->graded_row( SubmissionStatus::PUBLISH, 4 ) );
+
+		$this->assertSame( 'quiz_regraded', $spy->regrade( 5, array( 'essay' => 0 ), 'Answer copied from a classmate.' ) );
+	}
+
+	public function test_a_regrade_on_the_same_outcome_sends_no_push(): void {
+		$this->log_on();
+		$this->expect_push( 0 );
+		$spy = $this->grader( array( 'user_id' => 30 ) + $this->graded_row( SubmissionStatus::PUBLISH, 4 ) );
+
+		$this->assertSame( 'quiz_regraded', $spy->regrade( 5, array( 'essay' => 1 ), 'Wrong rubric applied.' ) );
 	}
 
 	public function test_a_regrade_needs_an_attempt_a_person_graded(): void {

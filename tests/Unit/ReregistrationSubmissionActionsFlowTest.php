@@ -4,10 +4,12 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
+use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
+use FreeFormCertificate\Core\AppPush;
 use FreeFormCertificate\Reregistration\ReregistrationSubmissionActions;
 
 /**
@@ -364,6 +366,68 @@ class ReregistrationSubmissionActionsFlowTest extends TestCase {
 		$this->assertSame( array(), $this->submission_writes() );
 		$this->assertSame( 'submitted', $this->statuses[40] );
 		$this->assertSame( array(), $this->mailed );
+	}
+
+	/**
+	 * Site PWA listens, and the push it would receive is expected once, for
+	 * the member, with the decision as its event (#3152).
+	 *
+	 * @param string $event The event the decision carries.
+	 */
+	private function expect_push( string $event ): void {
+		add_action( 'site_pwa_push', '__return_null', 10, 3 );
+		Actions\expectDone( 'site_pwa_push' )
+			->once()
+			->with(
+				array( 50 ),
+				Mockery::on( static fn( $message ): bool => is_array( $message ) && AppPush::REREGISTRATION_DEADLINE . '-' . $event === $message['tag'] ),
+				AppPush::REREGISTRATION_DEADLINE
+			);
+	}
+
+	public function test_approve_tells_the_member_in_the_app(): void {
+		Functions\when( 'get_userdata' )->justReturn( (object) array( 'user_email' => 'member@example.test', 'display_name' => 'Member' ) );
+		$this->mail_path();
+		$this->expect_push( AppPush::EVENT_APPROVED );
+		$this->single( 'approve' );
+
+		$this->runHandler( 'handle_approve' );
+
+		$this->assertCount( 1, $this->submission_writes(), 'the push follows a decision that was written' );
+	}
+
+	public function test_reject_tells_the_member_in_the_app(): void {
+		Functions\when( 'get_userdata' )->justReturn( (object) array( 'user_email' => 'member@example.test', 'display_name' => 'Member' ) );
+		$this->expect_push( AppPush::EVENT_REJECTED );
+		$this->decide( 'reject', array( '21' ) );
+
+		$this->runHandler( 'handle_review_decision' );
+
+		$this->assertCount( 1, $this->submission_writes(), 'the push follows a decision that was written' );
+	}
+
+	public function test_return_to_draft_tells_the_member_in_the_app(): void {
+		Functions\when( 'get_userdata' )->justReturn( (object) array( 'user_email' => 'member@example.test', 'display_name' => 'Member' ) );
+		$this->expect_push( AppPush::EVENT_RETURNED );
+		$this->decide( 'return_to_draft', array( '21' ) );
+
+		$this->runHandler( 'handle_review_decision' );
+
+		$this->assertCount( 1, $this->submission_writes(), 'the push follows a decision that was written' );
+	}
+
+	public function test_a_row_of_another_campaign_sends_no_push(): void {
+		add_action( 'site_pwa_push', '__return_null', 10, 3 );
+		Actions\expectDone( 'site_pwa_push' )->never();
+		$this->statuses[40] = 'submitted';
+		$_GET               = array(
+			'action'   => 'approve',
+			'sub_id'   => '40',
+			'id'       => '4',
+			'_wpnonce' => 'good',
+		);
+
+		$this->runHandler( 'handle_approve' );
 	}
 
 	/**

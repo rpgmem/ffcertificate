@@ -151,7 +151,7 @@ describe('ffc-admin-pdf.js — loadTemplate (ajax path)', () => {
 	}
 
 	it('POSTs ffc_load_template with template_id and writes the pool HTML', () => {
-		stubPost({ success: true, data: '<h1>Certificado</h1>' });
+		stubPost({ success: true, data: { html: '<h1>Certificado</h1>' } });
 
 		window.FFC.Admin.PDF.loadTemplate(5, 'Modelo 1');
 
@@ -176,7 +176,7 @@ describe('ffc-admin-pdf.js — loadTemplate (ajax path)', () => {
 	// something that could not work. It went with the branch in #1309.
 
 	it('still reports success when the template has no name', () => {
-		stubPost({ success: true, data: '<h1>Cert</h1>' });
+		stubPost({ success: true, data: { html: '<h1>Cert</h1>' } });
 
 		// The name comes from `$(this).find('strong').text()` on the modal row,
 		// so a pool template with an empty title reaches here as ''. The success
@@ -231,17 +231,16 @@ describe('ffc-admin-pdf.js — loadTemplate (ajax path)', () => {
 		expect(document.querySelector('#ffc_bg_color_input').value).toBe('#ffffff');
 	});
 
-	it('leaves the bg field untouched for a legacy bare-string response', () => {
+	it('leaves the bg fields untouched when the payload carries no background', () => {
 		document.body.insertAdjacentHTML(
 			'beforeend',
 			'<input id="ffc_bg_image_input" value="keep-me" />'
 		);
-		stubPost({ success: true, data: '<p>legacy</p>' });
+		stubPost({ success: true, data: { html: '<p>only html</p>' } });
 
-		window.FFC.Admin.PDF.loadTemplate(9, 'Legacy');
+		window.FFC.Admin.PDF.loadTemplate(9, 'Plain');
 
-		expect(document.querySelector('#ffc_pdf_layout').value).toBe('<p>legacy</p>');
-		// A string payload has no bg_image key → the field is not written.
+		expect(document.querySelector('#ffc_pdf_layout').value).toBe('<p>only html</p>');
 		expect(document.querySelector('#ffc_bg_image_input').value).toBe('keep-me');
 	});
 
@@ -715,7 +714,7 @@ describe('ffc-admin-pdf.js — template modal interactions', () => {
 
 	it('asks with the localized confirmation and loads the chosen template by id', async () => {
 		const confirmSpy = answer(true);
-		window.$.post = vi.fn(() => jqAnswer({ success: true, data: '<p>M1</p>' }));
+		window.$.post = vi.fn(() => jqAnswer({ success: true, data: { html: '<p>M1</p>' } }));
 
 		window.$('.ffc-template-option').first().trigger('click');
 		await settle();
@@ -758,7 +757,7 @@ describe('ffc-admin-pdf.js — loadTemplate failures', () => {
 	afterEach(reset);
 
 	it('reports a missing layout field after a successful load', () => {
-		window.$.post = vi.fn(() => jqAnswer({ success: true, data: '<p>x</p>' }));
+		window.$.post = vi.fn(() => jqAnswer({ success: true, data: { html: '<p>x</p>' } }));
 
 		window.FFC.Admin.PDF.loadTemplate(1, 'X');
 

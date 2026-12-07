@@ -1032,6 +1032,9 @@ class AppointmentHandler {
 	 * @param string               $event (created, confirmed, cancelled, waitlisted, promoted).
 	 */
 	public function schedule_email_notifications( array $appointment, array $calendar, string $event ): void {
+		// The app is told whatever the calendar's e-mail switches say (#3152).
+		AppointmentAppPush::notify( array( $appointment ), $event );
+
 		$email_config = json_decode( (string) ( $calendar['email_config'] ?? '' ), true );
 
 		if ( ! is_array( $email_config ) ) {

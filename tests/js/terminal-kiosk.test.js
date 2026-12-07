@@ -3,10 +3,10 @@
  * the site answers with, the pairing the page keeps across a reload, reading
  * presence codes and the operator menu; the event it checks in now or
  * next, from the schedule the site hands it (#2746); reading with the
- * device camera through BarcodeDetector (#2747); keeping the screen on
- * while it has an event (#2775).
+ * device camera (#2747) and keeping the screen on while it has an event
+ * (#2775), both through Site PWA's device library (#3173).
  */
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import { loadScript } from './helpers.js';
 import { memoryIndexedDB } from './memory-indexeddb.js';
@@ -98,7 +98,6 @@ const CONFIG = {
 		pausedLead: 'ticket needs the connection',
 		pausedMenu: 'paused: ticket form offline',
 		wakeUnsupported: 'cannot keep the screen on',
-		wakeRefused: 'screen on refused',
 		check: {
 			secureLabel: 'HTTPS', cameraLabel: 'Camera', wakeLabel: 'Screen', browserLabel: 'Browser', screenLabel: 'Visible',
 			yes: 'yes', no: 'no', cameraOn: 'camera on', cameraOff: 'camera off', cameraInsecure: 'camera needs https',
@@ -289,6 +288,69 @@ function quickKey() {
 	};
 }
 
+/**
+ * Site PWA's device helpers (#3173), as `window.SitePwa` answers them, over
+ * the browser doubles the tests already hand the terminal: a reader over a
+ * `BarcodeDetector` class, and a screen hold over a `wakeLock` that asks
+ * again only when the lock was dropped, as Site PWA's does.
+ */
+function sitePwa({ BarcodeDetector, wakeLock, visible } = {}) {
+	const held = {};
+	let sentinel = null;
+	let pending = false;
+	const holding = () => Object.keys(held).length > 0;
+	function acquire() {
+		if (sentinel && sentinel.released) {
+			sentinel = null;
+		}
+		if (sentinel || pending || !holding() || !wakeLock || (visible && !visible())) {
+			return;
+		}
+		pending = true;
+		Promise.resolve().then(() => wakeLock.request('screen')).then((lock) => {
+			pending = false;
+			if (!holding()) {
+				lock.release();
+				return;
+			}
+			sentinel = lock;
+			if (lock.addEventListener) {
+				lock.addEventListener('release', () => { if (sentinel === lock) { sentinel = null; } });
+			}
+		}, () => { pending = false; });
+	}
+	return {
+		supports: (name) => ('keepAwake' === name ? !!wakeLock : ('qrReader' === name ? !!BarcodeDetector : false)),
+		keepAwake(name, on) {
+			if (false === on) {
+				delete held[name];
+			} else {
+				held[name] = true;
+			}
+			if (holding()) {
+				acquire();
+			} else if (sentinel) {
+				sentinel.release();
+				sentinel = null;
+			}
+			return holding();
+		},
+		isAwake: () => null !== sentinel,
+		qrReader() {
+			if (!BarcodeDetector) {
+				return Promise.resolve({ ok: false, error: 'unsupported' });
+			}
+			const detector = new BarcodeDetector({ formats: ['qr_code'] });
+			return Promise.resolve({
+				ok: true,
+				value: {
+					detect: (source) => Promise.resolve(detector.detect(source)).then((codes) => (codes && codes.length ? { text: codes[0].rawValue, format: 'qr_code' } : null)),
+				},
+			});
+		},
+	};
+}
+
 function env(overrides = {}) {
 	const clock = { now: NOW * 1000 };
 	const timers = [];
@@ -314,6 +376,8 @@ function env(overrides = {}) {
 		setTimeout: (fn, ms) => { timeouts.push([fn, ms]); return timeouts.length; },
 		clearTimeout: () => {},
 		...overrides,
+		// Site PWA's helpers over the browser doubles a test passes (#3173).
+		device: overrides.device || (('BarcodeDetector' in overrides || 'wakeLock' in overrides) ? (() => { const helpers = sitePwa(overrides); return () => helpers; })() : () => null),
 		// GETs carry a unique `_ffc` stamp so no cache can answer them
 		// (#2832); the doubles see the address without it.
 		fetch: (url, options) => (sent.push([String(url), options]), overrides.fetch || (() => Promise.reject(new Error('no network'))))(String(url).replace(/[?&]_ffc=\d+$/, ''), options),
@@ -1616,11 +1680,80 @@ describe('camera', () => {
 		expect(await c.controls.camera.ready).toBe('unsupported');
 		expect(text('camera-note')).toBe('cannot read qr');
 
-		c = paired({ BarcodeDetector: detectorClass(Promise.resolve(['ean_13']), []), mediaDevices: { getUserMedia: () => Promise.reject(new Error('x')) } });
-		expect(await c.controls.camera.ready).toBe('unsupported');
+	});
 
-		c = paired({ BarcodeDetector: detectorClass(Promise.reject(new Error('no')), []), mediaDevices: { getUserMedia: () => Promise.reject(new Error('x')) } });
-		expect(await c.controls.camera.ready).toBe('unsupported');
+	describe('through Site PWA\'s QR reader (#3173)', () => {
+		// A reader as `SitePwa.qrReader()` hands it over: `detect()` answers
+		// `{ text }` or null, whatever reads underneath.
+		function lent(answers, outcomes = [{ ok: true }]) {
+			const read = vi.fn(() => Promise.resolve(answers.length ? answers.shift() : null));
+			const helpers = {
+				supports: (name) => 'qrReader' === name,
+				keepAwake: () => true,
+				isAwake: () => false,
+				qrReader: vi.fn(() => {
+					const outcome = outcomes.length > 1 ? outcomes.shift() : outcomes[0];
+					return Promise.resolve(outcome.ok ? { ok: true, value: { detect: read } } : { ok: false, error: outcome.error });
+				}),
+			};
+			return { helpers, read };
+		}
+
+		it('asks for the reader once, before the camera, and reads a code with it', async () => {
+			const feed = stream();
+			const { helpers, read } = lent([null, null, { text: 'FFP1ABC', format: 'qr_code' }]);
+			const { e, calls, controls } = paired(
+				{ device: () => helpers, mediaDevices: { getUserMedia: () => Promise.resolve(feed) } },
+				{ 'POST readings': [200, { status: 'recorded', message: 'Recorded.', name: 'Maria S.' }] }
+			);
+			expect(await controls.camera.ready).toBe('ok');
+			await settle();
+			expect(helpers.qrReader).toHaveBeenCalledTimes(1);
+			expect(helpers.qrReader).toHaveBeenCalledWith({ formats: ['qr_code'] });
+			expect(node('camera-video').srcObject).toBe(feed);
+
+			Object.defineProperty(node('camera-video'), 'videoWidth', { value: 640, configurable: true });
+			Object.defineProperty(node('camera-video'), 'videoHeight', { value: 480, configurable: true });
+			vi.spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({ setTransform: vi.fn(), drawImage: vi.fn() }));
+			// Nothing in the frame as it came, nor flipped back: no reading.
+			await scanned(e, controls);
+			await settle();
+			expect(calls.filter((c) => c[1] === 'readings')).toHaveLength(0);
+			// The next frame holds the code.
+			await scanned(e, controls);
+			await settle();
+			expect(read.mock.calls[0][0]).toBe(node('camera-video'));
+			expect(calls.filter((c) => c[1] === 'readings')).toHaveLength(1);
+			vi.restoreAllMocks();
+
+			node('camera-stop').click();
+			node('camera-start').click();
+			await settle();
+			expect(helpers.qrReader).toHaveBeenCalledTimes(1);
+		});
+
+		it('says the camera failed, without opening it, when the reader does not come, and asks again on the next tap', async () => {
+			let starts = 0;
+			const { helpers } = lent([], [{ ok: false, error: 'failed' }, { ok: false, error: 'failed' }]);
+			const { controls } = paired({ device: () => helpers, mediaDevices: { getUserMedia: () => { starts += 1; return Promise.resolve(stream()); } } });
+			expect(await controls.camera.ready).toBe('ok');
+			expect(await controls.camera.start()).toBe(false);
+			expect(starts).toBe(0);
+			expect(text('camera-note')).toBe('could not start');
+			expect(node('camera-start').disabled).toBe(false);
+			expect(await controls.camera.start()).toBe(false);
+			expect(helpers.qrReader.mock.calls.length).toBeGreaterThanOrEqual(2);
+			expect(starts).toBe(0);
+		});
+
+		it('is unsupported where Site PWA offers no reader, or is not there', async () => {
+			const none = { supports: () => false, keepAwake: () => false, isAwake: () => false, qrReader: vi.fn() };
+			let c = paired({ device: () => none, mediaDevices: { getUserMedia: () => Promise.resolve(stream()) } });
+			expect(await c.controls.camera.ready).toBe('unsupported');
+			c = paired({ device: () => null, mediaDevices: { getUserMedia: () => Promise.resolve(stream()) } });
+			expect(await c.controls.camera.ready).toBe('unsupported');
+			expect(none.qrReader).not.toHaveBeenCalled();
+		});
 	});
 
 	it('explains the permission prompt, then reads a code from the viewfinder like the reader would', async () => {
@@ -2085,15 +2218,16 @@ describe('screen wake lock', () => {
 		expect(lock.sentinels[0].releases).toBe(1);
 	});
 
-	it('says in the operator menu when the browser cannot or will not keep the screen on', async () => {
+	it('says in the operator menu when the browser cannot keep the screen on, and leaves a refusal to Site PWA', async () => {
 		const unsupported = start({});
 		await settle();
 		expect(note(unsupported.el).hidden).toBe(false);
 		expect(note(unsupported.el).textContent).toBe('cannot keep the screen on');
 
+		// Site PWA asks again on the next return; the terminal says nothing.
 		const refused = start({}, { wakeLock: wakeLock(true) });
 		await settle();
-		expect(note(refused.el).textContent).toBe('screen on refused');
+		expect(note(refused.el).hidden).toBe(true);
 	});
 
 	it('asks nothing of a terminal that is not paired', async () => {

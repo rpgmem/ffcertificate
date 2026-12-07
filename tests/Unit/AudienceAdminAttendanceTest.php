@@ -1222,6 +1222,17 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/By hand<\/dt><dd class="ffc-facts__value">0</', $html );
 		$this->assertStringContainsString( 'Room 3 · 2027-03-01 · 09:00–12:00 · 2 expected', $html, 'The line under the name says where, when and how many.' );
 		$this->assertStringContainsString( 'name="rotation_seconds"', $html, 'The projected QR code takes its rotation when it opens.' );
+		$this->assertStringContainsString( 'Site PWA is not active, so the check-in terminals are paused', $html, 'terminals are active and Site PWA is not (#3173)' );
+	}
+
+	public function test_the_site_pwa_warning_needs_both_a_terminal_and_site_pwa_missing(): void {
+		$html = $this->checkin_tab();
+		$this->assertStringNotContainsString( 'Site PWA is not active', $html, 'no terminal, nothing paused' );
+
+		$this->terminals = array( $this->terminal_row() );
+		\Brain\Monkey\Filters\expectApplied( 'site_pwa_device_api' )->andReturn( 1 );
+		$html = $this->checkin_tab();
+		$this->assertStringNotContainsString( 'Site PWA is not active', $html, 'Site PWA lends its helpers (#3173)' );
 	}
 
 	public function test_without_the_projected_code_the_window_opens_for_terminals_only(): void {

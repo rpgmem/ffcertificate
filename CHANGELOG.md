@@ -7,7 +7,36 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [7.1.3] (2026-12-04)
+## [7.2.0] (2026-12-07)
+
+### Added
+
+#### The installed app, through Site PWA
+
+- **The installed app tells each person what concerns them** (#3152). Through Site PWA's push, beside the e-mail: appointment, event booking and recruitment changes, a post-event form, a certificate or quiz grade, a reregistration decision and announcements; one switch per area on Preferences.
+- **The installed app's icon counts what waits for the person** (#3154). Post-event forms still open, reregistrations they can still submit and certificates to complete join Site PWA's icon count; news, such as a certificate just issued, does not.
+- **A certificate can be verified by scanning it inside the app** (#3156, #3163, #3165). Verify a certificate, under More, reads the QR code through the app's camera dialog (Site PWA's `scan()`), an iPhone included, and opens a code of this site on the verification page inside the app; a phone without a camera is offered Type the code.
+- **The app adds bookings to the phone's calendar, shows a recruitment call on Home and reminds before a form closes** (#3160). Agenda cards ahead carry Add to calendar; the next active call competes for Home's next card; a push goes once to who has not answered a post-event form in its last day.
+- **Inside the app, the device test and the copy buttons reach the phone through Site PWA** (#3175). The device test reads the location through the app, which honours its Location switch and points at it on a refusal, and copying goes through the app; site pages and wp-admin are unchanged.
+- ⚠ **The check-in terminal runs on Site PWA's device library, and its camera reads QR codes on every browser** (#3169, #3173). It reads codes and keeps the screen on through Site PWA, iPad included; without it the terminal is paused, not installable, and retries each minute, offline tablets keep working and the admin is warned.
+- **The projected check-in QR keeps its screen awake and can fill the screen** (#3171, #3173). With Site PWA active, the page holds the screen on while check-in is open and offers Full screen; without it the page works as before.
+
+#### WaitCast integration
+
+- **Personal-calendar appointments give WaitCast service tickets** (#3179, #3183). With WaitCast active, a receipt's QR read at its issuer gives a ticket under the booked name for a confirmed appointment of the day, and finishing the ticket marks the appointment attended; an appointment of an account ties the ticket to it, for its notices.
+- **An announcement can also show on WaitCast's panels** (#3181). With WaitCast active, Send now offers the panels the operator may send to: the subject and the start of the text take their media area for the minutes chosen, with the chime and no personal field.
+- **Icons for WaitCast** (#3177, #3185, #3187, #3189). `Core\Icons` draws `priority`, `arrow-right` and `backspace` for its ticket issuer, `music` and `music-track` for its music, and `clear-sky`, `clear-night`, `partly-cloudy`, `cloudy-night`, `fog`, `drizzle`, `rain`, `storm` and `snow` for the weather beside its panels' clock; an overcast sky stays `cloud`.
+
+### Removed
+
+- Browser fallbacks for answers and browsers the plugin no longer meets are gone: the `XMLHttpRequest` path of a dismissible notice, the bare-string template load and the legacy verification block, with its five unused strings (#3167).
+- ⚠ **The deprecation cycles opened in 7.0.0 are closed** (#3194). Gone: the `ffcertificate_*` hook names (listen on `ffc_*`), the Recruitment routes under `ffcertificate/v1` (use `ffc/v1`), the old names of the classes moved between modules, `DateBlockingService::is_audience_holiday()`, `EmailHandler::resend_link()` / `resend_unsent_links()` and `?tab=modulos`.
+
+### Security
+
+- **Dev toolchain: `glob` forced to 14.0.6 or later under `clean-css-cli`** (#3191). Its latest release still pulls glob 7, which carries a Dependabot alert; nothing that ships changes.
+
+## [7.1.3] (2026-12-04) — `5eb3b6c7`
 
 ### Changed
 

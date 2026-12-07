@@ -363,8 +363,7 @@ class FormEditor {
 				array()
 			);
 			// #865: structured payload so a loaded template carries its stored
-			// background image into the form's Background Image URL field. The JS
-			// load handler tolerates the legacy bare-string shape for safety.
+			// background image into the form's Background Image URL field.
 			wp_send_json_success(
 				array(
 					'html'     => $html,

@@ -34,11 +34,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class RecruitmentLoader {
 
 	/**
-	 * The namespace the module's routes had before 7.0.0 (#2994).
-	 */
-	public const LEGACY_REST_NAMESPACE = 'ffcertificate/v1';
-
-	/**
 	 * Boot the module.
 	 *
 	 * @return void
@@ -54,6 +49,9 @@ final class RecruitmentLoader {
 		add_filter( \FreeFormCertificate\Shortcodes\DashboardShortcode::RECRUITMENT_SECTION_FILTER, array( RecruitmentDashboardSection::class, 'dashboard_html' ), 10, 2 );
 		add_action( 'admin_menu', array( $this, 'register_admin_menu' ), 10 );
 		RecruitmentAccountLinker::register();
+		// The next call on the app's Home (#3160); Site PWA's filter, so
+		// nothing runs without it.
+		RecruitmentAppHome::init();
 		RecruitmentCallMailQueue::register();
 		RecruitmentAdminAssetsManager::register();
 		RecruitmentNoticeEditPage::register();
@@ -89,12 +87,8 @@ final class RecruitmentLoader {
 	 * owns the `register_rest_route(...)` calls for its slice; the union
 	 * across the four is identical to the pre-split route set.
 	 *
-	 * The module lived under `ffcertificate/v1` until 7.0.0 and now lives
-	 * under `ffc/v1`, beside every other route of the plugin (#2994). The
-	 * old namespace answers the same routes until the removal release, so an
-	 * integration calling it keeps working while it moves.
-	 *
-	 * @removal 7.2.0
+	 * The module lives under `ffc/v1`, beside every other route of the
+	 * plugin; the `ffcertificate/v1` alias it kept through 7.1 is gone (#2994).
 	 *
 	 * @return void
 	 */
@@ -104,12 +98,10 @@ final class RecruitmentLoader {
 		$adjutancies     = new RecruitmentAdjutanciesRestController();
 		$candidates      = new RecruitmentCandidatesRestController();
 
-		foreach ( array( RecruitmentNoticesRestController::NAMESPACE, self::LEGACY_REST_NAMESPACE ) as $ns ) {
-			$notices->register_routes( $ns );
-			$classifications->register_routes( $ns );
-			$adjutancies->register_routes( $ns );
-			$candidates->register_routes( $ns );
-		}
+		$notices->register_routes();
+		$classifications->register_routes();
+		$adjutancies->register_routes();
+		$candidates->register_routes();
 	}
 
 	/**

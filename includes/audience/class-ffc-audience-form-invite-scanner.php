@@ -90,7 +90,10 @@ class AudienceFormInviteScanner {
 	 * @return void
 	 */
 	public static function run(): void {
-		self::scan( time() );
+		$now = time();
+		self::scan( $now );
+		// The app's reminder before a form closes (#3160), over the same bookings.
+		AudienceFormReminder::scan( $now );
 	}
 
 	/**

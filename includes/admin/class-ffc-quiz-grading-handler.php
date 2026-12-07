@@ -236,6 +236,7 @@ class QuizGradingHandler {
 
 		if ( $was_passed !== $result['passed'] ) {
 			$this->send_result_email( $sub, $result, $form_config );
+			\FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::CERTIFICATE, (int) ( $sub['user_id'] ?? 0 ), \FreeFormCertificate\Core\AppPush::EVENT_GRADED );
 		}
 
 		return 'quiz_regraded';
@@ -295,6 +296,8 @@ class QuizGradingHandler {
 		);
 
 		$this->send_result_email( $sub, $result, is_array( $form_config ) ? $form_config : array() );
+		// The app hears of the grade whatever the e-mail settings say (#3152).
+		\FreeFormCertificate\Core\AppPush::send( \FreeFormCertificate\Core\AppPush::CERTIFICATE, (int) ( $sub['user_id'] ?? 0 ), \FreeFormCertificate\Core\AppPush::EVENT_GRADED );
 
 		return $result['passed'] ? 'quiz_graded_passed' : 'quiz_graded_not_passed';
 	}

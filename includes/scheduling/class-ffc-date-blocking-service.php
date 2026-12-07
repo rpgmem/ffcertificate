@@ -101,31 +101,4 @@ class DateBlockingService {
 		$repo = new \FreeFormCertificate\Repositories\BlockedDateRepository();
 		return $repo->isDateBlocked( $calendar_id, $date, $time );
 	}
-
-	/**
-	 * Check if a date is a holiday for an audience schedule.
-	 *
-	 * Nothing in the plugin calls this: the audience code asks its own
-	 * repository. It stays for a third party until the removal release, and
-	 * names the repository as a string, resolved at run time, because this
-	 * shared service sits below Audience and must not bind to it (#3029).
-	 *
-	 * @deprecated 7.0.0 Use `Audience\AudienceEnvironmentRepository::is_holiday()`.
-	 * @removal 7.2.0
-	 *
-	 * @param int    $environment_id Environment ID.
-	 * @param string $date Date (Y-m-d).
-	 * @return bool
-	 */
-	public static function is_audience_holiday( int $environment_id, string $date ): bool {
-		$repository = 'FreeFormCertificate\\Audience\\AudienceEnvironmentRepository';
-
-		_deprecated_function( __METHOD__, '7.0.0', 'FreeFormCertificate\\Audience\\AudienceEnvironmentRepository::is_holiday()' );
-
-		if ( ! class_exists( $repository ) ) {
-			return false;
-		}
-
-		return (bool) call_user_func( array( $repository, 'is_holiday' ), $environment_id, $date );
-	}
 }

@@ -550,8 +550,9 @@
 
                     // Closed and holiday (#1859). With the per-space pattern
                     // the day is closed only when no space in view opens on
-                    // it, and a holiday when every one is on holiday; the
-                    // response of an older server falls back to the flat lists.
+                    // it, and a holiday when every one is on holiday; with no
+                    // space in view, or before the first answer, the flat lists
+                    // decide.
                     var dayState = dayAvailability(dateStr, cellDate);
                     var isHoliday = dayState.holiday;
                     var isClosed = dayState.closed;

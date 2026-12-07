@@ -109,7 +109,8 @@ describe('success-card copy button', () => {
 		document.execCommand = function () { return true; };
 		const $btn = installCopyButton('ABC');
 		$btn.trigger('click');
-		// execCommand path is synchronous → feedback label applied.
+		// The copy answers through a promise, even on the execCommand path.
+		await Promise.resolve().then(() => Promise.resolve());
 		expect($btn.text()).toBe('Copied!');
 		vi.advanceTimersByTime(2000);
 		expect($btn.text()).toBe('Copy');

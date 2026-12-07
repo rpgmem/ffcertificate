@@ -611,13 +611,14 @@ class AppointmentEmailHandler {
 	 * The dashboard offered the only one until then. The UID matches the
 	 * dashboard's export (`ffc-apt-<id>`), so a file imported from either
 	 * place updates the same event, and the cancellation's CANCEL removes it.
+	 * Public for the app's "Add to calendar" download (#3160).
 	 *
 	 * @param array<string, mixed> $appointment Appointment.
 	 * @param array<string, mixed> $calendar    Calendar.
 	 * @param string               $method      REQUEST or CANCEL.
 	 * @return string|null Null when the appointment has no date or time.
 	 */
-	private static function appointment_ics( array $appointment, array $calendar, string $method ): ?string {
+	public static function appointment_ics( array $appointment, array $calendar, string $method ): ?string {
 		$date  = (string) ( $appointment['appointment_date'] ?? '' );
 		$start = (string) ( $appointment['start_time'] ?? '' );
 		if ( '' === $date || '' === $start ) {

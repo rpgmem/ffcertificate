@@ -259,71 +259,20 @@
     }
     
     /**
-     * Display verification result
-     * 
-     * ✅ v2.9.8: Use HTML from backend directly (beautiful layout)
-     * ✅ v2.9.10: Add pdf_data to download button
+     * Display verification result: the backend always sends the rendered
+     * `html`, and `pdf_data` travels on the download button.
      */
     function displayVerificationResult(data, $container) {
-        // ✅ Priority: Use HTML from backend (v2.9.7+ beautiful layout)
-        if (data.html) {
-            $container.html(data.html);
-            
-            // ✅ v2.9.10: Add pdf_data to download button
-            if (data.pdf_data) {
-                var $downloadBtn = $container.find('.ffc-download-btn, .ffc-download-pdf-btn');
-                if ($downloadBtn.length) {
-                    $downloadBtn.attr('data-pdf-data', JSON.stringify(data.pdf_data));
-                    // console.log('[FFC] PDF data added to button');
-                }
+        $container.html(data.html || '');
+
+        if (data.pdf_data) {
+            var $downloadBtn = $container.find('.ffc-download-btn, .ffc-download-pdf-btn');
+            if ($downloadBtn.length) {
+                $downloadBtn.attr('data-pdf-data', JSON.stringify(data.pdf_data));
             }
-            
-            return;
         }
-        
-        // Fallback: Legacy format
-        var html = '<div class="ffc-verification-success">';
-        html += '<h3>' + (ffcAjax.strings.certificateValid || 'Document Valid!') + '</h3>';
-        
-        if (data.html_preview) {
-            html += '<div class="ffc-certificate-preview">' + data.html_preview + '</div>';
-        }
-        
-        if (data.form_title) {
-            html += '<p><strong>' + (ffcAjax.strings.formTitle || 'Form') + ':</strong> ' + data.form_title + '</p>';
-        }
-        
-        if (data.auth_code) {
-            html += '<p><strong>' + (ffcAjax.strings.authCode || 'Auth Code') + ':</strong> ' + data.auth_code + '</p>';
-        }
-        
-        if (data.submission_date) {
-            html += '<p><strong>' + (ffcAjax.strings.issueDate || 'Issue Date') + ':</strong> ' + data.submission_date + '</p>';
-        }
-        
-        if (data.template || data.pdf_data) {
-            var pdfDataToUse = data.pdf_data || {
-                template: data.template,
-                form_title: data.form_title,
-                submission: data.submission,
-                bg_image: data.bg_image
-            };
-            
-            // `ffc-download-pdf-btn` is the hook the click handler reads (#1880).
-            html += FFC.buttonHtml({
-                label: ffcAjax.strings.downloadPDF || 'Download PDF',
-                category: 'primary',
-                icon: 'download',
-                className: 'ffc-download-pdf-btn',
-                attrs: { 'data-pdf-data': JSON.stringify(pdfDataToUse) }
-            });
-        }
-        
-        html += '</div>';
-        
-        $container.html(html);
     }
-    
+
     /**
      * Show verification error — uses the same .ffc-certificate-preview
      * card structure as the success path so the visual identity stays
@@ -506,8 +455,8 @@
 
     /**
      * Copy-to-clipboard handler for the success card (auth code + magic
-     * link). Falls back to the legacy document.execCommand path on
-     * browsers without async clipboard (older mobile Safari).
+     * link), through FFC.copyText(), which goes through the app inside it
+     * and falls back to a selection where the async clipboard is missing.
      */
     $(document).on('click', '.ffc-copy-btn', function () {
         var $btn = $(this);
@@ -530,28 +479,8 @@
             }, 2000);
         };
 
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-            navigator.clipboard.writeText(text).then(function () {
-                showFeedback(true);
-            }, function () {
-                showFeedback(legacyClipboardCopy(text));
-            });
-            return;
-        }
-        showFeedback(legacyClipboardCopy(text));
+        FFC.copyText(text).then(showFeedback);
     });
-
-    function legacyClipboardCopy(text) {
-        try {
-            var $ta = $('<textarea>').css({ position: 'fixed', top: '-1000px', opacity: 0 }).val(text).appendTo('body');
-            $ta[0].select();
-            var ok = document.execCommand && document.execCommand('copy');
-            $ta.remove();
-            return !!ok;
-        } catch (e) {
-            return false;
-        }
-    }
 
     /**
      * Handle form submission
