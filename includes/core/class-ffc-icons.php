@@ -217,6 +217,18 @@ final class Icons {
 		'music'          => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
 		// One track in a list of music (WaitCast's content screen): a note with sound waves.
 		'music-track'    => '<path d="M10 17V4l7 2"/><circle cx="7" cy="17" r="3"/><path d="M17 12.5a3 3 0 0 1 0 4M19.5 10a6.5 6.5 0 0 1 0 9"/>',
+		// The weather WaitCast's panels show beside the clock (#3189): a clear sky by
+		// day and by night, a sky partly covered, then `cloud` for an overcast one
+		// and a smaller cloud over what falls from it.
+		'clear-sky'      => '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+		'clear-night'    => '<path d="M18 14.5A7 7 0 1 1 9.5 6a5.5 5.5 0 0 0 8.5 8.5z"/><path d="M18 3v3M16.5 4.5h3"/>',
+		'partly-cloudy'  => '<path d="M9 2v1.5M2 9h1.5M4 4l1 1M14 4l-1 1"/><path d="M5.6 12.6A4 4 0 0 1 12.9 7.6"/><path d="M10 21a4 4 0 0 1-.4-7.98A5 5 0 0 1 19 12.5a4.25 4.25 0 0 1-.5 8.5z"/>',
+		'cloudy-night'   => '<path d="M13 7.5A5 5 0 0 1 6 2.5a5.5 5.5 0 0 0 .1 10.5"/><path d="M10 21a4 4 0 0 1-.4-7.98A5 5 0 0 1 19 12.5a4.25 4.25 0 0 1-.5 8.5z"/>',
+		'fog'            => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M4 18h16M7 21.5h10"/>',
+		'drizzle'        => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M8 17.5v1M12 19.5v1M16 17.5v1"/>',
+		'rain'           => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M8.5 17l-1.5 4M12.5 17l-1.5 4M16.5 17l-1.5 4"/>',
+		'storm'          => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M13 15l-3 4h4l-3 4"/>',
+		'snow'           => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M8 18h.01M12 18h.01M16 18h.01M10 21.5h.01M14 21.5h.01"/>',
 	);
 
 	/**
