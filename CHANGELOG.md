@@ -27,6 +27,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - Browser fallbacks for answers and browsers the plugin no longer meets are gone: the `XMLHttpRequest` path of a dismissible notice, the bare-string template load and the legacy verification block, with its five unused strings (#3167).
 
+### Security
+
+- **Dev toolchain: `glob` forced to 14.0.6 or later under `clean-css-cli`** (#3191). Its latest release still pulls glob 7, which carries a Dependabot alert; nothing that ships changes.
+
 ## [7.1.3] (2026-12-04) — `5eb3b6c7`
 
 ### Changed
