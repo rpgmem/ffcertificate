@@ -8,6 +8,7 @@ use Brain\Monkey\Actions;
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Core\AppDevice;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,6 +18,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Core\AppDevice
  */
 class AppDeviceTest extends TestCase {
+
+	use MockeryPHPUnitIntegration;
 
 	protected function setUp(): void {
 		parent::setUp();
