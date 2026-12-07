@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.1.3 =
-As telas do admin deixam de gravar no banco quando não há nada a migrar, e a migração de datas do Recrutamento termina em tabelas antigas em vez de consultar o schema a cada requisição.
+= 7.2.0 =
+⚠ O terminal de check-in agora exige o plugin Site PWA: sem ele o terminal fica pausado até o Site PWA ser ativado. O aplicativo ganha avisos por push, contador no ícone, leitura de certificados e atalho para a agenda, e o WaitCast passa a gerar senhas a partir dos agendamentos.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
