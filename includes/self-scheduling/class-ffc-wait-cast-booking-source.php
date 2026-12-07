@@ -12,7 +12,7 @@
  * its sources. The contract is WaitCast's `docs/bookings.md`.
  *
  * @package FreeFormCertificate\SelfScheduling
- * @since   7.1.0
+ * @since   7.2.0
  */
 
 declare(strict_types=1);
