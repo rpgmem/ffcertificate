@@ -37,15 +37,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class EmailHandler {
 
-	/**
-	 * The class the deprecated resend methods forward to (#3029).
-	 *
-	 * Named as a string, resolved at run time: this adapter sits below
-	 * Submissions and must not bind to it, and the forwarders leave at their
-	 * removal release.
-	 */
-	private const RESENDER = 'FreeFormCertificate\\Submissions\\SubmissionLinkResender';
-
 	use \FreeFormCertificate\Core\EmailHelperTrait;
 
 	/**
@@ -157,40 +148,6 @@ class EmailHandler {
 		}
 
 		return $sent;
-	}
-
-	/**
-	 * Sends a submission's certificate link e-mail again (#1945).
-	 *
-	 * @deprecated 7.0.0 Use `Submissions\SubmissionLinkResender::resend()`.
-	 * @removal 7.2.0
-	 *
-	 * @param int $submission_id Submission ID.
-	 * @return true|\WP_Error True when handed to the mailer, otherwise the reason.
-	 */
-	public function resend_link( int $submission_id ) {
-		_deprecated_function( __METHOD__, '7.0.0', 'FreeFormCertificate\\Submissions\\SubmissionLinkResender::resend()' );
-
-		$resender = self::RESENDER;
-
-		return ( new $resender( $this ) )->resend( $submission_id );
-	}
-
-	/**
-	 * Sends the link e-mail to each submission that has not received one yet (#1945).
-	 *
-	 * @deprecated 7.0.0 Use `Submissions\SubmissionLinkResender::resend_unsent()`.
-	 * @removal 7.2.0
-	 *
-	 * @param array<int, int> $ids Submission IDs.
-	 * @return array{sent: int, already_sent: int, skipped: int, failed: int}
-	 */
-	public function resend_unsent_links( array $ids ): array {
-		_deprecated_function( __METHOD__, '7.0.0', 'FreeFormCertificate\\Submissions\\SubmissionLinkResender::resend_unsent()' );
-
-		$resender = self::RESENDER;
-
-		return ( new $resender( $this ) )->resend_unsent( $ids );
 	}
 
 	/**
