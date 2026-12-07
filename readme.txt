@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 7.1.3
+Stable tag: 7.2.0
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.1.3 =
-Admin screens stop writing to the database when there is nothing to migrate, and Recruitment's timestamp migration completes on older tables instead of running schema queries on every request.
+= 7.2.0 =
+⚠ The check-in terminal now needs the Site PWA plugin: without it the terminal pauses until Site PWA is active. The installed app gains push notices, an icon count, certificate scanning and calendar links, and WaitCast can turn appointments into service tickets.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one
