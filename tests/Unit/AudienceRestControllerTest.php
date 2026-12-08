@@ -3219,6 +3219,18 @@ class AudienceRestControllerTest extends TestCase {
 		$this->assertSame( 201, $result->get_status() );
 	}
 
+	public function test_a_manager_may_book_any_existing_audience(): void {
+		$this->given_an_open_space();
+		// The Audience Calendars Manager: no bypass, the right to manage audiences (#3199).
+		$this->caps         = array( 'ffc_manage_audiences' );
+		$this->audiences[2] = (object) array( 'id' => 2, 'name' => 'Other', 'color' => '#000000', 'parent_id' => null, 'status' => 'active' );
+
+		$result = ( new AudienceRestController() )->create_booking( $this->booking_request( array( 'audience_ids' => array( 2 ) ) ) );
+
+		$this->assertSame( 201, $result->get_status() );
+		$this->assertCount( 1, $this->written( 'insert', 'wp_ffc_audience_bookings' ) );
+	}
+
 	public function test_a_range_longer_than_thirty_days_is_refused_with_the_limit(): void {
 		$this->given_an_open_space();
 
