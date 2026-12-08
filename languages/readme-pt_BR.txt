@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.2.0 =
-⚠ O terminal de check-in agora exige o plugin Site PWA: sem ele o terminal fica pausado até o Site PWA ser ativado. O aplicativo ganha avisos por push, contador no ícone, leitura de certificados e atalho para a agenda, e o WaitCast passa a gerar senhas a partir dos agendamentos.
+= 7.2.1 =
+O Gestor das Agendas de Público agora vê e agenda todos os públicos, como o papel promete.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
