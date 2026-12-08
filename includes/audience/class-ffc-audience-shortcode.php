@@ -946,14 +946,15 @@ class AudienceShortcode {
 	}
 
 	/**
-	 * Get audiences the user belongs to or all audiences for admins
+	 * The audiences the user may book: every active one for whoever may book
+	 * any audience, otherwise the ones they belong to and their parents (#3199).
 	 *
 	 * @param int $user_id User ID.
 	 * @return array<int, array<string, mixed>>
 	 */
 	private static function get_user_audiences( int $user_id ): array {
-		// Admin can book any audience.
-		if ( user_can( $user_id, 'manage_options' ) ) {
+		// The rule the booking route enforces, so the dialog offers what it accepts.
+		if ( AudienceBookingRules::can_book_any_audience( $user_id ) ) {
 			$audiences = AudienceReader::get_hierarchical( 'active' );
 		} else {
 			// Regular users can only book for audiences they belong to.

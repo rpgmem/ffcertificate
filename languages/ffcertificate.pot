@@ -29719,10 +29719,10 @@ msgstr ""
 msgid "A booking is cancelled once. A second request for the same booking, from another tab or another person, answers that it is already cancelled and sends no e-mail. A booking and its participants are saved together: if one of them cannot be written, nothing is saved and the person sees an error."
 msgstr ""
 
-msgid "A booking names only audiences the caller belongs to, unless the caller holds manage_options or ffc_bypass_audiences; an individual booking needs ffc_manage_audiences."
+msgid "A booking names only audiences the caller belongs to, unless the caller holds manage_options, ffc_bypass_audiences or ffc_manage_audiences, who may also book individual users."
 msgstr ""
 
-msgid "A booking reaches its audiences' members: the e-mail, the dashboard, the check-in and the post-event form. So the server checks who it names. A member books only for the audiences they belong to, or for one of those audiences' parents, which is what the dialog offers. Booking for individual users takes ffc_manage_audiences, and only those who hold it see the choice. A WordPress administrator or a holder of ffc_bypass_audiences may book any audience. Every audience and user named must exist."
+msgid "A booking reaches its audiences' members: the e-mail, the dashboard, the check-in and the post-event form. So the server checks who it names. A WordPress administrator, a holder of ffc_bypass_audiences and a holder of ffc_manage_audiences (the Audience Calendars Manager and Administrator) may book any active audience and individual users, and the dialog offers them all. Anyone else books only for the audiences they belong to, or for one of those audiences' parents, which is what the dialog offers them. Every audience and user named must exist."
 msgstr ""
 
 msgid "A calendar read can cover at most %d days."

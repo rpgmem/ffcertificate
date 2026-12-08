@@ -743,6 +743,31 @@ class AudienceShortcodeTest extends TestCase {
 		$this->assertSame(array(), $this->readsOf( self::AUDIENCES, 'SELECT * FROM %i WHERE status = %s ORDER BY' ));
 	}
 
+	public function test_render_logged_in_manager_is_offered_every_active_audience(): void {
+		$localized = array();
+		$this->stubLoggedInCalendarEnvironment($localized);
+		// The Audience Calendars Manager: the right to manage audiences, no bypass (#3199).
+		Functions\when( 'user_can' )->alias( static fn( $user, $cap ) => 'ffc_manage_audiences' === $cap );
+		$this->bypass = false;
+
+		$this->schedule( 2, 'B', 'public' );
+		$this->row( self::PERMISSIONS, array( 'id' => '1', 'schedule_id' => '2', 'user_id' => '7', 'can_book' => '1', 'can_override_conflicts' => '0' ) );
+
+		// User 7 belongs to no audience at all.
+		$this->audience( 4, 'School', '#111111', null );
+		$this->audience( 9, 'Class A', '#000000', 4 );
+		$this->audience( 5, 'Retired', '#999999', null, 'inactive' );
+		$this->members = array( 9 => array( 70, 71 ) );
+
+		$config = $this->configOf( AudienceShortcode::render( array( 'schedule_id' => 2 ) ) );
+
+		$this->assertTrue( $config['canBook'] );
+		$this->assertCount( 1, $config['audiences'], 'Every active root is offered, the inactive one is not.' );
+		$this->assertSame( 'School', $config['audiences'][0]['name'] );
+		$this->assertSame( 'Class A', $config['audiences'][0]['children'][0]['name'] );
+		$this->assertSame( array(), $this->readsOf( self::AUDIENCES, 'SELECT a.* FROM %i a' ), 'Their own memberships are not what decides.' );
+	}
+
 	public function test_render_logged_in_member_without_booking_rights_cannot_book(): void {
 		$localized = array();
 		$this->stubLoggedInCalendarEnvironment($localized);

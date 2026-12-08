@@ -780,11 +780,11 @@ final class AudienceBookingService {
 	 * The calendar only offers a booker their own audiences, but the route
 	 * took any ids, so a caller who could book anywhere could reach every
 	 * member of any audience: the e-mail, the dashboard, the check-in and the
-	 * post-event invite. A WordPress administrator or a holder of the
-	 * audience bypass may book any audience; everyone else books the
-	 * audiences they belong to, or one of those audiences' ancestors, as the
-	 * calendar offers them. An individual booking names people directly, so
-	 * it takes the right to manage audiences. Every id must exist.
+	 * post-event invite. Whoever may book any audience
+	 * ({@see AudienceBookingRules::can_book_any_audience()}: the bypass or the
+	 * right to manage audiences) books any of them, and people by name;
+	 * everyone else books the audiences they belong to, or one of those
+	 * audiences' ancestors, as the calendar offers them. Every id must exist.
 	 *
 	 * @param string     $booking_type `audience` or `individual`.
 	 * @param array<int> $audience_ids Requested audiences.
@@ -799,7 +799,7 @@ final class AudienceBookingService {
 			return AudienceBookingOutcome::refusal( 400, sprintf( __( 'A booking can name at most %d people or audiences.', 'ffcertificate' ), self::MAX_PARTICIPANT_IDS ), 'too_many_participants' );
 		}
 
-		$privileged = AudienceScheduleRepository::user_has_bypass_capability();
+		$privileged = AudienceBookingRules::can_book_any_audience();
 
 		if ( 'individual' === $booking_type && ! AudienceBookingRules::can_book_individuals() ) {
 			return AudienceBookingOutcome::refusal( 403, __( 'You do not have permission to book for individual users.', 'ffcertificate' ) );
