@@ -113,16 +113,36 @@ final class AudienceBookingRules {
 	/**
 	 * Whether the current user may book for people named one by one (#2243).
 	 *
-	 * An individual booking reaches whoever it names, so it takes the right
-	 * to manage audiences, the audience bypass or WordPress administration.
+	 * An individual booking reaches whoever it names, so it takes the same
+	 * right as booking any audience: {@see self::can_book_any_audience()}.
 	 * The booking route enforces it and the calendar offers the choice only
 	 * to those who hold it.
 	 *
 	 * @return bool
 	 */
 	public static function can_book_individuals(): bool {
-		return AudienceScheduleRepository::user_has_bypass_capability()
-			|| \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' );
+		return self::can_book_any_audience();
+	}
+
+	/**
+	 * Whether a user may book for any audience, not only their own (#3199).
+	 *
+	 * The audience bypass (WordPress administration or `ffc_bypass_audiences`)
+	 * or the right to manage audiences: the Audience Calendars Manager and
+	 * Administrator. Everyone else books the audiences they belong to and
+	 * those audiences' parents. The calendar's dialog and the booking route
+	 * both read this, so what is offered is what is accepted.
+	 *
+	 * @param int|null $user_id User ID (null for the current user).
+	 * @return bool
+	 */
+	public static function can_book_any_audience( ?int $user_id = null ): bool {
+		if ( null === $user_id ) {
+			return AudienceScheduleRepository::user_has_bypass_capability()
+				|| current_user_can( 'ffc_manage_audiences' );
+		}
+		return AudienceScheduleRepository::user_has_bypass_capability( $user_id )
+			|| user_can( $user_id, 'ffc_manage_audiences' );
 	}
 
 	/**

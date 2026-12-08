@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Audience Calendars Manager sees and books every audience** (#3199). The booking dialog offered the whole tree to WordPress administrators only, while the server also accepted the bypass; one rule now serves both, the bypass or `ffc_manage_audiences`. Operators and viewers still book only their own audiences.
+
 ## [7.2.0] (2026-12-07) — `98fa2375`
 
 ### Added
