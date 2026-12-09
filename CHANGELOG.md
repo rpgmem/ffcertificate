@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **A WaitCast issuer can book a personal calendar** (#3204). The Personal Calendars source offers WaitCast's booking calls: an active public calendar, its free days and times, and a booking through the booking form's own path, so rules, approval, e-mails and receipt hold; the issuer shows the receipt's QR.
+
 ## [7.2.1] (2026-12-08) — `8f01727f`
 
 ### Fixed

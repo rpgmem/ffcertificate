@@ -29,6 +29,9 @@ class WaitCastBookingSourceTest extends TestCase {
 	/** @var Mockery\MockInterface */
 	private $calendars;
 
+	/** @var Mockery\MockInterface */
+	private $handler;
+
 	private WaitCastBookingSource $source;
 
 	protected function setUp(): void {
@@ -43,7 +46,8 @@ class WaitCastBookingSourceTest extends TestCase {
 
 		$this->appointments = Mockery::mock( 'FreeFormCertificate\Repositories\AppointmentRepository' );
 		$this->calendars    = Mockery::mock( 'FreeFormCertificate\Repositories\CalendarRepository' );
-		$this->source       = new WaitCastBookingSource( $this->appointments, $this->calendars );
+		$this->handler      = Mockery::mock( 'FreeFormCertificate\SelfScheduling\AppointmentHandler' );
+		$this->source       = new WaitCastBookingSource( $this->appointments, $this->calendars, $this->handler );
 	}
 
 	protected function tearDown(): void {
@@ -94,6 +98,9 @@ class WaitCastBookingSourceTest extends TestCase {
 		$this->assertSame( array( $this->source, 'calendars' ), $source['calendars'] );
 		$this->assertSame( array( $this->source, 'resolve' ), $source['resolve'] );
 		$this->assertSame( array( $this->source, 'attended' ), $source['attended'] );
+		foreach ( array( 'terms', 'days', 'slots', 'book' ) as $call ) {
+			$this->assertSame( array( $this->source, $call ), $source[ $call ], $call . ' is offered, so WaitCast books through this source' );
+		}
 	}
 
 	public function test_calendars_are_the_active_ones_by_id_and_title(): void {
@@ -192,5 +199,182 @@ class WaitCastBookingSourceTest extends TestCase {
 		foreach ( array( '', '0', '012', '12a', '-1' ) as $ref ) {
 			$this->source->attended( $ref );
 		}
+	}
+
+	/**
+	 * A calendar row an issuer may book, with changes.
+	 *
+	 * @param array<string, mixed> $changes Column => value.
+	 * @return array<string, mixed>
+	 */
+	private static function calendar( array $changes = array() ): array {
+		return $changes + array(
+			'id'                    => '7',
+			'status'                => 'active',
+			'visibility'            => 'public',
+			'scheduling_visibility' => 'public',
+			'requires_approval'     => '0',
+			'slot_duration'         => '30',
+		);
+	}
+
+	public function test_terms_offer_the_consent_and_say_whether_approval_is_needed(): void {
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn( self::calendar(), self::calendar( array( 'requires_approval' => '1' ) ) );
+
+		$terms = $this->source->terms( '7' );
+		$this->assertIsArray( $terms );
+		$this->assertStringContainsString( 'Privacy Policy', $terms['consent'] );
+		$this->assertStringNotContainsString( '<', $terms['consent'], 'the consent is plain text' );
+		$this->assertFalse( $terms['approval'] );
+		$this->assertTrue( $this->source->terms( '7' )['approval'] );
+	}
+
+	public function test_a_calendar_an_issuer_cannot_book_has_no_terms(): void {
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn(
+			null,
+			self::calendar( array( 'status' => 'inactive' ) ),
+			self::calendar( array( 'visibility' => 'private' ) ),
+			self::calendar( array( 'scheduling_visibility' => 'private' ) )
+		);
+		for ( $i = 0; $i < 4; $i++ ) {
+			$this->assertNull( $this->source->terms( '7' ), 'case ' . $i );
+		}
+		foreach ( array( '', '0', '07', 'x', '7 ' ) as $id ) {
+			$this->assertNull( $this->source->terms( $id ), 'a malformed id is never looked up: ' . $id );
+		}
+	}
+
+	public function test_days_are_the_free_panels_days_with_a_place(): void {
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn( self::calendar() );
+		$this->handler->shouldReceive( 'month_panel' )->once()->with( Mockery::type( 'array' ), 7, '2030-01-01', '2030-01-31' )->andReturn(
+			array(
+				'days' => array(
+					'2030-01-02' => array( 'free' => 3, 'slots' => 2 ),
+					'2030-01-03' => array( 'free' => 0, 'slots' => 0 ),
+				),
+				'mine' => array(),
+			)
+		);
+		$this->assertSame( array( '2030-01-02' => 3 ), $this->source->days( '7', '2030-01-01', '2030-01-31' ) );
+		$this->assertSame( array(), $this->source->days( '7', '2030-02-31', '2030-03-01' ), 'not a real day' );
+		$this->assertSame( array(), $this->source->days( '7', '2030-03-02', '2030-03-01' ), 'a range backwards' );
+	}
+
+	public function test_slots_keep_the_free_times_with_their_end(): void {
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn( self::calendar() );
+		$this->handler->shouldReceive( 'get_available_slots' )->once()->with( 7, '2030-01-02', null )->andReturn(
+			array(
+				array( 'time' => '09:00:00', 'available' => 2 ),
+				array( 'time' => '09:30:00', 'available' => 0, 'waitlist_available' => true ),
+				array( 'time' => '10:00:00', 'end' => '11:15:00', 'available' => 1 ),
+				array( 'time' => '23:50:00', 'available' => 1 ),
+			)
+		);
+		$this->assertSame(
+			array(
+				array( 'id' => '09:00', 'start' => '09:00', 'end' => '09:30', 'free' => 2 ),
+				array( 'id' => '10:00', 'start' => '10:00', 'end' => '11:15', 'free' => 1 ),
+			),
+			$this->source->slots( '7', '2030-01-02' ),
+			'a waitlist-only time and one ending after midnight are left out'
+		);
+	}
+
+	public function test_slots_of_a_calendar_with_sessions_name_the_session(): void {
+		$sessions = json_encode(
+			array(
+				array( 'id' => 1, 'name' => 'Morning' ),
+				array( 'id' => 2, 'name' => 'Room B' ),
+				array( 'id' => 3, 'name' => 'Old', 'deleted' => true ),
+			)
+		);
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn( self::calendar( array( 'sessions' => $sessions ) ) );
+		$this->handler->shouldReceive( 'get_available_slots' )->with( 7, '2030-01-02', 1 )->andReturn( array( array( 'time' => '09:00:00', 'available' => 1 ) ) );
+		$this->handler->shouldReceive( 'get_available_slots' )->with( 7, '2030-01-02', 2 )->andReturn( new \WP_Error( 'x', 'y' ) );
+		$this->assertSame(
+			array( array( 'id' => '09:00.1', 'start' => '09:00', 'end' => '09:30', 'free' => 1, 'label' => 'Morning' ) ),
+			$this->source->slots( '7', '2030-01-02' )
+		);
+	}
+
+	/**
+	 * The handler's arguments for the last booking.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $booked = array();
+
+	/**
+	 * Expect one booking through the handler, answering with $result.
+	 *
+	 * @param mixed $result What process_appointment() answers.
+	 */
+	private function expectBooking( $result ): void {
+		Functions\when( 'sanitize_text_field' )->alias( 'trim' );
+		Functions\when( 'sanitize_email' )->alias( 'trim' );
+		Functions\when( 'wp_unslash' )->returnArg();
+		$this->handler->shouldReceive( 'process_appointment' )->once()->andReturnUsing(
+			function ( array $data ) use ( $result ) {
+				$this->booked = $data;
+				return $result;
+			}
+		);
+	}
+
+	public function test_a_booking_goes_through_the_booking_form_path_and_answers_the_receipt(): void {
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn( self::calendar() );
+		$this->expectBooking(
+			array(
+				'appointment_id'     => 41,
+				'confirmation_token' => self::TOKEN,
+				'requires_approval'  => false,
+				'waitlisted'         => false,
+				'receipt_url'        => 'https://example.org/valid/#token=' . self::TOKEN,
+			)
+		);
+		$answer = $this->source->book(
+			'7',
+			'2030-01-02',
+			'09:00.2',
+			array( 'name' => 'Maria Silva', 'email' => 'Maria@Example.org', 'document' => '123.456.789-09', 'consent' => true )
+		);
+		$this->assertSame( array( 'ref' => '41', 'status' => 'confirmed', 'code' => 'https://example.org/valid/#token=' . self::TOKEN ), $answer );
+		$this->assertSame( 7, $this->booked['calendar_id'] );
+		$this->assertSame( '2030-01-02', $this->booked['appointment_date'] );
+		$this->assertSame( '09:00', $this->booked['start_time'] );
+		$this->assertSame( 2, $this->booked['session_id'] );
+		$this->assertSame( '12345678909', $this->booked['cpf_rf'], 'the document reaches the handler as digits' );
+		$this->assertSame( 1, $this->booked['consent_given'] );
+		$this->assertArrayNotHasKey( 'user_id', $this->booked, 'an issuer books for nobody signed in' );
+	}
+
+	public function test_a_booking_waiting_for_approval_says_so(): void {
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn( self::calendar() );
+		$this->expectBooking( array( 'appointment_id' => 5, 'confirmation_token' => 'tok', 'requires_approval' => true, 'waitlisted' => false, 'receipt_url' => '' ) );
+		$this->assertSame( array( 'ref' => '5', 'status' => 'pending', 'code' => 'tok' ), $this->source->book( '7', '2030-01-02', '09:00', array( 'consent' => true ) ) );
+		$this->assertSame( 0, $this->booked['session_id'] );
+	}
+
+	public function test_a_booking_on_the_waitlist_says_so(): void {
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn( self::calendar() );
+		$this->expectBooking( array( 'appointment_id' => 6, 'requires_approval' => true, 'waitlisted' => true, 'receipt_url' => 'u' ) );
+		$this->assertSame( 'waitlist', $this->source->book( '7', '2030-01-02', '09:00', array( 'consent' => true ) )['status'] );
+	}
+
+	public function test_the_handlers_refusal_is_answered_as_it_is(): void {
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn( self::calendar() );
+		$refusal = new \WP_Error( 'invalid_cpf_rf', 'CPF/RF must be 7 digits (RF) or 11 digits (CPF).' );
+		$this->expectBooking( $refusal );
+		$this->assertSame( $refusal, $this->source->book( '7', '2030-01-02', '09:00', array( 'consent' => true, 'document' => '1' ) ) );
+	}
+
+	public function test_a_booking_is_refused_before_the_handler_without_consent_or_with_a_bad_slot(): void {
+		$this->calendars->shouldReceive( 'findById' )->with( 7 )->andReturn( self::calendar() );
+		$this->handler->shouldReceive( 'process_appointment' )->never();
+		$this->assertSame( 'consent_required', $this->source->book( '7', '2030-01-02', '09:00', array( 'consent' => 'yes' ) )->get_error_code() );
+		foreach ( array( '9:00', '24:00', '09:00.', '09:00.0', '09:00.x', '' ) as $slot ) {
+			$this->assertSame( 'ffc_booking_unavailable', $this->source->book( '7', '2030-01-02', $slot, array( 'consent' => true ) )->get_error_code(), $slot );
+		}
+		$this->assertSame( 'ffc_booking_unavailable', $this->source->book( '7', '2030-13-01', '09:00', array( 'consent' => true ) )->get_error_code() );
 	}
 }

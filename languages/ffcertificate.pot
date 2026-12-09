@@ -39014,3 +39014,15 @@ msgid "It also shows on %d panel."
 msgid_plural "It also shows on %d panels."
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This time cannot be booked here."
+msgstr ""
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "User consented to data collection for appointment booking at a WaitCast issuer."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-self-scheduling.php
+msgid "A WaitCast issuer set to take bookings can also book a future day of a calendar linked to one of its services. It offers only an active calendar that everyone may see and book without signing in, and only times with a free place. The person types a name, an e-mail and the CPF or RF and agrees to the same terms as on the booking form; the booking takes the form's path, so the calendar's rules, approval, e-mails and receipt are the same, and the issuer shows the receipt's QR."
+msgstr ""

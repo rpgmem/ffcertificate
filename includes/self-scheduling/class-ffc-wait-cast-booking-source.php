@@ -7,6 +7,11 @@
  * ticket under the booked name, and finishing that ticket at a desk marks the
  * appointment attended (#3179).
  *
+ * The same source lets a person book a future day at a WaitCast issuer
+ * (rpgmem/waitcast#305, #3204): `terms`, `days`, `slots` and `book` go
+ * through the booking form's own path, {@see AppointmentHandler}, so every
+ * rule of the calendar holds there as it does on the site.
+ *
  * WaitCast is optional and this plugin never requires it: the source joins
  * WaitCast's own action, which fires only when WaitCast is active and asks for
  * its sources. The contract is WaitCast's `docs/bookings.md`.
@@ -21,6 +26,7 @@ namespace FreeFormCertificate\SelfScheduling;
 
 use FreeFormCertificate\Repositories\AppointmentRepository;
 use FreeFormCertificate\Repositories\CalendarRepository;
+use FreeFormCertificate\Scheduling\CalendarSessions;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -54,6 +60,12 @@ class WaitCastBookingSource {
 	private const TOKEN_PATTERN = '/(?:^|#token=)([a-f0-9]{64})$/i';
 
 	/**
+	 * A slot id as this source writes it: the start `H:i`, and the session
+	 * after a dot on a calendar that has sessions (#2405).
+	 */
+	private const SLOT_PATTERN = '/^((?:[01]\d|2[0-3]):[0-5]\d)(?:\.([1-9]\d*))?$/';
+
+	/**
 	 * Appointment repository, built on first use.
 	 *
 	 * @var AppointmentRepository|null
@@ -68,14 +80,23 @@ class WaitCastBookingSource {
 	private $calendars;
 
 	/**
+	 * The booking form's handler, built on first use.
+	 *
+	 * @var AppointmentHandler|null
+	 */
+	private $handler;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AppointmentRepository|null $appointments Appointment repository.
 	 * @param CalendarRepository|null    $calendars    Calendar repository.
+	 * @param AppointmentHandler|null    $handler      The booking form's handler.
 	 */
-	public function __construct( ?AppointmentRepository $appointments = null, ?CalendarRepository $calendars = null ) {
+	public function __construct( ?AppointmentRepository $appointments = null, ?CalendarRepository $calendars = null, ?AppointmentHandler $handler = null ) {
 		$this->appointments = $appointments;
 		$this->calendars    = $calendars;
+		$this->handler      = $handler;
 	}
 
 	/**
@@ -105,6 +126,10 @@ class WaitCastBookingSource {
 				'calendars' => array( $this, 'calendars' ),
 				'resolve'   => array( $this, 'resolve' ),
 				'attended'  => array( $this, 'attended' ),
+				'terms'     => array( $this, 'terms' ),
+				'days'      => array( $this, 'days' ),
+				'slots'     => array( $this, 'slots' ),
+				'book'      => array( $this, 'book' ),
 			)
 		);
 	}
@@ -192,6 +217,221 @@ class WaitCastBookingSource {
 			return;
 		}
 		$this->appointment_repository()->markCompleted( $id );
+	}
+
+	/**
+	 * What a person agrees to before booking this calendar at an issuer, and
+	 * whether the booking waits for approval. Null when an issuer cannot book
+	 * it: an inactive calendar, or one that shows or books only to a signed-in
+	 * person, since an issuer has no account.
+	 *
+	 * @param string $calendar The calendar id.
+	 * @return array{consent: string, approval: bool}|null
+	 */
+	public function terms( string $calendar ): ?array {
+		$row = $this->bookable( $calendar );
+		if ( null === $row ) {
+			return null;
+		}
+		return array(
+			// The booking form's own sentence, with the policy named as plain text.
+			'consent'  => sprintf(
+				/* translators: %s: "Privacy Policy", linked to the site's privacy page when it has one */
+				__( 'I agree to the collection and processing of my personal data in accordance with the %s (LGPD).', 'ffcertificate' ),
+				__( 'Privacy Policy', 'ffcertificate' )
+			),
+			'approval' => ! empty( $row['requires_approval'] ),
+		);
+	}
+
+	/**
+	 * The days between two dates that still have a free place, day => free
+	 * places, read as the calendar's free-slots panel reads them (from today
+	 * on and inside the advance window).
+	 *
+	 * @param string $calendar The calendar id.
+	 * @param string $from     First day, `Y-m-d`.
+	 * @param string $to       Last day, `Y-m-d`.
+	 * @return array<string, int>
+	 */
+	public function days( string $calendar, string $from, string $to ): array {
+		$row = $this->bookable( $calendar );
+		if ( null === $row || ! self::is_day( $from ) || ! self::is_day( $to ) || $from > $to ) {
+			return array();
+		}
+		$days = array();
+		foreach ( $this->handler()->month_panel( $row, (int) $calendar, $from, $to )['days'] as $day => $counts ) {
+			if ( $counts['free'] > 0 ) {
+				$days[ (string) $day ] = $counts['free'];
+			}
+		}
+		return $days;
+	}
+
+	/**
+	 * A day's times with a free place, each session's apart on a calendar
+	 * that has sessions. A time only its waiting list could take is left out:
+	 * an issuer offers a place, never a queue for one.
+	 *
+	 * @param string $calendar The calendar id.
+	 * @param string $day      The day, `Y-m-d`.
+	 * @return list<array{id: string, start: string, end: string, free: int, label?: string}>
+	 */
+	public function slots( string $calendar, string $day ): array {
+		$row = $this->bookable( $calendar );
+		if ( null === $row || ! self::is_day( $day ) ) {
+			return array();
+		}
+		$sessions = CalendarSessions::of_calendar( $row );
+		$scopes   = CalendarSessions::in_use( $sessions )
+			? CalendarSessions::active( $sessions )
+			: array( null );
+
+		$out = array();
+		foreach ( $scopes as $session ) {
+			$slots = $this->handler()->get_available_slots( (int) $calendar, $day, null === $session ? null : $session['id'] );
+			if ( ! is_array( $slots ) ) {
+				continue;
+			}
+			foreach ( $slots as $slot ) {
+				$slot = self::slot( $row, $slot, $session );
+				if ( null !== $slot ) {
+					$out[] = $slot;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Book a time through the booking form's path. The issuer has no account,
+	 * so the person's name, e-mail and CPF or RF are what the booking keeps,
+	 * and the account is created or linked by CPF or RF as on the site.
+	 *
+	 * @param string               $calendar The calendar id.
+	 * @param string               $day      The day, `Y-m-d`.
+	 * @param string               $slot     A slot id from {@see self::slots()}.
+	 * @param array<string, mixed> $person   `name`, `email`, `document` (digits) and `consent`.
+	 * @return array{ref: string, status: string, code: string}|\WP_Error
+	 */
+	public function book( string $calendar, string $day, string $slot, array $person ) {
+		$row = $this->bookable( $calendar );
+		if ( null === $row || ! self::is_day( $day ) || 1 !== preg_match( self::SLOT_PATTERN, $slot, $match ) ) {
+			return new \WP_Error( 'ffc_booking_unavailable', __( 'This time cannot be booked here.', 'ffcertificate' ) );
+		}
+		if ( true !== ( $person['consent'] ?? null ) ) {
+			return new \WP_Error( 'consent_required', __( 'You must agree to the terms to book an appointment.', 'ffcertificate' ) );
+		}
+
+		$result = $this->handler()->process_appointment(
+			array(
+				'calendar_id'      => (int) $calendar,
+				'appointment_date' => $day,
+				'start_time'       => $match[1],
+				'session_id'       => isset( $match[2] ) ? (int) $match[2] : 0,
+				'name'             => sanitize_text_field( (string) ( $person['name'] ?? '' ) ),
+				'email'            => \FreeFormCertificate\Core\DataSanitizer::normalize_email( sanitize_email( (string) ( $person['email'] ?? '' ) ) ),
+				'cpf_rf'           => preg_replace( '/\D/', '', (string) ( $person['document'] ?? '' ) ),
+				'consent_given'    => 1,
+				'consent_text'     => __( 'User consented to data collection for appointment booking at a WaitCast issuer.', 'ffcertificate' ),
+				'user_ip'          => \FreeFormCertificate\Core\RequestInput::get_user_ip(),
+				'user_agent'       => 'WaitCast issuer',
+			)
+		);
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$status = 'confirmed';
+		if ( ! empty( $result['waitlisted'] ) ) {
+			$status = 'waitlist';
+		} elseif ( ! empty( $result['requires_approval'] ) ) {
+			$status = 'pending';
+		}
+		// The receipt's address is the text of its QR, which the issuer shows.
+		$code = (string) ( $result['receipt_url'] ?? '' );
+		if ( '' === $code ) {
+			$code = (string) ( $result['confirmation_token'] ?? '' );
+		}
+		return array(
+			'ref'    => (string) ( $result['appointment_id'] ?? '' ),
+			'status' => $status,
+			'code'   => $code,
+		);
+	}
+
+	/**
+	 * The calendar row an issuer may book: active, shown and bookable to a
+	 * visitor without an account.
+	 *
+	 * @param string $calendar The calendar id.
+	 * @return array<string, mixed>|null
+	 */
+	private function bookable( string $calendar ): ?array {
+		if ( 1 !== preg_match( '/^[1-9][0-9]*$/', $calendar ) ) {
+			return null;
+		}
+		$row = $this->calendar_repository()->findById( (int) $calendar );
+		if ( ! is_array( $row ) || 'active' !== ( $row['status'] ?? '' ) ) {
+			return null;
+		}
+		if ( 'public' !== ( $row['visibility'] ?? 'public' ) || 'public' !== ( $row['scheduling_visibility'] ?? 'public' ) ) {
+			return null;
+		}
+		return $row;
+	}
+
+	/**
+	 * One slot of {@see AppointmentHandler::get_available_slots()} as WaitCast
+	 * reads it, or null when it has no free place.
+	 *
+	 * @param array<string, mixed>                             $calendar The calendar row.
+	 * @param array<string, mixed>                             $slot     The slot.
+	 * @param array{id: int, name: string, deleted: bool}|null $session  The session it counts, if any.
+	 * @return array{id: string, start: string, end: string, free: int, label?: string}|null
+	 */
+	private static function slot( array $calendar, array $slot, ?array $session ): ?array {
+		$free  = (int) ( $slot['available'] ?? 0 );
+		$start = SlotGrid::normalize( (string) ( $slot['time'] ?? '' ) );
+		if ( $free <= 0 || null === $start ) {
+			return null;
+		}
+		$end = isset( $slot['end'] ) ? SlotGrid::normalize( (string) $slot['end'] ) : SlotGrid::end_after( $start, (int) ( $calendar['slot_duration'] ?? 0 ) );
+		if ( null === $end ) {
+			return null;
+		}
+		$out = array(
+			'id'    => substr( $start, 0, 5 ) . ( null === $session ? '' : '.' . $session['id'] ),
+			'start' => substr( $start, 0, 5 ),
+			'end'   => substr( $end, 0, 5 ),
+			'free'  => $free,
+		);
+		if ( null !== $session && '' !== $session['name'] ) {
+			$out['label'] = $session['name'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether a text is a real `Y-m-d` day.
+	 *
+	 * @param string $day The text.
+	 * @return bool
+	 */
+	private static function is_day( string $day ): bool {
+		return 1 === preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $day, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] );
+	}
+
+	/**
+	 * The booking form's handler.
+	 *
+	 * @return AppointmentHandler
+	 */
+	private function handler(): AppointmentHandler {
+		if ( null === $this->handler ) {
+			$this->handler = new AppointmentHandler();
+		}
+		return $this->handler;
 	}
 
 	/**
