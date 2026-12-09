@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.2.1 =
-O Gestor das Agendas de Público agora vê e agenda todos os públicos, como o papel promete.
+= 7.3.0 =
+Um emissor do WaitCast pode agendar uma agenda pessoal, pelas regras, aprovação, e-mails e comprovante do próprio formulário de agendamento.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
