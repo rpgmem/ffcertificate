@@ -39092,3 +39092,15 @@ msgid "It also shows on %d panel."
 msgid_plural "It also shows on %d panels."
 msgstr[0] "Também aparece em %d painel."
 msgstr[1] "Também aparece em %d painéis."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "This time cannot be booked here."
+msgstr "Este horário não pode ser agendado aqui."
+
+#: includes/self-scheduling/class-ffc-wait-cast-booking-source.php
+msgid "User consented to data collection for appointment booking at a WaitCast issuer."
+msgstr "Usuário consentiu com a coleta de dados para agendamento em um emissor do WaitCast."
+
+#: includes/settings/views/documentation/feature-self-scheduling.php
+msgid "A WaitCast issuer set to take bookings can also book a future day of a calendar linked to one of its services. Nothing new is created for it: the issuer only carries the data to the booking form's own path, so the days and times, the calendar's rules, the approval, the e-mails and the receipt are those of the personal calendar, and the appointment is listed under Appointments like any other. It offers only an active calendar that everyone may see and book without signing in, and only times with a free place. The person types a name, an e-mail and the CPF or RF and agrees to the same terms as on the booking form, and the issuer shows the receipt's QR."
+msgstr "Um emissor do WaitCast configurado para agendamentos também pode agendar um dia futuro de uma agenda vinculada a um dos seus serviços. Nada novo é criado para isso: o emissor apenas leva os dados ao próprio caminho do formulário de agendamento, então os dias e horários, as regras da agenda, a aprovação, os e-mails e o comprovante são os da agenda pessoal, e o agendamento aparece em Agendamentos como qualquer outro. Ele oferece apenas uma agenda ativa que qualquer pessoa pode ver e agendar sem entrar, e apenas horários com vaga livre. A pessoa digita um nome, um e-mail e o CPF ou RF e aceita os mesmos termos do formulário de agendamento, e o emissor mostra o QR do comprovante."
