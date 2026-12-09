@@ -8,9 +8,11 @@
  * appointment attended (#3179).
  *
  * The same source lets a person book a future day at a WaitCast issuer
- * (rpgmem/waitcast#305, #3204): `terms`, `days`, `slots` and `book` go
- * through the booking form's own path, {@see AppointmentHandler}, so every
- * rule of the calendar holds there as it does on the site.
+ * (rpgmem/waitcast#305, #3204). It is a compatibility layer only, carrying
+ * data in WaitCast's shape: `terms`, `days`, `slots` and `book` call the
+ * booking form's own path, {@see AppointmentHandler}, and nothing else, so
+ * the calendar's rules, approval, e-mails and receipt are the site's, and
+ * no table, option or second booking path exists for the issuer.
  *
  * WaitCast is optional and this plugin never requires it: the source joins
  * WaitCast's own action, which fires only when WaitCast is active and asks for

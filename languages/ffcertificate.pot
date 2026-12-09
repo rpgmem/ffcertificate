@@ -39024,5 +39024,5 @@ msgid "User consented to data collection for appointment booking at a WaitCast i
 msgstr ""
 
 #: includes/settings/views/documentation/feature-self-scheduling.php
-msgid "A WaitCast issuer set to take bookings can also book a future day of a calendar linked to one of its services. It offers only an active calendar that everyone may see and book without signing in, and only times with a free place. The person types a name, an e-mail and the CPF or RF and agrees to the same terms as on the booking form; the booking takes the form's path, so the calendar's rules, approval, e-mails and receipt are the same, and the issuer shows the receipt's QR."
+msgid "A WaitCast issuer set to take bookings can also book a future day of a calendar linked to one of its services. Nothing new is created for it: the issuer only carries the data to the booking form's own path, so the days and times, the calendar's rules, the approval, the e-mails and the receipt are those of the personal calendar, and the appointment is listed under Appointments like any other. It offers only an active calendar that everyone may see and book without signing in, and only times with a free place. The person types a name, an e-mail and the CPF or RF and agrees to the same terms as on the booking form, and the issuer shows the receipt's QR."
 msgstr ""
