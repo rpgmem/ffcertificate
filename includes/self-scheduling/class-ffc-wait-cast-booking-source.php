@@ -333,7 +333,7 @@ class WaitCastBookingSource {
 				'session_id'       => isset( $match[2] ) ? (int) $match[2] : 0,
 				'name'             => sanitize_text_field( (string) ( $person['name'] ?? '' ) ),
 				'email'            => \FreeFormCertificate\Core\DataSanitizer::normalize_email( sanitize_email( (string) ( $person['email'] ?? '' ) ) ),
-				'cpf_rf'           => preg_replace( '/\D/', '', (string) ( $person['document'] ?? '' ) ),
+				'cpf_rf'           => \FreeFormCertificate\Core\DataSanitizer::normalize_cpf_rf( (string) ( $person['document'] ?? '' ) ),
 				'consent_given'    => 1,
 				'consent_text'     => __( 'User consented to data collection for appointment booking at a WaitCast issuer.', 'ffcertificate' ),
 				'user_ip'          => \FreeFormCertificate\Core\RequestInput::get_user_ip(),

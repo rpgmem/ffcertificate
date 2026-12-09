@@ -336,14 +336,14 @@ class WaitCastBookingSourceTest extends TestCase {
 			'7',
 			'2030-01-02',
 			'09:00.2',
-			array( 'name' => 'Maria Silva', 'email' => 'Maria@Example.org', 'document' => '123.456.789-09', 'consent' => true )
+			array( 'name' => 'Maria Silva', 'email' => 'Maria@Example.org', 'document' => '518.178.420-80', 'consent' => true )
 		);
 		$this->assertSame( array( 'ref' => '41', 'status' => 'confirmed', 'code' => 'https://example.org/valid/#token=' . self::TOKEN ), $answer );
 		$this->assertSame( 7, $this->booked['calendar_id'] );
 		$this->assertSame( '2030-01-02', $this->booked['appointment_date'] );
 		$this->assertSame( '09:00', $this->booked['start_time'] );
 		$this->assertSame( 2, $this->booked['session_id'] );
-		$this->assertSame( '12345678909', $this->booked['cpf_rf'], 'the document reaches the handler as digits' );
+		$this->assertSame( '51817842080', $this->booked['cpf_rf'], 'the document reaches the handler as digits' );
 		$this->assertSame( 1, $this->booked['consent_given'] );
 		$this->assertArrayNotHasKey( 'user_id', $this->booked, 'an issuer books for nobody signed in' );
 	}
