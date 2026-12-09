@@ -7,6 +7,8 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [7.3.0] (2026-12-09)
+
 ### Added
 
 - **A WaitCast issuer books through the personal calendars, with nothing new created** (#3204). The WaitCast source only carries the data: days, times and the booking go through the booking form's own path, so the calendar's rules, approval, e-mails and receipt are the same, and the appointment is an ordinary one.

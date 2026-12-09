@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 7.2.1
+Stable tag: 7.3.0
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.2.1 =
-The Audience Calendars Manager now sees and books every audience, as the role promises.
+= 7.3.0 =
+A WaitCast issuer can book a personal calendar, through the booking form's own rules, approval, e-mails and receipt.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one
