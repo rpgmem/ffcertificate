@@ -15,6 +15,7 @@ use FreeFormCertificate\Audience\AudienceProfileGroup;
 use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Core\DataSanitizer;
 use FreeFormCertificate\Core\DocumentFormatter;
+use FreeFormCertificate\Core\RequestInput;
 use FreeFormCertificate\Core\SensitiveFieldRegistry;
 use FreeFormCertificate\UserDashboard\UserCreator;
 use FreeFormCertificate\UserDashboard\UserManager;
@@ -281,7 +282,7 @@ final class ProfileCompletion {
 		$back = wp_validate_redirect( $back, home_url( '/' ) );
 
 		$posted = isset( $_POST['fields'] ) && is_array( $_POST['fields'] ) ? wp_unslash( $_POST['fields'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is sanitized by save() for its own field.
-		$group  = isset( $_POST[ self::GROUP_INPUT ] ) ? absint( wp_unslash( $_POST[ self::GROUP_INPUT ] ) ) : 0;
+		$group  = RequestInput::get_post_int( self::GROUP_INPUT );
 		$errors = self::save( $user, $posted, $group );
 		if ( array() !== $errors ) {
 			set_transient( self::ERRORS_TRANSIENT . $user->ID, $errors, 5 * MINUTE_IN_SECONDS );
