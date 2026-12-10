@@ -36500,16 +36500,23 @@ msgstr ""
 msgid "Your certificates could not be loaded. Check the connection and try again."
 msgstr ""
 
-msgid "You have no certificate yet."
+msgctxt "number of certificates"
+msgid "Issued"
+msgstr ""
+
+msgid "This year"
+msgstr ""
+
+msgid "No certificates yet"
+msgstr ""
+
+msgid "Your certificates show here once they are issued."
 msgstr ""
 
 msgid "No certificate matches the search."
 msgstr ""
 
 msgid "New"
-msgstr ""
-
-msgid "Valid"
 msgstr ""
 
 msgid "Issued on %s"
@@ -36527,7 +36534,7 @@ msgstr ""
 msgid "Search by course or code"
 msgstr ""
 
-msgid "Certificates in the app is its own screen rather than the dashboard table: a search by course or code, the newest certificate as a card (marked New for its first 7 days) with Open PDF, and the others as rows that open their PDF. It reads the same list as the dashboard, so downloading follows the same permissions."
+msgid "Certificates in the app is its own screen rather than the dashboard table, drawn with the screen components of Site PWA 1.6.0 or later: how many certificates were issued in all and this year, a search by course or code, and the certificates grouped by year, newest first, each with the form's workload and the issue date. The newest is a card with Open PDF, the others are rows that open their PDF, and one issued in the last 7 days is marked New. It reads the same list as the dashboard, so downloading follows the same permissions."
 msgstr ""
 
 msgid "Loading your calendar…"

@@ -16,6 +16,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **A person picks their group before using the dashboard and the app** (#3214). Profile completion asks for one lowest-level self-join group when an audience offers one and the person holds none at that level; choosing one below a group they hold moves them down, within the self-join cap. On the site, the dashboard shows the form in its place.
 - **The app's Book view lists the audience calendars a person may book on** (#3217). A calendar whose permissions let the account book shows beside the personal calendars, opening the page that shows it, or a page that names no calendar; administrators see only those they were added to.
 - **The app's Calendar screen is redrawn** (#3221): the next booking leads, the rest are grouped by month and the held ones by year, newest first; Book lists Appointments with the next free time and Rooms and spaces apart. It needs Site PWA 1.6.0.
+- **The app's Certificates screen is redrawn** (#3222): how many were issued in all and this year, a search, and the certificates grouped by year, each with its workload and issue date; the newest keeps its card and a recent one is marked New. It needs Site PWA 1.6.0.
 
 ## [7.3.0] (2026-12-09) — `b7ce22ed`
 

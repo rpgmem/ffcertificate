@@ -1,6 +1,8 @@
 /**
- * Certificates screen of the installable app (#2781): a search field, the
- * newest certificate as a featured card and the rest as compact rows.
+ * Certificates screen of the installable app (#2781). Site PWA's components
+ * draw the numbers, the search, the rows and the empty state (#3222); this
+ * sheet keeps what is the screen's own: what to complete, the newest card
+ * and the year groups.
  */
 
 .ffc-app-certificates {
@@ -13,16 +15,6 @@
 
 .ffc-app-certificates p {
 	margin: 0;
-}
-
-.ffc-app-certificates-search {
-	width: 100%;
-	padding: var(--ffc-spacing-sm) var(--ffc-spacing-md);
-	border: 1px solid var(--ffc-border);
-	border-radius: var(--ffc-radius-md);
-	background: var(--ffc-bg-input);
-	color: var(--ffc-text);
-	font-size: var(--ffc-font-size-base);
 }
 
 /* Certificates waiting on profile data after a terminal reading (#2893). */
@@ -86,12 +78,6 @@
 	align-self: flex-start;
 }
 
-.ffc-app-certificate-status-valid {
-	border-color: var(--ffc-success-border);
-	background: var(--ffc-success-bg);
-	color: var(--ffc-success-text);
-}
-
 .ffc-app-certificate-status-incomplete {
 	border-color: var(--ffc-warning-border);
 	background: var(--ffc-bg-card);
@@ -120,94 +106,41 @@
 	display: none;
 }
 
+/* The year groups, each a label over Site PWA's rows (#3222). */
+.ffc-app-certificates-years,
+.ffc-app-certificates-year {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ffc-spacing-sm);
+}
+
+.ffc-app-certificates-years {
+	gap: var(--ffc-spacing-md);
+}
+
+/* The newest certificate: a row's tile, title and line, with its action under them. */
 .ffc-app-certificate-card {
 	display: flex;
 	flex-direction: column;
-	gap: var(--ffc-spacing-xs);
-	padding: var(--ffc-spacing-lg);
+	gap: var(--ffc-spacing-sm);
+	padding: var(--ffc-spacing-md);
 	border: 1px solid var(--ffc-border);
 	border-radius: var(--ffc-radius-lg);
 	background: var(--ffc-bg-card);
 }
 
-.ffc-app-certificate-meta {
+.ffc-app-certificate-head {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--ffc-spacing-xs);
-	color: var(--ffc-text-muted);
-	font-size: var(--ffc-font-size-sm);
-}
-
-.ffc-app-certificate-badge {
-	padding: var(--ffc-spacing-3xs) var(--ffc-spacing-xs);
-	border-radius: var(--ffc-radius-full);
-	background: var(--ffc-success-bg);
-	color: var(--ffc-success-text);
-	font-size: var(--ffc-font-size-xs);
-	font-weight: 600;
-}
-
-.ffc-app-certificate-title {
-	margin: 0;
-	font-size: var(--ffc-font-size-xl);
-	line-height: 1.25;
-	text-wrap: balance;
-}
-
-.ffc-app-certificate-code,
-.ffc-app-certificate-note {
-	color: var(--ffc-text-muted);
-	font-size: var(--ffc-font-size-sm);
-}
-
-.ffc-app-certificate-actions {
-	display: flex;
-	flex-wrap: wrap;
+	align-items: flex-start;
 	gap: var(--ffc-spacing-sm);
-	margin-top: var(--ffc-spacing-xs);
 }
 
-.ffc-app-certificates-list {
-	display: flex;
-	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	border: 1px solid var(--ffc-border);
-	border-radius: var(--ffc-radius-lg);
-	background: var(--ffc-bg-card);
-	list-style: none;
-}
-
-.ffc-app-certificates-list:empty {
-	display: none;
-}
-
-.ffc-app-certificate-row + .ffc-app-certificate-row {
-	border-top: 1px solid var(--ffc-border);
-}
-
-.ffc-app-certificate-link {
-	display: flex;
-	align-items: center;
-	gap: var(--ffc-spacing-sm);
-	padding: var(--ffc-spacing-sm) var(--ffc-spacing-md);
-	color: var(--ffc-text);
-	text-decoration: none;
-}
-
-.ffc-app-certificate-text {
-	display: flex;
+.ffc-app-certificate-head .site-pwa-row-body {
 	flex: 1;
-	flex-direction: column;
 	min-width: 0;
 }
 
-.ffc-app-certificate-name {
-	font-weight: 600;
-}
-
-.ffc-app-certificate-when {
+.ffc-app-certificate-note {
 	color: var(--ffc-text-muted);
 	font-size: var(--ffc-font-size-sm);
 }
@@ -216,10 +149,8 @@
 	color: var(--ffc-text-muted);
 }
 
-/* The New and status badges keep their boundary when forced colors drop their ground. */
+/* The status badge keeps its boundary when forced colors drop its ground. */
 @media (forced-colors: active) {
-	.ffc-app-certificate-badge,
-	.ffc-app-certificate-status-valid,
 	.ffc-app-certificate-status-incomplete {
 		border: 1px solid CanvasText;
 	}

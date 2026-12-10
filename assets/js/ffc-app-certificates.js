@@ -1,9 +1,10 @@
 /**
  * Certificates screen of the installable app (#2781).
  *
- * Reads `user/certificates`, the route the dashboard reads, and draws the
- * newest certificate as a featured card and the rest as compact rows. The
- * search filters by course or code as the person types.
+ * Reads `user/certificates`, the route the dashboard reads, and draws two
+ * numbers, the newest certificate as a card and the rest as rows grouped by
+ * year (#3222), with Site PWA's screen components. The search filters by
+ * course or code as the person types, without a request.
  *
  * @since 7.0.0
  */
@@ -89,6 +90,13 @@
         }
     };
 
+    Screen.prototype.show = function (name, visible) {
+        var node = this.part(name);
+        if (node) {
+            node.hidden = !visible;
+        }
+    };
+
     Screen.prototype.start = function () {
         var self = this;
         var strings = self.config.strings;
@@ -110,12 +118,48 @@
             }
             return response.json();
         }).then(function (data) {
-            self.items = data && Array.isArray(data.certificates) ? data.certificates : [];
+            self.items = (data && Array.isArray(data.certificates) ? data.certificates : []).slice().sort(function (x, y) {
+                return (Number(y.submission_date_raw) || 0) - (Number(x.submission_date_raw) || 0);
+            });
             self.say('');
+            self.totals();
             self.draw();
         }).catch(function () {
             self.say(strings.failed);
         });
+    };
+
+    /**
+     * The year a certificate was issued, in the site's timezone.
+     *
+     * @param {Object} item Certificate.
+     * @return {string}
+     */
+    function yearOf(item) {
+        var day = String(item.submission_day || '');
+        return /^\d{4}-/.test(day) ? day.slice(0, 4) : '';
+    }
+
+    /**
+     * The two numbers: certificates issued, and issued this year. The
+     * workload is free text per form, so it is not summed (#3222).
+     */
+    Screen.prototype.totals = function () {
+        var year = String(new Date(this.now()).getFullYear());
+        var total = this.part('total');
+        var thisYear = this.part('year');
+        if (total) {
+            total.textContent = String(this.items.length);
+        }
+        if (thisYear) {
+            thisYear.textContent = String(this.items.filter(function (item) {
+                return yearOf(item) === year;
+            }).length);
+        }
+        var any = this.items.length > 0;
+        this.show('stats', any);
+        this.show('search-box', any);
+        this.show('empty', !any);
     };
 
     Screen.prototype.matching = function () {
@@ -132,27 +176,40 @@
         });
     };
 
+    /**
+     * The newest matching certificate as a card, the rest as rows, grouped
+     * by year, newest first; a year with nothing left is not drawn.
+     */
     Screen.prototype.draw = function () {
         var strings = this.config.strings;
-        var featured = this.part('featured');
         var list = this.part('list');
-        if (!featured || !list) {
+        if (!list) {
             return;
         }
-        featured.textContent = '';
         list.textContent = '';
         if (!this.items.length) {
-            this.say(strings.empty);
             return;
         }
         var items = this.matching();
         this.say(items.length ? '' : strings.noMatch);
-        if (!items.length) {
-            return;
-        }
-        featured.appendChild(this.card(items[0]));
-        for (var i = 1; i < items.length; i++) {
-            list.appendChild(this.row(items[i]));
+        var group = null;
+        var rows = null;
+        var current = null;
+        for (var i = 0; i < items.length; i++) {
+            var year = yearOf(items[i]);
+            if (null === group || year !== current) {
+                current = year;
+                group = withClass('section', 'ffc-app-certificates-year');
+                if (year) {
+                    group.appendChild(withClass('h2', 'site-pwa-label', year));
+                }
+                rows = withClass('ul', 'site-pwa-rows');
+                group.appendChild(rows);
+                list.appendChild(group);
+            }
+            var li = withClass('li', '');
+            li.appendChild(0 === i ? this.card(items[i]) : this.row(items[i]));
+            rows.appendChild(li);
         }
     };
 
@@ -161,25 +218,52 @@
         return issued > 0 && (this.now() / 1000) - issued < this.config.newDays * 86400;
     };
 
+    /**
+     * Workload, issue date and code, on one line.
+     *
+     * @param {Object} item Certificate.
+     * @return {string}
+     */
+    Screen.prototype.line = function (item) {
+        var strings = this.config.strings;
+        return [
+            item.workload || '',
+            item.submission_date ? format(strings.issued, item.submission_date) : '',
+            item.auth_code ? format(strings.code, item.auth_code) : ''
+        ].filter(Boolean).join(' · ');
+    };
+
+    /**
+     * A row's tile, title, line and, when recent, the New label.
+     *
+     * @param {HTMLElement} into  Where they go.
+     * @param {Object}      item  Certificate.
+     * @param {boolean}     muted Older ones take a muted tile.
+     */
+    Screen.prototype.fill = function (into, item, muted) {
+        var tile = withClass('span', 'site-pwa-row-tile' + (muted ? ' site-pwa-row-tile-muted' : ''));
+        tile.setAttribute('aria-hidden', 'true');
+        tile.appendChild(withClass('span', 'ffc-icon-award'));
+        into.appendChild(tile);
+        var body = withClass('span', 'site-pwa-row-body');
+        body.appendChild(withClass('span', 'site-pwa-row-title', item.form_title || ''));
+        body.appendChild(withClass('span', 'site-pwa-row-line', this.line(item)));
+        into.appendChild(body);
+        if (this.isNew(item)) {
+            into.appendChild(withClass('span', 'site-pwa-status site-pwa-status-accent', this.config.strings.new));
+        }
+    };
+
     Screen.prototype.card = function (item) {
-        var self = this;
-        var strings = self.config.strings;
+        var strings = this.config.strings;
         var card = withClass('article', 'ffc-app-certificate-card');
-        var top = withClass('p', 'ffc-app-certificate-meta');
-        top.appendChild(withClass('span', 'ffc-app-certificate-status ffc-app-certificate-status-valid', strings.valid));
-        if (self.isNew(item)) {
-            top.appendChild(withClass('span', 'ffc-app-certificate-badge', strings.new));
-        }
-        top.appendChild(withClass('span', '', format(strings.issued, item.submission_date || '')));
-        card.appendChild(top);
-        card.appendChild(withClass('h2', 'ffc-app-certificate-title', item.form_title || ''));
-        if (item.auth_code) {
-            card.appendChild(withClass('p', 'ffc-app-certificate-code', format(strings.code, item.auth_code)));
-        }
-        var actions = withClass('div', 'ffc-app-certificate-actions');
+        var head = withClass('div', 'ffc-app-certificate-head');
+        this.fill(head, item, false);
+        card.appendChild(head);
+        var actions = withClass('div', 'site-pwa-actions');
         if (item.pdf_url) {
-            var open = withClass('a', 'ffc-btn ffc-btn-primary ffc-icon-download', strings.open);
-            openLink(open, self.config, item.pdf_url);
+            var open = withClass('a', 'site-pwa-button ffc-icon-download', strings.open);
+            openLink(open, this.config, item.pdf_url);
             // No Share: the certificate travels as the downloaded file,
             // never as its address (#2946).
             actions.appendChild(open);
@@ -191,20 +275,16 @@
     };
 
     Screen.prototype.row = function (item) {
-        var strings = this.config.strings;
-        var row = withClass('li', 'ffc-app-certificate-row');
-        var body = withClass(item.pdf_url ? 'a' : 'div', 'ffc-app-certificate-link');
+        var row = withClass(item.pdf_url ? 'a' : 'div', 'site-pwa-row');
         if (item.pdf_url) {
-            openLink(body, this.config, item.pdf_url);
+            openLink(row, this.config, item.pdf_url);
         }
-        var text = withClass('span', 'ffc-app-certificate-text');
-        text.appendChild(withClass('span', 'ffc-app-certificate-name', item.form_title || ''));
-        text.appendChild(withClass('span', 'ffc-app-certificate-when', [item.submission_date, item.auth_code ? format(strings.code, item.auth_code) : ''].filter(Boolean).join(' · ')));
-        body.appendChild(text);
-        if (item.pdf_url) {
-            body.appendChild(withClass('span', 'ffc-app-certificate-chevron ffc-icon-chevron-right'));
+        this.fill(row, item, !this.isNew(item));
+        if (item.pdf_url && !this.isNew(item)) {
+            var chevron = withClass('span', 'ffc-app-certificate-chevron');
+            chevron.classList.add('ffc-icon-chevron-right');
+            row.appendChild(chevron);
         }
-        row.appendChild(body);
         return row;
     };
 

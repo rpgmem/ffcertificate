@@ -36579,17 +36579,24 @@ msgstr "Carregando seus certificados…"
 msgid "Your certificates could not be loaded. Check the connection and try again."
 msgstr "Não foi possível carregar seus certificados. Verifique a conexão e tente de novo."
 
-msgid "You have no certificate yet."
-msgstr "Você ainda não tem certificados."
+msgctxt "number of certificates"
+msgid "Issued"
+msgstr "Emitidos"
+
+msgid "This year"
+msgstr "Este ano"
+
+msgid "No certificates yet"
+msgstr "Nenhum certificado ainda"
+
+msgid "Your certificates show here once they are issued."
+msgstr "Seus certificados aparecem aqui assim que forem emitidos."
 
 msgid "No certificate matches the search."
 msgstr "Nenhum certificado corresponde à busca."
 
 msgid "New"
 msgstr "Novo"
-
-msgid "Valid"
-msgstr "Válido"
 
 msgid "Issued on %s"
 msgstr "Emitido em %s"
@@ -36606,8 +36613,8 @@ msgstr "O download não está disponível para esta conta."
 msgid "Search by course or code"
 msgstr "Buscar por curso ou código"
 
-msgid "Certificates in the app is its own screen rather than the dashboard table: a search by course or code, the newest certificate as a card (marked New for its first 7 days) with Open PDF, and the others as rows that open their PDF. It reads the same list as the dashboard, so downloading follows the same permissions."
-msgstr "No aplicativo, Certificados é uma tela própria, em vez da tabela do painel: uma busca por curso ou código, o certificado mais recente como cartão (marcado como Novo nos primeiros 7 dias) com Abrir PDF, e os demais como linhas que abrem o PDF. Ela lê a mesma lista do painel, então o download segue as mesmas permissões."
+msgid "Certificates in the app is its own screen rather than the dashboard table, drawn with the screen components of Site PWA 1.6.0 or later: how many certificates were issued in all and this year, a search by course or code, and the certificates grouped by year, newest first, each with the form's workload and the issue date. The newest is a card with Open PDF, the others are rows that open their PDF, and one issued in the last 7 days is marked New. It reads the same list as the dashboard, so downloading follows the same permissions."
+msgstr "A tela Certificados do aplicativo é própria, e não a tabela do painel, desenhada com os componentes de tela do Site PWA 1.6.0 ou posterior: quantos certificados foram emitidos no total e neste ano, uma busca por curso ou código e os certificados agrupados por ano, do mais recente ao mais antigo, cada um com a carga horária do formulário e a data de emissão. O mais recente é um cartão com Abrir PDF, os demais são linhas que abrem seu PDF, e um emitido nos últimos 7 dias é marcado como Novo. Ela lê a mesma lista do painel, então o download segue as mesmas permissões."
 
 msgid "Loading your calendar…"
 msgstr "Carregando sua agenda…"

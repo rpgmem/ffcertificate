@@ -94,6 +94,10 @@ class UserCertificatesRestControllerTest extends TestCase {
 		Functions\when( 'rest_ensure_response' )->alias( function( $data ) { return $data; } );
 		Functions\when( 'is_wp_error' )->alias( function( $thing ) { return $thing instanceof \WP_Error; } );
 		Functions\when( 'get_current_user_id' )->justReturn( 0 );
+		// The form's template values, where the workload lives (#3222).
+		Functions\when( 'get_post_meta' )->alias( static function ( $id, $key = '', $single = false ) {
+			return \FreeFormCertificate\Core\CertificateTemplateLink::META_VALUES === $key && 3 === (int) $id ? array( 'workload' => '20 hours' ) : '';
+		} );
 		Functions\when( 'current_user_can' )->justReturn( false );
 		Functions\when( 'user_can' )->justReturn( false );
 		// The activity log is on (so an audited reveal reaches the buffer),
@@ -344,6 +348,7 @@ class UserCertificatesRestControllerTest extends TestCase {
 		$this->assertNotEmpty( $cert['auth_code'] );
 		$this->assertSame( 'https://example.com/valid/#token=token123', $cert['magic_link'], 'The link is built from the stored token, on the fallback verification page.' );
 		$this->assertSame( $cert['magic_link'], $cert['pdf_url'] );
+		$this->assertSame( '20 hours', $cert['workload'], 'The workload is the form\'s template value (#3222).' );
 	}
 
 	/**
