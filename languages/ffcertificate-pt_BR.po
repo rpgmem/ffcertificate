@@ -39190,3 +39190,44 @@ msgstr "O grupo de público-alvo que o participante escolheu no formulário, com
 #: includes/settings/views/documentation/reference-tokens.php
 msgid "The chosen group with the groups above it, from the top level down, separated by ›."
 msgstr "O grupo escolhido com os grupos acima dele, do nível mais alto para baixo, separados por ›."
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "This form is not available to your account."
+msgstr "Este formulário não está disponível para a sua conta."
+
+#: includes/frontend/submission/class-ffc-form-members-guard.php
+msgid "Sign in to submit this form."
+msgstr "Entre na sua conta para enviar este formulário."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "This form is for registered members. Sign in to fill it in."
+msgstr "Este formulário é para membros cadastrados. Entre na sua conta para preenchê-lo."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Sign in"
+msgstr "Entrar"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+#: includes/settings/views/documentation/reference-security.php
+msgid "Audience members only"
+msgstr "Somente membros do público-alvo"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Only signed-in members of the chosen audiences, or of a group below one, can submit"
+msgstr "Somente membros dos públicos-alvo escolhidos, ou de um grupo abaixo deles, com a conta conectada, podem enviar"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Audiences admitted"
+msgstr "Públicos-alvo admitidos"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "A member of a group below a chosen audience is admitted too. A visitor who is not signed in is asked to sign in first; anyone else not admitted is told the form is not available to their account, without naming the audience. With no audience chosen, nobody is admitted."
+msgstr "Um membro de um grupo abaixo de um público-alvo escolhido também é admitido. Um visitante sem a conta conectada é convidado a entrar primeiro; qualquer outra pessoa não admitida é informada de que o formulário não está disponível para a sua conta, sem citar o público-alvo. Sem nenhum público-alvo escolhido, ninguém é admitido."
+
+#: includes/admin/class-ffc-form-editor-summary-metabox.php
+msgid "Audience members"
+msgstr "Membros do público-alvo"
+
+#: includes/settings/views/documentation/reference-security.php
+msgid "Only the members of the audiences chosen under Audiences admitted can submit, a member of a group below one of them included, and never the reverse. Membership lives on the account, so a visitor who is not signed in sees a Sign in button that returns to the form instead of the form, and a signed-in person who is not a member is told the form is not available to their account, without naming the audience. The submission is checked against the account's membership when it arrives: the account an invitation link is for, the signed-in one, the calling account through the REST API, or the person whose QR the event terminal read. With no audience chosen, or while the Audience Calendars module is off, nobody is admitted. The restriction is offered while that module is on."
+msgstr "Somente os membros dos públicos-alvo escolhidos em Públicos-alvo admitidos podem enviar, incluindo um membro de um grupo abaixo de um deles, e nunca o inverso. A participação fica na conta, então um visitante sem a conta conectada vê, no lugar do formulário, um botão Entrar que volta para ele, e uma pessoa conectada que não é membro é informada de que o formulário não está disponível para a sua conta, sem citar o público-alvo. O envio é verificado pela participação da conta no momento em que chega: a conta a que se destina um link de convite, a conta conectada, a conta que faz a chamada pela API REST ou a pessoa cujo QR o terminal do evento leu. Sem nenhum público-alvo escolhido, ou com o módulo Calendários de Público-alvo desligado, ninguém é admitido. A restrição é oferecida enquanto esse módulo está ligado."

@@ -307,7 +307,7 @@ class FormEditorMetaboxRenderer {
 				'icon'    => 'ffc-icon-shield',
 				'label'   => __( 'Security', 'ffcertificate' ),
 				'title'   => __( 'Restriction & Security', 'ffcertificate' ),
-				'masters' => array( 'ffc_restriction_password', 'ffc_restriction_allowlist', 'ffc_restriction_denylist', 'ffc_restriction_ticket', 'ffc_device_limit_enabled' ),
+				'masters' => array( 'ffc_restriction_password', 'ffc_restriction_allowlist', 'ffc_restriction_denylist', 'ffc_restriction_ticket', 'ffc_restriction_audience', 'ffc_device_limit_enabled' ),
 			),
 			array(
 				'key'     => 'audience',

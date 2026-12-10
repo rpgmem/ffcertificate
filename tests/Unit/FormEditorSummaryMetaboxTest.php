@@ -120,6 +120,14 @@ class FormEditorSummaryMetaboxTest extends TestCase {
 		$this->assertTrue( $rows['Operator access']['on'] );
 	}
 
+	public function test_names_the_audience_members_restriction(): void {
+		$this->meta = array(
+			'_ffc_form_config' => array( 'restrictions' => array( 'audience' => '1' ) ),
+		);
+
+		$this->assertSame( 'Audience members', $this->rows( 0 )['Restrictions']['html'] );
+	}
+
 	public function test_an_unsaved_form_does_not_query_submissions(): void {
 		// No expectations: a count query fails the test.
 		$wpdb         = Mockery::mock( 'wpdb' );
