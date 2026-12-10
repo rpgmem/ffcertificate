@@ -39062,3 +39062,19 @@ msgstr ""
 #: includes/admin/class-ffc-admin-activity-log-page.php
 msgid "Audience from a Form Not Joined (Limit Reached)"
 msgstr ""
+
+#: includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php
+msgid "A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You were hired, and you were added to every group linked to the position, so some of them may not be yours."
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience by a Hire"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-recruitment.php
+msgid "An adjutancy can name the audiences its hires join, in the Audiences card of its edit screen, shown while the Audience Calendars module is on. Marking a candidate hired adds their account to each of them; a hire recorded before the candidate had an account joins once the account is linked. Nothing is removed when the position ends, and the limit on groups a person may join on their own does not apply. With two or more audiences the person is asked by e-mail to review their groups."
+msgstr ""

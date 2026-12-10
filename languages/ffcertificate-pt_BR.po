@@ -39140,3 +39140,19 @@ msgstr "Entrou em um público-alvo por um formulário"
 #: includes/admin/class-ffc-admin-activity-log-page.php
 msgid "Audience from a Form Not Joined (Limit Reached)"
 msgstr "Público-alvo de um formulário não incluído (limite atingido)"
+
+#: includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php
+msgid "A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups."
+msgstr "Um candidato contratado para esta matéria entra nestes públicos-alvo. Deixar o cargo depois mantém a pessoa neles. Com dois ou mais, a pessoa recebe um e-mail pedindo que revise seus grupos."
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You were hired, and you were added to every group linked to the position, so some of them may not be yours."
+msgstr "Você foi contratado(a) e incluído(a) em todos os grupos vinculados ao cargo, então alguns deles podem não ser seus."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience by a Hire"
+msgstr "Entrou em um público-alvo por uma contratação"
+
+#: includes/settings/views/documentation/feature-recruitment.php
+msgid "An adjutancy can name the audiences its hires join, in the Audiences card of its edit screen, shown while the Audience Calendars module is on. Marking a candidate hired adds their account to each of them; a hire recorded before the candidate had an account joins once the account is linked. Nothing is removed when the position ends, and the limit on groups a person may join on their own does not apply. With two or more audiences the person is asked by e-mail to review their groups."
+msgstr "Uma matéria pode indicar os públicos-alvo em que seus contratados entram, no card Públicos-alvo da sua tela de edição, exibido enquanto o módulo Calendários de Público-alvo estiver ativo. Marcar um candidato como contratado inclui a conta dele em cada um deles; uma contratação registrada antes de o candidato ter conta entra quando a conta é vinculada. Nada é removido quando o cargo termina, e o limite de grupos em que a pessoa pode entrar por conta própria não se aplica. Com dois ou mais públicos-alvo, a pessoa recebe um e-mail pedindo que revise seus grupos."

@@ -10,6 +10,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **A certificate form can place the people who fill it in an audience group** (#3209). It offers the open lowest-level groups of its linked audiences, and a new certificate joins the account to the chosen one; at the self-join limit the person is e-mailed to review their groups instead. `{{audience}}` and `{{audience_path}}` print the choice.
+- **A hire joins the audiences linked to its adjutancy** (#3211). The adjutancy edit screen picks any audiences; marking a candidate hired adds the account to them, also when the account is linked later. Nothing is removed afterwards, the self-join limit does not apply, and with two or more the person is asked to review their groups.
 
 ## [7.3.0] (2026-12-09) — `b7ce22ed`
 
