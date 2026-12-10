@@ -317,6 +317,13 @@ class FormEditorMetaboxRenderer {
 				'masters' => array(),
 			),
 			array(
+				'key'     => 'audience',
+				'icon'    => 'ffc-icon-user-plus',
+				'label'   => __( 'Audience', 'ffcertificate' ),
+				'title'   => __( 'Audience groups', 'ffcertificate' ),
+				'masters' => array(),
+			),
+			array(
 				'key'     => 'email',
 				'icon'    => 'ffc-icon-email',
 				'label'   => __( 'Email', 'ffcertificate' ),
