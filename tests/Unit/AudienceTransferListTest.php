@@ -114,6 +114,25 @@ class AudienceTransferListTest extends TestCase {
 		$this->assertSame( '#ccc', $flat[3]['color'], 'An audience without a colour gets the neutral one.' );
 	}
 
+	public function test_lock_marks_every_audience_that_may_not_be_chosen(): void {
+		$flat = AudienceTransferList::flatten(
+			array(
+				(object) array(
+					'id'       => '1',
+					'name'     => 'Region',
+					'children' => array( (object) array( 'id' => '2', 'name' => 'School', 'children' => array() ) ),
+				),
+				(object) array( 'id' => '4', 'name' => 'Other', 'children' => array() ),
+			)
+		);
+
+		$this->assertSame( array( false, false, false ), array_column( AudienceTransferList::lock( $flat, null ), 'locked' ), 'No list means every audience may be chosen.' );
+
+		$locked = AudienceTransferList::lock( $flat, array( 2 ) );
+		$this->assertSame( array( true, false, true ), array_map( static fn( array $node ): bool => ! empty( $node['locked'] ), $locked ) );
+		$this->assertSame( array( 1, 2, 4 ), array_column( $locked, 'id' ), 'A locked audience stays in the tree.' );
+	}
+
 	public function test_member_counts_reach_the_whole_subtree_counting_each_person_once(): void {
 		$grandchild = (object) array( 'id' => '3', 'name' => 'Class 3A', 'children' => array() );
 		$child      = (object) array( 'id' => '2', 'name' => 'School', 'children' => array( $grandchild ) );

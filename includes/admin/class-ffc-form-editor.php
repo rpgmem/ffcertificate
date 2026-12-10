@@ -122,6 +122,11 @@ class FormEditor {
 		// stacked if this fails to load.
 		AdminUI::enqueue_vertical_tabs();
 
+		// The Audience tab's picker (#3209), drawn while the module is on.
+		if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' ) ) {
+			\FreeFormCertificate\Audience\AudienceTransferList::enqueue();
+		}
+
 		// Collapsible sections inside the tabs (#1614): live on/off chips,
 		// and opening the section that holds a control the browser rejected.
 		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-admin-sections' );

@@ -474,6 +474,13 @@ class FormEditorSaveHandler {
 					: \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ANY,
 			);
 
+			// The audiences whose groups the form offers (#3209): linkable
+			// ones only, and none when the picker posted nothing. With the
+			// module off the tab is not drawn, so the stored link is kept.
+			if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' ) ) {
+				$clean_config[ \FreeFormCertificate\Frontend\FormAudience::CONFIG_KEY ] = FormEditorAudienceMetabox::sanitize( $config );
+			}
+
 			// Quiz / Evaluation Mode — 1 master toggle, 5 sub-options
 			// (passing_score / max_attempts / show_score / show_correct /
 			// reset_on_leave).

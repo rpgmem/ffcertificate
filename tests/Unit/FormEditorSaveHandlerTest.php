@@ -1166,6 +1166,40 @@ class FormEditorSaveHandlerTest extends TestCase {
 		$this->assertArrayNotHasKey( 'email_body', $form_config, 'email_body must NOT be written when send_user_email is off' );
 	}
 
+	/**
+	 * The Audience tab (#3209): an empty picker posts nothing and unlinks
+	 * every audience, while with the module off the tab is not drawn and
+	 * the stored link is kept.
+	 */
+	public function test_an_empty_audience_picker_unlinks_while_the_module_is_on(): void {
+		$bag     = $this->stub_for_save();
+		$written = &$bag[0];
+		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key ) => '_ffc_form_config' === $key ? array( 'audiences' => array( 4 ) ) : array() );
+
+		$_POST = array(
+			'ffc_form_nonce' => 'ok',
+			'ffc_config'     => array( 'pdf_layout' => '{{auth_code}} {{name}} {{cpf_rf}}' ),
+		);
+		$this->handler->save_form_data( 10 );
+
+		$this->assertSame( array(), $written['_ffc_form_config']['audiences'] );
+	}
+
+	public function test_the_audience_link_is_kept_while_the_module_is_off(): void {
+		$bag     = $this->stub_for_save();
+		$written = &$bag[0];
+		Functions\when( 'get_option' )->alias( static fn( $key ) => 'ffc_settings' === $key ? self::REQUIRED_TAGS_SETTINGS + array( 'module_audiences_enabled' => 0 ) : array() );
+		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key ) => '_ffc_form_config' === $key ? array( 'audiences' => array( 4 ) ) : array() );
+
+		$_POST = array(
+			'ffc_form_nonce' => 'ok',
+			'ffc_config'     => array( 'pdf_layout' => '{{auth_code}} {{name}} {{cpf_rf}}' ),
+		);
+		$this->handler->save_form_data( 10 );
+
+		$this->assertSame( array( 4 ), $written['_ffc_form_config']['audiences'] );
+	}
+
 	public function test_email_on_writes_subject_and_body(): void {
 		$bag = $this->stub_for_save();
 		$written = &$bag[0];

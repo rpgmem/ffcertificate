@@ -39062,3 +39062,53 @@ msgstr ""
 #: includes/admin/class-ffc-admin-activity-log-page.php
 msgid "Audience from a Form Not Joined (Limit Reached)"
 msgstr ""
+
+#: includes/admin/class-ffc-form-editor-metabox-renderer.php
+msgid "Audience groups"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "Whoever submits this form joins the group they belong to: a person picks one of the lowest-level groups of the audiences linked here that allow joining on one's own, and is joined with the same limit as on the dashboard. With one group on offer, it is picked for them."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "The certificate prints the group with {{audience}}, and its chain from the top level with {{audience_path}}."
+msgstr ""
+
+#. translators: %s: comma-separated audience names
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+#, php-format
+msgid "No longer offering a group anyone may join, so left out of this form when it is saved: %s."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "No audience offers a group yet. Allow joining on one's own on a lowest-level group, in a tree not open to its members only, to link it here."
+msgstr ""
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "Your group"
+msgstr ""
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "Submitting the form joins you to this group."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "Joining an audience group"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "The Audience tab of the form editor links the audiences whose groups the form offers. Whoever submits the form picks the group they belong to, among the lowest-level groups of those audiences that allow joining on one's own in a tree not open to its members only, and is joined to it once the certificate is issued: the signed-in account, or the account the submission is linked to. With one group on offer it is picked for them; with none, the form asks nothing. The tab shows the whole tree, and an audience that offers no such group cannot be chosen; a linked audience that stops offering one is named on the tab and leaves the form on the next save. The tab is there while the Audience Calendars module is on."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "A membership in a group above the chosen one moves down to it. The join follows the same limit of groups as the dashboard; a person over it keeps their groups and receives the \"Review your audience groups\" e-mail, under Settings → Email texts, with a link to their dashboard. The certificate prints the chosen group with {{audience}} and its chain from the top level with {{audience_path}}, as they were when it was issued."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audience group the participant chose on the form, as it was named when the certificate was issued (forms with linked audiences only)."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The chosen group with the groups above it, from the top level down, separated by ›."
+msgstr ""

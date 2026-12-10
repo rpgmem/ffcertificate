@@ -65,18 +65,39 @@ final class AudienceTransferList {
 	 * @param bool                   $required     Whether the form refuses to submit with nothing chosen.
 	 * @param bool                   $cascade      Whether choosing an audience brings its sub-audiences. Off where a
 	 *                                             choice means only that audience, as a person's membership does (#3118).
+	 * @param array<int, int>|null   $offered_ids  The audiences that may be chosen, or null for all. The others stay in
+	 *                                             the tree as context, shown but not choosable (#3209).
 	 * @return void
 	 */
-	public static function render( array $selected_ids, string $field_name, bool $required, bool $cascade = true ): void {
-		$flat          = self::with_member_counts( self::flatten( AudienceReader::get_hierarchical( 'active' ) ), AudienceReader::get_member_ids_by_audience() );
+	public static function render( array $selected_ids, string $field_name, bool $required, bool $cascade = true, ?array $offered_ids = null ): void {
+		$flat          = self::lock( self::with_member_counts( self::flatten( AudienceReader::get_hierarchical( 'active' ) ), AudienceReader::get_member_ids_by_audience() ), $offered_ids );
 		$selected_ids  = array_values( array_unique( array_filter( array_map( 'intval', $selected_ids ), static fn( int $id ): bool => $id > 0 ) ) );
+		$choosable     = array_column( array_filter( $flat, static fn( array $node ): bool => ! $node['locked'] ), 'id' );
+		$selected_ids  = array_values( array_intersect( $selected_ids, $choosable ) );
 		$flat_json     = wp_json_encode( $flat );
 		$selected_json = wp_json_encode( $selected_ids );
 		// Only an offered audience posts, as the script does: a chosen id that
-		// is gone or inactive is dropped on save, never kept by the fallback.
-		$posted_ids = array_values( array_intersect( $selected_ids, array_column( $flat, 'id' ) ) );
+		// is gone, inactive or locked is dropped on save, never kept by the fallback.
+		$posted_ids = $selected_ids;
 
 		include FFC_PLUGIN_DIR . 'templates/admin/audience/transfer-list.php';
+	}
+
+	/**
+	 * Mark the audiences that may not be chosen.
+	 *
+	 * @param list<array{id: int, name: string, color: string, parent: int, depth: int, children: list<int>, members: int}> $flat        {@see with_member_counts()}.
+	 * @param array<int, int>|null                                                                                          $offered_ids The audiences that may be chosen, or null for all.
+	 * @return list<array{id: int, name: string, color: string, parent: int, depth: int, children: list<int>, members: int, locked: bool}>
+	 */
+	public static function lock( array $flat, ?array $offered_ids ): array {
+		$offered = null === $offered_ids ? null : array_fill_keys( array_map( 'intval', $offered_ids ), true );
+		$out     = array();
+		foreach ( $flat as $node ) {
+			$node['locked'] = null !== $offered && ! isset( $offered[ $node['id'] ] );
+			$out[]          = $node;
+		}
+		return $out;
 	}
 
 	/**

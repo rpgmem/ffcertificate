@@ -5,6 +5,7 @@ namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
+use FreeFormCertificate\Admin\FormEditorAudienceMetabox;
 use FreeFormCertificate\Audience\AudienceFormJoin;
 use FreeFormCertificate\Audience\AudienceGroupsReviewMail;
 use FreeFormCertificate\Frontend\FormAudience;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \FreeFormCertificate\Audience\AudienceFormJoin
  * @covers \FreeFormCertificate\Audience\AudienceGroupsReviewMail
+ * @covers \FreeFormCertificate\Admin\FormEditorAudienceMetabox
  */
 class AudienceFormJoinTest extends TestCase {
 
@@ -312,6 +314,16 @@ class AudienceFormJoinTest extends TestCase {
 			}
 			return $rows;
 		}
+		if ( false !== strpos( $sql, 'SELECT audience_id, user_id FROM %i' ) ) {
+			// AudienceReader::get_member_ids_by_audience(), for the editor's picker.
+			return array_map(
+				static fn( array $m ): array => array(
+					'audience_id' => (string) $m['audience_id'],
+					'user_id'     => (string) $m['user_id'],
+				),
+				$this->memberships
+			);
+		}
 		if ( false !== strpos( $sql, 'm.id AS membership_id' ) ) {
 			// AudienceReader::membership_rows_in().
 			$user = (int) $bound[3];
@@ -383,6 +395,75 @@ class AudienceFormJoinTest extends TestCase {
 		$this->add_audience( 8, 7, 'Afternoon', 'active', 0 );
 
 		$this->assertSame( array( 3, 4 ), array_column( AudienceFormJoin::choices( array( 1 ) ), 'id' ) );
+	}
+
+	public function test_linkable_audiences_are_the_open_groups_and_every_audience_above_one(): void {
+		$ids = AudienceFormJoin::linkable_ids();
+		sort( $ids );
+
+		// Closed (5), Old (6) and the members-only tree (10, 11) offer nothing.
+		$this->assertSame( array( 1, 2, 3, 4, 7 ), $ids );
+	}
+
+	public function test_every_linkable_audience_offers_a_choice_and_no_other_does(): void {
+		$linkable = AudienceFormJoin::linkable_ids();
+		foreach ( array( 1, 2, 3, 4, 5, 6, 7, 10, 11 ) as $id ) {
+			$this->assertSame( in_array( $id, $linkable, true ), array() !== AudienceFormJoin::choices( array( $id ) ), 'audience ' . $id );
+		}
+	}
+
+	public function test_the_editor_stores_only_linkable_audiences(): void {
+		$this->assertSame( array( 2, 7 ), FormEditorAudienceMetabox::sanitize( array( 'audiences' => array( '2', 5, 'x', 7, 11, 99 ) ) ) );
+		$this->assertSame( array(), FormEditorAudienceMetabox::sanitize( array() ) );
+	}
+
+	public function test_the_editor_tab_locks_what_cannot_be_linked_and_names_a_stale_link(): void {
+		$this->stub_editor_markup();
+		Functions\when( 'get_post_meta' )->justReturn( array( 'audiences' => array( 2, 5 ) ) );
+
+		ob_start();
+		( new FormEditorAudienceMetabox() )->render( new \WP_Post( (object) array( 'ID' => 40 ) ) );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'left out of this form when it is saved: Closed.', $html );
+		$this->assertMatchesRegularExpression( '/name="ffc_config\[audiences\]\[\]" value="2"/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/name="ffc_config\[audiences\]\[\]" value="5"/', $html );
+
+		preg_match( '/data-audiences="([^"]*)"/', $html, $match );
+		$flat   = json_decode( html_entity_decode( $match[1], ENT_QUOTES ), true );
+		$locked = array_column( array_filter( $flat, static fn( array $node ): bool => ! empty( $node['locked'] ) ), 'id' );
+		sort( $locked );
+		$this->assertSame( array( 5, 10, 11 ), $locked );
+	}
+
+	public function test_the_editor_tab_says_so_when_no_audience_offers_a_group(): void {
+		$this->stub_editor_markup();
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+		foreach ( $this->audiences as $id => $audience ) {
+			$this->audiences[ $id ]['allow_self_join'] = 0;
+		}
+
+		ob_start();
+		( new FormEditorAudienceMetabox() )->render( new \WP_Post( (object) array( 'ID' => 40 ) ) );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'No audience offers a group yet.', $html );
+		$this->assertStringNotContainsString( 'ffc-transfer-list', $html );
+	}
+
+	/**
+	 * What the editor tab and its picker print with.
+	 */
+	private function stub_editor_markup(): void {
+		Functions\when( 'esc_html_e' )->alias( static function ( $text ): void {
+			echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- test double.
+		} );
+		Functions\when( 'esc_attr_e' )->alias( static function ( $text ): void {
+			echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- test double.
+		} );
+		Functions\when( 'esc_attr__' )->returnArg();
+		Functions\when( 'esc_attr' )->alias( static fn( $text ): string => htmlspecialchars( (string) $text, ENT_QUOTES ) );
+		Functions\when( 'wp_json_encode' )->alias( static fn( $data ) => json_encode( $data ) );
 	}
 
 	public function test_the_filter_answers_for_the_ids_it_is_given(): void {

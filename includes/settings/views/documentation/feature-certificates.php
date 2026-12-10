@@ -47,6 +47,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 	<div class="ffc-doc-example">
+		<h4><?php esc_html_e( 'Joining an audience group', 'ffcertificate' ); ?></h4>
+		<p><?php esc_html_e( 'The Audience tab of the form editor links the audiences whose groups the form offers. Whoever submits the form picks the group they belong to, among the lowest-level groups of those audiences that allow joining on one\'s own in a tree not open to its members only, and is joined to it once the certificate is issued: the signed-in account, or the account the submission is linked to. With one group on offer it is picked for them; with none, the form asks nothing. The tab shows the whole tree, and an audience that offers no such group cannot be chosen; a linked audience that stops offering one is named on the tab and leaves the form on the next save. The tab is there while the Audience Calendars module is on.', 'ffcertificate' ); ?></p>
+		<p><?php esc_html_e( 'A membership in a group above the chosen one moves down to it. The join follows the same limit of groups as the dashboard; a person over it keeps their groups and receives the "Review your audience groups" e-mail, under Settings → Email texts, with a link to their dashboard. The certificate prints the chosen group with {{audience}} and its chain from the top level with {{audience_path}}, as they were when it was issued.', 'ffcertificate' ); ?></p>
+	</div>
+
+	<div class="ffc-doc-example">
 		<h4><?php esc_html_e( 'Checks before the form', 'ffcertificate' ); ?></h4>
 		<p><?php esc_html_e( 'Before a visitor sees a certificate form, the browser runs a short queue of checks, in this order. The first one that fails stops the queue and shows one message; nothing after it runs until the visitor fixes the cause or goes on where that is allowed.', 'ffcertificate' ); ?></p>
 		<ol>

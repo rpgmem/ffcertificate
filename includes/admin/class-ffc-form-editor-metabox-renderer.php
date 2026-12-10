@@ -103,6 +103,13 @@ class FormEditorMetaboxRenderer {
 	private FormEditorTerminalMetabox $terminal;
 
 	/**
+	 * The Audience tab (#3209).
+	 *
+	 * @var FormEditorAudienceMetabox
+	 */
+	private FormEditorAudienceMetabox $audience;
+
+	/**
 	 * Render the side box of the Terminal tab (#2892).
 	 *
 	 * @param WP_Post $post Post being edited.
@@ -119,6 +126,7 @@ class FormEditorMetaboxRenderer {
 		$this->layout              = new FormEditorLayoutMetabox();
 		$this->builder             = new FormEditorBuilderMetabox();
 		$this->terminal            = new FormEditorTerminalMetabox();
+		$this->audience            = new FormEditorAudienceMetabox();
 		$this->email               = new FormEditorEmailMetabox();
 		$this->geofence            = new FormEditorGeofenceMetabox();
 		$this->quiz                = new FormEditorQuizMetabox();
@@ -302,6 +310,13 @@ class FormEditorMetaboxRenderer {
 				'masters' => array( 'ffc_restriction_password', 'ffc_restriction_allowlist', 'ffc_restriction_denylist', 'ffc_restriction_ticket', 'ffc_device_limit_enabled' ),
 			),
 			array(
+				'key'     => 'audience',
+				'icon'    => 'ffc-icon-user-plus',
+				'label'   => __( 'Audience', 'ffcertificate' ),
+				'title'   => __( 'Audience groups', 'ffcertificate' ),
+				'masters' => array(),
+			),
+			array(
 				'key'     => 'email',
 				'icon'    => 'ffc-icon-email',
 				'label'   => __( 'Email', 'ffcertificate' ),
@@ -356,6 +371,11 @@ class FormEditorMetaboxRenderer {
 			$tabs[ $i ]['needs'] = 'time' === $tab['key'] ? self::schedule_needs() : '';
 		}
 
+		// The Audience tab exists while the audience module is on (#3209).
+		if ( ! \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' ) ) {
+			$tabs = array_values( array_filter( $tabs, static fn( array $tab ): bool => 'audience' !== $tab['key'] ) );
+		}
+
 		// The Bulk issue tab is listed last, and exists only for users who may import certificates (#1967).
 		$last = array_key_last( $tabs );
 		if ( ! current_user_can( \FreeFormCertificate\Admin\BulkIssuePage::CAP ) && 'bulk' === $tabs[ $last ]['key'] ) {
@@ -401,6 +421,9 @@ class FormEditorMetaboxRenderer {
 				break;
 			case 'restriction':
 				$this->render_box_restriction( $post );
+				break;
+			case 'audience':
+				$this->audience->render( $post );
 				break;
 			case 'email':
 				$this->render_box_email( $post );

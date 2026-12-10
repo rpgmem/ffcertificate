@@ -11,6 +11,8 @@
  * Choosing an audience brings its whole subtree; removing it takes the
  * subtree away. With `data-cascade="0"` each audience moves alone, because
  * there a choice means that audience only (a person's membership, #3118).
+ * An audience flagged `locked` stays in the tree as context and is never
+ * chosen, by a click or by "Add all" (the groups a form may link, #3209).
  *
  * @since 6.35.0
  */
@@ -67,7 +69,7 @@
             allAudiences.forEach(function (a) {
                 var inSelected = selectedIds.indexOf(a.id) !== -1;
                 var depth = parseInt(a.depth, 10) || (a.parent ? 1 : 0);
-                var cls = 'ffc-transfer-item' + (depth > 0 ? ' ffc-transfer-child' : '') + (depth > 1 ? ' ffc-transfer-grandchild' : '');
+                var cls = 'ffc-transfer-item' + (depth > 0 ? ' ffc-transfer-child' : '') + (depth > 1 ? ' ffc-transfer-grandchild' : '') + (a.locked ? ' is-locked' : '');
                 var label = new Array(depth + 1).join('— ') + a.name;
 
                 // Built through text()/attr() so a stored name or colour is
@@ -80,6 +82,9 @@
                     .append($dot)
                     .append(document.createTextNode(' '))
                     .append($('<span>', { 'class': 'ffc-transfer-label' }).text(label));
+                if (a.locked) {
+                    $item.attr('aria-disabled', 'true');
+                }
                 if (typeof a.members === 'number') {
                     // People the choice reaches, sub-audiences included.
                     $item.append($('<span>', { 'class': 'ffc-transfer-count' }).text('(' + a.members + ')'));
@@ -98,6 +103,9 @@
 
         function add(id) {
             subtree(id).forEach(function (sub) {
+                if (byId[sub] && byId[sub].locked) {
+                    return;
+                }
                 if (selectedIds.indexOf(sub) === -1) {
                     selectedIds.push(sub);
                 }
@@ -113,7 +121,7 @@
             });
         }
 
-        $wrap.on('click', '.ffc-transfer-item', function () {
+        $wrap.on('click', '.ffc-transfer-item:not(.is-locked)', function () {
             $(this).toggleClass('ffc-transfer-highlight');
         });
         $available.on('dblclick', '.ffc-transfer-item', function () {

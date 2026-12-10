@@ -310,6 +310,8 @@ class CertTemplateEditor {
 			'{{signer3:name}}',
 			'{{signer3:role}}',
 			'{{signer3:rf}}',
+			'{{audience}}',
+			'{{audience_path}}',
 		);
 		return array_values( array_unique( array_merge( \FreeFormCertificate\Core\SettingsReader::required_certificate_tags(), $common ) ) );
 	}
