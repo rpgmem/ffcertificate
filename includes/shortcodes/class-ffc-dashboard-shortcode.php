@@ -19,6 +19,7 @@ use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Core\Notice;
 use FreeFormCertificate\Core\PasswordInvite;
 use FreeFormCertificate\Core\RequestInput;
+use FreeFormCertificate\Reregistration\ProfileCompletion;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -149,6 +150,13 @@ class DashboardShortcode {
 			return DashboardViewMode::render_invalid_link_notice();
 		}
 		$is_admin_viewing = $view_as_user_id && get_current_user_id() !== $view_as_user_id;
+
+		// The details that identify a person come first, on the web as in the
+		// app (#3214): while any is missing, the dashboard is the form that
+		// asks for them. An administrator viewing as someone is never asked.
+		if ( ! $is_admin_viewing && ProfileCompletion::required( wp_get_current_user() ) ) {
+			return ProfileCompletion::render();
+		}
 
 		// Enqueue assets — delegated to DashboardAssetManager.
 		// Check user permissions: one answer shared with the localized script,

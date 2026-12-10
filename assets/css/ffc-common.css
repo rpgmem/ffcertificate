@@ -3963,6 +3963,36 @@ select.ffc-cep-locked {
 	gap: var(--ffc-spacing-3xs);
 }
 
+/* The group a person picks (#3214): one radio per group, under the chain of
+   the groups above it. */
+.ffc-profile-completion-groups {
+	display: grid;
+	gap: var(--ffc-spacing-xs);
+	margin: 0 0 var(--ffc-spacing-xl);
+	padding: 0;
+	border: 0;
+}
+
+.ffc-profile-completion-groups legend {
+	margin-bottom: var(--ffc-spacing-2xs);
+	color: var(--ffc-text);
+	font-size: var(--ffc-font-size-sm);
+	font-weight: 600;
+}
+
+.ffc-profile-completion-group-path {
+	margin: var(--ffc-spacing-md) 0 0;
+	color: var(--ffc-text-muted);
+	font-size: var(--ffc-font-size-sm);
+}
+
+.ffc-profile-completion-group {
+	display: flex;
+	gap: var(--ffc-spacing-md);
+	align-items: center;
+	color: var(--ffc-text);
+}
+
 .ffc-profile-completion-email span:last-child,
 .ffc-profile-completion-hint {
 	color: var(--ffc-text-muted);
