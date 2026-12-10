@@ -196,6 +196,7 @@ class UserCertificatesRestController {
 			$can_view_history = $this->user_has_capability( 'ffc_view_own_certificate_history', $user_id, $ctx['is_view_as'] );
 
 			$certificates = array();
+			$workloads    = array();
 
 			foreach ( $submissions as $submission ) {
 				// The list never decrypts: each e-mail shows the mask placeholder
@@ -219,6 +220,13 @@ class UserCertificatesRestController {
 				$submission_ts  = (int) ( $submission['submission_date'] ?? 0 );
 				$date_formatted = $submission_ts > 0 ? \FreeFormCertificate\Core\DateFormatter::format_date( $submission_ts ) : '';
 
+				// The workload is a free-text template field of the form
+				// ("4 hours"), read once per form (#3222).
+				$form_id = (int) ( $submission['form_id'] ?? 0 );
+				if ( ! isset( $workloads[ $form_id ] ) ) {
+					$workloads[ $form_id ] = \FreeFormCertificate\Core\CertificateTemplateLink::values( $form_id )['workload'] ?? '';
+				}
+
 				$certificates[] = array(
 					'id'                  => (int) ( $submission['id'] ?? 0 ),
 					'form_id'             => (int) ( $submission['form_id'] ?? 0 ),
@@ -233,6 +241,7 @@ class UserCertificatesRestController {
 					'auth_code'           => $auth_code_formatted,
 					'magic_link'          => $can_download ? $magic_link : '',
 					'pdf_url'             => $can_download ? $magic_link : '',
+					'workload'            => $workloads[ $form_id ],
 				);
 			}
 

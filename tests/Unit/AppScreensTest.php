@@ -42,6 +42,10 @@ class AppScreensTest extends TestCase {
 		// The offered forms prime their meta in one read (#2985).
 		Functions\when( 'update_meta_cache' )->justReturn( true );
 		Functions\when( '__' )->returnArg();
+		Functions\when( 'esc_html_x' )->returnArg();
+		Functions\when( 'esc_html_e' )->alias( static function ( $text ) {
+			echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- test stub.
+		} );
 		Functions\when( 'admin_url' )->alias( static fn ( $path = '' ) => 'https://example.com/wp-admin/' . $path );
 		Functions\when( 'get_option' )->alias( fn ( $key, $default = false ) => 'ffc_settings' === $key ? $this->settings : $default );
 		Functions\when( 'wp_cache_get' )->justReturn( false );
@@ -189,6 +193,10 @@ class AppScreensTest extends TestCase {
 		$this->assertStringNotContainsString( 'ffc-app-certificates-complete', $html, 'nothing to complete, no section' );
 		$this->assertStringContainsString( 'type="search"', $html );
 		$this->assertStringContainsString( 'aria-label="Search by course or code"', $html );
+		$this->assertStringContainsString( 'class="site-pwa-stats"', $html, 'the numbers are Site PWA\'s tiles (#3222)' );
+		$this->assertStringContainsString( 'class="site-pwa-search"', $html );
+		$this->assertStringContainsString( 'class="site-pwa-empty"', $html );
+		$this->assertStringContainsString( 'data-ffc-app-part="list"', $html );
 		$this->assertArrayHasKey( 'ffc-app-certificates', $styles );
 		$this->assertStringContainsString( 'assets/js/ffc-app-certificates', $scripts['ffc-app-certificates'][0] );
 		$this->assertSame( 'ffcAppCertificates', $localized['ffc-app-certificates'][0] );
