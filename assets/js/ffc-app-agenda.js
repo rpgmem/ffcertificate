@@ -2,10 +2,11 @@
  * Calendar screen of the installable app (#2781).
  *
  * Reads the dashboard's `user/appointments` and `user/audience-bookings`
- * routes and draws one day card per booking: today highlighted, the status
- * and attendance as chips, and the next step inline (the presence code for
- * an event, the post-event form, the appointment receipt). What already
- * took place folds into one collapsed group.
+ * routes and draws them with Site PWA's screen components (#3221): the next
+ * booking as the highlight, the rest by month, soonest first, and what
+ * already took place folded away by year, newest first. Each keeps its next
+ * step inline (the presence code for an event, the post-event form, the
+ * appointment receipt). The Book view lists the calendars by kind.
  *
  * @since 7.0.0
  */
@@ -113,6 +114,33 @@
         };
     }
 
+    /**
+     * Consecutive runs of items that share a key, in the items' order.
+     *
+     * @param {Object[]} items Items, already sorted.
+     * @param {Function} keyOf The key of an item.
+     * @return {{key: string, items: Object[]}[]}
+     */
+    function groups(items, keyOf) {
+        var out = [];
+        items.forEach(function (item) {
+            var key = keyOf(item);
+            var last = out[out.length - 1];
+            if (last && last.key === key) {
+                last.items.push(item);
+            } else {
+                out.push({ key: key, items: [item] });
+            }
+        });
+        return out;
+    }
+
+    function byDate(a, b) {
+        var left = a.date + ' ' + (a.when || '');
+        var right = b.date + ' ' + (b.when || '');
+        return left < right ? -1 : (left > right ? 1 : 0);
+    }
+
     function Screen(node, config, deps) {
         this.node = node;
         this.config = config;
@@ -162,6 +190,12 @@
                 self.view(tab.getAttribute('data-ffc-app-view'));
             });
         });
+        // The empty state's Book a time opens the Book tab.
+        Array.prototype.forEach.call(self.node.querySelectorAll('[data-ffc-app-open]'), function (button) {
+            button.addEventListener('click', function () {
+                self.view(button.getAttribute('data-ffc-app-open'));
+            });
+        });
         self.drawBook();
         self.say(strings.loading);
         var routes = self.config.routes || {};
@@ -186,95 +220,157 @@
         });
     };
 
+    /**
+     * The day after today, as 'Y-m-d'.
+     *
+     * @return {string}
+     */
+    Screen.prototype.tomorrow = function () {
+        var date = wallDate(this.config.today);
+        if (!date) {
+            return '';
+        }
+        date.setDate(date.getDate() + 1);
+        return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    };
+
+    Screen.prototype.isToday = function (item) {
+        return item.date <= this.config.today && this.config.today <= item.last;
+    };
+
     Screen.prototype.draw = function () {
-        var strings = this.config.strings;
         var list = this.part('list');
         var pastList = this.part('past-list');
         var past = this.part('past');
         if (!list || !pastList || !past) {
             return;
         }
+        var self = this;
+        var dates = this.config.dates || {};
+        var months = dates.months || [];
+        var year = (wallDate(this.config.today) || new Date()).getFullYear();
         list.textContent = '';
         pastList.textContent = '';
-        var upcoming = this.items.filter(function (item) { return !item.past; }).sort(function (a, b) {
-            return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0);
+
+        var upcoming = this.items.filter(function (item) { return !item.past; }).sort(byDate);
+        var held = this.items.filter(function (item) { return item.past; }).sort(function (a, b) { return byDate(b, a); });
+
+        // The soonest booking is the highlight; the rest go by month, a
+        // later year's month naming its year.
+        var hero = this.part('next');
+        if (hero) {
+            hero.textContent = '';
+            hero.hidden = !upcoming.length;
+            if (upcoming.length) {
+                this.hero(hero, upcoming[0]);
+            }
+        }
+        groups(upcoming.slice(1), function (item) { return item.date.slice(0, 7); }).forEach(function (group) {
+            var date = wallDate(group.key + '-01');
+            var label = date ? (months[date.getMonth()] || '') + (date.getFullYear() === year ? '' : ' ' + date.getFullYear()) : '';
+            list.appendChild(self.group(label, group.items, false, 'h2'));
         });
-        var held = this.items.filter(function (item) { return item.past; }).sort(function (a, b) {
-            return a.date > b.date ? -1 : (a.date < b.date ? 1 : 0);
+
+        var empty = this.part('empty');
+        if (empty) {
+            empty.hidden = !!upcoming.length;
+        }
+        var emptyBook = this.part('empty-book');
+        if (emptyBook) {
+            emptyBook.hidden = !(this.config.book || []).length;
+        }
+
+        // What took place goes by year, newest first.
+        groups(held, function (item) { return item.date.slice(0, 4); }).forEach(function (group) {
+            pastList.appendChild(self.group(group.key, group.items, true, 'h3'));
         });
-        var self = this;
-        held.forEach(function (item) { pastList.appendChild(self.card(item)); });
         past.hidden = !held.length;
-        var label = this.part('past-label');
-        if (label) {
-            label.textContent = format(strings.past, held.length);
-        }
-        upcoming.forEach(function (item) { list.appendChild(self.card(item)); });
-        this.heading(upcoming[0] ? upcoming[0].date : this.config.today);
-        if (!upcoming.length) {
-            this.say(strings.empty);
+        var count = this.part('past-count');
+        if (count) {
+            count.textContent = String(held.length);
         }
     };
 
-    Screen.prototype.heading = function (ymd) {
-        var month = this.part('month');
-        var date = wallDate(ymd);
-        var names = (this.config.dates && this.config.dates.months) || [];
-        if (month && date) {
-            month.textContent = (names[date.getMonth()] || '') + ' ' + date.getFullYear();
-        }
+    Screen.prototype.group = function (label, items, done, tag) {
+        var self = this;
+        var section = withClass('section', 'ffc-app-agenda-group');
+        section.appendChild(withClass(tag, 'site-pwa-label', label));
+        var rows = withClass('ul', 'site-pwa-rows');
+        items.forEach(function (item) { rows.appendChild(self.row(item, done)); });
+        section.appendChild(rows);
+        return section;
     };
 
-    Screen.prototype.chip = function (text, tone) {
-        return withClass('span', 'ffc-app-agenda-chip ffc-app-agenda-chip-' + tone, text);
-    };
-
-    Screen.prototype.card = function (item) {
-        var strings = this.config.strings;
-        var dates = this.config.dates || {};
+    Screen.prototype.datebox = function (item, muted) {
+        var months = (this.config.dates && this.config.dates.monthsShort) || [];
         var date = wallDate(item.date);
-        var today = item.date <= this.config.today && this.config.today <= item.last;
-        var card = withClass('li', today ? 'ffc-app-agenda-card ffc-app-agenda-today' : 'ffc-app-agenda-card');
-        var day = withClass('div', 'ffc-app-agenda-day');
-        day.appendChild(withClass('span', 'ffc-app-agenda-weekday', date ? String((dates.weekdaysShort || [])[date.getDay()] || '') : ''));
-        day.appendChild(withClass('span', 'ffc-app-agenda-number', date ? String(date.getDate()) : ''));
-        card.appendChild(day);
+        var box = withClass('span', muted ? 'site-pwa-datebox site-pwa-datebox-muted' : 'site-pwa-datebox');
+        box.appendChild(withClass('span', 'site-pwa-datebox-day', date ? String(date.getDate()) : ''));
+        box.appendChild(withClass('span', 'site-pwa-datebox-month', date ? String(months[date.getMonth()] || '') : ''));
+        return box;
+    };
 
-        var body = withClass('div', 'ffc-app-agenda-body');
-        var chips = withClass('p', 'ffc-app-agenda-chips');
-        if (today) {
-            chips.appendChild(this.chip(strings.today, 'accent'));
-        }
+    /**
+     * A booking's state in words, with the tone that repeats it; null for
+     * one already held, whose attendance the Certificates screen shows.
+     *
+     * @param {Object} item Booking.
+     * @return {{text: string, tone: string}|null}
+     */
+    Screen.prototype.state = function (item) {
+        var strings = this.config.strings;
         if ('certificate' === item.kind) {
             if ('issued' === item.status) {
-                chips.appendChild(this.chip(strings.issued, 'success'));
-            } else if ('awaiting' === item.status) {
-                chips.appendChild(this.chip(strings.toComplete, 'warning'));
-            } else {
-                chips.appendChild(this.chip(strings.onTheSpot, 'info'));
+                return { text: strings.issued, tone: 'positive' };
             }
-        } else if (item.attendance && item.attendance.met) {
-            chips.appendChild(this.chip(item.attendance.detail || item.attendance.label || '', 'success'));
-        } else if ('pending' === item.status) {
-            chips.appendChild(this.chip(strings.pending, 'warning'));
-        } else if (!item.past) {
-            chips.appendChild(this.chip('audience' === item.kind ? strings.enrolled : strings.confirmed, 'info'));
+            return 'awaiting' === item.status
+                ? { text: strings.toComplete, tone: 'warning' }
+                : { text: strings.onTheSpot, tone: 'accent' };
         }
-        body.appendChild(chips);
-        body.appendChild(withClass('h3', 'ffc-app-agenda-title', item.title));
+        if (item.past) {
+            return null;
+        }
+        if ('pending' === item.status) {
+            return { text: strings.pending, tone: 'warning' };
+        }
+        if (this.isToday(item)) {
+            return { text: strings.today, tone: 'accent' };
+        }
+        return { text: 'audience' === item.kind ? strings.enrolled : strings.confirmed, tone: 'positive' };
+    };
+
+    Screen.prototype.status = function (state) {
+        return withClass('span', 'site-pwa-status site-pwa-status-' + state.tone, state.text);
+    };
+
+    Screen.prototype.details = function (body, item) {
+        body.appendChild(withClass('span', 'site-pwa-row-title', item.title));
         if (item.when) {
-            body.appendChild(withClass('p', 'ffc-app-agenda-when', item.when));
+            body.appendChild(withClass('span', 'site-pwa-row-line', item.when));
         }
-        if ('certificate' === item.kind && 'awaiting' === item.status) {
-            body.appendChild(withClass('p', 'ffc-app-agenda-note ffc-icon-edit', strings.recorded));
+    };
+
+    /**
+     * What a certificate form's booking says before its button: how to get
+     * the certificate, the ticket and the consent (#2893, #2901).
+     *
+     * @param {Object} item Booking.
+     * @return {HTMLElement[]}
+     */
+    Screen.prototype.notes = function (item) {
+        var strings = this.config.strings;
+        var out = [];
+        if ('certificate' !== item.kind) {
+            return out;
         }
-        if ('certificate' === item.kind && 'open' === item.status) {
-            body.appendChild(withClass('p', 'ffc-app-agenda-note ffc-icon-info', strings.howTo));
+        if ('awaiting' === item.status) {
+            out.push(withClass('p', 'ffc-app-agenda-note ffc-icon-edit', strings.recorded));
+        }
+        if ('open' === item.status) {
+            out.push(withClass('p', 'ffc-app-agenda-note ffc-icon-info', strings.howTo));
             if (item.ticket) {
-                body.appendChild(withClass('p', 'ffc-app-agenda-note ffc-icon-ticket', strings.ticket));
+                out.push(withClass('p', 'ffc-app-agenda-note ffc-icon-ticket', strings.ticket));
             }
-            // Showing the QR accepts the form's consent field (#2901), so
-            // the card says so before the button.
             if (item.consent) {
                 var consent = withClass('p', 'ffc-app-agenda-note ffc-icon-shield', format(strings.consent, item.consent));
                 if (item.terms) {
@@ -283,50 +379,122 @@
                     terms.href = item.terms;
                     consent.appendChild(terms);
                 }
-                body.appendChild(consent);
+                out.push(consent);
             }
         }
-        var actions = withClass('p', 'ffc-app-agenda-actions');
+        return out;
+    };
+
+    /**
+     * The next steps of a booking, most pressing first.
+     *
+     * @param {Object} item Booking.
+     * @return {{text: string, href: string, icon: string}[]}
+     */
+    Screen.prototype.actions = function (item) {
+        var strings = this.config.strings;
+        var out = [];
         if ('certificate' === item.kind && 'open' === item.status && this.config.presence && this.presenceUrl) {
-            var show = withClass('a', 'ffc-app-agenda-action ffc-icon-qr', strings.showQr);
-            show.href = this.presenceUrl;
-            actions.appendChild(show);
+            out.push({ text: strings.showQr, href: this.presenceUrl, icon: 'qr' });
         }
         // A reading already taken leads to Certificates: what is missing is
         // filled there, and the issued certificate is downloaded there.
         if ('certificate' === item.kind && 'open' !== item.status && this.certificatesUrl) {
-            var toCerts = 'awaiting' === item.status
-                ? withClass('a', 'ffc-app-agenda-action ffc-icon-edit', strings.completeIn)
-                : withClass('a', 'ffc-app-agenda-action ffc-icon-file', strings.viewIn);
-            toCerts.href = this.certificatesUrl;
-            actions.appendChild(toCerts);
+            out.push('awaiting' === item.status
+                ? { text: strings.completeIn, href: this.certificatesUrl, icon: 'edit' }
+                : { text: strings.viewIn, href: this.certificatesUrl, icon: 'file' });
         }
         if ('audience' === item.kind && !item.past && this.config.presence && this.presenceUrl) {
-            var qr = withClass('a', 'ffc-app-agenda-action ffc-icon-qr', strings.presence);
-            qr.href = this.presenceUrl;
-            actions.appendChild(qr);
+            out.push({ text: strings.presence, href: this.presenceUrl, icon: 'qr' });
         }
         if (item.form) {
-            var form = withClass('a', 'ffc-app-agenda-action ffc-icon-edit', format(strings.form, item.form.closes_label || ''));
-            form.href = item.form.url;
-            actions.appendChild(form);
+            out.push({ text: format(strings.form, item.form.closes_label || ''), href: item.form.url, icon: 'edit' });
         }
         // The server sends the link only for what is still ahead (#3160).
         if (item.calendar && !item.past) {
-            var add = withClass('a', 'ffc-app-agenda-action ffc-icon-calendar', strings.toCalendar);
-            add.href = item.calendar;
-            actions.appendChild(add);
+            out.push({ text: strings.toCalendar, href: item.calendar, icon: 'calendar' });
         }
         if (item.receipt && !item.past) {
-            var receipt = withClass('a', 'ffc-app-agenda-action ffc-icon-file', strings.receipt);
-            receipt.href = item.receipt;
-            actions.appendChild(receipt);
+            out.push({ text: strings.receipt, href: item.receipt, icon: 'file' });
         }
-        if (actions.childNodes.length) {
-            body.appendChild(actions);
+        return out;
+    };
+
+    Screen.prototype.hero = function (hero, item) {
+        var strings = this.config.strings;
+        var head = withClass('div', 'site-pwa-hero-head');
+        head.appendChild(withClass('span', '', strings.next));
+        var when = this.isToday(item) ? strings.today : (item.date === this.tomorrow() ? strings.tomorrow : '');
+        var state = when ? { text: when, tone: 'accent' } : this.state(item);
+        if (state) {
+            head.appendChild(this.status(state));
         }
-        card.appendChild(body);
-        return card;
+        hero.appendChild(head);
+
+        var main = withClass('div', 'ffc-app-agenda-hero-main');
+        main.appendChild(this.datebox(item, false));
+        var body = withClass('div', 'site-pwa-row-body');
+        this.details(body, item);
+        main.appendChild(body);
+        hero.appendChild(main);
+        this.notes(item).forEach(function (note) { hero.appendChild(note); });
+
+        var actions = this.actions(item);
+        if (actions.length) {
+            var bar = withClass('div', 'site-pwa-actions');
+            actions.forEach(function (action, index) {
+                var link = withClass('a', 'site-pwa-button' + (index ? ' site-pwa-button-neutral' : '') + ' ffc-icon-' + action.icon, action.text);
+                link.href = action.href;
+                bar.appendChild(link);
+            });
+            hero.appendChild(bar);
+        }
+    };
+
+    Screen.prototype.row = function (item, done) {
+        var li = root.document.createElement('li');
+        var row = withClass('div', done ? 'site-pwa-row site-pwa-row-done' : 'site-pwa-row');
+        row.appendChild(this.datebox(item, done));
+        var body = withClass('div', 'site-pwa-row-body');
+        this.details(body, item);
+        this.notes(item).forEach(function (note) { body.appendChild(note); });
+        var actions = this.actions(item);
+        if (actions.length) {
+            var bar = withClass('p', 'ffc-app-agenda-actions');
+            actions.forEach(function (action) {
+                var link = withClass('a', 'ffc-app-agenda-action ffc-icon-' + action.icon, action.text);
+                link.href = action.href;
+                bar.appendChild(link);
+            });
+            body.appendChild(bar);
+        }
+        row.appendChild(body);
+        var state = this.state(item);
+        if (state) {
+            row.appendChild(this.status(state));
+        }
+        li.appendChild(row);
+        return li;
+    };
+
+    /**
+     * When a personal calendar is next free: the time today, else the short
+     * weekday and date with the time.
+     *
+     * @param {{date: string, time: string}} next Next free slot.
+     * @return {string}
+     */
+    Screen.prototype.nextFree = function (next) {
+        var strings = this.config.strings;
+        var dates = this.config.dates || {};
+        if (next.date === this.config.today) {
+            return format(strings.todayAt, next.time);
+        }
+        var date = wallDate(next.date);
+        if (!date) {
+            return next.time;
+        }
+        return [(dates.weekdaysShort || [])[date.getDay()] || '', String(date.getDate()), (dates.monthsShort || [])[date.getMonth()] || ''].filter(Boolean).join(' ') + ', ' + next.time;
     };
 
     Screen.prototype.drawBook = function () {
@@ -334,19 +502,52 @@
         if (!list) {
             return;
         }
-        list.textContent = '';
+        var self = this;
+        var strings = this.config.strings;
         var book = this.config.book || [];
+        list.textContent = '';
+        var count = this.part('book-count');
+        if (count) {
+            count.textContent = String(book.length);
+            count.hidden = !book.length;
+        }
         if (!book.length) {
-            list.appendChild(withClass('li', 'ffc-app-agenda-book-empty', this.config.strings.noBook));
+            list.appendChild(withClass('p', 'ffc-app-agenda-intro', strings.noBook));
             return;
         }
-        book.forEach(function (calendar) {
-            var row = withClass('li', 'ffc-app-agenda-book-row');
-            var link = withClass('a', 'ffc-app-agenda-book-link', calendar.title);
-            link.href = calendar.url;
-            link.appendChild(withClass('span', 'ffc-app-agenda-chevron ffc-icon-chevron-right'));
-            row.appendChild(link);
-            list.appendChild(row);
+        [
+            { kind: 'appointment', label: strings.personal, icon: 'clock' },
+            { kind: 'audience', label: strings.rooms, icon: 'users' }
+        ].forEach(function (section) {
+            var calendars = book.filter(function (calendar) { return (calendar.kind || 'appointment') === section.kind; });
+            if (!calendars.length) {
+                return;
+            }
+            var group = withClass('section', 'ffc-app-agenda-group');
+            group.appendChild(withClass('h2', 'site-pwa-label', section.label));
+            var rows = withClass('ul', 'site-pwa-rows');
+            calendars.forEach(function (calendar) {
+                var li = root.document.createElement('li');
+                var link = withClass('a', 'site-pwa-row');
+                link.href = calendar.url;
+                var tile = withClass('span', 'site-pwa-row-tile ffc-icon-' + section.icon);
+                tile.setAttribute('aria-hidden', 'true');
+                link.appendChild(tile);
+                var body = withClass('span', 'site-pwa-row-body');
+                body.appendChild(withClass('span', 'site-pwa-row-title', calendar.title));
+                var line = 'audience' === section.kind
+                    ? strings.groups
+                    : (calendar.next ? format(strings.nextFree, self.nextFree(calendar.next)) : format(strings.noneFree, self.config.nextDays || ''));
+                body.appendChild(withClass('span', 'site-pwa-row-line', line));
+                link.appendChild(body);
+                var arrow = withClass('span', 'ffc-app-agenda-chevron ffc-icon-chevron-right');
+                arrow.setAttribute('aria-hidden', 'true');
+                link.appendChild(arrow);
+                li.appendChild(link);
+                rows.appendChild(li);
+            });
+            group.appendChild(rows);
+            list.appendChild(group);
         });
     };
 

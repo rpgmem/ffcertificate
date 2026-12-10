@@ -36622,12 +36622,6 @@ msgstr "Carregando sua agenda…"
 msgid "Your calendar could not be loaded. Check the connection and try again."
 msgstr "Não foi possível carregar sua agenda. Verifique a conexão e tente de novo."
 
-msgid "Nothing booked ahead."
-msgstr "Nada agendado pela frente."
-
-msgid "Already held (%d)"
-msgstr "Já realizadas (%d)"
-
 msgid "Enrolled"
 msgstr "Inscrito"
 
@@ -36976,12 +36970,12 @@ msgstr "Prazo até %s"
 msgid "With the Site PWA plugin installed, the dashboard also appears inside its installable app, one screen per part: Agenda (personal appointments and audience bookings), Presence, raised in the middle of the bar, and Certificates in the bottom navigation, and Messages, Reregistration, Recruitment and Profile under More. Each screen appears only to an account that has the matching tab. On the phone where the account's presence is active, the app also lists Pair terminal and My terminals to holders of ffc_manage_audiences_terminals, and Operator QR to holders of ffc_checkin_audiences; on any other phone, and until presence is activated, they stay out of More. Manual attendance, for holders of ffc_checkin_audiences, opens Audience Bookings in wp-admin. Without Site PWA nothing changes."
 msgstr "Com o plugin Site PWA instalado, o painel aparece também dentro do aplicativo instalável, uma tela por parte: Agenda (agendamentos pessoais e reservas de público-alvo), Presença, em destaque no centro da barra, e Certificados na navegação inferior, e Mensagens, Recadastramento, Recrutamento e Perfil em Mais. Cada tela aparece só para a conta que tem a aba correspondente. No celular em que a presença da conta está ativa, o aplicativo lista também Parear terminal e Meus terminais para quem tem ffc_manage_audiences_terminals, e QR do operador para quem tem ffc_checkin_audiences; em qualquer outro celular, e enquanto a presença não for ativada, elas não aparecem em Mais. Presença manual, para quem tem ffc_checkin_audiences, abre Reservas de Público-alvo no wp-admin. Sem o Site PWA nada muda."
 
-msgid "Agenda in the app is its own screen rather than the dashboard tables: My bookings shows one card per day, today highlighted, with the status or the attendance as a chip and the next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group. Book lists the personal calendars that a published page lets the person book; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
-msgstr "No aplicativo, Agenda é uma tela própria, em vez das tabelas do painel: Minhas reservas mostra um cartão por dia, com hoje em destaque, o status ou a presença como etiqueta e o próximo passo na própria linha (o código de presença de um evento, o formulário pós-evento, o comprovante de um agendamento); o que já aconteceu fica num grupo recolhido. Agendar lista as agendas pessoais que uma página publicada permite reservar; uma agenda abre dentro do aplicativo quando o Site PWA consegue desenhar a página dela, e no site nos demais casos. Ela lê as mesmas listas do painel."
+msgid "Agenda in the app is its own screen rather than the dashboard tables, drawn with the screen components of Site PWA 1.6.0 or later: My bookings shows the next booking as a highlighted card, saying Today or Tomorrow when it is, then the others by month, soonest first, a month of another year naming its year, each with its status and its next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group, by year, newest first. With nothing booked ahead it says so and offers Book a time. Book lists, under Appointments, the personal calendars that a published page lets the person book, each with its next free time within 14 days, refreshed every few minutes; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
+msgstr "A Agenda no aplicativo é uma tela própria, e não as tabelas do painel, desenhada com os componentes de tela do Site PWA 1.6.0 ou posterior: Minhas reservas mostra a próxima reserva em destaque, dizendo Hoje ou Amanhã quando for o caso, e depois as demais por mês, da mais próxima à mais distante, com o ano no mês de outro ano, cada uma com sua situação e o próximo passo à mão (o código de presença de um evento, o formulário pós-evento, o comprovante de um agendamento); o que já aconteceu fica recolhido em um grupo, por ano, do mais novo ao mais antigo. Sem nada agendado à frente, ela avisa e oferece Agendar um horário. Agendar lista, em Agendamentos, as agendas pessoais que uma página publicada deixa a pessoa reservar, cada uma com o próximo horário livre em até 14 dias, atualizado a cada poucos minutos; uma agenda abre dentro do aplicativo quando o Site PWA consegue desenhar a página, e no site caso contrário. Ela lê as mesmas listas do painel."
 
 #: includes/settings/views/documentation/feature-user-dashboard.php:48
-msgid "Book also lists the active audience calendars the person was allowed to book on, in the calendar's permissions; an administrator sees only those they were added to as well. Each opens the published page that shows that calendar, or else a page that shows the audience calendars without naming one; a calendar no page shows is left out."
-msgstr "Agendar também lista os calendários de público-alvo ativos em que a pessoa tem permissão para agendar, nas permissões do calendário; um administrador vê apenas aqueles em que também foi incluído. Cada um abre a página publicada que mostra esse calendário ou, na falta dela, uma página que mostra os calendários de público-alvo sem nomear nenhum; um calendário que nenhuma página mostra fica de fora."
+msgid "Book also lists, under Rooms and spaces, the active audience calendars the person was allowed to book on, in the calendar's permissions; an administrator sees only those they were added to as well. Each opens the published page that shows that calendar, or else a page that shows the audience calendars without naming one; a calendar no page shows is left out."
+msgstr "Agendar também lista, em Salas e espaços, os calendários de público-alvo ativos em que a pessoa tem permissão para agendar, nas permissões do calendário; um administrador vê apenas aqueles em que também foi incluído. Cada um abre a página publicada que mostra esse calendário ou, na falta dela, uma página que mostra os calendários de público-alvo sem nomear nenhum; um calendário que nenhuma página mostra fica de fora."
 
 msgid "The app's Home shows what the plugin knows is next for the person: \"Attendance confirmed at\" an event recorded in the last 7 days, as a line they can dismiss; their next booking in the coming 7 days, with Presence QR and Details; and, under Pending, each post-event form still open, each reregistration they can still submit with its deadline, and a certificate issued in the last 7 days. Each item opens the matching screen, and one the account cannot open is left out."
 msgstr "O Início do aplicativo mostra o que o plugin sabe que vem a seguir para a pessoa: \"Presença confirmada em\" um evento registrado nos últimos 7 dias, como uma linha que ela pode dispensar; a próxima reserva nos próximos 7 dias, com QR de presença e Detalhes; e, em Pendências, cada formulário pós-evento ainda aberto, cada recadastramento que ela ainda pode enviar, com o prazo, e um certificado emitido nos últimos 7 dias. Cada item abre a tela correspondente, e o que a conta não pode abrir fica de fora."
@@ -39295,3 +39289,47 @@ msgstr "Entrou em um público-alvo por uma contratação"
 #: includes/settings/views/documentation/feature-recruitment.php
 msgid "An adjutancy can name the audiences its hires join, in the Audiences card of its edit screen, shown while the Audience Calendars module is on. Marking a candidate hired adds their account to each of them; a hire recorded before the candidate had an account joins once the account is linked. Nothing is removed when the position ends, and the limit on groups a person may join on their own does not apply. With two or more audiences the person is asked by e-mail to review their groups."
 msgstr "Uma matéria pode indicar os públicos-alvo em que seus contratados entram, no card Públicos-alvo da sua tela de edição, exibido enquanto o módulo Calendários de Público-alvo estiver ativo. Marcar um candidato como contratado inclui a conta dele em cada um deles; uma contratação registrada antes de o candidato ter conta entra quando a conta é vinculada. Nada é removido quando o cargo termina, e o limite de grupos em que a pessoa pode entrar por conta própria não se aplica. Com dois ou mais públicos-alvo, a pessoa recebe um e-mail pedindo que revise seus grupos."
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Next booking"
+msgstr "Próxima reserva"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Tomorrow"
+msgstr "Amanhã"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Rooms and spaces"
+msgstr "Salas e espaços"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Next free: %s"
+msgstr "Próximo livre: %s"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "today, %s"
+msgstr "hoje, %s"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Nothing free in the next %d days"
+msgstr "Nada livre nos próximos %d dias"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "You can book for groups"
+msgstr "Você pode reservar para grupos"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Nothing booked"
+msgstr "Nada agendado"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Your bookings show here once you book a time."
+msgstr "Suas reservas aparecem aqui assim que você agendar um horário."
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Book a time"
+msgstr "Agendar um horário"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Choose where to book. Each calendar shows its free days and times."
+msgstr "Escolha onde reservar. Cada calendário mostra os dias e horários livres."

@@ -9,6 +9,7 @@ use Brain\Monkey\Functions;
 use FreeFormCertificate\Audience\AudienceAppScreens;
 use FreeFormCertificate\Audience\AudiencePresenceDeviceCookie;
 use FreeFormCertificate\Audience\AudienceScheduleRepository;
+use FreeFormCertificate\SelfScheduling\NextFreeSlot;
 use FreeFormCertificate\Shortcodes\AgendaAppScreen;
 use FreeFormCertificate\Shortcodes\CertificatesAppScreen;
 use FreeFormCertificate\Shortcodes\DashboardAppScreens;
@@ -467,7 +468,10 @@ class AppScreensTest extends TestCase {
 		$this->assertTrue( $config['presence'] );
 		$this->assertSame( array(), $config['book'], 'no personal calendars without the appointments tab, and no audience calendar this person may book' );
 		$this->assertSame( '2026-11-21', $config['today'] );
-		$this->assertStringContainsString( '%d', $config['strings']['past'] );
+		$this->assertSame( NextFreeSlot::DAYS, $config['nextDays'], 'the Book view names how far it looked' );
+		$this->assertStringContainsString( '%d', $config['strings']['noneFree'] );
+		$this->assertStringContainsString( 'class="site-pwa-tabs"', $html, 'drawn with Site PWA\'s components (#3221)' );
+		$this->assertStringContainsString( 'data-ffc-app-open="book"', $html, 'the empty state opens the Book tab' );
 	}
 
 	public function test_the_agenda_offers_presence_by_the_screens_own_conditions_not_the_audience_tab(): void {
@@ -491,13 +495,17 @@ class AppScreensTest extends TestCase {
 		Functions\when( 'get_post_field' )->alias( static fn( $field, $page ) => '[ffc_self_scheduling id="' . ( $page - 90 ) . '"]' );
 		Functions\when( 'get_permalink' )->alias( static fn( $page ) => 'https://example.com/page-' . $page . '/' );
 
+		$next = \Mockery::mock( NextFreeSlot::class );
+		$next->shouldReceive( 'of_post' )->with( 11 )->andReturn( array( 'date' => '2026-11-21', 'time' => '15:30' ) );
+		$next->shouldReceive( 'of_post' )->with( 12 )->andReturn( null );
+
 		$this->assertSame(
 			array(
-				array( 'title' => 'Calendar 11', 'url' => 'https://example.com/page-101/' ),
-				array( 'title' => 'Calendar 12', 'url' => 'https://example.com/page-102/' ),
+				array( 'kind' => 'appointment', 'title' => 'Calendar 11', 'url' => 'https://example.com/page-101/', 'next' => array( 'date' => '2026-11-21', 'time' => '15:30' ) ),
+				array( 'kind' => 'appointment', 'title' => 'Calendar 12', 'url' => 'https://example.com/page-102/', 'next' => null ),
 			),
-			AgendaAppScreen::bookable(),
-			'without Site PWA the permalink stays'
+			AgendaAppScreen::bookable( $next ),
+			'without Site PWA the permalink stays; each carries its next free slot (#3221)'
 		);
 
 		Filters\expectApplied( 'site_pwa_app_url' )->twice()->andReturnUsing(
@@ -506,7 +514,7 @@ class AppScreensTest extends TestCase {
 
 		$this->assertSame(
 			array( 'https://example.com/app/?p=101', 'https://example.com/page-102/' ),
-			array_column( AgendaAppScreen::bookable(), 'url' ),
+			array_column( AgendaAppScreen::bookable( $next ), 'url' ),
 			'the app address where Site PWA can draw the page, the permalink where it cannot (#2846)'
 		);
 	}
@@ -586,9 +594,9 @@ class AppScreensTest extends TestCase {
 			$this->settings['module_audiences_enabled'] = true;
 			$this->assertSame(
 				array(
-					array( 'title' => 'Auditorium', 'url' => 'https://example.com/page-205/' ),
-					array( 'title' => 'Library', 'url' => 'https://example.com/page-300/' ),
-					array( 'title' => 'Lab', 'url' => 'https://example.com/page-300/' ),
+					array( 'kind' => 'audience', 'title' => 'Auditorium', 'url' => 'https://example.com/page-205/' ),
+					array( 'kind' => 'audience', 'title' => 'Library', 'url' => 'https://example.com/page-300/' ),
+					array( 'kind' => 'audience', 'title' => 'Lab', 'url' => 'https://example.com/page-300/' ),
 				),
 				AgendaAppScreen::audience_bookable(),
 				'its own page first, then the page that names no calendar'
@@ -597,7 +605,7 @@ class AppScreensTest extends TestCase {
 
 			$pages['ffc_audience:0'] = 0;
 			$this->assertSame(
-				array( array( 'title' => 'Auditorium', 'url' => 'https://example.com/page-205/' ) ),
+				array( array( 'kind' => 'audience', 'title' => 'Auditorium', 'url' => 'https://example.com/page-205/' ) ),
 				AgendaAppScreen::audience_bookable(),
 				'a calendar no page can open is left out'
 			);

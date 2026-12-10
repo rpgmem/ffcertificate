@@ -36543,12 +36543,6 @@ msgstr ""
 msgid "Your calendar could not be loaded. Check the connection and try again."
 msgstr ""
 
-msgid "Nothing booked ahead."
-msgstr ""
-
-msgid "Already held (%d)"
-msgstr ""
-
 msgid "Enrolled"
 msgstr ""
 
@@ -36897,11 +36891,11 @@ msgstr ""
 msgid "With the Site PWA plugin installed, the dashboard also appears inside its installable app, one screen per part: Agenda (personal appointments and audience bookings), Presence, raised in the middle of the bar, and Certificates in the bottom navigation, and Messages, Reregistration, Recruitment and Profile under More. Each screen appears only to an account that has the matching tab. On the phone where the account's presence is active, the app also lists Pair terminal and My terminals to holders of ffc_manage_audiences_terminals, and Operator QR to holders of ffc_checkin_audiences; on any other phone, and until presence is activated, they stay out of More. Manual attendance, for holders of ffc_checkin_audiences, opens Audience Bookings in wp-admin. Without Site PWA nothing changes."
 msgstr ""
 
-msgid "Agenda in the app is its own screen rather than the dashboard tables: My bookings shows one card per day, today highlighted, with the status or the attendance as a chip and the next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group. Book lists the personal calendars that a published page lets the person book; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
+msgid "Agenda in the app is its own screen rather than the dashboard tables, drawn with the screen components of Site PWA 1.6.0 or later: My bookings shows the next booking as a highlighted card, saying Today or Tomorrow when it is, then the others by month, soonest first, a month of another year naming its year, each with its status and its next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group, by year, newest first. With nothing booked ahead it says so and offers Book a time. Book lists, under Appointments, the personal calendars that a published page lets the person book, each with its next free time within 14 days, refreshed every few minutes; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
 msgstr ""
 
 #: includes/settings/views/documentation/feature-user-dashboard.php:48
-msgid "Book also lists the active audience calendars the person was allowed to book on, in the calendar's permissions; an administrator sees only those they were added to as well. Each opens the published page that shows that calendar, or else a page that shows the audience calendars without naming one; a calendar no page shows is left out."
+msgid "Book also lists, under Rooms and spaces, the active audience calendars the person was allowed to book on, in the calendar's permissions; an administrator sees only those they were added to as well. Each opens the published page that shows that calendar, or else a page that shows the audience calendars without naming one; a calendar no page shows is left out."
 msgstr ""
 
 msgid "The app's Home shows what the plugin knows is next for the person: \"Attendance confirmed at\" an event recorded in the last 7 days, as a line they can dismiss; their next booking in the coming 7 days, with Presence QR and Details; and, under Pending, each post-event form still open, each reregistration they can still submit with its deadline, and a certificate issued in the last 7 days. Each item opens the matching screen, and one the account cannot open is left out."
@@ -39216,4 +39210,48 @@ msgstr ""
 
 #: includes/settings/views/documentation/feature-recruitment.php
 msgid "An adjutancy can name the audiences its hires join, in the Audiences card of its edit screen, shown while the Audience Calendars module is on. Marking a candidate hired adds their account to each of them; a hire recorded before the candidate had an account joins once the account is linked. Nothing is removed when the position ends, and the limit on groups a person may join on their own does not apply. With two or more audiences the person is asked by e-mail to review their groups."
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Next booking"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Tomorrow"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Rooms and spaces"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Next free: %s"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "today, %s"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Nothing free in the next %d days"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "You can book for groups"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Nothing booked"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Your bookings show here once you book a time."
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Book a time"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Choose where to book. Each calendar shows its free days and times."
 msgstr ""
