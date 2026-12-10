@@ -200,6 +200,10 @@ class AudienceLoader {
 		// Who a post-event invitation is for, asked by the certificate form
 		// on its page and on admin-ajax alike (#1948).
 		AudienceFormInviteResolver::register();
+
+		// The groups a certificate form offers, and the join once its
+		// certificate exists (#3209), on the form's page, admin-ajax and REST.
+		AudienceFormJoin::register();
 	}
 
 	/**

@@ -266,6 +266,14 @@ class SubmissionContext {
 	public int $join_user_id = 0;
 
 	/**
+	 * The group the person declared on a form with linked audiences (#3209),
+	 * as {@see FormAudienceGuard} resolved it; 0 when the form offers none.
+	 *
+	 * @var int
+	 */
+	public int $audience_id = 0;
+
+	/**
 	 * Generated PDF payload handed back to the client.
 	 *
 	 * @var mixed

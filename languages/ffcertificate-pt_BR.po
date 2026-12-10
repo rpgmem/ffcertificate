@@ -39104,3 +39104,39 @@ msgstr "Usuário consentiu com a coleta de dados para agendamento em um emissor 
 #: includes/settings/views/documentation/feature-self-scheduling.php
 msgid "A WaitCast issuer set to take bookings can also book a future day of a calendar linked to one of its services. Nothing new is created for it: the issuer only carries the data to the booking form's own path, so the days and times, the calendar's rules, the approval, the e-mails and the receipt are those of the personal calendar, and the appointment is listed under Appointments like any other. It offers only an active calendar that everyone may see and book without signing in, and only times with a free place. The person types a name, an e-mail and the CPF or RF and agrees to the same terms as on the booking form, and the issuer shows the receipt's QR."
 msgstr "Um emissor do WaitCast configurado para agendamentos também pode agendar um dia futuro de uma agenda vinculada a um dos seus serviços. Nada novo é criado para isso: o emissor apenas leva os dados ao próprio caminho do formulário de agendamento, então os dias e horários, as regras da agenda, a aprovação, os e-mails e o comprovante são os da agenda pessoal, e o agendamento aparece em Agendamentos como qualquer outro. Ele oferece apenas uma agenda ativa que qualquer pessoa pode ver e agendar sem entrar, e apenas horários com vaga livre. A pessoa digita um nome, um e-mail e o CPF ou RF e aceita os mesmos termos do formulário de agendamento, e o emissor mostra o QR do comprovante."
+
+#: includes/frontend/submission/class-ffc-form-audience-guard.php
+msgid "Choose the group you belong to."
+msgstr "Escolha o grupo ao qual você pertence."
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "Review my groups"
+msgstr "Revisar meus grupos"
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You chose a group on a form, but you already belong to as many groups as you may join on your own, so you were not added to it."
+msgstr "Você escolheu um grupo em um formulário, mas já participa do número máximo de grupos em que pode entrar por conta própria, por isso não foi incluído nele."
+
+#: templates/emails/audience-groups-review.php
+msgid "Review your groups on {{site_name}}"
+msgstr "Revise seus grupos em {{site_name}}"
+
+#: templates/emails/audience-groups-review.php
+msgid "Review your groups"
+msgstr "Revise seus grupos"
+
+#: templates/emails/audience-groups-review.php
+msgid "Please check the groups you belong to on your dashboard, and leave or join groups so they match the ones you take part in."
+msgstr "Confira no seu painel os grupos dos quais você participa e saia ou entre em grupos para que correspondam aos que você realmente integra."
+
+#: includes/settings/tabs/class-ffc-tab-email-texts.php
+msgid "Review your audience groups"
+msgstr "Revisar seus grupos de público-alvo"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience from a Form"
+msgstr "Entrou em um público-alvo por um formulário"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Audience from a Form Not Joined (Limit Reached)"
+msgstr "Público-alvo de um formulário não incluído (limite atingido)"

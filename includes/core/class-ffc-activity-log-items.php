@@ -255,6 +255,8 @@ final class ActivityLogItems {
 		'user_role_changed'                       => 'user_permissions',
 		'user_capabilities_changed'               => 'user_permissions',
 		'user_audiences_changed'                  => 'user_permissions',
+		'audience_form_joined'                    => 'user_permissions',
+		'audience_form_join_limited'              => 'user_permissions',
 
 		'user_linked'                             => 'users_accounts',
 		'user_unlinked'                           => 'users_accounts',

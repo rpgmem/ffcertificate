@@ -49,6 +49,7 @@ final class EmailTemplates {
 		'audience-change',
 		'audience-post-event-invite',
 		'presence-device-replaced',
+		'audience-groups-review',
 		'certificate-user',
 		'certificate-complete',
 		'quiz-graded-passed',
