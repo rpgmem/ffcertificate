@@ -46,6 +46,12 @@ class RecruitmentAdjutancyEditPageRenderSaveTest extends TestCase {
 	 */
 	private array $updates = array();
 
+	/** @var bool Whether the audiences module is on. */
+	private bool $audiences_on = false;
+
+	/** @var array<string, mixed> Options written through update_option(). */
+	private array $options = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
@@ -96,6 +102,26 @@ class RecruitmentAdjutancyEditPageRenderSaveTest extends TestCase {
 		$this->row           = null;
 		$this->update_result = 1;
 		$this->updates       = array();
+		$this->audiences_on  = false;
+		$this->options       = array();
+
+		Functions\when( 'get_option' )->alias(
+			fn( $key, $default = false ) => 'ffc_settings' === $key
+				? array( 'module_audiences_enabled' => $this->audiences_on ? 1 : 0 )
+				: ( $this->options[ $key ] ?? $default )
+		);
+		Functions\when( 'update_option' )->alias(
+			function ( $key, $value ) {
+				$this->options[ $key ] = $value;
+				return true;
+			}
+		);
+		Functions\when( 'wp_parse_args' )->alias( static fn( $args, $defaults ) => array_merge( $defaults, (array) $args ) );
+		Functions\when( 'sanitize_sql_orderby' )->returnArg();
+		Functions\when( 'esc_attr__' )->returnArg();
+		Functions\when( 'esc_html_e' )->echoArg();
+		Functions\when( 'esc_attr_e' )->echoArg();
+		Functions\when( 'wp_json_encode' )->alias( static fn( $value ) => json_encode( $value ) );
 
 		$wpdb         = Mockery::mock( 'wpdb' );
 		$wpdb->prefix = 'wp_';
@@ -109,6 +135,9 @@ class RecruitmentAdjutancyEditPageRenderSaveTest extends TestCase {
 		$wpdb->shouldReceive( 'get_row' )->andReturnUsing(
 			fn() => ( null !== $this->row && (int) $this->row->id === (int) $this->bound[1] ) ? $this->row : null
 		);
+		// The audiences the transfer list offers and the save checks (#3211).
+		$wpdb->shouldReceive( 'get_results' )->andReturn( array() );
+		$wpdb->shouldReceive( 'get_col' )->andReturn( array( '2', '3' ) );
 		$wpdb->shouldReceive( 'update' )->andReturnUsing(
 			function ( $table, $data, $where ) {
 				$this->updates[] = array( $table, $data, $where );
@@ -128,7 +157,7 @@ class RecruitmentAdjutancyEditPageRenderSaveTest extends TestCase {
 			unset( $GLOBALS['wpdb'] );
 		}
 		Monkey\tearDown();
-		unset( $_GET['adjutancy_id'], $_POST['adjutancy_id'], $_POST['name'], $_POST['color'] );
+		unset( $_GET['adjutancy_id'], $_POST['adjutancy_id'], $_POST['name'], $_POST['color'], $_POST['ffc_adjutancy_audiences_present'], $_POST['audience_ids'] );
 		parent::tearDown();
 	}
 
@@ -177,12 +206,27 @@ class RecruitmentAdjutancyEditPageRenderSaveTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/<h1 class="wp-heading-inline">Edit adjutancy — [^<]+<\/h1>/', $html );
 		$this->assertStringContainsString( '<div class="card"><h2 class="ffc-icon-building">General</h2>', $html );
 		// One content column, Save in the side column naming the form (#2486).
-		$this->assertStringContainsString( '<div class="ffc-editor"><div class="ffc-editor__main"><div class="card">', $html );
-		$this->assertStringContainsString( 'id="ffc-adjutancy-form"', $html );
+		// The form wraps every card, so the audiences card posts with General (#3211).
+		$this->assertStringContainsString( '<div class="ffc-editor"><div class="ffc-editor__main"><form method="post" action="admin-post.php" id="ffc-adjutancy-form">', $html );
 		$this->assertMatchesRegularExpression( '#</form>.*<div class="ffc-editor__side"><div class="card"><h2 class="ffc-icon-save">Save</h2>.*form="ffc-adjutancy-form"#s', $html );
 		$this->assertStringContainsString( 'ffc-icon-chevron-left">Back to Adjutancies</a>', $html );
 		$this->assertSame( substr_count( $html, '<div' ), substr_count( $html, '</div>' ) );
 		$this->assertStringNotContainsString( 'postbox', $html );
+		// The audiences module is off, so the card a hire joins from is absent.
+		$this->assertStringNotContainsString( 'ffc_adjutancy_audiences_present', $html );
+	}
+
+	public function test_render_offers_the_audiences_inside_the_form_while_the_module_is_on(): void {
+		$this->audiences_on   = true;
+		$this->row            = $this->adjutancy_row();
+		$_GET['adjutancy_id'] = '4';
+
+		ob_start();
+		RecruitmentAdjutancyEditPage::render();
+		$html = (string) ob_get_clean();
+
+		$this->assertMatchesRegularExpression( '#id="ffc-adjutancy-form".*<h2 class="ffc-icon-users">Audiences</h2>.*name="ffc_adjutancy_audiences_present".*</form>#s', $html );
+		$this->assertSame( substr_count( $html, '<div' ), substr_count( $html, '</div>' ) );
 	}
 
 	public function test_render_not_found_shows_notice(): void {
@@ -240,6 +284,28 @@ class RecruitmentAdjutancyEditPageRenderSaveTest extends TestCase {
 		$this->assertSame( array( 'id' => 4 ), $where );
 		$this->assertSame( 'New Name', $data['name'] );
 		$this->assertSame( '#abcdef', $data['color'] );
+	}
+
+	public function test_save_stores_the_linked_audiences_that_exist(): void {
+		$this->audiences_on                       = true;
+		$_POST['adjutancy_id']                    = '4';
+		$_POST['ffc_adjutancy_audiences_present'] = '1';
+		$_POST['audience_ids']                    = array( '3', '9' );
+
+		$msg = $this->capture( static fn () => RecruitmentAdjutancyEditPage::handle_save() );
+
+		$this->assertStringContainsString( 'ffc_msg=saved', $msg );
+		$this->assertSame( array( 4 => array( 3 ) ), $this->options['ffc_recruitment_adjutancy_audiences'] );
+	}
+
+	public function test_save_keeps_the_links_while_the_module_is_off(): void {
+		$_POST['adjutancy_id']                    = '4';
+		$_POST['ffc_adjutancy_audiences_present'] = '1';
+		$_POST['audience_ids']                    = array( '3' );
+
+		$this->capture( static fn () => RecruitmentAdjutancyEditPage::handle_save() );
+
+		$this->assertArrayNotHasKey( 'ffc_recruitment_adjutancy_audiences', $this->options );
 	}
 
 	public function test_save_failure_redirects_save_failed(): void {

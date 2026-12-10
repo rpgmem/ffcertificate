@@ -110,14 +110,15 @@ final class RecruitmentAdjutancyEditPage {
 
 		// One content column with Save in the side column (#2486).
 		echo '<div class="ffc-editor"><div class="ffc-editor__main">';
-		echo '<div class="card">';
-		echo '<h2 class="ffc-icon-building">' . esc_html__( 'General', 'ffcertificate' ) . '</h2>';
-		echo '<div>';
-
+		// One form spans both cards, so Save posts the audiences with the name.
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="ffc-adjutancy-form">';
 		echo '<input type="hidden" name="action" value="ffc_recruitment_save_adjutancy">';
 		echo '<input type="hidden" name="adjutancy_id" value="' . esc_attr( (string) $id ) . '">';
 		wp_nonce_field( $nonce_action );
+
+		echo '<div class="card">';
+		echo '<h2 class="ffc-icon-building">' . esc_html__( 'General', 'ffcertificate' ) . '</h2>';
+		echo '<div>';
 
 		echo '<table class="form-table"><tbody>';
 
@@ -134,9 +135,11 @@ final class RecruitmentAdjutancyEditPage {
 		echo '<p class="description">' . esc_html__( 'Background color for the badge on the public shortcode. Accepts #RGB / #RRGGBB / #RRGGBBAA. Bad values fall back to the default.', 'ffcertificate' ) . '</p></td></tr>';
 
 		echo '</tbody></table>';
+		echo '</div></div>';
+
+		self::render_audiences_section( $id );
 		echo '</form>';
 
-		echo '</div></div>';
 		echo '</div><div class="ffc-editor__side">';
 		echo '<div class="card">';
 		echo '<h2 class="ffc-icon-save">' . esc_html__( 'Save', 'ffcertificate' ) . '</h2>';
@@ -150,6 +153,25 @@ final class RecruitmentAdjutancyEditPage {
 		);
 		echo '</div>';
 		echo '</div></div>';
+	}
+
+	/**
+	 * Section: the audiences a hire for this subject joins (#3211). Absent
+	 * while the audiences module is off, and the save then keeps the links.
+	 *
+	 * @param int $adjutancy_id Adjutancy ID.
+	 * @return void
+	 */
+	private static function render_audiences_section( int $adjutancy_id ): void {
+		if ( ! \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' ) ) {
+			return;
+		}
+		echo '<div class="card">';
+		echo '<h2 class="ffc-icon-users">' . esc_html__( 'Audiences', 'ffcertificate' ) . '</h2>';
+		echo '<p class="description">' . esc_html__( 'A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups.', 'ffcertificate' ) . '</p>';
+		echo '<input type="hidden" name="ffc_adjutancy_audiences_present" value="1">';
+		\FreeFormCertificate\Audience\AudienceTransferList::render( RecruitmentAudienceJoin::audience_ids( $adjutancy_id ), 'audience_ids[]', false, false );
+		echo '</div>';
 	}
 
 	/**
@@ -185,6 +207,15 @@ final class RecruitmentAdjutancyEditPage {
 				'color' => $color,
 			)
 		);
+
+		// The picker posts only while the module is on; its marker tells an
+		// emptied picker apart from a form that never drew it.
+		if ( isset( $_POST['ffc_adjutancy_audiences_present'] ) && \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' ) ) {
+			$audience_ids = isset( $_POST['audience_ids'] ) && is_array( $_POST['audience_ids'] )
+				? array_map( 'absint', wp_unslash( $_POST['audience_ids'] ) )
+				: array();
+			RecruitmentAudienceJoin::save( $adjutancy_id, $audience_ids );
+		}
 
 		wp_safe_redirect( self::edit_url( $adjutancy_id, $ok ? 'saved' : 'save-failed' ) );
 		exit;

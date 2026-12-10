@@ -39168,6 +39168,7 @@ msgid "No audience offers a group yet. Allow joining on one's own on a lowest-le
 msgstr "Nenhum público-alvo oferece um grupo ainda. Permita a entrada por conta própria em um grupo do nível mais baixo, numa árvore que não seja restrita aos seus membros, para vinculá-lo aqui."
 
 #: includes/frontend/class-ffc-form-audience.php
+#: templates/user-dashboard/profile-completion.php
 msgid "Your group"
 msgstr "Seu grupo"
 
@@ -39194,6 +39195,14 @@ msgstr "O grupo de público-alvo que o participante escolheu no formulário, com
 #: includes/settings/views/documentation/reference-tokens.php
 msgid "The chosen group with the groups above it, from the top level down, separated by ›."
 msgstr "O grupo escolhido com os grupos acima dele, do nível mais alto para baixo, separados por ›."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Some fields are filled in from your account; check them before submitting. The certificate is issued to your account."
+msgstr "Alguns campos foram preenchidos com os dados da sua conta; confira antes de enviar. O certificado é emitido para a sua conta."
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "A person signed in to the site finds the form already filled in from their account: the name, the e-mail, the fields set to fill from the profile and, when the account holds one, the CPF/RF, which is shown masked and taken from the account on submission. Everything but the CPF/RF can be corrected before submitting. The certificate goes to the signed-in account whatever is typed on the form, so a form never reaches another person's account, and a page showing such a form is not stored by a page cache. On a form with audience groups, the group the person already belongs to is chosen; a person in two of the groups, or only in a group above them, chooses again."
+msgstr "Quem está conectado ao site encontra o formulário já preenchido com os dados da sua conta: o nome, o e-mail, os campos configurados para vir do perfil e, quando a conta tem um, o CPF/RF, que aparece mascarado e é lido da conta na submissão. Tudo, exceto o CPF/RF, pode ser corrigido antes de enviar. O certificado vai para a conta conectada, seja o que for digitado no formulário, de modo que um formulário nunca chega à conta de outra pessoa, e uma página que mostra esse formulário não é guardada por cache de página. Num formulário com grupos de público-alvo, o grupo a que a pessoa já pertence vem escolhido; quem está em dois dos grupos, ou só num grupo acima deles, escolhe de novo."
 
 #: includes/frontend/class-ffc-form-audience.php
 msgid "This form is not available to your account."
@@ -39235,3 +39244,47 @@ msgstr "Membros do público-alvo"
 #: includes/settings/views/documentation/reference-security.php
 msgid "Only the members of the audiences chosen under Audiences admitted can submit, a member of a group below one of them included, and never the reverse. Membership lives on the account, so a visitor who is not signed in sees a Sign in button that returns to the form instead of the form, and a signed-in person who is not a member is told the form is not available to their account, without naming the audience. The submission is checked against the account's membership when it arrives: the account an invitation link is for, the signed-in one, the calling account through the REST API, or the person whose QR the event terminal read. With no audience chosen, or while the Audience Calendars module is off, nobody is admitted. The restriction is offered while that module is on."
 msgstr "Somente os membros dos públicos-alvo escolhidos em Públicos-alvo admitidos podem enviar, incluindo um membro de um grupo abaixo de um deles, e nunca o inverso. A participação fica na conta, então um visitante sem a conta conectada vê, no lugar do formulário, um botão Entrar que volta para ele, e uma pessoa conectada que não é membro é informada de que o formulário não está disponível para a sua conta, sem citar o público-alvo. A submissão é verificada pela participação da conta no momento em que chega: a conta a que se destina um link de convite, a conta conectada, a conta que faz a chamada pela API REST ou a pessoa cujo QR o terminal do evento leu. Sem nenhum público-alvo escolhido, ou com o módulo Calendários de Público-alvo desligado, ninguém é admitido. A restrição é oferecida enquanto esse módulo está ligado."
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "Choose your group."
+msgstr "Escolha o seu grupo."
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "You are already in as many groups as you may join. Ask an administrator to move you."
+msgstr "Você já está no número máximo de grupos permitido. Peça a um administrador para mudar você de grupo."
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "This group cannot be chosen. Choose another one."
+msgstr "Este grupo não pode ser escolhido. Escolha outro."
+
+#: templates/user-dashboard/profile-completion.php
+msgid "Choose the group you belong to. If you are in a group above it, you move to the one you choose."
+msgstr "Escolha o grupo ao qual você pertence. Se estiver em um grupo acima dele, você passa para o que escolher."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience on Completing the Profile"
+msgstr "Entrou em um público-alvo ao completar o perfil"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Audience Not Joined on Completing the Profile (Limit Reached)"
+msgstr "Público-alvo não incluído ao completar o perfil (limite atingido)"
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "The same screen asks for a group when an audience offers one the person may join on their own and they belong to none at the lowest level they can reach: a group that allows self-join with no such group under it. A membership higher up does not count, and choosing a group below it moves the person there, within the self-join cap; one such group in any audience is enough, an audience visible to members only is offered to its members alone, and nothing is asked when no audience offers a group. On the site, the dashboard shows this screen in its place while anything is missing; viewing as a user is never stopped."
+msgstr "A mesma tela pede um grupo quando um público-alvo oferece algum em que a pessoa pode entrar por conta própria e ela não pertence a nenhum no nível mais baixo que alcança: um grupo que permite auto-adesão sem outro assim abaixo dele. Pertencer a um grupo acima não conta, e escolher um grupo abaixo dele leva a pessoa para lá, dentro do limite de auto-adesão; um grupo assim em qualquer público-alvo basta, um público-alvo visível só para membros é oferecido apenas a seus membros, e nada é pedido quando nenhum público-alvo oferece grupo. No site, o painel mostra esta tela no lugar dele enquanto faltar algum dado; visualizar como usuário nunca é bloqueado."
+
+#: includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php
+msgid "A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups."
+msgstr "Um candidato contratado para esta matéria entra nestes públicos-alvo. Deixar o cargo depois mantém a pessoa neles. Com dois ou mais, a pessoa recebe um e-mail pedindo que revise seus grupos."
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You were hired, and you were added to every group linked to the position, so some of them may not be yours."
+msgstr "Você foi contratado(a) e incluído(a) em todos os grupos vinculados ao cargo, então alguns deles podem não ser seus."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience by a Hire"
+msgstr "Entrou em um público-alvo por uma contratação"
+
+#: includes/settings/views/documentation/feature-recruitment.php
+msgid "An adjutancy can name the audiences its hires join, in the Audiences card of its edit screen, shown while the Audience Calendars module is on. Marking a candidate hired adds their account to each of them; a hire recorded before the candidate had an account joins once the account is linked. Nothing is removed when the position ends, and the limit on groups a person may join on their own does not apply. With two or more audiences the person is asked by e-mail to review their groups."
+msgstr "Uma matéria pode indicar os públicos-alvo em que seus contratados entram, no card Públicos-alvo da sua tela de edição, exibido enquanto o módulo Calendários de Público-alvo estiver ativo. Marcar um candidato como contratado inclui a conta dele em cada um deles; uma contratação registrada antes de o candidato ter conta entra quando a conta é vinculada. Nada é removido quando o cargo termina, e o limite de grupos em que a pessoa pode entrar por conta própria não se aplica. Com dois ou mais públicos-alvo, a pessoa recebe um e-mail pedindo que revise seus grupos."

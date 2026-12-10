@@ -231,6 +231,7 @@ final class RecruitmentDeleteService {
 		}
 
 		RecruitmentActivityLogger::adjutancy_deleted( $adjutancy_id );
+		RecruitmentAudienceJoin::forget( $adjutancy_id );
 
 		return self::success();
 	}

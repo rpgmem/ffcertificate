@@ -44,6 +44,13 @@ final class AudienceGroupsReviewMail {
 	public const REASON_LIMIT = 'limit';
 
 	/**
+	 * A hire joined the person to the several groups its subject names (#3211).
+	 *
+	 * @var string
+	 */
+	public const REASON_HIRED = 'hired';
+
+	/**
 	 * Send the e-mail.
 	 *
 	 * @param int    $user_id Account.
@@ -104,6 +111,9 @@ final class AudienceGroupsReviewMail {
 	public static function reason( string $reason ): string {
 		if ( self::REASON_LIMIT === $reason ) {
 			return __( 'You chose a group on a form, but you already belong to as many groups as you may join on your own, so you were not added to it.', 'ffcertificate' );
+		}
+		if ( self::REASON_HIRED === $reason ) {
+			return __( 'You were hired, and you were added to every group linked to the position, so some of them may not be yours.', 'ffcertificate' );
 		}
 		return '';
 	}

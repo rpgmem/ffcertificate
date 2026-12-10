@@ -262,7 +262,10 @@ class RecruitmentCandidateWriter {
 	 * @return void
 	 */
 	public static function adopt_orphaned_identity_records( ?string $cpf_hash, ?string $rf_hash, int $user_id ): void {
-		self::link_orphans_by_hash( $cpf_hash, $rf_hash, $user_id );
+		if ( self::link_orphans_by_hash( $cpf_hash, $rf_hash, $user_id ) > 0 ) {
+			// A hire recorded before the account existed joins now (#3211).
+			RecruitmentAudienceJoin::on_user_linked( $user_id );
+		}
 	}
 
 	/**

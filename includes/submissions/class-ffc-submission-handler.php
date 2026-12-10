@@ -163,11 +163,20 @@ class SubmissionHandler {
 	 * @param string               $user_email      E-mail.
 	 * @param array<string, mixed> $submission_data Submission data, for the name.
 	 * @param string               $join_password   Password a sign-up chose, or ''.
+	 * @param int                  $account         Signed-in account the submission belongs to, or 0 (#3212).
 	 * @return int|null Account id, or null when none was reached.
 	 */
-	private function link_user( ?string $cpf_hash, ?string $rf_hash, string $user_email, array $submission_data, string $join_password ): ?int {
+	private function link_user( ?string $cpf_hash, ?string $rf_hash, string $user_email, array $submission_data, string $join_password, int $account = 0 ): ?int {
 		$user_id            = null;
 		$this->join_account = null;
+		if ( $account > 0 ) {
+			// A signed-in person's web form belongs to their own account
+			// (#3212): no lookup by what was typed, so an identifier or an
+			// e-mail on the form never reaches someone else's account, and
+			// none is made.
+			\FreeFormCertificate\UserDashboard\CapabilityManager::grant_context_capabilities( $account, \FreeFormCertificate\UserDashboard\CapabilityManager::CONTEXT_CERTIFICATE );
+			return $account;
+		}
 		if ( ( ! empty( $cpf_hash ) || ! empty( $rf_hash ) ) && ! empty( $user_email ) ) {
 			if ( class_exists( '\FreeFormCertificate\UserDashboard\UserManager' ) ) {
 				// A sign-up at the event (#2968) is told apart from an
@@ -235,13 +244,13 @@ class SubmissionHandler {
 	 *
 	 * @uses Repository::insert()
 	 *
-	 * @param int                                                                                       $form_id         Form ID.
-	 * @param string                                                                                    $form_title      Form title.
-	 * @param array<string, mixed>                                                                      $submission_data Submission data (passed by reference).
-	 * @param string                                                                                    $user_email      User email.
-	 * @param array<int, array<string, mixed>>                                                          $fields_config   Fields configuration (list of field definitions).
-	 * @param array<string, mixed>                                                                      $form_config     Form configuration.
-	 * @param array{submission_date?: int, send_email?: bool, record_ip?: bool, join_password?: string} $options Optional. `submission_date` overrides the issue time (unix UTC, default now); `send_email` set to false skips the async e-mail pipeline (default true); `record_ip` set to false stores no IP (default true), since an operator's request is not the participant's — the bulk issue uses all three (#1945). `join_password` is what a person signing up at the event chose (#2968): an account this submission makes takes it and is announced by no e-mail, and {@see self::join_account()} says which account it was.
+	 * @param int                                                                                                      $form_id         Form ID.
+	 * @param string                                                                                                   $form_title      Form title.
+	 * @param array<string, mixed>                                                                                     $submission_data Submission data (passed by reference).
+	 * @param string                                                                                                   $user_email      User email.
+	 * @param array<int, array<string, mixed>>                                                                         $fields_config   Fields configuration (list of field definitions).
+	 * @param array<string, mixed>                                                                                     $form_config     Form configuration.
+	 * @param array{submission_date?: int, send_email?: bool, record_ip?: bool, join_password?: string, account?: int} $options Optional. `submission_date` overrides the issue time (unix UTC, default now); `send_email` set to false skips the async e-mail pipeline (default true); `record_ip` set to false stores no IP (default true), since an operator's request is not the participant's — the bulk issue uses all three (#1945). `join_password` is what a person signing up at the event chose (#2968): an account this submission makes takes it and is announced by no e-mail, and {@see self::join_account()} says which account it was. `account` is the signed-in person a web form belongs to (#3212): the submission links to it with no lookup.
 	 * @return int|\WP_Error
 	 */
 	public function process_submission( int $form_id, string $form_title, array &$submission_data, string $user_email, array $fields_config, array $form_config, array $options = array() ) {
@@ -343,7 +352,7 @@ class SubmissionHandler {
 		// legacy entry point the invariant #1313 exists to create -- whenever a
 		// record gains a link to a user, that user's identity index receives
 		// the identifiers -- was false for most of the rows in the database.
-		$user_id = $this->link_user( $cpf_hash_val, $rf_hash_val, $user_email, $submission_data, (string) ( $options['join_password'] ?? '' ) );
+		$user_id = $this->link_user( $cpf_hash_val, $rf_hash_val, $user_email, $submission_data, (string) ( $options['join_password'] ?? '' ), (int) ( $options['account'] ?? 0 ) );
 
 		$issued_at  = isset( $options['submission_date'] ) ? (int) $options['submission_date'] : time();
 		$send_email = $options['send_email'] ?? true;
