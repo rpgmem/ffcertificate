@@ -17,6 +17,7 @@ namespace FreeFormCertificate\Shortcodes;
 
 use FreeFormCertificate\Audience\AudienceAppScreens;
 use FreeFormCertificate\Audience\AudiencePresenceEvents;
+use FreeFormCertificate\Audience\AudienceScheduleRepository;
 use FreeFormCertificate\Core\AssetHelper;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\ShortcodePage;
@@ -80,7 +81,10 @@ final class AgendaAppScreen {
 				'today'    => current_time( 'Y-m-d' ),
 				'dates'    => DateFormatter::script_config(),
 				'presence' => self::presents(),
-				'book'     => in_array( 'appointments', $tabs, true ) ? self::bookable() : array(),
+				'book'     => array_merge(
+					in_array( 'appointments', $tabs, true ) ? self::bookable() : array(),
+					in_array( 'audience', $tabs, true ) ? self::audience_bookable() : array()
+				),
 				'forms'    => self::forms(),
 				'strings'  => array(
 					'loading'    => __( 'Loading your calendar…', 'ffcertificate' ),
@@ -186,6 +190,40 @@ final class AgendaAppScreen {
 			if ( '' !== $url ) {
 				$out[] = array(
 					'title' => get_the_title( (int) $id ),
+					'url'   => $url,
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The audience calendars this person was added to with the right to
+	 * book (#3217), after the personal calendars.
+	 *
+	 * The permission row is the reason: an administrator, or a holder of
+	 * the bypass capability, sees only the calendars they were added to,
+	 * like anyone else. A calendar opens the page that embeds it, or else
+	 * the page that offers every audience calendar; with neither it is
+	 * left out, as a personal calendar with no page is.
+	 *
+	 * @return list<array{title: string, url: string}>
+	 */
+	public static function audience_bookable(): array {
+		if ( ! SettingsReader::module_enabled( 'audiences' ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( AudienceScheduleRepository::get_bookable_by_user( get_current_user_id(), self::BOOK_LIMIT ) as $schedule ) {
+			$url = ShortcodePage::url( 'ffc_audience', $schedule['id'] );
+			if ( '' === $url ) {
+				$url = ShortcodePage::unnamed_url( 'ffc_audience' );
+			}
+			// The app's own address, as for a personal calendar (#2846).
+			$url = '' === $url ? '' : (string) apply_filters( 'site_pwa_app_url', $url );
+			if ( '' !== $url ) {
+				$out[] = array(
+					'title' => $schedule['name'],
 					'url'   => $url,
 				);
 			}

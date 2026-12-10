@@ -408,6 +408,48 @@ class AudienceScheduleRepository {
 	}
 
 	/**
+	 * The active schedules a user's own permission row lets them book
+	 * (#3217), by name.
+	 *
+	 * Only the row counts: `manage_options` and the bypass capability are
+	 * not a reason to list a calendar the person was never added to, which
+	 * is why this does not go through `user_can_book()`.
+	 *
+	 * @param int $user_id User ID.
+	 * @param int $limit   Most schedules returned.
+	 * @return list<array{id: int, name: string}>
+	 */
+	public static function get_bookable_by_user( int $user_id, int $limit ): array {
+		if ( $user_id <= 0 || $limit <= 0 ) {
+			return array();
+		}
+		$wpdb = self::db();
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT s.id, s.name FROM %i s
+                INNER JOIN %i p ON s.id = p.schedule_id
+                WHERE p.user_id = %d AND p.can_book = 1 AND s.status = 'active'
+                ORDER BY s.name ASC
+                LIMIT %d",
+				self::get_table_name(),
+				self::get_permissions_table_name(),
+				$user_id,
+				$limit
+			)
+		);
+
+		$out = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$out[] = array(
+				'id'   => (int) $row->id,
+				'name' => (string) $row->name,
+			);
+		}
+		return $out;
+	}
+
+	/**
 	 * Get all permissions for a schedule
 	 *
 	 * @param int $schedule_id Schedule ID.

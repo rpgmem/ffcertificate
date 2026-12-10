@@ -11,6 +11,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **A certificate form can place the people who fill it in an audience group** (#3209). Its Audience tab links audiences, the form asks for one of their open lowest-level groups, and the certificate joins the account to it; over the self-join limit, an e-mail instead. `{{audience}}` and `{{audience_path}}` print the choice.
 - **A certificate form can admit the members of chosen audiences only** (#3210). A member of a group below one passes too; a visitor not signed in is asked to sign in, and anyone else is told the form is not available, without naming the audience. Web, REST and terminal submissions are checked against the membership now.
+- **The app's Book view lists the audience calendars a person may book on** (#3217). A calendar whose permissions let the account book shows beside the personal calendars, opening the page that shows it, or a page that names no calendar; administrators see only those they were added to.
 
 ## [7.3.0] (2026-12-09) — `b7ce22ed`
 

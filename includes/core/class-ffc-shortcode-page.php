@@ -35,7 +35,13 @@ final class ShortcodePage {
 	/**
 	 * The tags whose page is looked up.
 	 */
-	public const TAGS = array( 'ffc_form', 'ffc_self_scheduling' );
+	public const TAGS = array( 'ffc_form', 'ffc_self_scheduling', 'ffc_audience' );
+
+	/**
+	 * The attribute that names the record, where it is not `id`: an
+	 * audience calendar is `[ffc_audience schedule_id=N]` (#3217).
+	 */
+	private const RECORD_ATTRIBUTES = array( 'ffc_audience' => 'schedule_id' );
 
 	/**
 	 * Transient holding `"tag:id" => page id` (0 when no page embeds it).
@@ -78,7 +84,30 @@ final class ShortcodePage {
 		if ( $id <= 0 ) {
 			return '';
 		}
+		return self::lookup( $tag, $id );
+	}
 
+	/**
+	 * Permalink of the newest published page or post that embeds `[$tag]`
+	 * naming no record, or '' when none does (#3217): the page that offers
+	 * every audience calendar, which the app links to when a calendar has
+	 * no page of its own.
+	 *
+	 * @param string $tag Shortcode tag, e.g. `ffc_audience`.
+	 * @return string
+	 */
+	public static function unnamed_url( string $tag ): string {
+		return self::lookup( $tag, 0 );
+	}
+
+	/**
+	 * The kept answer, or a search when there is none or it went stale.
+	 *
+	 * @param string $tag Shortcode tag.
+	 * @param int    $id  Record id, or 0 for the tag naming no record.
+	 * @return string
+	 */
+	private static function lookup( string $tag, int $id ): string {
 		$map = self::map();
 		$key = $tag . ':' . $id;
 		if ( array_key_exists( $key, $map ) ) {
@@ -120,7 +149,11 @@ final class ShortcodePage {
 		$map = self::without_post( self::map(), (int) $post_id );
 		if ( 'publish' === $post->post_status ) {
 			foreach ( self::TAGS as $tag ) {
-				foreach ( self::ids_in( (string) $post->post_content, $tag ) as $id ) {
+				$ids = self::ids_in( (string) $post->post_content, $tag );
+				if ( self::embeds_unnamed( (string) $post->post_content, $tag ) ) {
+					$ids[] = 0;
+				}
+				foreach ( $ids as $id ) {
 					// The newest page wins, as the search orders them.
 					$map[ $tag . ':' . $id ] = (int) $post_id;
 				}
@@ -154,7 +187,7 @@ final class ShortcodePage {
 	 * @return bool
 	 */
 	public static function embeds( string $content, string $tag, int $id ): bool {
-		return 1 === preg_match( '/\[' . preg_quote( $tag, '/' ) . '\b[^\]]*?\bid\s*=\s*(["\']?)' . $id . '\1(?=[\s\]\/])/i', $content );
+		return 1 === preg_match( '/\[' . preg_quote( $tag, '/' ) . '\b[^\]]*?\b' . self::attribute( $tag ) . '\s*=\s*(["\']?)' . $id . '\1(?=[\s\]\/])/i', $content );
 	}
 
 	/**
@@ -165,10 +198,44 @@ final class ShortcodePage {
 	 * @return array<int, int>
 	 */
 	public static function ids_in( string $content, string $tag ): array {
-		if ( ! preg_match_all( '/\[' . preg_quote( $tag, '/' ) . '\b[^\]]*?\bid\s*=\s*(["\']?)(\d+)\1(?=[\s\]\/])/i', $content, $m ) ) {
+		if ( ! preg_match_all( '/\[' . preg_quote( $tag, '/' ) . '\b[^\]]*?\b' . self::attribute( $tag ) . '\s*=\s*(["\']?)(\d+)\1(?=[\s\]\/])/i', $content, $m ) ) {
 			return array();
 		}
 		return array_values( array_unique( array_map( 'intval', $m[2] ) ) );
+	}
+
+	/**
+	 * Whether content carries `[$tag]` without the attribute that names a
+	 * record. Another attribute (an environment, a view) does not name one.
+	 *
+	 * @param string $content Post content.
+	 * @param string $tag     Shortcode tag.
+	 * @return bool
+	 */
+	public static function embeds_unnamed( string $content, string $tag ): bool {
+		return 1 === preg_match( '/\[' . preg_quote( $tag, '/' ) . '(?=[\s\]\/])(?![^\]]*\b' . self::attribute( $tag ) . '\s*=)/i', $content );
+	}
+
+	/**
+	 * Whether content embeds the record, or for id 0 the tag naming none.
+	 *
+	 * @param string $content Post content.
+	 * @param string $tag     Shortcode tag.
+	 * @param int    $id      Record id, or 0.
+	 * @return bool
+	 */
+	private static function matches( string $content, string $tag, int $id ): bool {
+		return 0 === $id ? self::embeds_unnamed( $content, $tag ) : self::embeds( $content, $tag, $id );
+	}
+
+	/**
+	 * The attribute that names a record for a tag.
+	 *
+	 * @param string $tag Shortcode tag.
+	 * @return string
+	 */
+	private static function attribute( string $tag ): string {
+		return self::RECORD_ATTRIBUTES[ $tag ] ?? 'id';
 	}
 
 	/**
@@ -195,7 +262,7 @@ final class ShortcodePage {
 				)
 			);
 			foreach ( $pages as $page_id ) {
-				if ( self::embeds( (string) get_post_field( 'post_content', (int) $page_id ), $tag, $id ) ) {
+				if ( self::matches( (string) get_post_field( 'post_content', (int) $page_id ), $tag, $id ) ) {
 					return (int) $page_id;
 				}
 			}
@@ -216,7 +283,7 @@ final class ShortcodePage {
 	 * @return string
 	 */
 	private static function url_if_embeds( int $page_id, string $tag, int $id ): string {
-		if ( 'publish' !== get_post_status( $page_id ) || ! self::embeds( (string) get_post_field( 'post_content', $page_id ), $tag, $id ) ) {
+		if ( 'publish' !== get_post_status( $page_id ) || ! self::matches( (string) get_post_field( 'post_content', $page_id ), $tag, $id ) ) {
 			return '';
 		}
 		$url = get_permalink( $page_id );

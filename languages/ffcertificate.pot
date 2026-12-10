@@ -36893,6 +36893,10 @@ msgstr ""
 msgid "Agenda in the app is its own screen rather than the dashboard tables: My bookings shows one card per day, today highlighted, with the status or the attendance as a chip and the next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group. Book lists the personal calendars that a published page lets the person book; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
 msgstr ""
 
+#: includes/settings/views/documentation/feature-user-dashboard.php:48
+msgid "Book also lists the active audience calendars the person was allowed to book on, in the calendar's permissions; an administrator sees only those they were added to as well. Each opens the published page that shows that calendar, or else a page that shows the audience calendars without naming one; a calendar no page shows is left out."
+msgstr ""
+
 msgid "The app's Home shows what the plugin knows is next for the person: \"Attendance confirmed at\" an event recorded in the last 7 days, as a line they can dismiss; their next booking in the coming 7 days, with Presence QR and Details; and, under Pending, each post-event form still open, each reregistration they can still submit with its deadline, and a certificate issued in the last 7 days. Each item opens the matching screen, and one the account cannot open is left out."
 msgstr ""
 
