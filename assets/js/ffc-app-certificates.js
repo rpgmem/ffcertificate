@@ -281,7 +281,9 @@
         }
         this.fill(row, item, !this.isNew(item));
         if (item.pdf_url && !this.isNew(item)) {
-            row.appendChild(withClass('span', 'ffc-app-certificate-chevron ffc-icon-chevron-right'));
+            var chevron = withClass('span', 'ffc-app-certificate-chevron');
+            chevron.classList.add('ffc-icon-chevron-right');
+            row.appendChild(chevron);
         }
         return row;
     };
