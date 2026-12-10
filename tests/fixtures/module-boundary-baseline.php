@@ -139,6 +139,7 @@ return array(
 	'Shortcodes>Repositories',
 	'Shortcodes>Reregistration',
 	'Shortcodes>Scheduling',
+	'Shortcodes>SelfScheduling',
 	'Shortcodes>UserDashboard',
 	'Submissions>Core',
 	'Submissions>Integrations',
