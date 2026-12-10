@@ -39189,6 +39189,7 @@ msgstr ""
 
 #: includes/settings/views/documentation/feature-user-dashboard.php
 msgid "The same screen asks for a group when an audience offers one the person may join on their own and they belong to none at the lowest level they can reach: a group that allows self-join with no such group under it. A membership higher up does not count, and choosing a group below it moves the person there, within the self-join cap; one such group in any audience is enough, an audience visible to members only is offered to its members alone, and nothing is asked when no audience offers a group. On the site, the dashboard shows this screen in its place while anything is missing; viewing as a user is never stopped."
+msgstr ""
 
 #: includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php
 msgid "A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups."
