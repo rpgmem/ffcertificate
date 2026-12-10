@@ -53,6 +53,13 @@ final class AudienceFormJoin {
 	public const ACTION = 'ffc_form_audience_join';
 
 	/**
+	 * Filter a members-only form asks whether an account may submit (#3210).
+	 *
+	 * @var string
+	 */
+	public const MEMBER_FILTER = 'ffc_form_audience_member';
+
+	/**
 	 * The account joined the chosen group.
 	 *
 	 * @var string
@@ -81,13 +88,52 @@ final class AudienceFormJoin {
 	public const REFUSED = 'refused';
 
 	/**
-	 * Hook both names.
+	 * Hook the three names.
 	 *
 	 * @return void
 	 */
 	public static function register(): void {
 		add_filter( self::FILTER, array( self::class, 'filter_choices' ), 10, 3 );
 		add_action( self::ACTION, array( self::class, 'handle_join' ), 10, 4 );
+		add_filter( self::MEMBER_FILTER, array( self::class, 'filter_member' ), 10, 3 );
+	}
+
+	/**
+	 * Filter callback: whether an account may submit a members-only form.
+	 *
+	 * @param mixed $is_member    What earlier listeners answered.
+	 * @param mixed $user_id      Account.
+	 * @param mixed $audience_ids The audiences the form admits.
+	 * @return bool
+	 */
+	public static function filter_member( $is_member, $user_id, $audience_ids ): bool {
+		if ( true === $is_member ) {
+			return true;
+		}
+		if ( ! is_array( $audience_ids ) ) {
+			return false;
+		}
+		return self::is_member( (int) $user_id, array_values( array_map( 'intval', $audience_ids ) ) );
+	}
+
+	/**
+	 * Whether an account belongs to any of the audiences or to a group below
+	 * one, now: a member of a subgroup passes a restriction set on its
+	 * parent, and never the reverse.
+	 *
+	 * @param int             $user_id      Account.
+	 * @param array<int, int> $audience_ids Audiences.
+	 * @return bool
+	 */
+	public static function is_member( int $user_id, array $audience_ids ): bool {
+		if ( $user_id <= 0 ) {
+			return false;
+		}
+		$ids = AudienceReader::with_descendants( $audience_ids );
+		if ( array() === $ids ) {
+			return false;
+		}
+		return array() !== AudienceReader::membership_rows_in( $user_id, $ids );
 	}
 
 	/**
@@ -145,6 +191,30 @@ final class AudienceFormJoin {
 			}
 		}
 		return array_values( $open );
+	}
+
+	/**
+	 * The active audiences a form may link: those that offer at least one
+	 * group, which is a group a person may join on their own with no active
+	 * group under it, and every audience above one.
+	 *
+	 * @return list<int>
+	 */
+	public static function linkable_ids(): array {
+		$nodes    = self::active_nodes();
+		$linkable = array();
+		foreach ( $nodes as $id => $node ) {
+			if ( array() !== $node['children'] || ! self::offered( $id, $nodes ) ) {
+				continue;
+			}
+			$seen = array();
+			while ( isset( $nodes[ $id ] ) && ! isset( $seen[ $id ] ) ) {
+				$seen[ $id ]     = true;
+				$linkable[ $id ] = $id;
+				$id              = $nodes[ $id ]['parent'];
+			}
+		}
+		return array_values( $linkable );
 	}
 
 	/**

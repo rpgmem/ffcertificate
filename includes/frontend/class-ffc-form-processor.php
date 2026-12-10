@@ -71,6 +71,7 @@ class FormProcessor {
 			( new Submission\FieldSanitizer() )->apply( $ctx );
 			( new Submission\InviteGuard() )->apply( $ctx );
 			( new Submission\FormAudienceGuard() )->apply( $ctx );
+			( new Submission\FormMembersGuard() )->apply( $ctx );
 			( new Submission\TerminalJoinGuard() )->apply( $ctx );
 			( new Submission\FieldRulesGuard() )->apply( $ctx );
 			( new Submission\DeviceSignalsResolver() )->apply( $ctx );

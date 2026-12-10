@@ -39141,6 +39141,97 @@ msgstr "Entrou em um público-alvo por um formulário"
 msgid "Audience from a Form Not Joined (Limit Reached)"
 msgstr "Público-alvo de um formulário não incluído (limite atingido)"
 
+#: includes/admin/class-ffc-form-editor-metabox-renderer.php
+msgid "Audience groups"
+msgstr "Grupos de público-alvo"
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "Whoever submits this form joins the group they belong to: a person picks one of the lowest-level groups of the audiences linked here that allow joining on one's own, and is joined with the same limit as on the dashboard. With one group on offer, it is picked for them."
+msgstr "Quem envia este formulário entra no grupo a que pertence: a pessoa escolhe um dos grupos do nível mais baixo dos públicos-alvo vinculados aqui que permitem a entrada por conta própria, e entra com o mesmo limite do painel. Com um só grupo disponível, ele é escolhido automaticamente."
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "The certificate prints the group with {{audience}}, and its chain from the top level with {{audience_path}}."
+msgstr "O certificado imprime o grupo com {{audience}} e a sua cadeia a partir do nível mais alto com {{audience_path}}."
+
+#. translators: %s: comma-separated audience names
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+#, php-format
+msgid "No longer offering a group anyone may join, so left out of this form when it is saved: %s."
+msgstr "Não oferecem mais um grupo em que qualquer pessoa possa entrar e por isso saem deste formulário ao salvar: %s."
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "No audience offers a group yet. Allow joining on one's own on a lowest-level group, in a tree not open to its members only, to link it here."
+msgstr "Nenhum público-alvo oferece um grupo ainda. Permita a entrada por conta própria em um grupo do nível mais baixo, numa árvore que não seja restrita aos seus membros, para vinculá-lo aqui."
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "Your group"
+msgstr "Seu grupo"
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "Submitting the form joins you to this group."
+msgstr "Ao enviar o formulário, você entra neste grupo."
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "Joining an audience group"
+msgstr "Entrada em um grupo de público-alvo"
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "The Audience tab of the form editor links the audiences whose groups the form offers. Whoever submits the form picks the group they belong to, among the lowest-level groups of those audiences that allow joining on one's own in a tree not open to its members only, and is joined to it once the certificate is issued: the signed-in account, or the account the submission is linked to. With one group on offer it is picked for them; with none, the form asks nothing. The tab shows the whole tree, and an audience that offers no such group cannot be chosen; a linked audience that stops offering one is named on the tab and leaves the form on the next save. The tab is there while the Audience Calendars module is on."
+msgstr "A aba Público-alvo do editor de formulário vincula os públicos-alvo cujos grupos o formulário oferece. Quem envia o formulário escolhe o grupo a que pertence, entre os grupos do nível mais baixo desses públicos-alvo que permitem a entrada por conta própria numa árvore não restrita aos seus membros, e entra nele assim que o certificado é emitido: a conta conectada, ou a conta à qual a submissão está vinculada. Com um só grupo disponível, ele é escolhido automaticamente; sem nenhum, o formulário não pergunta nada. A aba mostra a árvore inteira, e um público-alvo que não oferece um grupo assim não pode ser escolhido; um público-alvo vinculado que deixa de oferecer é citado na aba e sai do formulário no próximo salvamento. A aba aparece enquanto o módulo Calendários de Público-alvo estiver ativo."
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "A membership in a group above the chosen one moves down to it. The join follows the same limit of groups as the dashboard; a person over it keeps their groups and receives the \"Review your audience groups\" e-mail, under Settings → Email texts, with a link to their dashboard. The certificate prints the chosen group with {{audience}} and its chain from the top level with {{audience_path}}, as they were when it was issued."
+msgstr "A participação em um grupo acima do escolhido passa para ele. A entrada segue o mesmo limite de grupos do painel; quem passa dele mantém os seus grupos e recebe o e-mail \"Revisar seus grupos de público-alvo\", em Configurações → Textos dos e-mails, com um link para o seu painel. O certificado imprime o grupo escolhido com {{audience}} e a sua cadeia a partir do nível mais alto com {{audience_path}}, como estavam quando foi emitido."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audience group the participant chose on the form, as it was named when the certificate was issued (forms with linked audiences only)."
+msgstr "O grupo de público-alvo que o participante escolheu no formulário, com o nome que tinha quando o certificado foi emitido (apenas formulários com públicos-alvo vinculados)."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The chosen group with the groups above it, from the top level down, separated by ›."
+msgstr "O grupo escolhido com os grupos acima dele, do nível mais alto para baixo, separados por ›."
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "This form is not available to your account."
+msgstr "Este formulário não está disponível para a sua conta."
+
+#: includes/frontend/submission/class-ffc-form-members-guard.php
+msgid "Sign in to submit this form."
+msgstr "Entre na sua conta para enviar este formulário."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "This form is for registered members. Sign in to fill it in."
+msgstr "Este formulário é para membros cadastrados. Entre na sua conta para preenchê-lo."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Sign in"
+msgstr "Entrar"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+#: includes/settings/views/documentation/reference-security.php
+msgid "Audience members only"
+msgstr "Somente membros do público-alvo"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Only signed-in members of the chosen audiences, or of a group below one, can submit"
+msgstr "Somente membros dos públicos-alvo escolhidos, ou de um grupo abaixo deles, com a conta conectada, podem enviar"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Audiences admitted"
+msgstr "Públicos-alvo admitidos"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "A member of a group below a chosen audience is admitted too. A visitor who is not signed in is asked to sign in first; anyone else not admitted is told the form is not available to their account, without naming the audience. With no audience chosen, nobody is admitted."
+msgstr "Um membro de um grupo abaixo de um público-alvo escolhido também é admitido. Um visitante sem a conta conectada é convidado a entrar primeiro; qualquer outra pessoa não admitida é informada de que o formulário não está disponível para a sua conta, sem citar o público-alvo. Sem nenhum público-alvo escolhido, ninguém é admitido."
+
+#: includes/admin/class-ffc-form-editor-summary-metabox.php
+msgid "Audience members"
+msgstr "Membros do público-alvo"
+
+#: includes/settings/views/documentation/reference-security.php
+msgid "Only the members of the audiences chosen under Audiences admitted can submit, a member of a group below one of them included, and never the reverse. Membership lives on the account, so a visitor who is not signed in sees a Sign in button that returns to the form instead of the form, and a signed-in person who is not a member is told the form is not available to their account, without naming the audience. The submission is checked against the account's membership when it arrives: the account an invitation link is for, the signed-in one, the calling account through the REST API, or the person whose QR the event terminal read. With no audience chosen, or while the Audience Calendars module is off, nobody is admitted. The restriction is offered while that module is on."
+msgstr "Somente os membros dos públicos-alvo escolhidos em Públicos-alvo admitidos podem enviar, incluindo um membro de um grupo abaixo de um deles, e nunca o inverso. A participação fica na conta, então um visitante sem a conta conectada vê, no lugar do formulário, um botão Entrar que volta para ele, e uma pessoa conectada que não é membro é informada de que o formulário não está disponível para a sua conta, sem citar o público-alvo. A submissão é verificada pela participação da conta no momento em que chega: a conta a que se destina um link de convite, a conta conectada, a conta que faz a chamada pela API REST ou a pessoa cujo QR o terminal do evento leu. Sem nenhum público-alvo escolhido, ou com o módulo Calendários de Público-alvo desligado, ninguém é admitido. A restrição é oferecida enquanto esse módulo está ligado."
+
 #: includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php
 msgid "A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups."
 msgstr "Um candidato contratado para esta matéria entra nestes públicos-alvo. Deixar o cargo depois mantém a pessoa neles. Com dois ou mais, a pessoa recebe um e-mail pedindo que revise seus grupos."

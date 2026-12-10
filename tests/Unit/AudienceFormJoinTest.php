@@ -5,6 +5,7 @@ namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
+use FreeFormCertificate\Admin\FormEditorAudienceMetabox;
 use FreeFormCertificate\Audience\AudienceFormJoin;
 use FreeFormCertificate\Audience\AudienceGroupsReviewMail;
 use FreeFormCertificate\Frontend\FormAudience;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \FreeFormCertificate\Audience\AudienceFormJoin
  * @covers \FreeFormCertificate\Audience\AudienceGroupsReviewMail
+ * @covers \FreeFormCertificate\Admin\FormEditorAudienceMetabox
  */
 class AudienceFormJoinTest extends TestCase {
 
@@ -312,6 +314,26 @@ class AudienceFormJoinTest extends TestCase {
 			}
 			return $rows;
 		}
+		if ( false !== strpos( $sql, 'SELECT * FROM %i WHERE parent_id = %d' ) ) {
+			// AudienceReader::get_children(), for the descendants of a restriction (#3210).
+			$rows = array();
+			foreach ( $this->audiences as $audience ) {
+				if ( $audience['parent_id'] === (int) $bound[2] ) {
+					$rows[] = (object) $audience;
+				}
+			}
+			return $rows;
+		}
+		if ( false !== strpos( $sql, 'SELECT audience_id, user_id FROM %i' ) ) {
+			// AudienceReader::get_member_ids_by_audience(), for the editor's picker.
+			return array_map(
+				static fn( array $m ): array => array(
+					'audience_id' => (string) $m['audience_id'],
+					'user_id'     => (string) $m['user_id'],
+				),
+				$this->memberships
+			);
+		}
 		if ( false !== strpos( $sql, 'm.id AS membership_id' ) ) {
 			// AudienceReader::membership_rows_in().
 			$user = (int) $bound[3];
@@ -344,6 +366,58 @@ class AudienceFormJoinTest extends TestCase {
 
 		$this->assertNotFalse( has_filter( AudienceFormJoin::FILTER, array( AudienceFormJoin::class, 'filter_choices' ) ) );
 		$this->assertNotFalse( has_action( AudienceFormJoin::ACTION, array( AudienceFormJoin::class, 'handle_join' ) ) );
+		$this->assertNotFalse( has_filter( AudienceFormJoin::MEMBER_FILTER, array( AudienceFormJoin::class, 'filter_member' ) ) );
+		$this->assertSame( FormAudience::MEMBER_FILTER, AudienceFormJoin::MEMBER_FILTER );
+	}
+
+	public function test_a_member_of_the_restricted_audience_itself_passes(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->join_group( 1 );
+
+		$this->assertTrue( AudienceFormJoin::is_member( self::USER, array( 1 ) ) );
+	}
+
+	public function test_a_member_of_a_group_below_the_restricted_audience_passes(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->add_audience( 2, 1, 'Grade 5' );
+		$this->add_audience( 3, 2, 'Morning' );
+		$this->join_group( 3 );
+
+		$this->assertTrue( AudienceFormJoin::is_member( self::USER, array( 1 ) ) );
+	}
+
+	public function test_a_member_of_a_parent_does_not_pass_a_restriction_on_its_subgroup(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->add_audience( 2, 1, 'Grade 5' );
+		$this->join_group( 1 );
+
+		$this->assertFalse( AudienceFormJoin::is_member( self::USER, array( 2 ) ) );
+	}
+
+	public function test_a_member_of_another_tree_does_not_pass(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->add_audience( 5, null, 'Staff' );
+		$this->join_group( 5 );
+
+		$this->assertFalse( AudienceFormJoin::is_member( self::USER, array( 1 ) ) );
+	}
+
+	public function test_no_account_or_no_audience_is_never_a_member(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->join_group( 1 );
+
+		$this->assertFalse( AudienceFormJoin::is_member( 0, array( 1 ) ) );
+		$this->assertFalse( AudienceFormJoin::is_member( self::USER, array() ) );
+		$this->assertFalse( AudienceFormJoin::is_member( self::USER, array( 0, -3 ) ) );
+	}
+
+	public function test_the_member_filter_keeps_an_earlier_yes_and_refuses_a_malformed_list(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->join_group( 1 );
+
+		$this->assertTrue( AudienceFormJoin::filter_member( true, 0, 'x' ), 'An earlier listener that said yes is kept.' );
+		$this->assertFalse( AudienceFormJoin::filter_member( false, self::USER, '1' ) );
+		$this->assertTrue( AudienceFormJoin::filter_member( false, (string) self::USER, array( '1' ) ) );
 	}
 
 	public function test_a_top_level_audience_offers_its_open_groups_at_the_lowest_level(): void {
@@ -383,6 +457,75 @@ class AudienceFormJoinTest extends TestCase {
 		$this->add_audience( 8, 7, 'Afternoon', 'active', 0 );
 
 		$this->assertSame( array( 3, 4 ), array_column( AudienceFormJoin::choices( array( 1 ) ), 'id' ) );
+	}
+
+	public function test_linkable_audiences_are_the_open_groups_and_every_audience_above_one(): void {
+		$ids = AudienceFormJoin::linkable_ids();
+		sort( $ids );
+
+		// Closed (5), Old (6) and the members-only tree (10, 11) offer nothing.
+		$this->assertSame( array( 1, 2, 3, 4, 7 ), $ids );
+	}
+
+	public function test_every_linkable_audience_offers_a_choice_and_no_other_does(): void {
+		$linkable = AudienceFormJoin::linkable_ids();
+		foreach ( array( 1, 2, 3, 4, 5, 6, 7, 10, 11 ) as $id ) {
+			$this->assertSame( in_array( $id, $linkable, true ), array() !== AudienceFormJoin::choices( array( $id ) ), 'audience ' . $id );
+		}
+	}
+
+	public function test_the_editor_stores_only_linkable_audiences(): void {
+		$this->assertSame( array( 2, 7 ), FormEditorAudienceMetabox::sanitize( array( 'audiences' => array( '2', 5, 'x', 7, 11, 99 ) ) ) );
+		$this->assertSame( array(), FormEditorAudienceMetabox::sanitize( array() ) );
+	}
+
+	public function test_the_editor_tab_locks_what_cannot_be_linked_and_names_a_stale_link(): void {
+		$this->stub_editor_markup();
+		Functions\when( 'get_post_meta' )->justReturn( array( 'audiences' => array( 2, 5 ) ) );
+
+		ob_start();
+		( new FormEditorAudienceMetabox() )->render( new \WP_Post( (object) array( 'ID' => 40 ) ) );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'left out of this form when it is saved: Closed.', $html );
+		$this->assertMatchesRegularExpression( '/name="ffc_config\[audiences\]\[\]" value="2"/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/name="ffc_config\[audiences\]\[\]" value="5"/', $html );
+
+		preg_match( '/data-audiences="([^"]*)"/', $html, $match );
+		$flat   = json_decode( html_entity_decode( $match[1], ENT_QUOTES ), true );
+		$locked = array_column( array_filter( $flat, static fn( array $node ): bool => ! empty( $node['locked'] ) ), 'id' );
+		sort( $locked );
+		$this->assertSame( array( 5, 10, 11 ), $locked );
+	}
+
+	public function test_the_editor_tab_says_so_when_no_audience_offers_a_group(): void {
+		$this->stub_editor_markup();
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+		foreach ( $this->audiences as $id => $audience ) {
+			$this->audiences[ $id ]['allow_self_join'] = 0;
+		}
+
+		ob_start();
+		( new FormEditorAudienceMetabox() )->render( new \WP_Post( (object) array( 'ID' => 40 ) ) );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'No audience offers a group yet.', $html );
+		$this->assertStringNotContainsString( 'ffc-transfer-list', $html );
+	}
+
+	/**
+	 * What the editor tab and its picker print with.
+	 */
+	private function stub_editor_markup(): void {
+		Functions\when( 'esc_html_e' )->alias( static function ( $text ): void {
+			echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- test double.
+		} );
+		Functions\when( 'esc_attr_e' )->alias( static function ( $text ): void {
+			echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- test double.
+		} );
+		Functions\when( 'esc_attr__' )->returnArg();
+		Functions\when( 'esc_attr' )->alias( static fn( $text ): string => htmlspecialchars( (string) $text, ENT_QUOTES ) );
+		Functions\when( 'wp_json_encode' )->alias( static fn( $data ) => json_encode( $data ) );
 	}
 
 	public function test_the_filter_answers_for_the_ids_it_is_given(): void {

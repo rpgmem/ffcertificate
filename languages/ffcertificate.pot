@@ -39063,6 +39063,96 @@ msgstr ""
 msgid "Audience from a Form Not Joined (Limit Reached)"
 msgstr ""
 
+#: includes/admin/class-ffc-form-editor-metabox-renderer.php
+msgid "Audience groups"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "Whoever submits this form joins the group they belong to: a person picks one of the lowest-level groups of the audiences linked here that allow joining on one's own, and is joined with the same limit as on the dashboard. With one group on offer, it is picked for them."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "The certificate prints the group with {{audience}}, and its chain from the top level with {{audience_path}}."
+msgstr ""
+
+#. translators: %s: comma-separated audience names
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+#, php-format
+msgid "No longer offering a group anyone may join, so left out of this form when it is saved: %s."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "No audience offers a group yet. Allow joining on one's own on a lowest-level group, in a tree not open to its members only, to link it here."
+msgstr ""
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "Your group"
+msgstr ""
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "Submitting the form joins you to this group."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "Joining an audience group"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "The Audience tab of the form editor links the audiences whose groups the form offers. Whoever submits the form picks the group they belong to, among the lowest-level groups of those audiences that allow joining on one's own in a tree not open to its members only, and is joined to it once the certificate is issued: the signed-in account, or the account the submission is linked to. With one group on offer it is picked for them; with none, the form asks nothing. The tab shows the whole tree, and an audience that offers no such group cannot be chosen; a linked audience that stops offering one is named on the tab and leaves the form on the next save. The tab is there while the Audience Calendars module is on."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "A membership in a group above the chosen one moves down to it. The join follows the same limit of groups as the dashboard; a person over it keeps their groups and receives the \"Review your audience groups\" e-mail, under Settings → Email texts, with a link to their dashboard. The certificate prints the chosen group with {{audience}} and its chain from the top level with {{audience_path}}, as they were when it was issued."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audience group the participant chose on the form, as it was named when the certificate was issued (forms with linked audiences only)."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The chosen group with the groups above it, from the top level down, separated by ›."
+msgstr ""
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "This form is not available to your account."
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-form-members-guard.php
+msgid "Sign in to submit this form."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "This form is for registered members. Sign in to fill it in."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Sign in"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+#: includes/settings/views/documentation/reference-security.php
+msgid "Audience members only"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Only signed-in members of the chosen audiences, or of a group below one, can submit"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Audiences admitted"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "A member of a group below a chosen audience is admitted too. A visitor who is not signed in is asked to sign in first; anyone else not admitted is told the form is not available to their account, without naming the audience. With no audience chosen, nobody is admitted."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-summary-metabox.php
+msgid "Audience members"
+msgstr ""
+
+#: includes/settings/views/documentation/reference-security.php
+msgid "Only the members of the audiences chosen under Audiences admitted can submit, a member of a group below one of them included, and never the reverse. Membership lives on the account, so a visitor who is not signed in sees a Sign in button that returns to the form instead of the form, and a signed-in person who is not a member is told the form is not available to their account, without naming the audience. The submission is checked against the account's membership when it arrives: the account an invitation link is for, the signed-in one, the calling account through the REST API, or the person whose QR the event terminal read. With no audience chosen, or while the Audience Calendars module is off, nobody is admitted. The restriction is offered while that module is on."
+
 #: includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php
 msgid "A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups."
 msgstr ""

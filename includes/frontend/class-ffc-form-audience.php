@@ -94,13 +94,94 @@ final class FormAudience {
 	public const SEPARATOR = ' › ';
 
 	/**
+	 * Key of the form restriction that admits the members of chosen
+	 * audiences only (#3210).
+	 */
+	public const RESTRICTION = 'audience';
+
+	/**
+	 * Config key of the audiences a members-only form admits.
+	 */
+	public const RESTRICTED_KEY = 'restricted_audiences';
+
+	/**
+	 * Filter that answers whether an account belongs to any of the given
+	 * audiences or to a group below one: `( false, int $user_id, list<int> $audience_ids )`.
+	 */
+	public const MEMBER_FILTER = 'ffc_form_audience_member';
+
+	/**
+	 * Whether a form admits the members of chosen audiences only.
+	 *
+	 * @param array<string, mixed> $form_config `_ffc_form_config`.
+	 * @return bool
+	 */
+	public static function members_only( array $form_config ): bool {
+		$restrictions = isset( $form_config['restrictions'] ) && is_array( $form_config['restrictions'] ) ? $form_config['restrictions'] : array();
+		return '1' === (string) ( $restrictions[ self::RESTRICTION ] ?? '' );
+	}
+
+	/**
+	 * The audiences a members-only form admits, read leniently.
+	 *
+	 * @param array<string, mixed> $form_config `_ffc_form_config`.
+	 * @return list<int>
+	 */
+	public static function restricted_ids( array $form_config ): array {
+		return self::ids( $form_config[ self::RESTRICTED_KEY ] ?? array() );
+	}
+
+	/**
+	 * Whether an account may submit a form, as far as the audience
+	 * restriction goes.
+	 *
+	 * Membership lives on the account, so a members-only form admits nobody
+	 * without one, and nobody at all while it names no audience or no
+	 * listener answers (the audience module off): it fails closed, never
+	 * open. The answer is the current membership, read now.
+	 *
+	 * @param int                  $user_id     Account, 0 for none.
+	 * @param array<string, mixed> $form_config `_ffc_form_config`.
+	 * @return bool
+	 */
+	public static function admits( int $user_id, array $form_config ): bool {
+		if ( ! self::members_only( $form_config ) ) {
+			return true;
+		}
+		$ids = self::restricted_ids( $form_config );
+		if ( $user_id <= 0 || array() === $ids ) {
+			return false;
+		}
+		return true === apply_filters( self::MEMBER_FILTER, false, $user_id, $ids ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- self::MEMBER_FILTER is 'ffc_form_audience_member', prefixed.
+	}
+
+	/**
+	 * What a members-only form says to whoever it does not admit: never
+	 * which audience, so the refusal tells nobody who belongs where.
+	 *
+	 * @return string
+	 */
+	public static function refusal(): string {
+		return __( 'This form is not available to your account.', 'ffcertificate' );
+	}
+
+	/**
 	 * The audience ids linked to a form, read leniently.
 	 *
 	 * @param array<string, mixed> $form_config `_ffc_form_config`.
 	 * @return list<int>
 	 */
 	public static function linked_ids( array $form_config ): array {
-		$stored = $form_config[ self::CONFIG_KEY ] ?? array();
+		return self::ids( $form_config[ self::CONFIG_KEY ] ?? array() );
+	}
+
+	/**
+	 * Positive integer ids from a stored list, each once.
+	 *
+	 * @param mixed $stored Stored value.
+	 * @return list<int>
+	 */
+	private static function ids( $stored ): array {
 		if ( ! is_array( $stored ) ) {
 			return array();
 		}
@@ -155,6 +236,47 @@ final class FormAudience {
 			);
 		}
 		return array_values( $choices );
+	}
+
+	/**
+	 * The group picker a form shows, or '' when it offers fewer than two
+	 * groups: with one it is picked for the person, with none nobody joins.
+	 *
+	 * A select, so it works without the script and with any keyboard; the
+	 * groups that share a chain sit under it as an option group, so the tree
+	 * a person finds their group in reads off the list.
+	 *
+	 * @param array<int, Choice> $choices {@see self::choices()}.
+	 * @return string
+	 */
+	public static function field_markup( array $choices ): string {
+		if ( count( $choices ) < 2 ) {
+			return '';
+		}
+		$hint_id = self::FIELD . '_hint';
+		$options = '';
+		$group   = '';
+		$open    = false;
+		foreach ( $choices as $choice ) {
+			$chain = implode( self::SEPARATOR, array_slice( $choice['path'], 0, -1 ) );
+			if ( ! $open || $chain !== $group ) {
+				$options .= $open && '' !== $group ? '</optgroup>' : '';
+				$options .= '' !== $chain ? '<optgroup label="' . esc_attr( $chain ) . '">' : '';
+				$group    = $chain;
+				$open     = true;
+			}
+			$options .= '<option value="' . esc_attr( (string) $choice['id'] ) . '">' . esc_html( $choice['name'] ) . '</option>';
+		}
+		$options .= '' !== $group ? '</optgroup>' : '';
+
+		return '<div class="ffc-form-field ffc-audience-field">'
+			. '<label for="' . esc_attr( self::FIELD ) . '">' . esc_html__( 'Your group', 'ffcertificate' ) . ' <span class="ffc-required" aria-hidden="true">*</span></label>'
+			. '<select class="ffc-input" name="' . esc_attr( self::FIELD ) . '" id="' . esc_attr( self::FIELD ) . '" required aria-required="true" aria-describedby="' . esc_attr( $hint_id ) . '">'
+			. '<option value="">' . esc_html__( 'Select...', 'ffcertificate' ) . '</option>'
+			. $options
+			. '</select>'
+			. '<div class="ffc-field-foot"><p class="ffc-field-hint" id="' . esc_attr( $hint_id ) . '">' . esc_html__( 'Submitting the form joins you to this group.', 'ffcertificate' ) . '</p></div>'
+			. '</div>';
 	}
 
 	/**
