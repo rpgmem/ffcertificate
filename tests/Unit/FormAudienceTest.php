@@ -216,4 +216,49 @@ class FormAudienceTest extends TestCase {
 			'not a number'        => array( array( FormAudience::FIELD => array( 5 ) ) ),
 		);
 	}
+
+	public function test_no_picker_is_drawn_for_fewer_than_two_groups(): void {
+		$this->assertSame( '', FormAudience::field_markup( array() ) );
+		$this->assertSame( '', FormAudience::field_markup( array( $this->choice( 3, 'Morning', array( 'School', 'Morning' ) ) ) ) );
+	}
+
+	public function test_the_picker_groups_the_choices_under_their_chain(): void {
+		$this->stub_escaping();
+		$html = FormAudience::field_markup(
+			array(
+				$this->choice( 3, 'Morning', array( 'School', 'Grade 5', 'Morning' ) ),
+				$this->choice( 4, 'Evening', array( 'School', 'Grade 5', 'Evening' ) ),
+				$this->choice( 7, 'Grade 6', array( 'School', 'Grade 6' ) ),
+				$this->choice( 9, 'Visitors', array( 'Visitors' ) ),
+			)
+		);
+
+		$this->assertStringContainsString( '<select class="ffc-input" name="ffc_audience" id="ffc_audience" required', $html );
+		$this->assertSame( 2, substr_count( $html, '<optgroup' ), 'one per chain with a parent' );
+		$this->assertSame( substr_count( $html, '<optgroup' ), substr_count( $html, '</optgroup>' ) );
+		$this->assertMatchesRegularExpression( '#<optgroup label="School › Grade 5"><option value="3">Morning</option><option value="4">Evening</option></optgroup>#u', $html );
+		$this->assertMatchesRegularExpression( '#<optgroup label="School"><option value="7">Grade 6</option></optgroup><option value="9">Visitors</option></select>#u', $html );
+	}
+
+	public function test_the_picker_escapes_the_names(): void {
+		$this->stub_escaping();
+		$html = FormAudience::field_markup(
+			array(
+				$this->choice( 3, '<b>A</b>', array( 'S"x', '<b>A</b>' ) ),
+				$this->choice( 4, 'B', array( 'S"x', 'B' ) ),
+			)
+		);
+
+		$this->assertStringNotContainsString( '<b>', $html );
+		$this->assertStringContainsString( 'label="S&quot;x"', $html );
+	}
+
+	/**
+	 * The escaping functions, as WordPress answers them for plain text.
+	 */
+	private function stub_escaping(): void {
+		Functions\when( 'esc_attr' )->alias( static fn( $text ): string => htmlspecialchars( (string) $text, ENT_QUOTES ) );
+		Functions\when( 'esc_html' )->alias( static fn( $text ): string => htmlspecialchars( (string) $text, ENT_QUOTES ) );
+		Functions\when( 'esc_html__' )->alias( static fn( $text ): string => htmlspecialchars( (string) $text, ENT_QUOTES ) );
+	}
 }

@@ -460,6 +460,9 @@ class Shortcodes {
 				?>
 
 				<?php
+				// The group the person belongs to, among the linked audiences' (#3209).
+				echo FormAudience::field_markup( FormAudience::choices( $form_id, is_array( $form_config ) ? $form_config : array() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_markup() escapes every value.
+
 				if ( $join_signup ) {
 					echo self::join_password_fields(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- join_password_fields() escapes every value.
 				}

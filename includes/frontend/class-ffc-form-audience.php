@@ -158,6 +158,47 @@ final class FormAudience {
 	}
 
 	/**
+	 * The group picker a form shows, or '' when it offers fewer than two
+	 * groups: with one it is picked for the person, with none nobody joins.
+	 *
+	 * A select, so it works without the script and with any keyboard; the
+	 * groups that share a chain sit under it as an option group, so the tree
+	 * a person finds their group in reads off the list.
+	 *
+	 * @param array<int, Choice> $choices {@see self::choices()}.
+	 * @return string
+	 */
+	public static function field_markup( array $choices ): string {
+		if ( count( $choices ) < 2 ) {
+			return '';
+		}
+		$hint_id = self::FIELD . '_hint';
+		$options = '';
+		$group   = '';
+		$open    = false;
+		foreach ( $choices as $choice ) {
+			$chain = implode( self::SEPARATOR, array_slice( $choice['path'], 0, -1 ) );
+			if ( ! $open || $chain !== $group ) {
+				$options .= $open && '' !== $group ? '</optgroup>' : '';
+				$options .= '' !== $chain ? '<optgroup label="' . esc_attr( $chain ) . '">' : '';
+				$group    = $chain;
+				$open     = true;
+			}
+			$options .= '<option value="' . esc_attr( (string) $choice['id'] ) . '">' . esc_html( $choice['name'] ) . '</option>';
+		}
+		$options .= '' !== $group ? '</optgroup>' : '';
+
+		return '<div class="ffc-form-field ffc-audience-field">'
+			. '<label for="' . esc_attr( self::FIELD ) . '">' . esc_html__( 'Your group', 'ffcertificate' ) . ' <span class="ffc-required" aria-hidden="true">*</span></label>'
+			. '<select class="ffc-input" name="' . esc_attr( self::FIELD ) . '" id="' . esc_attr( self::FIELD ) . '" required aria-required="true" aria-describedby="' . esc_attr( $hint_id ) . '">'
+			. '<option value="">' . esc_html__( 'Select...', 'ffcertificate' ) . '</option>'
+			. $options
+			. '</select>'
+			. '<div class="ffc-field-foot"><p class="ffc-field-hint" id="' . esc_attr( $hint_id ) . '">' . esc_html__( 'Submitting the form joins you to this group.', 'ffcertificate' ) . '</p></div>'
+			. '</div>';
+	}
+
+	/**
 	 * The snapshot a chosen group leaves in the submission's data.
 	 *
 	 * @param array{id: int, name: string, path: list<string>} $choice The chosen group.

@@ -148,6 +148,30 @@ final class AudienceFormJoin {
 	}
 
 	/**
+	 * The active audiences a form may link: those that offer at least one
+	 * group, which is a group a person may join on their own with no active
+	 * group under it, and every audience above one.
+	 *
+	 * @return list<int>
+	 */
+	public static function linkable_ids(): array {
+		$nodes    = self::active_nodes();
+		$linkable = array();
+		foreach ( $nodes as $id => $node ) {
+			if ( array() !== $node['children'] || ! self::offered( $id, $nodes ) ) {
+				continue;
+			}
+			$seen = array();
+			while ( isset( $nodes[ $id ] ) && ! isset( $seen[ $id ] ) ) {
+				$seen[ $id ]     = true;
+				$linkable[ $id ] = $id;
+				$id              = $nodes[ $id ]['parent'];
+			}
+		}
+		return array_values( $linkable );
+	}
+
+	/**
 	 * Place an account in the chosen group.
 	 *
 	 * @param int $user_id       Account.

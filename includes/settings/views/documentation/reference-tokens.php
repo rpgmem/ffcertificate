@@ -146,6 +146,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<td><?php esc_html_e( 'The single-use ticket code the participant entered (forms with the Ticket restriction only).', 'ffcertificate' ); ?></td>
 				<td><em>TK01-AB2C-3D4E</em></td>
 			</tr>
+			<tr>
+				<td><code>{{audience}}</code></td>
+				<td><?php esc_html_e( 'The audience group the participant chose on the form, as it was named when the certificate was issued (forms with linked audiences only).', 'ffcertificate' ); ?></td>
+				<td><em>Morning</em></td>
+			</tr>
+			<tr>
+				<td><code>{{audience_path}}</code></td>
+				<td><?php esc_html_e( 'The chosen group with the groups above it, from the top level down, separated by ›.', 'ffcertificate' ); ?></td>
+				<td><em>Grade 5 › Morning</em></td>
+			</tr>
 		</tbody>
 	</table>
 	<p class="description">

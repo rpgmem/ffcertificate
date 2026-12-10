@@ -65,6 +65,16 @@
     background: var(--ffc-primary-light);
 }
 
+/* Context only: shown in the tree, never chosen (#3209). */
+.ffc-transfer-item.is-locked {
+    cursor: default;
+    color: var(--ffc-text-muted);
+}
+
+.ffc-transfer-item.is-locked:hover {
+    background: transparent;
+}
+
 .ffc-transfer-item.ffc-transfer-highlight {
     background: var(--ffc-primary);
     color: var(--ffc-text-on-primary);

@@ -34,6 +34,8 @@ class FormEditorTest extends TestCase {
 		Functions\when( 'add_meta_box' )->justReturn( true );
 		Functions\when( 'remove_meta_box' )->justReturn( true );
 		Functions\when( 'wp_enqueue_script' )->justReturn( true );
+		// The Audience tab's picker brings its stylesheet (#3209).
+		Functions\when( 'wp_enqueue_style' )->justReturn( true );
 		Functions\when( 'wp_register_script' )->justReturn( true );
 		Functions\when( 'wp_localize_script' )->justReturn( true );
 		Functions\when( 'absint' )->alias( function ( $v ) { return abs( (int) $v ); } );

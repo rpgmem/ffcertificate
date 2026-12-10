@@ -486,6 +486,14 @@ class FormRestController {
 				'fields' => $fields,
 			);
 
+			// The groups a submitter picks from, posted as `ffc_audience`
+			// (#3209); with one, it is picked for them.
+			$config  = get_post_meta( $form_id, '_ffc_form_config', true );
+			$choices = \FreeFormCertificate\Frontend\FormAudience::choices( $form_id, is_array( $config ) ? $config : array() );
+			if ( array() !== $choices ) {
+				$schema['audience'] = $choices;
+			}
+
 			/**
 			 * Filters the lightweight form schema returned by the REST
 			 * metadata endpoint. Integrators can add/remove keys or inject
