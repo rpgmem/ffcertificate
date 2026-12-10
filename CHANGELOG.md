@@ -7,6 +7,8 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [7.4.0] (2026-12-10)
+
 ### Added
 
 - **A certificate form can place the people who fill it in an audience group** (#3209). Its Audience tab links audiences, the form asks for one of their open lowest-level groups, and the certificate joins the account to it; over the self-join limit, an e-mail instead. `{{audience}}` and `{{audience_path}}` print the choice.
