@@ -72,13 +72,13 @@ final class AudienceTransferList {
 	public static function render( array $selected_ids, string $field_name, bool $required, bool $cascade = true, ?array $offered_ids = null ): void {
 		$flat          = self::lock( self::with_member_counts( self::flatten( AudienceReader::get_hierarchical( 'active' ) ), AudienceReader::get_member_ids_by_audience() ), $offered_ids );
 		$selected_ids  = array_values( array_unique( array_filter( array_map( 'intval', $selected_ids ), static fn( int $id ): bool => $id > 0 ) ) );
-		$choosable     = array_column( array_filter( $flat, static fn( array $node ): bool => ! $node['locked'] ), 'id' );
-		$selected_ids  = array_values( array_intersect( $selected_ids, $choosable ) );
+		$locked        = array_column( array_filter( $flat, static fn( array $node ): bool => $node['locked'] ), 'id' );
+		$selected_ids  = array_values( array_diff( $selected_ids, $locked ) );
 		$flat_json     = wp_json_encode( $flat );
 		$selected_json = wp_json_encode( $selected_ids );
 		// Only an offered audience posts, as the script does: a chosen id that
 		// is gone, inactive or locked is dropped on save, never kept by the fallback.
-		$posted_ids = $selected_ids;
+		$posted_ids = array_values( array_intersect( $selected_ids, array_column( $flat, 'id' ) ) );
 
 		include FFC_PLUGIN_DIR . 'templates/admin/audience/transfer-list.php';
 	}
