@@ -314,6 +314,16 @@ class AudienceFormJoinTest extends TestCase {
 			}
 			return $rows;
 		}
+		if ( false !== strpos( $sql, 'SELECT * FROM %i WHERE parent_id = %d' ) ) {
+			// AudienceReader::get_children(), for the descendants of a restriction (#3210).
+			$rows = array();
+			foreach ( $this->audiences as $audience ) {
+				if ( $audience['parent_id'] === (int) $bound[2] ) {
+					$rows[] = (object) $audience;
+				}
+			}
+			return $rows;
+		}
 		if ( false !== strpos( $sql, 'SELECT audience_id, user_id FROM %i' ) ) {
 			// AudienceReader::get_member_ids_by_audience(), for the editor's picker.
 			return array_map(
@@ -349,7 +359,7 @@ class AudienceFormJoinTest extends TestCase {
 	public function test_the_hook_names_match_the_form_side(): void {
 		$this->assertSame( FormAudience::FILTER, AudienceFormJoin::FILTER );
 		$this->assertSame( FormAudience::ACTION, AudienceFormJoin::ACTION );
-		$this->assertSame( FormAudience::MEMBER_FILTER, AudienceFormJoin::MEMBER_FILTER );
+		$this->assertSame( FormAudience::MEMBER_OF_FILTER, AudienceFormJoin::MEMBER_OF_FILTER );
 	}
 
 	public function test_the_member_filter_answers_the_offered_groups_the_account_holds(): void {
@@ -367,7 +377,59 @@ class AudienceFormJoinTest extends TestCase {
 
 		$this->assertNotFalse( has_filter( AudienceFormJoin::FILTER, array( AudienceFormJoin::class, 'filter_choices' ) ) );
 		$this->assertNotFalse( has_action( AudienceFormJoin::ACTION, array( AudienceFormJoin::class, 'handle_join' ) ) );
-		$this->assertNotFalse( has_filter( AudienceFormJoin::MEMBER_FILTER, array( AudienceFormJoin::class, 'filter_member_of' ) ) );
+		$this->assertNotFalse( has_filter( AudienceFormJoin::MEMBER_FILTER, array( AudienceFormJoin::class, 'filter_member' ) ) );
+		$this->assertNotFalse( has_filter( AudienceFormJoin::MEMBER_OF_FILTER, array( AudienceFormJoin::class, 'filter_member_of' ) ) );
+		$this->assertSame( FormAudience::MEMBER_FILTER, AudienceFormJoin::MEMBER_FILTER );
+	}
+
+	public function test_a_member_of_the_restricted_audience_itself_passes(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->join_group( 1 );
+
+		$this->assertTrue( AudienceFormJoin::is_member( self::USER, array( 1 ) ) );
+	}
+
+	public function test_a_member_of_a_group_below_the_restricted_audience_passes(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->add_audience( 2, 1, 'Grade 5' );
+		$this->add_audience( 3, 2, 'Morning' );
+		$this->join_group( 3 );
+
+		$this->assertTrue( AudienceFormJoin::is_member( self::USER, array( 1 ) ) );
+	}
+
+	public function test_a_member_of_a_parent_does_not_pass_a_restriction_on_its_subgroup(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->add_audience( 2, 1, 'Grade 5' );
+		$this->join_group( 1 );
+
+		$this->assertFalse( AudienceFormJoin::is_member( self::USER, array( 2 ) ) );
+	}
+
+	public function test_a_member_of_another_tree_does_not_pass(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->add_audience( 5, null, 'Staff' );
+		$this->join_group( 5 );
+
+		$this->assertFalse( AudienceFormJoin::is_member( self::USER, array( 1 ) ) );
+	}
+
+	public function test_no_account_or_no_audience_is_never_a_member(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->join_group( 1 );
+
+		$this->assertFalse( AudienceFormJoin::is_member( 0, array( 1 ) ) );
+		$this->assertFalse( AudienceFormJoin::is_member( self::USER, array() ) );
+		$this->assertFalse( AudienceFormJoin::is_member( self::USER, array( 0, -3 ) ) );
+	}
+
+	public function test_the_member_filter_keeps_an_earlier_yes_and_refuses_a_malformed_list(): void {
+		$this->add_audience( 1, null, 'School' );
+		$this->join_group( 1 );
+
+		$this->assertTrue( AudienceFormJoin::filter_member( true, 0, 'x' ), 'An earlier listener that said yes is kept.' );
+		$this->assertFalse( AudienceFormJoin::filter_member( false, self::USER, '1' ) );
+		$this->assertTrue( AudienceFormJoin::filter_member( false, (string) self::USER, array( '1' ) ) );
 	}
 
 	public function test_a_top_level_audience_offers_its_open_groups_at_the_lowest_level(): void {

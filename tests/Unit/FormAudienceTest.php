@@ -270,7 +270,7 @@ class FormAudienceTest extends TestCase {
 			$this->choice( 3, 'Morning', array( 'School', 'Morning' ) ),
 			$this->choice( 4, 'Evening', array( 'School', 'Evening' ) ),
 		);
-		Filters\expectApplied( FormAudience::MEMBER_FILTER )->once()->with( array(), 9, array( 3, 4 ) )->andReturn( array( '4', 99 ) );
+		Filters\expectApplied( FormAudience::MEMBER_OF_FILTER )->once()->with( array(), 9, array( 3, 4 ) )->andReturn( array( '4', 99 ) );
 
 		$selected = FormAudience::current_choice( $choices, 9 );
 		$markup   = FormAudience::field_markup( $choices, $selected );
@@ -285,7 +285,7 @@ class FormAudienceTest extends TestCase {
 			$this->choice( 3, 'Morning', array( 'School', 'Morning' ) ),
 			$this->choice( 4, 'Evening', array( 'School', 'Evening' ) ),
 		);
-		Filters\expectApplied( FormAudience::MEMBER_FILTER )->twice()->andReturn( array( 3, 4 ), 'broken' );
+		Filters\expectApplied( FormAudience::MEMBER_OF_FILTER )->twice()->andReturn( array( 3, 4 ), 'broken' );
 
 		$this->assertSame( 0, FormAudience::current_choice( $choices, 9 ), 'the form cannot tell which one this certificate is for' );
 		$this->assertSame( 0, FormAudience::current_choice( $choices, 9 ) );

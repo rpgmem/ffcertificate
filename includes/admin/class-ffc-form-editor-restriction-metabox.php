@@ -26,6 +26,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class FormEditorRestrictionMetabox {
 
 	/**
+	 * Name of each posted audience a members-only form admits (#3210).
+	 */
+	public const AUDIENCES_FIELD = 'ffc_config[' . \FreeFormCertificate\Frontend\FormAudience::RESTRICTED_KEY . '][]';
+
+	/**
 	 * Composer for the Device Fingerprint Limit sub-section (rendered
 	 * inline as the 5th item in the Form Restrictions list, with its
 	 * sub-options trailing the standard restriction conditional rows).
@@ -52,6 +57,21 @@ class FormEditorRestrictionMetabox {
 	}
 
 	/**
+	 * The audiences a members-only form admits, from what the tab posted:
+	 * existing audiences only (#3210).
+	 *
+	 * @param array<string, mixed> $posted The posted `ffc_config`.
+	 * @return list<int>
+	 */
+	public static function sanitize_audiences( array $posted ): array {
+		$ids = \FreeFormCertificate\Frontend\FormAudience::restricted_ids( $posted );
+		if ( array() === $ids ) {
+			return array();
+		}
+		return array_values( array_intersect( $ids, \FreeFormCertificate\Audience\AudienceReader::get_all_ids() ) );
+	}
+
+	/**
 	 * Section 3: Restrictions and Tickets
 	 *
 	 * @param WP_Post $post The post object.
@@ -66,6 +86,8 @@ class FormEditorRestrictionMetabox {
 		$denylist_active  = ! empty( $restrictions['denylist'] ) && '1' === $restrictions['denylist'];
 		$ticket_active    = ! empty( $restrictions['ticket'] ) && '1' === $restrictions['ticket'];
 		$invite_active    = \FreeFormCertificate\Frontend\FormInvite::invite_only( is_array( $config ) ? $config : array() );
+		$audiences_on     = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' );
+		$members_active   = \FreeFormCertificate\Frontend\FormAudience::members_only( is_array( $config ) ? $config : array() );
 
 		// Legacy fields.
 		$vcode     = isset( $config['validation_code'] ) ? $config['validation_code'] : '';
@@ -91,6 +113,11 @@ class FormEditorRestrictionMetabox {
 						'ticket'    => array( 'ffc_restriction_ticket', $ticket_active, __( 'Ticket (Unique Codes)', 'ffcertificate' ), __( 'Requires valid ticket (consumed after use)', 'ffcertificate' ), '#ffc_generated_list' ),
 						'invite'    => array( 'ffc_restriction_invite', $invite_active, __( 'Booking participants only', 'ffcertificate' ), __( 'Only people invited by an audience booking\'s post-event e-mail can submit', 'ffcertificate' ), '' ),
 					);
+					// Audience members only (#3210), while the module that
+					// answers who is a member is on.
+					if ( $audiences_on ) {
+						$ffc_restriction_rows[ \FreeFormCertificate\Frontend\FormAudience::RESTRICTION ] = array( 'ffc_restriction_audience', $members_active, __( 'Audience members only', 'ffcertificate' ), __( 'Only signed-in members of the chosen audiences, or of a group below one, can submit', 'ffcertificate' ), '' );
+					}
 					foreach ( $ffc_restriction_rows as $ffc_key => $ffc_row ) :
 						list( $ffc_id, $ffc_active, $ffc_title, $ffc_hint, $ffc_requires ) = $ffc_row;
 						?>
@@ -175,6 +202,26 @@ class FormEditorRestrictionMetabox {
 					<p class="description"><?php esc_html_e( 'Has priority over Allowlist. Accepts same formats.', 'ffcertificate' ); ?></p>
 				</td>
 			</tr>
+
+			<?php if ( $audiences_on ) : ?>
+			<tr id="ffc_audience_restriction_field"
+				class="ffc-collapsed-target<?php echo $members_active ? '' : ' ffc-collapsed'; ?>"
+				data-ffc-master="ffc_restriction_audience"
+				aria-hidden="<?php echo $members_active ? 'false' : 'true'; ?>">
+				<th><label><?php esc_html_e( 'Audiences admitted', 'ffcertificate' ); ?></label></th>
+				<td>
+					<?php
+					\FreeFormCertificate\Audience\AudienceTransferList::render(
+						\FreeFormCertificate\Frontend\FormAudience::restricted_ids( is_array( $config ) ? $config : array() ),
+						self::AUDIENCES_FIELD,
+						false,
+						false
+					);
+					?>
+					<p class="description"><?php esc_html_e( 'A member of a group below a chosen audience is admitted too. A visitor who is not signed in is asked to sign in first; anyone else not admitted is told the form is not available to their account, without naming the audience. With no audience chosen, nobody is admitted.', 'ffcertificate' ); ?></p>
+				</td>
+			</tr>
+			<?php endif; ?>
 
 			<tr id="ffc_ticket_field"
 				class="ffc-highlight-row ffc-collapsed-target<?php echo $ticket_active ? '' : ' ffc-collapsed'; ?>"

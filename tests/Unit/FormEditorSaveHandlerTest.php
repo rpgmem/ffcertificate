@@ -1200,6 +1200,80 @@ class FormEditorSaveHandlerTest extends TestCase {
 		$this->assertSame( array( 4 ), $written['_ffc_form_config']['audiences'] );
 	}
 
+	/**
+	 * Audience members only (#3210): the flag and the admitted audiences are
+	 * saved while the module is on, the list cut to audiences that exist;
+	 * with the module off the row is not drawn, so the stored choice stays.
+	 */
+	public function test_the_members_only_restriction_saves_existing_audiences(): void {
+		$bag     = $this->stub_for_save();
+		$written = &$bag[0];
+		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key ) => array() );
+		$backup          = $GLOBALS['wpdb'] ?? null;
+		$wpdb            = \Mockery::mock( 'wpdb' );
+		$wpdb->prefix    = 'wp_';
+		$wpdb->shouldReceive( 'prepare' )->andReturnUsing( static fn( $sql ) => $sql );
+		$wpdb->shouldReceive( 'get_col' )->with( 'SELECT id FROM %i' )->andReturn( array( '3', '9' ) );
+		// The config write's named lock: no server lock, so it writes unlocked.
+		$wpdb->shouldReceive( 'get_var' )->andReturn( null );
+		$GLOBALS['wpdb'] = $wpdb;
+
+		$_POST = array(
+			'ffc_form_nonce' => 'ok',
+			'ffc_config'     => array(
+				'pdf_layout'           => '{{auth_code}} {{name}} {{cpf_rf}}',
+				'restrictions'         => array( 'audience' => '1' ),
+				'restricted_audiences' => array( '9', '77', 'x' ),
+			),
+		);
+		try {
+			$this->handler->save_form_data( 10 );
+		} finally {
+			$GLOBALS['wpdb'] = $backup;
+		}
+
+		$this->assertSame( '1', $written['_ffc_form_config']['restrictions']['audience'] );
+		$this->assertSame( array( 9 ), $written['_ffc_form_config']['restricted_audiences'] );
+	}
+
+	public function test_the_members_only_restriction_off_writes_no_audience_list(): void {
+		$bag     = $this->stub_for_save();
+		$written = &$bag[0];
+		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key ) => array() );
+
+		$_POST = array(
+			'ffc_form_nonce' => 'ok',
+			'ffc_config'     => array(
+				'pdf_layout'           => '{{auth_code}} {{name}} {{cpf_rf}}',
+				'restricted_audiences' => array( '9' ),
+			),
+		);
+		$this->handler->save_form_data( 10 );
+
+		$this->assertSame( '0', $written['_ffc_form_config']['restrictions']['audience'] );
+		$this->assertArrayNotHasKey( 'restricted_audiences', $written['_ffc_form_config'] );
+	}
+
+	public function test_the_members_only_restriction_is_kept_while_the_module_is_off(): void {
+		$bag     = $this->stub_for_save();
+		$written = &$bag[0];
+		Functions\when( 'get_option' )->alias( static fn( $key ) => 'ffc_settings' === $key ? self::REQUIRED_TAGS_SETTINGS + array( 'module_audiences_enabled' => 0 ) : array() );
+		$stored = array(
+			'restrictions'         => array( 'audience' => '1' ),
+			'restricted_audiences' => array( 4 ),
+		);
+		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key ) => '_ffc_form_config' === $key ? $stored : array() );
+
+		$_POST = array(
+			'ffc_form_nonce' => 'ok',
+			'ffc_config'     => array( 'pdf_layout' => '{{auth_code}} {{name}} {{cpf_rf}}' ),
+		);
+		$this->handler->save_form_data( 10 );
+
+		$this->assertSame( '1', $written['_ffc_form_config']['restrictions']['audience'] );
+		$this->assertSame( array( 4 ), $written['_ffc_form_config']['restricted_audiences'] );
+	}
+
 	public function test_email_on_writes_subject_and_body(): void {
 		$bag = $this->stub_for_save();
 		$written = &$bag[0];

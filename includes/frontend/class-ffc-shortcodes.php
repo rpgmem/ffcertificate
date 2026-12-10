@@ -185,6 +185,36 @@ class Shortcodes {
 	}
 
 	/**
+	 * What a members-only form shows instead of itself, or '' when it
+	 * admits the account (#3210).
+	 *
+	 * @param int                  $form_id     Form ID.
+	 * @param array<string, mixed> $form_config `_ffc_form_config`.
+	 * @param int                  $user_id     The account the form would be for, 0 for none.
+	 * @return string
+	 */
+	public static function members_refusal( int $form_id, array $form_config, int $user_id ): string {
+		if ( FormAudience::admits( $user_id, $form_config ) ) {
+			return '';
+		}
+		$wrap = '<div class="ffc-shortcode ffc-form-wrapper" id="ffc-form-' . esc_attr( (string) $form_id ) . '">';
+		if ( $user_id > 0 ) {
+			return $wrap . \FreeFormCertificate\Core\Notice::render( 'warning', 'lock', FormAudience::refusal(), '', array( 'hook' => 'members' ) ) . '</div>';
+		}
+		$permalink = get_permalink();
+		return $wrap
+			. \FreeFormCertificate\Core\Notice::render( 'info', 'lock', __( 'This form is for registered members. Sign in to fill it in.', 'ffcertificate' ), '', array( 'hook' => 'members' ) )
+			. '<p>' . Button::html(
+				array(
+					'label'    => __( 'Sign in', 'ffcertificate' ),
+					'category' => 'primary',
+					'icon'     => 'lock',
+					'href'     => wp_login_url( is_string( $permalink ) ? $permalink : '' ),
+				)
+			) . '</p></div>';
+	}
+
+	/**
 	 * What a form that opens only from the terminal says instead of itself
 	 * (#2968).
 	 *
@@ -358,6 +388,15 @@ class Shortcodes {
 			return '<div class="ffc-shortcode ffc-form-wrapper" id="ffc-form-' . esc_attr( (string) $form_id ) . '">'
 				. \FreeFormCertificate\Core\Notice::render( 'info', 'qr', self::terminal_only_message( '' !== $join_pass ), '', array( 'hook' => 'terminal-join' ) )
 				. '</div>';
+		}
+		// A form for the members of chosen audiences (#3210) shows a
+		// signed-out visitor the way to sign in, and anyone it does not
+		// admit a refusal that names no audience.
+		if ( is_array( $form_config ) && FormAudience::members_only( $form_config ) ) {
+			$members_refusal = self::members_refusal( $form_id, $form_config, null !== $invite ? (int) $invite['user_id'] : get_current_user_id() );
+			if ( '' !== $members_refusal ) {
+				return $members_refusal;
+			}
 		}
 		$join_signup = $join_terminal > 0 && ! is_user_logged_in();
 

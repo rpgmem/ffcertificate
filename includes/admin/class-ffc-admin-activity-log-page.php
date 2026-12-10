@@ -298,6 +298,7 @@ class AdminActivityLogPage {
 			'audience_booking_override'                    => __( 'Audience Booking Made Outside the Rules', 'ffcertificate' ),
 			'audience_form_joined'                         => __( 'Joined an Audience from a Form', 'ffcertificate' ),
 			'audience_form_join_limited'                   => __( 'Audience from a Form Not Joined (Limit Reached)', 'ffcertificate' ),
+			'audience_recruitment_joined'                  => __( 'Joined an Audience by a Hire', 'ffcertificate' ),
 
 			// Reregistration.
 			'reregistration_submitted'                     => __( 'Reregistration Submitted', 'ffcertificate' ),
