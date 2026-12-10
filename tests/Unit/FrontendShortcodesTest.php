@@ -45,6 +45,7 @@ class FrontendShortcodesTest extends TestCase {
 		Functions\when( 'selected' )->justReturn( '' );
 		Functions\when( 'checked' )->justReturn( '' );
 		Functions\when( 'wp_oembed_get' )->justReturn( false );
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
 		Functions\when( 'get_privacy_policy_url' )->justReturn( 'https://example.com/privacy' );
 		Functions\when( 'absint' )->alias( function ( $val ) { return abs( (int) $val ); } );
 		Functions\when( 'sanitize_text_field' )->returnArg();
@@ -793,6 +794,32 @@ class FrontendShortcodesTest extends TestCase {
 		$forged                = $this->render_join_form( array( 'enabled' => '1', 'join' => '1' ) );
 		$this->assertStringNotContainsString( 'ffc_join_password', $forged );
 		$this->assertStringContainsString( '<form', $forged, 'an open form still shows' );
+	}
+
+	public function test_a_signed_in_form_starts_from_the_account(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 77 );
+		Functions\when( 'wp_salt' )->justReturn( \FreeFormCertificate\Tests\Support\FakeCredentials::WP_SALT );
+		Functions\when( 'get_userdata' )->alias(
+			static function ( $id ) {
+				$user               = new \WP_User( (int) $id );
+				$user->display_name = 'Maria da Silva';
+				$user->user_email   = 'maria@example.test';
+				return $user;
+			}
+		);
+		$cpf = (string) \FreeFormCertificate\Core\Encryption::encrypt( \FreeFormCertificate\Tests\Support\Identifiers::CPF_A );
+		Functions\when( 'get_user_meta' )->alias( static fn( $id, $key = '' ) => 'ffc_user_cpf' === $key ? $cpf : '' );
+
+		$html = $this->render_join_form( array(), true );
+
+		$this->assertStringContainsString( 'value="Maria da Silva"', $html );
+		$this->assertStringContainsString( 'value="maria@example.test"', $html );
+		$this->assertStringNotContainsString( \FreeFormCertificate\Tests\Support\Identifiers::CPF_A, $html, 'the CPF/RF is drawn masked' );
+		$this->assertStringContainsString( 'data-ffc-notice="signed-in"', $html );
+
+		$visitor = $this->render_join_form( array() );
+		$this->assertStringNotContainsString( 'Maria da Silva', $visitor );
+		$this->assertStringNotContainsString( 'data-ffc-notice="signed-in"', $visitor );
 	}
 
 	public function test_a_form_that_opens_only_from_the_terminal_needs_its_pass(): void {

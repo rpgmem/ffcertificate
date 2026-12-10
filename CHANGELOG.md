@@ -10,6 +10,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **A certificate form can place the people who fill it in an audience group** (#3209). Its Audience tab links audiences, the form asks for one of their open lowest-level groups, and the certificate joins the account to it; over the self-join limit, an e-mail instead. `{{audience}}` and `{{audience_path}}` print the choice.
+- **A certificate form starts from the signed-in person's account** (#3212). Name, e-mail, profile-mapped fields and the CPF/RF (masked) are filled in, the person's group is chosen, the certificate links to that account whatever is typed, and the page is kept out of page caches.
 
 ## [7.3.0] (2026-12-09) — `b7ce22ed`
 

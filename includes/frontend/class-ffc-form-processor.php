@@ -72,6 +72,7 @@ class FormProcessor {
 			( new Submission\InviteGuard() )->apply( $ctx );
 			( new Submission\FormAudienceGuard() )->apply( $ctx );
 			( new Submission\TerminalJoinGuard() )->apply( $ctx );
+			( new Submission\SignedInIdentity() )->apply( $ctx );
 			( new Submission\FieldRulesGuard() )->apply( $ctx );
 			( new Submission\DeviceSignalsResolver() )->apply( $ctx );
 			( new Submission\GeofenceGuard() )->apply( $ctx );

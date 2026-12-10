@@ -932,6 +932,39 @@ class SubmissionHandlerTest extends TestCase {
 	}
 
 	/**
+	 * A signed-in person's web form belongs to their account (#3212): the
+	 * identifier typed on the form is never looked up, so it cannot reach
+	 * another account, and no account is made.
+	 */
+	public function test_a_signed_in_submission_links_to_its_account_without_a_lookup(): void {
+		$captured = null;
+		$this->mockRepo->shouldReceive( 'insert' )
+			->once()
+			->withArgs( function( $data ) use ( &$captured ) {
+				$captured = $data;
+				return true;
+			} )
+			->andReturn( 31 );
+		$owner = \Mockery::mock( \WP_User::class );
+		$owner->shouldReceive( 'has_cap' )->andReturn( true );
+		Functions\when( 'get_userdata' )->justReturn( $owner );
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		$created = \FreeFormCertificate\Tests\Support\CallLog::record( 'wp_insert_user', 0 );
+
+		$data = array( 'name' => 'X', 'cpf_rf' => Identifiers::CPF_B );
+		$this->handler->process_submission( 1, 'Form', $data, 'someone-else@test.com', array(), array(), array( 'account' => 77 ) );
+
+		$this->assertSame( 77, $captured['user_id'] );
+		$lookups = array_filter(
+			$this->prepared,
+			static fn( array $args ): bool => 0 === strpos( (string) $args[0], 'SELECT user_id FROM %i WHERE (' )
+				|| 0 === strpos( (string) $args[0], 'UPDATE %i SET user_id = %d WHERE (' )
+		);
+		$this->assertSame( array(), array_values( $lookups ), 'The typed identifier was looked up or adopted.' );
+		$this->assertSame( 0, $created->count() );
+	}
+
+	/**
 	 * The certificate path resolves through the DUAL entry point (#1313 PR 7).
 	 *
 	 * WHAT THIS PINS THAT THE OLD CALL COULD NOT

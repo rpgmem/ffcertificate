@@ -261,4 +261,35 @@ class FormAudienceTest extends TestCase {
 		Functions\when( 'esc_html' )->alias( static fn( $text ): string => htmlspecialchars( (string) $text, ENT_QUOTES ) );
 		Functions\when( 'esc_html__' )->alias( static fn( $text ): string => htmlspecialchars( (string) $text, ENT_QUOTES ) );
 	}
+
+	public function test_the_group_a_signed_in_person_holds_is_drawn_chosen(): void {
+		Functions\when( 'esc_attr' )->returnArg();
+		Functions\when( 'esc_html' )->returnArg();
+		Functions\when( 'esc_html__' )->returnArg();
+		$choices = array(
+			$this->choice( 3, 'Morning', array( 'School', 'Morning' ) ),
+			$this->choice( 4, 'Evening', array( 'School', 'Evening' ) ),
+		);
+		Filters\expectApplied( FormAudience::MEMBER_FILTER )->once()->with( array(), 9, array( 3, 4 ) )->andReturn( array( '4', 99 ) );
+
+		$selected = FormAudience::current_choice( $choices, 9 );
+		$markup   = FormAudience::field_markup( $choices, $selected );
+
+		$this->assertSame( 4, $selected, 'a group the form does not offer is ignored' );
+		$this->assertStringContainsString( '<option value="4" selected>Evening</option>', $markup );
+		$this->assertStringContainsString( '<option value="3">Morning</option>', $markup );
+	}
+
+	public function test_two_held_groups_a_visitor_or_a_broken_answer_choose_nothing(): void {
+		$choices = array(
+			$this->choice( 3, 'Morning', array( 'School', 'Morning' ) ),
+			$this->choice( 4, 'Evening', array( 'School', 'Evening' ) ),
+		);
+		Filters\expectApplied( FormAudience::MEMBER_FILTER )->twice()->andReturn( array( 3, 4 ), 'broken' );
+
+		$this->assertSame( 0, FormAudience::current_choice( $choices, 9 ), 'the form cannot tell which one this certificate is for' );
+		$this->assertSame( 0, FormAudience::current_choice( $choices, 9 ) );
+		$this->assertSame( 0, FormAudience::current_choice( $choices, 0 ), 'a visitor is not asked about' );
+		$this->assertSame( 0, FormAudience::current_choice( array(), 9 ) );
+	}
 }

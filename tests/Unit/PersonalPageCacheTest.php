@@ -24,6 +24,7 @@ class PersonalPageCacheTest extends TestCase {
 		Monkey\setUp();
 		Functions\when( 'wp_unslash' )->returnArg();
 		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
 		$_COOKIE = array();
 		unset( $_GET['ffc_invite'] );
 	}
@@ -51,6 +52,32 @@ class PersonalPageCacheTest extends TestCase {
 		$_GET['ffc_invite'] = 'abc123';
 
 		$this->assertTrue( PersonalPageCache::carries_personal_state() );
+	}
+
+	public function test_a_signed_in_page_with_a_certificate_form_carries_personal_state(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'is_singular' )->justReturn( true );
+		$post               = new \WP_Post();
+		$post->post_content = 'Intro [ffc_form id="7"]';
+		Functions\when( 'get_queried_object' )->justReturn( $post );
+		Functions\when( 'has_shortcode' )->alias( static fn( $content, $tag ) => false !== strpos( (string) $content, '[' . $tag ) );
+
+		$this->assertTrue( PersonalPageCache::carries_personal_state() );
+	}
+
+	public function test_a_signed_in_page_without_a_certificate_form_carries_none(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'is_singular' )->justReturn( true );
+		$post               = new \WP_Post();
+		$post->post_content = 'Just text';
+		Functions\when( 'get_queried_object' )->justReturn( $post );
+		Functions\when( 'has_shortcode' )->alias( static fn( $content, $tag ) => false !== strpos( (string) $content, '[' . $tag ) );
+
+		$this->assertFalse( PersonalPageCache::carries_personal_state() );
+	}
+
+	public function test_a_visitor_on_a_certificate_form_page_carries_none(): void {
+		$this->assertFalse( PersonalPageCache::carries_personal_state(), 'A page cache may keep the empty form a visitor sees.' );
 	}
 
 	public function test_an_ordinary_request_carries_none(): void {
@@ -88,7 +115,7 @@ class PersonalPageCacheTest extends TestCase {
 		PersonalPageCache::maybe_forbid();
 
 		$this->assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
-		$this->assertSame( array( 'FFC page shows a schedule exception or an invitation' ), $reasons );
+		$this->assertSame( array( 'FFC page shows a schedule exception, an invitation or a signed-in form' ), $reasons );
 		$this->assertSame( 0, $nocache, 'No header is sent after output began.' );
 	}
 

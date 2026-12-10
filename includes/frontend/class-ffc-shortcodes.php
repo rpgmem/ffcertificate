@@ -361,6 +361,13 @@ class Shortcodes {
 		}
 		$join_signup = $join_terminal > 0 && ! is_user_logged_in();
 
+		// A signed-in person starts from what their account holds (#3212);
+		// an invitation or a terminal's pass carries an identity of its own.
+		$account_id = null === $invite && 0 === $join_terminal && is_user_logged_in() ? get_current_user_id() : 0;
+		if ( $account_id > 0 ) {
+			$fields = FormPrefill::fill_fields( $fields, $account_id );
+		}
+
 		$quiz_leave  = $this->quiz_leave_questions( is_array( $form_config ) ? $form_config : array(), $fields );
 		$leave_level = \FreeFormCertificate\Core\QuizLeaveLevel::of( is_array( $form_config ) ? $form_config : array() );
 
@@ -429,6 +436,16 @@ class Shortcodes {
 				);
 				echo $invite_notice; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every value.
 			}
+			if ( $account_id > 0 ) {
+				$account_notice = \FreeFormCertificate\Core\Notice::render(
+					'info',
+					'user',
+					__( 'Some fields are filled in from your account; check them before submitting. The certificate is issued to your account.', 'ffcertificate' ),
+					'',
+					array( 'hook' => 'signed-in' )
+				);
+				echo $account_notice; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every value.
+			}
 
 			// What the visitor sees when this browser cannot run the form
 			// (#2030). The form below posts with POST, so a submit that reaches
@@ -461,7 +478,8 @@ class Shortcodes {
 
 				<?php
 				// The group the person belongs to, among the linked audiences' (#3209).
-				echo FormAudience::field_markup( FormAudience::choices( $form_id, is_array( $form_config ) ? $form_config : array() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_markup() escapes every value.
+				$audience_choices = FormAudience::choices( $form_id, is_array( $form_config ) ? $form_config : array() );
+				echo FormAudience::field_markup( $audience_choices, FormAudience::current_choice( $audience_choices, $account_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- field_markup() escapes every value.
 
 				if ( $join_signup ) {
 					echo self::join_password_fields(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- join_password_fields() escapes every value.
