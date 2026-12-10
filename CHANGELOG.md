@@ -14,6 +14,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **A hire joins the audiences linked to its adjutancy** (#3211). The adjutancy edit screen picks any audiences; marking a candidate hired adds the account to them, also when the account is linked later. Nothing is removed afterwards, the self-join limit does not apply, and with two or more the person is asked to review their groups.
 - **A certificate form starts from the signed-in person's account** (#3212). Name, e-mail, profile-mapped fields and the CPF/RF (masked) are filled in, the person's group is chosen, the certificate links to that account whatever is typed, and the page is kept out of page caches.
 - **A person picks their group before using the dashboard and the app** (#3214). Profile completion asks for one lowest-level self-join group when an audience offers one and the person holds none at that level; choosing one below a group they hold moves them down, within the self-join cap. On the site, the dashboard shows the form in its place.
+- **The app's Book view lists the audience calendars a person may book on** (#3217). A calendar whose permissions let the account book shows beside the personal calendars, opening the page that shows it, or a page that names no calendar; administrators see only those they were added to.
 
 ## [7.3.0] (2026-12-09) — `b7ce22ed`
 
