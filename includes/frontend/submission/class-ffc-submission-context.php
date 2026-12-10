@@ -274,6 +274,15 @@ class SubmissionContext {
 	public int $audience_id = 0;
 
 	/**
+	 * The signed-in account a web submission belongs to (#3212), as
+	 * {@see SignedInIdentity} set it; 0 for a visitor, an invitation, a
+	 * terminal sign-up or the REST pipeline.
+	 *
+	 * @var int
+	 */
+	public int $account_user_id = 0;
+
+	/**
 	 * Generated PDF payload handed back to the client.
 	 *
 	 * @var mixed

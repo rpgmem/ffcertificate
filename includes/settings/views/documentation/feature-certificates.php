@@ -35,6 +35,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="ffc-doc-example">
 		<h4><?php esc_html_e( 'Building a form', 'ffcertificate' ); ?></h4>
 		<p><?php esc_html_e( 'Place a form on any page with the [ffc_form id="123"] shortcode, then configure its fields, certificate PDF template and email in the form editor. See the Reference section for the details:', 'ffcertificate' ); ?></p>
+		<p><?php esc_html_e( 'A person signed in to the site finds the form already filled in from their account: the name, the e-mail, the fields set to fill from the profile and, when the account holds one, the CPF/RF, which is shown masked and taken from the account on submission. Everything but the CPF/RF can be corrected before submitting. The certificate goes to the signed-in account whatever is typed on the form, so a form never reaches another person\'s account, and a page showing such a form is not stored by a page cache. On a form with audience groups, the group the person already belongs to is chosen; a person in two of the groups, or only in a group above them, chooses again.', 'ffcertificate' ); ?></p>
 		<ul>
 			<li><strong><?php esc_html_e( 'Shortcodes', 'ffcertificate' ); ?></strong> — <?php esc_html_e( 'the [ffc_form] tag and its attributes', 'ffcertificate' ); ?></li>
 			<li><strong><?php esc_html_e( 'Template Variables / Tokens', 'ffcertificate' ); ?></strong> — <?php esc_html_e( 'the {{placeholders}} available in the certificate PDF', 'ffcertificate' ); ?></li>

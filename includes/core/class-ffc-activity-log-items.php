@@ -259,6 +259,7 @@ final class ActivityLogItems {
 		'audience_form_join_limited'              => 'user_permissions',
 		'audience_profile_joined'                 => 'user_permissions',
 		'audience_profile_join_limited'           => 'user_permissions',
+		'audience_recruitment_joined'             => 'user_permissions',
 
 		'user_linked'                             => 'users_accounts',
 		'user_unlinked'                           => 'users_accounts',

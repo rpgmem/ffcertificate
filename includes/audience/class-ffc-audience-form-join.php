@@ -60,6 +60,13 @@ final class AudienceFormJoin {
 	public const MEMBER_FILTER = 'ffc_form_audience_member';
 
 	/**
+	 * Filter the form asks which offered groups an account holds (#3212).
+	 *
+	 * @var string
+	 */
+	public const MEMBER_OF_FILTER = 'ffc_form_audience_member_of';
+
+	/**
 	 * The account joined the chosen group.
 	 *
 	 * @var string
@@ -96,6 +103,7 @@ final class AudienceFormJoin {
 		add_filter( self::FILTER, array( self::class, 'filter_choices' ), 10, 3 );
 		add_action( self::ACTION, array( self::class, 'handle_join' ), 10, 4 );
 		add_filter( self::MEMBER_FILTER, array( self::class, 'filter_member' ), 10, 3 );
+		add_filter( self::MEMBER_OF_FILTER, array( self::class, 'filter_member_of' ), 10, 3 );
 	}
 
 	/**
@@ -134,6 +142,29 @@ final class AudienceFormJoin {
 			return false;
 		}
 		return array() !== AudienceReader::membership_rows_in( $user_id, $ids );
+	}
+
+	/**
+	 * Filter callback: the offered groups the account belongs to (#3212).
+	 *
+	 * @param mixed $ids        What earlier listeners answered.
+	 * @param mixed $user_id    Account.
+	 * @param mixed $choice_ids Offered group ids.
+	 * @return list<int>|mixed
+	 */
+	public static function filter_member_of( $ids, $user_id, $choice_ids ) {
+		if ( ! is_array( $choice_ids ) || (int) $user_id <= 0 ) {
+			return $ids;
+		}
+		$choice_ids = array_values( array_filter( array_map( 'intval', $choice_ids ) ) );
+		if ( array() === $choice_ids ) {
+			return $ids;
+		}
+		$held = array();
+		foreach ( AudienceReader::membership_rows_in( (int) $user_id, $choice_ids ) as $row ) {
+			$held[] = (int) $row['id'];
+		}
+		return $held;
 	}
 
 	/**
