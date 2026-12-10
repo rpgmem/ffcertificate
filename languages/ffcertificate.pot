@@ -39026,3 +39026,39 @@ msgstr ""
 #: includes/settings/views/documentation/feature-self-scheduling.php
 msgid "A WaitCast issuer set to take bookings can also book a future day of a calendar linked to one of its services. Nothing new is created for it: the issuer only carries the data to the booking form's own path, so the days and times, the calendar's rules, the approval, the e-mails and the receipt are those of the personal calendar, and the appointment is listed under Appointments like any other. It offers only an active calendar that everyone may see and book without signing in, and only times with a free place. The person types a name, an e-mail and the CPF or RF and agrees to the same terms as on the booking form, and the issuer shows the receipt's QR."
 msgstr ""
+
+#: includes/frontend/submission/class-ffc-form-audience-guard.php
+msgid "Choose the group you belong to."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "Review my groups"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You chose a group on a form, but you already belong to as many groups as you may join on your own, so you were not added to it."
+msgstr ""
+
+#: templates/emails/audience-groups-review.php
+msgid "Review your groups on {{site_name}}"
+msgstr ""
+
+#: templates/emails/audience-groups-review.php
+msgid "Review your groups"
+msgstr ""
+
+#: templates/emails/audience-groups-review.php
+msgid "Please check the groups you belong to on your dashboard, and leave or join groups so they match the ones you take part in."
+msgstr ""
+
+#: includes/settings/tabs/class-ffc-tab-email-texts.php
+msgid "Review your audience groups"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience from a Form"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Audience from a Form Not Joined (Limit Reached)"
+msgstr ""

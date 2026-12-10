@@ -465,6 +465,13 @@ class SubmissionPersister {
 			$this->submission_handler->get_repository()->update( (int) $submission_id, array( 'audience_booking_id' => $ctx->invite['booking_id'] ) );
 		}
 
+		// The group the person declared (#3209) is joined once the
+		// certificate exists: never on a reprint, which changes nothing, and
+		// never while a quiz attempt waits to be graded.
+		if ( ! $is_reprint && ! $awaiting && $ctx->audience_id > 0 && (int) $submission_id > 0 ) {
+			$this->join_audience( $ctx, (int) $submission_id );
+		}
+
 		$ctx->submission_data      = $submission_data;
 		$ctx->submission_id        = (int) $submission_id;
 		$ctx->real_submission_date = (string) $real_submission_date;
@@ -472,6 +479,26 @@ class SubmissionPersister {
 		$ctx->is_quiz              = $is_quiz;
 		$ctx->quiz_score           = $quiz_score;
 		$ctx->awaiting_grading     = $awaiting && ! $is_reprint;
+	}
+
+	/**
+	 * Place the account in the group the person declared (#3209).
+	 *
+	 * A signed-in person joins with their own account, whatever identifier
+	 * they typed; anyone else with the account the submission was linked to,
+	 * and a submission linked to none joins nobody.
+	 *
+	 * @param SubmissionContext $ctx           Submission context.
+	 * @param int               $submission_id The certificate's submission.
+	 * @return void
+	 */
+	private function join_audience( SubmissionContext $ctx, int $submission_id ): void {
+		$user_id = get_current_user_id();
+		if ( $user_id <= 0 ) {
+			$row     = $this->submission_handler->get_repository()->findById( $submission_id );
+			$user_id = is_array( $row ) ? (int) ( $row['user_id'] ?? 0 ) : 0;
+		}
+		\FreeFormCertificate\Frontend\FormAudience::join( $user_id, $ctx->audience_id, $ctx->form_id, $submission_id );
 	}
 
 	/**

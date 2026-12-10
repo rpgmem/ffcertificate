@@ -630,7 +630,7 @@ class FormRestController {
 	 * an integration sends every request from one server address, and a
 	 * per-account limit in {@see submit_form()} takes its place.
 	 *
-	 * @return list<Submission\FormConfigResolver|Submission\RequiredPresenceGuard|Submission\FieldSanitizer|Submission\InviteGuard|Submission\FieldRulesGuard|Submission\GeofenceGuard|Submission\RateLimitGuard|Submission\AccessRestrictionGuard|Submission\SubmissionPersister>
+	 * @return list<Submission\FormConfigResolver|Submission\RequiredPresenceGuard|Submission\FieldSanitizer|Submission\InviteGuard|Submission\FormAudienceGuard|Submission\FieldRulesGuard|Submission\GeofenceGuard|Submission\RateLimitGuard|Submission\AccessRestrictionGuard|Submission\SubmissionPersister>
 	 */
 	protected function submission_stages( \FreeFormCertificate\Submissions\SubmissionHandler $handler ): array {
 		return array(
@@ -638,6 +638,7 @@ class FormRestController {
 			new Submission\RequiredPresenceGuard(),
 			new Submission\FieldSanitizer(),
 			new Submission\InviteGuard(),
+			new Submission\FormAudienceGuard(),
 			new Submission\FieldRulesGuard(),
 			new Submission\GeofenceGuard(),
 			new Submission\RateLimitGuard(),
