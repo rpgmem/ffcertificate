@@ -49,6 +49,9 @@ class DashboardShortcodeTest extends TestCase {
 	/** @var list<object> The user's audiences. */
 	private array $user_audiences = array();
 
+	/** @var list<array<string, mixed>> Active audiences as the profile's group check reads them (#3214). */
+	private array $joinable = array();
+
 	/** @var array<int, object> Audiences by id. */
 	private array $audiences = array();
 
@@ -169,6 +172,9 @@ class DashboardShortcodeTest extends TestCase {
 		// says otherwise.
 		Functions\when( 'is_user_logged_in' )->justReturn( false );
 		Functions\when( 'get_current_user_id' )->justReturn( 0 );
+		// The profile check reads the account the request belongs to (#3214);
+		// with no field and no group on offer it asks for nothing.
+		Functions\when( 'wp_get_current_user' )->alias( static fn() => new \WP_User( (int) get_current_user_id() ) );
 		Functions\when( 'get_user_by' )->justReturn( false );
 		Functions\when( 'user_can' )->justReturn( false );
 		Functions\when( 'current_user_can' )->justReturn( false );
@@ -190,6 +196,7 @@ class DashboardShortcodeTest extends TestCase {
 		$this->prepared                = array();
 		$this->user_submissions        = array();
 		$this->user_audiences          = array();
+		$this->joinable                = array();
 		$this->audiences               = array();
 		$this->active_campaigns        = array();
 		$this->expired_campaigns       = array();
@@ -300,6 +307,14 @@ class DashboardShortcodeTest extends TestCase {
 				// OptOut::among(): nobody turned announcements off.
 				if ( false !== strpos( $text, 'SELECT user_id, preferences FROM %i' ) ) {
 					return array();
+				}
+				// The profile's field definitions (#3214): none on this install.
+				if ( false !== strpos( $text, 'is_active = 1 ORDER BY' ) ) {
+					return array();
+				}
+				// AudienceQueryService::find_user_joinable_audiences() (#3214).
+				if ( false !== strpos( $text, 'AS is_member' ) ) {
+					return $this->joinable;
 				}
 				// ReregistrationFieldOptions::second_post_answers() (#2688).
 				if ( false !== strpos( $text, "field_source = 'standard' AND field_key = %s" ) ) {
@@ -487,6 +502,32 @@ class DashboardShortcodeTest extends TestCase {
 	// ==================================================================
 	// render() — logged in, shows dashboard
 	// ==================================================================
+
+	public function test_a_profile_without_a_group_shows_the_completion_form_in_place_of_the_dashboard(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'get_user_by' )->justReturn( $this->user( 1, 'Member', 'member@example.org' ) );
+		Functions\when( 'get_transient' )->justReturn( false );
+		Functions\when( 'add_query_arg' )->justReturn( 'https://example.com/dashboard' );
+		Functions\when( 'wp_nonce_field' )->justReturn( '' );
+		// One open group nobody belongs to: the person has to pick it (#3214).
+		$this->joinable = array(
+			array(
+				'id'              => '30',
+				'name'            => 'Morning shift',
+				'color'           => '',
+				'parent_id'       => null,
+				'allow_self_join' => '1',
+				'is_member'       => '0',
+			),
+		);
+
+		$output = DashboardShortcode::render();
+
+		$this->assertStringContainsString( 'ffc-profile-completion', $output );
+		$this->assertStringContainsString( 'Morning shift', $output );
+		$this->assertStringNotContainsString( 'ffc-tabpanel-profile', $output, 'the dashboard waits for the profile' );
+	}
 
 	public function test_render_shows_dashboard_when_logged_in(): void {
 		Functions\when( 'is_user_logged_in' )->justReturn( true );

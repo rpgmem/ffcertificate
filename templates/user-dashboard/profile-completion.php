@@ -8,6 +8,7 @@
  * @var list<string>       $missing What is missing, as ProfileCompletion::MISSING_* values.
  * @var list<string>       $shown   The fields to fill in, as HTML built by the reregistration renderer.
  * @var list<string>|false $errors  Messages of a refused save, or false.
+ * @var list<array{id: int, name: string, path: list<string>}> $groups The groups the person may pick, when a group is missing.
  */
 
 use FreeFormCertificate\Reregistration\ProfileCompletion;
@@ -37,6 +38,30 @@ $ffc_email = ProfileCompletion::masked_email( $user );
 				echo $ffc_field; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped by the reregistration form's renderer.
 			}
 			?>
+			<?php if ( array() !== $groups ) : ?>
+				<fieldset class="ffc-profile-completion-groups">
+					<legend><?php esc_html_e( 'Your group', 'ffcertificate' ); ?></legend>
+					<p class="ffc-profile-completion-hint"><?php esc_html_e( 'Choose the group you belong to. If you are in a group above it, you move to the one you choose.', 'ffcertificate' ); ?></p>
+					<?php
+					$ffc_heading = null;
+					foreach ( $groups as $ffc_group ) :
+						$ffc_above = implode( ' › ', array_slice( $ffc_group['path'], 0, -1 ) );
+						if ( $ffc_above !== $ffc_heading ) :
+							$ffc_heading = $ffc_above;
+							if ( '' !== $ffc_above ) :
+								?>
+								<p class="ffc-profile-completion-group-path"><?php echo esc_html( $ffc_above ); ?></p>
+								<?php
+							endif;
+						endif;
+						?>
+						<label class="ffc-profile-completion-group">
+							<input type="radio" name="<?php echo esc_attr( ProfileCompletion::GROUP_INPUT ); ?>" value="<?php echo esc_attr( (string) $ffc_group['id'] ); ?>" required>
+							<span><?php echo esc_html( $ffc_group['name'] ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</fieldset>
+			<?php endif; ?>
 			<?php if ( in_array( ProfileCompletion::MISSING_IDENTITY, $missing, true ) ) : ?>
 				<p class="ffc-profile-completion-hint"><?php esc_html_e( 'Fill in your CPF, your RF or both. Once saved, only an administrator can change them.', 'ffcertificate' ); ?></p>
 			<?php endif; ?>

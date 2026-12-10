@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Reregistration;
 
+use FreeFormCertificate\Audience\AudienceProfileGroup;
 use FreeFormCertificate\Core\Button;
 use FreeFormCertificate\Core\DataSanitizer;
 use FreeFormCertificate\Core\DocumentFormatter;
@@ -39,6 +40,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * something is missing every other app screen leads here. A CPF or RF is
  * written only when the account has neither, and refused when it belongs
  * to another account. FFC Administrators are never asked.
+ *
+ * A person also picks a group when some audience tree offers one at the
+ * lowest level they can reach and they hold none there (#3214, the rules are
+ * {@see AudienceProfileGroup}'s). The web dashboard shows this screen in its
+ * place while anything is missing.
  *
  * @phpstan-import-type CustomFieldRow from CustomFieldReader
  */
@@ -79,6 +85,13 @@ final class ProfileCompletion {
 	public const MISSING_IDENTITY = 'identity';
 
 	public const MISSING_UNIT = 'unit';
+
+	public const MISSING_GROUP = 'group';
+
+	/**
+	 * The form input that carries the chosen group's id.
+	 */
+	public const GROUP_INPUT = 'ffc_group';
 
 	/**
 	 * The contract version of Site PWA's screens this class speaks.
@@ -163,11 +176,12 @@ final class ProfileCompletion {
 	 * @return list<string> MISSING_* values.
 	 */
 	public static function missing( WP_User $user ): array {
-		$fields = self::fields( $user->ID );
-		if ( array() === $fields ) {
-			return array();
+		$fields  = self::fields( $user->ID );
+		$missing = array() === $fields ? array() : self::evaluate( $fields, ProfileCustomFields::stored_values( $user->ID, array_values( $fields ) ), (string) $user->user_login );
+		if ( AudienceProfileGroup::required( $user->ID ) ) {
+			$missing[] = self::MISSING_GROUP;
 		}
-		return self::evaluate( $fields, ProfileCustomFields::stored_values( $user->ID, array_values( $fields ) ), (string) $user->user_login );
+		return $missing;
 	}
 
 	/**
@@ -223,6 +237,8 @@ final class ProfileCompletion {
 			delete_transient( self::ERRORS_TRANSIENT . $user->ID );
 		}
 
+		$groups = in_array( self::MISSING_GROUP, $missing, true ) ? AudienceProfileGroup::state( $user->ID )['choices'] : array();
+
 		$shown = array();
 		foreach ( array(
 			self::MISSING_NAME     => array( self::NAME_KEY ),
@@ -265,7 +281,8 @@ final class ProfileCompletion {
 		$back = wp_validate_redirect( $back, home_url( '/' ) );
 
 		$posted = isset( $_POST['fields'] ) && is_array( $_POST['fields'] ) ? wp_unslash( $_POST['fields'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is sanitized by save() for its own field.
-		$errors = self::save( $user, $posted );
+		$group  = isset( $_POST[ self::GROUP_INPUT ] ) ? absint( wp_unslash( $_POST[ self::GROUP_INPUT ] ) ) : 0;
+		$errors = self::save( $user, $posted, $group );
 		if ( array() !== $errors ) {
 			set_transient( self::ERRORS_TRANSIENT . $user->ID, $errors, 5 * MINUTE_IN_SECONDS );
 		}
@@ -278,13 +295,19 @@ final class ProfileCompletion {
 	 *
 	 * @param WP_User              $user   The person.
 	 * @param array<string, mixed> $posted Field key => raw (unslashed) value.
+	 * @param int                  $group  The group picked, or 0.
 	 * @return list<string> Messages; empty when everything was written.
 	 */
-	public static function save( WP_User $user, array $posted ): array {
+	public static function save( WP_User $user, array $posted, int $group = 0 ): array {
 		if ( ! self::required( $user ) ) {
 			return array();
 		}
-		$plan = self::plan( $user->ID, self::missing( $user ), self::fields( $user->ID ), $posted );
+		$missing = self::missing( $user );
+		$plan    = self::plan( $user->ID, $missing, self::fields( $user->ID ), $posted );
+		$asks    = in_array( self::MISSING_GROUP, $missing, true );
+		if ( $asks && $group <= 0 ) {
+			$plan['errors'][] = __( 'Choose your group.', 'ffcertificate' );
+		}
 		if ( array() !== $plan['errors'] ) {
 			return $plan['errors'];
 		}
@@ -293,6 +316,22 @@ final class ProfileCompletion {
 		}
 		if ( array() !== $plan['answers'] ) {
 			CustomFieldWriter::save_user_data( $user->ID, $plan['answers'] );
+		}
+		return $asks ? self::group_error( AudienceProfileGroup::join( $user->ID, $group ) ) : array();
+	}
+
+	/**
+	 * What to tell the person when joining the group they picked failed.
+	 *
+	 * @param string $outcome One of AudienceProfileGroup's outcomes.
+	 * @return list<string>
+	 */
+	public static function group_error( string $outcome ): array {
+		if ( AudienceProfileGroup::LIMIT === $outcome ) {
+			return array( __( 'You are already in as many groups as you may join. Ask an administrator to move you.', 'ffcertificate' ) );
+		}
+		if ( AudienceProfileGroup::REFUSED === $outcome ) {
+			return array( __( 'This group cannot be chosen. Choose another one.', 'ffcertificate' ) );
 		}
 		return array();
 	}
