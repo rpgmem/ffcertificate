@@ -85,6 +85,7 @@ return array(
 	'Privacy>Core',
 	'Privacy>Security',
 	'Privacy>Services',
+	'Recruitment>Audience',
 	'Recruitment>Core',
 	'Recruitment>Scheduling',
 	'Recruitment>Shortcodes',

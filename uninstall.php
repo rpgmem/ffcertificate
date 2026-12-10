@@ -300,6 +300,7 @@ $ffcertificate_options = array(
 	'ffc_ss_visibility_message',
 	// Recruitment module (v6.0.0).
 	'ffc_recruitment_settings',
+	'ffc_recruitment_adjutancy_audiences',
 	'ffc_recruitment_schema_version',
 	'ffc_recruitment_tables_version',
 	// State (per-target cursor + fingerprint + completion) of the migration that

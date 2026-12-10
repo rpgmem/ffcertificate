@@ -159,6 +159,10 @@ final class RecruitmentAdminAssetsManager {
 		if ( in_array( \FreeFormCertificate\Core\RequestInput::get_get_key( 'action' ), array( 'edit-candidate', 'edit-notice' ), true ) ) {
 			\FreeFormCertificate\Core\AdminUI::enqueue_vertical_tabs();
 		}
+		// The adjutancy editor picks the audiences a hire joins (#3211).
+		if ( 'edit-adjutancy' === \FreeFormCertificate\Core\RequestInput::get_get_key( 'action' ) && \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' ) ) {
+			\FreeFormCertificate\Audience\AudienceTransferList::enqueue();
+		}
 		wp_localize_script(
 			'ffc-recruitment-candidate-edit',
 			'ffcRecruitmentCandidateEdit',

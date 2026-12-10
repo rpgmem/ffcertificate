@@ -39231,3 +39231,19 @@ msgstr "Membros do público-alvo"
 #: includes/settings/views/documentation/reference-security.php
 msgid "Only the members of the audiences chosen under Audiences admitted can submit, a member of a group below one of them included, and never the reverse. Membership lives on the account, so a visitor who is not signed in sees a Sign in button that returns to the form instead of the form, and a signed-in person who is not a member is told the form is not available to their account, without naming the audience. The submission is checked against the account's membership when it arrives: the account an invitation link is for, the signed-in one, the calling account through the REST API, or the person whose QR the event terminal read. With no audience chosen, or while the Audience Calendars module is off, nobody is admitted. The restriction is offered while that module is on."
 msgstr "Somente os membros dos públicos-alvo escolhidos em Públicos-alvo admitidos podem enviar, incluindo um membro de um grupo abaixo de um deles, e nunca o inverso. A participação fica na conta, então um visitante sem a conta conectada vê, no lugar do formulário, um botão Entrar que volta para ele, e uma pessoa conectada que não é membro é informada de que o formulário não está disponível para a sua conta, sem citar o público-alvo. A submissão é verificada pela participação da conta no momento em que chega: a conta a que se destina um link de convite, a conta conectada, a conta que faz a chamada pela API REST ou a pessoa cujo QR o terminal do evento leu. Sem nenhum público-alvo escolhido, ou com o módulo Calendários de Público-alvo desligado, ninguém é admitido. A restrição é oferecida enquanto esse módulo está ligado."
+
+#: includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php
+msgid "A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups."
+msgstr "Um candidato contratado para esta matéria entra nestes públicos-alvo. Deixar o cargo depois mantém a pessoa neles. Com dois ou mais, a pessoa recebe um e-mail pedindo que revise seus grupos."
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You were hired, and you were added to every group linked to the position, so some of them may not be yours."
+msgstr "Você foi contratado(a) e incluído(a) em todos os grupos vinculados ao cargo, então alguns deles podem não ser seus."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience by a Hire"
+msgstr "Entrou em um público-alvo por uma contratação"
+
+#: includes/settings/views/documentation/feature-recruitment.php
+msgid "An adjutancy can name the audiences its hires join, in the Audiences card of its edit screen, shown while the Audience Calendars module is on. Marking a candidate hired adds their account to each of them; a hire recorded before the candidate had an account joins once the account is linked. Nothing is removed when the position ends, and the limit on groups a person may join on their own does not apply. With two or more audiences the person is asked by e-mail to review their groups."
+msgstr "Uma matéria pode indicar os públicos-alvo em que seus contratados entram, no card Públicos-alvo da sua tela de edição, exibido enquanto o módulo Calendários de Público-alvo estiver ativo. Marcar um candidato como contratado inclui a conta dele em cada um deles; uma contratação registrada antes de o candidato ter conta entra quando a conta é vinculada. Nada é removido quando o cargo termina, e o limite de grupos em que a pessoa pode entrar por conta própria não se aplica. Com dois ou mais públicos-alvo, a pessoa recebe um e-mail pedindo que revise seus grupos."

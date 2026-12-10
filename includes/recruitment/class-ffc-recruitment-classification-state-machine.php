@@ -182,6 +182,10 @@ final class RecruitmentClassificationStateMachine {
 			$reason
 		);
 
+		if ( RecruitmentAudienceJoin::HIRED === $new_status ) {
+			RecruitmentAudienceJoin::on_hired( $classification );
+		}
+
 		return self::success();
 	}
 
