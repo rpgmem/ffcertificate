@@ -359,6 +359,17 @@ class AudienceFormJoinTest extends TestCase {
 	public function test_the_hook_names_match_the_form_side(): void {
 		$this->assertSame( FormAudience::FILTER, AudienceFormJoin::FILTER );
 		$this->assertSame( FormAudience::ACTION, AudienceFormJoin::ACTION );
+		$this->assertSame( FormAudience::MEMBER_OF_FILTER, AudienceFormJoin::MEMBER_OF_FILTER );
+	}
+
+	public function test_the_member_filter_answers_the_offered_groups_the_account_holds(): void {
+		$this->join_group( 2 );
+		$this->join_group( 4 );
+
+		$this->assertSame( array( 4 ), AudienceFormJoin::filter_member_of( array(), self::USER, array( 3, 4, 7 ) ), 'the ancestor (2) is not among the offered groups' );
+		$this->assertSame( array(), AudienceFormJoin::filter_member_of( array(), self::USER, array( 3, 7 ) ) );
+		$this->assertSame( 'kept', AudienceFormJoin::filter_member_of( 'kept', 0, array( 3 ) ), 'no account, no answer' );
+		$this->assertSame( 'kept', AudienceFormJoin::filter_member_of( 'kept', self::USER, array( 'x' ) ), 'no valid id, no query' );
 	}
 
 	public function test_register_hooks_both_names(): void {
@@ -367,6 +378,7 @@ class AudienceFormJoinTest extends TestCase {
 		$this->assertNotFalse( has_filter( AudienceFormJoin::FILTER, array( AudienceFormJoin::class, 'filter_choices' ) ) );
 		$this->assertNotFalse( has_action( AudienceFormJoin::ACTION, array( AudienceFormJoin::class, 'handle_join' ) ) );
 		$this->assertNotFalse( has_filter( AudienceFormJoin::MEMBER_FILTER, array( AudienceFormJoin::class, 'filter_member' ) ) );
+		$this->assertNotFalse( has_filter( AudienceFormJoin::MEMBER_OF_FILTER, array( AudienceFormJoin::class, 'filter_member_of' ) ) );
 		$this->assertSame( FormAudience::MEMBER_FILTER, AudienceFormJoin::MEMBER_FILTER );
 	}
 

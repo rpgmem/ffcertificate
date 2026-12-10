@@ -39113,6 +39113,14 @@ msgstr ""
 msgid "The chosen group with the groups above it, from the top level down, separated by ›."
 msgstr ""
 
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Some fields are filled in from your account; check them before submitting. The certificate is issued to your account."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "A person signed in to the site finds the form already filled in from their account: the name, the e-mail, the fields set to fill from the profile and, when the account holds one, the CPF/RF, which is shown masked and taken from the account on submission. Everything but the CPF/RF can be corrected before submitting. The certificate goes to the signed-in account whatever is typed on the form, so a form never reaches another person's account, and a page showing such a form is not stored by a page cache. On a form with audience groups, the group the person already belongs to is chosen; a person in two of the groups, or only in a group above them, chooses again."
+msgstr ""
+
 #: includes/frontend/class-ffc-form-audience.php
 msgid "This form is not available to your account."
 msgstr ""

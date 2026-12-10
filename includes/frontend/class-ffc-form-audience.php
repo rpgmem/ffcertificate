@@ -65,6 +65,15 @@ final class FormAudience {
 	public const ACTION = 'ffc_form_audience_join';
 
 	/**
+	 * Filter answering which of the offered groups an account already holds:
+	 * `( array $ids, int $user_id, list<int> $choice_ids )` returns a list of
+	 * ids (#3212).
+	 *
+	 * @var string
+	 */
+	public const MEMBER_OF_FILTER = 'ffc_form_audience_member_of';
+
+	/**
 	 * Data key and placeholder of the chosen group's name.
 	 *
 	 * @var string
@@ -239,6 +248,38 @@ final class FormAudience {
 	}
 
 	/**
+	 * The offered group a signed-in person already belongs to, or 0 (#3212).
+	 *
+	 * Only one: a person in two of the offered groups is asked again, since
+	 * the form cannot tell which one this certificate is for. A membership
+	 * above the offered level matches nothing, so that person still chooses.
+	 *
+	 * @param array<int, Choice> $choices {@see self::choices()}.
+	 * @param int                $user_id Signed-in account.
+	 * @return int
+	 */
+	public static function current_choice( array $choices, int $user_id ): int {
+		if ( $user_id <= 0 || array() === $choices ) {
+			return 0;
+		}
+		$offered = array();
+		foreach ( $choices as $choice ) {
+			$offered[ $choice['id'] ] = $choice['id'];
+		}
+		$answer = apply_filters( self::MEMBER_OF_FILTER, array(), $user_id, array_values( $offered ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- self::MEMBER_OF_FILTER is 'ffc_form_audience_member_of', prefixed.
+		if ( ! is_array( $answer ) ) {
+			return 0;
+		}
+		$held = array();
+		foreach ( $answer as $id ) {
+			if ( is_numeric( $id ) && isset( $offered[ (int) $id ] ) ) {
+				$held[ (int) $id ] = (int) $id;
+			}
+		}
+		return 1 === count( $held ) ? (int) reset( $held ) : 0;
+	}
+
+	/**
 	 * The group picker a form shows, or '' when it offers fewer than two
 	 * groups: with one it is picked for the person, with none nobody joins.
 	 *
@@ -246,10 +287,11 @@ final class FormAudience {
 	 * groups that share a chain sit under it as an option group, so the tree
 	 * a person finds their group in reads off the list.
 	 *
-	 * @param array<int, Choice> $choices {@see self::choices()}.
+	 * @param array<int, Choice> $choices  {@see self::choices()}.
+	 * @param int                $selected Group drawn as chosen, or 0 (#3212).
 	 * @return string
 	 */
-	public static function field_markup( array $choices ): string {
+	public static function field_markup( array $choices, int $selected = 0 ): string {
 		if ( count( $choices ) < 2 ) {
 			return '';
 		}
@@ -265,7 +307,7 @@ final class FormAudience {
 				$group    = $chain;
 				$open     = true;
 			}
-			$options .= '<option value="' . esc_attr( (string) $choice['id'] ) . '">' . esc_html( $choice['name'] ) . '</option>';
+			$options .= '<option value="' . esc_attr( (string) $choice['id'] ) . '"' . ( $selected === $choice['id'] ? ' selected' : '' ) . '>' . esc_html( $choice['name'] ) . '</option>';
 		}
 		$options .= '' !== $group ? '</optgroup>' : '';
 

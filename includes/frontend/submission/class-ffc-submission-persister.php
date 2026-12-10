@@ -265,7 +265,8 @@ class SubmissionPersister {
 						$submission_data,
 						$user_email,
 						$fields_config,
-						$form_config
+						$form_config,
+						$ctx->account_user_id > 0 ? array( 'account' => $ctx->account_user_id ) : array()
 					);
 
 					if ( is_wp_error( $submission_id ) ) {

@@ -6,7 +6,8 @@
  * token) or an invitation's name and e-mail must never be stored by a page
  * cache, or the next visitor is served the first one's (#2341). The dashboard
  * and the scheduling shortcodes already keep themselves out; this does the
- * same for the certificate form when the request carries either.
+ * same for the certificate form when the request carries either, and when
+ * a signed-in person's form starts from their account (#3212).
  *
  * @package FreeFormCertificate\Frontend
  * @since   6.44.0
@@ -49,13 +50,13 @@ final class PersonalPageCache {
 	 */
 	public static function maybe_forbid(): void {
 		if ( self::carries_personal_state() ) {
-			NoCache::send( 'page shows a schedule exception or an invitation' );
+			NoCache::send( 'page shows a schedule exception, an invitation or a signed-in form' );
 		}
 	}
 
 	/**
 	 * Whether the request carries a schedule-exception cookie or an
-	 * invitation code.
+	 * invitation code, or the page draws a signed-in person's form.
 	 *
 	 * @return bool
 	 */
@@ -65,6 +66,20 @@ final class PersonalPageCache {
 				return true;
 			}
 		}
-		return '' !== RequestInput::get_get_string( FormInvite::QUERY_VAR );
+		return '' !== RequestInput::get_get_string( FormInvite::QUERY_VAR ) || self::shows_signed_in_form();
+	}
+
+	/**
+	 * Whether the page draws a certificate form to a signed-in person, which
+	 * starts from their account's name, e-mail and profile (#3212).
+	 *
+	 * @return bool
+	 */
+	private static function shows_signed_in_form(): bool {
+		if ( ! is_user_logged_in() || ! is_singular() ) {
+			return false;
+		}
+		$post = get_queried_object();
+		return $post instanceof \WP_Post && has_shortcode( (string) $post->post_content, 'ffc_form' );
 	}
 }
