@@ -266,6 +266,23 @@ class SubmissionContext {
 	public int $join_user_id = 0;
 
 	/**
+	 * The group the person declared on a form with linked audiences (#3209),
+	 * as {@see FormAudienceGuard} resolved it; 0 when the form offers none.
+	 *
+	 * @var int
+	 */
+	public int $audience_id = 0;
+
+	/**
+	 * The signed-in account a web submission belongs to (#3212), as
+	 * {@see SignedInIdentity} set it; 0 for a visitor, an invitation, a
+	 * terminal sign-up or the REST pipeline.
+	 *
+	 * @var int
+	 */
+	public int $account_user_id = 0;
+
+	/**
 	 * Generated PDF payload handed back to the client.
 	 *
 	 * @var mixed

@@ -296,6 +296,11 @@ class AdminActivityLogPage {
 			'appointment_bulk_closed'                      => __( 'Old Appointments Closed', 'ffcertificate' ),
 			'audience_account_email_revealed'              => __( 'Audience Account Email Revealed', 'ffcertificate' ),
 			'audience_booking_override'                    => __( 'Audience Booking Made Outside the Rules', 'ffcertificate' ),
+			'audience_form_joined'                         => __( 'Joined an Audience from a Form', 'ffcertificate' ),
+			'audience_form_join_limited'                   => __( 'Audience from a Form Not Joined (Limit Reached)', 'ffcertificate' ),
+			'audience_profile_joined'                      => __( 'Joined an Audience on Completing the Profile', 'ffcertificate' ),
+			'audience_profile_join_limited'                => __( 'Audience Not Joined on Completing the Profile (Limit Reached)', 'ffcertificate' ),
+			'audience_recruitment_joined'                  => __( 'Joined an Audience by a Hire', 'ffcertificate' ),
 
 			// Reregistration.
 			'reregistration_submitted'                     => __( 'Reregistration Submitted', 'ffcertificate' ),

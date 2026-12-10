@@ -8,6 +8,8 @@ use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Audience\AudienceAppScreens;
 use FreeFormCertificate\Audience\AudiencePresenceDeviceCookie;
+use FreeFormCertificate\Audience\AudienceScheduleRepository;
+use FreeFormCertificate\SelfScheduling\NextFreeSlot;
 use FreeFormCertificate\Shortcodes\AgendaAppScreen;
 use FreeFormCertificate\Shortcodes\CertificatesAppScreen;
 use FreeFormCertificate\Shortcodes\DashboardAppScreens;
@@ -28,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \FreeFormCertificate\Shortcodes\VerifyAppScreen
  * @covers \FreeFormCertificate\Audience\AudienceAppScreens
  * @covers \FreeFormCertificate\Audience\AudiencePresenceDeviceCookie
+ * @covers \FreeFormCertificate\Audience\AudienceScheduleRepository
  */
 class AppScreensTest extends TestCase {
 
@@ -40,6 +43,10 @@ class AppScreensTest extends TestCase {
 		// The offered forms prime their meta in one read (#2985).
 		Functions\when( 'update_meta_cache' )->justReturn( true );
 		Functions\when( '__' )->returnArg();
+		Functions\when( 'esc_html_x' )->returnArg();
+		Functions\when( 'esc_html_e' )->alias( static function ( $text ) {
+			echo $text; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- test stub.
+		} );
 		Functions\when( 'admin_url' )->alias( static fn ( $path = '' ) => 'https://example.com/wp-admin/' . $path );
 		Functions\when( 'get_option' )->alias( fn ( $key, $default = false ) => 'ffc_settings' === $key ? $this->settings : $default );
 		Functions\when( 'wp_cache_get' )->justReturn( false );
@@ -187,6 +194,10 @@ class AppScreensTest extends TestCase {
 		$this->assertStringNotContainsString( 'ffc-app-certificates-complete', $html, 'nothing to complete, no section' );
 		$this->assertStringContainsString( 'type="search"', $html );
 		$this->assertStringContainsString( 'aria-label="Search by course or code"', $html );
+		$this->assertStringContainsString( 'class="site-pwa-stats"', $html, 'the numbers are Site PWA\'s tiles (#3222)' );
+		$this->assertStringContainsString( 'class="site-pwa-search"', $html );
+		$this->assertStringContainsString( 'class="site-pwa-empty"', $html );
+		$this->assertStringContainsString( 'data-ffc-app-part="list"', $html );
 		$this->assertArrayHasKey( 'ffc-app-certificates', $styles );
 		$this->assertStringContainsString( 'assets/js/ffc-app-certificates', $scripts['ffc-app-certificates'][0] );
 		$this->assertSame( 'ffcAppCertificates', $localized['ffc-app-certificates'][0] );
@@ -432,7 +443,20 @@ class AppScreensTest extends TestCase {
 		Functions\when( 'get_post' )->justReturn( null );
 
 		$this->settings['module_audiences_enabled'] = true;
-		$html = AgendaAppScreen::render( array( 'audience' ) );
+		$asked  = array();
+		$had    = array_key_exists( 'wpdb', $GLOBALS );
+		$backup = $GLOBALS['wpdb'] ?? null;
+		$GLOBALS['wpdb'] = $this->calendars_db( array(), $asked );
+		try {
+			$html = AgendaAppScreen::render( array( 'audience' ) );
+		} finally {
+			if ( $had ) {
+				$GLOBALS['wpdb'] = $backup;
+			} else {
+				unset( $GLOBALS['wpdb'] );
+			}
+		}
+		$this->assertSame( array( 7 ), $asked, 'the audience tab asks which audience calendars this person books' );
 
 		$this->assertStringContainsString( 'data-ffc-app-agenda', $html );
 		$this->assertStringContainsString( 'data-ffc-app-view="book"', $html );
@@ -442,9 +466,12 @@ class AppScreensTest extends TestCase {
 		$this->assertArrayHasKey( 'showQr', $config['strings'] );
 		$this->assertSame( array( 'audience' => 'https://example.com/wp-json/ffc/v1/user/audience-bookings' ), $config['routes'], 'only the tabs the person sees' );
 		$this->assertTrue( $config['presence'] );
-		$this->assertSame( array(), $config['book'], 'no personal calendars without the appointments tab' );
+		$this->assertSame( array(), $config['book'], 'no personal calendars without the appointments tab, and no audience calendar this person may book' );
 		$this->assertSame( '2026-11-21', $config['today'] );
-		$this->assertStringContainsString( '%d', $config['strings']['past'] );
+		$this->assertSame( NextFreeSlot::DAYS, $config['nextDays'], 'the Book view names how far it looked' );
+		$this->assertStringContainsString( '%d', $config['strings']['noneFree'] );
+		$this->assertStringContainsString( 'class="site-pwa-tabs"', $html, 'drawn with Site PWA\'s components (#3221)' );
+		$this->assertStringContainsString( 'data-ffc-app-open="book"', $html, 'the empty state opens the Book tab' );
 	}
 
 	public function test_the_agenda_offers_presence_by_the_screens_own_conditions_not_the_audience_tab(): void {
@@ -468,13 +495,17 @@ class AppScreensTest extends TestCase {
 		Functions\when( 'get_post_field' )->alias( static fn( $field, $page ) => '[ffc_self_scheduling id="' . ( $page - 90 ) . '"]' );
 		Functions\when( 'get_permalink' )->alias( static fn( $page ) => 'https://example.com/page-' . $page . '/' );
 
+		$next = \Mockery::mock( NextFreeSlot::class );
+		$next->shouldReceive( 'of_post' )->with( 11 )->andReturn( array( 'date' => '2026-11-21', 'time' => '15:30' ) );
+		$next->shouldReceive( 'of_post' )->with( 12 )->andReturn( null );
+
 		$this->assertSame(
 			array(
-				array( 'title' => 'Calendar 11', 'url' => 'https://example.com/page-101/' ),
-				array( 'title' => 'Calendar 12', 'url' => 'https://example.com/page-102/' ),
+				array( 'kind' => 'appointment', 'title' => 'Calendar 11', 'url' => 'https://example.com/page-101/', 'next' => array( 'date' => '2026-11-21', 'time' => '15:30' ) ),
+				array( 'kind' => 'appointment', 'title' => 'Calendar 12', 'url' => 'https://example.com/page-102/', 'next' => null ),
 			),
-			AgendaAppScreen::bookable(),
-			'without Site PWA the permalink stays'
+			AgendaAppScreen::bookable( $next ),
+			'without Site PWA the permalink stays; each carries its next free slot (#3221)'
 		);
 
 		Filters\expectApplied( 'site_pwa_app_url' )->twice()->andReturnUsing(
@@ -483,9 +514,130 @@ class AppScreensTest extends TestCase {
 
 		$this->assertSame(
 			array( 'https://example.com/app/?p=101', 'https://example.com/page-102/' ),
-			array_column( AgendaAppScreen::bookable(), 'url' ),
+			array_column( AgendaAppScreen::bookable( $next ), 'url' ),
 			'the app address where Site PWA can draw the page, the permalink where it cannot (#2846)'
 		);
+	}
+
+	/**
+	 * A `$wpdb` double whose calendar query answers the given rows.
+	 *
+	 * @param list<object> $rows Rows the query answers.
+	 * @param list<int>    $asked The user ids the query was asked for.
+	 */
+	private function calendars_db( array $rows, array &$asked ): \wpdb {
+		return new class( $rows, $asked ) extends \wpdb {
+			/** @var list<object> */
+			public $rows;
+			/** @var list<int> */
+			public $asked;
+			/**
+			 * @param list<object> $rows  Rows.
+			 * @param list<int>    $asked User ids asked for.
+			 */
+			public function __construct( array $rows, array &$asked ) {
+				$this->prefix = 'wp_';
+				$this->rows   = $rows;
+				$this->asked  = &$asked;
+			}
+			/**
+			 * @param string $query Query.
+			 * @param mixed  ...$args Arguments.
+			 * @return string
+			 */
+			public function prepare( $query, ...$args ) {
+				$this->asked[] = (int) $args[2];
+				return (string) $query;
+			}
+			/**
+			 * @param string|null $query  Query.
+			 * @param string      $output Output shape.
+			 * @return list<object>
+			 */
+			public function get_results( $query = null, $output = OBJECT ) {
+				return $this->rows;
+			}
+		};
+	}
+
+	public function test_the_book_view_offers_the_audience_calendars_this_person_may_book(): void {
+		$asked = array();
+		$db    = $this->calendars_db(
+			array(
+				(object) array( 'id' => '5', 'name' => 'Auditorium' ),
+				(object) array( 'id' => '6', 'name' => 'Library' ),
+				(object) array( 'id' => '7', 'name' => 'Lab' ),
+			),
+			$asked
+		);
+		$pages = array(
+			'ffc_audience:5' => 205,
+			'ffc_audience:6' => 0,
+			'ffc_audience:7' => 0,
+			'ffc_audience:0' => 300,
+		);
+		Functions\when( 'get_transient' )->alias( static function () use ( &$pages ) {
+			return $pages;
+		} );
+		Functions\when( 'set_transient' )->justReturn( true );
+		Functions\when( 'get_post_status' )->justReturn( 'publish' );
+		Functions\when( 'get_post_field' )->alias( static fn( $field, $page ) => 205 === $page ? '[ffc_audience schedule_id=5]' : '[ffc_audience]' );
+		Functions\when( 'get_permalink' )->alias( static fn( $page ) => 'https://example.com/page-' . $page . '/' );
+
+		$had    = array_key_exists( 'wpdb', $GLOBALS );
+		$backup = $GLOBALS['wpdb'] ?? null;
+		$GLOBALS['wpdb'] = $db;
+		try {
+			$this->assertSame( array(), AgendaAppScreen::audience_bookable(), 'Audience Calendars off: nothing' );
+			$this->assertSame( array(), $asked, 'and nothing is read' );
+
+			$this->settings['module_audiences_enabled'] = true;
+			$this->assertSame(
+				array(
+					array( 'kind' => 'audience', 'title' => 'Auditorium', 'url' => 'https://example.com/page-205/' ),
+					array( 'kind' => 'audience', 'title' => 'Library', 'url' => 'https://example.com/page-300/' ),
+					array( 'kind' => 'audience', 'title' => 'Lab', 'url' => 'https://example.com/page-300/' ),
+				),
+				AgendaAppScreen::audience_bookable(),
+				'its own page first, then the page that names no calendar'
+			);
+			$this->assertSame( array( 7 ), $asked, 'only the signed-in account is asked for' );
+
+			$pages['ffc_audience:0'] = 0;
+			$this->assertSame(
+				array( array( 'kind' => 'audience', 'title' => 'Auditorium', 'url' => 'https://example.com/page-205/' ) ),
+				AgendaAppScreen::audience_bookable(),
+				'a calendar no page can open is left out'
+			);
+
+			Filters\expectApplied( 'site_pwa_app_url' )->once()->andReturnUsing( static fn( $url ) => str_replace( 'page-205/', 'app/?p=205', $url ) );
+			$this->assertSame( 'https://example.com/app/?p=205', AgendaAppScreen::audience_bookable()[0]['url'], 'the app address where Site PWA gives one' );
+		} finally {
+			if ( $had ) {
+				$GLOBALS['wpdb'] = $backup;
+			} else {
+				unset( $GLOBALS['wpdb'] );
+			}
+		}
+	}
+
+	public function test_the_calendar_query_needs_an_account_and_a_limit(): void {
+		$asked = array();
+		$had    = array_key_exists( 'wpdb', $GLOBALS );
+		$backup = $GLOBALS['wpdb'] ?? null;
+		$GLOBALS['wpdb'] = $this->calendars_db( array( (object) array( 'id' => '5', 'name' => 'Auditorium' ) ), $asked );
+		try {
+			$this->assertSame( array(), AudienceScheduleRepository::get_bookable_by_user( 0, 10 ) );
+			$this->assertSame( array(), AudienceScheduleRepository::get_bookable_by_user( 7, 0 ) );
+			$this->assertSame( array(), $asked, 'no query for either' );
+			$this->assertSame( array( array( 'id' => 5, 'name' => 'Auditorium' ) ), AudienceScheduleRepository::get_bookable_by_user( 7, 10 ) );
+		} finally {
+			if ( $had ) {
+				$GLOBALS['wpdb'] = $backup;
+			} else {
+				unset( $GLOBALS['wpdb'] );
+			}
+		}
 	}
 
 	public function test_a_signed_out_request_registers_nothing(): void {

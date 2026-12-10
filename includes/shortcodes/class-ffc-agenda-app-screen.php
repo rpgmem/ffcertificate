@@ -3,8 +3,9 @@
  * AgendaAppScreen
  *
  * The Calendar screen of the installable app (#2781): the person's personal
- * appointments and audience bookings as day cards, with what to do next on
- * each, and the calendars they can book. It reads the same two routes as the
+ * appointments and audience bookings, the next one highlighted and the rest
+ * by month, with what to do next on each, and the calendars they can book
+ * (#3221). It is drawn with Site PWA's screen components. It reads the same two routes as the
  * dashboard, so every rule about what a person sees stays in one place.
  *
  * @package FreeFormCertificate\Shortcodes
@@ -17,10 +18,12 @@ namespace FreeFormCertificate\Shortcodes;
 
 use FreeFormCertificate\Audience\AudienceAppScreens;
 use FreeFormCertificate\Audience\AudiencePresenceEvents;
+use FreeFormCertificate\Audience\AudienceScheduleRepository;
 use FreeFormCertificate\Core\AssetHelper;
 use FreeFormCertificate\Core\DateFormatter;
 use FreeFormCertificate\Core\ShortcodePage;
 use FreeFormCertificate\Core\SettingsReader;
+use FreeFormCertificate\SelfScheduling\NextFreeSlot;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -80,15 +83,18 @@ final class AgendaAppScreen {
 				'today'    => current_time( 'Y-m-d' ),
 				'dates'    => DateFormatter::script_config(),
 				'presence' => self::presents(),
-				'book'     => in_array( 'appointments', $tabs, true ) ? self::bookable() : array(),
+				'book'     => array_merge(
+					in_array( 'appointments', $tabs, true ) ? self::bookable() : array(),
+					in_array( 'audience', $tabs, true ) ? self::audience_bookable() : array()
+				),
 				'forms'    => self::forms(),
+				'nextDays' => NextFreeSlot::DAYS,
 				'strings'  => array(
 					'loading'    => __( 'Loading your calendar…', 'ffcertificate' ),
 					'failed'     => __( 'Your calendar could not be loaded. Check the connection and try again.', 'ffcertificate' ),
-					'empty'      => __( 'Nothing booked ahead.', 'ffcertificate' ),
-					/* translators: %d: how many bookings already took place */
-					'past'       => __( 'Already held (%d)', 'ffcertificate' ),
+					'next'       => __( 'Next booking', 'ffcertificate' ),
 					'today'      => __( 'Today', 'ffcertificate' ),
+					'tomorrow'   => __( 'Tomorrow', 'ffcertificate' ),
 					'confirmed'  => __( 'Confirmed', 'ffcertificate' ),
 					'enrolled'   => __( 'Enrolled', 'ffcertificate' ),
 					'pending'    => __( 'Pending', 'ffcertificate' ),
@@ -98,6 +104,15 @@ final class AgendaAppScreen {
 					'receipt'    => __( 'Receipt', 'ffcertificate' ),
 					'toCalendar' => __( 'Add to calendar', 'ffcertificate' ),
 					'noBook'     => __( 'No calendar is open for booking here. Book from the calendar\'s page on the site.', 'ffcertificate' ),
+					'personal'   => __( 'Appointments', 'ffcertificate' ),
+					'rooms'      => __( 'Rooms and spaces', 'ffcertificate' ),
+					/* translators: %s: the day and time of the calendar's next free slot */
+					'nextFree'   => __( 'Next free: %s', 'ffcertificate' ),
+					/* translators: %s: a time of day */
+					'todayAt'    => __( 'today, %s', 'ffcertificate' ),
+					/* translators: %d: how many days ahead were searched */
+					'noneFree'   => __( 'Nothing free in the next %d days', 'ffcertificate' ),
+					'groups'     => __( 'You can book for groups', 'ffcertificate' ),
 					'onTheSpot'  => __( 'Certificate on the spot', 'ffcertificate' ),
 					'issued'     => __( 'Certificate issued', 'ffcertificate' ),
 					'showQr'     => __( 'Show my QR', 'ffcertificate' ),
@@ -161,12 +176,16 @@ final class AgendaAppScreen {
 	 * The personal calendars a page on the site lets this person book.
 	 *
 	 * A calendar with no published page that embeds it cannot be booked
-	 * from the app, so it is left out rather than linked to nothing.
+	 * from the app, so it is left out rather than linked to nothing. Each
+	 * carries its next free slot (#3221), which the Book view prints under
+	 * its name.
 	 *
-	 * @return list<array{title: string, url: string}>
+	 * @param NextFreeSlot|null $next The slot finder; a test hands one in.
+	 * @return list<array{kind: string, title: string, url: string, next: array{date: string, time: string}|null}>
 	 */
-	public static function bookable(): array {
-		$ids = get_posts(
+	public static function bookable( ?NextFreeSlot $next = null ): array {
+		$next = $next ?? new NextFreeSlot();
+		$ids  = get_posts(
 			array(
 				'post_type'      => 'ffc_self_scheduling',
 				'post_status'    => 'publish',
@@ -176,7 +195,7 @@ final class AgendaAppScreen {
 				'fields'         => 'ids',
 			)
 		);
-		$out = array();
+		$out  = array();
 		foreach ( $ids as $id ) {
 			$url = ShortcodePage::url( 'ffc_self_scheduling', (int) $id );
 			// The app's own address for the page when Site PWA can draw it, so
@@ -185,7 +204,44 @@ final class AgendaAppScreen {
 			$url = '' === $url ? '' : (string) apply_filters( 'site_pwa_app_url', $url );
 			if ( '' !== $url ) {
 				$out[] = array(
+					'kind'  => 'appointment',
 					'title' => get_the_title( (int) $id ),
+					'url'   => $url,
+					'next'  => $next->of_post( (int) $id ),
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The audience calendars this person was added to with the right to
+	 * book (#3217), after the personal calendars.
+	 *
+	 * The permission row is the reason: an administrator, or a holder of
+	 * the bypass capability, sees only the calendars they were added to,
+	 * like anyone else. A calendar opens the page that embeds it, or else
+	 * the page that offers every audience calendar; with neither it is
+	 * left out, as a personal calendar with no page is.
+	 *
+	 * @return list<array{kind: string, title: string, url: string}>
+	 */
+	public static function audience_bookable(): array {
+		if ( ! SettingsReader::module_enabled( 'audiences' ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( AudienceScheduleRepository::get_bookable_by_user( get_current_user_id(), self::BOOK_LIMIT ) as $schedule ) {
+			$url = ShortcodePage::url( 'ffc_audience', $schedule['id'] );
+			if ( '' === $url ) {
+				$url = ShortcodePage::unnamed_url( 'ffc_audience' );
+			}
+			// The app's own address, as for a personal calendar (#2846).
+			$url = '' === $url ? '' : (string) apply_filters( 'site_pwa_app_url', $url );
+			if ( '' !== $url ) {
+				$out[] = array(
+					'kind'  => 'audience',
+					'title' => $schedule['name'],
 					'url'   => $url,
 				);
 			}

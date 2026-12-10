@@ -50,6 +50,8 @@ class FormEditorMetaboxRendererTest extends TestCase {
 		// produced, so the behaviour under test is chosen rather than inherited.
 		Functions\when( 'get_locale' )->justReturn( 'en_US' );
 		Functions\when( 'wp_create_nonce' )->justReturn( 'nonce' );
+		// The Audience tab (#3209) reads the audiences; the double answers none.
+		Functions\when( 'sanitize_sql_orderby' )->returnArg();
 
 		Functions\when( '__' )->returnArg();
 		Functions\when( '_x' )->returnArg();

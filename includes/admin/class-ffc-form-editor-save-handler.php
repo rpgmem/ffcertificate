@@ -437,15 +437,28 @@ class FormEditorSaveHandler {
 			// gates exactly one data field; when its toggle is off, the corresponding field
 			// is not written to $clean_config so the prior value rides
 			// through `array_merge` at the end of this block.
-			$posted_restrictions          = ArrayValue::array( $config, 'restrictions' );
-			$restrictions                 = array(
+			$posted_restrictions = ArrayValue::array( $config, 'restrictions' );
+			$restrictions        = array(
 				'password'  => isset( $posted_restrictions['password'] ) ? '1' : '0',
 				'allowlist' => isset( $posted_restrictions['allowlist'] ) ? '1' : '0',
 				'denylist'  => isset( $posted_restrictions['denylist'] ) ? '1' : '0',
 				'ticket'    => isset( $posted_restrictions['ticket'] ) ? '1' : '0',
 				'invite'    => isset( $posted_restrictions['invite'] ) ? '1' : '0',
 			);
+			// Audience members only (#3210): drawn while the audiences module
+			// is on, so while it is off the stored choice rides through.
+			$audiences_on = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' );
+			if ( $audiences_on ) {
+				$members_only = isset( $posted_restrictions[ \FreeFormCertificate\Frontend\FormAudience::RESTRICTION ] );
+			} else {
+				$stored_config = get_post_meta( $post_id, '_ffc_form_config', true );
+				$members_only  = is_array( $stored_config ) && \FreeFormCertificate\Frontend\FormAudience::members_only( $stored_config );
+			}
+			$restrictions[ \FreeFormCertificate\Frontend\FormAudience::RESTRICTION ] = $members_only ? '1' : '0';
 			$clean_config['restrictions'] = $restrictions;
+			if ( $audiences_on && $members_only ) {
+				$clean_config[ \FreeFormCertificate\Frontend\FormAudience::RESTRICTED_KEY ] = FormEditorRestrictionMetabox::sanitize_audiences( $config );
+			}
 
 			if ( '1' === $restrictions['password'] ) {
 				$clean_config['validation_code'] = sanitize_text_field( ArrayValue::string( $config, 'validation_code' ) );
@@ -473,6 +486,13 @@ class FormEditorSaveHandler {
 					? \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ALLOWLIST
 					: \FreeFormCertificate\Frontend\CertificateFormTarget::WHO_ANY,
 			);
+
+			// The audiences whose groups the form offers (#3209): linkable
+			// ones only, and none when the picker posted nothing. With the
+			// module off the tab is not drawn, so the stored link is kept.
+			if ( \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' ) ) {
+				$clean_config[ \FreeFormCertificate\Frontend\FormAudience::CONFIG_KEY ] = FormEditorAudienceMetabox::sanitize( $config );
+			}
 
 			// Quiz / Evaluation Mode — 1 master toggle, 5 sub-options
 			// (passing_score / max_attempts / show_score / show_correct /

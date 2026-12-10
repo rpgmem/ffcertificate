@@ -78,6 +78,7 @@ class FormEditorSummaryMetabox {
 			'allowlist' => __( 'Allowlist', 'ffcertificate' ),
 			'denylist'  => __( 'Denylist', 'ffcertificate' ),
 			'ticket'    => __( 'Ticket', 'ffcertificate' ),
+			'audience'  => __( 'Audience members', 'ffcertificate' ),
 		);
 		foreach ( $names as $key => $name ) {
 			if ( '1' === (string) ( $restrictions[ $key ] ?? '' ) ) {

@@ -604,6 +604,8 @@ class FormRestControllerTest extends TestCase {
 		$post = $this->make_post( 7 );
 		$post->post_title = 'Schema Form';
 		Functions\when( 'get_post' )->justReturn( $post );
+		// A form with no linked audience offers no group (#3209).
+		Functions\when( 'get_post_meta' )->justReturn( '' );
 
 		$this->form_repo_mock->shouldReceive( 'getFields' )->with( 7 )->andReturn( array(
 			array(
@@ -650,6 +652,8 @@ class FormRestControllerTest extends TestCase {
 	public function test_get_form_schema_normalises_missing_field_keys(): void {
 		$post = $this->make_post( 8 );
 		Functions\when( 'get_post' )->justReturn( $post );
+		// A form with no linked audience offers no group (#3209).
+		Functions\when( 'get_post_meta' )->justReturn( '' );
 
 		$this->form_repo_mock->shouldReceive( 'getFields' )->with( 8 )->andReturn( array(
 			array( 'name' => 'only_name' ),
@@ -667,6 +671,29 @@ class FormRestControllerTest extends TestCase {
 		$this->assertSame( 'text', $data['fields'][0]['type'] );
 		$this->assertFalse( $data['fields'][0]['required'] );
 		$this->assertSame( array(), $data['fields'][0]['options'] );
+	}
+
+	public function test_get_form_schema_lists_the_groups_a_submitter_picks_from(): void {
+		$post = $this->make_post( 9 );
+		Functions\when( 'get_post' )->justReturn( $post );
+		Functions\when( 'get_post_meta' )->justReturn( array( 'audiences' => array( 4 ) ) );
+		$this->form_repo_mock->shouldReceive( 'getFields' )->with( 9 )->andReturn( array() );
+		\Brain\Monkey\Filters\expectApplied( 'ffc_form_audience_choices' )
+			->once()
+			->with( array(), 9, array( 4 ) )
+			->andReturn(
+				array(
+					array( 'id' => 5, 'name' => 'Morning', 'path' => array( 'Grade 6', 'Morning' ) ),
+					array( 'id' => 6, 'name' => 'Evening', 'path' => array( 'Grade 6', 'Evening' ) ),
+				)
+			);
+
+		$ctrl   = new FormRestController( 'ffc/v1', $this->form_repo_mock );
+		$result = $ctrl->get_form_schema( $this->make_request( array( 'id' => 9 ) ) );
+
+		$data = $result->get_data();
+		$this->assertSame( array( 5, 6 ), array_column( $data['audience'], 'id' ) );
+		$this->assertSame( array( 'Grade 6', 'Morning' ), $data['audience'][0]['path'] );
 	}
 
 	// ------------------------------------------------------------------
@@ -984,6 +1011,8 @@ class FormRestControllerTest extends TestCase {
 	public function test_get_form_schema_handles_non_array_fields(): void {
 		$post = $this->make_post( 9 );
 		Functions\when( 'get_post' )->justReturn( $post );
+		// A form with no linked audience offers no group (#3209).
+		Functions\when( 'get_post_meta' )->justReturn( '' );
 		Functions\when( 'apply_filters' )->alias( function ( $hook, $value ) { return $value; } );
 
 		$this->form_repo_mock->shouldReceive( 'getFields' )->with( 9 )->andReturn( 'not-an-array' );

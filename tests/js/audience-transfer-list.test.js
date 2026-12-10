@@ -317,4 +317,48 @@ describe('audience transfer list', () => {
 		window.FFC.AudienceTransferList.initAll(document);
 		expect(window.$('.ffc-transfer-selected .ffc-transfer-item').length).toBe(1);
 	});
+
+	it('a locked audience is shown as context and never chosen (#3209)', async () => {
+		mountTransfer({
+			required: false,
+			cascade: false,
+			audiences: [
+				{ id: 1, name: 'School', color: '#aaa', locked: true, children: [2] },
+				{ id: 2, name: 'Grade 5', color: '#bbb', parent: 1, depth: 1, children: [] },
+				{ id: 3, name: 'Staff', color: '#ccc', locked: true, children: [] },
+			],
+		});
+		await reload();
+
+		const $locked = window.$('.ffc-transfer-available .ffc-transfer-item[data-id="1"]');
+		expect($locked.hasClass('is-locked')).toBe(true);
+		expect($locked.attr('aria-disabled')).toBe('true');
+
+		$locked.trigger('click');
+		expect($locked.hasClass('ffc-transfer-highlight')).toBe(false);
+		$locked.trigger('dblclick');
+		await flush();
+		expect(window.$('.ffc-transfer-selected .ffc-transfer-item[data-id="1"]').length).toBe(0);
+
+		window.$('.ffc-transfer-add-all').trigger('click');
+		await flush();
+		const posted = window.$('.ffc-transfer-hidden-inputs input').map(function () { return this.value; }).get();
+		expect(posted).toEqual(['2']);
+	});
+
+	it('a cascade skips the locked audiences under the one chosen', async () => {
+		mountTransfer({
+			required: false,
+			audiences: [
+				{ id: 1, name: 'School', color: '#aaa', children: [2, 3] },
+				{ id: 2, name: 'Open', color: '#bbb', parent: 1, depth: 1, children: [] },
+				{ id: 3, name: 'Closed', color: '#ccc', parent: 1, depth: 1, locked: true, children: [] },
+			],
+		});
+		await reload();
+		window.$('.ffc-transfer-available .ffc-transfer-item[data-id="1"]').trigger('dblclick');
+		await flush();
+		const posted = window.$('.ffc-transfer-hidden-inputs input').map(function () { return this.value; }).get();
+		expect(posted).toEqual(['1', '2']);
+	});
 });

@@ -486,6 +486,14 @@ class FormRestController {
 				'fields' => $fields,
 			);
 
+			// The groups a submitter picks from, posted as `ffc_audience`
+			// (#3209); with one, it is picked for them.
+			$config  = get_post_meta( $form_id, '_ffc_form_config', true );
+			$choices = \FreeFormCertificate\Frontend\FormAudience::choices( $form_id, is_array( $config ) ? $config : array() );
+			if ( array() !== $choices ) {
+				$schema['audience'] = $choices;
+			}
+
 			/**
 			 * Filters the lightweight form schema returned by the REST
 			 * metadata endpoint. Integrators can add/remove keys or inject
@@ -630,7 +638,7 @@ class FormRestController {
 	 * an integration sends every request from one server address, and a
 	 * per-account limit in {@see submit_form()} takes its place.
 	 *
-	 * @return list<Submission\FormConfigResolver|Submission\RequiredPresenceGuard|Submission\FieldSanitizer|Submission\InviteGuard|Submission\FieldRulesGuard|Submission\GeofenceGuard|Submission\RateLimitGuard|Submission\AccessRestrictionGuard|Submission\SubmissionPersister>
+	 * @return list<Submission\FormConfigResolver|Submission\RequiredPresenceGuard|Submission\FieldSanitizer|Submission\InviteGuard|Submission\FormAudienceGuard|Submission\FormMembersGuard|Submission\FieldRulesGuard|Submission\GeofenceGuard|Submission\RateLimitGuard|Submission\AccessRestrictionGuard|Submission\SubmissionPersister>
 	 */
 	protected function submission_stages( \FreeFormCertificate\Submissions\SubmissionHandler $handler ): array {
 		return array(
@@ -638,6 +646,8 @@ class FormRestController {
 			new Submission\RequiredPresenceGuard(),
 			new Submission\FieldSanitizer(),
 			new Submission\InviteGuard(),
+			new Submission\FormAudienceGuard(),
+			new Submission\FormMembersGuard(),
 			new Submission\FieldRulesGuard(),
 			new Submission\GeofenceGuard(),
 			new Submission\RateLimitGuard(),

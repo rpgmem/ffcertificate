@@ -163,4 +163,73 @@ class ShortcodePageTest extends TestCase {
 	public function test_ids_in_reads_every_embedded_record(): void {
 		$this->assertSame( array( 31, 7 ), ShortcodePage::ids_in( '[ffc_form id="31"] x [ffc_form id=7] [ffc_form id=\'31\'] [ffc_form_x id=9]', 'ffc_form' ) );
 	}
+
+	/**
+	 * @dataProvider provider_audience_spellings
+	 */
+	public function test_an_audience_calendar_is_named_by_schedule_id( string $content, bool $named, bool $unnamed ): void {
+		$this->assertSame( $named, ShortcodePage::embeds( $content, 'ffc_audience', 3 ), 'named' );
+		$this->assertSame( $unnamed, ShortcodePage::embeds_unnamed( $content, 'ffc_audience' ), 'unnamed' );
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: bool, 2: bool}>
+	 */
+	public function provider_audience_spellings(): array {
+		return array(
+			'schedule_id'        => array( '[ffc_audience schedule_id="3"]', true, false ),
+			'no quotes'          => array( '[ffc_audience schedule_id=3]', true, false ),
+			'id is not the name' => array( '[ffc_audience id="3"]', false, true ),
+			'bare'               => array( '[ffc_audience]', false, true ),
+			'other attribute'    => array( '[ffc_audience environment_id=2]', false, true ),
+			'self-closing'       => array( '[ffc_audience /]', false, true ),
+			'tag prefix'         => array( '[ffc_audience_extra]', false, false ),
+			'another calendar'   => array( '[ffc_audience schedule_id=4]', false, false ),
+		);
+	}
+
+	public function test_ids_in_reads_an_audience_calendar_by_schedule_id(): void {
+		$this->assertSame( array( 3, 9 ), ShortcodePage::ids_in( '[ffc_audience schedule_id=3] [ffc_audience id=7] [ffc_audience schedule_id="9"]', 'ffc_audience' ) );
+	}
+
+	public function test_unnamed_url_finds_the_page_that_names_no_calendar(): void {
+		$content = array(
+			20 => '[ffc_audience schedule_id=3]',
+			21 => '[ffc_audience]',
+		);
+		Functions\when( 'get_posts' )->justReturn( array( 20, 21 ) );
+		Functions\when( 'get_post_field' )->alias( static fn( $field, $id ) => $content[ $id ] ?? '' );
+		Functions\when( 'get_permalink' )->alias( static fn( $id ) => 'https://example.test/page-' . $id . '/' );
+
+		$this->assertSame( 'https://example.test/page-21/', ShortcodePage::unnamed_url( 'ffc_audience' ) );
+		$this->assertSame( 21, $this->transients[ ShortcodePage::CACHE_KEY ]['ffc_audience:0'], 'the answer is kept under the unnamed key' );
+		$this->assertSame( 'https://example.test/page-20/', ShortcodePage::url( 'ffc_audience', 3 ) );
+	}
+
+	public function test_unnamed_url_is_empty_when_every_page_names_its_calendar(): void {
+		Functions\when( 'get_posts' )->justReturn( array( 20 ) );
+		Functions\when( 'get_post_field' )->justReturn( '[ffc_audience schedule_id=3]' );
+
+		$this->assertSame( '', ShortcodePage::unnamed_url( 'ffc_audience' ) );
+		$this->assertSame( 0, $this->transients[ ShortcodePage::CACHE_KEY ]['ffc_audience:0'] );
+	}
+
+	public function test_saving_a_page_primes_the_unnamed_answer(): void {
+		Functions\when( 'wp_is_post_revision' )->justReturn( false );
+		Functions\when( 'wp_is_post_autosave' )->justReturn( false );
+		Functions\when( 'get_posts' )->alias( function () {
+			$this->fail( 'A primed answer needs no search.' );
+		} );
+		Functions\when( 'get_post_field' )->justReturn( '[ffc_audience] [ffc_audience schedule_id=5]' );
+		Functions\when( 'get_permalink' )->alias( static fn( $id ) => 'https://example.test/page-' . $id . '/' );
+
+		$post               = \Mockery::mock( 'WP_Post' );
+		$post->post_type    = 'page';
+		$post->post_status  = 'publish';
+		$post->post_content = '[ffc_audience] [ffc_audience schedule_id=5]';
+		ShortcodePage::on_save_post( 14, $post );
+
+		$this->assertSame( 'https://example.test/page-14/', ShortcodePage::unnamed_url( 'ffc_audience' ) );
+		$this->assertSame( 'https://example.test/page-14/', ShortcodePage::url( 'ffc_audience', 5 ) );
+	}
 }

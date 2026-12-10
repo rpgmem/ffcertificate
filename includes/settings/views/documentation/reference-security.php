@@ -47,6 +47,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<td><strong><?php esc_html_e( 'Booking participants only', 'ffcertificate' ); ?></strong></td>
 				<td><?php esc_html_e( 'Only a person invited by an audience booking\'s post-event link can submit. The link fills in and locks their name and e-mail from their account, works without logging in until the booking\'s form window closes, and names one person: their CPF/RF is typed, and refused when it belongs to another account. Opening the link again after answering returns the same certificate. Without this restriction the form stays open, and an invitation link only fills it in; a link that no longer works shows the form unfilled, saying the link is not needed. With it, a link that no longer works is refused and the visitor is told to ask whoever sent the invitation for a new one.', 'ffcertificate' ); ?></td>
 			</tr>
+			<tr>
+				<td><strong><?php esc_html_e( 'Audience members only', 'ffcertificate' ); ?></strong></td>
+				<td><?php esc_html_e( 'Only the members of the audiences chosen under Audiences admitted can submit, a member of a group below one of them included, and never the reverse. Membership lives on the account, so a visitor who is not signed in sees a Sign in button that returns to the form instead of the form, and a signed-in person who is not a member is told the form is not available to their account, without naming the audience. The submission is checked against the account\'s membership when it arrives: the account an invitation link is for, the signed-in one, the calling account through the REST API, or the person whose QR the event terminal read. With no audience chosen, or while the Audience Calendars module is off, nobody is admitted. The restriction is offered while that module is on.', 'ffcertificate' ); ?></td>
+			</tr>
 		</tbody>
 	</table>
 

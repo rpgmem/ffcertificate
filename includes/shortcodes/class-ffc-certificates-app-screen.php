@@ -2,8 +2,9 @@
 /**
  * CertificatesAppScreen
  *
- * The Certificates screen of the installable app (#2781): one search field,
- * the newest certificate as a featured card and the rest as compact rows.
+ * The Certificates screen of the installable app (#2781): two numbers, one
+ * search field, the newest certificate as a card and the rest as rows grouped
+ * by year, drawn with Site PWA's screen components (#3222).
  * It reads the same `user/certificates` route as the dashboard, so the
  * rules about who may download what stay in one place.
  *
@@ -107,10 +108,8 @@ final class CertificatesAppScreen {
 				'strings' => array(
 					'loading'  => __( 'Loading your certificates…', 'ffcertificate' ),
 					'failed'   => __( 'Your certificates could not be loaded. Check the connection and try again.', 'ffcertificate' ),
-					'empty'    => __( 'You have no certificate yet.', 'ffcertificate' ),
 					'noMatch'  => __( 'No certificate matches the search.', 'ffcertificate' ),
 					'new'      => __( 'New', 'ffcertificate' ),
-					'valid'    => __( 'Valid', 'ffcertificate' ),
 					/* translators: %s: the date the certificate was issued */
 					'issued'   => __( 'Issued on %s', 'ffcertificate' ),
 					/* translators: %s: the certificate's authentication code */

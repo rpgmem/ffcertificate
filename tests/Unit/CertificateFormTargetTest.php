@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Core\TerminalVerdict;
 use FreeFormCertificate\Frontend\CertificateCompletionLink;
@@ -574,6 +575,36 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertSame( '', $result['name'], 'a refusal names nobody' );
 		$this->assertSame( 'ffc_terminal_restricted', CertificateTerminalReadingRepository::for_person( self::FORM, self::USER )['reason'] );
 		$this->assertSame( array(), $this->saved );
+	}
+
+	public function test_a_members_only_form_refuses_a_non_member_without_naming_the_audience(): void {
+		$this->meta[ self::FORM ]['_ffc_form_config']['restrictions']         = array( 'audience' => '1' );
+		$this->meta[ self::FORM ]['_ffc_form_config']['restricted_audiences'] = array( 3 );
+
+		$result = $this->target()->terminal_read( self::FORM, $this->reading() );
+
+		$this->assertSame( TerminalVerdict::REFUSED, $result['status'] );
+		$this->assertSame( 'This form is not available to your account.', $result['message'] );
+		$this->assertSame( 'ffc_terminal_restricted', CertificateTerminalReadingRepository::for_person( self::FORM, self::USER )['reason'] );
+		$this->assertSame( array(), $this->checked, 'The other restrictions are never reached.' );
+		$this->assertSame( array(), $this->saved );
+	}
+
+	public function test_a_members_only_form_lets_a_member_through_to_the_other_restrictions(): void {
+		$this->meta[ self::FORM ]['_ffc_form_config']['restrictions']         = array( 'audience' => '1' );
+		$this->meta[ self::FORM ]['_ffc_form_config']['restricted_audiences'] = array( 3 );
+		$asked = array();
+		Filters\expectApplied( 'ffc_form_audience_member' )->andReturnUsing(
+			static function ( $is_member, $user_id, $ids ) use ( &$asked ) {
+				$asked[] = array( $user_id, $ids );
+				return true;
+			}
+		);
+
+		$this->target()->terminal_read( self::FORM, $this->reading() );
+
+		$this->assertSame( array( array( self::USER, array( 3 ) ) ), $asked, 'The account the QR identifies is the one asked about.' );
+		$this->assertCount( 1, $this->checked );
 	}
 
 	public function test_a_person_over_the_limit_is_refused(): void {

@@ -187,6 +187,8 @@ final class RecruitmentAccountLinker {
 		}
 
 		RecruitmentActivityLogger::candidate_promoted( $candidate_id, $user_id );
+		// A hire recorded before the account existed joins now (#3211).
+		RecruitmentAudienceJoin::on_linked( $candidate_id, $user_id );
 		return true;
 	}
 }

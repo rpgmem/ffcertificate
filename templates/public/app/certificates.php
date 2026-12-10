@@ -2,8 +2,9 @@
 /**
  * The app's Certificates screen (#2781).
  *
- * The markup only: `assets/js/ffc-app-certificates.js` fills the featured
- * card and the list from `user/certificates`.
+ * The markup only: `assets/js/ffc-app-certificates.js` fills the numbers,
+ * the newest certificate's card and the year groups from
+ * `user/certificates` (#3222), with Site PWA's screen components.
  *
  * @package FreeFormCertificate\Shortcodes
  */
@@ -13,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use FreeFormCertificate\Core\Button;
+use FreeFormCertificate\Core\Icons;
 use FreeFormCertificate\Core\Notice;
 
 /**
@@ -71,8 +73,19 @@ $to_complete = isset( $to_complete ) && is_array( $to_complete ) ? $to_complete 
 			</ul>
 		</section>
 	<?php endif; ?>
-	<input type="search" class="ffc-app-certificates-search" data-ffc-app-part="search" aria-label="<?php esc_attr_e( 'Search by course or code', 'ffcertificate' ); ?>" placeholder="<?php esc_attr_e( 'Search by course or code', 'ffcertificate' ); ?>" autocomplete="off">
+	<div class="site-pwa-stats" data-ffc-app-part="stats" hidden>
+		<div class="site-pwa-stat"><span class="site-pwa-stat-value" data-ffc-app-part="total"></span><span class="site-pwa-stat-label"><?php echo esc_html_x( 'Issued', 'number of certificates', 'ffcertificate' ); ?></span></div>
+		<div class="site-pwa-stat"><span class="site-pwa-stat-value" data-ffc-app-part="year"></span><span class="site-pwa-stat-label"><?php esc_html_e( 'This year', 'ffcertificate' ); ?></span></div>
+	</div>
+	<label class="site-pwa-search" data-ffc-app-part="search-box" hidden>
+		<span class="ffc-icon-search" aria-hidden="true"></span>
+		<input type="search" data-ffc-app-part="search" aria-label="<?php esc_attr_e( 'Search by course or code', 'ffcertificate' ); ?>" placeholder="<?php esc_attr_e( 'Search by course or code', 'ffcertificate' ); ?>" autocomplete="off">
+	</label>
 	<p class="ffc-app-certificates-status" role="status" aria-live="polite" data-ffc-app-part="status"></p>
-	<div data-ffc-app-part="featured"></div>
-	<ul class="ffc-app-certificates-list" data-ffc-app-part="list"></ul>
+	<div class="site-pwa-empty" data-ffc-app-part="empty" hidden>
+		<span class="site-pwa-empty-icon" aria-hidden="true"><?php echo Icons::svg( 'award', 28 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() prints a drawing from the plugin's own registry. ?></span>
+		<h2><?php esc_html_e( 'No certificates yet', 'ffcertificate' ); ?></h2>
+		<p><?php esc_html_e( 'Your certificates show here once they are issued.', 'ffcertificate' ); ?></p>
+	</div>
+	<div class="ffc-app-certificates-years" data-ffc-app-part="list"></div>
 </div>

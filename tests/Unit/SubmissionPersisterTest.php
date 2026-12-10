@@ -9,6 +9,7 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Core\Encryption;
+use FreeFormCertificate\Frontend\FormAudience;
 use FreeFormCertificate\Frontend\Submission\SubmissionPersister;
 use FreeFormCertificate\Frontend\Submission\SubmissionContext;
 use FreeFormCertificate\Frontend\Submission\SubmissionRejected;
@@ -575,6 +576,63 @@ class SubmissionPersisterTest extends TestCase {
 		$this->assertSame( 321, $ctx->submission_id );
 		$this->assertSame( '1767225600', $ctx->real_submission_date, 'The stored submission date (unix seconds) is surfaced.' );
 		$this->assertSame( 'AUTH-XYZ', $ctx->submission_data['auth_code'] );
+	}
+
+	public function test_a_new_certificate_joins_the_signed_in_person_to_the_chosen_group(): void {
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'My Form' ) );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'get_current_user_id' )->justReturn( 9 );
+		Monkey\Actions\expectDone( FormAudience::ACTION )->once()->with( 9, 5, 10, 555 );
+
+		$repo    = null;
+		$handler = $this->handlerWithRepo( $repo );
+		$handler->shouldReceive( 'process_submission' )->once()->andReturn( 555 );
+		$repo->shouldReceive( 'findById' )->never();
+
+		( new SubmissionPersister( $handler ) )->apply( $this->ctx( array( 'audience_id' => 5 ) ) );
+	}
+
+	public function test_a_new_certificate_joins_the_account_it_was_linked_to_when_nobody_is_signed_in(): void {
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'My Form' ) );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'get_current_user_id' )->justReturn( 0 );
+		Monkey\Actions\expectDone( FormAudience::ACTION )->once()->with( 12, 5, 10, 555 );
+
+		$repo    = null;
+		$handler = $this->handlerWithRepo( $repo );
+		$handler->shouldReceive( 'process_submission' )->once()->andReturn( 555 );
+		$repo->shouldReceive( 'findById' )->once()->with( 555 )->andReturn( array( 'user_id' => '12' ) );
+
+		( new SubmissionPersister( $handler ) )->apply( $this->ctx( array( 'audience_id' => 5 ) ) );
+	}
+
+	public function test_a_certificate_linked_to_no_account_joins_nobody(): void {
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'My Form' ) );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'get_current_user_id' )->justReturn( 0 );
+		Monkey\Actions\expectDone( FormAudience::ACTION )->never();
+
+		$repo    = null;
+		$handler = $this->handlerWithRepo( $repo );
+		$handler->shouldReceive( 'process_submission' )->once()->andReturn( 555 );
+		$repo->shouldReceive( 'findById' )->once()->with( 555 )->andReturn( array( 'user_id' => null ) );
+
+		( new SubmissionPersister( $handler ) )->apply( $this->ctx( array( 'audience_id' => 5 ) ) );
+	}
+
+	public function test_a_reprint_joins_nobody(): void {
+		$this->reprint_row = $this->storedRow( array( 'id' => '321' ) );
+		Functions\when( 'get_post' )->justReturn( null );
+		Functions\when( 'get_current_user_id' )->justReturn( 9 );
+		Monkey\Actions\expectDone( FormAudience::ACTION )->never();
+
+		$handler = $this->handlerWithRepo();
+		$handler->shouldReceive( 'process_submission' )->never();
+
+		$ctx = $this->ctx( array( 'audience_id' => 5 ) );
+		( new SubmissionPersister( $handler ) )->apply( $ctx );
+
+		$this->assertTrue( $ctx->is_reprint );
 	}
 
 	public function test_a_reprint_for_someone_else_sends_the_link_instead_of_the_certificate(): void {

@@ -36579,17 +36579,24 @@ msgstr "Carregando seus certificados…"
 msgid "Your certificates could not be loaded. Check the connection and try again."
 msgstr "Não foi possível carregar seus certificados. Verifique a conexão e tente de novo."
 
-msgid "You have no certificate yet."
-msgstr "Você ainda não tem certificados."
+msgctxt "number of certificates"
+msgid "Issued"
+msgstr "Emitidos"
+
+msgid "This year"
+msgstr "Este ano"
+
+msgid "No certificates yet"
+msgstr "Nenhum certificado ainda"
+
+msgid "Your certificates show here once they are issued."
+msgstr "Seus certificados aparecem aqui assim que forem emitidos."
 
 msgid "No certificate matches the search."
 msgstr "Nenhum certificado corresponde à busca."
 
 msgid "New"
 msgstr "Novo"
-
-msgid "Valid"
-msgstr "Válido"
 
 msgid "Issued on %s"
 msgstr "Emitido em %s"
@@ -36606,20 +36613,14 @@ msgstr "O download não está disponível para esta conta."
 msgid "Search by course or code"
 msgstr "Buscar por curso ou código"
 
-msgid "Certificates in the app is its own screen rather than the dashboard table: a search by course or code, the newest certificate as a card (marked New for its first 7 days) with Open PDF, and the others as rows that open their PDF. It reads the same list as the dashboard, so downloading follows the same permissions."
-msgstr "No aplicativo, Certificados é uma tela própria, em vez da tabela do painel: uma busca por curso ou código, o certificado mais recente como cartão (marcado como Novo nos primeiros 7 dias) com Abrir PDF, e os demais como linhas que abrem o PDF. Ela lê a mesma lista do painel, então o download segue as mesmas permissões."
+msgid "Certificates in the app is its own screen rather than the dashboard table, drawn with the screen components of Site PWA 1.6.0 or later: how many certificates were issued in all and this year, a search by course or code, and the certificates grouped by year, newest first, each with the form's workload and the issue date. The newest is a card with Open PDF, the others are rows that open their PDF, and one issued in the last 7 days is marked New. It reads the same list as the dashboard, so downloading follows the same permissions."
+msgstr "A tela Certificados do aplicativo é própria, e não a tabela do painel, desenhada com os componentes de tela do Site PWA 1.6.0 ou posterior: quantos certificados foram emitidos no total e neste ano, uma busca por curso ou código e os certificados agrupados por ano, do mais recente ao mais antigo, cada um com a carga horária do formulário e a data de emissão. O mais recente é um cartão com Abrir PDF, os demais são linhas que abrem seu PDF, e um emitido nos últimos 7 dias é marcado como Novo. Ela lê a mesma lista do painel, então o download segue as mesmas permissões."
 
 msgid "Loading your calendar…"
 msgstr "Carregando sua agenda…"
 
 msgid "Your calendar could not be loaded. Check the connection and try again."
 msgstr "Não foi possível carregar sua agenda. Verifique a conexão e tente de novo."
-
-msgid "Nothing booked ahead."
-msgstr "Nada agendado pela frente."
-
-msgid "Already held (%d)"
-msgstr "Já realizadas (%d)"
 
 msgid "Enrolled"
 msgstr "Inscrito"
@@ -36969,8 +36970,12 @@ msgstr "Prazo até %s"
 msgid "With the Site PWA plugin installed, the dashboard also appears inside its installable app, one screen per part: Agenda (personal appointments and audience bookings), Presence, raised in the middle of the bar, and Certificates in the bottom navigation, and Messages, Reregistration, Recruitment and Profile under More. Each screen appears only to an account that has the matching tab. On the phone where the account's presence is active, the app also lists Pair terminal and My terminals to holders of ffc_manage_audiences_terminals, and Operator QR to holders of ffc_checkin_audiences; on any other phone, and until presence is activated, they stay out of More. Manual attendance, for holders of ffc_checkin_audiences, opens Audience Bookings in wp-admin. Without Site PWA nothing changes."
 msgstr "Com o plugin Site PWA instalado, o painel aparece também dentro do aplicativo instalável, uma tela por parte: Agenda (agendamentos pessoais e reservas de público-alvo), Presença, em destaque no centro da barra, e Certificados na navegação inferior, e Mensagens, Recadastramento, Recrutamento e Perfil em Mais. Cada tela aparece só para a conta que tem a aba correspondente. No celular em que a presença da conta está ativa, o aplicativo lista também Parear terminal e Meus terminais para quem tem ffc_manage_audiences_terminals, e QR do operador para quem tem ffc_checkin_audiences; em qualquer outro celular, e enquanto a presença não for ativada, elas não aparecem em Mais. Presença manual, para quem tem ffc_checkin_audiences, abre Reservas de Público-alvo no wp-admin. Sem o Site PWA nada muda."
 
-msgid "Agenda in the app is its own screen rather than the dashboard tables: My bookings shows one card per day, today highlighted, with the status or the attendance as a chip and the next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group. Book lists the personal calendars that a published page lets the person book; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
-msgstr "No aplicativo, Agenda é uma tela própria, em vez das tabelas do painel: Minhas reservas mostra um cartão por dia, com hoje em destaque, o status ou a presença como etiqueta e o próximo passo na própria linha (o código de presença de um evento, o formulário pós-evento, o comprovante de um agendamento); o que já aconteceu fica num grupo recolhido. Agendar lista as agendas pessoais que uma página publicada permite reservar; uma agenda abre dentro do aplicativo quando o Site PWA consegue desenhar a página dela, e no site nos demais casos. Ela lê as mesmas listas do painel."
+msgid "Agenda in the app is its own screen rather than the dashboard tables, drawn with the screen components of Site PWA 1.6.0 or later: My bookings shows the next booking as a highlighted card, saying Today or Tomorrow when it is, then the others by month, soonest first, a month of another year naming its year, each with its status and its next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group, by year, newest first. With nothing booked ahead it says so and offers Book a time. Book lists, under Appointments, the personal calendars that a published page lets the person book, each with its next free time within 14 days, refreshed every few minutes; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
+msgstr "A Agenda no aplicativo é uma tela própria, e não as tabelas do painel, desenhada com os componentes de tela do Site PWA 1.6.0 ou posterior: Minhas reservas mostra a próxima reserva em destaque, dizendo Hoje ou Amanhã quando for o caso, e depois as demais por mês, da mais próxima à mais distante, com o ano no mês de outro ano, cada uma com sua situação e o próximo passo à mão (o código de presença de um evento, o formulário pós-evento, o comprovante de um agendamento); o que já aconteceu fica recolhido em um grupo, por ano, do mais novo ao mais antigo. Sem nada agendado à frente, ela avisa e oferece Agendar um horário. Agendar lista, em Agendamentos, as agendas pessoais que uma página publicada deixa a pessoa reservar, cada uma com o próximo horário livre em até 14 dias, atualizado a cada poucos minutos; uma agenda abre dentro do aplicativo quando o Site PWA consegue desenhar a página, e no site caso contrário. Ela lê as mesmas listas do painel."
+
+#: includes/settings/views/documentation/feature-user-dashboard.php:48
+msgid "Book also lists, under Rooms and spaces, the active audience calendars the person was allowed to book on, in the calendar's permissions; an administrator sees only those they were added to as well. Each opens the published page that shows that calendar, or else a page that shows the audience calendars without naming one; a calendar no page shows is left out."
+msgstr "Agendar também lista, em Salas e espaços, os calendários de público-alvo ativos em que a pessoa tem permissão para agendar, nas permissões do calendário; um administrador vê apenas aqueles em que também foi incluído. Cada um abre a página publicada que mostra esse calendário ou, na falta dela, uma página que mostra os calendários de público-alvo sem nomear nenhum; um calendário que nenhuma página mostra fica de fora."
 
 msgid "The app's Home shows what the plugin knows is next for the person: \"Attendance confirmed at\" an event recorded in the last 7 days, as a line they can dismiss; their next booking in the coming 7 days, with Presence QR and Details; and, under Pending, each post-event form still open, each reregistration they can still submit with its deadline, and a certificate issued in the last 7 days. Each item opens the matching screen, and one the account cannot open is left out."
 msgstr "O Início do aplicativo mostra o que o plugin sabe que vem a seguir para a pessoa: \"Presença confirmada em\" um evento registrado nos últimos 7 dias, como uma linha que ela pode dispensar; a próxima reserva nos próximos 7 dias, com QR de presença e Detalhes; e, em Pendências, cada formulário pós-evento ainda aberto, cada recadastramento que ela ainda pode enviar, com o prazo, e um certificado emitido nos últimos 7 dias. Cada item abre a tela correspondente, e o que a conta não pode abrir fica de fora."
@@ -39104,3 +39109,227 @@ msgstr "Usuário consentiu com a coleta de dados para agendamento em um emissor 
 #: includes/settings/views/documentation/feature-self-scheduling.php
 msgid "A WaitCast issuer set to take bookings can also book a future day of a calendar linked to one of its services. Nothing new is created for it: the issuer only carries the data to the booking form's own path, so the days and times, the calendar's rules, the approval, the e-mails and the receipt are those of the personal calendar, and the appointment is listed under Appointments like any other. It offers only an active calendar that everyone may see and book without signing in, and only times with a free place. The person types a name, an e-mail and the CPF or RF and agrees to the same terms as on the booking form, and the issuer shows the receipt's QR."
 msgstr "Um emissor do WaitCast configurado para agendamentos também pode agendar um dia futuro de uma agenda vinculada a um dos seus serviços. Nada novo é criado para isso: o emissor apenas leva os dados ao próprio caminho do formulário de agendamento, então os dias e horários, as regras da agenda, a aprovação, os e-mails e o comprovante são os da agenda pessoal, e o agendamento aparece em Agendamentos como qualquer outro. Ele oferece apenas uma agenda ativa que qualquer pessoa pode ver e agendar sem entrar, e apenas horários com vaga livre. A pessoa digita um nome, um e-mail e o CPF ou RF e aceita os mesmos termos do formulário de agendamento, e o emissor mostra o QR do comprovante."
+
+#: includes/frontend/submission/class-ffc-form-audience-guard.php
+msgid "Choose the group you belong to."
+msgstr "Escolha o grupo ao qual você pertence."
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "Review my groups"
+msgstr "Revisar meus grupos"
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You chose a group on a form, but you already belong to as many groups as you may join on your own, so you were not added to it."
+msgstr "Você escolheu um grupo em um formulário, mas já participa do número máximo de grupos em que pode entrar por conta própria, por isso não foi incluído nele."
+
+#: templates/emails/audience-groups-review.php
+msgid "Review your groups on {{site_name}}"
+msgstr "Revise seus grupos em {{site_name}}"
+
+#: templates/emails/audience-groups-review.php
+msgid "Review your groups"
+msgstr "Revise seus grupos"
+
+#: templates/emails/audience-groups-review.php
+msgid "Please check the groups you belong to on your dashboard, and leave or join groups so they match the ones you take part in."
+msgstr "Confira no seu painel os grupos dos quais você participa e saia ou entre em grupos para que correspondam aos que você realmente integra."
+
+#: includes/settings/tabs/class-ffc-tab-email-texts.php
+msgid "Review your audience groups"
+msgstr "Revisar seus grupos de público-alvo"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience from a Form"
+msgstr "Entrou em um público-alvo por um formulário"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Audience from a Form Not Joined (Limit Reached)"
+msgstr "Público-alvo de um formulário não incluído (limite atingido)"
+
+#: includes/admin/class-ffc-form-editor-metabox-renderer.php
+msgid "Audience groups"
+msgstr "Grupos de público-alvo"
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "Whoever submits this form joins the group they belong to: a person picks one of the lowest-level groups of the audiences linked here that allow joining on one's own, and is joined with the same limit as on the dashboard. With one group on offer, it is picked for them."
+msgstr "Quem envia este formulário entra no grupo a que pertence: a pessoa escolhe um dos grupos do nível mais baixo dos públicos-alvo vinculados aqui que permitem a entrada por conta própria, e entra com o mesmo limite do painel. Com um só grupo disponível, ele é escolhido automaticamente."
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "The certificate prints the group with {{audience}}, and its chain from the top level with {{audience_path}}."
+msgstr "O certificado imprime o grupo com {{audience}} e a sua cadeia a partir do nível mais alto com {{audience_path}}."
+
+#. translators: %s: comma-separated audience names
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+#, php-format
+msgid "No longer offering a group anyone may join, so left out of this form when it is saved: %s."
+msgstr "Não oferecem mais um grupo em que qualquer pessoa possa entrar e por isso saem deste formulário ao salvar: %s."
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "No audience offers a group yet. Allow joining on one's own on a lowest-level group, in a tree not open to its members only, to link it here."
+msgstr "Nenhum público-alvo oferece um grupo ainda. Permita a entrada por conta própria em um grupo do nível mais baixo, numa árvore que não seja restrita aos seus membros, para vinculá-lo aqui."
+
+#: includes/frontend/class-ffc-form-audience.php
+#: templates/user-dashboard/profile-completion.php
+msgid "Your group"
+msgstr "Seu grupo"
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "Submitting the form joins you to this group."
+msgstr "Ao enviar o formulário, você entra neste grupo."
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "Joining an audience group"
+msgstr "Entrada em um grupo de público-alvo"
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "The Audience tab of the form editor links the audiences whose groups the form offers. Whoever submits the form picks the group they belong to, among the lowest-level groups of those audiences that allow joining on one's own in a tree not open to its members only, and is joined to it once the certificate is issued: the signed-in account, or the account the submission is linked to. With one group on offer it is picked for them; with none, the form asks nothing. The tab shows the whole tree, and an audience that offers no such group cannot be chosen; a linked audience that stops offering one is named on the tab and leaves the form on the next save. The tab is there while the Audience Calendars module is on."
+msgstr "A aba Público-alvo do editor de formulário vincula os públicos-alvo cujos grupos o formulário oferece. Quem envia o formulário escolhe o grupo a que pertence, entre os grupos do nível mais baixo desses públicos-alvo que permitem a entrada por conta própria numa árvore não restrita aos seus membros, e entra nele assim que o certificado é emitido: a conta conectada, ou a conta à qual a submissão está vinculada. Com um só grupo disponível, ele é escolhido automaticamente; sem nenhum, o formulário não pergunta nada. A aba mostra a árvore inteira, e um público-alvo que não oferece um grupo assim não pode ser escolhido; um público-alvo vinculado que deixa de oferecer é citado na aba e sai do formulário no próximo salvamento. A aba aparece enquanto o módulo Calendários de Público-alvo estiver ativo."
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "A membership in a group above the chosen one moves down to it. The join follows the same limit of groups as the dashboard; a person over it keeps their groups and receives the \"Review your audience groups\" e-mail, under Settings → Email texts, with a link to their dashboard. The certificate prints the chosen group with {{audience}} and its chain from the top level with {{audience_path}}, as they were when it was issued."
+msgstr "A participação em um grupo acima do escolhido passa para ele. A entrada segue o mesmo limite de grupos do painel; quem passa dele mantém os seus grupos e recebe o e-mail \"Revisar seus grupos de público-alvo\", em Configurações → Textos dos e-mails, com um link para o seu painel. O certificado imprime o grupo escolhido com {{audience}} e a sua cadeia a partir do nível mais alto com {{audience_path}}, como estavam quando foi emitido."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audience group the participant chose on the form, as it was named when the certificate was issued (forms with linked audiences only)."
+msgstr "O grupo de público-alvo que o participante escolheu no formulário, com o nome que tinha quando o certificado foi emitido (apenas formulários com públicos-alvo vinculados)."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The chosen group with the groups above it, from the top level down, separated by ›."
+msgstr "O grupo escolhido com os grupos acima dele, do nível mais alto para baixo, separados por ›."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Some fields are filled in from your account; check them before submitting. The certificate is issued to your account."
+msgstr "Alguns campos foram preenchidos com os dados da sua conta; confira antes de enviar. O certificado é emitido para a sua conta."
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "A person signed in to the site finds the form already filled in from their account: the name, the e-mail, the fields set to fill from the profile and, when the account holds one, the CPF/RF, which is shown masked and taken from the account on submission. Everything but the CPF/RF can be corrected before submitting. The certificate goes to the signed-in account whatever is typed on the form, so a form never reaches another person's account, and a page showing such a form is not stored by a page cache. On a form with audience groups, the group the person already belongs to is chosen; a person in two of the groups, or only in a group above them, chooses again."
+msgstr "Quem está conectado ao site encontra o formulário já preenchido com os dados da sua conta: o nome, o e-mail, os campos configurados para vir do perfil e, quando a conta tem um, o CPF/RF, que aparece mascarado e é lido da conta na submissão. Tudo, exceto o CPF/RF, pode ser corrigido antes de enviar. O certificado vai para a conta conectada, seja o que for digitado no formulário, de modo que um formulário nunca chega à conta de outra pessoa, e uma página que mostra esse formulário não é guardada por cache de página. Num formulário com grupos de público-alvo, o grupo a que a pessoa já pertence vem escolhido; quem está em dois dos grupos, ou só num grupo acima deles, escolhe de novo."
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "This form is not available to your account."
+msgstr "Este formulário não está disponível para a sua conta."
+
+#: includes/frontend/submission/class-ffc-form-members-guard.php
+msgid "Sign in to submit this form."
+msgstr "Entre na sua conta para enviar este formulário."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "This form is for registered members. Sign in to fill it in."
+msgstr "Este formulário é para membros cadastrados. Entre na sua conta para preenchê-lo."
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Sign in"
+msgstr "Entrar"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+#: includes/settings/views/documentation/reference-security.php
+msgid "Audience members only"
+msgstr "Somente membros do público-alvo"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Only signed-in members of the chosen audiences, or of a group below one, can submit"
+msgstr "Somente membros dos públicos-alvo escolhidos, ou de um grupo abaixo deles, com a conta conectada, podem enviar"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Audiences admitted"
+msgstr "Públicos-alvo admitidos"
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "A member of a group below a chosen audience is admitted too. A visitor who is not signed in is asked to sign in first; anyone else not admitted is told the form is not available to their account, without naming the audience. With no audience chosen, nobody is admitted."
+msgstr "Um membro de um grupo abaixo de um público-alvo escolhido também é admitido. Um visitante sem a conta conectada é convidado a entrar primeiro; qualquer outra pessoa não admitida é informada de que o formulário não está disponível para a sua conta, sem citar o público-alvo. Sem nenhum público-alvo escolhido, ninguém é admitido."
+
+#: includes/admin/class-ffc-form-editor-summary-metabox.php
+msgid "Audience members"
+msgstr "Membros do público-alvo"
+
+#: includes/settings/views/documentation/reference-security.php
+msgid "Only the members of the audiences chosen under Audiences admitted can submit, a member of a group below one of them included, and never the reverse. Membership lives on the account, so a visitor who is not signed in sees a Sign in button that returns to the form instead of the form, and a signed-in person who is not a member is told the form is not available to their account, without naming the audience. The submission is checked against the account's membership when it arrives: the account an invitation link is for, the signed-in one, the calling account through the REST API, or the person whose QR the event terminal read. With no audience chosen, or while the Audience Calendars module is off, nobody is admitted. The restriction is offered while that module is on."
+msgstr "Somente os membros dos públicos-alvo escolhidos em Públicos-alvo admitidos podem enviar, incluindo um membro de um grupo abaixo de um deles, e nunca o inverso. A participação fica na conta, então um visitante sem a conta conectada vê, no lugar do formulário, um botão Entrar que volta para ele, e uma pessoa conectada que não é membro é informada de que o formulário não está disponível para a sua conta, sem citar o público-alvo. A submissão é verificada pela participação da conta no momento em que chega: a conta a que se destina um link de convite, a conta conectada, a conta que faz a chamada pela API REST ou a pessoa cujo QR o terminal do evento leu. Sem nenhum público-alvo escolhido, ou com o módulo Calendários de Público-alvo desligado, ninguém é admitido. A restrição é oferecida enquanto esse módulo está ligado."
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "Choose your group."
+msgstr "Escolha o seu grupo."
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "You are already in as many groups as you may join. Ask an administrator to move you."
+msgstr "Você já está no número máximo de grupos permitido. Peça a um administrador para mudar você de grupo."
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "This group cannot be chosen. Choose another one."
+msgstr "Este grupo não pode ser escolhido. Escolha outro."
+
+#: templates/user-dashboard/profile-completion.php
+msgid "Choose the group you belong to. If you are in a group above it, you move to the one you choose."
+msgstr "Escolha o grupo ao qual você pertence. Se estiver em um grupo acima dele, você passa para o que escolher."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience on Completing the Profile"
+msgstr "Entrou em um público-alvo ao completar o perfil"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Audience Not Joined on Completing the Profile (Limit Reached)"
+msgstr "Público-alvo não incluído ao completar o perfil (limite atingido)"
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "The same screen asks for a group when an audience offers one the person may join on their own and they belong to none at the lowest level they can reach: a group that allows self-join with no such group under it. A membership higher up does not count, and choosing a group below it moves the person there, within the self-join cap; one such group in any audience is enough, an audience visible to members only is offered to its members alone, and nothing is asked when no audience offers a group. On the site, the dashboard shows this screen in its place while anything is missing; viewing as a user is never stopped."
+msgstr "A mesma tela pede um grupo quando um público-alvo oferece algum em que a pessoa pode entrar por conta própria e ela não pertence a nenhum no nível mais baixo que alcança: um grupo que permite auto-adesão sem outro assim abaixo dele. Pertencer a um grupo acima não conta, e escolher um grupo abaixo dele leva a pessoa para lá, dentro do limite de auto-adesão; um grupo assim em qualquer público-alvo basta, um público-alvo visível só para membros é oferecido apenas a seus membros, e nada é pedido quando nenhum público-alvo oferece grupo. No site, o painel mostra esta tela no lugar dele enquanto faltar algum dado; visualizar como usuário nunca é bloqueado."
+
+#: includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php
+msgid "A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups."
+msgstr "Um candidato contratado para esta matéria entra nestes públicos-alvo. Deixar o cargo depois mantém a pessoa neles. Com dois ou mais, a pessoa recebe um e-mail pedindo que revise seus grupos."
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You were hired, and you were added to every group linked to the position, so some of them may not be yours."
+msgstr "Você foi contratado(a) e incluído(a) em todos os grupos vinculados ao cargo, então alguns deles podem não ser seus."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience by a Hire"
+msgstr "Entrou em um público-alvo por uma contratação"
+
+#: includes/settings/views/documentation/feature-recruitment.php
+msgid "An adjutancy can name the audiences its hires join, in the Audiences card of its edit screen, shown while the Audience Calendars module is on. Marking a candidate hired adds their account to each of them; a hire recorded before the candidate had an account joins once the account is linked. Nothing is removed when the position ends, and the limit on groups a person may join on their own does not apply. With two or more audiences the person is asked by e-mail to review their groups."
+msgstr "Uma matéria pode indicar os públicos-alvo em que seus contratados entram, no card Públicos-alvo da sua tela de edição, exibido enquanto o módulo Calendários de Público-alvo estiver ativo. Marcar um candidato como contratado inclui a conta dele em cada um deles; uma contratação registrada antes de o candidato ter conta entra quando a conta é vinculada. Nada é removido quando o cargo termina, e o limite de grupos em que a pessoa pode entrar por conta própria não se aplica. Com dois ou mais públicos-alvo, a pessoa recebe um e-mail pedindo que revise seus grupos."
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Next booking"
+msgstr "Próxima reserva"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Tomorrow"
+msgstr "Amanhã"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Rooms and spaces"
+msgstr "Salas e espaços"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Next free: %s"
+msgstr "Próximo livre: %s"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "today, %s"
+msgstr "hoje, %s"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Nothing free in the next %d days"
+msgstr "Nada livre nos próximos %d dias"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "You can book for groups"
+msgstr "Você pode reservar para grupos"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Nothing booked"
+msgstr "Nada agendado"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Your bookings show here once you book a time."
+msgstr "Suas reservas aparecem aqui assim que você agendar um horário."
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Book a time"
+msgstr "Agendar um horário"
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Choose where to book. Each calendar shows its free days and times."
+msgstr "Escolha onde reservar. Cada calendário mostra os dias e horários livres."

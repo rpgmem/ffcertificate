@@ -868,6 +868,14 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	 * @return array{refused: Verdict|null, ticket: string}
 	 */
 	private function admission( int $form_id, array $reading, array $form_config, array $person, bool $has_ticket ): array {
+		// A members-only form (#3210) admits the account the QR identifies
+		// by its membership now; the refusal never names the audience.
+		if ( ! FormAudience::admits( $reading['user_id'], $form_config ) ) {
+			return array(
+				'refused' => $this->refuse( $form_id, $reading, 'ffc_terminal_restricted', FormAudience::refusal() ),
+				'ticket'  => '',
+			);
+		}
 		$checked = $form_config;
 		// The terminal stands at the entrance, which is what a password proves.
 		unset( $checked['restrictions']['password'] );

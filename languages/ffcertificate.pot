@@ -36500,16 +36500,23 @@ msgstr ""
 msgid "Your certificates could not be loaded. Check the connection and try again."
 msgstr ""
 
-msgid "You have no certificate yet."
+msgctxt "number of certificates"
+msgid "Issued"
+msgstr ""
+
+msgid "This year"
+msgstr ""
+
+msgid "No certificates yet"
+msgstr ""
+
+msgid "Your certificates show here once they are issued."
 msgstr ""
 
 msgid "No certificate matches the search."
 msgstr ""
 
 msgid "New"
-msgstr ""
-
-msgid "Valid"
 msgstr ""
 
 msgid "Issued on %s"
@@ -36527,19 +36534,13 @@ msgstr ""
 msgid "Search by course or code"
 msgstr ""
 
-msgid "Certificates in the app is its own screen rather than the dashboard table: a search by course or code, the newest certificate as a card (marked New for its first 7 days) with Open PDF, and the others as rows that open their PDF. It reads the same list as the dashboard, so downloading follows the same permissions."
+msgid "Certificates in the app is its own screen rather than the dashboard table, drawn with the screen components of Site PWA 1.6.0 or later: how many certificates were issued in all and this year, a search by course or code, and the certificates grouped by year, newest first, each with the form's workload and the issue date. The newest is a card with Open PDF, the others are rows that open their PDF, and one issued in the last 7 days is marked New. It reads the same list as the dashboard, so downloading follows the same permissions."
 msgstr ""
 
 msgid "Loading your calendar…"
 msgstr ""
 
 msgid "Your calendar could not be loaded. Check the connection and try again."
-msgstr ""
-
-msgid "Nothing booked ahead."
-msgstr ""
-
-msgid "Already held (%d)"
 msgstr ""
 
 msgid "Enrolled"
@@ -36890,7 +36891,11 @@ msgstr ""
 msgid "With the Site PWA plugin installed, the dashboard also appears inside its installable app, one screen per part: Agenda (personal appointments and audience bookings), Presence, raised in the middle of the bar, and Certificates in the bottom navigation, and Messages, Reregistration, Recruitment and Profile under More. Each screen appears only to an account that has the matching tab. On the phone where the account's presence is active, the app also lists Pair terminal and My terminals to holders of ffc_manage_audiences_terminals, and Operator QR to holders of ffc_checkin_audiences; on any other phone, and until presence is activated, they stay out of More. Manual attendance, for holders of ffc_checkin_audiences, opens Audience Bookings in wp-admin. Without Site PWA nothing changes."
 msgstr ""
 
-msgid "Agenda in the app is its own screen rather than the dashboard tables: My bookings shows one card per day, today highlighted, with the status or the attendance as a chip and the next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group. Book lists the personal calendars that a published page lets the person book; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
+msgid "Agenda in the app is its own screen rather than the dashboard tables, drawn with the screen components of Site PWA 1.6.0 or later: My bookings shows the next booking as a highlighted card, saying Today or Tomorrow when it is, then the others by month, soonest first, a month of another year naming its year, each with its status and its next step inline (the presence code for an event, its post-event form, an appointment's receipt); what already took place folds into one group, by year, newest first. With nothing booked ahead it says so and offers Book a time. Book lists, under Appointments, the personal calendars that a published page lets the person book, each with its next free time within 14 days, refreshed every few minutes; a calendar opens inside the app when Site PWA can draw its page, and on the site otherwise. It reads the same lists as the dashboard."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php:48
+msgid "Book also lists, under Rooms and spaces, the active audience calendars the person was allowed to book on, in the calendar's permissions; an administrator sees only those they were added to as well. Each opens the published page that shows that calendar, or else a page that shows the audience calendars without naming one; a calendar no page shows is left out."
 msgstr ""
 
 msgid "The app's Home shows what the plugin knows is next for the person: \"Attendance confirmed at\" an event recorded in the last 7 days, as a line they can dismiss; their next booking in the coming 7 days, with Presence QR and Details; and, under Pending, each post-event form still open, each reregistration they can still submit with its deadline, and a certificate issued in the last 7 days. Each item opens the matching screen, and one the account cannot open is left out."
@@ -39025,4 +39030,228 @@ msgstr ""
 
 #: includes/settings/views/documentation/feature-self-scheduling.php
 msgid "A WaitCast issuer set to take bookings can also book a future day of a calendar linked to one of its services. Nothing new is created for it: the issuer only carries the data to the booking form's own path, so the days and times, the calendar's rules, the approval, the e-mails and the receipt are those of the personal calendar, and the appointment is listed under Appointments like any other. It offers only an active calendar that everyone may see and book without signing in, and only times with a free place. The person types a name, an e-mail and the CPF or RF and agrees to the same terms as on the booking form, and the issuer shows the receipt's QR."
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-form-audience-guard.php
+msgid "Choose the group you belong to."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "Review my groups"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You chose a group on a form, but you already belong to as many groups as you may join on your own, so you were not added to it."
+msgstr ""
+
+#: templates/emails/audience-groups-review.php
+msgid "Review your groups on {{site_name}}"
+msgstr ""
+
+#: templates/emails/audience-groups-review.php
+msgid "Review your groups"
+msgstr ""
+
+#: templates/emails/audience-groups-review.php
+msgid "Please check the groups you belong to on your dashboard, and leave or join groups so they match the ones you take part in."
+msgstr ""
+
+#: includes/settings/tabs/class-ffc-tab-email-texts.php
+msgid "Review your audience groups"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience from a Form"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Audience from a Form Not Joined (Limit Reached)"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-metabox-renderer.php
+msgid "Audience groups"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "Whoever submits this form joins the group they belong to: a person picks one of the lowest-level groups of the audiences linked here that allow joining on one's own, and is joined with the same limit as on the dashboard. With one group on offer, it is picked for them."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "The certificate prints the group with {{audience}}, and its chain from the top level with {{audience_path}}."
+msgstr ""
+
+#. translators: %s: comma-separated audience names
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+#, php-format
+msgid "No longer offering a group anyone may join, so left out of this form when it is saved: %s."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-audience-metabox.php
+msgid "No audience offers a group yet. Allow joining on one's own on a lowest-level group, in a tree not open to its members only, to link it here."
+msgstr ""
+
+#: includes/frontend/class-ffc-form-audience.php
+#: templates/user-dashboard/profile-completion.php
+msgid "Your group"
+msgstr ""
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "Submitting the form joins you to this group."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "Joining an audience group"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "The Audience tab of the form editor links the audiences whose groups the form offers. Whoever submits the form picks the group they belong to, among the lowest-level groups of those audiences that allow joining on one's own in a tree not open to its members only, and is joined to it once the certificate is issued: the signed-in account, or the account the submission is linked to. With one group on offer it is picked for them; with none, the form asks nothing. The tab shows the whole tree, and an audience that offers no such group cannot be chosen; a linked audience that stops offering one is named on the tab and leaves the form on the next save. The tab is there while the Audience Calendars module is on."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "A membership in a group above the chosen one moves down to it. The join follows the same limit of groups as the dashboard; a person over it keeps their groups and receives the \"Review your audience groups\" e-mail, under Settings → Email texts, with a link to their dashboard. The certificate prints the chosen group with {{audience}} and its chain from the top level with {{audience_path}}, as they were when it was issued."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audience group the participant chose on the form, as it was named when the certificate was issued (forms with linked audiences only)."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The chosen group with the groups above it, from the top level down, separated by ›."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Some fields are filled in from your account; check them before submitting. The certificate is issued to your account."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php
+msgid "A person signed in to the site finds the form already filled in from their account: the name, the e-mail, the fields set to fill from the profile and, when the account holds one, the CPF/RF, which is shown masked and taken from the account on submission. Everything but the CPF/RF can be corrected before submitting. The certificate goes to the signed-in account whatever is typed on the form, so a form never reaches another person's account, and a page showing such a form is not stored by a page cache. On a form with audience groups, the group the person already belongs to is chosen; a person in two of the groups, or only in a group above them, chooses again."
+msgstr ""
+
+#: includes/frontend/class-ffc-form-audience.php
+msgid "This form is not available to your account."
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-form-members-guard.php
+msgid "Sign in to submit this form."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "This form is for registered members. Sign in to fill it in."
+msgstr ""
+
+#: includes/frontend/class-ffc-shortcodes.php
+msgid "Sign in"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+#: includes/settings/views/documentation/reference-security.php
+msgid "Audience members only"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Only signed-in members of the chosen audiences, or of a group below one, can submit"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Audiences admitted"
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "A member of a group below a chosen audience is admitted too. A visitor who is not signed in is asked to sign in first; anyone else not admitted is told the form is not available to their account, without naming the audience. With no audience chosen, nobody is admitted."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-summary-metabox.php
+msgid "Audience members"
+msgstr ""
+
+#: includes/settings/views/documentation/reference-security.php
+msgid "Only the members of the audiences chosen under Audiences admitted can submit, a member of a group below one of them included, and never the reverse. Membership lives on the account, so a visitor who is not signed in sees a Sign in button that returns to the form instead of the form, and a signed-in person who is not a member is told the form is not available to their account, without naming the audience. The submission is checked against the account's membership when it arrives: the account an invitation link is for, the signed-in one, the calling account through the REST API, or the person whose QR the event terminal read. With no audience chosen, or while the Audience Calendars module is off, nobody is admitted. The restriction is offered while that module is on."
+msgstr ""
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "Choose your group."
+msgstr ""
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "You are already in as many groups as you may join. Ask an administrator to move you."
+msgstr ""
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "This group cannot be chosen. Choose another one."
+msgstr ""
+
+#: templates/user-dashboard/profile-completion.php
+msgid "Choose the group you belong to. If you are in a group above it, you move to the one you choose."
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience on Completing the Profile"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Audience Not Joined on Completing the Profile (Limit Reached)"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "The same screen asks for a group when an audience offers one the person may join on their own and they belong to none at the lowest level they can reach: a group that allows self-join with no such group under it. A membership higher up does not count, and choosing a group below it moves the person there, within the self-join cap; one such group in any audience is enough, an audience visible to members only is offered to its members alone, and nothing is asked when no audience offers a group. On the site, the dashboard shows this screen in its place while anything is missing; viewing as a user is never stopped."
+msgstr ""
+
+#: includes/recruitment/class-ffc-recruitment-adjutancy-edit-page.php
+msgid "A candidate hired for this adjutancy joins these audiences. Leaving the position later keeps them there. With two or more, the person is asked by e-mail to review their groups."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-groups-review-mail.php
+msgid "You were hired, and you were added to every group linked to the position, so some of them may not be yours."
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Joined an Audience by a Hire"
+msgstr ""
+
+#: includes/settings/views/documentation/feature-recruitment.php
+msgid "An adjutancy can name the audiences its hires join, in the Audiences card of its edit screen, shown while the Audience Calendars module is on. Marking a candidate hired adds their account to each of them; a hire recorded before the candidate had an account joins once the account is linked. Nothing is removed when the position ends, and the limit on groups a person may join on their own does not apply. With two or more audiences the person is asked by e-mail to review their groups."
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Next booking"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Tomorrow"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Rooms and spaces"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Next free: %s"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "today, %s"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Nothing free in the next %d days"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "You can book for groups"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Nothing booked"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Your bookings show here once you book a time."
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Book a time"
+msgstr ""
+
+#: includes/shortcodes/class-ffc-agenda-app-screen.php
+msgid "Choose where to book. Each calendar shows its free days and times."
 msgstr ""

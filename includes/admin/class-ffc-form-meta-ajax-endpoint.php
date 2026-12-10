@@ -170,6 +170,10 @@ class FormMetaAjaxEndpoint {
 				'meta' => '_ffc_form_config',
 				'path' => array( 'restrictions', 'invite' ),
 			),
+			'restriction_audience'                => array(
+				'meta' => '_ffc_form_config',
+				'path' => array( 'restrictions', 'audience' ),
+			),
 
 			// Geofence — 3 master + 1 nested.
 			'geofence_datetime_enabled'           => array(

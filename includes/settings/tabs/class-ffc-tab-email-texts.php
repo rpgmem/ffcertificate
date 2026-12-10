@@ -263,6 +263,10 @@ class TabEmailTexts extends SettingsTab {
 				'label'  => __( 'Presence device replaced', 'ffcertificate' ),
 				'tokens' => array( 'user_name', 'activated_at', 'site_name' ),
 			),
+			'audience-groups-review'        => array(
+				'label'  => __( 'Review your audience groups', 'ffcertificate' ),
+				'tokens' => array( 'user_name', 'reason', 'site_name', 'dashboard_button' ),
+			),
 			'access-granted'                => array(
 				'label'  => __( 'Access granted to a user', 'ffcertificate' ),
 				'tokens' => array( 'user_name', 'context_label', 'site_name', 'dashboard_button' ),
@@ -369,7 +373,7 @@ class TabEmailTexts extends SettingsTab {
 				'reregistration-rejected',
 				'reregistration-returned',
 			),
-			__( 'Audience Calendars', 'ffcertificate' ) => array( 'audience-booking', 'audience-cancellation', 'audience-admin-cancellation', 'audience-change', 'audience-post-event-invite', 'presence-device-replaced' ),
+			__( 'Audience Calendars', 'ffcertificate' ) => array( 'audience-booking', 'audience-cancellation', 'audience-admin-cancellation', 'audience-change', 'audience-post-event-invite', 'presence-device-replaced', 'audience-groups-review' ),
 			__( 'Account access', 'ffcertificate' )     => array( 'access-granted' ),
 			__( 'Date Messages', 'ffcertificate' )      => array( 'date-message-birthday', 'date-message-announcement' ),
 		);
