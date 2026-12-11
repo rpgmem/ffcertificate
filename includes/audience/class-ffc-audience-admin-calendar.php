@@ -1472,9 +1472,10 @@ class AudienceAdminCalendar {
 	 * @return void
 	 */
 	private function render_calendar_names( ?string $stored ): void {
-		$ffc_names_base    = 'schedule_names';
-		$ffc_names         = \FreeFormCertificate\Scheduling\CalendarAppearance::clean_override( $stored ?? '' );
-		$ffc_names_booking = false;
+		$ffc_names_base     = 'schedule_names';
+		$ffc_names          = \FreeFormCertificate\Scheduling\CalendarAppearance::clean_override( $stored ?? '' );
+		$ffc_names_booking  = false;
+		$ffc_names_audience = true;
 		include FFC_PLUGIN_DIR . 'templates/admin/scheduling/calendar-names.php';
 	}
 }

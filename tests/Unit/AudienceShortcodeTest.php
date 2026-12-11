@@ -476,6 +476,9 @@ class AudienceShortcodeTest extends TestCase {
 		// (it has no visible <label>), so screen-reader users know its purpose.
 		$this->assertStringContainsString('ffc-environment-select', $result);
 		$this->assertStringContainsString('aria-label="Filter by', $result);
+		// No environment, so no day can span several (#3229).
+		$this->assertStringNotContainsString('ffc-mixed', $result);
+		$this->assertStringContainsString('ffc-legend-dot ffc-booked', $result);
 		// A visitor who is not logged in gets no member counts (#2008).
 		$this->assertSame( array(), $this->readsOf( self::MEMBERS, 'SELECT audience_id, user_id' ), 'no member query runs' );
 	}
@@ -643,6 +646,9 @@ class AudienceShortcodeTest extends TestCase {
 		$this->assertSame('#3788d8', $config['schedules'][0]['environments'][0]['color'], 'A missing colour falls back to the default.');
 		$this->assertSame(array('Lab'), array_column($config['schedules'][1]['environments'], 'name'), 'Only the active environments are listed.');
 		$this->assertSame('#ff0000', $config['schedules'][1]['environments'][0]['color']);
+		// Two environments on the page: a day can span both, so the legend
+		// names the "Several environments" colour (#3229).
+		$this->assertStringContainsString('<span class="ffc-legend-dot ffc-mixed"></span> Several environments', $result);
 		$this->assertSame('Class A', $config['audiences'][0]['children'][0]['name']);
 		$this->assertNull($config['audiences'][0]['parent_id']);
 		$this->assertSame(2, $config['audiences'][0]['members'], 'A person in both audiences is counted once.');

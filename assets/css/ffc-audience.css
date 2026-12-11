@@ -414,6 +414,19 @@
     color: var(--ffc-text-on-cal-booked);
 }
 
+/* A day whose bookings all use one environment takes that environment's
+   colour, with the black or white text the script picks for it, as a row
+   badge does (#3229); a day across several takes its own state colour. */
+.ffc-shortcode .ffc-badge-bookings.ffc-badge-environment {
+    background: var(--ffc-badge-row-bg);
+    color: var(--ffc-badge-row-text);
+}
+
+.ffc-shortcode .ffc-badge-bookings.ffc-badge-mixed {
+    background: var(--ffc-cal-mixed);
+    color: var(--ffc-text-on-cal-mixed);
+}
+
 .ffc-shortcode .ffc-badge-holiday {
     background: var(--ffc-holiday);
     color: var(--ffc-text-on-holiday);
@@ -467,6 +480,10 @@
 
 .ffc-shortcode .ffc-legend-dot.ffc-booked {
     background: var(--ffc-cal-booked);
+}
+
+.ffc-shortcode .ffc-legend-dot.ffc-mixed {
+    background: var(--ffc-cal-mixed);
 }
 
 .ffc-shortcode .ffc-legend-dot.ffc-holiday {
@@ -1446,10 +1463,21 @@
     color: var(--ffc-success);
 }
 
+.ffc-shortcode .ffc-event-list-booking {
+    border-left: 5px solid var(--ffc-color, var(--ffc-cal-booked));
+}
+
 .ffc-shortcode .ffc-event-list-env {
+    display: flex;
+    align-items: center;
+    gap: var(--ffc-spacing-2xs);
     font-size: var(--ffc-font-size-xs);
-    color: var(--ffc-gray-600);
-    font-weight: 500;
+    color: var(--ffc-gray-700);
+    font-weight: 600;
+}
+
+.ffc-shortcode .ffc-event-list-env .ffc-color-dot {
+    flex-shrink: 0;
 }
 
 .ffc-shortcode .ffc-event-list-desc {
@@ -1509,6 +1537,8 @@
     /* Status badges: the text still says the state; the border
        gives them their badge shape back. */
     .ffc-shortcode .ffc-badge-bookings,
+    .ffc-shortcode .ffc-badge-bookings.ffc-badge-environment,
+    .ffc-shortcode .ffc-badge-bookings.ffc-badge-mixed,
     .ffc-shortcode .ffc-badge-closed,
     .ffc-shortcode .ffc-badge-holiday,
     .ffc-shortcode .ffc-badge-holiday.ffc-badge-optional-holiday {

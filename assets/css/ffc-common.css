@@ -212,6 +212,11 @@
     --ffc-cal-closed: var(--ffc-bg-alt);
     --ffc-text-on-cal-closed: var(--ffc-text-secondary);
     --ffc-cal-closed-dot: var(--ffc-gray-400);
+    /* A day of an audience calendar whose bookings span several
+       environments (#3229): a neutral of its own, so the per-environment
+       colours keep their meaning. Literal per theme, as the holidays are. */
+    --ffc-cal-mixed: #646970;             /* 5,53:1 with white. */
+    --ffc-text-on-cal-mixed: #ffffff;
 
     /* Semantic Tokens - Inverse surface (M3's inverseSurface/inverseOnSurface)
        The toast bubble is inverted chrome on purpose: dark on a light page.
@@ -284,6 +289,8 @@
     --ffc-text-on-holiday: #2e2200;       /* 8,67:1. */
     --ffc-optional-holiday: #9fb4cf;
     --ffc-text-on-optional-holiday: #1b2129; /* 7,64:1. */
+    --ffc-cal-mixed: #a7aaad;
+    --ffc-text-on-cal-mixed: #1b2129;     /* 6,94:1. */
     --ffc-warning-light: #332b10;
     --ffc-danger: #e88080;          /* 4,78:1 on the card — was #e57373, 4,29:1 (#1126 B). */
     --ffc-danger-hover: #ee9595;
@@ -398,6 +405,8 @@
     --ffc-text-on-holiday: #ffffff;
     --ffc-optional-holiday: #34495e;
     --ffc-text-on-optional-holiday: #ffffff;
+    --ffc-cal-mixed: #3c434a;
+    --ffc-text-on-cal-mixed: #ffffff;     /* 10,03:1. */
 
     --ffc-gray-50: #ffffff;
     --ffc-gray-100: #f6f7f7;
@@ -475,6 +484,8 @@
     --ffc-text-on-holiday: #000000;
     --ffc-optional-holiday: #b8c9de;
     --ffc-text-on-optional-holiday: #000000;
+    --ffc-cal-mixed: #c3c4c7;
+    --ffc-text-on-cal-mixed: #000000;     /* 12,04:1. */
 
     --ffc-gray-50: #000000;
     --ffc-gray-100: #121212;

@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **An audience calendar shows each environment's colour** (#3229). The events list draws it as a 5px border and a dot before the name; a day's counter takes it when every booking uses one environment, and a new "Several environments" colour, set in Calendar Colors and Labels, when they span more.
+
 ## [7.4.0] (2026-12-10) — `7ac679a9`
 
 ### Added

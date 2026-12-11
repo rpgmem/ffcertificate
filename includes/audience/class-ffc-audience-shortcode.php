@@ -346,13 +346,19 @@ class AudienceShortcode {
 			<div class="ffc-calendar-legend">
 				<?php
 				$ffc_names_override = self::names_override( $schedules );
-				foreach ( array(
+				$ffc_legend_states  = array(
 					'available' => 'ffc-available',
 					'booked'    => 'ffc-booked',
+					'mixed'     => 'ffc-mixed',
 					'holiday'   => 'ffc-holiday',
 					'optional'  => 'ffc-optional-holiday',
 					'closed'    => 'ffc-closed',
-				) as $ffc_state => $ffc_dot ) :
+				);
+				// A day can only span several environments where the calendar has several (#3229).
+				if ( self::environment_count( $config ) < 2 ) {
+					unset( $ffc_legend_states['mixed'] );
+				}
+				foreach ( $ffc_legend_states as $ffc_state => $ffc_dot ) :
 					?>
 					<span class="ffc-legend-item"><span class="ffc-legend-dot <?php echo esc_attr( $ffc_dot ); ?>"></span> <?php echo esc_html( \FreeFormCertificate\Scheduling\CalendarAppearance::legend( $ffc_state, $ffc_names_override ) ); ?></span>
 				<?php endforeach; ?>
@@ -829,6 +835,21 @@ class AudienceShortcode {
 		}
 
 		return array_values( $schedules );
+	}
+
+	/**
+	 * How many environments the calendars on the page offer, read from the
+	 * configuration the script receives (#3229).
+	 *
+	 * @param array<string, mixed> $config JS configuration.
+	 * @return int
+	 */
+	private static function environment_count( array $config ): int {
+		$count = 0;
+		foreach ( (array) ( $config['schedules'] ?? array() ) as $schedule ) {
+			$count += is_array( $schedule ) ? count( (array) ( $schedule['environments'] ?? array() ) ) : 0;
+		}
+		return $count;
 	}
 
 	/**

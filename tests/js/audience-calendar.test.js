@@ -555,6 +555,58 @@ describe('ffc-audience-calendar — renderCalendar grid', () => {
 	});
 });
 
+// The day's bookings counter takes the colour of the environment its
+// bookings use, or the "Several environments" colour (#3229).
+describe('ffc-audience-calendar — day counter colour (#3229)', () => {
+	const booking = (env, status = 'active') => ({ booking_date: '2026-06-15', status, start_time: '09:00:00', end_time: '10:00:00', environment_id: env, is_all_day: 0, description: '', audiences: [] });
+
+	async function badgeFor(bookings, environments) {
+		api.state.config = { schedules: [{ environments }] };
+		api.state.currentDate = new Date(2026, 5, 1);
+		window.FFC.rest.mockResolvedValue({ bookings, holidays: [], closed_weekdays: [] });
+		api.renderCalendar();
+		await flush();
+		return window.$('.ffc-day[data-date="2026-06-15"] .ffc-badge-bookings');
+	}
+
+	it('takes the one environment\'s colour with white text on a dark colour', async () => {
+		const badge = await badgeFor([booking(10), booking(10), booking(11, 'cancelled')], [{ id: 10, color: '#1e3a8a' }, { id: 11, color: '#ff0000' }]);
+		expect(badge.hasClass('ffc-badge-environment')).toBe(true);
+		expect(badge.hasClass('ffc-badge-mixed')).toBe(false);
+		expect(badge.attr('style')).toBe('--ffc-badge-row-bg:#1e3a8a;--ffc-badge-row-text:#ffffff;');
+	});
+
+	it('keeps dark text on a light environment colour', async () => {
+		const badge = await badgeFor([booking(10)], [{ id: 10, color: '#ffeb3b' }]);
+		expect(badge.attr('style')).toBe('--ffc-badge-row-bg:#ffeb3b;--ffc-badge-row-text:#000000;');
+	});
+
+	it('reads a three-digit colour', async () => {
+		const badge = await badgeFor([booking(10)], [{ id: 10, color: '#fff' }]);
+		expect(badge.attr('style')).toBe('--ffc-badge-row-bg:#fff;--ffc-badge-row-text:#000000;');
+	});
+
+	it('takes the "Several environments" class when the day spans two environments', async () => {
+		const badge = await badgeFor([booking(10), booking(11)], [{ id: 10, color: '#1e3a8a' }, { id: 11, color: '#ff0000' }]);
+		expect(badge.hasClass('ffc-badge-mixed')).toBe(true);
+		expect(badge.hasClass('ffc-badge-environment')).toBe(false);
+		expect(badge.attr('style')).toBeUndefined();
+		expect(badge.text()).toBe('2 bookings');
+	});
+
+	it('drops a colour that is not hex and keeps the Booked look', async () => {
+		const badge = await badgeFor([booking(10)], [{ id: 10, color: 'red;background:url(x)' }]);
+		expect(badge.length).toBe(1);
+		expect(badge.hasClass('ffc-badge-environment')).toBe(false);
+		expect(badge.attr('style')).toBeUndefined();
+	});
+
+	it('shows no counter on a day without an active booking', async () => {
+		const badge = await badgeFor([booking(10, 'cancelled')], [{ id: 10, color: '#1e3a8a' }]);
+		expect(badge.length).toBe(0);
+	});
+});
+
 describe('ffc-audience-calendar — renderEventList', () => {
 	async function renderWith(payload) {
 		api.state.config = {
@@ -639,6 +691,41 @@ describe('ffc-audience-calendar — renderEventList', () => {
 	it('shows the no-events message for an empty month', async () => {
 		await renderWith({ bookings: [], holidays: [], closed_weekdays: [] });
 		expect(window.$('#ffc-event-list-content .ffc-no-events').text()).toBe('No events this month.');
+	});
+
+	it('draws a booking in its environment\'s colour: the border property and a dot (#3229)', async () => {
+		await renderWith({
+			bookings: [
+				{ booking_date: '2026-06-10', status: 'active', is_all_day: 0, start_time: '09:00:00', end_time: '10:00:00', environment_id: 10, environment_name: 'Env A', description: '', audiences: [] },
+			],
+			holidays: [],
+			closed_weekdays: [],
+		});
+		const $item = window.$('#ffc-event-list-content .ffc-event-list-booking');
+		expect($item.length).toBe(1);
+		expect($item.attr('style')).toBe('--ffc-color: #abc;');
+		const $dot = $item.find('.ffc-event-list-env .ffc-color-dot');
+		expect($dot.length).toBe(1);
+		expect($dot.attr('style')).toBe('--ffc-color: #abc;');
+		expect($item.find('.ffc-event-list-env').text()).toBe('Env A');
+	});
+
+	it('drops an environment colour that is not hex from the item and its dot (#3229)', async () => {
+		api.state.config = { schedules: [{ environments: [{ id: 10, name: 'Env A', color: 'red;}' }] }] };
+		api.state.currentDate = new Date(2026, 5, 1);
+		window.FFC.rest.mockResolvedValue({
+			bookings: [
+				{ booking_date: '2026-06-10', status: 'active', is_all_day: 0, start_time: '09:00:00', end_time: '10:00:00', environment_id: 10, environment_name: 'Env A', description: '', audiences: [] },
+			],
+			holidays: [],
+			closed_weekdays: [],
+		});
+		api.renderCalendar();
+		await flush();
+		const $item = window.$('#ffc-event-list-content .ffc-event-list-booking');
+		expect($item.length).toBe(1);
+		expect($item.attr('style')).toBeUndefined();
+		expect($item.find('.ffc-color-dot').attr('style')).toBeUndefined();
 	});
 
 	it('renders timed + all-day bookings with date group headers', async () => {
