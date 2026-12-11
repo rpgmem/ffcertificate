@@ -645,6 +645,11 @@
     color: var(--ffc-text-on-cal-booked);
 }
 
+.ffc-calendar-state-preview.ffc-calendar-state-preview-mixed {
+    background: var(--ffc-cal-mixed);
+    color: var(--ffc-text-on-cal-mixed);
+}
+
 .ffc-calendar-state-preview.ffc-calendar-state-preview-holiday {
     background: var(--ffc-holiday);
     color: var(--ffc-text-on-holiday);
@@ -668,6 +673,7 @@
 @media (forced-colors: active) {
     /* Read, not clicked: the border keeps the label shape. */
     .ffc-calendar-state-preview.ffc-calendar-state-preview-booked,
+    .ffc-calendar-state-preview.ffc-calendar-state-preview-mixed,
     .ffc-calendar-state-preview.ffc-calendar-state-preview-holiday,
     .ffc-calendar-state-preview.ffc-calendar-state-preview-optional,
     .ffc-calendar-state-preview.ffc-calendar-state-preview-closed {
