@@ -331,9 +331,12 @@ class Loader {
 				static function ( $found, $cpf_hash, $rf_hash, $email ) {
 					return $found > 0
 						? $found
+						// An empty hash is "not supplied", never a value to
+						// match: `cpf_hash = ''` would find a row that stored
+						// an empty string (#3243).
 						: \FreeFormCertificate\UserDashboard\UserCreator::resolve_existing_user(
-							(string) $cpf_hash,
-							(string) $rf_hash,
+							'' === (string) $cpf_hash ? null : (string) $cpf_hash,
+							'' === (string) $rf_hash ? null : (string) $rf_hash,
 							(string) $email
 						);
 				},
@@ -356,6 +359,13 @@ class Loader {
 				4
 			);
 		}
+
+		// The contract with other plugins (#3243): which account an
+		// identifier belongs to, and the activity-log entries they write
+		// under this plugin's audit. Registered after the resolver above,
+		// which the lookup asks.
+		\FreeFormCertificate\Core\IdentityContract::init();
+		\FreeFormCertificate\Core\ExternalActivity::init();
 
 		// Shared classes (needed in both admin and frontend contexts).
 		$this->submission_handler = new SubmissionHandler();

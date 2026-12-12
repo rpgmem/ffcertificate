@@ -39287,3 +39287,27 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "With Site PWA active, the terminal also answers beside the app's own install page: /app/terminal/install/ and /app/terminal/ lead to the terminal's addresses, and Scheduling → Terminals shows that shorter address. The terminal itself stays at /terminal/, so a paired tablet needs nothing new."
 msgstr ""
+
+#: includes/core/class-ffc-activity-log-items.php
+msgid "Entries from other plugins (records of personal data they keep under this audit)"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The version of the contract with other plugins — args ( 0 ), returns this plugin's version, 1 today. A plugin that needs the identity lookup or the activity-log entries below asks it first, so it never calls a filter nobody answers."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Which existing account a CPF, an RF or an e-mail belongs to, for another plugin — args ( 0, kind, value ), kind being cpf, rf or email and value the plain value, returns a user id or 0. The hash is made inside this plugin and never handed back, and it resolves by the same rule as the filter above; an invalid value answers 0, like no match. It never creates an account."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "How long the activity log keeps another plugin's entries, in days — args ( 0 ), returns the retention set on Settings → Advanced, or 0 while the log or the \"Entries from other plugins\" item is off. The log's record limit can end an entry sooner on a busy site, so a plugin should keep its own records no longer than this."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Names another plugin's actions in the activity log — args ( array of stored action => label ); a stored action is external_<source>_<action>. An action with no name shows its code in words."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Writes an entry from another plugin into the activity log, on the \"Entries from other plugins\" audit item — args ( source, action, context, user_id ). Source and action are lowercase slugs of up to 40 characters, and anything else writes nothing; context goes through the same encryption as this plugin's entries; user_id defaults to the signed-in user."
+msgstr ""

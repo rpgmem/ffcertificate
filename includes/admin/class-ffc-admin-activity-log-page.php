@@ -423,7 +423,12 @@ class AdminActivityLogPage {
 		// filter injects. It renders untranslated English, so a *current*
 		// action reaching it is a bug — `ActivityLogActionLabelsTest` fails CI
 		// when one does (#1024).
-		return isset( $labels[ $action ] ) ? $labels[ $action ] : ucwords( str_replace( '_', ' ', $action ) );
+		if ( isset( $labels[ $action ] ) ) {
+			return $labels[ $action ];
+		}
+
+		// Another plugin's entry names itself (#3243).
+		return \FreeFormCertificate\Core\ExternalActivity::label( $action ) ?? ucwords( str_replace( '_', ' ', $action ) );
 	}
 
 	/**
