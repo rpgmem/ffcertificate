@@ -19,6 +19,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - ⚠ **An on-site sign-up issues the certificate only once the booking's attendance rule is met** (#3231). On an event over several days with a minimum share, a sign-up on a day that did not meet it issued the certificate at once; it now records the presence and the post-event form follows.
 
+### Security
+
+- **An on-site sign-up is read inside the check-in window's location areas** (#3233). As the projected QR check-in is, GPS only and every failure blocking, so a photo of the terminal's code sent away no longer signs anyone up; a window with no areas keeps the form's own rule.
+
 ## [7.4.0] (2026-12-10) — `7ac679a9`
 
 ### Added

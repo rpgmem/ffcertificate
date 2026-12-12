@@ -39279,3 +39279,7 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "An on-site sign-up issues the linked form's certificate only when the day it records meets the event's attendance rule. On an event over several days with a minimum share, a sign-up on a day that does not yet meet it records the presence and enrols the person, issues no certificate, and the post-event form follows once the rule is met."
 msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "When the day's check-in window names location areas, an on-site sign-up is read inside them, as the projected QR check-in is: the phone must share its location from within one of those areas, and a refused, missing or imprecise reading blocks the sign-up. The areas replace the linked form's own location rule for that sign-up, and the form's hours still apply. A window with no areas leaves the form's own rule in place."
+msgstr ""

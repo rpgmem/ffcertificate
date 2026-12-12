@@ -1211,6 +1211,9 @@ class AudienceTerminalPairingTest extends TestCase {
 			public function terminal_join_completes_attendance( int $target_id, int $user_id, int $now ): bool {
 				return true;
 			}
+			public function terminal_join_areas( int $target_id, int $now ): array {
+				return array();
+			}
 			public function terminal_checkouts( int $target_id, array $window ): array {
 				return array( 'required' => false, 'pending' => array(), 'done' => array() );
 			}
@@ -1660,6 +1663,9 @@ class AudienceTerminalPairingTest extends TestCase {
 			}
 			public function terminal_join_completes_attendance( int $target_id, int $user_id, int $now ): bool {
 				return true;
+			}
+			public function terminal_join_areas( int $target_id, int $now ): array {
+				return array();
 			}
 			public function terminal_checkouts( int $target_id, array $window ): array {
 				$this->asked[] = array( $target_id, $window );

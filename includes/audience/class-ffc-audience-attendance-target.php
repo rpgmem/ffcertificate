@@ -188,6 +188,19 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 	}
 
 	/**
+	 * The areas of the check-in window covering the moment (#3233): what
+	 * the projected QR check-in asks of the participant's location.
+	 *
+	 * @param int $target_id Booking id.
+	 * @param int $now       Unix time.
+	 * @return list<string>
+	 */
+	public function terminal_join_areas( int $target_id, int $now ): array {
+		$window = AudienceCheckinWindowReader::covering( $target_id, (string) wp_date( 'Y-m-d', $now ), $now );
+		return null === $window ? array() : $window['geofence_locations'];
+	}
+
+	/**
 	 * Who owes a check-out on one day of the booking, and who checked out
 	 * (#2974). Readings that never needed one, from a day the booking did
 	 * not yet require it, are in neither list.

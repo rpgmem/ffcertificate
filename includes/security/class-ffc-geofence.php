@@ -225,10 +225,11 @@ class Geofence {
 	 *
 	 * @param int                  $form_id   Form ID.
 	 * @param array<string, mixed> $gps_input What the browser sent, from {@see GpsReading::from_request()}.
+	 * @param array<int, string>   $place     Saved locations the submission must be read inside, taking the place of the form's own location rule ({@see self::with_place()}); none for the form's rule.
 	 * @return array{allowed: bool, reason: string, message: string}
 	 */
-	public static function check_submission( int $form_id, array $gps_input ): array {
-		$config = self::get_form_config( $form_id );
+	public static function check_submission( int $form_id, array $gps_input, array $place = array() ): array {
+		$config = self::with_place( self::get_form_config( $form_id ), $place );
 		if ( empty( $config ) ) {
 			return array(
 				'allowed' => true,
@@ -274,7 +275,7 @@ class Geofence {
 					'reading' => $gps_input['reading'] ?? null,
 					'status'  => (string) ( $gps_input['status'] ?? '' ),
 				),
-				self::gps_fallback_cases(),
+				$config['geo_gps_strict'] ? array() : self::gps_fallback_cases(),
 				\FreeFormCertificate\Core\GeolocationSettingsReader::gps_cache_ttl(),
 				\FreeFormCertificate\Core\GeolocationSettingsReader::gps_accuracy_tolerance()
 			)
@@ -719,6 +720,38 @@ class Geofence {
 	}
 
 	/**
+	 * A form's geofence config with an event's place in it (#3233).
+	 *
+	 * An on-site sign-up for a booking whose check-in window names areas is
+	 * read against those areas, as the projected QR check-in is: GPS only,
+	 * every failure blocking. They take the place of the form's own
+	 * location rule; its hours stay. No locations leaves the config as it
+	 * was, a form with no config included.
+	 *
+	 * @param array<string, mixed>|null $config       The form's config, from {@see self::get_form_config()}.
+	 * @param array<int, string>        $location_ids Saved geofence locations.
+	 * @return array<string, mixed>|null
+	 */
+	public static function with_place( ?array $config, array $location_ids ): ?array {
+		if ( array() === $location_ids ) {
+			return $config;
+		}
+		return self::normalize_config(
+			array_merge(
+				$config ?? array(),
+				array(
+					'geo_enabled'           => true,
+					'geo_gps_enabled'       => true,
+					'geo_ip_enabled'        => false,
+					'geo_gps_strict'        => true,
+					'geo_area_source'       => 'locations',
+					'geo_area_location_ids' => array_values( $location_ids ),
+				)
+			)
+		);
+	}
+
+	/**
 	 * Get form geofence configuration
 	 *
 	 * @param int $form_id Form ID.
@@ -794,6 +827,7 @@ class Geofence {
 		$config['geo_gps_enabled']         = ! empty( $config['geo_gps_enabled'] );
 		$config['geo_ip_enabled']          = ! empty( $config['geo_ip_enabled'] );
 		$config['geo_ip_areas_permissive'] = ! empty( $config['geo_ip_areas_permissive'] );
+		$config['geo_gps_strict']          = ! empty( $config['geo_gps_strict'] );
 
 		return $config;
 	}
@@ -931,7 +965,9 @@ class Geofence {
 		// Get global geolocation settings.
 		$gps_cache_ttl = \FreeFormCertificate\Core\GeolocationSettingsReader::gps_cache_ttl();
 
-		$cases        = self::gps_fallback_cases();
+		// A place an event names blocks every failure (#3233), as its
+		// projected QR check-in does.
+		$cases        = $config['geo_gps_strict'] ? array() : self::gps_fallback_cases();
 		$gps_fallback = array(
 			'permissionDenied'    => 'allow' === ( $cases['permission_denied'] ?? 'block' ),
 			'noApi'               => 'allow' === ( $cases['no_api'] ?? 'block' ),

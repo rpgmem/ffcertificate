@@ -307,4 +307,43 @@ class AttendanceTest extends TestCase {
 		Functions\when( 'wp_cache_set' )->justReturn( true );
 		$this->assertFalse( $target->terminal_join_completes_attendance( 5, 42, self::NOW ) );
 	}
+
+	/**
+	 * The place an on-site sign-up is read inside (#3233): the areas of the
+	 * check-in window open at that moment, none without a window or areas.
+	 */
+	public function test_a_sign_up_is_placed_in_the_open_windows_areas(): void {
+		global $wpdb;
+		$wpdb         = Mockery::mock( 'wpdb' );
+		$wpdb->prefix = 'wp_';
+		$wpdb->shouldReceive( 'prepare' )->andReturn( 'SQL' );
+		$rows = array();
+		$wpdb->shouldReceive( 'get_results' )->andReturnUsing(
+			static function () use ( &$rows ) {
+				return $rows;
+			}
+		);
+		Functions\when( 'wp_date' )->justReturn( '2027-01-14' );
+		$window = array(
+			'id'                 => 1,
+			'booking_id'         => 5,
+			'window_date'        => '2027-01-14',
+			'opened_at'          => self::NOW - 60,
+			'closes_at'          => self::NOW + 600,
+			'closed_at'          => null,
+			'geofence_locations' => 'hall,annex',
+		);
+		$target = new AudienceAttendanceTarget();
+
+		$this->assertSame( array(), $target->terminal_join_areas( 5, self::NOW ), 'no window' );
+
+		$rows = array( $window );
+		$this->assertSame( array( 'hall', 'annex' ), $target->terminal_join_areas( 5, self::NOW ) );
+
+		$rows = array( array( 'geofence_locations' => '' ) + $window );
+		$this->assertSame( array(), $target->terminal_join_areas( 5, self::NOW ), 'a window with no areas' );
+
+		$rows = array( array( 'closed_at' => self::NOW - 1 ) + $window );
+		$this->assertSame( array(), $target->terminal_join_areas( 5, self::NOW ), 'a closed window' );
+	}
 }

@@ -47,9 +47,13 @@ class GeofenceGuard {
 		// The server decides the date window, the GPS reading the browser
 		// sent and the IP, combined by the form's "GPS or IP" setting
 		// (#2040). The browser's own check only decides what it shows.
+		// A sign-up from a terminal's code is read inside the event's place
+		// when its check-in window names one (#3233), as the projected QR
+		// check-in is: a photo of the code sent elsewhere is not enough.
 		$geofence_check = \FreeFormCertificate\Security\Geofence::check_submission(
 			$ctx->form_id,
-			\FreeFormCertificate\Security\GpsReading::from_request()
+			\FreeFormCertificate\Security\GpsReading::from_request(),
+			self::join_place( $ctx )
 		);
 
 		if ( ! $geofence_check['allowed'] ) {
@@ -61,5 +65,21 @@ class GeofenceGuard {
 				)
 			);
 		}
+	}
+
+	/**
+	 * The saved locations the sign-up's target asks for, or none.
+	 *
+	 * @param SubmissionContext $ctx Submission context.
+	 * @return list<string>
+	 */
+	private static function join_place( SubmissionContext $ctx ): array {
+		if ( null === $ctx->join_target ) {
+			return array();
+		}
+		$found = \FreeFormCertificate\Core\AttendanceTargetRegistry::terminal(
+			\FreeFormCertificate\Core\TerminalTargetKey::of( $ctx->join_target['target_type'], $ctx->join_target['target_id'] )
+		);
+		return null === $found ? array() : $found['target']->terminal_join_areas( $found['id'], time() );
 	}
 }
