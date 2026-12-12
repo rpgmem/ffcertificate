@@ -149,15 +149,18 @@ interface TerminalTargetInterface extends AttendanceTargetInterface {
 	 * The saved geolocation areas an on-site sign-up must be read inside
 	 * (#3233), or none when the target asks for no place.
 	 *
-	 * A booking names the areas of the check-in window covering the moment,
-	 * as the projected QR check-in does. A target whose form carries its own
-	 * location rule answers none: that rule already applies.
+	 * A booking names, first found: the location the terminal that showed
+	 * the code is paired to, the areas of the check-in window covering the
+	 * moment, as the projected QR check-in does, then the location of the
+	 * booking's environment. A target whose form carries its own location
+	 * rule answers none: that rule already applies.
 	 *
-	 * @param int $target_id Id within the type.
-	 * @param int $now       Unix time.
+	 * @param int $target_id   Id within the type.
+	 * @param int $terminal_id The terminal that showed the code.
+	 * @param int $now         Unix time.
 	 * @return list<string> Geofence location ids.
 	 */
-	public function terminal_join_areas( int $target_id, int $now ): array;
+	public function terminal_join_areas( int $target_id, int $terminal_id, int $now ): array;
 
 	/**
 	 * Who still owes a check-out in one of the target's windows, and who

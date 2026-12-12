@@ -423,7 +423,7 @@ class SubmissionPersisterTest extends TestCase {
 				$this->asked[] = array( $target_id, $user_id );
 				return $this->completes;
 			}
-			public function terminal_join_areas( int $target_id, int $now ): array {
+			public function terminal_join_areas( int $target_id, int $terminal_id, int $now ): array {
 				return array();
 			}
 			public function terminal_checkouts( int $target_id, array $window ): array {

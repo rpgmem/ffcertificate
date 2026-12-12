@@ -21,7 +21,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
-- **An on-site sign-up is read inside the check-in window's location areas** (#3233). As the projected QR check-in is, GPS only and every failure blocking, so a photo of the terminal's code sent away no longer signs anyone up; a window with no areas keeps the form's own rule.
+- **An on-site sign-up is read inside the event's place** (#3233). The terminal's paired location, else the check-in window's areas, else the environment's location, GPS only with every failure blocking, so a photo of the terminal's code sent away no longer signs anyone up.
 
 ## [7.4.0] (2026-12-10) — `7ac679a9`
 

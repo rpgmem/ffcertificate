@@ -188,16 +188,32 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 	}
 
 	/**
-	 * The areas of the check-in window covering the moment (#3233): what
-	 * the projected QR check-in asks of the participant's location.
+	 * Where an on-site sign-up must be read (#3233), the first found: the
+	 * location the terminal that showed the code is paired to, since the
+	 * code was on that screen; the areas of the check-in window covering
+	 * the moment, which the projected QR check-in asks for; the location of
+	 * the booking's environment. None leaves the form's own rule.
 	 *
-	 * @param int $target_id Booking id.
-	 * @param int $now       Unix time.
+	 * @param int $target_id   Booking id.
+	 * @param int $terminal_id The terminal that showed the code.
+	 * @param int $now         Unix time.
 	 * @return list<string>
 	 */
-	public function terminal_join_areas( int $target_id, int $now ): array {
+	public function terminal_join_areas( int $target_id, int $terminal_id, int $now ): array {
+		$terminal = $terminal_id > 0 ? AudienceTerminalReader::terminal( $terminal_id ) : null;
+		if ( null !== $terminal && '' !== $terminal['location_id'] ) {
+			return array( $terminal['location_id'] );
+		}
+
 		$window = AudienceCheckinWindowReader::covering( $target_id, (string) wp_date( 'Y-m-d', $now ), $now );
-		return null === $window ? array() : $window['geofence_locations'];
+		if ( null !== $window && array() !== $window['geofence_locations'] ) {
+			return $window['geofence_locations'];
+		}
+
+		$booking     = AudienceBookingReader::get_by_id( $target_id );
+		$environment = null === $booking ? null : AudienceEnvironmentRepository::get_by_id( (int) ( $booking->environment_id ?? 0 ) );
+		$location    = null === $environment ? '' : (string) ( $environment->location_id ?? '' );
+		return '' === $location ? array() : array( $location );
 	}
 
 	/**

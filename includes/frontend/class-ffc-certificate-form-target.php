@@ -510,12 +510,13 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	/**
 	 * None (#3233): the form's own location rule applies to its sign-up.
 	 *
-	 * @param int $target_id Form id.
-	 * @param int $now       Unix time.
+	 * @param int $target_id   Form id.
+	 * @param int $terminal_id The terminal that showed the code.
+	 * @param int $now         Unix time.
 	 * @return list<string>
 	 */
-	public function terminal_join_areas( int $target_id, int $now ): array {
-		unset( $target_id, $now );
+	public function terminal_join_areas( int $target_id, int $terminal_id, int $now ): array {
+		unset( $target_id, $terminal_id, $now );
 		return array();
 	}
 
@@ -649,7 +650,7 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 			return array();
 		}
 		$found = AttendanceTargetRegistry::terminal( TerminalTargetKey::of( $read['target_type'], $read['target_id'] ) );
-		return null === $found ? array() : $found['target']->terminal_join_areas( $found['id'], $now );
+		return null === $found ? array() : $found['target']->terminal_join_areas( $found['id'], $read['terminal_id'], $now );
 	}
 
 	/**

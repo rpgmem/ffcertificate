@@ -722,9 +722,9 @@ class Geofence {
 	/**
 	 * A form's geofence config with an event's place in it (#3233).
 	 *
-	 * An on-site sign-up for a booking whose check-in window names areas is
-	 * read against those areas, as the projected QR check-in is: GPS only,
-	 * every failure blocking. They take the place of the form's own
+	 * An on-site sign-up for a booking that names a place (the terminal's,
+	 * the check-in window's or the environment's) is read against it, as
+	 * the projected QR check-in is: GPS only, every failure blocking. They take the place of the form's own
 	 * location rule; its hours stay. No locations leaves the config as it
 	 * was, a form with no config included.
 	 *

@@ -39281,5 +39281,5 @@ msgid "An on-site sign-up issues the linked form's certificate only when the day
 msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "When the day's check-in window names location areas, an on-site sign-up is read inside them, as the projected QR check-in is: the phone must share its location from within one of those areas, and a refused, missing or imprecise reading blocks the sign-up. The areas replace the linked form's own location rule for that sign-up, and the form's hours still apply. A window with no areas leaves the form's own rule in place."
+msgid "An on-site sign-up is read inside the event's place, the first found: the location the terminal that showed the code is paired to, the location areas of the day's check-in window, then the location linked to the booking's environment. The phone must share its location from within it, as at the projected QR check-in, and a refused, missing or imprecise reading blocks the sign-up. That place replaces the linked form's own location rule for the sign-up, and the form's hours still apply; with none of the three, the form's own rule stays."
 msgstr ""

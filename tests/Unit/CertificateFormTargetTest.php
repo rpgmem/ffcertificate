@@ -444,7 +444,7 @@ class CertificateFormTargetTest extends TestCase {
 	public function test_a_sign_up_pass_names_the_place_its_target_asks_for(): void {
 		$target = \Mockery::mock( \FreeFormCertificate\Core\TerminalTargetInterface::class );
 		$target->shouldReceive( 'type' )->andReturn( 'audience_booking' );
-		$target->shouldReceive( 'terminal_join_areas' )->with( 77, self::NOW )->andReturn( array( 'hall' ) );
+		$target->shouldReceive( 'terminal_join_areas' )->with( 77, 3, self::NOW )->andReturn( array( 'hall' ) );
 		\FreeFormCertificate\Core\AttendanceTargetRegistry::register( 'audience_booking', static fn() => $target );
 		$pass = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'audience_booking', 77, self::FORM, self::NOW );
 

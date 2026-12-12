@@ -309,18 +309,34 @@ class AttendanceTest extends TestCase {
 	}
 
 	/**
-	 * The place an on-site sign-up is read inside (#3233): the areas of the
-	 * check-in window open at that moment, none without a window or areas.
+	 * The place an on-site sign-up is read inside (#3233), the first found:
+	 * the terminal's location, the open window's areas, the environment's
+	 * location; none of them leaves the form's own rule.
 	 */
-	public function test_a_sign_up_is_placed_in_the_open_windows_areas(): void {
+	public function test_a_sign_up_is_placed_by_the_terminal_then_the_window_then_the_environment(): void {
 		global $wpdb;
 		$wpdb         = Mockery::mock( 'wpdb' );
 		$wpdb->prefix = 'wp_';
 		$wpdb->shouldReceive( 'prepare' )->andReturn( 'SQL' );
-		$rows = array();
+		$terminal = array( 'id' => 3, 'location_id' => 'stage' );
+		$windows  = array();
+		$wpdb->shouldReceive( 'get_row' )->andReturnUsing(
+			static function () use ( &$terminal ) {
+				return $terminal;
+			}
+		);
 		$wpdb->shouldReceive( 'get_results' )->andReturnUsing(
-			static function () use ( &$rows ) {
-				return $rows;
+			static function () use ( &$windows ) {
+				return $windows;
+			}
+		);
+		$environment = (object) array( 'id' => 2, 'location_id' => 'hall' );
+		Functions\when( 'wp_cache_get' )->alias(
+			static function ( string $key, string $group ) use ( &$environment ) {
+				if ( 'ffc_audience_bookings' === $group ) {
+					return (object) array( 'id' => 5, 'environment_id' => 2 );
+				}
+				return 'ffc_audience_environments' === $group ? $environment : false;
 			}
 		);
 		Functions\when( 'wp_date' )->justReturn( '2027-01-14' );
@@ -331,19 +347,23 @@ class AttendanceTest extends TestCase {
 			'opened_at'          => self::NOW - 60,
 			'closes_at'          => self::NOW + 600,
 			'closed_at'          => null,
-			'geofence_locations' => 'hall,annex',
+			'geofence_locations' => 'room,annex',
 		);
-		$target = new AudienceAttendanceTarget();
+		$windows = array( $window );
+		$target  = new AudienceAttendanceTarget();
 
-		$this->assertSame( array(), $target->terminal_join_areas( 5, self::NOW ), 'no window' );
+		$this->assertSame( array( 'stage' ), $target->terminal_join_areas( 5, 3, self::NOW ), 'the terminal that showed the code' );
 
-		$rows = array( $window );
-		$this->assertSame( array( 'hall', 'annex' ), $target->terminal_join_areas( 5, self::NOW ) );
+		$terminal['location_id'] = '';
+		$this->assertSame( array( 'room', 'annex' ), $target->terminal_join_areas( 5, 3, self::NOW ), 'the open window' );
 
-		$rows = array( array( 'geofence_locations' => '' ) + $window );
-		$this->assertSame( array(), $target->terminal_join_areas( 5, self::NOW ), 'a window with no areas' );
+		$windows = array( array( 'geofence_locations' => '' ) + $window );
+		$this->assertSame( array( 'hall' ), $target->terminal_join_areas( 5, 3, self::NOW ), 'a window with no areas: the environment' );
 
-		$rows = array( array( 'closed_at' => self::NOW - 1 ) + $window );
-		$this->assertSame( array(), $target->terminal_join_areas( 5, self::NOW ), 'a closed window' );
+		$windows = array( array( 'closed_at' => self::NOW - 1 ) + $window );
+		$this->assertSame( array( 'hall' ), $target->terminal_join_areas( 5, 0, self::NOW ), 'no open window and no terminal' );
+
+		$environment->location_id = '';
+		$this->assertSame( array(), $target->terminal_join_areas( 5, 3, self::NOW ), 'none of them' );
 	}
 }
