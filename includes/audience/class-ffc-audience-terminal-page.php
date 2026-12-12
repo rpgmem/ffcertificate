@@ -205,6 +205,80 @@ final class AudienceTerminalPage {
 	}
 
 	/**
+	 * Site PWA's app address (`https://example.com/app/`), or '' where the
+	 * terminal has no address under it (#3237): without Site PWA, without
+	 * pretty permalinks, or where the app's address is the home itself.
+	 *
+	 * `Routes::url( 'home' )` is the app's address under the prefix the site
+	 * chose; the class is asked for by name and the call is guarded, so an
+	 * older or absent Site PWA leaves the terminal at its own address only
+	 * (`.claude/rules/pwa-contract.md` "The look: offered, not read").
+	 *
+	 * @param string $routes Site PWA's routes class; a parameter so a test can name a double.
+	 * @return string
+	 */
+	public static function app_url( string $routes = '\\SitePwa\\App\\Routes' ): string {
+		$call = array( $routes, 'url' );
+		if ( ! self::pretty() || ! is_callable( $call ) ) {
+			return '';
+		}
+		$app = call_user_func( $call, 'home' );
+		if ( ! is_string( $app ) || '' === $app ) {
+			return '';
+		}
+		return '' === self::path_of( $app ) || self::path_of( $app ) === self::path_of( home_url( '/' ) ) ? '' : trailingslashit( $app );
+	}
+
+	/**
+	 * A URL's path without its slashes.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	private static function path_of( string $url ): string {
+		$path = wp_parse_url( $url, PHP_URL_PATH );
+		return is_string( $path ) ? trim( $path, '/' ) : '';
+	}
+
+	/**
+	 * What a request path under the app asks for: `page` for
+	 * `<app>/terminal/`, `install` for `<app>/terminal/install/`, or ''
+	 * (#3237). Nothing else under the app is claimed.
+	 *
+	 * @param string $path    Request path, as sent.
+	 * @param string $app_url The app's address, from {@see self::app_url()}.
+	 * @return string
+	 */
+	public static function alias_from_path( string $path, string $app_url ): string {
+		if ( '' === $app_url ) {
+			return '';
+		}
+		$path = trim( $path, '/' );
+		$base = self::path_of( $app_url ) . '/' . self::PATH;
+		if ( $base === $path ) {
+			return 'page';
+		}
+		if ( $base . '/' . self::INSTALL === $path ) {
+			return 'install';
+		}
+		return '';
+	}
+
+	/**
+	 * The install page's address as operators are shown it: under the app
+	 * where Site PWA gives it one (`/app/terminal/install/`, beside the
+	 * app's own `/app/install/`), the terminal's own address otherwise
+	 * (#3237). The short one redirects to the other.
+	 *
+	 * @param string $routes Site PWA's routes class; a parameter so a test can name a double.
+	 * @return string
+	 */
+	public static function shown_install_url( string $routes = '\\SitePwa\\App\\Routes' ): string {
+		$app = self::app_url( $routes );
+		return '' === $app ? self::install_url() : $app . self::PATH . '/' . self::INSTALL . '/';
+	}
+
+	/**
 	 * The service worker's address, or '' on a site without pretty
 	 * permalinks, which gets none (#2783).
 	 *
@@ -246,7 +320,8 @@ final class AudienceTerminalPage {
 	}
 
 	/**
-	 * Answer `/terminal/` and its manifest before WordPress queries anything.
+	 * Answer `/terminal/` and its manifest before WordPress queries anything,
+	 * and send `<app>/terminal/` and `<app>/terminal/install/` to them (#3237).
 	 *
 	 * @return void
 	 */
@@ -258,6 +333,15 @@ final class AudienceTerminalPage {
 		$route = self::route_from_path( is_string( $path ) ? $path : '', is_string( $home ) ? $home : '' );
 		if ( '' !== $route ) {
 			self::serve( $route );
+			return;
+		}
+		$alias = self::alias_from_path( is_string( $path ) ? $path : '', self::app_url() );
+		if ( '' !== $alias && SettingsReader::module_enabled( 'audiences' ) ) {
+			// Answered here, at priority 1 of parse_request, before Site
+			// PWA's own routing on template_redirect would 404 the path.
+			nocache_headers();
+			wp_safe_redirect( 'install' === $alias ? self::install_url() : self::url(), 302 );
+			exit;
 		}
 	}
 
