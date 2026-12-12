@@ -102,7 +102,7 @@ final class IdentityContract {
 				return 0;
 			}
 		} else {
-			$digits = (string) preg_replace( '/\D/', '', $value );
+			$digits = DataSanitizer::normalize_cpf_rf( $value );
 			$valid  = 'cpf' === $kind ? DocumentFormatter::validate_cpf( $digits ) : DocumentFormatter::validate_rf( $digits );
 			if ( ! $valid ) {
 				return 0;
