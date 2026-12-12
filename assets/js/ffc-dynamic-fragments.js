@@ -331,7 +331,10 @@
 		// --- Geofence configs (refresh stale cached data) ---
 		if (data.geofence && typeof ffcGeofenceConfig !== 'undefined') {
 			for (var formId in data.geofence) {
-				if (data.geofence.hasOwnProperty(formId)) {
+				// A config the page pinned (an event's place, #3233) is
+				// not the form's own rule, which the fragments carry.
+				var current = ffcGeofenceConfig[formId];
+				if (data.geofence.hasOwnProperty(formId) && !(current && current.pinned)) {
 					ffcGeofenceConfig[formId] = data.geofence[formId];
 				}
 			}
