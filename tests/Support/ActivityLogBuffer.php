@@ -43,6 +43,7 @@ final class ActivityLogBuffer {
 		'activity_log_item_pii_reveal'           => 1,
 		'activity_log_item_pii_export'           => 1,
 		'activity_log_item_identity_tools'       => 1,
+		'activity_log_item_external_audit'       => 1,
 		'activity_log_item_data_deletion'        => 1,
 		'activity_log_item_cleanups'             => 1,
 		'activity_log_item_migrations'           => 1,

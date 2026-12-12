@@ -39365,3 +39365,27 @@ msgstr "O cadastro no local é lido dentro do lugar do evento, o primeiro encont
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "With Site PWA active, the terminal also answers beside the app's own install page: /app/terminal/install/ and /app/terminal/ lead to the terminal's addresses, and Scheduling → Terminals shows that shorter address. The terminal itself stays at /terminal/, so a paired tablet needs nothing new."
 msgstr "Com o Site PWA ativo, o terminal também responde ao lado da página de instalação do próprio aplicativo: /app/terminal/install/ e /app/terminal/ levam aos endereços do terminal, e Agendamento → Terminais mostra esse endereço mais curto. O terminal continua em /terminal/, então um tablet já pareado não precisa de nada novo."
+
+#: includes/core/class-ffc-activity-log-items.php
+msgid "Entries from other plugins (records of personal data they keep under this audit)"
+msgstr "Entradas de outros plugins (registros de dados pessoais que eles mantêm sob esta auditoria)"
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The version of the contract with other plugins — args ( 0 ), returns this plugin's version, 1 today. A plugin that needs the identity lookup or the activity-log entries below asks it first, so it never calls a filter nobody answers."
+msgstr "A versão do contrato com outros plugins — args ( 0 ), retorna a versão deste plugin, hoje 1. Um plugin que precisa da consulta de identidade ou das entradas no registro de atividades abaixo pergunta primeiro, para nunca chamar um filtro que ninguém responde."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Which existing account a CPF, an RF or an e-mail belongs to, for another plugin — args ( 0, kind, value ), kind being cpf, rf or email and value the plain value, returns a user id or 0. The hash is made inside this plugin and never handed back, and it resolves by the same rule as the filter above; an invalid value answers 0, like no match. It never creates an account."
+msgstr "A qual conta existente pertence um CPF, um RF ou um e-mail, para outro plugin — args ( 0, kind, value ), sendo kind cpf, rf ou email e value o valor em claro, retorna um id de usuário ou 0. O hash é feito dentro deste plugin e nunca devolvido, e a resolução segue a mesma regra do filtro acima; um valor inválido responde 0, como nenhuma correspondência. Nunca cria uma conta."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "How long the activity log keeps another plugin's entries, in days — args ( 0 ), returns the retention set on Settings → Advanced, or 0 while the log or the \"Entries from other plugins\" item is off. The log's record limit can end an entry sooner on a busy site, so a plugin should keep its own records no longer than this."
+msgstr "Por quanto tempo o registro de atividades guarda as entradas de outro plugin, em dias — args ( 0 ), retorna a retenção definida em Configurações → Avançado, ou 0 enquanto o registro ou o item \"Entradas de outros plugins\" estiver desligado. O limite de registros pode encerrar uma entrada antes num site movimentado, então um plugin deve guardar os próprios registros por no máximo esse tempo."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Names another plugin's actions in the activity log — args ( array of stored action => label ); a stored action is external_<source>_<action>. An action with no name shows its code in words."
+msgstr "Dá nome às ações de outro plugin no registro de atividades — args ( array de ação armazenada => rótulo ); uma ação armazenada é external_<source>_<action>. Uma ação sem nome mostra o seu código por extenso."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Writes an entry from another plugin into the activity log, on the \"Entries from other plugins\" audit item — args ( source, action, context, user_id ). Source and action are lowercase slugs of up to 40 characters, and anything else writes nothing; context goes through the same encryption as this plugin's entries; user_id defaults to the signed-in user."
+msgstr "Grava uma entrada de outro plugin no registro de atividades, no item de auditoria \"Entradas de outros plugins\" — args ( source, action, context, user_id ). Source e action são slugs em minúsculas de até 40 caracteres, e qualquer outra coisa não grava nada; context passa pela mesma criptografia das entradas deste plugin; user_id é, por padrão, o usuário conectado."
