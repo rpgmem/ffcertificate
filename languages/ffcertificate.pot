@@ -39271,3 +39271,11 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "On an audience calendar, a day's bookings counter takes the color of its environment when every booking that day uses one, and the Several environments color when they use more than one; that state is set in the same card, a cleared color returns it to its default, and the legend shows it when the calendar has more than one environment. In the event list, each booking carries its environment's color as its left border and as a dot before the environment's name."
 msgstr ""
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "The certificate is issued once your attendance meets what the event asks: come back on its other days and check in again, and you will be invited to the form that issues it."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "An on-site sign-up issues the linked form's certificate only when the day it records meets the event's attendance rule. On an event over several days with a minimum share, a sign-up on a day that does not yet meet it records the presence and enrols the person, issues no certificate, and the post-event form follows once the rule is met."
+msgstr ""

@@ -373,15 +373,21 @@ class SubmissionPersisterTest extends TestCase {
 	}
 
 	/**
-	 * A terminal target whose check-out requirement a test sets (#2974).
+	 * A terminal target whose check-out requirement (#2974) and attendance
+	 * answer (#3231) a test sets.
 	 *
-	 * @param bool $requires Whether it counts a person only at the check-out.
+	 * @param bool $requires  Whether it counts a person only at the check-out.
+	 * @param bool $completes Whether the sign-up's day completes its attendance.
 	 */
-	private function joinTarget( bool $requires ): void {
-		$target = new class( $requires ) implements \FreeFormCertificate\Core\TerminalTargetInterface {
+	private function joinTarget( bool $requires, bool $completes = true ): void {
+		$target = new class( $requires, $completes ) implements \FreeFormCertificate\Core\TerminalTargetInterface {
 			private bool $requires;
-			public function __construct( bool $requires ) {
-				$this->requires = $requires;
+			private bool $completes;
+			/** @var list<array{int, int}> */
+			public array $asked = array();
+			public function __construct( bool $requires, bool $completes ) {
+				$this->requires  = $requires;
+				$this->completes = $completes;
 			}
 			public function type(): string {
 				return 'demo_event';
@@ -413,6 +419,10 @@ class SubmissionPersisterTest extends TestCase {
 			public function terminal_requires_checkout( int $target_id ): bool {
 				return $this->requires;
 			}
+			public function terminal_join_completes_attendance( int $target_id, int $user_id, int $now ): bool {
+				$this->asked[] = array( $target_id, $user_id );
+				return $this->completes;
+			}
 			public function terminal_checkouts( int $target_id, array $window ): array {
 				return array( 'required' => $this->requires, 'pending' => array(), 'done' => array() );
 			}
@@ -424,6 +434,108 @@ class SubmissionPersisterTest extends TestCase {
 			}
 		};
 		\FreeFormCertificate\Core\AttendanceTargetRegistry::register( 'demo_event', static fn() => $target );
+		$this->join_target = $target;
+	}
+
+	/**
+	 * The last target {@see self::joinTarget()} registered.
+	 *
+	 * @var object|null
+	 */
+	private ?object $join_target = null;
+
+	// A sign-up whose day does not yet meet the booking's attendance rule
+	// (#3231) is taken as a check-in: the account is made, no certificate
+	// is saved, and the response says the attendance is what is owed.
+	public function test_a_sign_up_that_does_not_meet_the_attendance_rule_saves_no_certificate(): void {
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'My Form' ) );
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+		$this->joinTarget( false, false );
+		$handler = $this->handlerWithRepo();
+		$handler->shouldNotReceive( 'process_submission' );
+		$handler->shouldReceive( 'join_account_only' )->once()->andReturn(
+			array(
+				'user_id' => 42,
+				'created' => true,
+			)
+		);
+		$ctx = $this->ctx(
+			array(
+				'join_target'   => array(
+					'target_type' => 'demo_event',
+					'target_id'   => 5,
+				),
+				'join_terminal' => 3,
+				'join_password' => 'fake-chosen-password',
+			)
+		);
+
+		( new SubmissionPersister( $handler ) )->apply( $ctx );
+
+		$this->assertTrue( $ctx->join_checkin );
+		$this->assertTrue( $ctx->join_awaits_attendance );
+		$this->assertSame( 0, $ctx->submission_id );
+		$this->assertSame( 42, $ctx->join_user_id );
+		// Not signed in: the target is asked with no person, so only the
+		// day being recorded counts.
+		$this->assertSame( array( array( 5, 0 ) ), $this->join_target->asked );
+	}
+
+	// A signed-in person's earlier days count (#3231): the target is asked
+	// with their id, and a day that completes the rule issues as before.
+	public function test_a_signed_in_sign_up_that_meets_the_rule_issues_the_certificate(): void {
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'My Form' ) );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'get_current_user_id' )->justReturn( 77 );
+		$this->joinTarget( false, true );
+		$handler = $this->handlerWithRepo();
+		$handler->shouldReceive( 'process_submission' )->once()->andReturn( 556 );
+		$ctx = $this->ctx(
+			array(
+				'join_target' => array(
+					'target_type' => 'demo_event',
+					'target_id'   => 5,
+				),
+			)
+		);
+
+		( new SubmissionPersister( $handler ) )->apply( $ctx );
+
+		$this->assertFalse( $ctx->join_checkin );
+		$this->assertFalse( $ctx->join_awaits_attendance );
+		$this->assertSame( 556, $ctx->submission_id );
+		$this->assertSame( array( array( 5, 77 ) ), $this->join_target->asked );
+	}
+
+	// A check-out target is a check-in whatever its attendance answer, and
+	// the response then speaks of the check-out (#2974, #3231).
+	public function test_a_check_out_target_is_not_asked_about_attendance(): void {
+		Functions\when( 'get_post' )->justReturn( (object) array( 'post_title' => 'My Form' ) );
+		$this->joinTarget( true, false );
+		$handler = $this->handlerWithRepo();
+		$handler->shouldNotReceive( 'process_submission' );
+		$handler->shouldReceive( 'join_account_only' )->once()->andReturn(
+			array(
+				'user_id' => 42,
+				'created' => false,
+			)
+		);
+		$ctx = $this->ctx(
+			array(
+				'join_target'   => array(
+					'target_type' => 'demo_event',
+					'target_id'   => 5,
+				),
+				'join_password' => 'fake-chosen-password',
+			)
+		);
+
+		( new SubmissionPersister( $handler ) )->apply( $ctx );
+
+		$this->assertTrue( $ctx->join_checkin );
+		$this->assertFalse( $ctx->join_awaits_attendance );
+		$this->assertSame( array(), $this->join_target->asked );
 	}
 
 	// A sign-up for a target that counts a person only at the check-out

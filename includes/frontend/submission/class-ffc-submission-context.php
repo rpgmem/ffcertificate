@@ -266,6 +266,15 @@ class SubmissionContext {
 	public int $join_user_id = 0;
 
 	/**
+	 * Whether a sign-up was taken as a check-in because the day it records
+	 * does not yet meet the booking's attendance rule (#3231), rather than
+	 * because a check-out is owed.
+	 *
+	 * @var bool
+	 */
+	public bool $join_awaits_attendance = false;
+
+	/**
 	 * The group the person declared on a form with linked audiences (#3209),
 	 * as {@see FormAudienceGuard} resolved it; 0 when the form offers none.
 	 *

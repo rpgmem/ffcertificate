@@ -387,6 +387,14 @@ class TerminalJoinSubmissionTest extends TestCase {
 		$this->assertStringContainsString( 'Your attendance counts once you check out', $booking['html'] );
 		$this->assertStringContainsString( 'm***@example.test', $booking['html'] );
 		$this->assertStringNotContainsString( 'maria@example.test', $booking['html'] );
+
+		// A sign-up whose day does not yet meet the booking's rule (#3231)
+		// speaks of the attendance owed, never of a check-out.
+		$rule = SuccessResponder::join_checkin_response( true, '', false, 'https://example.com/app/s/certificates/', true );
+		$this->assertNull( $rule['pdf_data'] );
+		$this->assertSame( 'Attendance recorded', $rule['message'] );
+		$this->assertStringContainsString( 'once your attendance meets what the event asks', $rule['html'] );
+		$this->assertStringNotContainsString( 'check out', $rule['html'] );
 	}
 
 	public function test_a_reprint_or_a_form_sign_up_links_no_booking(): void {
