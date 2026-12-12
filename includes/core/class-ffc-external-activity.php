@@ -39,7 +39,8 @@ final class ExternalActivity {
 
 	/**
 	 * The filter a plugin reads the retention through, in days; 0 when
-	 * nothing would audit its entries.
+	 * nothing would audit its entries, the longest setting when the log
+	 * keeps them indefinitely.
 	 */
 	public const RETENTION_FILTER = 'ffc_external_activity_retention_days';
 
@@ -116,7 +117,9 @@ final class ExternalActivity {
 
 	/**
 	 * How long an entry is kept, in days, or 0 while the log or the item is
-	 * off, when nothing would be kept at all.
+	 * off, when nothing would be kept at all. A log kept indefinitely answers
+	 * {@see ActivityLogRetention::DAYS_MAX}: a consumer reads the value as an
+	 * upper bound, and 0 must keep meaning "not audited".
 	 *
 	 * The log also keeps at most its record limit, oldest first; on a busy
 	 * site that limit can end an entry sooner, which a consumer cannot read
@@ -128,7 +131,10 @@ final class ExternalActivity {
 		if ( ! SettingsReader::activity_log_enabled() || ! SettingsReader::activity_log_item_enabled( self::ITEM ) ) {
 			return 0;
 		}
-		return SettingsReader::activity_log_retention_days();
+		$days = SettingsReader::activity_log_retention_days();
+		// A log kept indefinitely bounds nothing: answer the longest retention
+		// the setting allows, so 0 keeps meaning "nothing audits" (#3245).
+		return ActivityLogRetention::DAYS_MIN === $days ? ActivityLogRetention::DAYS_MAX : $days;
 	}
 
 	/**

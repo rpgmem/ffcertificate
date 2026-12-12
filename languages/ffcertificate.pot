@@ -39301,7 +39301,7 @@ msgid "Which existing account a CPF, an RF or an e-mail belongs to, for another 
 msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php
-msgid "How long the activity log keeps another plugin's entries, in days — args ( 0 ), returns the retention set on Settings → Advanced, or 0 while the log or the \"Entries from other plugins\" item is off. The log's record limit can end an entry sooner on a busy site, so a plugin should keep its own records no longer than this."
+msgid "How long the activity log keeps another plugin's entries, in days — args ( 0 ), returns the retention set on Settings → Advanced, the longest retention that setting allows while it keeps the log indefinitely, or 0 while the log or the \"Entries from other plugins\" item is off. The log's record limit can end an entry sooner on a busy site, so a plugin should keep its own records no longer than this."
 msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php

@@ -112,6 +112,11 @@ class ExternalActivityTest extends TestCase {
 		$this->assertSame( 180, ExternalActivity::retention_days() );
 	}
 
+	public function test_a_log_kept_indefinitely_answers_the_longest_retention(): void {
+		$this->settings['activity_log_retention_days'] = 0;
+		$this->assertSame( \FreeFormCertificate\Core\ActivityLogRetention::DAYS_MAX, ExternalActivity::retention_days() );
+	}
+
 	public function test_retention_is_zero_while_the_log_is_off(): void {
 		$this->settings['enable_activity_log'] = 0;
 		$this->assertSame( 0, ExternalActivity::retention_days() );
