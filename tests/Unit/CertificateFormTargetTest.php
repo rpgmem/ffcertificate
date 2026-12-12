@@ -742,6 +742,8 @@ class CertificateFormTargetTest extends TestCase {
 		$this->user_meta[ self::USER ]                  = array();
 		$transients                                     = $this->stub_transients();
 		$this->assertTrue( $this->target()->terminal_requires_checkout( self::FORM ) );
+		// The form is the event: a sign-up's reading completes it (#3231).
+		$this->assertTrue( $this->target()->terminal_join_completes_attendance( self::FORM, self::USER, self::NOW ) );
 
 		CertificateFormTarget::hold_join(
 			self::FORM,

@@ -167,6 +167,27 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 	}
 
 	/**
+	 * Whether the days the person was present, with the day a sign-up
+	 * records, meet the booking's attendance rule (#3231). A booking that
+	 * cannot be read completes nothing, so the sign-up issues no
+	 * certificate in its name.
+	 *
+	 * @param int $target_id Booking id.
+	 * @param int $user_id   The person, or 0 when not known yet.
+	 * @param int $now       Unix time of the sign-up.
+	 * @return bool
+	 */
+	public function terminal_join_completes_attendance( int $target_id, int $user_id, int $now ): bool {
+		$booking = AudienceBookingReader::get_by_id( $target_id );
+		if ( null === $booking ) {
+			return false;
+		}
+		$days   = $user_id > 0 ? AudienceAttendanceReader::days_present( $target_id, $user_id ) : array();
+		$days[] = (string) wp_date( 'Y-m-d', $now );
+		return AudienceAttendanceRule::satisfied_by( $booking, $days );
+	}
+
+	/**
 	 * Who owes a check-out on one day of the booking, and who checked out
 	 * (#2974). Readings that never needed one, from a day the booking did
 	 * not yet require it, are in neither list.

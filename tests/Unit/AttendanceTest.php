@@ -254,4 +254,57 @@ class AttendanceTest extends TestCase {
 		}
 		return $pairs;
 	}
+
+	/**
+	 * Whether an on-site sign-up's day completes the booking's attendance
+	 * rule (#3231): the person's earlier days and the day being recorded
+	 * count, a person not known yet counts only that day, and a booking
+	 * that cannot be read completes nothing.
+	 */
+	public function test_a_sign_up_completes_the_booking_only_when_its_day_meets_the_rule(): void {
+		global $wpdb;
+		$wpdb         = Mockery::mock( 'wpdb' );
+		$wpdb->prefix = 'wp_';
+		$wpdb->shouldReceive( 'prepare' )->andReturn( 'SQL' );
+		$days = array();
+		$wpdb->shouldReceive( 'get_col' )->andReturnUsing(
+			static function () use ( &$days ) {
+				return $days;
+			}
+		);
+		Functions\when( 'wp_date' )->justReturn( '2027-01-14' );
+		$booking = (object) array(
+			'id'                     => 5,
+			'booking_date'           => '2027-01-11',
+			'end_date'               => '2027-01-14',
+			'skipped_dates'          => null,
+			'attendance_mode'        => 'total',
+			'attendance_min_percent' => 75,
+		);
+		$found   = $booking;
+		Functions\when( 'wp_cache_get' )->alias(
+			static function ( string $key ) use ( &$found ) {
+				return 'id_5' === $key && null !== $found ? $found : false;
+			}
+		);
+		$target = new AudienceAttendanceTarget();
+
+		// Four days at 75% ask for three: today alone is one.
+		$this->assertFalse( $target->terminal_join_completes_attendance( 5, 0, self::NOW ) );
+		$days = array( '2027-01-11' );
+		$this->assertFalse( $target->terminal_join_completes_attendance( 5, 42, self::NOW ) );
+		$days = array( '2027-01-11', '2027-01-12' );
+		$this->assertTrue( $target->terminal_join_completes_attendance( 5, 42, self::NOW ) );
+		// A person not known yet never reaches their earlier days.
+		$this->assertFalse( $target->terminal_join_completes_attendance( 5, 0, self::NOW ) );
+
+		// "Any day": the one day being recorded is enough.
+		$booking->attendance_mode = 'single';
+		$this->assertTrue( $target->terminal_join_completes_attendance( 5, 0, self::NOW ) );
+
+		$found = null;
+		$wpdb->shouldReceive( 'get_row' )->andReturn( null );
+		Functions\when( 'wp_cache_set' )->justReturn( true );
+		$this->assertFalse( $target->terminal_join_completes_attendance( 5, 42, self::NOW ) );
+	}
 }

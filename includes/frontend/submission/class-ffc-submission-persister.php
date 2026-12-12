@@ -357,9 +357,12 @@ class SubmissionPersister {
 			$is_reprint     = $reprint_result['is_reprint'];
 
 			// A sign-up for a target that counts a person only once they
-			// check out is a check-in (#2974): the account is made or
-			// reached, and the certificate waits for the check-out.
-			if ( ! $is_reprint && self::join_needs_checkout( $ctx ) ) {
+			// check out is a check-in (#2974), and so is one whose day does
+			// not yet meet the booking's attendance rule (#3231): the
+			// account is made or reached, and the certificate waits.
+			$join_hold = $is_reprint ? '' : self::join_hold( $ctx );
+			if ( '' !== $join_hold ) {
+				$ctx->join_awaits_attendance = 'attendance' === $join_hold;
 				$this->join_check_in( $ctx, $submission_data );
 				$ctx->submission_data = $submission_data;
 				$ctx->submission_id   = 0;
@@ -503,20 +506,33 @@ class SubmissionPersister {
 	}
 
 	/**
-	 * Whether the submission is a sign-up at the event for a target that
-	 * counts a person only once they check out (#2974).
+	 * Why a sign-up at the event must not issue its certificate now, or ''
+	 * when it may: `checkout` for a target that counts a person only once
+	 * they check out (#2974); `attendance` for one whose attendance rule
+	 * the day being recorded does not yet meet (#3231).
+	 *
+	 * The person is known here only when signed in; otherwise only the day
+	 * being recorded counts, so the check fails closed and the certificate
+	 * comes through the post-event form once the rule is met.
 	 *
 	 * @param SubmissionContext $ctx Submission context.
-	 * @return bool
+	 * @return string
 	 */
-	private static function join_needs_checkout( SubmissionContext $ctx ): bool {
+	private static function join_hold( SubmissionContext $ctx ): string {
 		if ( null === $ctx->join_target ) {
-			return false;
+			return '';
 		}
 		$found = \FreeFormCertificate\Core\AttendanceTargetRegistry::terminal(
 			\FreeFormCertificate\Core\TerminalTargetKey::of( $ctx->join_target['target_type'], $ctx->join_target['target_id'] )
 		);
-		return null !== $found && $found['target']->terminal_requires_checkout( $found['id'] );
+		if ( null === $found ) {
+			return '';
+		}
+		if ( $found['target']->terminal_requires_checkout( $found['id'] ) ) {
+			return 'checkout';
+		}
+		$user_id = is_user_logged_in() ? get_current_user_id() : 0;
+		return $found['target']->terminal_join_completes_attendance( $found['id'], $user_id, time() ) ? '' : 'attendance';
 	}
 
 	/**

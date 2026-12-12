@@ -492,6 +492,20 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	}
 
 	/**
+	 * The form is the event itself: the reading is the attendance, so a
+	 * sign-up always completes it (#3231).
+	 *
+	 * @param int $target_id Form id.
+	 * @param int $user_id   The person.
+	 * @param int $now       Unix time.
+	 * @return bool
+	 */
+	public function terminal_join_completes_attendance( int $target_id, int $user_id, int $now ): bool {
+		unset( $target_id, $user_id, $now );
+		return true;
+	}
+
+	/**
 	 * Who owes a check-out on the form, and who checked out (#2974), among
 	 * the readings taken in the window.
 	 *

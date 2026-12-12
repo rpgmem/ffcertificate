@@ -15,6 +15,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **Clearing a calendar colour restores its default** (#3229). Before, an emptied picker in Calendar Colors and Labels kept the stored colour.
 
+### Fixed
+
+- ⚠ **An on-site sign-up issues the certificate only once the booking's attendance rule is met** (#3231). On an event over several days with a minimum share, a sign-up on a day that did not meet it issued the certificate at once; it now records the presence and the post-event form follows.
+
 ## [7.4.0] (2026-12-10) — `7ac679a9`
 
 ### Added
