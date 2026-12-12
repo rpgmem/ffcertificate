@@ -189,6 +189,17 @@ final class SitePwaContractTest extends TestCase {
 	}
 
 	/**
+	 * The terminal answers under the app's path (#3237): it reads Site PWA's
+	 * routes by name, guarded, so without the app it keeps its own address.
+	 */
+	public function test_the_terminal_names_the_apps_routes_for_its_short_address(): void {
+		$src = self::source( 'includes/audience/class-ffc-audience-terminal-page.php' );
+		$this->assertStringContainsString( "'\\\\SitePwa\\\\App\\\\Routes'", $src, 'the class name Site PWA ships' );
+		$this->assertStringContainsString( 'is_callable( $call )', $src, 'an older or absent app leaves the terminal at its own address' );
+		$this->assertStringContainsString( 'call_user_func( $call, \'home\' )', $src, 'the app\'s home route' );
+	}
+
+	/**
 	 * The "complete your certificate" link opens the app's Certificates
 	 * screen (#2936): it reads Site PWA's routes by name, guarded, and the
 	 * screen id it appends is the one this plugin registers.

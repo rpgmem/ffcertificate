@@ -27,6 +27,7 @@ class AudienceTerminalPageTest extends TestCase {
 		Monkey\setUp();
 		$this->settings  = array( 'module_audiences_enabled' => true );
 		$this->query_var = '';
+		TerminalRoutesDouble::$home = '';
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'esc_html__' )->returnArg();
 		Functions\when( 'esc_html' )->returnArg();
@@ -96,6 +97,40 @@ class AudienceTerminalPageTest extends TestCase {
 		$this->assertSame( 'install', AudienceTerminalPage::route_from_path( '/terminal/install/', '/' ), 'the install page (#2813)' );
 		$this->assertSame( 'install', AudienceTerminalPage::route_from_path( '/site/terminal/install', '/site/' ) );
 		$this->assertSame( '', AudienceTerminalPage::route_from_path( '/terminal/install/more', '/' ) );
+	}
+
+	public function test_the_app_offers_the_terminal_an_address_under_its_path(): void {
+		Functions\when( 'trailingslashit' )->alias( static fn ( $s ) => rtrim( $s, '/' ) . '/' );
+		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
+		Functions\when( 'add_query_arg' )->alias( static fn ( $key, $value, $url ) => $url . '?' . $key . '=' . $value );
+		$this->assertSame( '', AudienceTerminalPage::app_url( TerminalRoutesDouble::class ), 'without pretty permalinks' );
+		$this->assertSame( 'https://example.com/?ffc_terminal=install', AudienceTerminalPage::shown_install_url( TerminalRoutesDouble::class ) );
+
+		$this->pretty();
+		$this->assertSame( '', AudienceTerminalPage::app_url( '\\Nowhere\\Routes' ), 'without Site PWA' );
+		$this->assertSame( 'https://example.com/site/terminal/install/', AudienceTerminalPage::shown_install_url( '\\Nowhere\\Routes' ) );
+
+		TerminalRoutesDouble::$home = 'https://example.com/site/app/';
+		$this->assertSame( 'https://example.com/site/app/', AudienceTerminalPage::app_url( TerminalRoutesDouble::class ) );
+		$this->assertSame( 'https://example.com/site/app/terminal/install/', AudienceTerminalPage::shown_install_url( TerminalRoutesDouble::class ), 'beside the app\'s own install page' );
+
+		TerminalRoutesDouble::$home = 'https://example.com/site/?site_pwa=home';
+		$this->assertSame( '', AudienceTerminalPage::app_url( TerminalRoutesDouble::class ), 'an app at the home itself gives no path' );
+		TerminalRoutesDouble::$home = '';
+		$this->assertSame( '', AudienceTerminalPage::app_url( TerminalRoutesDouble::class ) );
+	}
+
+	public function test_only_the_terminal_and_its_install_page_are_claimed_under_the_app(): void {
+		$app = 'https://example.com/site/app/';
+		$this->assertSame( 'page', AudienceTerminalPage::alias_from_path( '/site/app/terminal/', $app ) );
+		$this->assertSame( 'page', AudienceTerminalPage::alias_from_path( '/site/app/terminal', $app ) );
+		$this->assertSame( 'install', AudienceTerminalPage::alias_from_path( '/site/app/terminal/install/', $app ) );
+		$this->assertSame( '', AudienceTerminalPage::alias_from_path( '/site/app/install/', $app ), 'the app\'s own install page' );
+		$this->assertSame( '', AudienceTerminalPage::alias_from_path( '/site/app/terminal/sw.js', $app ), 'the worker stays at the terminal\'s own scope' );
+		$this->assertSame( '', AudienceTerminalPage::alias_from_path( '/site/app/terminal/manifest.webmanifest', $app ) );
+		$this->assertSame( '', AudienceTerminalPage::alias_from_path( '/site/app/terminals/', $app ) );
+		$this->assertSame( '', AudienceTerminalPage::alias_from_path( '/app/terminal/', $app ), 'outside the app\'s path' );
+		$this->assertSame( '', AudienceTerminalPage::alias_from_path( '/site/app/terminal/', '' ), 'without an app' );
 	}
 
 	public function test_the_worker_lives_under_the_terminal_and_only_with_pretty_permalinks(): void {
@@ -427,5 +462,24 @@ class AudienceTerminalPageTest extends TestCase {
 		Functions\when( 'rest_url' )->returnArg();
 
 		$this->assertStringStartsWith( '<!DOCTYPE html><html lang="en-US" class="ffc-dark-mode">', AudienceTerminalPage::document() );
+	}
+}
+
+/**
+ * Site PWA's routes class, as far as the terminal reads it (#3237).
+ */
+final class TerminalRoutesDouble {
+
+	/** @var string The app's address the double answers. */
+	public static string $home = '';
+
+	/**
+	 * The address of a route.
+	 *
+	 * @param string $route Route name.
+	 * @return string
+	 */
+	public static function url( string $route ): string {
+		return 'home' === $route ? self::$home : '';
 	}
 }
