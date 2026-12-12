@@ -348,6 +348,19 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		expect(window.FFC.Geofence.recheck).toHaveBeenCalledOnce();
 	});
 
+	it('keeps a config the page pinned to an event place (#3233)', () => {
+		window.ffcGeofenceConfig = { 7: { pinned: true, geo: { enabled: true } } };
+		window.FFC = window.FFC || {};
+		window.FFC.Geofence = { recheck: vi.fn() };
+
+		setupAndDeliver(
+			`<div class="ffc-form-wrapper" id="ffc-form-7"><div class="ffc-captcha-row"></div></div>`,
+			{ success: true, data: { geofence: { 7: { geo: { enabled: false } } } } }
+		);
+		expect(window.ffcGeofenceConfig[7].pinned).toBe(true);
+		expect(window.ffcGeofenceConfig[7].geo.enabled).toBe(true);
+	});
+
 	it('does nothing when response.success is false', () => {
 		setupAndDeliver(
 			`<div class="ffc-form-wrapper" id="ffc-form-9">

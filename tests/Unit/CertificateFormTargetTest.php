@@ -439,6 +439,27 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertNull( CertificateFormTarget::join_pass( self::FORM + 1, $pass, self::NOW ), 'another form' );
 	}
 
+	// The place a sign-up is read inside (#3233) comes from the target the
+	// pass names; no pass, a bad one or an unknown target name none.
+	public function test_a_sign_up_pass_names_the_place_its_target_asks_for(): void {
+		$target = \Mockery::mock( \FreeFormCertificate\Core\TerminalTargetInterface::class );
+		$target->shouldReceive( 'type' )->andReturn( 'audience_booking' );
+		$target->shouldReceive( 'terminal_join_areas' )->with( 77, 3, self::NOW )->andReturn( array( 'hall' ) );
+		\FreeFormCertificate\Core\AttendanceTargetRegistry::register( 'audience_booking', static fn() => $target );
+		$pass = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'audience_booking', 77, self::FORM, self::NOW );
+
+		try {
+			$this->assertSame( array( 'hall' ), CertificateFormTarget::join_place( self::FORM, $pass, self::NOW ) );
+			$this->assertSame( array(), CertificateFormTarget::join_place( self::FORM, '', self::NOW ), 'no pass' );
+			$this->assertSame( array(), CertificateFormTarget::join_place( self::FORM + 1, $pass, self::NOW ), 'another form' );
+
+			$other = \FreeFormCertificate\Core\TerminalJoinPass::issue( 3, 'unknown', 77, self::FORM, self::NOW );
+			$this->assertSame( array(), CertificateFormTarget::join_place( self::FORM, $other, self::NOW ), 'a target nobody registered' );
+		} finally {
+			\FreeFormCertificate\Core\AttendanceTargetRegistry::reset();
+		}
+	}
+
 	public function test_only_forms_open_today_or_later_are_offered_soonest_first(): void {
 		Functions\when( 'get_posts' )->justReturn( array( self::FORM, self::FORM + 1 ) );
 		$primed = \FreeFormCertificate\Tests\Support\CallLog::record( 'update_meta_cache', true );

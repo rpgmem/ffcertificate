@@ -399,4 +399,36 @@ class GeofenceFrontendConfigTest extends TestCase {
 		$this->assertIsArray( $result );
 		$this->assertSame( 600, $result['geo']['cacheTtl'] );
 	}
+
+	/**
+	 * #3233: an event's place reaches the browser as the event's areas,
+	 * GPS only, every failure blocking, with the identity the page passes.
+	 */
+	public function test_an_event_place_reaches_the_browser_strict_and_pinned(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+		Functions\when( 'absint' )->alias( static fn( $v ) => abs( (int) $v ) );
+		Functions\when( 'get_option' )->alias(
+			static function ( $key, $fallback = array() ) {
+				if ( 'ffc_geolocation_settings' === $key ) {
+					// The policy lets every failure through for the form.
+					return array( 'gps_fallback' => 'allow' );
+				}
+				if ( 'ffc_geofence_locations' === $key ) {
+					return array( array( 'id' => 'hall', 'name' => 'Hall', 'lat' => -22.9, 'lng' => -43.2, 'radius' => 300 ) );
+				}
+				return $fallback;
+			}
+		);
+
+		$placed = Geofence::with_place( array( 'geo_enabled' => '1', 'geo_ip_enabled' => '1', 'geo_areas' => '1, 1, 10' ), array( 'hall' ) );
+		$this->assertNotNull( $placed );
+		$result = Geofence::build_frontend_config( $placed, array( 'formId' => 9, 'pinned' => true ) );
+
+		$this->assertSame( 9, $result['formId'] );
+		$this->assertTrue( $result['pinned'] );
+		$this->assertTrue( $result['geo']['gpsEnabled'] );
+		$this->assertFalse( $result['geo']['ipEnabled'] );
+		$this->assertSame( array( -22.9 ), array_column( $result['geo']['areas'], 'lat' ) );
+		$this->assertNotContains( true, $result['geo']['gpsFallback'], 'every failure blocks' );
+	}
 }
