@@ -16,6 +16,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **A presence marked after check-in closes is a correction, with a reason** (#3240). Marking or removing it then needs the new `ffc_edit_audiences_attendance` (Audience Calendars Manager and above, seeded onto `ffc_manage_audiences` holders) and a reason, kept on the attendance, shown on the list and logged.
 - **A certificate from a booking prints the booking's time** (#3241). `{{schedule}}`, `{{schedule:date}}` and `{{schedule:dates}}` take the booking's hours and days, and `{{schedule_total}}` adds up the hours of the days the participant attended; a certificate with no booking prints as before.
 - **A participant who attended gets their certificate without filling the form** (#3242). "Issue automatically", on the Post-event form tab of a calendar or a booking, issues it hourly from the profile to whoever met the attendance rule; whoever the profile cannot cover is invited instead, and the booking counts them.
+- **Icons for the priority-service groups** (#3251): `elderly`, `autism`, `pregnant`, `lap-child`, `obese` and `blood-donor` join the registry beside the wheelchair of `priority`, for the groups Brazilian law gives priority service to.
 
 ### Changed
 
@@ -25,6 +26,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - ⚠ **An on-site sign-up issues the certificate only once the booking's attendance rule is met** (#3231). On an event over several days with a minimum share, a sign-up on a day that did not meet it issued the certificate at once; it now records the presence and the post-event form follows.
+- **Icons that drew badly or looked like another** (#3251): the wrench had a malformed jaw; the QR corners, modules and pattern looked alike (and the pattern like `grip`); `replicate-down` looked like `download`; `promote` and `cookie` are clearer.
 
 ### Security
 

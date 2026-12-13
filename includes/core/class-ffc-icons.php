@@ -57,7 +57,7 @@ final class Icons {
 		'event'          => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 
 		// QR design sections.
-		'pattern'        => '<circle cx="6" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="6" cy="18" r="2" fill="currentColor" stroke="none"/><circle cx="18" cy="18" r="2" fill="currentColor" stroke="none"/>',
+		'pattern'        => '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><circle cx="17.25" cy="7.25" r="3.25"/><path d="M7.25 13.5l3.25 3.25-3.25 3.25L4 16.75z"/><rect x="14" y="14" width="6.5" height="6.5" rx="2.5"/>',
 		'eyes'           => '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/>',
 		'colors'         => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
 		'logo'           => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
@@ -153,7 +153,7 @@ final class Icons {
 		'chevron-down'   => '<path d="M6 9l6 6 6-6"/>',
 		'building'       => '<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/>',
 		'external'       => '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
-		'cookie'         => '<path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1" fill="currentColor" stroke="none"/>',
+		'cookie'         => '<path d="M10 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4M3 8h18"/><path d="M16.5 11a5 5 0 1 0 5 5 1.8 1.8 0 0 1-2-1.6 1.8 1.8 0 0 1-1.6-2 1.8 1.8 0 0 1-1.4-1.4z"/><circle cx="15" cy="15.5" r=".9" fill="currentColor" stroke="none"/><circle cx="17" cy="18.5" r=".9" fill="currentColor" stroke="none"/>',
 
 		// Button meanings that had borrowed a neighbour's icon (#1874): save was a
 		// check mark, clearing a field a cross, opening a screen in place the
@@ -192,8 +192,8 @@ final class Icons {
 		'template-load'  => '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 14h18M12 2v8M9 7l3 3 3-3"/>',
 		'file-check'     => '<path d="M13 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v4"/><path d="M14 3v5h5"/><circle cx="16.5" cy="16.5" r="3"/><path d="M18.7 18.7L21 21"/>',
 		'flag'           => '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-		'replicate-down' => '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
-		'promote'        => '<path d="M12 21V8M6 14l6-6 6 6M4 3h16"/>',
+		'replicate-down' => '<rect x="4" y="3" width="16" height="5" rx="1.5"/><path d="M12 9.8v4.4M10 12.4l2 1.8 2-1.8"/><path d="M6.5 17H5.5A1.5 1.5 0 0 0 4 18.5v1A1.5 1.5 0 0 0 5.5 21h1M17.5 17h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1M10.5 17h3M10.5 21h3"/>',
+		'promote'        => '<path d="M7 11l5-5 5 5M7 18l5-5 5 5"/>',
 		'switch'         => '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M14 5h3a2 2 0 0 1 2 2v3M17 8l2 2 2-2"/><path d="M10 19H7a2 2 0 0 1-2-2v-3M7 16l-2-2-2 2"/>',
 		// The migration cards' families (#2115): a key and data encrypted at
 		// rest, a value reduced to its hash, a log cleaned of what it should
@@ -229,6 +229,14 @@ final class Icons {
 		'rain'           => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M8.5 17l-1.5 4M12.5 17l-1.5 4M16.5 17l-1.5 4"/>',
 		'storm'          => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M13 15l-3 4h4l-3 4"/>',
 		'snow'           => '<path d="M7 14a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17 5.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M8 18h.01M12 18h.01M16 18h.01M10 21.5h.01M14 21.5h.01"/>',
+		// The groups Brazilian law gives priority service to (Lei 10.048/2000 and its amendments),
+		// beside `priority`, which draws the wheelchair: WaitCast's priority tickets show them.
+		'elderly'        => '<circle cx="15" cy="5.5" r="2"/><path d="M13.3 7.8C10 7.6 7.8 9.8 8 14M8 14l-2 7M8 14l3.5 7M12.5 8.6l2.6 3.9M15 12.5a1.5 1.5 0 0 1 3 0V21"/>',
+		'autism'         => '<path d="M4 7h4.8a2.6 2.6 0 1 1 4.4 0H18v4.8a2.6 2.6 0 1 1 0 4.4V21H4v-4.8a2.6 2.6 0 1 0 0-4.4z"/>',
+		'pregnant'       => '<circle cx="11" cy="4.5" r="2"/><path d="M10 7.5v8M10 7.5h1.5c.8 1.2 1.2 2 2.3 2.6a3.2 3.2 0 0 1-1.3 5.9H10M10.5 16l-.5 5M12.5 16l.5 5"/>',
+		'lap-child'      => '<circle cx="10" cy="3.8" r="1.8"/><path d="M7.5 7.5h5l2 9h-9zM8.5 16.5V21M11.5 16.5V21M12.5 10l2.5 2"/><circle cx="17.5" cy="8" r="1.4"/><rect x="16" y="10.2" width="3" height="3.6" rx="1.3"/>',
+		'obese'          => '<circle cx="12" cy="4" r="2"/><rect x="5.5" y="7.5" width="13" height="10" rx="5"/><path d="M10 17.5V21M14 17.5V21"/>',
+		'blood-donor'    => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M12 11.5v5M9.5 14h5"/>',
 	);
 
 	/**
