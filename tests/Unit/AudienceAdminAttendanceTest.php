@@ -811,6 +811,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 			'post_event_form'           => '40',
 			'post_event_window_days'    => '10',
 			'post_event_attendees_only' => '1',
+			'post_event_auto_issue'     => '1',
 		);
 
 		$this->assertSame( 'denied', $this->page()->perform( 'post_event', $this->booking(), self::TODAY, self::NOW ) );
@@ -831,6 +832,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 						'post_event_form_id'        => 40,
 						'post_event_window_days'    => 10,
 						'post_event_attendees_only' => 1,
+						'post_event_auto_issue'     => 1,
 					),
 					array( 'id' => 5 ),
 				),
@@ -859,6 +861,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 						'post_event_form_id'        => null,
 						'post_event_window_days'    => null,
 						'post_event_attendees_only' => null,
+						'post_event_auto_issue'     => null,
 					),
 					array( 'id' => 5 ),
 				),
@@ -872,6 +875,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 			'form_id'        => 40,
 			'window_days'    => 2,
 			'attendees_only' => false,
+			'auto_issue'     => false,
 		);
 		$status  = AudienceAdminAttendance::post_event_status( $this->booking(), $applied, false );
 

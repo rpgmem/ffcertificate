@@ -361,6 +361,24 @@ class AudienceFormInviteSendingTest extends TestCase {
 		$this->assertNotContains( 9, $this->looked_up );
 	}
 
+	public function test_a_certificate_issued_automatically_is_not_followed_by_an_invitation(): void {
+		// #3242: 7 was issued from the profile; 10 lacked a value and is invited.
+		$this->participants = array( 7, 10 );
+		$this->answers      = array(
+			array(
+				'user_id' => '7',
+				'status'  => 'publish',
+			),
+		);
+
+		$this->assertSame( 1, AudienceFormInviteScanner::invite_booking( $this->booking( array( 'post_event_auto_issue' => '1' ) ), $this->now, 200 ) );
+		$this->assertSame( array( '5/10' ), $this->recorded() );
+
+		$this->writes = array();
+		$this->assertSame( 2, AudienceFormInviteScanner::invite_booking( $this->booking(), $this->now, 200 ), 'without automatic issuance an answer does not hold the invitation back, as before' );
+		$this->assertSame( array( '5/7', '5/10' ), $this->recorded() );
+	}
+
 	public function test_a_refusal_about_the_booking_stops_it_for_everyone(): void {
 		$this->participants = array( 7, 8 );
 		// A day after the seven-day window closed.

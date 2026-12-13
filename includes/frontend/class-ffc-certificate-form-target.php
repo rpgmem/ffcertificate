@@ -850,7 +850,7 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	 * @return list<string>
 	 * @phpstan-param list<string> $missing
 	 */
-	private static function missing_with_identifier( array $fields, array $person, array $missing ): array {
+	public static function missing_with_identifier( array $fields, array $person, array $missing ): array {
 		if ( '' === $person['cpf_rf'] && self::has_identifier_field( $fields ) && ! in_array( 'cpf_rf', $missing, true ) ) {
 			$missing[] = 'cpf_rf';
 		}

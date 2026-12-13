@@ -425,7 +425,8 @@ class AudienceAdminAttendance {
 					isset( $_POST['post_event_custom'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 					$form_id,
 					RequestInput::get_post_int( 'post_event_window_days', AudiencePostEventForm::DEFAULT_WINDOW_DAYS ),
-					isset( $_POST['post_event_attendees_only'] ) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
+					isset( $_POST['post_event_attendees_only'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
+					isset( $_POST['post_event_auto_issue'] ) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 				) ? 'post_event_saved' : 'failed';
 
 			case 'invite':
@@ -1366,7 +1367,7 @@ class AudienceAdminAttendance {
 				'label'    => __( 'Use settings of its own for this booking', 'ffcertificate' ),
 			)
 		);
-		echo '</p><p class="description">' . esc_html__( 'Off, the booking follows its calendar. On, the three settings below apply to this booking only; choose None to invite nobody.', 'ffcertificate' ) . '</p>';
+		echo '</p><p class="description">' . esc_html__( 'Off, the booking follows its calendar. On, the settings below apply to this booking only; choose None to invite nobody.', 'ffcertificate' ) . '</p>';
 		echo '<div class="ffc-collapsed-target" data-ffc-master="ffc-post-event-custom">';
 		echo '<p><label for="ffc-post-event-form">' . esc_html__( 'Certificate form', 'ffcertificate' ) . '</label> ';
 		AudienceAdminCalendar::render_form_select( 'post_event_form', 'ffc-post-event-form', $fields['form_id'], ! $can_edit, RecordAutosave::attrs( 'audience_booking', $id, 'post_event_form_id' ) );
@@ -1380,6 +1381,16 @@ class AudienceAdminAttendance {
 				'checked'  => $fields['attendees_only'],
 				'disabled' => ! $can_edit,
 				'label'    => __( 'Invite only people whose attendance meets the rule', 'ffcertificate' ),
+			)
+		);
+		echo '</p><p>';
+		AdminUI::render_toggle(
+			array(
+				'name'     => 'post_event_auto_issue',
+				'data'     => RecordAutosave::attrs( 'audience_booking', $id, 'post_event_auto_issue' ),
+				'checked'  => $fields['auto_issue'],
+				'disabled' => ! $can_edit,
+				'label'    => __( 'Issue the certificate of everyone whose attendance meets the rule, from their profile', 'ffcertificate' ),
 			)
 		);
 		echo '</p></div>';
@@ -1411,6 +1422,18 @@ class AudienceAdminAttendance {
 		$people     = $open ? AudiencePostEventForm::participants( $booking_id ) : array();
 
 		echo '<h3>' . esc_html__( 'Invitations', 'ffcertificate' ) . '</h3>';
+		if ( $open && AudiencePostEventForm::settings( $booking )['auto_issue'] ) {
+			$pending = AudienceCertificateAutoIssue::pending( $booking );
+			echo '<p class="description ffc-attendance-auto-pending">' . esc_html(
+				0 === $pending
+					? __( 'Certificates are issued automatically: everyone whose attendance meets the rule has theirs.', 'ffcertificate' )
+					: sprintf(
+						/* translators: %d: number of people */
+						_n( 'Certificates are issued automatically: %d person whose attendance meets the rule has none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it.', 'Certificates are issued automatically: %d people whose attendance meets the rule have none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it.', $pending, 'ffcertificate' ),
+						$pending
+					)
+			) . '</p>';
+		}
 		echo '<form method="post">' . $this->form_fields( $booking_id, 'invite', $date ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by form_fields().
 		echo '<table class="widefat striped ffc-attendance-invites"><thead><tr>';
 		echo '<th scope="col">' . esc_html__( 'Name', 'ffcertificate' ) . '</th>';
@@ -1542,9 +1565,9 @@ class AudienceAdminAttendance {
 	/**
 	 * One sentence saying which form applies to a booking and when it is open.
 	 *
-	 * @param object                                                      $booking Booking row.
-	 * @param array{form_id: int, window_days: int, attendees_only: bool} $applied Settings in force.
-	 * @param bool                                                        $custom  Whether they are the booking's own.
+	 * @param object                                                                        $booking Booking row.
+	 * @param array{form_id: int, window_days: int, attendees_only: bool, auto_issue: bool} $applied Settings in force.
+	 * @param bool                                                                          $custom  Whether they are the booking's own.
 	 * @return string
 	 */
 	public static function post_event_status( object $booking, array $applied, bool $custom ): string {

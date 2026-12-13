@@ -195,6 +195,7 @@ class AudiencePostEventFormTest extends TestCase {
 				'form_id'        => self::FORM,
 				'window_days'    => 3,
 				'attendees_only' => false,
+				'auto_issue'     => false,
 			),
 			AudiencePostEventForm::settings( $this->booking() )
 		);
@@ -205,6 +206,7 @@ class AudiencePostEventFormTest extends TestCase {
 				'post_event_form_id'        => '0',
 				'post_event_window_days'    => '500',
 				'post_event_attendees_only' => '1',
+				'post_event_auto_issue'     => '1',
 			)
 		);
 		$this->assertSame(
@@ -212,6 +214,7 @@ class AudiencePostEventFormTest extends TestCase {
 				'form_id'        => 0,
 				'window_days'    => AudiencePostEventForm::MAX_WINDOW_DAYS,
 				'attendees_only' => true,
+				'auto_issue'     => true,
 			),
 			AudiencePostEventForm::settings( $own ),
 			'Its own settings apply, None included, and the window is clamped.'

@@ -399,6 +399,7 @@ class AdminActivityLogPage {
 			'terminal_readings_refused'                    => __( 'Terminal Readings Refused on Sync', 'ffcertificate' ),
 			'terminal_events_changed'                      => __( 'Terminal Events Changed', 'ffcertificate' ),
 			'terminal_certificate_issued'                  => __( 'Certificate Issued at the Terminal', 'ffcertificate' ),
+			'certificate_auto_issued'                      => __( 'Certificate Issued Automatically', 'ffcertificate' ),
 			'terminal_join_signup'                         => __( 'Sign-up at the Event', 'ffcertificate' ),
 			'terminal_join_refused'                        => __( 'Sign-up at the Event Refused', 'ffcertificate' ),
 			'terminal_certificate_awaiting_data'           => __( 'Terminal Certificate Awaiting Data', 'ffcertificate' ),
