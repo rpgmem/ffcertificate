@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '31';
+	public const SCHEMA_REVISION = '32';
 
 	/**
 	 * Option holding the revision last applied.
@@ -438,6 +438,7 @@ class AudienceActivator {
             checked_out_at bigint(20) unsigned DEFAULT NULL,
             checkout_method enum('qr','manual','terminal') DEFAULT NULL,
             checkout_by bigint(20) unsigned DEFAULT NULL,
+            mark_reason text DEFAULT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY uq_booking_user_date (booking_id,user_id,attendance_date),
             KEY idx_user (user_id),
@@ -1169,6 +1170,7 @@ class AudienceActivator {
 		self::create_terminal_pairings_table();
 		$healed = self::migrate_attendance_method_terminal() && $healed;
 		$healed = self::migrate_attendance_checkout_columns() && $healed;
+		$healed = self::migrate_attendance_reason_column() && $healed;
 		$healed = self::migrate_attendance_indexes() && $healed;
 		$healed = self::migrate_presence_admin_columns() && $healed;
 		$healed = self::migrate_terminal_removed_column() && $healed;
@@ -1623,6 +1625,25 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'checkout_by', 'bigint(20) unsigned DEFAULT NULL', 'checkout_method' );
 
 		return self::has_columns( $table_name, array( 'checkout_due', 'checked_out_at', 'checkout_method', 'checkout_by' ) );
+	}
+
+	/**
+	 * The reason given for a presence marked by hand after the booking's
+	 * check-in window closed (#3240). NULL on every other row.
+	 *
+	 * @return bool Whether the table now has the column, or does not exist yet.
+	 */
+	private static function migrate_attendance_reason_column(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_attendance';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'mark_reason', 'text DEFAULT NULL', 'checkout_by' );
+
+		return self::has_columns( $table_name, array( 'mark_reason' ) );
 	}
 
 	/**

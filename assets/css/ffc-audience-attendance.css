@@ -177,6 +177,25 @@
     font-size: var(--ffc-font-size-sm);
 }
 
+/* A presence marked after check-in closed shows why (#3240). */
+.ffc-page-scheduling-attendance .ffc-attendance-reason {
+    display: block;
+    margin-top: var(--ffc-spacing-2xs);
+    font-size: var(--ffc-font-size-sm);
+}
+
+.ffc-page-scheduling-attendance .ffc-attendance-reason-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ffc-spacing-sm);
+    margin: 0;
+}
+
+.ffc-page-scheduling-attendance .ffc-attendance-reason-field label {
+    font-weight: 600;
+}
+
 @media (forced-colors: active) {
     /* The badge's time still says it; the border gives it its shape back. */
     .ffc-page-scheduling-attendance .ffc-attendance-badge-open,

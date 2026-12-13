@@ -82,9 +82,10 @@ class AudienceAttendanceWriter {
 	 * @param int|null $marked_by    Operator who marked it, for a manual mark.
 	 * @param int      $now          Unix time of the check-in.
 	 * @param bool     $checkout_due Whether the day counts only once the person checks out (#2974).
+	 * @param string   $reason       Why an operator marked it after the check-in window closed (#3240), or ''.
 	 * @return string One of the result constants.
 	 */
-	public static function record( int $booking_id, int $user_id, string $date, string $method, ?int $marked_by, int $now, bool $checkout_due = false ): string {
+	public static function record( int $booking_id, int $user_id, string $date, string $method, ?int $marked_by, int $now, bool $checkout_due = false, string $reason = '' ): string {
 		// An unknown method is refused rather than stored as a QR check-in,
 		// which is what it used to fall back to before a third method existed.
 		if ( $booking_id <= 0 || $user_id <= 0 || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || ! \FreeFormCertificate\Core\Attendance::is_method( $method ) ) {
@@ -97,7 +98,7 @@ class AudienceAttendanceWriter {
 
 		// A day that waits on its check-out says so (#2974); any other row
 		// keeps the column's default.
-		$columns = 'booking_id, user_id, attendance_date, checked_at, method' . ( null === $marked_by ? '' : ', marked_by' ) . ( $checkout_due ? ', checkout_due' : '' );
+		$columns = 'booking_id, user_id, attendance_date, checked_at, method' . ( null === $marked_by ? '' : ', marked_by' ) . ( $checkout_due ? ', checkout_due' : '' ) . ( '' === $reason ? '' : ', mark_reason' );
 		$values  = array( $booking_id, $user_id, $date, $now, $method );
 		$formats = '%d, %d, %s, %d, %s';
 		if ( null !== $marked_by ) {
@@ -107,6 +108,10 @@ class AudienceAttendanceWriter {
 		if ( $checkout_due ) {
 			$values[] = 1;
 			$formats .= ', %d';
+		}
+		if ( '' !== $reason ) {
+			$values[] = $reason;
+			$formats .= ', %s';
 		}
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $columns and $formats are built above from literals only, one placeholder per value.
 		$inserted = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i ({$columns}) VALUES ({$formats})", $table, ...$values ) );
@@ -120,16 +125,21 @@ class AudienceAttendanceWriter {
 		}
 
 		// The actor is whoever marked it: the operator by hand, the person
-		// themself by QR or at a terminal (#2340).
+		// themself by QR or at a terminal (#2340). A mark made after the
+		// window closed carries its reason (#3240).
+		$details = array(
+			'booking_id'     => $booking_id,
+			'target_user_id' => $user_id,
+			'date'           => $date,
+			'method'         => $method,
+		);
+		if ( '' !== $reason ) {
+			$details['reason'] = $reason;
+		}
 		\FreeFormCertificate\Core\ActivityLog::log(
 			'attendance_recorded',
 			\FreeFormCertificate\Core\ActivityLog::LEVEL_INFO,
-			array(
-				'booking_id'     => $booking_id,
-				'target_user_id' => $user_id,
-				'date'           => $date,
-				'method'         => $method,
-			),
+			$details,
 			$marked_by ?? $user_id
 		);
 
@@ -202,9 +212,10 @@ class AudienceAttendanceWriter {
 	 * @param int    $booking_id Booking ID.
 	 * @param int    $user_id    User ID.
 	 * @param string $date       Day (Y-m-d).
+	 * @param string $reason     Why it was removed after the check-in window closed (#3240), or ''.
 	 * @return bool Whether a row was removed.
 	 */
-	public static function remove( int $booking_id, int $user_id, string $date ): bool {
+	public static function remove( int $booking_id, int $user_id, string $date, string $reason = '' ): bool {
 		$removed = self::db()->delete(
 			AudienceAttendanceReader::get_table_name(),
 			array(
@@ -219,14 +230,18 @@ class AudienceAttendanceWriter {
 			return false;
 		}
 
+		$details = array(
+			'booking_id'     => $booking_id,
+			'target_user_id' => $user_id,
+			'date'           => $date,
+		);
+		if ( '' !== $reason ) {
+			$details['reason'] = $reason;
+		}
 		\FreeFormCertificate\Core\ActivityLog::log(
 			'attendance_removed',
 			\FreeFormCertificate\Core\ActivityLog::LEVEL_INFO,
-			array(
-				'booking_id'     => $booking_id,
-				'target_user_id' => $user_id,
-				'date'           => $date,
-			),
+			$details,
 			get_current_user_id()
 		);
 

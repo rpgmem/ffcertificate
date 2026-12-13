@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Read operations for attendance records.
  *
- * @phpstan-type AttendanceRow array{id: int, booking_id: int, user_id: int|null, attendance_date: string, checked_at: int, method: string, marked_by: int|null, checkout_due: bool, checked_out_at: int|null, checkout_method: string, checkout_by: int|null}
+ * @phpstan-type AttendanceRow array{id: int, booking_id: int, user_id: int|null, attendance_date: string, checked_at: int, method: string, marked_by: int|null, checkout_due: bool, checked_out_at: int|null, checkout_method: string, checkout_by: int|null, mark_reason: string}
  *
  * @since 6.42.0
  */
@@ -172,7 +172,7 @@ class AudienceAttendanceReader {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by FROM %i WHERE booking_id = %d AND attendance_date = %s ORDER BY checked_at ASC, id ASC',
+				'SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by, mark_reason FROM %i WHERE booking_id = %d AND attendance_date = %s ORDER BY checked_at ASC, id ASC',
 				self::get_table_name(),
 				$booking_id,
 				$date
@@ -221,6 +221,7 @@ class AudienceAttendanceReader {
 			'checked_out_at'  => null === ( $row['checked_out_at'] ?? null ) ? null : ArrayValue::int( $row, 'checked_out_at' ),
 			'checkout_method' => ArrayValue::string( $row, 'checkout_method' ),
 			'checkout_by'     => null === ( $row['checkout_by'] ?? null ) ? null : ArrayValue::int( $row, 'checkout_by' ),
+			'mark_reason'     => ArrayValue::string( $row, 'mark_reason' ),
 		);
 	}
 }

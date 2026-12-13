@@ -39401,3 +39401,40 @@ msgstr "Dá nome às ações de outro plugin no registro de atividades — args 
 #: includes/settings/views/documentation/developer-hooks-api.php
 msgid "Writes an entry from another plugin into the activity log, on the \"Entries from other plugins\" audit item — args ( source, action, context, user_id ). Source and action are lowercase slugs of up to 40 characters, and anything else writes nothing; context goes through the same encryption as this plugin's entries; user_id defaults to the signed-in user."
 msgstr "Grava uma entrada de outro plugin no registro de atividades, no item de auditoria \"Entradas de outros plugins\" — args ( source, action, context, user_id ). Source e action são slugs em minúsculas de até 40 caracteres, e qualquer outra coisa não grava nada; context passa pela mesma criptografia das entradas deste plugin; user_id é, por padrão, o usuário conectado."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed. Only someone allowed to correct attendance can mark or remove a presence now."
+msgstr "O check-in deste dia foi encerrado. Agora só quem pode corrigir presenças consegue marcar ou remover uma presença."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed: give the reason for the change, then try again."
+msgstr "O check-in deste dia foi encerrado: informe o motivo da alteração e tente novamente."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#: includes/privacy/class-ffc-privacy-exporters.php
+msgid "Reason for the change"
+msgstr "Motivo da alteração"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed. A presence you mark or remove now needs a reason, kept with the attendance and in the activity log."
+msgstr "O check-in deste dia foi encerrado. Uma presença marcada ou removida agora precisa de um motivo, que fica guardado com a presença e no registro de atividades."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed. Marking or removing a presence now needs the permission to correct attendance."
+msgstr "O check-in deste dia foi encerrado. Marcar ou remover uma presença agora exige a permissão de corrigir presenças."
+
+#: includes/user-dashboard/class-ffc-capability-catalog.php
+msgid "Correct attendance"
+msgstr "Corrigir presenças"
+
+#: includes/user-dashboard/class-ffc-capability-catalog.php
+msgid "Mark or remove a presence after the day's check-in has closed. Each correction asks for a reason, kept with the attendance and in the activity log."
+msgstr "Marcar ou remover uma presença depois que o check-in do dia foi encerrado. Cada correção pede um motivo, que fica guardado com a presença e no registro de atividades."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Once the day's check-in has closed (an earlier day, or today after its window closed), Mark present and Remove are a correction: they need ffc_edit_audiences_attendance and a reason, typed in Reason for the change above the list. The reason is kept with the attendance, shown beside it on the list and written to the activity log. Without that capability the buttons are not shown, and a request sent anyway is refused. While the window is open, ffc_checkin_audiences marks and removes as before, with no reason asked."
+msgstr "Depois que o check-in do dia foi encerrado (um dia anterior, ou hoje após o fim da janela), Marcar presença e Remover passam a ser uma correção: exigem ffc_edit_audiences_attendance e um motivo, digitado em Motivo da alteração acima da lista. O motivo fica guardado com a presença, aparece ao lado dela na lista e é gravado no registro de atividades. Sem essa permissão os botões não aparecem, e uma requisição enviada mesmo assim é recusada. Enquanto a janela está aberta, ffc_checkin_audiences marca e remove como antes, sem pedir motivo."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "mark or remove a presence after the day's check-in has closed, with a reason. Held by the Manager tier and above; existing holders of ffc_manage_audiences received it on update."
+msgstr "marcar ou remover uma presença depois que o check-in do dia foi encerrado, com um motivo. Concedida ao nível Gerente e acima; quem já tinha ffc_manage_audiences a recebeu na atualização."

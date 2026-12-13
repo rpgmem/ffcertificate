@@ -13,6 +13,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The terminal answers beside the app's install page** (#3237). With Site PWA active, `/app/terminal/install/` and `/app/terminal/` redirect to the terminal's own addresses, and Scheduling → Terminals shows the short one; the terminal stays at `/terminal/`, so paired tablets change nothing.
 - **Other plugins can ask which account an identifier belongs to and write under this plugin's audit** (#3243, #3245). `ffc_resolve_identity_user` takes a plain CPF, RF or e-mail and answers a user id, hashing it here and never handing the hash back; `ffc_log_external_activity` writes onto a new "Entries from other plugins" audit item, whose retention `ffc_external_activity_retention_days` answers.
 - **A certificate prints the booking it came from** (#3240). `{{event_environment}}`, `{{event_calendar}}` and `{{event_audiences}}` are read from the booking stored with a post-event or on-site submission when the certificate is drawn, and print empty without one.
+- **A presence marked after check-in closes is a correction, with a reason** (#3240). Marking or removing it then needs the new `ffc_edit_audiences_attendance` (Audience Calendars Manager and above, seeded onto `ffc_manage_audiences` holders) and a reason, kept on the attendance, shown on the list and logged.
 
 ### Changed
 

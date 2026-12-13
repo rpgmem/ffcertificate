@@ -124,6 +124,23 @@ class AudienceAttendanceRepositoryTest extends TestCase {
 		$this->assertSame( 'terminal', $seen[1][1][5] );
 	}
 
+	// A presence marked after check-in closed keeps its reason (#3240).
+	public function test_a_correction_writes_its_reason_beside_the_line(): void {
+		$seen = array();
+		$this->wpdb->shouldReceive( 'prepare' )->once()->andReturnUsing(
+			static function ( $sql, ...$args ) use ( &$seen ) {
+				$seen = array( $sql, $args );
+				return 'SQL';
+			}
+		);
+		$this->wpdb->shouldReceive( 'query' )->once()->andReturn( 1 );
+
+		AudienceAttendanceWriter::record( 123, 42, '2027-01-15', 'manual', 9, self::NOW, false, 'Signed the paper list' );
+
+		$this->assertStringContainsString( ', mark_reason)', $seen[0] );
+		$this->assertSame( 'Signed the paper list', end( $seen[1] ) );
+	}
+
 	// A day that waits on its check-out says so; any other row writes the
 	// statement it always did (#2974).
 	public function test_a_day_that_waits_on_its_check_out_is_written_as_due(): void {
