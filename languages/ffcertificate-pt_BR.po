@@ -28010,8 +28010,8 @@ msgid "Only a person invited by an audience booking's post-event link can submit
 msgstr "Só pode enviar quem foi convidado pelo link pós-evento de uma reserva de público. O link preenche e bloqueia o nome e o e-mail da conta da pessoa, funciona sem login até fechar o prazo do formulário da reserva e vale para uma única pessoa: o CPF/RF é digitado, e recusado se pertencer a outra conta. Abrir o link de novo depois de responder devolve o mesmo certificado. Sem esta restrição o formulário continua aberto, e o link de convite só o preenche; um link que não funciona mais mostra o formulário em branco, avisando que o link não é necessário. Com ela, um link que não funciona mais é recusado e o visitante é orientado a pedir um novo link a quem enviou o convite."
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "An invitation link opens the form with the participant's name and e-mail filled in and locked, from their account; no login is needed, so treat the link as personal. The CPF/RF is not filled in: the participant types it, and it is refused when it belongs to another account, or when it differs from the one already on record. A first CPF/RF is accepted and recorded on their profile. The submission keeps the booking it came from. To keep the form closed to everyone else, switch on its \"Booking participants only\" restriction."
-msgstr "O link de convite abre o formulário com o nome e o e-mail do participante já preenchidos e bloqueados, a partir da conta dele; não é preciso login, então o link é pessoal. O CPF/RF não vem preenchido: o participante digita, e ele é recusado se pertencer a outra conta ou se for diferente do que já consta no cadastro. Um primeiro CPF/RF é aceito e registrado no perfil. A submissão guarda o agendamento de onde veio. Para fechar o formulário a todos os demais, ligue a restrição \"Somente participantes do agendamento\"."
+msgid "An invitation link opens the form with the participant's name and e-mail filled in and locked, from their account; no login is needed, so treat the link as personal. The CPF/RF is not filled in: the participant types it, and it is refused when it belongs to another account, or when it differs from the one already on record. A first CPF/RF is accepted and recorded on their profile. The submission keeps the booking it came from. While a calendar or a booking names the form as its post-event form, only invited participants can submit it, whatever its \"Booking participants only\" restriction says; the restriction shows as always on."
+msgstr "O link de convite abre o formulário com o nome e o e-mail do participante já preenchidos e bloqueados, a partir da conta dele; não é preciso login, então o link é pessoal. O CPF/RF não vem preenchido: o participante digita, e ele é recusado se pertencer a outra conta ou se for diferente do que já consta no cadastro. Um primeiro CPF/RF é aceito e registrado no perfil. A submissão guarda o agendamento de onde veio. Enquanto um calendário ou uma reserva usar o formulário como formulário pós-evento, só os participantes convidados podem enviá-lo, seja qual for a restrição \"Somente participantes do agendamento\"; a restrição aparece sempre ligada."
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "%1$s (sent %2$d times)"
@@ -39438,3 +39438,27 @@ msgstr "Depois que o check-in do dia foi encerrado (um dia anterior, ou hoje ap�
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "mark or remove a presence after the day's check-in has closed, with a reason. Held by the Manager tier and above; existing holders of ffc_manage_audiences received it on update."
 msgstr "marcar ou remover uma presença depois que o check-in do dia foi encerrado, com um motivo. Concedida ao nível Gerente e acima; quem já tinha ffc_manage_audiences a recebeu na atualização."
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Always on while an audience calendar or booking uses this form as its post-event form"
+msgstr "Sempre ligada enquanto um calendário ou uma reserva de público usar este formulário como formulário pós-evento"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A certificate issued from a booking prints the booking's own time and dates: {{schedule}} is its hours, {{schedule:date}} and {{schedule:dates}} its first and last day, and {{schedule_total}} adds up the hours of the days the participant attended, a skipped day excluded. While nobody's attendance is recorded, every booked day counts. A certificate with no booking prints the form's own schedule, as before."
+msgstr "Um certificado emitido a partir de uma reserva imprime o horário e as datas da própria reserva: {{schedule}} é o horário dela, {{schedule:date}} e {{schedule:dates}} o primeiro e o último dia, e {{schedule_total}} soma as horas dos dias em que o participante esteve presente, sem contar um dia pulado. Enquanto a presença de ninguém estiver registrada, todos os dias reservados contam. Um certificado sem reserva imprime o horário do próprio formulário, como antes."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "On a certificate from a booking, the booking's hours, and {{schedule:date}} and {{schedule:dates}} its first and last day."
+msgstr "Num certificado de uma reserva, o horário da reserva, e {{schedule:date}} e {{schedule:dates}} o primeiro e o último dia dela."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "On a certificate from a booking, the hours of the days the participant attended, a skipped day excluded."
+msgstr "Num certificado de uma reserva, as horas dos dias em que o participante esteve presente, sem contar um dia pulado."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Runs after the schedule and the event date are set, so a filter can replace them."
+msgstr "Roda depois de definidos o horário e a data do evento, para que um filtro possa substituí-los."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Whether a form takes invitations only although its own restriction is off; the audience module answers true for a form a calendar or a booking uses as its post-event form — args ( required, form_id )."
+msgstr "Se um formulário aceita apenas convites mesmo com a própria restrição desligada; o módulo de públicos responde verdadeiro para um formulário que um calendário ou uma reserva usa como formulário pós-evento — args ( required, form_id )."

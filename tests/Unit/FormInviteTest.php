@@ -225,4 +225,25 @@ class FormInviteTest extends TestCase {
 			$this->assertStringContainsString( 'invitation only', $rejected->get_payload()['message'] );
 		}
 	}
+
+	public function test_a_bound_form_requires_an_invitation_whatever_its_restriction_says(): void {
+		Filters\expectApplied( FormInvite::REQUIRED_FILTER )->once()->with( false, 40 )->andReturn( true );
+
+		try {
+			( new InviteGuard() )->apply( $this->context( array() ) );
+			$this->fail( 'A form a module binds to invitations refuses a submission without a code.' );
+		} catch ( SubmissionRejected $rejected ) {
+			$this->assertStringContainsString( 'invitation only', $rejected->get_payload()['message'] );
+		}
+	}
+
+	public function test_requires_invite_reads_the_restriction_before_asking_the_filter(): void {
+		Filters\expectApplied( FormInvite::REQUIRED_FILTER )->never();
+		$this->assertTrue( FormInvite::requires_invite( 40, array( 'restrictions' => array( 'invite' => '1' ) ) ) );
+	}
+
+	public function test_requires_invite_accepts_only_a_true_answer(): void {
+		Filters\expectApplied( FormInvite::REQUIRED_FILTER )->once()->andReturn( '1' );
+		$this->assertFalse( FormInvite::requires_invite( 40, array() ), 'A truthy value that is not true is not an answer.' );
+	}
 }

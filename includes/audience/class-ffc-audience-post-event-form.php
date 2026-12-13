@@ -264,6 +264,46 @@ class AudiencePostEventForm {
 	}
 
 	/**
+	 * Hook the invite-only rule of a bound form. The default priority: the
+	 * answer only ever turns the requirement on.
+	 *
+	 * @since 7.5.0
+	 * @return void
+	 */
+	public static function init(): void {
+		add_filter( \FreeFormCertificate\Frontend\FormInvite::REQUIRED_FILTER, array( self::class, 'require_invite' ), 10, 2 );
+	}
+
+	/**
+	 * Answer `ffc_form_invite_only`: a form a calendar or a booking uses as
+	 * its post-event form admits invited people only while it is bound
+	 * (#3241), whatever its own restriction says.
+	 *
+	 * @since 7.5.0
+	 * @param mixed $required What earlier callbacks answered.
+	 * @param mixed $form_id  Form post ID.
+	 * @return bool
+	 */
+	public static function require_invite( $required, $form_id = 0 ): bool {
+		if ( true === $required ) {
+			return true;
+		}
+		return self::is_bound( is_numeric( $form_id ) ? (int) $form_id : 0 );
+	}
+
+	/**
+	 * Whether a calendar, or a booking with its own settings, names a form
+	 * as its post-event form.
+	 *
+	 * @since 7.5.0
+	 * @param int $form_id Form post ID.
+	 * @return bool
+	 */
+	public static function is_bound( int $form_id ): bool {
+		return AudienceScheduleRepository::uses_post_event_form( $form_id ) || AudienceBookingReader::uses_post_event_form( $form_id );
+	}
+
+	/**
 	 * Clamp stored settings to ones that can be used.
 	 *
 	 * @param int  $form_id        Form post ID, 0 for none.

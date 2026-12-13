@@ -731,4 +731,22 @@ class AudienceScheduleRepository {
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above; the sniff cannot follow a prepared string across an assignment.
 		return (int) $wpdb->get_var( $sql );
 	}
+
+	/**
+	 * Whether any calendar names a form as its post-event form (#3241).
+	 *
+	 * @since 7.5.0
+	 * @param int $form_id Form post ID.
+	 * @return bool
+	 */
+	public static function uses_post_event_form( int $form_id ): bool {
+		if ( $form_id <= 0 ) {
+			return false;
+		}
+		$wpdb = self::db();
+
+		return null !== $wpdb->get_var(
+			$wpdb->prepare( 'SELECT id FROM %i WHERE post_event_form_id = %d LIMIT 1', self::get_table_name(), $form_id )
+		);
+	}
 }

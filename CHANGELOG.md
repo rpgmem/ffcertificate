@@ -14,10 +14,12 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **Other plugins can ask which account an identifier belongs to and write under this plugin's audit** (#3243, #3245). `ffc_resolve_identity_user` takes a plain CPF, RF or e-mail and answers a user id, hashing it here and never handing the hash back; `ffc_log_external_activity` writes onto a new "Entries from other plugins" audit item, whose retention `ffc_external_activity_retention_days` answers.
 - **A certificate prints the booking it came from** (#3240). `{{event_environment}}`, `{{event_calendar}}` and `{{event_audiences}}` are read from the booking stored with a post-event or on-site submission when the certificate is drawn, and print empty without one.
 - **A presence marked after check-in closes is a correction, with a reason** (#3240). Marking or removing it then needs the new `ffc_edit_audiences_attendance` (Audience Calendars Manager and above, seeded onto `ffc_manage_audiences` holders) and a reason, kept on the attendance, shown on the list and logged.
+- **A certificate from a booking prints the booking's time** (#3241). `{{schedule}}`, `{{schedule:date}}` and `{{schedule:dates}}` take the booking's hours and days, and `{{schedule_total}}` adds up the hours of the days the participant attended; a certificate with no booking prints as before.
 
 ### Changed
 
 - **Clearing a calendar colour restores its default** (#3229). Before, an emptied picker in Calendar Colors and Labels kept the stored colour.
+- **A form a calendar or a booking uses as its post-event form takes invitations only** (#3241), whatever its "Booking participants only" restriction says, which shows as always on; the new `ffc_form_invite_only` filter answers it.
 
 ### Fixed
 

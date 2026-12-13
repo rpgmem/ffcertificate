@@ -65,6 +65,16 @@ final class FormInvite {
 	public const RESTRICTION = 'invite';
 
 	/**
+	 * Filter that makes a form invite-only whatever its restriction says:
+	 * `( bool $required, int $form_id )`. The audience module answers it for
+	 * a form a calendar or a booking names as its post-event form (#3241),
+	 * so this module never references that one.
+	 *
+	 * @var string
+	 */
+	public const REQUIRED_FILTER = 'ffc_form_invite_only';
+
+	/**
 	 * Whether a form admits invited people only.
 	 *
 	 * @param array<string, mixed> $form_config `_ffc_form_config`.
@@ -74,6 +84,23 @@ final class FormInvite {
 		$restrictions = isset( $form_config['restrictions'] ) && is_array( $form_config['restrictions'] ) ? $form_config['restrictions'] : array();
 
 		return '1' === (string) ( $restrictions[ self::RESTRICTION ] ?? '' );
+	}
+
+	/**
+	 * Whether a form admits invited people only: its own restriction, or a
+	 * module that binds it to invitations ({@see self::REQUIRED_FILTER}).
+	 *
+	 * @since 7.5.0
+	 * @param int                  $form_id     Form post ID.
+	 * @param array<string, mixed> $form_config `_ffc_form_config`.
+	 * @return bool
+	 */
+	public static function requires_invite( int $form_id, array $form_config ): bool {
+		if ( self::invite_only( $form_config ) ) {
+			return true;
+		}
+
+		return true === apply_filters( self::REQUIRED_FILTER, false, $form_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- self::REQUIRED_FILTER is 'ffc_form_invite_only', prefixed.
 	}
 
 	/**

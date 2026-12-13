@@ -29,6 +29,9 @@ class AudiencePostEventFormTest extends TestCase {
 	/** @var array<int, list<string>> Days each person was recorded present at booking 5. */
 	private array $present = array();
 
+	/** @var array<string, bool> Whether a calendar / a booking names the form, by table. */
+	private array $binds = array();
+
 	/** @var array<int, mixed> Arguments of the last prepare(). */
 	private array $bound = array();
 
@@ -57,6 +60,7 @@ class AudiencePostEventFormTest extends TestCase {
 		);
 
 		$this->present = array();
+		$this->binds   = array();
 
 		$wpdb         = Mockery::mock( 'wpdb' );
 		$wpdb->prefix = 'wp_';
@@ -69,6 +73,7 @@ class AudiencePostEventFormTest extends TestCase {
 		$wpdb->shouldReceive( 'get_row' )->andReturnUsing( fn( $sql ) => $this->row( (string) $sql ) );
 		$wpdb->shouldReceive( 'get_col' )->andReturnUsing( fn( $sql ) => $this->col( (string) $sql ) );
 		$wpdb->shouldReceive( 'get_results' )->andReturnUsing( fn( $sql ) => $this->results( (string) $sql ) );
+		$wpdb->shouldReceive( 'get_var' )->andReturnUsing( fn( $sql ) => $this->binding( (string) $sql ) );
 
 		$this->had_wpdb    = array_key_exists( 'wpdb', $GLOBALS );
 		$this->wpdb_backup = $GLOBALS['wpdb'] ?? null;
@@ -141,6 +146,25 @@ class AudiencePostEventFormTest extends TestCase {
 		}
 
 		throw new \RuntimeException( 'Unexpected get_results: ' . $sql . ' ' . json_encode( $this->bound ) );
+	}
+
+	/**
+	 * The two "uses this form" lookups: a calendar naming it, or a booking
+	 * with its own settings that is not cancelled.
+	 *
+	 * @param string $sql Prepared statement.
+	 * @return string|null
+	 */
+	private function binding( string $sql ): ?string {
+		$table = (string) ( $this->bound[0] ?? '' );
+		if ( str_starts_with( $sql, 'SELECT id FROM %i WHERE post_event_form_id = %d' ) && 'wp_ffc_audience_schedules' === $table ) {
+			return ! empty( $this->binds['schedules'] ) && self::FORM === $this->bound[1] ? '2' : null;
+		}
+		if ( str_contains( $sql, 'post_event_custom = 1 AND post_event_form_id = %d' ) && str_contains( $sql, "status <> 'cancelled'" ) && 'wp_ffc_audience_bookings' === $table ) {
+			return ! empty( $this->binds['bookings'] ) && self::FORM === $this->bound[1] ? '5' : null;
+		}
+
+		throw new \RuntimeException( 'Unexpected get_var: ' . $sql . ' ' . json_encode( $this->bound ) );
 	}
 
 	private function booking( array $override = array() ): object {
@@ -279,5 +303,32 @@ class AudiencePostEventFormTest extends TestCase {
 		$this->assertInstanceOf( \WP_Error::class, $absent );
 		$this->assertSame( 'absent', $absent->get_error_code() );
 		$this->assertTrue( AudiencePostEventForm::eligibility( $booking, 8, $this->event_end() + 60 ) );
+	}
+
+	public function test_init_answers_the_invite_only_filter(): void {
+		Functions\expect( 'add_filter' )
+			->once()
+			->with( \FreeFormCertificate\Frontend\FormInvite::REQUIRED_FILTER, array( AudiencePostEventForm::class, 'require_invite' ), 10, 2 );
+		AudiencePostEventForm::init();
+	}
+
+	public function test_a_form_a_calendar_names_requires_an_invitation(): void {
+		$this->binds['schedules'] = true;
+		$this->assertTrue( AudiencePostEventForm::require_invite( false, self::FORM ) );
+		$this->assertFalse( AudiencePostEventForm::require_invite( false, 41 ), 'Another form is not bound.' );
+	}
+
+	public function test_a_form_only_a_booking_names_requires_an_invitation(): void {
+		$this->binds['bookings'] = true;
+		$this->assertTrue( AudiencePostEventForm::is_bound( self::FORM ) );
+	}
+
+	public function test_a_form_nobody_names_is_not_bound(): void {
+		$this->assertFalse( AudiencePostEventForm::require_invite( false, self::FORM ) );
+		$this->assertFalse( AudiencePostEventForm::require_invite( false, 'x' ), 'No form id asks nothing.' );
+	}
+
+	public function test_an_earlier_yes_is_kept(): void {
+		$this->assertTrue( AudiencePostEventForm::require_invite( true, 0 ) );
 	}
 }

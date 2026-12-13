@@ -490,16 +490,46 @@ final class DateFormatter {
 	 * @return string
 	 */
 	public static function format_schedule_total( ?string $start, ?string $end ): string {
+		return self::format_duration( self::range_minutes( $start, $end ) );
+	}
+
+	/**
+	 * The minutes a wall-clock range lasts, 0 when either side is missing or
+	 * malformed, or the range is inverted.
+	 *
+	 * @since 7.5.0
+	 * @param string|null $start HH:MM or HH:MM:SS, may be empty/null.
+	 * @param string|null $end   HH:MM or HH:MM:SS, may be empty/null.
+	 * @return int
+	 */
+	public static function range_minutes( ?string $start, ?string $end ): int {
 		$start_min = self::parse_minutes( $start );
 		$end_min   = self::parse_minutes( $end );
 
 		if ( null === $start_min || null === $end_min || $end_min <= $start_min ) {
+			return 0;
+		}
+
+		return $end_min - $start_min;
+	}
+
+	/**
+	 * Render a number of minutes the way {@see format_schedule_total()} does:
+	 * `'1 hour'` / `'12 hours'` for whole hours, `'11h 30min'` otherwise, and
+	 * empty for zero or less. A workload summed over several days (#3241)
+	 * goes through it, so it reads like a one-day total.
+	 *
+	 * @since 7.5.0
+	 * @param int $total_min Minutes.
+	 * @return string
+	 */
+	public static function format_duration( int $total_min ): string {
+		if ( $total_min <= 0 ) {
 			return '';
 		}
 
-		$total_min = $end_min - $start_min;
-		$hours     = intdiv( $total_min, 60 );
-		$minutes   = $total_min % 60;
+		$hours   = intdiv( $total_min, 60 );
+		$minutes = $total_min % 60;
 
 		if ( 0 === $minutes ) {
 			return sprintf(

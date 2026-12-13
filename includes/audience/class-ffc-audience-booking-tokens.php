@@ -9,6 +9,12 @@
  * generator names no audience class. A submission with no booking, or whose
  * booking is gone, prints the three empty rather than as literal tags.
  *
+ * The same booking also gives the certificate its time and dates (#3241):
+ * `{{schedule}}` prints the booking's hours, `{{schedule_total}}` the hours
+ * of the days the person was present, and `{{schedule:date}}` /
+ * `{{schedule:dates}}` the booking's days. Those replace what the form says
+ * only when a booking is found, so a certificate with none renders as before.
+ *
  * @package FreeFormCertificate\Audience
  * @since   7.5.0
  */
@@ -70,22 +76,74 @@ final class AudienceBookingTokens {
 			return $data;
 		}
 		$booking_id = is_array( $submission ) && isset( $submission['audience_booking_id'] ) ? (int) $submission['audience_booking_id'] : 0;
-		return array_merge( $data, self::for_booking( $booking_id ) );
-	}
-
-	/**
-	 * The three tokens of a booking, empty for none or a booking gone.
-	 *
-	 * @param int $booking_id Booking id, or 0.
-	 * @return array<string, string>
-	 */
-	public static function for_booking( int $booking_id ): array {
-		$booking  = $booking_id > 0 ? AudienceBookingReader::get_by_id( $booking_id ) : null;
-		$schedule = null;
+		$user_id    = is_array( $submission ) && isset( $submission['user_id'] ) ? (int) $submission['user_id'] : 0;
+		$booking    = $booking_id > 0 ? AudienceBookingReader::get_by_id( $booking_id ) : null;
+		$schedule   = null;
 		if ( null !== $booking && isset( $booking->schedule_id ) && (int) $booking->schedule_id > 0 ) {
 			$schedule = AudienceScheduleRepository::get_by_id( (int) $booking->schedule_id );
 		}
-		return self::values( $booking, $schedule );
+
+		$data = array_merge( $data, self::values( $booking, $schedule ) );
+		if ( null === $booking ) {
+			return $data;
+		}
+
+		$days = AudienceAttendanceRule::counted_days( $booking );
+		return array_merge( $data, self::schedule_values( $booking, $days, self::attended_days( $booking_id, $user_id, $days ) ) );
+	}
+
+	/**
+	 * The days a person's workload counts: the booked days they were present
+	 * on. A booking nobody was ever recorded at (no check-in, no hand mark)
+	 * counts every booked day, because there is no attendance to read.
+	 *
+	 * @param int      $booking_id Booking id.
+	 * @param int      $user_id    The submission's account, 0 for none.
+	 * @param string[] $booked     The booking's counted days (Y-m-d).
+	 * @phpstan-param list<string> $booked
+	 * @return list<string> Y-m-d.
+	 */
+	public static function attended_days( int $booking_id, int $user_id, array $booked ): array {
+		if ( array() === AudienceAttendanceReader::days_by_user( $booking_id ) ) {
+			return $booked;
+		}
+		if ( $user_id <= 0 ) {
+			return array();
+		}
+		return array_values( array_intersect( $booked, AudienceAttendanceReader::days_present( $booking_id, $user_id ) ) );
+	}
+
+	/**
+	 * The schedule and event-date values of a booking.
+	 *
+	 * `{{schedule}}` is the booking's hours; for a range whose hours span the
+	 * days it runs from the first day's start to the last day's end.
+	 * `{{schedule_total}}` sums each attended day's own hours, so a skipped
+	 * day or a day missed adds nothing, and is empty when none was attended.
+	 *
+	 * @param object   $booking  Booking row.
+	 * @param string[] $booked   The booking's counted days (Y-m-d), skipped days left out.
+	 * @param string[] $attended The days to count the workload on (Y-m-d).
+	 * @phpstan-param list<string> $booked
+	 * @phpstan-param list<string> $attended
+	 * @return array<string, string>
+	 */
+	public static function schedule_values( object $booking, array $booked, array $attended ): array {
+		$minutes = 0;
+		foreach ( $attended as $day ) {
+			$hours    = AudienceBookingRules::stored_day_times( $booking, $day );
+			$minutes += \FreeFormCertificate\Core\DateFormatter::range_minutes( $hours['start_time'], $hours['end_time'] );
+		}
+
+		$first = $booked[0] ?? (string) ( $booking->booking_date ?? '' );
+		$last  = array() !== $booked ? $booked[ count( $booked ) - 1 ] : '';
+
+		return array(
+			'schedule'                                    => \FreeFormCertificate\Core\DateFormatter::format_schedule( (string) ( $booking->start_time ?? '' ), (string) ( $booking->end_time ?? '' ) ),
+			'schedule_total'                              => \FreeFormCertificate\Core\DateFormatter::format_duration( $minutes ),
+			\FreeFormCertificate\Core\EventDate::DATA_START => $first,
+			\FreeFormCertificate\Core\EventDate::DATA_END => $last > $first ? $last : '',
+		);
 	}
 
 	/**
