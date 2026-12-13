@@ -1314,6 +1314,34 @@ class CapabilityMigrator {
 	}
 
 	/**
+	 * Source-to-target map for the attendance corrections cap (#3240).
+	 *
+	 * @since 7.5.0
+	 * @return array<string, array<int, string>>
+	 */
+	public static function edit_attendance_cap_grant_map(): array {
+		return array(
+			'ffc_manage_audiences' => array( 'ffc_edit_audiences_attendance' ),
+		);
+	}
+
+	/**
+	 * Idempotent migration seeding `ffc_edit_audiences_attendance` onto
+	 * every user and role already holding `ffc_manage_audiences`: the
+	 * Manager tier and above, where the capability sits, so whoever runs
+	 * audience calendars today can still correct a closed day.
+	 *
+	 * Runs once per install via {@see \FreeFormCertificate\Loader} on
+	 * `plugins_loaded`, flagged by the `ffc_edit_attendance_cap_v1` option.
+	 *
+	 * @since 7.5.0
+	 * @return array<string, int> Per-target-cap count of users seeded.
+	 */
+	public static function migrate_edit_attendance_cap_grant(): array {
+		return self::seed_caps( self::edit_attendance_cap_grant_map() );
+	}
+
+	/**
 	 * Source-to-target map for the presence devices cap (#2743).
 	 *
 	 * @since 7.0.0
@@ -1389,6 +1417,7 @@ class CapabilityMigrator {
 			self::presence_cap_grant_map(),
 			self::terminals_cap_grant_map(),
 			self::checkin_certificates_cap_grant_map(),
+			self::edit_attendance_cap_grant_map(),
 		);
 		foreach ( $multiple as $map ) {
 			foreach ( $map as $source => $targets ) {

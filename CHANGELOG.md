@@ -12,6 +12,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **An audience calendar shows each environment's colour** (#3229). The events list draws it as a 5px border and a dot before the name; a day's counter takes it when every booking uses one environment, and a new "Several environments" colour, set in Calendar Colors and Labels, when they span more.
 - **The terminal answers beside the app's install page** (#3237). With Site PWA active, `/app/terminal/install/` and `/app/terminal/` redirect to the terminal's own addresses, and Scheduling → Terminals shows the short one; the terminal stays at `/terminal/`, so paired tablets change nothing.
 - **Other plugins can ask which account an identifier belongs to and write under this plugin's audit** (#3243, #3245). `ffc_resolve_identity_user` takes a plain CPF, RF or e-mail and answers a user id, hashing it here and never handing the hash back; `ffc_log_external_activity` writes onto a new "Entries from other plugins" audit item, whose retention `ffc_external_activity_retention_days` answers.
+- **A presence marked after check-in closes is a correction, with a reason** (#3240). Marking or removing it then needs the new `ffc_edit_audiences_attendance` (Audience Calendars Manager and above, seeded onto `ffc_manage_audiences` holders) and a reason, kept on the attendance, shown on the list and logged.
 
 ### Changed
 

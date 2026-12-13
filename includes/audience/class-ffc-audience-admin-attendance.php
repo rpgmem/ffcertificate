@@ -50,6 +50,21 @@ class AudienceAdminAttendance {
 	public const CAP = 'ffc_checkin_audiences';
 
 	/**
+	 * Capability that marks or removes a presence after the day's check-in
+	 * has closed, with a reason (#3240).
+	 *
+	 * @var string
+	 */
+	public const EDIT_CAP = 'ffc_edit_audiences_attendance';
+
+	/**
+	 * Longest reason kept for a late change, in characters.
+	 *
+	 * @var int
+	 */
+	public const REASON_MAX = 500;
+
+	/**
 	 * View that prints the projected QR as a document of its own.
 	 *
 	 * @var string
@@ -324,8 +339,12 @@ class AudienceAdminAttendance {
 				if ( ! in_array( RequestInput::get_post_int( 'mark_user' ), array_map( 'intval', AudienceBookingReader::get_all_affected_users( $booking_id ) ), true ) ) {
 					return 'failed';
 				}
+				$reason = self::late_change_reason( $booking, $date, $today, $now );
+				if ( null === $reason ) {
+					return Capabilities::current_user_can_admin_or( self::EDIT_CAP ) ? 'reason_required' : 'edit_denied';
+				}
 				// A check-in by hand waits on its check-out like any other (#2974).
-				$status = AudienceAttendanceWriter::record( $booking_id, RequestInput::get_post_int( 'mark_user' ), $date, AudienceAttendanceWriter::METHOD_MANUAL, $user, $now, AudienceCheckoutPolicy::required( $booking ) );
+				$status = AudienceAttendanceWriter::record( $booking_id, RequestInput::get_post_int( 'mark_user' ), $date, AudienceAttendanceWriter::METHOD_MANUAL, $user, $now, AudienceCheckoutPolicy::required( $booking ), $reason );
 				return AudienceAttendanceWriter::FAILED === $status ? 'failed' : 'marked';
 
 			case 'checkout':
@@ -342,7 +361,11 @@ class AudienceAdminAttendance {
 				return AudienceAttendanceWriter::RECORDED === $status ? 'checked_out' : 'failed';
 
 			case 'unmark':
-				return AudienceAttendanceWriter::remove( $booking_id, RequestInput::get_post_int( 'unmark_user' ), $date ) ? 'unmarked' : 'failed';
+				$reason = self::late_change_reason( $booking, $date, $today, $now );
+				if ( null === $reason ) {
+					return Capabilities::current_user_can_admin_or( self::EDIT_CAP ) ? 'reason_required' : 'edit_denied';
+				}
+				return AudienceAttendanceWriter::remove( $booking_id, RequestInput::get_post_int( 'unmark_user' ), $date, $reason ) ? 'unmarked' : 'failed';
 
 			case 'checkin':
 				if ( ! Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
@@ -468,6 +491,8 @@ class AudienceAdminAttendance {
 			'not_open'                => array( __( 'Check-in was not open.', 'ffcertificate' ), 'warning' ),
 			'future'                  => array( __( 'Attendance cannot be marked for a day that has not come yet.', 'ffcertificate' ), 'warning' ),
 			'denied'                  => array( __( 'You do not have permission to do that.', 'ffcertificate' ), 'error' ),
+			'edit_denied'             => array( __( 'Check-in for this day has closed. Only someone allowed to correct attendance can mark or remove a presence now.', 'ffcertificate' ), 'error' ),
+			'reason_required'         => array( __( 'Check-in for this day has closed: give the reason for the change, then try again.', 'ffcertificate' ), 'error' ),
 			'failed'                  => array( __( 'The change could not be saved.', 'ffcertificate' ), 'error' ),
 		);
 	}
@@ -643,7 +668,7 @@ class AudienceAdminAttendance {
 	 * @param array<string, mixed>      $roster  Roster.
 	 * @param array<string, mixed>|null $window  The window open now, if any.
 	 * @param int                       $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_summary_card( object $booking, string $date, string $today, array $roster, ?array $window, int $now ): void {
@@ -659,6 +684,57 @@ class AudienceAdminAttendance {
 		echo '<dt class="ffc-facts__label">' . esc_html__( 'Attendance rule', 'ffcertificate' ) . '</dt><dd class="ffc-facts__value" id="ffc-attendance-summary-rule">' . esc_html( self::rule_summary( $booking ) ) . '</dd>';
 		echo '<dt class="ffc-facts__label">' . esc_html__( 'Post-event form', 'ffcertificate' ) . '</dt><dd class="ffc-facts__value" id="ffc-attendance-summary-post-event">' . esc_html( self::post_event_status( $booking, $applied, AudiencePostEventForm::is_custom( $booking ) ) ) . '</dd>';
 		echo '</dl></div>';
+	}
+
+	/**
+	 * Whether the check-in of a day is over (#3240): an earlier day, or today
+	 * once no window is open and the planned close has passed. A change made
+	 * by hand after that is a correction, not a check-in.
+	 *
+	 * @param object $booking Booking row.
+	 * @param string $date    Day (Y-m-d).
+	 * @param string $today   Today (Y-m-d).
+	 * @param int    $now     Unix time.
+	 * @return bool
+	 */
+	public static function window_closed( object $booking, string $date, string $today, int $now ): bool {
+		if ( $date < $today ) {
+			return true;
+		}
+		if ( $date > $today ) {
+			return false;
+		}
+		if ( null !== AudienceCheckinWindowReader::open_for( (int) ( $booking->id ?? 0 ), $date, $now ) ) {
+			return false;
+		}
+
+		return AudienceCheckinWindowWriter::auto_close_at( $booking, $date ) <= $now;
+	}
+
+	/**
+	 * The reason a hand change carries (#3240): '' while the window is open,
+	 * the posted reason once it has closed, and null when the change is
+	 * refused there — no correction capability, or no reason given.
+	 *
+	 * @param object $booking Booking row.
+	 * @param string $date    Day (Y-m-d).
+	 * @param string $today   Today (Y-m-d).
+	 * @param int    $now     Unix time.
+	 * @return string|null
+	 */
+	public static function late_change_reason( object $booking, string $date, string $today, int $now ): ?string {
+		if ( ! self::window_closed( $booking, $date, $today, $now ) ) {
+			return '';
+		}
+		if ( ! Capabilities::current_user_can_admin_or( self::EDIT_CAP ) ) {
+			return null;
+		}
+		$reason = trim( RequestInput::get_post_string( 'mark_reason' ) );
+		if ( '' === $reason ) {
+			return null;
+		}
+
+		return mb_substr( $reason, 0, self::REASON_MAX );
 	}
 
 	/**
@@ -989,7 +1065,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param array<string, mixed> $roster  Roster.
 	 * @param int                  $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_checkin_side( object $booking, string $date, array $roster, int $now ): void {
@@ -1259,7 +1335,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param array<string, mixed> $roster  Roster, for the names and the rule.
 	 * @param int                  $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_post_event_card( object $booking, string $date, array $roster, int $now ): void {
@@ -1324,7 +1400,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param array<string, mixed> $roster  Roster.
 	 * @param int                  $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_invite_tracking( object $booking, string $date, array $roster, int $now ): void {
@@ -1497,13 +1573,18 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param string               $today   Today.
 	 * @param array<string, mixed> $roster  Roster.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
 	 * @return void
 	 */
 	private function render_participants_card( object $booking, string $date, string $today, array $roster ): void {
 		$booking_id = (int) ( $booking->id ?? 0 );
 		$multi      = count( $roster['days'] ) > 1;
 		$can_mark   = $date <= $today;
+		// After the day's check-in has closed, marking or removing a
+		// presence is a correction: its own capability and a reason (#3240).
+		$late       = $can_mark && self::window_closed( $booking, $date, $today, time() );
+		$can_edit   = Capabilities::current_user_can_admin_or( self::EDIT_CAP );
+		$can_change = $can_mark && ( ! $late || $can_edit );
 
 		echo '<div class="ffc-attendance-participants" data-booking-id="' . esc_attr( (string) $booking_id ) . '" data-date="' . esc_attr( $date ) . '">';
 		/* translators: 1: people present, 2: people expected, 3: the day */
@@ -1533,6 +1614,13 @@ class AudienceAdminAttendance {
 			echo '<p class="ffc-checkout-manual"><label for="ffc-checkout-time">' . esc_html__( 'Check-out time for the check-outs you record', 'ffcertificate' ) . '</label> ';
 			echo '<input type="time" id="ffc-checkout-time" name="checkout_time" value="' . esc_attr( (string) wp_date( 'H:i', time() ) ) . '"></p>';
 		}
+		if ( $late && $can_edit ) {
+			echo '<p class="ffc-attendance-reason-field"><label for="ffc-mark-reason">' . esc_html__( 'Reason for the change', 'ffcertificate' ) . '</label> ';
+			echo '<input type="text" id="ffc-mark-reason" name="mark_reason" class="regular-text" maxlength="' . esc_attr( (string) self::REASON_MAX ) . '"></p>';
+			echo '<p class="description">' . esc_html__( 'Check-in for this day has closed. A presence you mark or remove now needs a reason, kept with the attendance and in the activity log.', 'ffcertificate' ) . '</p>';
+		} elseif ( $late ) {
+			echo '<p class="description">' . esc_html__( 'Check-in for this day has closed. Marking or removing a presence now needs the permission to correct attendance.', 'ffcertificate' ) . '</p>';
+		}
 		echo '<table class="widefat striped ffc-attendance-table"><thead><tr>';
 		echo '<th scope="col">' . esc_html__( 'Name', 'ffcertificate' ) . '</th>';
 		echo '<th scope="col">' . esc_html__( 'This day', 'ffcertificate' ) . '</th>';
@@ -1550,7 +1638,7 @@ class AudienceAdminAttendance {
 			$present = null !== $row['present_at'];
 			echo '<tr data-user-id="' . esc_attr( (string) $row['user_id'] ) . '">';
 			echo '<td>' . esc_html( $row['name'] ) . ( $row['enrolled'] ? '' : ' <span class="description">' . esc_html__( '(not enrolled)', 'ffcertificate' ) . '</span>' ) . '</td>';
-			echo '<td class="ffc-attendance-cell">' . self::status_html( $row['present_at'], $row['method'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by status_html().
+			echo '<td class="ffc-attendance-cell">' . self::status_html( $row['present_at'], $row['method'], $row['reason'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by status_html().
 			if ( $checkout ) {
 				echo '<td class="ffc-attendance-checkout">' . self::checkout_html( $row ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by checkout_html().
 			}
@@ -1572,7 +1660,7 @@ class AudienceAdminAttendance {
 					)
 				);
 			}
-			if ( $can_mark ) {
+			if ( $can_change ) {
 				AdminUI::render_button(
 					$present
 						? array(
@@ -1665,16 +1753,22 @@ class AudienceAdminAttendance {
 	 *
 	 * @param int|null    $present_at When recorded.
 	 * @param string|null $method     How.
+	 * @param string      $reason     Why it was marked after the window closed (#3240), or ''.
 	 * @return string
 	 */
-	public static function status_html( ?int $present_at, ?string $method ): string {
+	public static function status_html( ?int $present_at, ?string $method, string $reason = '' ): string {
 		if ( null === $present_at ) {
 			return '<span class="ffc-attendance-absent">—</span>';
 		}
 
-		$how = \FreeFormCertificate\Core\Attendance::short_label( (string) $method );
+		$how  = \FreeFormCertificate\Core\Attendance::short_label( (string) $method );
+		$html = '<span class="ffc-attendance-badge ffc-attendance-badge-open">' . esc_html( DateFormatter::format_time( $present_at ) ) . '</span> <span class="ffc-attendance-method">' . esc_html( $how ) . '</span>';
+		if ( '' !== $reason ) {
+			/* translators: %s: why the presence was marked after check-in closed */
+			$html .= ' <span class="ffc-attendance-reason description">' . esc_html( sprintf( __( 'Reason: %s', 'ffcertificate' ), $reason ) ) . '</span>';
+		}
 
-		return '<span class="ffc-attendance-badge ffc-attendance-badge-open">' . esc_html( DateFormatter::format_time( $present_at ) ) . '</span> <span class="ffc-attendance-method">' . esc_html( $how ) . '</span>';
+		return $html;
 	}
 
 	/**

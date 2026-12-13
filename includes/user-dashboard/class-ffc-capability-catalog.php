@@ -310,6 +310,10 @@ final class CapabilityCatalog {
 						'label'       => __( 'Manage check-in terminals', 'ffcertificate' ),
 						'description' => __( 'Pair a self-service check-in terminal with events, list the terminals you paired and end them. A paired terminal records attendance with nobody from staff beside it.', 'ffcertificate' ),
 					),
+					'ffc_edit_audiences_attendance'  => array(
+						'label'       => __( 'Correct attendance', 'ffcertificate' ),
+						'description' => __( 'Mark or remove a presence after the day\'s check-in has closed. Each correction asks for a reason, kept with the attendance and in the activity log.', 'ffcertificate' ),
+					),
 					'ffc_export_audiences'           => array(
 						'label'       => __( 'Export audiences', 'ffcertificate' ),
 						'description' => __( 'Download the members and audiences CSV exports.', 'ffcertificate' ),

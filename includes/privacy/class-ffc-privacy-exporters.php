@@ -805,7 +805,7 @@ class PrivacyExporters {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-shot maintenance pass: it must read the live state of the table, so caching it would be wrong rather than merely useless.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT a.id, a.attendance_date, a.checked_at, a.method, b.description
+				'SELECT a.id, a.attendance_date, a.checked_at, a.method, a.mark_reason, b.description
              FROM %i a
              LEFT JOIN %i b ON b.id = a.booking_id
              WHERE a.user_id = %d
@@ -822,28 +822,36 @@ class PrivacyExporters {
 
 		$export_items = array();
 		foreach ( $rows as $row ) {
+			$data = array(
+				array(
+					'name'  => __( 'Booking', 'ffcertificate' ),
+					'value' => $row['description'] ?? '',
+				),
+				array(
+					'name'  => __( 'Date', 'ffcertificate' ),
+					'value' => \FreeFormCertificate\Core\DateFormatter::format_wallclock_date( (string) $row['attendance_date'] ),
+				),
+				array(
+					'name'  => __( 'Recorded at', 'ffcertificate' ),
+					'value' => \FreeFormCertificate\Core\DateFormatter::format_datetime( (int) $row['checked_at'] ),
+				),
+				array(
+					'name'  => __( 'Method', 'ffcertificate' ),
+					'value' => \FreeFormCertificate\Core\Attendance::label( (string) $row['method'] ),
+				),
+			);
+			// A presence marked after check-in closed carries why (#3240).
+			if ( '' !== (string) ( $row['mark_reason'] ?? '' ) ) {
+				$data[] = array(
+					'name'  => __( 'Reason for the change', 'ffcertificate' ),
+					'value' => (string) $row['mark_reason'],
+				);
+			}
 			$export_items[] = array(
 				'group_id'    => 'ffc-audience-attendance',
 				'group_label' => __( 'FFC Audience Attendance', 'ffcertificate' ),
 				'item_id'     => 'ffc-attendance-' . $row['id'],
-				'data'        => array(
-					array(
-						'name'  => __( 'Booking', 'ffcertificate' ),
-						'value' => $row['description'] ?? '',
-					),
-					array(
-						'name'  => __( 'Date', 'ffcertificate' ),
-						'value' => \FreeFormCertificate\Core\DateFormatter::format_wallclock_date( (string) $row['attendance_date'] ),
-					),
-					array(
-						'name'  => __( 'Recorded at', 'ffcertificate' ),
-						'value' => \FreeFormCertificate\Core\DateFormatter::format_datetime( (int) $row['checked_at'] ),
-					),
-					array(
-						'name'  => __( 'Method', 'ffcertificate' ),
-						'value' => \FreeFormCertificate\Core\Attendance::label( (string) $row['method'] ),
-					),
-				),
+				'data'        => $data,
 			);
 		}
 

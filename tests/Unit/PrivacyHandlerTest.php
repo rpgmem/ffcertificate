@@ -1453,6 +1453,55 @@ class PrivacyHandlerTest extends TestCase {
 		$this->assertTrue($result['items_removed']);
 	}
 
+	// A presence corrected after check-in closed carries its reason (#3240).
+	public function test_attendance_export_shows_a_correction_reason(): void {
+		Functions\when('get_user_by')->justReturn($this->make_user());
+		$this->mock_all_tables_exist();
+		$this->wpdb->shouldReceive('get_results')->once()->andReturn(
+			array(
+				array(
+					'id' => 9,
+					'attendance_date' => '2027-03-01',
+					'checked_at' => 1800000000,
+					'method' => 'manual',
+					'mark_reason' => 'Signed the paper list',
+					'description' => 'Workshop',
+				),
+				array(
+					'id' => 10,
+					'attendance_date' => '2027-03-02',
+					'checked_at' => 1800000000,
+					'method' => 'qr',
+					'mark_reason' => null,
+					'description' => 'Workshop',
+				),
+			)
+		);
+
+		$result = PrivacyExporters::export_audience_attendance('user@example.com');
+
+		$names = static fn (array $item): array => array_column($item['data'], 'value', 'name');
+		$this->assertSame('Signed the paper list', $names($result['data'][0])['Reason for the change'] ?? null);
+		$this->assertArrayNotHasKey('Reason for the change', $names($result['data'][1]));
+	}
+
+	public function test_erasure_clears_a_correction_reason_with_the_link(): void {
+		Functions\when('get_user_by')->justReturn($this->make_user());
+		$this->mock_all_tables_exist();
+		$this->mock_erase_dependencies();
+		$queries = array();
+		$this->wpdb->shouldReceive('query')->andReturnUsing(
+			static function ($sql) use (&$queries) {
+				$queries[] = $sql;
+				return 0;
+			}
+		);
+
+		PrivacyErasers::erase_personal_data('user@example.com');
+
+		$this->assertContains('UPDATE %i SET user_id = NULL, mark_reason = NULL WHERE user_id = %d', $queries);
+	}
+
 	public function test_erase_deletes_user_profile_and_reports_message(): void {
 		$user = $this->make_user();
 		Functions\when('get_user_by')->justReturn($user);
