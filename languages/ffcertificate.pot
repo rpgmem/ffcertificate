@@ -39119,6 +39119,18 @@ msgstr ""
 msgid "The chosen group with the groups above it, from the top level down, separated by ›."
 msgstr ""
 
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The environment of the booking the certificate came from: a post-event form opened from the booking's invitation, or a sign-up at the booking's terminal. Read from the booking when the certificate is drawn; empty on a certificate with no booking."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audience calendar of that booking's environment; empty on a certificate with no booking."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audiences the booking was made for, separated by commas; empty on a certificate with no booking."
+msgstr ""
+
 #: includes/frontend/class-ffc-shortcodes.php
 msgid "Some fields are filled in from your account; check them before submitting. The certificate is issued to your account."
 msgstr ""

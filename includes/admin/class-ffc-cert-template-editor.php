@@ -312,6 +312,9 @@ class CertTemplateEditor {
 			'{{signer3:rf}}',
 			'{{audience}}',
 			'{{audience_path}}',
+			'{{event_environment}}',
+			'{{event_calendar}}',
+			'{{event_audiences}}',
 		);
 		return array_values( array_unique( array_merge( \FreeFormCertificate\Core\SettingsReader::required_certificate_tags(), $common ) ) );
 	}
