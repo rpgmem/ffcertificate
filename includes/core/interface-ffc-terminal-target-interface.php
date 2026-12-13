@@ -129,6 +129,40 @@ interface TerminalTargetInterface extends AttendanceTargetInterface {
 	public function terminal_requires_checkout( int $target_id ): bool;
 
 	/**
+	 * Whether an on-site sign-up's attendance, with the day it records,
+	 * completes what the target asks before its certificate (#3231).
+	 *
+	 * A booking asks its attendance rule, so a sign-up on the first day of
+	 * an event over several days issues nothing; the post-event form
+	 * follows once the rule is met. A target that is the event itself
+	 * answers true. The check-out is asked apart, by
+	 * {@see self::terminal_requires_checkout()}.
+	 *
+	 * @param int $target_id Id within the type.
+	 * @param int $user_id   The person, or 0 when the sign-up cannot name them yet: then only the day being recorded counts.
+	 * @param int $now       Unix time of the sign-up.
+	 * @return bool
+	 */
+	public function terminal_join_completes_attendance( int $target_id, int $user_id, int $now ): bool;
+
+	/**
+	 * The saved geolocation areas an on-site sign-up must be read inside
+	 * (#3233), or none when the target asks for no place.
+	 *
+	 * A booking names, first found: the location the terminal that showed
+	 * the code is paired to, the areas of the check-in window covering the
+	 * moment, as the projected QR check-in does, then the location of the
+	 * booking's environment. A target whose form carries its own location
+	 * rule answers none: that rule already applies.
+	 *
+	 * @param int $target_id   Id within the type.
+	 * @param int $terminal_id The terminal that showed the code.
+	 * @param int $now         Unix time.
+	 * @return list<string> Geofence location ids.
+	 */
+	public function terminal_join_areas( int $target_id, int $terminal_id, int $now ): array;
+
+	/**
 	 * Who still owes a check-out in one of the target's windows, and who
 	 * already checked out (#2974), for the terminal's operator menu.
 	 *

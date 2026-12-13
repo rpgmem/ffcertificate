@@ -113,12 +113,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</tr>
 			<tr>
 				<td><code>{{schedule}}</code></td>
-				<td><?php esc_html_e( 'Effective wall-clock schedule range — the per-submission "Entry/exit exception" override wins (Geofence: Schedule Exception), then the form-level Class Schedule baseline (Geofence → Time → Class Schedule), then the form\'s Time Range, then empty.', 'ffcertificate' ); ?></td>
+				<td><?php esc_html_e( 'Effective wall-clock schedule range — the per-submission "Entry/exit exception" override wins (Geofence: Schedule Exception), then the form-level Class Schedule baseline (Geofence → Time → Class Schedule), then the form\'s Time Range, then empty.', 'ffcertificate' ); ?> <?php esc_html_e( 'On a certificate from a booking, the booking\'s hours, and {{schedule:date}} and {{schedule:dates}} its first and last day.', 'ffcertificate' ); ?></td>
 				<td><em>08:00 – 17:30</em></td>
 			</tr>
 			<tr>
 				<td><code>{{schedule_total}}</code></td>
-				<td><?php esc_html_e( 'Total duration of {{schedule}} formatted as a human-readable span (e.g. "9h 30min"). Resolves to empty when {{schedule}} resolves to empty.', 'ffcertificate' ); ?></td>
+				<td><?php esc_html_e( 'Total duration of {{schedule}} formatted as a human-readable span (e.g. "9h 30min"). Resolves to empty when {{schedule}} resolves to empty.', 'ffcertificate' ); ?> <?php esc_html_e( 'On a certificate from a booking, the hours of the days the participant attended, a skipped day excluded.', 'ffcertificate' ); ?></td>
 				<td><em>9h 30min</em></td>
 			</tr>
 			<tr>
@@ -155,6 +155,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<td><code>{{audience_path}}</code></td>
 				<td><?php esc_html_e( 'The chosen group with the groups above it, from the top level down, separated by ›.', 'ffcertificate' ); ?></td>
 				<td><em>Grade 5 › Morning</em></td>
+			</tr>
+			<tr>
+				<td><code>{{event_environment}}</code></td>
+				<td><?php esc_html_e( 'The environment of the booking the certificate came from: a post-event form opened from the booking\'s invitation, or a sign-up at the booking\'s terminal. Read from the booking when the certificate is drawn; empty on a certificate with no booking.', 'ffcertificate' ); ?></td>
+				<td><em>Auditório</em></td>
+			</tr>
+			<tr>
+				<td><code>{{event_calendar}}</code></td>
+				<td><?php esc_html_e( 'The audience calendar of that booking\'s environment; empty on a certificate with no booking.', 'ffcertificate' ); ?></td>
+				<td><em>Formações</em></td>
+			</tr>
+			<tr>
+				<td><code>{{event_audiences}}</code></td>
+				<td><?php esc_html_e( 'The audiences the booking was made for, separated by commas; empty on a certificate with no booking.', 'ffcertificate' ); ?></td>
+				<td><em>5º ano A, 5º ano B</em></td>
 			</tr>
 		</tbody>
 	</table>

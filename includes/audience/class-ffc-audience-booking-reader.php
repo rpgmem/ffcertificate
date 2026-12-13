@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 6.12.0
  *
- * @phpstan-type BookingRow \stdClass&object{id: numeric-string, environment_id: numeric-string, booking_date: string, start_time: string, end_time: string, booking_type: string, description: string, status: string, created_by: numeric-string, created_at: numeric-string, cancelled_by: numeric-string|null, cancelled_at: numeric-string|null, cancellation_reason: string|null, series_id?: numeric-string|null, is_all_day?: numeric-string, end_date?: string|null, time_mode?: string|null, skipped_dates?: string|null, attendance_mode?: string|null, attendance_min_percent?: numeric-string|null, post_event_custom?: numeric-string|null, post_event_form_id?: numeric-string|null, post_event_window_days?: numeric-string|null, post_event_attendees_only?: numeric-string|null, environment_name?: string|null, schedule_id?: numeric-string|null, audience_name?: string, audience_id?: numeric-string, title?: string, audiences?: array<int, mixed>, users?: array<int, int>}
+ * @phpstan-type BookingRow \stdClass&object{id: numeric-string, environment_id: numeric-string, booking_date: string, start_time: string, end_time: string, booking_type: string, description: string, status: string, created_by: numeric-string, created_at: numeric-string, cancelled_by: numeric-string|null, cancelled_at: numeric-string|null, cancellation_reason: string|null, series_id?: numeric-string|null, is_all_day?: numeric-string, end_date?: string|null, time_mode?: string|null, skipped_dates?: string|null, attendance_mode?: string|null, attendance_min_percent?: numeric-string|null, post_event_custom?: numeric-string|null, post_event_form_id?: numeric-string|null, post_event_window_days?: numeric-string|null, post_event_attendees_only?: numeric-string|null, post_event_auto_issue?: numeric-string|null, environment_name?: string|null, schedule_id?: numeric-string|null, audience_name?: string, audience_id?: numeric-string, title?: string, audiences?: array<int, mixed>, users?: array<int, int>}
  */
 class AudienceBookingReader {
 
@@ -938,5 +938,25 @@ class AudienceBookingReader {
 
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above; the sniff cannot follow a prepared string across an assignment.
 		return (int) $wpdb->get_var( $sql );
+	}
+
+	/**
+	 * Whether a booking that is not cancelled names a form as its own
+	 * post-event form (#3241). A booking that follows its calendar carries no
+	 * form of its own, so only `post_event_custom` rows count.
+	 *
+	 * @since 7.5.0
+	 * @param int $form_id Form post ID.
+	 * @return bool
+	 */
+	public static function uses_post_event_form( int $form_id ): bool {
+		if ( $form_id <= 0 ) {
+			return false;
+		}
+		$wpdb = self::db();
+
+		return null !== $wpdb->get_var(
+			$wpdb->prepare( "SELECT id FROM %i WHERE post_event_custom = 1 AND post_event_form_id = %d AND status <> 'cancelled' LIMIT 1", self::get_table_name(), $form_id )
+		);
 	}
 }

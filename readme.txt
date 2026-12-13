@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 7.4.0
+Stable tag: 7.5.0
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.4.0 =
-Certificate forms can place people in audience groups or admit members only, and start from the signed-in account. The app's Calendar and Certificates screens are redrawn (needs Site PWA 1.6.0).
+= 7.5.0 =
+Other plugins can find accounts and write to the audit log (WaitCast 1.6.0 needs it). A booking's certificate prints its time and can be issued from the profile; a late presence change needs a reason. ⚠ An on-site sign-up waits for the attendance rule.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one

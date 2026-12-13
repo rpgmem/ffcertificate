@@ -399,6 +399,7 @@ class AdminActivityLogPage {
 			'terminal_readings_refused'                    => __( 'Terminal Readings Refused on Sync', 'ffcertificate' ),
 			'terminal_events_changed'                      => __( 'Terminal Events Changed', 'ffcertificate' ),
 			'terminal_certificate_issued'                  => __( 'Certificate Issued at the Terminal', 'ffcertificate' ),
+			'certificate_auto_issued'                      => __( 'Certificate Issued Automatically', 'ffcertificate' ),
 			'terminal_join_signup'                         => __( 'Sign-up at the Event', 'ffcertificate' ),
 			'terminal_join_refused'                        => __( 'Sign-up at the Event Refused', 'ffcertificate' ),
 			'terminal_certificate_awaiting_data'           => __( 'Terminal Certificate Awaiting Data', 'ffcertificate' ),
@@ -423,7 +424,12 @@ class AdminActivityLogPage {
 		// filter injects. It renders untranslated English, so a *current*
 		// action reaching it is a bug — `ActivityLogActionLabelsTest` fails CI
 		// when one does (#1024).
-		return isset( $labels[ $action ] ) ? $labels[ $action ] : ucwords( str_replace( '_', ' ', $action ) );
+		if ( isset( $labels[ $action ] ) ) {
+			return $labels[ $action ];
+		}
+
+		// Another plugin's entry names itself (#3243).
+		return \FreeFormCertificate\Core\ExternalActivity::label( $action ) ?? ucwords( str_replace( '_', ' ', $action ) );
 	}
 
 	/**

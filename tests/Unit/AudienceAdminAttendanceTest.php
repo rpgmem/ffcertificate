@@ -301,7 +301,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 						$this->attendance
 					);
 				}
-				if ( preg_match( '/^SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND attendance_date = (\S+) ORDER BY/', $q, $m ) ) {
+				if ( preg_match( '/^SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by, mark_reason FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND attendance_date = (\S+) ORDER BY/', $q, $m ) ) {
 					return array_values( array_filter( $this->attendance, static fn( $l ) => $l['attendance_date'] === $m[1] ) );
 				}
 				if ( 0 === strpos( $q, 'SELECT * FROM wp_ffc_audience_terminals WHERE revoked_at IS NULL' ) ) {
@@ -651,6 +651,132 @@ class AudienceAdminAttendanceTest extends TestCase {
 		);
 	}
 
+	// The evening of the booking's day: check-in closed on its own (#3240).
+	private static function late(): int {
+		return self::utc( self::TODAY . ' 23:00' );
+	}
+
+	public function test_a_presence_marked_after_the_window_closed_needs_the_correction_capability(): void {
+		$_POST = array(
+			'mark_user'   => '7',
+			'mark_reason' => 'Signed the paper list',
+		);
+
+		$this->assertSame( 'edit_denied', $this->page()->perform( 'mark', $this->booking(), self::TODAY, self::late() ) );
+		$this->assertSame( 'edit_denied', $this->page()->perform( 'mark', $this->booking(), '2027-02-28', self::NOW ), 'a past day is closed whatever the clock' );
+		$this->assertSame( array(), $this->writes, 'No line is recorded.' );
+		$this->assertSame( 'error', AudienceAdminAttendance::messages()['edit_denied'][1] );
+	}
+
+	public function test_a_correction_without_a_reason_is_refused(): void {
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_edit_audiences_attendance' );
+		$_POST      = array(
+			'mark_user'   => '7',
+			'mark_reason' => '   ',
+		);
+
+		$this->assertSame( 'reason_required', $this->page()->perform( 'mark', $this->booking(), self::TODAY, self::late() ) );
+		$this->assertSame( array(), $this->writes );
+		$this->assertSame( 'error', AudienceAdminAttendance::messages()['reason_required'][1] );
+	}
+
+	public function test_a_correction_with_a_reason_records_it_on_the_line(): void {
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_edit_audiences_attendance' );
+		$_POST      = array(
+			'mark_user'   => '7',
+			'mark_reason' => ' Signed the paper list ',
+		);
+
+		$this->assertSame( 'marked', $this->page()->perform( 'mark', $this->booking(), self::TODAY, self::late() ) );
+
+		$this->assertCount( 1, $this->writes );
+		$this->assertStringContainsString( 'mark_reason', $this->writes[0][2] );
+		$this->assertStringEndsWith( 'VALUES (5, 7, ' . self::TODAY . ', ' . self::late() . ', manual, 3, Signed the paper list)', $this->writes[0][2] );
+	}
+
+	public function test_while_the_window_is_open_no_reason_is_asked(): void {
+		$_POST = array( 'mark_user' => '7' );
+		$at    = self::utc( self::TODAY . ' 10:00' );
+
+		$this->assertFalse( AudienceAdminAttendance::window_closed( $this->booking(), self::TODAY, self::TODAY, $at ) );
+		$this->assertSame( 'marked', $this->page()->perform( 'mark', $this->booking(), self::TODAY, $at ) );
+		$this->assertStringNotContainsString( 'mark_reason', $this->writes[0][2] );
+	}
+
+	public function test_removing_a_presence_after_the_window_closed_follows_the_same_rule(): void {
+		$_POST = array(
+			'unmark_user' => '7',
+			'mark_reason' => 'Marked the wrong person',
+		);
+
+		$this->assertSame( 'edit_denied', $this->page()->perform( 'unmark', $this->booking(), self::TODAY, self::late() ) );
+		$this->assertSame( array(), $this->writes );
+
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_edit_audiences_attendance' );
+		$this->assertSame( 'unmarked', $this->page()->perform( 'unmark', $this->booking(), self::TODAY, self::late() ) );
+		$this->assertCount( 1, $this->writes_to( 'wp_ffc_audience_attendance' ) );
+
+		$_POST['mark_reason'] = '';
+		$this->assertSame( 'reason_required', $this->page()->perform( 'unmark', $this->booking(), self::TODAY, self::late() ) );
+	}
+
+	public function test_the_window_is_closed_on_a_past_day_and_open_on_a_future_one(): void {
+		$booking = $this->booking();
+
+		$this->assertTrue( AudienceAdminAttendance::window_closed( $booking, '2027-02-28', self::TODAY, self::NOW ) );
+		$this->assertFalse( AudienceAdminAttendance::window_closed( $booking, '2027-03-02', self::TODAY, self::late() ) );
+		$this->assertTrue( AudienceAdminAttendance::window_closed( $booking, self::TODAY, self::TODAY, self::late() ) );
+	}
+
+	public function test_a_window_still_open_late_in_the_day_keeps_marks_free(): void {
+		$this->windows = array(
+			array(
+				'id'               => '11',
+				'booking_id'       => '5',
+				'window_date'      => self::TODAY,
+				'rotation_seconds' => '60',
+				'opened_at'        => (string) ( self::late() - 600 ),
+				'opened_by'        => '3',
+				'closes_at'        => (string) ( self::late() + 3600 ),
+				'closed_at'        => null,
+				'closed_by'        => null,
+			),
+		);
+
+		$this->assertFalse( AudienceAdminAttendance::window_closed( $this->booking(), self::TODAY, self::TODAY, self::late() ) );
+	}
+
+	public function test_a_closed_day_asks_for_a_reason_only_from_who_may_correct_it(): void {
+		$this->today = '2027-03-02';
+		$_GET        = array(
+			'booking_id' => '5',
+			'date'       => self::TODAY,
+		);
+
+		ob_start();
+		$this->page()->render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( 'name="mark_reason"', $html );
+		$this->assertStringContainsString( 'needs the permission to correct attendance', $html );
+		$this->assertNotContains( 'Mark present', self::button_labels( $html ), 'nothing can be changed' );
+
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_edit_audiences_attendance' );
+		ob_start();
+		$this->page()->render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'name="mark_reason" class="regular-text" maxlength="500"', $html );
+		$this->assertContains( 'Mark present', self::button_labels( $html ) );
+	}
+
+	public function test_the_status_shows_the_reason_of_a_correction(): void {
+		$html = AudienceAdminAttendance::status_html( self::NOW, 'manual', 'Signed the paper list' );
+
+		$this->assertStringContainsString( '<span class="ffc-attendance-reason description">Reason: Signed the paper list</span>', $html );
+		$this->assertStringNotContainsString( 'ffc-attendance-reason', AudienceAdminAttendance::status_html( self::NOW, 'manual' ) );
+	}
+
 	public function test_the_rule_needs_the_manage_capability_and_is_normalised(): void {
 		$_POST = array(
 			'attendance_mode'        => 'total',
@@ -685,6 +811,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 			'post_event_form'           => '40',
 			'post_event_window_days'    => '10',
 			'post_event_attendees_only' => '1',
+			'post_event_auto_issue'     => '1',
 		);
 
 		$this->assertSame( 'denied', $this->page()->perform( 'post_event', $this->booking(), self::TODAY, self::NOW ) );
@@ -705,6 +832,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 						'post_event_form_id'        => 40,
 						'post_event_window_days'    => 10,
 						'post_event_attendees_only' => 1,
+						'post_event_auto_issue'     => 1,
 					),
 					array( 'id' => 5 ),
 				),
@@ -733,6 +861,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 						'post_event_form_id'        => null,
 						'post_event_window_days'    => null,
 						'post_event_attendees_only' => null,
+						'post_event_auto_issue'     => null,
 					),
 					array( 'id' => 5 ),
 				),
@@ -746,6 +875,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 			'form_id'        => 40,
 			'window_days'    => 2,
 			'attendees_only' => false,
+			'auto_issue'     => false,
 		);
 		$status  = AudienceAdminAttendance::post_event_status( $this->booking(), $applied, false );
 

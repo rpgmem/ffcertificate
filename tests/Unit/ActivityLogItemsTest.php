@@ -66,6 +66,10 @@ class ActivityLogItemsTest extends TestCase {
 			$reached[ ActivityLogItems::for_action( $action ) ] = true;
 		}
 
+		// Other plugins write `external_audit`'s actions, so none is known
+		// here; its prefix rule is what reaches it (#3243).
+		$reached[ ActivityLogItems::for_action( \FreeFormCertificate\Core\ExternalActivity::stored_action( 'source', 'action' ) ) ] = true;
+
 		$empty = array_values( array_diff( array_keys( ActivityLogItems::ITEMS ), array_keys( $reached ) ) );
 		$this->assertSame( array(), $empty, 'These items receive no known action, so their toggle would do nothing: ' . implode( ', ', $empty ) );
 	}

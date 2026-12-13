@@ -145,7 +145,11 @@ final class AdminStylesheetTokensTest extends TestCase {
 		// 134 -> 268 in #3106: the high-contrast palette, a light and a dark
 		// block redefining the same colour tokens, plus the fallbacks of the
 		// app's high-contrast accent rule for a frame that prints none.
-		'ffc-common.css'                => 268,
+		//
+		// 268 -> 276 in #3229: the audience calendar's "Several environments"
+		// day, a background and its text in each of the four palette blocks,
+		// literal per theme as the holidays are.
+		'ffc-common.css'                => 276,
 		'ffc-device-check.css'          => 0,
 		'ffc-code-editor-dark.css'      => 35,
 		// 12 -> 10 in #1881: the button loading state left with its two white

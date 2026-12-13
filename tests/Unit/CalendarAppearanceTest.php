@@ -348,6 +348,7 @@ final class CalendarAppearanceTest extends TestCase {
 			'available' => '--ffc-success',
 			'booked'    => '--ffc-primary',
 			'closed'    => '--ffc-bg-alt',
+			'mixed'     => '--ffc-cal-mixed',
 		);
 		foreach ( $chains as $state => $token ) {
 			$this->assertMatchesRegularExpression(
@@ -359,5 +360,72 @@ final class CalendarAppearanceTest extends TestCase {
 		$this->assertStringContainsString( '--ffc-cal-available: var(--ffc-success);', $root );
 		$this->assertStringContainsString( '--ffc-cal-booked: var(--ffc-primary);', $root );
 		$this->assertStringContainsString( '--ffc-cal-closed: var(--ffc-bg-alt);', $root );
+	}
+
+	public function test_several_environments_is_an_audience_only_state_with_a_default(): void {
+		$this->assertSame( '#646970', CalendarAppearance::colors()[ CalendarAppearance::MIXED ] );
+		$this->assertSame( 'Several environments', CalendarAppearance::legend( CalendarAppearance::MIXED ) );
+		$this->assertContains( CalendarAppearance::MIXED, CalendarAppearance::states(), 'The card and the audience calendars offer it (#3229).' );
+		$this->assertNotContains( CalendarAppearance::MIXED, CalendarAppearance::states( false ), 'A personal calendar has no environments.' );
+		$this->assertSame(
+			array( 'available', 'booked', 'holiday', 'optional', 'closed' ),
+			CalendarAppearance::states( false ),
+			'The personal states keep their order.'
+		);
+	}
+
+	public function test_several_environments_saves_draws_its_tokens_and_resets(): void {
+		CalendarAppearance::save( array( CalendarAppearance::MIXED => '#FFD54F' ), array( CalendarAppearance::MIXED => 'Vários espaços' ), array(), true );
+
+		$this->assertSame( '#ffd54f', CalendarAppearance::colors()[ CalendarAppearance::MIXED ] );
+		$this->assertSame( 'Vários espaços', CalendarAppearance::legend( CalendarAppearance::MIXED ) );
+		$this->assertSame(
+			':root:not(.ffc-dark-mode):not(.ffc-contrast-high){--ffc-cal-mixed:#ffd54f;--ffc-text-on-cal-mixed:#000000;}',
+			CalendarAppearance::inline_css(),
+			'A light colour takes dark text, in the light theme only.'
+		);
+
+		CalendarAppearance::reset();
+		$this->assertSame( '#646970', CalendarAppearance::colors()[ CalendarAppearance::MIXED ] );
+		$this->assertSame( '', CalendarAppearance::inline_css() );
+	}
+
+	public function test_a_cleared_colour_returns_to_its_default_and_an_absent_one_is_kept(): void {
+		CalendarAppearance::save(
+			array(
+				CalendarAppearance::MIXED => '#123456',
+				'booked'                  => '#654321',
+			),
+			array(),
+			array(),
+			true
+		);
+		CalendarAppearance::save( array( CalendarAppearance::MIXED => '' ), array(), array(), true );
+
+		$colors = CalendarAppearance::colors();
+		$this->assertSame( '#646970', $colors[ CalendarAppearance::MIXED ], 'A cleared picker is the default, so the state always has a colour (#3229).' );
+		$this->assertSame( '#654321', $colors['booked'], 'A colour the form did not post keeps the stored one.' );
+	}
+
+	public function test_the_names_table_offers_several_environments_to_audience_calendars_only(): void {
+		Functions\when( 'esc_html_e' )->alias( static fn( $text ) => print( $text ) );
+		foreach ( array( 'esc_html', 'esc_attr', 'esc_html__', 'esc_attr__' ) as $fn ) {
+			Functions\when( $fn )->returnArg();
+		}
+
+		$render = static function ( bool $audience ): string {
+			$ffc_names_base    = 'schedule_names';
+			$ffc_names         = array();
+			$ffc_names_booking = ! $audience;
+			if ( $audience ) {
+				$ffc_names_audience = true;
+			}
+			ob_start();
+			include dirname( __DIR__, 2 ) . '/templates/admin/scheduling/calendar-names.php';
+			return (string) ob_get_clean();
+		};
+
+		$this->assertStringContainsString( 'name="schedule_names[legend][mixed]"', $render( true ) );
+		$this->assertStringNotContainsString( '[mixed]', $render( false ), 'A personal calendar has no environments (#3229).' );
 	}
 }

@@ -91,6 +91,9 @@ class AudienceFormInviteScanner {
 	 */
 	public static function run(): void {
 		$now = time();
+		// Certificates issued from the profile first (#3242), so whoever is
+		// issued is not invited a moment later.
+		AudienceCertificateAutoIssue::scan( $now );
 		self::scan( $now );
 		// The app's reminder before a form closes (#3160), over the same bookings.
 		AudienceFormReminder::scan( $now );
@@ -137,13 +140,15 @@ class AudienceFormInviteScanner {
 		$booking_id   = (int) ( $booking->id ?? 0 );
 		$invited      = AudienceFormInviteReader::for_booking( $booking_id );
 		$participants = AudiencePostEventForm::participants( $booking_id );
+		// A certificate the booking already issued (#3242) needs no invitation.
+		$answers = AudiencePostEventForm::settings( $booking )['auto_issue'] ? AudienceFormInviteReader::answers( $booking_id ) : array();
 
 		$sent = 0;
 		foreach ( $participants as $user_id ) {
 			if ( $sent >= $limit ) {
 				break;
 			}
-			if ( isset( $invited[ $user_id ] ) ) {
+			if ( isset( $invited[ $user_id ] ) || 'publish' === ( $answers[ $user_id ] ?? '' ) ) {
 				continue;
 			}
 

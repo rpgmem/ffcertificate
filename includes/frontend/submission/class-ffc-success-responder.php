@@ -61,7 +61,8 @@ class SuccessResponder {
 				null !== $ctx->join_account && $ctx->join_account['created'],
 				null !== $ctx->join_account && ! $ctx->join_account['created'] && $user instanceof \WP_User ? (string) $user->user_email : '',
 				null !== $ctx->join_target && \FreeFormCertificate\Frontend\CertificateFormTarget::TYPE === $ctx->join_target['target_type'],
-				\FreeFormCertificate\Frontend\CertificateCompletionLink::app_screen_url()
+				\FreeFormCertificate\Frontend\CertificateCompletionLink::app_screen_url(),
+				$ctx->join_awaits_attendance
 			);
 			return;
 		}
@@ -211,21 +212,29 @@ class SuccessResponder {
 
 	/**
 	 * The response to a sign-up taken as a check-in (#2974): it replaces
-	 * the form, with no certificate, and says the check-out is still owed.
+	 * the form, with no certificate, and says what is still owed: the
+	 * check-out, or the days the booking's attendance rule asks (#3231).
 	 *
 	 * @param bool   $created  Whether the submission made the account.
 	 * @param string $email    For an account that already existed, the address it keeps, shown masked; '' otherwise.
 	 * @param bool   $for_form Whether the certificate is this form's, issued at the check-out; false for a booking, whose day counts at the check-out.
 	 * @param string $app      The app's Certificates screen, or '' without the app.
+	 * @param bool   $awaits_attendance Whether the certificate waits on the booking's attendance rule rather than a check-out (#3231).
 	 * @return array{message: string, pdf_data: null, html: string, notice: true}
 	 */
-	public static function join_checkin_response( bool $created, string $email, bool $for_form, string $app ): array {
-		$title = __( 'Check-in recorded', 'ffcertificate' );
-		$text  = array(
-			$created ? __( 'Your account was created and you are signed in.', 'ffcertificate' ) : __( 'Your check-in is linked to your account.', 'ffcertificate' ),
-			$for_form
+	public static function join_checkin_response( bool $created, string $email, bool $for_form, string $app, bool $awaits_attendance = false ): array {
+		if ( $awaits_attendance ) {
+			$title  = __( 'Attendance recorded', 'ffcertificate' );
+			$reason = __( 'The certificate is issued once your attendance meets what the event asks: come back on its other days and check in again, and you will be invited to the form that issues it.', 'ffcertificate' );
+		} else {
+			$title  = __( 'Check-in recorded', 'ffcertificate' );
+			$reason = $for_form
 				? __( 'The certificate is issued at the check-out: before you leave, show your presence code from the app to the terminal, or ask the team at the event.', 'ffcertificate' )
-				: __( 'Your attendance counts once you check out: before you leave, show your presence code from the app to the terminal, or ask the team at the event.', 'ffcertificate' ),
+				: __( 'Your attendance counts once you check out: before you leave, show your presence code from the app to the terminal, or ask the team at the event.', 'ffcertificate' );
+		}
+		$text = array(
+			$created ? __( 'Your account was created and you are signed in.', 'ffcertificate' ) : __( 'Your check-in is linked to your account.', 'ffcertificate' ),
+			$reason,
 		);
 		if ( '' !== $email ) {
 			/* translators: %s: the account's e-mail address, masked */

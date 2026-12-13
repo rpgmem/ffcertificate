@@ -46,6 +46,15 @@ class GeofenceCheckSubmissionTest extends TestCase {
 	 */
 	private array $settings = array();
 
+	/**
+	 * The saved geolocation areas.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $locations = array(
+		array( 'id' => 'hall', 'name' => 'Hall', 'lat' => -22.9, 'lng' => -43.2, 'radius' => 300 ),
+	);
+
 	/** Where the visitor's IP resolves to. */
 	private array $ip_at = self::INSIDE;
 
@@ -61,6 +70,9 @@ class GeofenceCheckSubmissionTest extends TestCase {
 			function ( $key, $fallback = false ) {
 				if ( 'ffc_geolocation_settings' === $key ) {
 					return $this->settings;
+				}
+				if ( 'ffc_geofence_locations' === $key ) {
+					return $this->locations;
 				}
 				// The activity log on, every debug area off.
 				return 'ffc_settings' === $key ? ActivityLogBuffer::ENABLED_SETTINGS : $fallback;
@@ -262,5 +274,46 @@ class GeofenceCheckSubmissionTest extends TestCase {
 			),
 			Geofence::gps_fallback_cases()
 		);
+	}
+
+	/**
+	 * #3233: an event's place replaces the form's area, and a reading
+	 * that fails blocks whatever the policy lets through.
+	 */
+	public function test_an_event_place_replaces_the_form_area_and_blocks_every_failure(): void {
+		$this->assertTrue( Geofence::check_submission( 7, self::reading( self::OUTSIDE ), array( 'hall' ) )['allowed'], 'inside the hall' );
+
+		$away = Geofence::check_submission( 7, self::reading( self::INSIDE ), array( 'hall' ) );
+		$this->assertFalse( $away['allowed'], 'inside the form area, away from the hall' );
+		$this->assertSame( GpsReading::REASON_OUTSIDE, $away['reason'] );
+
+		// The policy lets "no API" through for the form; the place does not.
+		$none = array( 'reading' => null, 'status' => '' );
+		$this->assertTrue( Geofence::check_submission( 7, $none )['allowed'] );
+		$this->assertFalse( Geofence::check_submission( 7, $none, array( 'hall' ) )['allowed'] );
+	}
+
+	public function test_an_event_place_applies_to_a_form_without_a_geofence(): void {
+		$this->config = array();
+
+		$this->assertFalse( Geofence::check_submission( 7, self::reading( self::INSIDE ), array( 'hall' ) )['allowed'] );
+		$this->assertTrue( Geofence::check_submission( 7, self::reading( self::OUTSIDE ), array( 'hall' ) )['allowed'] );
+	}
+
+	public function test_an_event_place_drops_the_ip_and_keeps_the_hours(): void {
+		$this->ip_resolves_to( self::INSIDE );
+		$this->assertFalse( Geofence::check_submission( 7, self::reading( self::INSIDE ), array( 'hall' ) )['allowed'], 'the IP no longer passes it' );
+
+		$placed = Geofence::with_place( $this->config + array( 'datetime_enabled' => '1' ), array( 'hall' ) );
+		$this->assertNotNull( $placed );
+		$this->assertTrue( $placed['datetime_enabled'] );
+		$this->assertFalse( $placed['geo_ip_enabled'] );
+		$this->assertTrue( $placed['geo_gps_strict'] );
+		$this->assertSame( array( 'hall' ), $placed['geo_area_location_ids'] );
+	}
+
+	public function test_no_place_leaves_the_config_as_it_is(): void {
+		$this->assertNull( Geofence::with_place( null, array() ) );
+		$this->assertSame( array( 'geo_enabled' => '1' ), Geofence::with_place( array( 'geo_enabled' => '1' ), array() ) );
 	}
 }

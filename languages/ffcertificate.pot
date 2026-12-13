@@ -27860,7 +27860,7 @@ msgid "Use settings of its own for this booking"
 msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
-msgid "Off, the booking follows its calendar. On, the three settings below apply to this booking only; choose None to invite nobody."
+msgid "Off, the booking follows its calendar. On, the settings below apply to this booking only; choose None to invite nobody."
 msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
@@ -27931,7 +27931,7 @@ msgid "Only a person invited by an audience booking's post-event link can submit
 msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "An invitation link opens the form with the participant's name and e-mail filled in and locked, from their account; no login is needed, so treat the link as personal. The CPF/RF is not filled in: the participant types it, and it is refused when it belongs to another account, or when it differs from the one already on record. A first CPF/RF is accepted and recorded on their profile. The submission keeps the booking it came from. To keep the form closed to everyone else, switch on its \"Booking participants only\" restriction."
+msgid "An invitation link opens the form with the participant's name and e-mail filled in and locked, from their account; no login is needed, so treat the link as personal. The CPF/RF is not filled in: the participant types it, and it is refused when it belongs to another account, or when it differs from the one already on record. A first CPF/RF is accepted and recorded on their profile. The submission keeps the booking it came from. While a calendar or a booking names the form as its post-event form, only invited participants can submit it, whatever its \"Booking participants only\" restriction says; the restriction shows as always on."
 msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
@@ -39119,6 +39119,18 @@ msgstr ""
 msgid "The chosen group with the groups above it, from the top level down, separated by ›."
 msgstr ""
 
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The environment of the booking the certificate came from: a post-event form opened from the booking's invitation, or a sign-up at the booking's terminal. Read from the booking when the certificate is drawn; empty on a certificate with no booking."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audience calendar of that booking's environment; empty on a certificate with no booking."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audiences the booking was made for, separated by commas; empty on a certificate with no booking."
+msgstr ""
+
 #: includes/frontend/class-ffc-shortcodes.php
 msgid "Some fields are filled in from your account; check them before submitting. The certificate is issued to your account."
 msgstr ""
@@ -39254,4 +39266,152 @@ msgstr ""
 
 #: includes/shortcodes/class-ffc-agenda-app-screen.php
 msgid "Choose where to book. Each calendar shows its free days and times."
+msgstr ""
+
+#: includes/scheduling/class-ffc-calendar-appearance.php
+msgid "Several environments"
+msgstr ""
+
+#: templates/admin/audience/general-tab.php
+msgid "Audience calendars only: the bookings badge of a day whose bookings use more than one environment, and its legend dot. A day with one environment takes that environment's color."
+msgstr ""
+
+#: templates/admin/audience/general-tab.php
+msgid "Uses the booking badge names"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "On an audience calendar, a day's bookings counter takes the color of its environment when every booking that day uses one, and the Several environments color when they use more than one; that state is set in the same card, a cleared color returns it to its default, and the legend shows it when the calendar has more than one environment. In the event list, each booking carries its environment's color as its left border and as a dot before the environment's name."
+msgstr ""
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "The certificate is issued once your attendance meets what the event asks: come back on its other days and check in again, and you will be invited to the form that issues it."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "An on-site sign-up issues the linked form's certificate only when the day it records meets the event's attendance rule. On an event over several days with a minimum share, a sign-up on a day that does not yet meet it records the presence and enrols the person, issues no certificate, and the post-event form follows once the rule is met."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "An on-site sign-up is read inside the event's place, the first found: the location the terminal that showed the code is paired to, the location areas of the day's check-in window, then the location linked to the booking's environment. The phone must share its location from within it, as at the projected QR check-in, and a refused, missing or imprecise reading blocks the sign-up. That place replaces the linked form's own location rule for the sign-up, and the form's hours still apply; with none of the three, the form's own rule stays."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "With Site PWA active, the terminal also answers beside the app's own install page: /app/terminal/install/ and /app/terminal/ lead to the terminal's addresses, and Scheduling → Terminals shows that shorter address. The terminal itself stays at /terminal/, so a paired tablet needs nothing new."
+msgstr ""
+
+#: includes/core/class-ffc-activity-log-items.php
+msgid "Entries from other plugins (records of personal data they keep under this audit)"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The version of the contract with other plugins — args ( 0 ), returns this plugin's version, 1 today. A plugin that needs the identity lookup or the activity-log entries below asks it first, so it never calls a filter nobody answers."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Which existing account a CPF, an RF or an e-mail belongs to, for another plugin — args ( 0, kind, value ), kind being cpf, rf or email and value the plain value, returns a user id or 0. The hash is made inside this plugin and never handed back, and it resolves by the same rule as the filter above; an invalid value answers 0, like no match. It never creates an account."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "How long the activity log keeps another plugin's entries, in days — args ( 0 ), returns the retention set on Settings → Advanced, the longest retention that setting allows while it keeps the log indefinitely, or 0 while the log or the \"Entries from other plugins\" item is off. The log's record limit can end an entry sooner on a busy site, so a plugin should keep its own records no longer than this."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Names another plugin's actions in the activity log — args ( array of stored action => label ); a stored action is external_<source>_<action>. An action with no name shows its code in words."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Writes an entry from another plugin into the activity log, on the \"Entries from other plugins\" audit item — args ( source, action, context, user_id ). Source and action are lowercase slugs of up to 40 characters, and anything else writes nothing; context goes through the same encryption as this plugin's entries; user_id defaults to the signed-in user."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed. Only someone allowed to correct attendance can mark or remove a presence now."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed: give the reason for the change, then try again."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#: includes/privacy/class-ffc-privacy-exporters.php
+msgid "Reason for the change"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed. A presence you mark or remove now needs a reason, kept with the attendance and in the activity log."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed. Marking or removing a presence now needs the permission to correct attendance."
+msgstr ""
+
+#: includes/user-dashboard/class-ffc-capability-catalog.php
+msgid "Correct attendance"
+msgstr ""
+
+#: includes/user-dashboard/class-ffc-capability-catalog.php
+msgid "Mark or remove a presence after the day's check-in has closed. Each correction asks for a reason, kept with the attendance and in the activity log."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Once the day's check-in has closed (an earlier day, or today after its window closed), Mark present and Remove are a correction: they need ffc_edit_audiences_attendance and a reason, typed in Reason for the change above the list. The reason is kept with the attendance, shown beside it on the list and written to the activity log. Without that capability the buttons are not shown, and a request sent anyway is refused. While the window is open, ffc_checkin_audiences marks and removes as before, with no reason asked."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "mark or remove a presence after the day's check-in has closed, with a reason. Held by the Manager tier and above; existing holders of ffc_manage_audiences received it on update."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Always on while an audience calendar or booking uses this form as its post-event form"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A certificate issued from a booking prints the booking's own time and dates: {{schedule}} is its hours, {{schedule:date}} and {{schedule:dates}} its first and last day, and {{schedule_total}} adds up the hours of the days the participant attended, a skipped day excluded. While nobody's attendance is recorded, every booked day counts. A certificate with no booking prints the form's own schedule, as before."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "On a certificate from a booking, the booking's hours, and {{schedule:date}} and {{schedule:dates}} its first and last day."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "On a certificate from a booking, the hours of the days the participant attended, a skipped day excluded."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Runs after the schedule and the event date are set, so a filter can replace them."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Whether a form takes invitations only although its own restriction is off; the audience module answers true for a form a calendar or a booking uses as its post-event form — args ( required, form_id )."
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Certificate Issued Automatically"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Issue automatically"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Issue the certificate of everyone whose attendance meets the rule, from their profile"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Checked once an hour while the form is open. Whoever is issued is not invited; someone whose profile lacks a value the form asks for is invited instead, and completes it on their phone."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Certificates are issued automatically: everyone whose attendance meets the rule has theirs."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "Certificates are issued automatically: %d person whose attendance meets the rule has none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it."
+msgid_plural "Certificates are issued automatically: %d people whose attendance meets the rule have none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Issue automatically, on the Post-event form tab of a calendar or a booking, issues the certificate of each participant whose attendance meets the booking's rule from their profile, once an hour while the form is open, whatever the invitation setting says. Who is issued is not invited and receives only the usual certificate e-mail. Someone whose profile lacks a value the form asks for, a consent, or the answers of a quiz is invited instead, and completes the form on their phone; the booking's Post-event form tab counts who is still waiting. A run issues at most 200 certificates, and the next run goes on."
 msgstr ""

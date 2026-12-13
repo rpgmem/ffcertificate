@@ -76,13 +76,14 @@ class AudiencePostEventForm {
 	 * The settings a calendar row carries.
 	 *
 	 * @param object|null $schedule Calendar row.
-	 * @return array{form_id: int, window_days: int, attendees_only: bool}
+	 * @return array{form_id: int, window_days: int, attendees_only: bool, auto_issue: bool}
 	 */
 	public static function of_schedule( ?object $schedule ): array {
 		return self::shape(
 			(int) ( $schedule->post_event_form_id ?? 0 ),
 			isset( $schedule->post_event_window_days ) ? (int) $schedule->post_event_window_days : self::DEFAULT_WINDOW_DAYS,
-			! empty( $schedule->post_event_attendees_only )
+			! empty( $schedule->post_event_attendees_only ),
+			! empty( $schedule->post_event_auto_issue )
 		);
 	}
 
@@ -103,14 +104,15 @@ class AudiencePostEventForm {
 	 * @param object      $booking  Booking row.
 	 * @param object|null $schedule The booking's calendar row, when the caller
 	 *                              already holds it; read otherwise.
-	 * @return array{form_id: int, window_days: int, attendees_only: bool}
+	 * @return array{form_id: int, window_days: int, attendees_only: bool, auto_issue: bool}
 	 */
 	public static function settings( object $booking, ?object $schedule = null ): array {
 		if ( self::is_custom( $booking ) ) {
 			return self::shape(
 				(int) ( $booking->post_event_form_id ?? 0 ),
 				isset( $booking->post_event_window_days ) ? (int) $booking->post_event_window_days : self::DEFAULT_WINDOW_DAYS,
-				! empty( $booking->post_event_attendees_only )
+				! empty( $booking->post_event_attendees_only ),
+				! empty( $booking->post_event_auto_issue )
 			);
 		}
 
@@ -264,18 +266,60 @@ class AudiencePostEventForm {
 	}
 
 	/**
+	 * Hook the invite-only rule of a bound form. The default priority: the
+	 * answer only ever turns the requirement on.
+	 *
+	 * @since 7.5.0
+	 * @return void
+	 */
+	public static function init(): void {
+		add_filter( \FreeFormCertificate\Frontend\FormInvite::REQUIRED_FILTER, array( self::class, 'require_invite' ), 10, 2 );
+	}
+
+	/**
+	 * Answer `ffc_form_invite_only`: a form a calendar or a booking uses as
+	 * its post-event form admits invited people only while it is bound
+	 * (#3241), whatever its own restriction says.
+	 *
+	 * @since 7.5.0
+	 * @param mixed $required What earlier callbacks answered.
+	 * @param mixed $form_id  Form post ID.
+	 * @return bool
+	 */
+	public static function require_invite( $required, $form_id = 0 ): bool {
+		if ( true === $required ) {
+			return true;
+		}
+		return self::is_bound( is_numeric( $form_id ) ? (int) $form_id : 0 );
+	}
+
+	/**
+	 * Whether a calendar, or a booking with its own settings, names a form
+	 * as its post-event form.
+	 *
+	 * @since 7.5.0
+	 * @param int $form_id Form post ID.
+	 * @return bool
+	 */
+	public static function is_bound( int $form_id ): bool {
+		return AudienceScheduleRepository::uses_post_event_form( $form_id ) || AudienceBookingReader::uses_post_event_form( $form_id );
+	}
+
+	/**
 	 * Clamp stored settings to ones that can be used.
 	 *
 	 * @param int  $form_id        Form post ID, 0 for none.
 	 * @param int  $window_days    Days the form stays open.
 	 * @param bool $attendees_only Whether only those present may answer.
-	 * @return array{form_id: int, window_days: int, attendees_only: bool}
+	 * @param bool $auto_issue     Whether those who met the rule are issued from their profile (#3242).
+	 * @return array{form_id: int, window_days: int, attendees_only: bool, auto_issue: bool}
 	 */
-	private static function shape( int $form_id, int $window_days, bool $attendees_only ): array {
+	private static function shape( int $form_id, int $window_days, bool $attendees_only, bool $auto_issue ): array {
 		return array(
 			'form_id'        => max( 0, $form_id ),
 			'window_days'    => self::normalize_window( $window_days ),
 			'attendees_only' => $attendees_only,
+			'auto_issue'     => $auto_issue,
 		);
 	}
 

@@ -58,9 +58,23 @@ class PublicCsvDownloadTest extends TestCase {
 	/** @var array<string, int> track update_post_meta calls */
 	private $meta_updates = array();
 
+	/**
+	 * The request superglobals as the test found them, put back afterwards:
+	 * an `unset()` of `$_POST` left it undefined for the next test, which a
+	 * random order surfaced in CepLookupEndpointTest (#3235).
+	 *
+	 * @var array{post: array<string, mixed>, get: array<string, mixed>, server: array<string, mixed>}
+	 */
+	private array $superglobals = array( 'post' => array(), 'get' => array(), 'server' => array() );
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		$this->superglobals = array(
+			'post'   => $_POST,
+			'get'    => $_GET,
+			'server' => $_SERVER,
+		);
 
 		// Captcha challenges are signed + single-use since 6.23.0.
 		Functions\when( 'wp_salt' )->alias( function ( string $scheme = 'auth' ): string {
@@ -166,8 +180,9 @@ class PublicCsvDownloadTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		unset( $_POST, $_GET );
-		$_SERVER = array();
+		$_POST   = $this->superglobals['post'];
+		$_GET    = $this->superglobals['get'];
+		$_SERVER = $this->superglobals['server'];
 		// Clear the $wpdb Mockery mock so it does not leak into the next test.
 		global $wpdb;
 		$wpdb = null;

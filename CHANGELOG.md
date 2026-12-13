@@ -7,7 +7,34 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [7.4.0] (2026-12-10)
+## [7.5.0] (2026-12-13)
+
+### Added
+
+- **An audience calendar shows each environment's colour** (#3229). The events list draws it as a 5px border and a dot before the name; a day's counter takes it when every booking uses one environment, and a new "Several environments" colour, set in Calendar Colors and Labels, when they span more.
+- **The terminal answers beside the app's install page** (#3237). With Site PWA active, `/app/terminal/install/` and `/app/terminal/` redirect to the terminal's own addresses, and Scheduling → Terminals shows the short one; the terminal stays at `/terminal/`, so paired tablets change nothing.
+- **Other plugins can ask which account an identifier belongs to and write under this plugin's audit** (#3243, #3245). `ffc_resolve_identity_user` takes a plain CPF, RF or e-mail and answers a user id, hashing it here and never handing the hash back; `ffc_log_external_activity` writes onto a new "Entries from other plugins" audit item, whose retention `ffc_external_activity_retention_days` answers.
+- **A certificate prints the booking it came from** (#3240). `{{event_environment}}`, `{{event_calendar}}` and `{{event_audiences}}` are read from the booking stored with a post-event or on-site submission when the certificate is drawn, and print empty without one.
+- **A presence marked after check-in closes is a correction, with a reason** (#3240). Marking or removing it then needs the new `ffc_edit_audiences_attendance` (Audience Calendars Manager and above, seeded onto `ffc_manage_audiences` holders) and a reason, kept on the attendance, shown on the list and logged.
+- **A certificate from a booking prints the booking's time** (#3241). `{{schedule}}`, `{{schedule:date}}` and `{{schedule:dates}}` take the booking's hours and days, and `{{schedule_total}}` adds up the hours of the days the participant attended; a certificate with no booking prints as before.
+- **A participant who attended gets their certificate without filling the form** (#3242). "Issue automatically", on the Post-event form tab of a calendar or a booking, issues it hourly from the profile to whoever met the attendance rule; whoever the profile cannot cover is invited instead, and the booking counts them.
+- **Icons for the priority-service groups** (#3251): `elderly`, `autism`, `pregnant`, `lap-child`, `obese` and `blood-donor` join the registry beside the wheelchair of `priority`, for the groups Brazilian law gives priority service to.
+
+### Changed
+
+- **Clearing a calendar colour restores its default** (#3229). Before, an emptied picker in Calendar Colors and Labels kept the stored colour.
+- **A form a calendar or a booking uses as its post-event form takes invitations only** (#3241), whatever its "Booking participants only" restriction says, which shows as always on; the new `ffc_form_invite_only` filter answers it.
+
+### Fixed
+
+- ⚠ **An on-site sign-up issues the certificate only once the booking's attendance rule is met** (#3231). On an event over several days with a minimum share, a sign-up on a day that did not meet it issued the certificate at once; it now records the presence and the post-event form follows.
+- **Icons that drew badly or looked like another** (#3251): the wrench had a malformed jaw; the QR corners, modules and pattern looked alike (and the pattern like `grip`); `replicate-down` looked like `download`; `promote` and `cookie` are clearer.
+
+### Security
+
+- **An on-site sign-up is read inside the event's place** (#3233). The terminal's paired location, else the check-in window's areas, else the environment's location, GPS only with every failure blocking, so a photo of the terminal's code sent away no longer signs anyone up.
+
+## [7.4.0] (2026-12-10) — `7ac679a9`
 
 ### Added
 

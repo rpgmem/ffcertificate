@@ -71,8 +71,60 @@
      * dot takes the text colour.
      */
     function colorDot(color) {
-        var safe = /^#[0-9a-f]{3,8}$/i.test(color || '') ? color : '';
+        var safe = safeColor(color);
         return '<span class="ffc-color-dot" aria-hidden="true"' + (safe ? ' style="--ffc-color: ' + safe + ';"' : '') + '></span>';
+    }
+
+    /**
+     * An operator's colour when it is a hex colour, else an empty string.
+     */
+    function safeColor(color) {
+        return /^#[0-9a-f]{3,8}$/i.test(color || '') ? color : '';
+    }
+
+    /**
+     * The text colour for a hex ground: black or white, whichever contrasts
+     * more, the rule `ContrastColor::on()` applies on the server, so a light
+     * environment colour keeps its label readable in every theme.
+     */
+    function textOn(hex) {
+        var h = hex.replace('#', '');
+        if (h.length === 3 || h.length === 4) {
+            h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        }
+        var lum = [0, 2, 4].map(function(i) {
+            var c = parseInt(h.substr(i, 2), 16) / 255;
+            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        var l = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2];
+        return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? '#000000' : '#ffffff';
+    }
+
+    /**
+     * The classes and the style of a day's bookings counter (#3229): the
+     * environment's colour when every active booking of the day uses one
+     * environment, the "Several environments" colour when they span more
+     * than one, and the Booked colour otherwise.
+     */
+    function dayBadgeLook(dateStr) {
+        var envIds = {};
+        (state.bookings[dateStr] || []).forEach(function(b) {
+            if (b.status === 'active') {
+                envIds[parseInt(b.environment_id)] = true;
+            }
+        });
+        var ids = Object.keys(envIds);
+        if (ids.length > 1) {
+            return { cls: ' ffc-badge-mixed', style: '' };
+        }
+        var color = ids.length === 1 ? safeColor(getEnvironmentColor(ids[0])) : '';
+        if (!color) {
+            return { cls: '', style: '' };
+        }
+        return {
+            cls: ' ffc-badge-environment',
+            style: ' style="--ffc-badge-row-bg:' + color + ';--ffc-badge-row-text:' + textOn(color) + ';"'
+        };
     }
 
     /**
@@ -611,7 +663,8 @@
                         }
                     } else if (bookingCount > 0) {
                         var bLabel = bookingCount === 1 ? getBookingLabel('singular') : getBookingLabel('plural');
-                        html += '<span class="ffc-day-badge ffc-badge-bookings">' + bookingCount + ' ' + escapeHtml(bLabel) + '</span>';
+                        var look = dayBadgeLook(dateStr);
+                        html += '<span class="ffc-day-badge ffc-badge-bookings' + look.cls + '"' + look.style + '>' + bookingCount + ' ' + escapeHtml(bLabel) + '</span>';
                     } else if (classes.indexOf('ffc-available') !== -1 && ffcAudience.strings.availableCell) {
                         // An available day carries the name set in Calendar
                         // Colors and Labels, when one is set (#2221).
@@ -886,8 +939,8 @@
             } else {
                 // Booking item
                 var booking = evt.data;
-                var evtColor = getEnvironmentColor(booking.environment_id);
-                out += '<div class="ffc-event-list-item" data-date="' + evt.date + '" style="border-left: 3px solid ' + escapeHtml(evtColor) + ';">';
+                var evtColor = safeColor(getEnvironmentColor(booking.environment_id));
+                out += '<div class="ffc-event-list-item ffc-event-list-booking" data-date="' + evt.date + '"' + (evtColor ? ' style="--ffc-color: ' + evtColor + ';"' : '') + '>';
 
                 // Time
                 if (parseInt(booking.is_all_day)) {
@@ -898,7 +951,7 @@
                 }
 
                 // Environment name
-                out += '<span class="ffc-event-list-env">' + escapeHtml(booking.environment_name) + '</span>';
+                out += '<span class="ffc-event-list-env">' + colorDot(evtColor) + escapeHtml(booking.environment_name) + '</span>';
 
                 // Description (truncated)
                 var desc = booking.description || '';

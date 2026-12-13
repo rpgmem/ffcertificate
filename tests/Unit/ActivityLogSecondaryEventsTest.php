@@ -129,6 +129,16 @@ class ActivityLogSecondaryEventsTest extends TestCase {
 		);
 	}
 
+	public function test_a_correction_after_the_window_carries_its_reason(): void {
+		Functions\when( 'current_time' )->justReturn( '2026-11-06 10:00:00' );
+		AudienceAttendanceWriter::record( 5, 77, '2026-11-06', AudienceAttendanceWriter::METHOD_MANUAL, 3, 1000, false, 'Signed the paper list' );
+		AudienceAttendanceWriter::remove( 5, 78, '2026-11-06', 'Marked the wrong person' );
+
+		$contexts = ActivityLogBuffer::contexts();
+		$this->assertSame( 'Signed the paper list', $contexts[0]['context']['reason'] );
+		$this->assertSame( 'Marked the wrong person', $contexts[1]['context']['reason'] );
+	}
+
 	public function test_a_mark_already_there_writes_nothing(): void {
 		$GLOBALS['wpdb']->shouldReceive( 'query' )->andReturn( 0 );
 

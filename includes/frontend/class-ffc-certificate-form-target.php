@@ -16,6 +16,7 @@ namespace FreeFormCertificate\Frontend;
 
 use FreeFormCertificate\Core\ActivityLog;
 use FreeFormCertificate\Core\Attendance;
+use FreeFormCertificate\Core\AttendanceTargetRegistry;
 use FreeFormCertificate\Core\CheckoutRule;
 use FreeFormCertificate\Core\DataSanitizer;
 use FreeFormCertificate\Core\DateFormatter;
@@ -23,6 +24,7 @@ use FreeFormCertificate\Core\Encryption;
 use FreeFormCertificate\Core\SubmitterName;
 use FreeFormCertificate\Core\ShortcodePage;
 use FreeFormCertificate\Core\TerminalJoinPass;
+use FreeFormCertificate\Core\TerminalTargetKey;
 use FreeFormCertificate\Core\TerminalTargetInterface;
 use FreeFormCertificate\Core\TerminalVerdict;
 use FreeFormCertificate\Frontend\Submission\SubmissionContext;
@@ -492,6 +494,33 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	}
 
 	/**
+	 * The form is the event itself: the reading is the attendance, so a
+	 * sign-up always completes it (#3231).
+	 *
+	 * @param int $target_id Form id.
+	 * @param int $user_id   The person.
+	 * @param int $now       Unix time.
+	 * @return bool
+	 */
+	public function terminal_join_completes_attendance( int $target_id, int $user_id, int $now ): bool {
+		unset( $target_id, $user_id, $now );
+		return true;
+	}
+
+	/**
+	 * None (#3233): the form's own location rule applies to its sign-up.
+	 *
+	 * @param int $target_id   Form id.
+	 * @param int $terminal_id The terminal that showed the code.
+	 * @param int $now         Unix time.
+	 * @return list<string>
+	 */
+	public function terminal_join_areas( int $target_id, int $terminal_id, int $now ): array {
+		unset( $target_id, $terminal_id, $now );
+		return array();
+	}
+
+	/**
 	 * Who owes a check-out on the form, and who checked out (#2974), among
 	 * the readings taken in the window.
 	 *
@@ -603,6 +632,25 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 			}
 		}
 		return $read;
+	}
+
+	/**
+	 * The saved locations a sign-up on this form must be read inside
+	 * (#3233): those of the target the pass names, when the pass is valid
+	 * for the form; none otherwise.
+	 *
+	 * @param int    $form_id Form id.
+	 * @param string $pass    The pass, as the page or the submission carries it.
+	 * @param int    $now     Unix time.
+	 * @return list<string>
+	 */
+	public static function join_place( int $form_id, string $pass, int $now ): array {
+		$read = '' !== $pass ? self::join_pass( $form_id, $pass, $now ) : null;
+		if ( null === $read ) {
+			return array();
+		}
+		$found = AttendanceTargetRegistry::terminal( TerminalTargetKey::of( $read['target_type'], $read['target_id'] ) );
+		return null === $found ? array() : $found['target']->terminal_join_areas( $found['id'], $read['terminal_id'], $now );
 	}
 
 	/**
@@ -802,7 +850,7 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 	 * @return list<string>
 	 * @phpstan-param list<string> $missing
 	 */
-	private static function missing_with_identifier( array $fields, array $person, array $missing ): array {
+	public static function missing_with_identifier( array $fields, array $person, array $missing ): array {
 		if ( '' === $person['cpf_rf'] && self::has_identifier_field( $fields ) && ! in_array( 'cpf_rf', $missing, true ) ) {
 			$missing[] = 'cpf_rf';
 		}

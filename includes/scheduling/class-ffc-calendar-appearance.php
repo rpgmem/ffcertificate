@@ -5,7 +5,9 @@
  * The colour and the names of each state a public calendar draws (#2215):
  * an available day, a booked one, a holiday, an optional holiday and a
  * closed day. Both scheduling systems read it, so the personal and the
- * audience calendars look and read the same.
+ * audience calendars look and read the same. One state belongs to the
+ * audience calendars alone: a day whose bookings span several environments
+ * (#3229), since a personal calendar has none.
  *
  * A colour applies to the light theme only, and the text on it comes from
  * `ContrastColor::on()`. A name left empty is the translated default, so a
@@ -39,6 +41,12 @@ final class CalendarAppearance {
 	 * A day that already has bookings.
 	 */
 	public const BOOKED = 'booked';
+
+	/**
+	 * An audience calendar's day whose bookings span several environments
+	 * (#3229). A day with one environment takes that environment's colour.
+	 */
+	public const MIXED = 'mixed';
 
 	/**
 	 * A day with no opening hours.
@@ -80,6 +88,7 @@ final class CalendarAppearance {
 	public const DEFAULT_COLORS = array(
 		self::AVAILABLE          => '#00801e',
 		self::BOOKED             => '#2271b1',
+		self::MIXED              => '#646970',
 		ClosedDateKind::HOLIDAY  => '#8a6500',
 		ClosedDateKind::OPTIONAL => '#4f6b8f',
 		self::CLOSED             => '#f6f7f7',
@@ -122,12 +131,20 @@ final class CalendarAppearance {
 	public const CELL_NAMES = array( self::AVAILABLE, ClosedDateKind::HOLIDAY, ClosedDateKind::OPTIONAL, self::CLOSED, self::BOOKING_SINGULAR, self::BOOKING_PLURAL, self::SESSION_SINGULAR, self::SESSION_PLURAL );
 
 	/**
+	 * The states only an audience calendar draws: a personal calendar has no
+	 * environments, so neither its legend nor its names offer them.
+	 */
+	public const AUDIENCE_STATES = array( self::MIXED );
+
+	/**
 	 * Every state, in the order the legend and the card list them.
 	 *
+	 * @param bool $audience Whether the audience-only states are included.
 	 * @return list<string>
 	 */
-	public static function states(): array {
-		return array_keys( self::DEFAULT_COLORS );
+	public static function states( bool $audience = true ): array {
+		$states = array_keys( self::DEFAULT_COLORS );
+		return $audience ? $states : array_values( array_diff( $states, self::AUDIENCE_STATES ) );
 	}
 
 	/**
@@ -142,6 +159,8 @@ final class CalendarAppearance {
 				return __( 'Available', 'ffcertificate' );
 			case self::BOOKED:
 				return __( 'Booked', 'ffcertificate' );
+			case self::MIXED:
+				return __( 'Several environments', 'ffcertificate' );
 			case ClosedDateKind::OPTIONAL:
 				return __( 'Optional Holiday', 'ffcertificate' );
 			case self::CLOSED:
@@ -366,9 +385,10 @@ final class CalendarAppearance {
 	}
 
 	/**
-	 * Store what the card posted. A colour that is not a hex colour keeps the
-	 * stored one, so a cleared picker changes nothing; a name is plain text
-	 * and an empty one returns the state to its default.
+	 * Store what the card posted. A cleared colour returns the state to its
+	 * default, so every state always has one (#3229); a colour that is not a
+	 * hex colour, or one not posted, keeps the stored one. A name is plain
+	 * text and an empty one returns the state to its default.
 	 *
 	 * @param array<string, mixed> $colors            State => colour.
 	 * @param array<string, mixed> $legend            State => legend name.
@@ -385,9 +405,12 @@ final class CalendarAppearance {
 			'show_closed_label' => $show_closed_label,
 		);
 		foreach ( self::states() as $state ) {
-			$value = isset( $colors[ $state ] ) ? sanitize_hex_color( (string) $colors[ $state ] ) : '';
+			$posted = isset( $colors[ $state ] ) && is_scalar( $colors[ $state ] ) ? trim( (string) $colors[ $state ] ) : null;
+			$value  = null !== $posted ? sanitize_hex_color( $posted ) : '';
 			if ( $value ) {
 				$out['colors'][ $state ] = strtolower( $value );
+			} elseif ( '' === $posted ) {
+				$out['colors'][ $state ] = self::DEFAULT_COLORS[ $state ];
 			}
 			$out['legend'][ $state ] = isset( $legend[ $state ] ) ? self::clean_name( $legend[ $state ] ) : '';
 		}
@@ -492,6 +515,9 @@ final class CalendarAppearance {
 				return '--ffc-cal-closed:' . $color . ';--ffc-text-on-cal-closed:' . ContrastColor::on( $color ) . ';--ffc-cal-closed-dot:' . $color . ';';
 			case self::BOOKED:
 				$token = 'cal-booked';
+				break;
+			case self::MIXED:
+				$token = 'cal-mixed';
 				break;
 			case ClosedDateKind::OPTIONAL:
 				$token = 'optional-holiday';

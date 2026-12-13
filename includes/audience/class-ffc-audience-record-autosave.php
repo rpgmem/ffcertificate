@@ -39,6 +39,7 @@ class AudienceRecordAutosave {
 		'is_isolated',
 		'admin_bypass',
 		'post_event_attendees_only',
+		'post_event_auto_issue',
 		'allow_multi_day',
 		'allow_time_selection',
 	);
@@ -146,6 +147,7 @@ class AudienceRecordAutosave {
 						'max'  => AudiencePostEventForm::MAX_WINDOW_DAYS,
 					),
 					'post_event_attendees_only' => array( 'type' => 'bool' ),
+					'post_event_auto_issue'     => array( 'type' => 'bool' ),
 					// The Check-in tab (#2748).
 				),
 				'exists'    => static fn( int $id ): bool => null !== AudienceBookingReader::get_by_id( $id ),
@@ -310,9 +312,13 @@ class AudienceRecordAutosave {
 				$custom                     = true;
 				$settings['attendees_only'] = (bool) $value;
 				break;
+			case 'post_event_auto_issue':
+				$custom                 = true;
+				$settings['auto_issue'] = (bool) $value;
+				break;
 		}
 
-		if ( ! AudienceBookingWriter::set_post_event_form( $id, $custom, $settings['form_id'], $settings['window_days'], $settings['attendees_only'] ) ) {
+		if ( ! AudienceBookingWriter::set_post_event_form( $id, $custom, $settings['form_id'], $settings['window_days'], $settings['attendees_only'], $settings['auto_issue'] ) ) {
 			return new \WP_Error( 'ffc_record_not_saved', __( 'The booking could not be saved.', 'ffcertificate' ) );
 		}
 		return true;

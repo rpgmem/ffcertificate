@@ -198,6 +198,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		$ffc_state_hints     = array(
 			'available' => __( 'Day border, day number and legend dot. A day cell name, when set, shows on available days with no bookings.', 'ffcertificate' ),
 			'booked'    => __( 'The bookings badge and legend dot. A calendar\'s own booking label wins over these names.', 'ffcertificate' ),
+			'mixed'     => __( 'Audience calendars only: the bookings badge of a day whose bookings use more than one environment, and its legend dot. A day with one environment takes that environment\'s color.', 'ffcertificate' ),
 			'holiday'   => __( 'Day badge and legend dot.', 'ffcertificate' ),
 			'optional'  => __( 'Day badge and legend dot.', 'ffcertificate' ),
 			'closed'    => __( 'A day with no opening hours: day badge and legend dot.', 'ffcertificate' ),
@@ -250,6 +251,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 												aria-label="<?php echo esc_attr( sprintf( /* translators: %s: calendar state, such as Holiday */ __( 'Day cell name: %s', 'ffcertificate' ), \FreeFormCertificate\Scheduling\CalendarAppearance::default_legend( $ffc_state ) ) ); ?>"
 												value="<?php echo esc_attr( $ffc_appearance['cell'][ $ffc_state ] ); ?>"
 												placeholder="<?php echo esc_attr( \FreeFormCertificate\Scheduling\CalendarAppearance::default_cell( $ffc_state ) ); ?>">
+									<?php elseif ( \FreeFormCertificate\Scheduling\CalendarAppearance::MIXED === $ffc_state ) : ?>
+										<?php // The badge reads "N <name>" with the booking names of the row above (#3229). ?>
+										<span class="description"><?php esc_html_e( 'Uses the booking badge names', 'ffcertificate' ); ?></span>
 									<?php elseif ( 'booked' === $ffc_state ) : ?>
 										<?php // The badge reads "N <name>": one form for a single booking, one for more (#2221). ?>
 										<?php
@@ -279,7 +283,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 											if ( '' !== \FreeFormCertificate\Scheduling\CalendarAppearance::cell( 'available' ) ) {
 												echo ' · ' . esc_html( \FreeFormCertificate\Scheduling\CalendarAppearance::cell( 'available' ) );
 											}
-										} elseif ( 'booked' === $ffc_state ) {
+										} elseif ( 'booked' === $ffc_state || \FreeFormCertificate\Scheduling\CalendarAppearance::MIXED === $ffc_state ) {
 											echo esc_html( '2 ' . \FreeFormCertificate\Scheduling\CalendarAppearance::cell( \FreeFormCertificate\Scheduling\CalendarAppearance::BOOKING_PLURAL ) );
 										} else {
 											echo esc_html( \FreeFormCertificate\Scheduling\CalendarAppearance::cell( $ffc_state ) );

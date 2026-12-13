@@ -271,7 +271,7 @@ class AudienceAdminTerminals {
 	 * @return void
 	 */
 	private function render_install(): void {
-		$url = AudienceTerminalPage::install_url();
+		$url = AudienceTerminalPage::shown_install_url();
 		$svg = \FreeFormCertificate\Generators\QrSvgRenderer::render( $url, \FreeFormCertificate\Generators\QrDesign::plain(), 'M', 2, 180 );
 
 		echo '<aside class="card ffc-terminals-install">';

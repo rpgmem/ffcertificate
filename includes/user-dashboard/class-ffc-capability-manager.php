@@ -295,6 +295,13 @@ class CapabilityManager {
 		// staff beside it, which is more than running a check-in in person,
 		// so it is not on the Operator tier.
 		'ffc_manage_audiences_terminals',
+		// Attendance corrections (#3240): mark or remove a presence after
+		// the day's check-in has closed, with a reason. A correction changes
+		// who earns a certificate, so it sits on the Manager tier, above the
+		// Operator who runs the check-in; the one-shot
+		// `migrate_edit_attendance_cap_grant()` seeds it onto every current
+		// `ffc_manage_audiences` holder.
+		'ffc_edit_audiences_attendance',
 		// Certificate check-in (#2892): the readings a terminal took for a
 		// certificate form, and their export. `checkin` is the flow verb the
 		// audience check-in uses. It sits on Certificates - Submissions
@@ -877,7 +884,7 @@ class CapabilityManager {
 
 		$audiences_viewer   = array( 'ffc_view_audiences' );
 		$audiences_operator = array_merge( $audiences_viewer, array( 'ffc_import_audiences', 'ffc_checkin_audiences' ) );
-		$audiences_manager  = array_merge( $audiences_operator, array( 'ffc_manage_audiences', 'ffc_export_audiences', 'ffc_delete_audiences', 'ffc_view_audiences_pii', 'ffc_manage_audiences_presence', 'ffc_manage_audiences_terminals' ) );
+		$audiences_manager  = array_merge( $audiences_operator, array( 'ffc_manage_audiences', 'ffc_export_audiences', 'ffc_delete_audiences', 'ffc_view_audiences_pii', 'ffc_manage_audiences_presence', 'ffc_manage_audiences_terminals', 'ffc_edit_audiences_attendance' ) );
 
 		$rereg_viewer   = array( 'ffc_view_reregistration' );
 		$rereg_operator = array_merge( $rereg_viewer, array( 'ffc_export_reregistration' ) );

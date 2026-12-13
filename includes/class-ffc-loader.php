@@ -331,9 +331,12 @@ class Loader {
 				static function ( $found, $cpf_hash, $rf_hash, $email ) {
 					return $found > 0
 						? $found
+						// An empty hash is "not supplied", never a value to
+						// match: `cpf_hash = ''` would find a row that stored
+						// an empty string (#3243).
 						: \FreeFormCertificate\UserDashboard\UserCreator::resolve_existing_user(
-							(string) $cpf_hash,
-							(string) $rf_hash,
+							'' === (string) $cpf_hash ? null : (string) $cpf_hash,
+							'' === (string) $rf_hash ? null : (string) $rf_hash,
 							(string) $email
 						);
 				},
@@ -356,6 +359,13 @@ class Loader {
 				4
 			);
 		}
+
+		// The contract with other plugins (#3243): which account an
+		// identifier belongs to, and the activity-log entries they write
+		// under this plugin's audit. Registered after the resolver above,
+		// which the lookup asks.
+		\FreeFormCertificate\Core\IdentityContract::init();
+		\FreeFormCertificate\Core\ExternalActivity::init();
 
 		// Shared classes (needed in both admin and frontend contexts).
 		$this->submission_handler = new SubmissionHandler();
@@ -805,6 +815,7 @@ class Loader {
 		'ensure_presence_cap_granted',
 		'ensure_terminals_cap_granted',
 		'ensure_checkin_certificates_cap_granted',
+		'ensure_edit_attendance_cap_granted',
 		'ensure_activity_log_export_cap_granted',
 		'ensure_url_shortener_export_cap_granted',
 		'ensure_date_messages_send_cap_granted',
@@ -1051,6 +1062,24 @@ class Loader {
 		}
 		if ( class_exists( '\FreeFormCertificate\UserDashboard\CapabilityManager' ) ) {
 			\FreeFormCertificate\UserDashboard\CapabilityMigrator::migrate_checkin_certificates_cap_grant();
+		}
+		update_option( $flag, '1', true );
+	}
+
+	/**
+	 * One-time migration seeding `ffc_edit_audiences_attendance` (#3240)
+	 * onto every user and role already holding `ffc_manage_audiences`.
+	 *
+	 * @since 7.5.0
+	 * @return void
+	 */
+	private function ensure_edit_attendance_cap_granted(): void {
+		$flag = 'ffc_edit_attendance_cap_v1';
+		if ( '1' === get_option( $flag, '' ) ) {
+			return;
+		}
+		if ( class_exists( '\FreeFormCertificate\UserDashboard\CapabilityManager' ) ) {
+			\FreeFormCertificate\UserDashboard\CapabilityMigrator::migrate_edit_attendance_cap_grant();
 		}
 		update_option( $flag, '1', true );
 	}

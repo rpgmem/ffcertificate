@@ -83,6 +83,10 @@ final class ActivityLogItems {
 			'group'   => self::GROUP_AUDIT,
 			'section' => 'pii',
 		),
+		'external_audit'        => array(
+			'group'   => self::GROUP_AUDIT,
+			'section' => 'pii',
+		),
 		'data_deletion'         => array(
 			'group'   => self::GROUP_AUDIT,
 			'section' => 'dangerzone',
@@ -278,6 +282,7 @@ final class ActivityLogItems {
 		'certificate_emailed'                     => 'cert_submissions',
 		'data_accessed'                           => 'cert_submissions',
 		'terminal_certificate_issued'             => 'cert_submissions',
+		'certificate_auto_issued'                 => 'cert_submissions',
 		'terminal_join_signup'                    => 'cert_submissions',
 		'terminal_join_refused'                   => 'cert_submissions',
 		'terminal_certificate_awaiting_data'      => 'cert_submissions',
@@ -367,6 +372,7 @@ final class ActivityLogItems {
 		'appointment_'    => 'sched_appointments',
 		'reregistration_' => 'rereg_reviews',
 		'recruitment_'    => 'recruit_calls',
+		'external_'       => 'external_audit',
 	);
 
 	/**
@@ -398,6 +404,7 @@ final class ActivityLogItems {
 				'pii_reveal'            => __( 'Reveal of CPF, RF, e-mail or address (one value or a page)', 'ffcertificate' ),
 				'pii_export'            => __( 'CSV exports with unmasked data', 'ffcertificate' ),
 				'identity_tools'        => __( 'Identity tools (merge, split, relink, repair)', 'ffcertificate' ),
+				'external_audit'        => __( 'Entries from other plugins (records of personal data they keep under this audit)', 'ffcertificate' ),
 				'data_deletion'         => __( 'Data deleted (one submission, by form or everything)', 'ffcertificate' ),
 				'cleanups'              => __( 'Cleanups (short URLs, shortcodes, public access, expired tickets, calendar cleanups)', 'ffcertificate' ),
 				'migrations'            => __( 'Migrations run and key rotation', 'ffcertificate' ),

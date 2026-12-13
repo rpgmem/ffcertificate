@@ -212,6 +212,11 @@
     --ffc-cal-closed: var(--ffc-bg-alt);
     --ffc-text-on-cal-closed: var(--ffc-text-secondary);
     --ffc-cal-closed-dot: var(--ffc-gray-400);
+    /* A day of an audience calendar whose bookings span several
+       environments (#3229): a neutral of its own, so the per-environment
+       colours keep their meaning. Literal per theme, as the holidays are. */
+    --ffc-cal-mixed: #646970;             /* 5,53:1 with white. */
+    --ffc-text-on-cal-mixed: #ffffff;
 
     /* Semantic Tokens - Inverse surface (M3's inverseSurface/inverseOnSurface)
        The toast bubble is inverted chrome on purpose: dark on a light page.
@@ -284,6 +289,8 @@
     --ffc-text-on-holiday: #2e2200;       /* 8,67:1. */
     --ffc-optional-holiday: #9fb4cf;
     --ffc-text-on-optional-holiday: #1b2129; /* 7,64:1. */
+    --ffc-cal-mixed: #a7aaad;
+    --ffc-text-on-cal-mixed: #1b2129;     /* 6,94:1. */
     --ffc-warning-light: #332b10;
     --ffc-danger: #e88080;          /* 4,78:1 on the card — was #e57373, 4,29:1 (#1126 B). */
     --ffc-danger-hover: #ee9595;
@@ -398,6 +405,8 @@
     --ffc-text-on-holiday: #ffffff;
     --ffc-optional-holiday: #34495e;
     --ffc-text-on-optional-holiday: #ffffff;
+    --ffc-cal-mixed: #3c434a;
+    --ffc-text-on-cal-mixed: #ffffff;     /* 10,03:1. */
 
     --ffc-gray-50: #ffffff;
     --ffc-gray-100: #f6f7f7;
@@ -475,6 +484,8 @@
     --ffc-text-on-holiday: #000000;
     --ffc-optional-holiday: #b8c9de;
     --ffc-text-on-optional-holiday: #000000;
+    --ffc-cal-mixed: #c3c4c7;
+    --ffc-text-on-cal-mixed: #000000;     /* 12,04:1. */
 
     --ffc-gray-50: #000000;
     --ffc-gray-100: #121212;
@@ -1951,7 +1962,7 @@
 }
 
 .ffc-icon-grid::before {
-    --ffc-icon-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='7' height='7' rx='1.5'/%3E%3Crect x='13' y='4' width='7' height='7' rx='1.5'/%3E%3Crect x='4' y='13' width='7' height='7' rx='1.5'/%3E%3Crect x='13' y='13' width='7' height='7' rx='1.5'/%3E%3C/svg%3E");
+    --ffc-icon-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='7' height='16' rx='1.5'/%3E%3Crect x='13' y='4' width='7' height='7' rx='1.5'/%3E%3Crect x='13' y='13' width='7' height='7' rx='1.5'/%3E%3C/svg%3E");
 }
 
 .ffc-icon-grip::before {
@@ -2079,7 +2090,7 @@
 }
 
 .ffc-icon-promote::before {
-    --ffc-icon-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21V8M6 14l6-6 6 6M4 3h16'/%3E%3C/svg%3E");
+    --ffc-icon-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 11l5-5 5 5M7 18l5-5 5 5'/%3E%3C/svg%3E");
 }
 
 .ffc-icon-qr::before {
@@ -2087,7 +2098,7 @@
 }
 
 .ffc-icon-replicate-down::before {
-    --ffc-icon-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='5' rx='1'/%3E%3Crect x='3' y='16' width='6' height='5' rx='1'/%3E%3Crect x='15' y='16' width='6' height='5' rx='1'/%3E%3Cpath d='M12 8v4M6 16v-4h12v4'/%3E%3C/svg%3E");
+    --ffc-icon-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='5' rx='1.5'/%3E%3Cpath d='M12 9.8v4.4M10 12.4l2 1.8 2-1.8'/%3E%3Cpath d='M6.5 17H5.5A1.5 1.5 0 0 0 4 18.5v1A1.5 1.5 0 0 0 5.5 21h1M17.5 17h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1M10.5 17h3M10.5 21h3'/%3E%3C/svg%3E");
 }
 
 .ffc-icon-restore::before {
@@ -2219,7 +2230,7 @@
 }
 
 .ffc-icon-wrench::before {
-    --ffc-icon-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 6.5a4 4 0 0 0 5 5L21 10a6 6 0 0 1-7.9 5.4L6 22.5 1.5 18l7.1-7.1A6 6 0 0 1 14 3l-1.5 1.5z'/%3E%3C/svg%3E");
+    --ffc-icon-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.43 5.69A5 5 0 0 1 13.88 12.52L6.6 19.8a1.7 1.7 0 0 1-2.4-2.4l7.28-7.28A5 5 0 0 1 18.31 3.57L15.65 6.23l2.12 2.12z'/%3E%3C/svg%3E");
 }
 
 .ffc-icon-zap::before {

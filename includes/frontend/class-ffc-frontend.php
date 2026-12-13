@@ -848,11 +848,52 @@ class Frontend {
 				wp_enqueue_script( 'ffc-quiz-leave', FFC_PLUGIN_URL . "assets/js/ffc-quiz-leave{$s}.js", array(), FFC_VERSION, true );
 			}
 
-			$geofence = \FreeFormCertificate\Security\Geofence::get_form_config( $form_id );
+			// An event's place (#3233) needs the GPS script on a form that
+			// has no rule of its own.
+			$geofence = \FreeFormCertificate\Security\Geofence::with_place( \FreeFormCertificate\Security\Geofence::get_form_config( $form_id ), self::join_place( $form_id ) );
 			if ( null !== $geofence && ( ! empty( $geofence['datetime_enabled'] ) || ! empty( $geofence['geo_enabled'] ) ) ) {
 				\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-geofence-datetime', 'ffc-geofence-gps', 'ffc-geofence-permission' );
 			}
 		}
+	}
+
+	/**
+	 * The saved locations a terminal's sign-up pass on this request asks
+	 * the form to be read inside, or none (#3233).
+	 *
+	 * @param int $form_id Form ID.
+	 * @return list<string>
+	 */
+	private static function join_place( int $form_id ): array {
+		return CertificateFormTarget::join_place(
+			$form_id,
+			trim( \FreeFormCertificate\Core\RequestInput::get_get_string( \FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR ) ),
+			time()
+		);
+	}
+
+	/**
+	 * The browser's geofence config for a form, with the event's place when
+	 * the page was opened from a terminal's code (#3233).
+	 *
+	 * A placed config is `pinned`: the dynamic fragments, which know nothing
+	 * of the sign-up pass, must not put the form's own rule back.
+	 *
+	 * @param int $form_id Form ID.
+	 * @return array<string, mixed>|null
+	 */
+	private static function geofence_frontend_config( int $form_id ): ?array {
+		$place = self::join_place( $form_id );
+		if ( array() === $place ) {
+			return \FreeFormCertificate\Security\Geofence::get_frontend_config( $form_id );
+		}
+		return \FreeFormCertificate\Security\Geofence::build_frontend_config(
+			(array) \FreeFormCertificate\Security\Geofence::with_place( \FreeFormCertificate\Security\Geofence::get_form_config( $form_id ), $place ),
+			array(
+				'formId' => $form_id,
+				'pinned' => true,
+			)
+		);
 	}
 
 	/**
@@ -880,7 +921,7 @@ class Frontend {
 		foreach ( array_unique( $form_ids ) as $form_id_int ) {
 			// A terminal's completion link (#2891) lifts the hours and the
 			// GPS area in the browser too, as the server does.
-			$config = CertificateCompletionLink::opens( $form_id_int ) ? null : \FreeFormCertificate\Security\Geofence::get_frontend_config( $form_id_int );
+			$config = CertificateCompletionLink::opens( $form_id_int ) ? null : self::geofence_frontend_config( $form_id_int );
 
 			// A form with no restriction still runs the visitor pre-flight
 			// (#2030): the browser and cookie steps apply to every form.

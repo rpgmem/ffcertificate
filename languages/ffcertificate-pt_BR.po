@@ -27939,8 +27939,8 @@ msgid "Use settings of its own for this booking"
 msgstr "Usar configuração própria nesta reserva"
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
-msgid "Off, the booking follows its calendar. On, the three settings below apply to this booking only; choose None to invite nobody."
-msgstr "Desligado, a reserva segue o calendário. Ligado, as três configurações abaixo valem só para esta reserva; escolha Nenhum para não convidar ninguém."
+msgid "Off, the booking follows its calendar. On, the settings below apply to this booking only; choose None to invite nobody."
+msgstr "Desligado, a reserva segue o calendário. Ligado, as configurações abaixo valem só para esta reserva; escolha Nenhum para não convidar ninguém."
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "Invite only people whose attendance meets the rule"
@@ -28010,8 +28010,8 @@ msgid "Only a person invited by an audience booking's post-event link can submit
 msgstr "Só pode enviar quem foi convidado pelo link pós-evento de uma reserva de público. O link preenche e bloqueia o nome e o e-mail da conta da pessoa, funciona sem login até fechar o prazo do formulário da reserva e vale para uma única pessoa: o CPF/RF é digitado, e recusado se pertencer a outra conta. Abrir o link de novo depois de responder devolve o mesmo certificado. Sem esta restrição o formulário continua aberto, e o link de convite só o preenche; um link que não funciona mais mostra o formulário em branco, avisando que o link não é necessário. Com ela, um link que não funciona mais é recusado e o visitante é orientado a pedir um novo link a quem enviou o convite."
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "An invitation link opens the form with the participant's name and e-mail filled in and locked, from their account; no login is needed, so treat the link as personal. The CPF/RF is not filled in: the participant types it, and it is refused when it belongs to another account, or when it differs from the one already on record. A first CPF/RF is accepted and recorded on their profile. The submission keeps the booking it came from. To keep the form closed to everyone else, switch on its \"Booking participants only\" restriction."
-msgstr "O link de convite abre o formulário com o nome e o e-mail do participante já preenchidos e bloqueados, a partir da conta dele; não é preciso login, então o link é pessoal. O CPF/RF não vem preenchido: o participante digita, e ele é recusado se pertencer a outra conta ou se for diferente do que já consta no cadastro. Um primeiro CPF/RF é aceito e registrado no perfil. A submissão guarda o agendamento de onde veio. Para fechar o formulário a todos os demais, ligue a restrição \"Somente participantes do agendamento\"."
+msgid "An invitation link opens the form with the participant's name and e-mail filled in and locked, from their account; no login is needed, so treat the link as personal. The CPF/RF is not filled in: the participant types it, and it is refused when it belongs to another account, or when it differs from the one already on record. A first CPF/RF is accepted and recorded on their profile. The submission keeps the booking it came from. While a calendar or a booking names the form as its post-event form, only invited participants can submit it, whatever its \"Booking participants only\" restriction says; the restriction shows as always on."
+msgstr "O link de convite abre o formulário com o nome e o e-mail do participante já preenchidos e bloqueados, a partir da conta dele; não é preciso login, então o link é pessoal. O CPF/RF não vem preenchido: o participante digita, e ele é recusado se pertencer a outra conta ou se for diferente do que já consta no cadastro. Um primeiro CPF/RF é aceito e registrado no perfil. A submissão guarda o agendamento de onde veio. Enquanto um calendário ou uma reserva usar o formulário como formulário pós-evento, só os participantes convidados podem enviá-lo, seja qual for a restrição \"Somente participantes do agendamento\"; a restrição aparece sempre ligada."
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "%1$s (sent %2$d times)"
@@ -39197,6 +39197,18 @@ msgstr "O grupo de público-alvo que o participante escolheu no formulário, com
 msgid "The chosen group with the groups above it, from the top level down, separated by ›."
 msgstr "O grupo escolhido com os grupos acima dele, do nível mais alto para baixo, separados por ›."
 
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The environment of the booking the certificate came from: a post-event form opened from the booking's invitation, or a sign-up at the booking's terminal. Read from the booking when the certificate is drawn; empty on a certificate with no booking."
+msgstr "O ambiente do agendamento de onde veio o certificado: um formulário pós-evento aberto pelo convite do agendamento, ou uma inscrição no terminal do agendamento. Lido do agendamento quando o certificado é gerado; vazio num certificado sem agendamento."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audience calendar of that booking's environment; empty on a certificate with no booking."
+msgstr "O calendário de público do ambiente desse agendamento; vazio num certificado sem agendamento."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audiences the booking was made for, separated by commas; empty on a certificate with no booking."
+msgstr "Os públicos para os quais o agendamento foi feito, separados por vírgulas; vazio num certificado sem agendamento."
+
 #: includes/frontend/class-ffc-shortcodes.php
 msgid "Some fields are filled in from your account; check them before submitting. The certificate is issued to your account."
 msgstr "Alguns campos foram preenchidos com os dados da sua conta; confira antes de enviar. O certificado é emitido para a sua conta."
@@ -39333,3 +39345,151 @@ msgstr "Agendar um horário"
 #: includes/shortcodes/class-ffc-agenda-app-screen.php
 msgid "Choose where to book. Each calendar shows its free days and times."
 msgstr "Escolha onde reservar. Cada calendário mostra os dias e horários livres."
+
+#: includes/scheduling/class-ffc-calendar-appearance.php
+msgid "Several environments"
+msgstr "Vários ambientes"
+
+#: templates/admin/audience/general-tab.php
+msgid "Audience calendars only: the bookings badge of a day whose bookings use more than one environment, and its legend dot. A day with one environment takes that environment's color."
+msgstr "Somente calendários de público: o selo de reservas de um dia cujas reservas usam mais de um ambiente, e o ponto da legenda. Um dia com um único ambiente usa a cor desse ambiente."
+
+#: templates/admin/audience/general-tab.php
+msgid "Uses the booking badge names"
+msgstr "Usa os nomes do selo de reservas"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "On an audience calendar, a day's bookings counter takes the color of its environment when every booking that day uses one, and the Several environments color when they use more than one; that state is set in the same card, a cleared color returns it to its default, and the legend shows it when the calendar has more than one environment. In the event list, each booking carries its environment's color as its left border and as a dot before the environment's name."
+msgstr "Em um calendário de público, o contador de reservas de um dia usa a cor do ambiente quando todas as reservas do dia usam um só, e a cor Vários ambientes quando usam mais de um; esse estado é definido no mesmo cartão, uma cor apagada volta ao padrão, e a legenda o mostra quando o calendário tem mais de um ambiente. Na lista de eventos, cada reserva leva a cor do seu ambiente na borda esquerda e num ponto antes do nome do ambiente."
+
+#: includes/frontend/submission/class-ffc-success-responder.php
+msgid "The certificate is issued once your attendance meets what the event asks: come back on its other days and check in again, and you will be invited to the form that issues it."
+msgstr "O certificado é emitido quando sua presença cumprir o que o evento exige: volte nos outros dias e registre a entrada de novo, e você será convidado para o formulário que o emite."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "An on-site sign-up issues the linked form's certificate only when the day it records meets the event's attendance rule. On an event over several days with a minimum share, a sign-up on a day that does not yet meet it records the presence and enrols the person, issues no certificate, and the post-event form follows once the rule is met."
+msgstr "O cadastro no local só emite o certificado do formulário vinculado quando o dia que ele registra cumpre a regra de presença do evento. Num evento de vários dias com uma parcela mínima, um cadastro num dia que ainda não a cumpre registra a presença e inscreve a pessoa, não emite certificado, e o formulário pós-evento segue quando a regra for cumprida."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "An on-site sign-up is read inside the event's place, the first found: the location the terminal that showed the code is paired to, the location areas of the day's check-in window, then the location linked to the booking's environment. The phone must share its location from within it, as at the projected QR check-in, and a refused, missing or imprecise reading blocks the sign-up. That place replaces the linked form's own location rule for the sign-up, and the form's hours still apply; with none of the three, the form's own rule stays."
+msgstr "O cadastro no local é lido dentro do lugar do evento, o primeiro encontrado: o local ao qual está pareado o terminal que mostrou o código, as áreas de localização da janela de check-in do dia e, por fim, o local vinculado ao ambiente da reserva. O celular precisa compartilhar a localização de dentro dele, como no check-in pelo QR projetado, e uma leitura recusada, ausente ou imprecisa bloqueia o cadastro. Esse lugar substitui a regra de localização do próprio formulário vinculado no cadastro, e os horários do formulário continuam valendo; sem nenhum dos três, vale a regra do próprio formulário."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "With Site PWA active, the terminal also answers beside the app's own install page: /app/terminal/install/ and /app/terminal/ lead to the terminal's addresses, and Scheduling → Terminals shows that shorter address. The terminal itself stays at /terminal/, so a paired tablet needs nothing new."
+msgstr "Com o Site PWA ativo, o terminal também responde ao lado da página de instalação do próprio aplicativo: /app/terminal/install/ e /app/terminal/ levam aos endereços do terminal, e Agendamento → Terminais mostra esse endereço mais curto. O terminal continua em /terminal/, então um tablet já pareado não precisa de nada novo."
+
+#: includes/core/class-ffc-activity-log-items.php
+msgid "Entries from other plugins (records of personal data they keep under this audit)"
+msgstr "Entradas de outros plugins (registros de dados pessoais que eles mantêm sob esta auditoria)"
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The version of the contract with other plugins — args ( 0 ), returns this plugin's version, 1 today. A plugin that needs the identity lookup or the activity-log entries below asks it first, so it never calls a filter nobody answers."
+msgstr "A versão do contrato com outros plugins — args ( 0 ), retorna a versão deste plugin, hoje 1. Um plugin que precisa da consulta de identidade ou das entradas no registro de atividades abaixo pergunta primeiro, para nunca chamar um filtro que ninguém responde."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Which existing account a CPF, an RF or an e-mail belongs to, for another plugin — args ( 0, kind, value ), kind being cpf, rf or email and value the plain value, returns a user id or 0. The hash is made inside this plugin and never handed back, and it resolves by the same rule as the filter above; an invalid value answers 0, like no match. It never creates an account."
+msgstr "A qual conta existente pertence um CPF, um RF ou um e-mail, para outro plugin — args ( 0, kind, value ), sendo kind cpf, rf ou email e value o valor em claro, retorna um id de usuário ou 0. O hash é feito dentro deste plugin e nunca devolvido, e a resolução segue a mesma regra do filtro acima; um valor inválido responde 0, como nenhuma correspondência. Nunca cria uma conta."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "How long the activity log keeps another plugin's entries, in days — args ( 0 ), returns the retention set on Settings → Advanced, the longest retention that setting allows while it keeps the log indefinitely, or 0 while the log or the \"Entries from other plugins\" item is off. The log's record limit can end an entry sooner on a busy site, so a plugin should keep its own records no longer than this."
+msgstr "Por quanto tempo o registro de atividades guarda as entradas de outro plugin, em dias — args ( 0 ), retorna a retenção definida em Configurações → Avançado, a maior retenção que essa configuração permite enquanto ela guarda o registro indefinidamente, ou 0 enquanto o registro ou o item \"Entradas de outros plugins\" estiver desligado. O limite de registros pode encerrar uma entrada antes num site movimentado, então um plugin deve guardar os próprios registros por no máximo esse tempo."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Names another plugin's actions in the activity log — args ( array of stored action => label ); a stored action is external_<source>_<action>. An action with no name shows its code in words."
+msgstr "Dá nome às ações de outro plugin no registro de atividades — args ( array de ação armazenada => rótulo ); uma ação armazenada é external_<source>_<action>. Uma ação sem nome mostra o seu código por extenso."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Writes an entry from another plugin into the activity log, on the \"Entries from other plugins\" audit item — args ( source, action, context, user_id ). Source and action are lowercase slugs of up to 40 characters, and anything else writes nothing; context goes through the same encryption as this plugin's entries; user_id defaults to the signed-in user."
+msgstr "Grava uma entrada de outro plugin no registro de atividades, no item de auditoria \"Entradas de outros plugins\" — args ( source, action, context, user_id ). Source e action são slugs em minúsculas de até 40 caracteres, e qualquer outra coisa não grava nada; context passa pela mesma criptografia das entradas deste plugin; user_id é, por padrão, o usuário conectado."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed. Only someone allowed to correct attendance can mark or remove a presence now."
+msgstr "O check-in deste dia foi encerrado. Agora só quem pode corrigir presenças consegue marcar ou remover uma presença."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed: give the reason for the change, then try again."
+msgstr "O check-in deste dia foi encerrado: informe o motivo da alteração e tente novamente."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#: includes/privacy/class-ffc-privacy-exporters.php
+msgid "Reason for the change"
+msgstr "Motivo da alteração"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed. A presence you mark or remove now needs a reason, kept with the attendance and in the activity log."
+msgstr "O check-in deste dia foi encerrado. Uma presença marcada ou removida agora precisa de um motivo, que fica guardado com a presença e no registro de atividades."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Check-in for this day has closed. Marking or removing a presence now needs the permission to correct attendance."
+msgstr "O check-in deste dia foi encerrado. Marcar ou remover uma presença agora exige a permissão de corrigir presenças."
+
+#: includes/user-dashboard/class-ffc-capability-catalog.php
+msgid "Correct attendance"
+msgstr "Corrigir presenças"
+
+#: includes/user-dashboard/class-ffc-capability-catalog.php
+msgid "Mark or remove a presence after the day's check-in has closed. Each correction asks for a reason, kept with the attendance and in the activity log."
+msgstr "Marcar ou remover uma presença depois que o check-in do dia foi encerrado. Cada correção pede um motivo, que fica guardado com a presença e no registro de atividades."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Once the day's check-in has closed (an earlier day, or today after its window closed), Mark present and Remove are a correction: they need ffc_edit_audiences_attendance and a reason, typed in Reason for the change above the list. The reason is kept with the attendance, shown beside it on the list and written to the activity log. Without that capability the buttons are not shown, and a request sent anyway is refused. While the window is open, ffc_checkin_audiences marks and removes as before, with no reason asked."
+msgstr "Depois que o check-in do dia foi encerrado (um dia anterior, ou hoje após o fim da janela), Marcar presença e Remover passam a ser uma correção: exigem ffc_edit_audiences_attendance e um motivo, digitado em Motivo da alteração acima da lista. O motivo fica guardado com a presença, aparece ao lado dela na lista e é gravado no registro de atividades. Sem essa permissão os botões não aparecem, e uma requisição enviada mesmo assim é recusada. Enquanto a janela está aberta, ffc_checkin_audiences marca e remove como antes, sem pedir motivo."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "mark or remove a presence after the day's check-in has closed, with a reason. Held by the Manager tier and above; existing holders of ffc_manage_audiences received it on update."
+msgstr "marcar ou remover uma presença depois que o check-in do dia foi encerrado, com um motivo. Concedida ao nível Gerente e acima; quem já tinha ffc_manage_audiences a recebeu na atualização."
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Always on while an audience calendar or booking uses this form as its post-event form"
+msgstr "Sempre ligada enquanto um calendário ou uma reserva de público usar este formulário como formulário pós-evento"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A certificate issued from a booking prints the booking's own time and dates: {{schedule}} is its hours, {{schedule:date}} and {{schedule:dates}} its first and last day, and {{schedule_total}} adds up the hours of the days the participant attended, a skipped day excluded. While nobody's attendance is recorded, every booked day counts. A certificate with no booking prints the form's own schedule, as before."
+msgstr "Um certificado emitido a partir de uma reserva imprime o horário e as datas da própria reserva: {{schedule}} é o horário dela, {{schedule:date}} e {{schedule:dates}} o primeiro e o último dia, e {{schedule_total}} soma as horas dos dias em que o participante esteve presente, sem contar um dia pulado. Enquanto a presença de ninguém estiver registrada, todos os dias reservados contam. Um certificado sem reserva imprime o horário do próprio formulário, como antes."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "On a certificate from a booking, the booking's hours, and {{schedule:date}} and {{schedule:dates}} its first and last day."
+msgstr "Num certificado de uma reserva, o horário da reserva, e {{schedule:date}} e {{schedule:dates}} o primeiro e o último dia dela."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "On a certificate from a booking, the hours of the days the participant attended, a skipped day excluded."
+msgstr "Num certificado de uma reserva, as horas dos dias em que o participante esteve presente, sem contar um dia pulado."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Runs after the schedule and the event date are set, so a filter can replace them."
+msgstr "Roda depois de definidos o horário e a data do evento, para que um filtro possa substituí-los."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Whether a form takes invitations only although its own restriction is off; the audience module answers true for a form a calendar or a booking uses as its post-event form — args ( required, form_id )."
+msgstr "Se um formulário aceita apenas convites mesmo com a própria restrição desligada; o módulo de públicos responde verdadeiro para um formulário que um calendário ou uma reserva usa como formulário pós-evento — args ( required, form_id )."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Certificate Issued Automatically"
+msgstr "Certificado emitido automaticamente"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Issue automatically"
+msgstr "Emitir automaticamente"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Issue the certificate of everyone whose attendance meets the rule, from their profile"
+msgstr "Emitir o certificado de todos cuja frequência cumpre a regra, a partir do perfil"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Checked once an hour while the form is open. Whoever is issued is not invited; someone whose profile lacks a value the form asks for is invited instead, and completes it on their phone."
+msgstr "Verificado de hora em hora enquanto o formulário está aberto. Quem recebe o certificado não é convidado; quem não tem no perfil um dado que o formulário pede é convidado e completa pelo celular."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Certificates are issued automatically: everyone whose attendance meets the rule has theirs."
+msgstr "Os certificados são emitidos automaticamente: todos cuja frequência cumpre a regra já têm o seu."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "Certificates are issued automatically: %d person whose attendance meets the rule has none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it."
+msgid_plural "Certificates are issued automatically: %d people whose attendance meets the rule have none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it."
+msgstr[0] "Os certificados são emitidos automaticamente: %d pessoa cuja frequência cumpre a regra ainda não tem o seu, porque falta no perfil um dado que o formulário pede ou a verificação horária ainda não chegou a ela; ela é convidada a completar."
+msgstr[1] "Os certificados são emitidos automaticamente: %d pessoas cuja frequência cumpre a regra ainda não têm o seu, porque falta no perfil um dado que o formulário pede ou a verificação horária ainda não chegou a elas; elas são convidadas a completar."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Issue automatically, on the Post-event form tab of a calendar or a booking, issues the certificate of each participant whose attendance meets the booking's rule from their profile, once an hour while the form is open, whatever the invitation setting says. Who is issued is not invited and receives only the usual certificate e-mail. Someone whose profile lacks a value the form asks for, a consent, or the answers of a quiz is invited instead, and completes the form on their phone; the booking's Post-event form tab counts who is still waiting. A run issues at most 200 certificates, and the next run goes on."
+msgstr "Emitir automaticamente, na aba Formulário pós-evento de um calendário ou de uma reserva, emite o certificado de cada participante cuja frequência cumpre a regra da reserva a partir do perfil, de hora em hora enquanto o formulário está aberto, qualquer que seja a configuração de convite. Quem recebe o certificado não é convidado e recebe só o e-mail de certificado de sempre. Quem não tem no perfil um dado que o formulário pede, um consentimento ou as respostas de um questionário é convidado e completa o formulário pelo celular; a aba Formulário pós-evento da reserva conta quem ainda espera. Cada execução emite no máximo 200 certificados, e a seguinte continua."

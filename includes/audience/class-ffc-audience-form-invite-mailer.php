@@ -129,10 +129,10 @@ class AudienceFormInviteMailer {
 	/**
 	 * The token values, escaped for the body and plain for the subject.
 	 *
-	 * @param object                                                      $booking  Booking row.
-	 * @param array{form_id: int, window_days: int, attendees_only: bool} $settings Settings that apply.
-	 * @param string                                                      $name     Participant's display name.
-	 * @param string                                                      $link     Personal link.
+	 * @param object                                                                        $booking  Booking row.
+	 * @param array{form_id: int, window_days: int, attendees_only: bool, auto_issue: bool} $settings Settings that apply.
+	 * @param string                                                                        $name     Participant's display name.
+	 * @param string                                                                        $link     Personal link.
 	 * @return array{plain: array<string, string>, html: array<string, string>}
 	 */
 	private static function tokens( object $booking, array $settings, string $name, string $link ): array {

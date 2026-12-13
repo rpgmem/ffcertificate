@@ -133,6 +133,9 @@ class SubmissionGuardsTest extends TestCase {
 				if ( 'ffc_rate_limit_settings' === $key ) {
 					return array_replace_recursive( (array) $default, $this->settings );
 				}
+				if ( 'ffc_geofence_locations' === $key ) {
+					return array( array( 'id' => 'hall', 'name' => 'Hall', 'lat' => 0, 'lng' => 0, 'radius' => 100 ) );
+				}
 				if ( 'ffc_settings' === $key ) {
 					// Debug, the activity log and the captcha provider all
 					// read their defaults: off, off, math.
@@ -708,6 +711,39 @@ class SubmissionGuardsTest extends TestCase {
 	public function test_geofence_guard_passes_when_allowed(): void {
 		$this->gps_form_with_reading( '-23.5505', '-46.6333' );
 		$this->assertNull( ( new GeofenceGuard() )->apply( $this->ctx() ) );
+	}
+
+	/**
+	 * #3233: a sign-up from a terminal's code is read inside the place the
+	 * target names, not the form's own area.
+	 */
+	public function test_geofence_guard_reads_a_sign_up_inside_the_events_place(): void {
+		$target = \Mockery::mock( \FreeFormCertificate\Core\TerminalTargetInterface::class );
+		$target->shouldReceive( 'type' )->andReturn( 'audience_booking' );
+		$target->shouldReceive( 'terminal_join_areas' )->andReturn( array( 'hall' ) );
+		\FreeFormCertificate\Core\AttendanceTargetRegistry::register( 'audience_booking', static fn() => $target );
+		$ctx              = $this->ctx();
+		$ctx->join_target = array(
+			'target_type' => 'audience_booking',
+			'target_id'   => 77,
+		);
+
+		try {
+			// At the hall: outside the form's own area, inside the event's.
+			$this->gps_form_with_reading( '0', '0' );
+			$this->assertNull( ( new GeofenceGuard() )->apply( $ctx ) );
+
+			// Inside the form's area, away from the hall.
+			$this->gps_form_with_reading( '-23.5505', '-46.6333' );
+			try {
+				( new GeofenceGuard() )->apply( $ctx );
+				$this->fail( 'expected SubmissionRejected' );
+			} catch ( SubmissionRejected $e ) {
+				$this->assertSame( GpsReading::REASON_OUTSIDE, $e->get_payload()['reason'] );
+			}
+		} finally {
+			\FreeFormCertificate\Core\AttendanceTargetRegistry::reset();
+		}
 	}
 
 	public function test_geofence_guard_lets_a_terminal_completion_link_through(): void {

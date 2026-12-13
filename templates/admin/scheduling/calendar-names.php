@@ -10,7 +10,9 @@
  * and optionally $ffc_names_sessions (array{session_label: string,
  * session_label_plural: string}, the personal calendar's word for a session,
  * #2420): when set, a Session row is added with its own two fields, which
- * keep their own storage.
+ * keep their own storage. $ffc_names_audience (bool, optional) adds the
+ * states only an audience calendar draws (#3229); a personal calendar leaves
+ * it unset.
  *
  * An empty field inherits the general name, which its placeholder shows.
  *
@@ -28,6 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 $ffc_names_cells = array(
 	CalendarAppearance::AVAILABLE => array( CalendarAppearance::AVAILABLE ),
 	CalendarAppearance::BOOKED    => $ffc_names_booking ? array( CalendarAppearance::BOOKING_SINGULAR, CalendarAppearance::BOOKING_PLURAL ) : array(),
+	// A day across several environments reads "N <booking label>" too (#3229).
+	CalendarAppearance::MIXED     => array(),
 	'holiday'                     => array( 'holiday' ),
 	'optional'                    => array( 'optional' ),
 	CalendarAppearance::CLOSED    => array( CalendarAppearance::CLOSED ),
@@ -45,7 +49,7 @@ $ffc_names_cells = array(
 		</tr>
 	</thead>
 	<tbody>
-		<?php foreach ( CalendarAppearance::states() as $ffc_names_state ) : ?>
+		<?php foreach ( CalendarAppearance::states( ! empty( $ffc_names_audience ) ) as $ffc_names_state ) : ?>
 			<tr>
 				<th scope="row"><?php echo esc_html( CalendarAppearance::default_legend( $ffc_names_state ) ); ?></th>
 				<td>

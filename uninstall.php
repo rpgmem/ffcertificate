@@ -415,6 +415,7 @@ $ffcertificate_options = array(
 	'ffc_presence_cap_v1',
 	'ffc_terminals_cap_v1',
 	'ffc_checkin_certificates_cap_v1',
+	'ffc_edit_attendance_cap_v1',
 	'ffc_rbac_caps_renamed_v1',
 	'ffc_rbac_roles_renamed_v1',
 	'ffc_reasons_caps_wired_v1',

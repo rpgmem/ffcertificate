@@ -113,16 +113,6 @@ class PdfGenerator {
 		// Enrich data with submission metadata.
 		$data = $this->enrich_submission_data( $data, $sub_array );
 
-		/**
-		 * Filters certificate template data before HTML generation.
-		 *
-		 * @since 4.6.4
-		 * @param array $data          Enriched submission data used as template variables.
-		 * @param int   $submission_id Submission ID.
-		 * @param array $sub_array     Raw submission database row.
-		 */
-		$data = apply_filters( 'ffc_certificate_data', $data, $submission_id, $sub_array );
-
 		// Get form data (convert form_id to int - wpdb returns strings).
 		$form_id    = (int) $sub_array['form_id'];
 		$form_title = get_the_title( $form_id );
@@ -145,6 +135,19 @@ class PdfGenerator {
 		list( $event_start, $event_end )                         = \FreeFormCertificate\Core\EventDate::range( $form_id );
 		$data[ \FreeFormCertificate\Core\EventDate::DATA_START ] = $event_start;
 		$data[ \FreeFormCertificate\Core\EventDate::DATA_END ]   = $event_end;
+
+		/**
+		 * Filters certificate template data before HTML generation.
+		 *
+		 * Runs after the schedule and the event date are set, so a filter can
+		 * replace them: a certificate from a booking prints the booking's (#3241).
+		 *
+		 * @since 4.6.4
+		 * @param array $data          Enriched submission data used as template variables.
+		 * @param int   $submission_id Submission ID.
+		 * @param array $sub_array     Raw submission database row.
+		 */
+		$data = apply_filters( 'ffc_certificate_data', $data, $submission_id, $sub_array );
 
 		// A field the form has but this submission lacks prints blank, not as
 		// a literal `{{tag}}` (#2241): the layout is regenerated from its
