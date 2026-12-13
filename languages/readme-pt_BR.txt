@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.4.0 =
-Formulários de certificado podem incluir pessoas em grupos de público ou admitir só membros, e começam pelos dados da conta. As telas Agenda e Certificados do aplicativo foram redesenhadas (requer Site PWA 1.6.0).
+= 7.5.0 =
+Outros plugins podem localizar contas e gravar no registro de auditoria (o WaitCast 1.6.0 precisa disso). O certificado de um agendamento imprime o horário dele e pode ser emitido pelo perfil; mudar uma presença depois do check-in pede motivo. ⚠ A inscrição no local aguarda a regra de frequência.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
