@@ -235,6 +235,7 @@ final class Icons {
 		'autism'         => '<path d="M4 7h4.8a2.6 2.6 0 1 1 4.4 0H18v4.8a2.6 2.6 0 1 1 0 4.4V21H4v-4.8a2.6 2.6 0 1 0 0-4.4z"/>',
 		'pregnant'       => '<circle cx="11" cy="4.5" r="2"/><path d="M10 7.5v8M10 7.5h1.5c.8 1.2 1.2 2 2.3 2.6a3.2 3.2 0 0 1-1.3 5.9H10M10.5 16l-.5 5M12.5 16l.5 5"/>',
 		'lap-child'      => '<circle cx="10" cy="3.8" r="1.8"/><path d="M7.5 7.5h5l2 9h-9zM8.5 16.5V21M11.5 16.5V21M12.5 10l2.5 2"/><circle cx="17.5" cy="8" r="1.4"/><rect x="16" y="10.2" width="3" height="3.6" rx="1.3"/>',
+		'breastfeeding'  => '<circle cx="9.5" cy="5" r="2.2"/><circle cx="14.8" cy="10" r="1.6"/><path d="M5 21v-5.5a5 5 0 0 1 5-5"/><path d="M8 17.5c2.5 1.5 6.5 1.5 9-1.5l-1.5-3.5"/>',
 		'obese'          => '<circle cx="12" cy="4" r="2"/><rect x="5.5" y="7.5" width="13" height="10" rx="5"/><path d="M10 17.5V21M14 17.5V21"/>',
 		'blood-donor'    => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M12 11.5v5M9.5 14h5"/>',
 	);

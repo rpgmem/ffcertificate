@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **A breastfeeding icon joins the priority groups** (#3259). `breastfeeding` draws two heads in an embrace beside `lap-child`, in the registry's stroke style.
+
 ## [7.5.0] (2026-12-13) — `b38ddd9d`
 
 ### Added
