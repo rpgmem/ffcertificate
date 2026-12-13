@@ -156,6 +156,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<td><?php esc_html_e( 'The chosen group with the groups above it, from the top level down, separated by ›.', 'ffcertificate' ); ?></td>
 				<td><em>Grade 5 › Morning</em></td>
 			</tr>
+			<tr>
+				<td><code>{{event_environment}}</code></td>
+				<td><?php esc_html_e( 'The environment of the booking the certificate came from: a post-event form opened from the booking\'s invitation, or a sign-up at the booking\'s terminal. Read from the booking when the certificate is drawn; empty on a certificate with no booking.', 'ffcertificate' ); ?></td>
+				<td><em>Auditório</em></td>
+			</tr>
+			<tr>
+				<td><code>{{event_calendar}}</code></td>
+				<td><?php esc_html_e( 'The audience calendar of that booking\'s environment; empty on a certificate with no booking.', 'ffcertificate' ); ?></td>
+				<td><em>Formações</em></td>
+			</tr>
+			<tr>
+				<td><code>{{event_audiences}}</code></td>
+				<td><?php esc_html_e( 'The audiences the booking was made for, separated by commas; empty on a certificate with no booking.', 'ffcertificate' ); ?></td>
+				<td><em>5º ano A, 5º ano B</em></td>
+			</tr>
 		</tbody>
 	</table>
 	<p class="description">

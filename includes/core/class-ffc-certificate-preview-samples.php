@@ -163,6 +163,13 @@ class CertificatePreviewSamples {
 			// (#2579): the form's own, else today as the sample.
 			EventDate::DATA_START      => $event_start,
 			EventDate::DATA_END        => $event_end,
+
+			// The booking a certificate came from (#3240), filled by the
+			// Audience module from the stored booking; literal keys, so Core
+			// does not reach into Audience.
+			'event_environment'        => 'Auditório',
+			'event_calendar'           => 'Formações',
+			'event_audiences'          => '5º ano A, 5º ano B',
 		) + self::signer_sample( $form_id );
 	}
 

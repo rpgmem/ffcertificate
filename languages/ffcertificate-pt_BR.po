@@ -39197,6 +39197,18 @@ msgstr "O grupo de público-alvo que o participante escolheu no formulário, com
 msgid "The chosen group with the groups above it, from the top level down, separated by ›."
 msgstr "O grupo escolhido com os grupos acima dele, do nível mais alto para baixo, separados por ›."
 
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The environment of the booking the certificate came from: a post-event form opened from the booking's invitation, or a sign-up at the booking's terminal. Read from the booking when the certificate is drawn; empty on a certificate with no booking."
+msgstr "O ambiente do agendamento de onde veio o certificado: um formulário pós-evento aberto pelo convite do agendamento, ou uma inscrição no terminal do agendamento. Lido do agendamento quando o certificado é gerado; vazio num certificado sem agendamento."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audience calendar of that booking's environment; empty on a certificate with no booking."
+msgstr "O calendário de público do ambiente desse agendamento; vazio num certificado sem agendamento."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The audiences the booking was made for, separated by commas; empty on a certificate with no booking."
+msgstr "Os públicos para os quais o agendamento foi feito, separados por vírgulas; vazio num certificado sem agendamento."
+
 #: includes/frontend/class-ffc-shortcodes.php
 msgid "Some fields are filled in from your account; check them before submitting. The certificate is issued to your account."
 msgstr "Alguns campos foram preenchidos com os dados da sua conta; confira antes de enviar. O certificado é emitido para a sua conta."
