@@ -27860,7 +27860,7 @@ msgid "Use settings of its own for this booking"
 msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
-msgid "Off, the booking follows its calendar. On, the three settings below apply to this booking only; choose None to invite nobody."
+msgid "Off, the booking follows its calendar. On, the settings below apply to this booking only; choose None to invite nobody."
 msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
@@ -39383,4 +39383,35 @@ msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php
 msgid "Whether a form takes invitations only although its own restriction is off; the audience module answers true for a form a calendar or a booking uses as its post-event form — args ( required, form_id )."
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Certificate Issued Automatically"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Issue automatically"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Issue the certificate of everyone whose attendance meets the rule, from their profile"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Checked once an hour while the form is open. Whoever is issued is not invited; someone whose profile lacks a value the form asks for is invited instead, and completes it on their phone."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Certificates are issued automatically: everyone whose attendance meets the rule has theirs."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "Certificates are issued automatically: %d person whose attendance meets the rule has none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it."
+msgid_plural "Certificates are issued automatically: %d people whose attendance meets the rule have none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Issue automatically, on the Post-event form tab of a calendar or a booking, issues the certificate of each participant whose attendance meets the booking's rule from their profile, once an hour while the form is open, whatever the invitation setting says. Who is issued is not invited and receives only the usual certificate e-mail. Someone whose profile lacks a value the form asks for, a consent, or the answers of a quiz is invited instead, and completes the form on their phone; the booking's Post-event form tab counts who is still waiting. A run issues at most 200 certificates, and the next run goes on."
 msgstr ""

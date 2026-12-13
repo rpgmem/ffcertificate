@@ -1213,6 +1213,7 @@ class AudienceAdminCalendar {
 				'post_event_form_id'           => AudiencePostEventForm::is_form( RequestInput::get_post_int( 'schedule_post_event_form' ) ) ? RequestInput::get_post_int( 'schedule_post_event_form' ) : null,
 				'post_event_window_days'       => AudiencePostEventForm::normalize_window( RequestInput::get_post_int( 'schedule_post_event_window_days', AudiencePostEventForm::DEFAULT_WINDOW_DAYS ) ),
 				'post_event_attendees_only'    => isset( $_POST['schedule_post_event_attendees_only'] ) ? 1 : 0,
+				'post_event_auto_issue'        => isset( $_POST['schedule_post_event_auto_issue'] ) ? 1 : 0,
 				'allow_multi_day'              => isset( $_POST['schedule_allow_multi_day'] ) ? 1 : 0,
 				'allow_time_selection'         => isset( $_POST['schedule_allow_time_selection'] ) ? 1 : 0,
 				'appearance_names'             => \FreeFormCertificate\Scheduling\CalendarAppearance::encode_override( RequestInput::get_post_raw_array( 'schedule_names' ) ),
@@ -1350,6 +1351,24 @@ class AudienceAdminCalendar {
 						)
 					);
 					?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Issue automatically', 'ffcertificate' ); ?></th>
+				<td>
+					<?php
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
+						array(
+							'name'    => 'schedule_post_event_auto_issue',
+							'checked' => $settings['auto_issue'],
+							'label'   => __( 'Issue the certificate of everyone whose attendance meets the rule, from their profile', 'ffcertificate' ),
+							'data'    => \FreeFormCertificate\Core\RecordAutosave::attrs( 'audience_schedule', $id, 'post_event_auto_issue' ),
+						)
+					);
+					?>
+					<p class="description">
+						<?php esc_html_e( 'Checked once an hour while the form is open. Whoever is issued is not invited; someone whose profile lacks a value the form asks for is invited instead, and completes it on their phone.', 'ffcertificate' ); ?>
+					</p>
 				</td>
 			</tr>
 		</tbody></table>

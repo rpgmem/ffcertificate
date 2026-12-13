@@ -76,13 +76,14 @@ class AudiencePostEventForm {
 	 * The settings a calendar row carries.
 	 *
 	 * @param object|null $schedule Calendar row.
-	 * @return array{form_id: int, window_days: int, attendees_only: bool}
+	 * @return array{form_id: int, window_days: int, attendees_only: bool, auto_issue: bool}
 	 */
 	public static function of_schedule( ?object $schedule ): array {
 		return self::shape(
 			(int) ( $schedule->post_event_form_id ?? 0 ),
 			isset( $schedule->post_event_window_days ) ? (int) $schedule->post_event_window_days : self::DEFAULT_WINDOW_DAYS,
-			! empty( $schedule->post_event_attendees_only )
+			! empty( $schedule->post_event_attendees_only ),
+			! empty( $schedule->post_event_auto_issue )
 		);
 	}
 
@@ -103,14 +104,15 @@ class AudiencePostEventForm {
 	 * @param object      $booking  Booking row.
 	 * @param object|null $schedule The booking's calendar row, when the caller
 	 *                              already holds it; read otherwise.
-	 * @return array{form_id: int, window_days: int, attendees_only: bool}
+	 * @return array{form_id: int, window_days: int, attendees_only: bool, auto_issue: bool}
 	 */
 	public static function settings( object $booking, ?object $schedule = null ): array {
 		if ( self::is_custom( $booking ) ) {
 			return self::shape(
 				(int) ( $booking->post_event_form_id ?? 0 ),
 				isset( $booking->post_event_window_days ) ? (int) $booking->post_event_window_days : self::DEFAULT_WINDOW_DAYS,
-				! empty( $booking->post_event_attendees_only )
+				! empty( $booking->post_event_attendees_only ),
+				! empty( $booking->post_event_auto_issue )
 			);
 		}
 
@@ -309,13 +311,15 @@ class AudiencePostEventForm {
 	 * @param int  $form_id        Form post ID, 0 for none.
 	 * @param int  $window_days    Days the form stays open.
 	 * @param bool $attendees_only Whether only those present may answer.
-	 * @return array{form_id: int, window_days: int, attendees_only: bool}
+	 * @param bool $auto_issue     Whether those who met the rule are issued from their profile (#3242).
+	 * @return array{form_id: int, window_days: int, attendees_only: bool, auto_issue: bool}
 	 */
-	private static function shape( int $form_id, int $window_days, bool $attendees_only ): array {
+	private static function shape( int $form_id, int $window_days, bool $attendees_only, bool $auto_issue ): array {
 		return array(
 			'form_id'        => max( 0, $form_id ),
 			'window_days'    => self::normalize_window( $window_days ),
 			'attendees_only' => $attendees_only,
+			'auto_issue'     => $auto_issue,
 		);
 	}
 

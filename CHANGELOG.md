@@ -15,6 +15,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **A certificate prints the booking it came from** (#3240). `{{event_environment}}`, `{{event_calendar}}` and `{{event_audiences}}` are read from the booking stored with a post-event or on-site submission when the certificate is drawn, and print empty without one.
 - **A presence marked after check-in closes is a correction, with a reason** (#3240). Marking or removing it then needs the new `ffc_edit_audiences_attendance` (Audience Calendars Manager and above, seeded onto `ffc_manage_audiences` holders) and a reason, kept on the attendance, shown on the list and logged.
 - **A certificate from a booking prints the booking's time** (#3241). `{{schedule}}`, `{{schedule:date}}` and `{{schedule:dates}}` take the booking's hours and days, and `{{schedule_total}}` adds up the hours of the days the participant attended; a certificate with no booking prints as before.
+- **A participant who attended gets their certificate without filling the form** (#3242). "Issue automatically", on the Post-event form tab of a calendar or a booking, issues it hourly from the profile to whoever met the attendance rule; whoever the profile cannot cover is invited instead, and the booking counts them.
 
 ### Changed
 

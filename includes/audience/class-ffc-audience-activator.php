@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '32';
+	public const SCHEMA_REVISION = '33';
 
 	/**
 	 * Option holding the revision last applied.
@@ -160,6 +160,7 @@ class AudienceActivator {
             post_event_form_id bigint(20) unsigned DEFAULT NULL,
             post_event_window_days smallint(5) unsigned DEFAULT NULL,
             post_event_attendees_only tinyint(1) DEFAULT 0,
+            post_event_auto_issue tinyint(1) DEFAULT 0,
             appearance_names longtext DEFAULT NULL,
             allow_multi_day tinyint(1) DEFAULT 1,
             allow_time_selection tinyint(1) DEFAULT 1,
@@ -382,6 +383,7 @@ class AudienceActivator {
             post_event_form_id bigint(20) unsigned DEFAULT NULL,
             post_event_window_days smallint(5) unsigned DEFAULT NULL,
             post_event_attendees_only tinyint(1) DEFAULT NULL,
+            post_event_auto_issue tinyint(1) DEFAULT NULL,
             series_id bigint(20) unsigned DEFAULT NULL COMMENT 'First booking of its weekly series',
             checkin_open tinyint(1) NOT NULL DEFAULT 0,
             checkin_qr tinyint(1) NOT NULL DEFAULT 1,
@@ -1758,6 +1760,8 @@ class AudienceActivator {
 	 * answer. A booking follows its calendar until `post_event_custom` is set,
 	 * and then reads its own three columns instead. Everything defaults to
 	 * NULL or 0, which reads as no form: an existing calendar invites nobody.
+	 * `post_event_auto_issue` (#3242) issues the certificate from the profile
+	 * of each participant who met the rule; it defaults off.
 	 *
 	 * @return bool Whether both tables now have the columns, or do not exist yet.
 	 */
@@ -1771,7 +1775,8 @@ class AudienceActivator {
 			self::add_column_if_missing( $schedules, 'post_event_form_id', 'bigint(20) unsigned DEFAULT NULL' );
 			self::add_column_if_missing( $schedules, 'post_event_window_days', 'smallint(5) unsigned DEFAULT NULL', 'post_event_form_id' );
 			self::add_column_if_missing( $schedules, 'post_event_attendees_only', 'tinyint(1) DEFAULT 0', 'post_event_window_days' );
-			$healed = self::has_columns( $schedules, array( 'post_event_form_id', 'post_event_window_days', 'post_event_attendees_only' ) );
+			self::add_column_if_missing( $schedules, 'post_event_auto_issue', 'tinyint(1) DEFAULT 0', 'post_event_attendees_only' );
+			$healed = self::has_columns( $schedules, array( 'post_event_form_id', 'post_event_window_days', 'post_event_attendees_only', 'post_event_auto_issue' ) );
 		}
 
 		if ( self::table_exists( $bookings ) ) {
@@ -1779,7 +1784,8 @@ class AudienceActivator {
 			self::add_column_if_missing( $bookings, 'post_event_form_id', 'bigint(20) unsigned DEFAULT NULL', 'post_event_custom' );
 			self::add_column_if_missing( $bookings, 'post_event_window_days', 'smallint(5) unsigned DEFAULT NULL', 'post_event_form_id' );
 			self::add_column_if_missing( $bookings, 'post_event_attendees_only', 'tinyint(1) DEFAULT NULL', 'post_event_window_days' );
-			$healed = self::has_columns( $bookings, array( 'post_event_custom', 'post_event_form_id', 'post_event_window_days', 'post_event_attendees_only' ) ) && $healed;
+			self::add_column_if_missing( $bookings, 'post_event_auto_issue', 'tinyint(1) DEFAULT NULL', 'post_event_attendees_only' );
+			$healed = self::has_columns( $bookings, array( 'post_event_custom', 'post_event_form_id', 'post_event_window_days', 'post_event_attendees_only', 'post_event_auto_issue' ) ) && $healed;
 		}
 
 		return $healed;

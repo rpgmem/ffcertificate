@@ -27939,8 +27939,8 @@ msgid "Use settings of its own for this booking"
 msgstr "Usar configuração própria nesta reserva"
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
-msgid "Off, the booking follows its calendar. On, the three settings below apply to this booking only; choose None to invite nobody."
-msgstr "Desligado, a reserva segue o calendário. Ligado, as três configurações abaixo valem só para esta reserva; escolha Nenhum para não convidar ninguém."
+msgid "Off, the booking follows its calendar. On, the settings below apply to this booking only; choose None to invite nobody."
+msgstr "Desligado, a reserva segue o calendário. Ligado, as configurações abaixo valem só para esta reserva; escolha Nenhum para não convidar ninguém."
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "Invite only people whose attendance meets the rule"
@@ -39462,3 +39462,34 @@ msgstr "Roda depois de definidos o horário e a data do evento, para que um filt
 #: includes/settings/views/documentation/developer-hooks-api.php
 msgid "Whether a form takes invitations only although its own restriction is off; the audience module answers true for a form a calendar or a booking uses as its post-event form — args ( required, form_id )."
 msgstr "Se um formulário aceita apenas convites mesmo com a própria restrição desligada; o módulo de públicos responde verdadeiro para um formulário que um calendário ou uma reserva usa como formulário pós-evento — args ( required, form_id )."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Certificate Issued Automatically"
+msgstr "Certificado emitido automaticamente"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Issue automatically"
+msgstr "Emitir automaticamente"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Issue the certificate of everyone whose attendance meets the rule, from their profile"
+msgstr "Emitir o certificado de todos cuja frequência cumpre a regra, a partir do perfil"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Checked once an hour while the form is open. Whoever is issued is not invited; someone whose profile lacks a value the form asks for is invited instead, and completes it on their phone."
+msgstr "Verificado de hora em hora enquanto o formulário está aberto. Quem recebe o certificado não é convidado; quem não tem no perfil um dado que o formulário pede é convidado e completa pelo celular."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Certificates are issued automatically: everyone whose attendance meets the rule has theirs."
+msgstr "Os certificados são emitidos automaticamente: todos cuja frequência cumpre a regra já têm o seu."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "Certificates are issued automatically: %d person whose attendance meets the rule has none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it."
+msgid_plural "Certificates are issued automatically: %d people whose attendance meets the rule have none yet, because their profile lacks a value the form asks for or the hourly run has not reached them; they are invited to complete it."
+msgstr[0] "Os certificados são emitidos automaticamente: %d pessoa cuja frequência cumpre a regra ainda não tem o seu, porque falta no perfil um dado que o formulário pede ou a verificação horária ainda não chegou a ela; ela é convidada a completar."
+msgstr[1] "Os certificados são emitidos automaticamente: %d pessoas cuja frequência cumpre a regra ainda não têm o seu, porque falta no perfil um dado que o formulário pede ou a verificação horária ainda não chegou a elas; elas são convidadas a completar."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Issue automatically, on the Post-event form tab of a calendar or a booking, issues the certificate of each participant whose attendance meets the booking's rule from their profile, once an hour while the form is open, whatever the invitation setting says. Who is issued is not invited and receives only the usual certificate e-mail. Someone whose profile lacks a value the form asks for, a consent, or the answers of a quiz is invited instead, and completes the form on their phone; the booking's Post-event form tab counts who is still waiting. A run issues at most 200 certificates, and the next run goes on."
+msgstr "Emitir automaticamente, na aba Formulário pós-evento de um calendário ou de uma reserva, emite o certificado de cada participante cuja frequência cumpre a regra da reserva a partir do perfil, de hora em hora enquanto o formulário está aberto, qualquer que seja a configuração de convite. Quem recebe o certificado não é convidado e recebe só o e-mail de certificado de sempre. Quem não tem no perfil um dado que o formulário pede, um consentimento ou as respostas de um questionário é convidado e completa o formulário pelo celular; a aba Formulário pós-evento da reserva conta quem ainda espera. Cada execução emite no máximo 200 certificados, e a seguinte continua."

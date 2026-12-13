@@ -326,7 +326,7 @@ class RecordAutosaveEntitiesTest extends TestCase {
 		$booking = $this->registered( 'audience_booking' );
 		$this->assertSame( 'ffc_manage_audiences', $booking['cap'] );
 		$this->assertSame(
-			array( 'attendance_mode', 'attendance_min_percent', 'post_event_custom', 'post_event_form_id', 'post_event_window_days', 'post_event_attendees_only' ),
+			array( 'attendance_mode', 'attendance_min_percent', 'post_event_custom', 'post_event_form_id', 'post_event_window_days', 'post_event_attendees_only', 'post_event_auto_issue' ),
 			array_keys( $booking['fields'] )
 		);
 		$this->assertSame( 1, $booking['fields']['attendance_min_percent']['min'] );
@@ -417,6 +417,7 @@ class RecordAutosaveEntitiesTest extends TestCase {
 				'post_event_form_id'        => 40,
 				'post_event_window_days'    => 10,
 				'post_event_attendees_only' => 1,
+				'post_event_auto_issue'     => 0,
 			),
 			$this->booking_write()
 		);
@@ -439,6 +440,7 @@ class RecordAutosaveEntitiesTest extends TestCase {
 				'post_event_form_id'        => 41,
 				'post_event_window_days'    => 7,
 				'post_event_attendees_only' => 0,
+				'post_event_auto_issue'     => 0,
 			),
 			$this->booking_write()
 		);
@@ -881,5 +883,22 @@ class RecordAutosaveEntitiesTest extends TestCase {
 		$this->assertSame( 'disabled', $writes[0]['data']['status'] );
 		$this->assertSame( 'active', $writes[1]['data']['status'] );
 		$this->assertSame( array( 'id' => 5 ), $writes[1]['where'] );
+	}
+
+	public function test_the_automatic_issue_switch_saves_as_a_setting_of_the_booking_s_own(): void {
+		$this->booking_world( array( 'post_event_custom' => '0' ) );
+
+		$this->assertTrue( AudienceRecordAutosave::save_booking( 5, 'post_event_auto_issue', 1 ) );
+		$this->assertSame(
+			array(
+				'post_event_custom'         => 1,
+				'post_event_form_id'        => 40,
+				'post_event_window_days'    => 10,
+				'post_event_attendees_only' => 1,
+				'post_event_auto_issue'     => 1,
+			),
+			$this->booking_write(),
+			'Turning it on makes the settings the booking\'s own, starting from the calendar\'s.'
+		);
 	}
 }
