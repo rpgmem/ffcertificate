@@ -27931,7 +27931,7 @@ msgid "Only a person invited by an audience booking's post-event link can submit
 msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "An invitation link opens the form with the participant's name and e-mail filled in and locked, from their account; no login is needed, so treat the link as personal. The CPF/RF is not filled in: the participant types it, and it is refused when it belongs to another account, or when it differs from the one already on record. A first CPF/RF is accepted and recorded on their profile. The submission keeps the booking it came from. To keep the form closed to everyone else, switch on its \"Booking participants only\" restriction."
+msgid "An invitation link opens the form with the participant's name and e-mail filled in and locked, from their account; no login is needed, so treat the link as personal. The CPF/RF is not filled in: the participant types it, and it is refused when it belongs to another account, or when it differs from the one already on record. A first CPF/RF is accepted and recorded on their profile. The submission keeps the booking it came from. While a calendar or a booking names the form as its post-event form, only invited participants can submit it, whatever its \"Booking participants only\" restriction says; the restriction shows as always on."
 msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
@@ -39359,4 +39359,28 @@ msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "mark or remove a presence after the day's check-in has closed, with a reason. Held by the Manager tier and above; existing holders of ffc_manage_audiences received it on update."
+msgstr ""
+
+#: includes/admin/class-ffc-form-editor-restriction-metabox.php
+msgid "Always on while an audience calendar or booking uses this form as its post-event form"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A certificate issued from a booking prints the booking's own time and dates: {{schedule}} is its hours, {{schedule:date}} and {{schedule:dates}} its first and last day, and {{schedule_total}} adds up the hours of the days the participant attended, a skipped day excluded. While nobody's attendance is recorded, every booked day counts. A certificate with no booking prints the form's own schedule, as before."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "On a certificate from a booking, the booking's hours, and {{schedule:date}} and {{schedule:dates}} its first and last day."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "On a certificate from a booking, the hours of the days the participant attended, a skipped day excluded."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Runs after the schedule and the event date are set, so a filter can replace them."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Whether a form takes invitations only although its own restriction is off; the audience module answers true for a form a calendar or a booking uses as its post-event form — args ( required, form_id )."
 msgstr ""

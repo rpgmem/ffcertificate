@@ -939,4 +939,24 @@ class AudienceBookingReader {
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above; the sniff cannot follow a prepared string across an assignment.
 		return (int) $wpdb->get_var( $sql );
 	}
+
+	/**
+	 * Whether a booking that is not cancelled names a form as its own
+	 * post-event form (#3241). A booking that follows its calendar carries no
+	 * form of its own, so only `post_event_custom` rows count.
+	 *
+	 * @since 7.5.0
+	 * @param int $form_id Form post ID.
+	 * @return bool
+	 */
+	public static function uses_post_event_form( int $form_id ): bool {
+		if ( $form_id <= 0 ) {
+			return false;
+		}
+		$wpdb = self::db();
+
+		return null !== $wpdb->get_var(
+			$wpdb->prepare( "SELECT id FROM %i WHERE post_event_custom = 1 AND post_event_form_id = %d AND status <> 'cancelled' LIMIT 1", self::get_table_name(), $form_id )
+		);
+	}
 }

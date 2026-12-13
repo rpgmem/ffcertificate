@@ -86,8 +86,11 @@ class FormEditorRestrictionMetabox {
 		$denylist_active  = ! empty( $restrictions['denylist'] ) && '1' === $restrictions['denylist'];
 		$ticket_active    = ! empty( $restrictions['ticket'] ) && '1' === $restrictions['ticket'];
 		$invite_active    = \FreeFormCertificate\Frontend\FormInvite::invite_only( is_array( $config ) ? $config : array() );
-		$audiences_on     = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' );
-		$members_active   = \FreeFormCertificate\Frontend\FormAudience::members_only( is_array( $config ) ? $config : array() );
+		// A form a calendar or a booking uses as its post-event form takes
+		// invitations only while it is bound (#3241): drawn on and locked.
+		$invite_bound   = ! $invite_active && \FreeFormCertificate\Frontend\FormInvite::requires_invite( (int) $post->ID, is_array( $config ) ? $config : array() );
+		$audiences_on   = \FreeFormCertificate\Core\SettingsReader::module_enabled( 'audiences' );
+		$members_active = \FreeFormCertificate\Frontend\FormAudience::members_only( is_array( $config ) ? $config : array() );
 
 		// Legacy fields.
 		$vcode     = isset( $config['validation_code'] ) ? $config['validation_code'] : '';
@@ -111,7 +114,7 @@ class FormEditorRestrictionMetabox {
 						'allowlist' => array( 'ffc_restriction_allowlist', $allowlist_active, __( 'Allowlist (CPF/RF)', 'ffcertificate' ), __( 'Only approved CPF/RF can submit', 'ffcertificate' ), '[name="ffc_config[allowed_users_list]"]' ),
 						'denylist'  => array( 'ffc_restriction_denylist', $denylist_active, __( 'Denylist (CPF/RF)', 'ffcertificate' ), __( 'Blocked CPF/RF cannot submit', 'ffcertificate' ), '[name="ffc_config[denied_users_list]"]' ),
 						'ticket'    => array( 'ffc_restriction_ticket', $ticket_active, __( 'Ticket (Unique Codes)', 'ffcertificate' ), __( 'Requires valid ticket (consumed after use)', 'ffcertificate' ), '#ffc_generated_list' ),
-						'invite'    => array( 'ffc_restriction_invite', $invite_active, __( 'Booking participants only', 'ffcertificate' ), __( 'Only people invited by an audience booking\'s post-event e-mail can submit', 'ffcertificate' ), '' ),
+						'invite'    => array( 'ffc_restriction_invite', $invite_active || $invite_bound, __( 'Booking participants only', 'ffcertificate' ), $invite_bound ? __( 'Always on while an audience calendar or booking uses this form as its post-event form', 'ffcertificate' ) : __( 'Only people invited by an audience booking\'s post-event e-mail can submit', 'ffcertificate' ), '' ),
 					);
 					// Audience members only (#3210), while the module that
 					// answers who is a member is on.
@@ -125,13 +128,14 @@ class FormEditorRestrictionMetabox {
 							<?php
 							\FreeFormCertificate\Core\AdminUI::render_toggle(
 								array(
-									'name'    => 'ffc_config[restrictions][' . $ffc_key . ']',
-									'id'      => $ffc_id,
-									'checked' => (bool) $ffc_active,
-									'label'   => $ffc_title,
+									'name'     => 'ffc_config[restrictions][' . $ffc_key . ']',
+									'id'       => $ffc_id,
+									'checked'  => (bool) $ffc_active,
+									'disabled' => 'invite' === $ffc_key && $invite_bound,
+									'label'    => $ffc_title,
 									// A restriction with no field of its own (the
 									// invitation) carries no `ffc-requires`.
-									'data'    => array_filter(
+									'data'     => array_filter(
 										array(
 											'ffc-autosave-form-key' => 'restriction_' . $ffc_key,
 											'ffc-requires' => $ffc_requires,

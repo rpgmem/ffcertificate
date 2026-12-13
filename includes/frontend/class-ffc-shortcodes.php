@@ -361,7 +361,7 @@ class Shortcodes {
 		$invite       = null;
 		$stale_invite = false;
 		$invite_code  = \FreeFormCertificate\Core\RequestInput::get_get_string( FormInvite::QUERY_VAR );
-		$invite_only  = FormInvite::invite_only( is_array( $form_config ) ? $form_config : array() );
+		$invite_only  = FormInvite::requires_invite( (int) $form_id, is_array( $form_config ) ? $form_config : array() );
 		if ( '' !== $invite_code ) {
 			$resolved = FormInvite::resolve( $form_id, $invite_code );
 			if ( $resolved instanceof \WP_Error ) {

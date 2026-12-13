@@ -34,7 +34,7 @@ class InviteGuard {
 		$code = trim( SubmissionInput::string( $ctx, FormInvite::QUERY_VAR ) );
 
 		if ( '' === $code ) {
-			if ( FormInvite::invite_only( $ctx->form_config ) ) {
+			if ( FormInvite::requires_invite( $ctx->form_id, $ctx->form_config ) ) {
 				throw new SubmissionRejected( array( 'message' => __( 'This form is open by invitation only. Use the link in the e-mail you received.', 'ffcertificate' ) ) );
 			}
 			return;
