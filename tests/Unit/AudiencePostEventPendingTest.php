@@ -65,6 +65,8 @@ class AudiencePostEventPendingTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		// The booking reader looks for a cached booking first (#3268).
+		Functions\when( 'wp_cache_get' )->justReturn( false );
 		// The page lookup keeps its answers in a transient (#2341): no
 		// answer kept, and the search below decides.
 		Functions\when( 'get_transient' )->justReturn( false );

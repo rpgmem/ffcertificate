@@ -1145,6 +1145,11 @@ class AudienceTerminalRestController {
 		// request: the handler's ask is answered from the permission's, once,
 		// so the terminal is read, verified and noted once a request (#3268).
 		// Any later ask, after a handler changed the terminal, asks again.
+		// A request with no token is refused at once and reads nothing.
+		$token = (string) $request->get_header( self::TOKEN_HEADER );
+		if ( '' === $token ) {
+			return self::authorize_once( $request, $to_send_queue );
+		}
 		self::$authorized ??= new \WeakMap();
 		// Keyed on what names and proves the request too, so a request whose
 		// headers changed is asked again rather than answered from before.
@@ -1152,7 +1157,7 @@ class AudienceTerminalRestController {
 			'|',
 			array(
 				$to_send_queue ? 'queue' : 'terminal',
-				(string) $request->get_header( self::TOKEN_HEADER ),
+				$token,
 				(string) $request->get_header( AudienceTerminalRequestProof::SIGNATURE_HEADER ),
 				(string) $request->get_header( AudienceTerminalRequestProof::NONCE_HEADER ),
 				(string) $request->get_header( AudienceTerminalRequestProof::TIME_HEADER ),
