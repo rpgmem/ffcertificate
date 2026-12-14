@@ -388,6 +388,14 @@ final class ZeroArgHookArityTest extends TestCase {
 			}
 		}
 
+		// `array( $handler, 'method' )`, a local filled by a `new` in the same
+		// file: the class comes from that `new` (#3262).
+		if ( 1 === preg_match( '/^\$([A-Za-z_][A-Za-z0-9_]*)$/', $target, $local ) ) {
+			if ( 1 === preg_match( '/(?<!->)\$' . preg_quote( $local[1], '/' ) . '\s*=\s*new\s+\\\\?([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)\s*\(/', $code, $assigned ) ) {
+				return self::short_name( $assigned[1] );
+			}
+		}
+
 		if ( 1 === preg_match( '/^\\\\?([\\\\A-Za-z_][\\\\A-Za-z0-9_]*)::class$/', $target, $named ) ) {
 			return self::short_name( $named[1] );
 		}

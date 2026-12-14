@@ -117,7 +117,7 @@ class IdentityAccountFacts {
 		);
 
 		foreach ( (array) $found as $id ) {
-			$id = is_numeric( $id ) ? (int) $id : 0;
+			$id = (int) $id;
 			if ( isset( $out[ $id ] ) ) {
 				$out[ $id ]['status'] = IdentityConflictQuery::STATUS_EXISTS;
 			}

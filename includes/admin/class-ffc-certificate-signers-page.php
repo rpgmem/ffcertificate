@@ -392,12 +392,10 @@ final class CertificateSignersPage {
 
 		$found = array();
 		foreach ( get_users( $args ) as $user ) {
-			if ( $user instanceof \WP_User ) {
-				$found[] = array(
-					'id'    => (int) $user->ID,
-					'label' => $user->display_name . ' (' . $user->user_login . ')',
-				);
-			}
+			$found[] = array(
+				'id'    => (int) $user->ID,
+				'label' => $user->display_name . ' (' . $user->user_login . ')',
+			);
 		}
 		return $found;
 	}

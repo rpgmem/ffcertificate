@@ -343,7 +343,7 @@ class ReregistrationRepository {
 		if ( null !== $filters['audience_id'] ) {
 			$joins    = 'JOIN %i ra_filter ON r.id = ra_filter.reregistration_id AND ra_filter.audience_id = %d';
 			$values[] = $junction;
-			$values[] = (int) $filters['audience_id'];
+			$values[] = ArrayValue::int( $filters, 'audience_id' );
 		}
 
 		if ( null !== $filters['status'] ) {
@@ -353,15 +353,15 @@ class ReregistrationRepository {
 
 		if ( ! empty( $filters['search'] ) ) {
 			$where[]  = 'r.title LIKE %s';
-			$values[] = '%' . $wpdb->esc_like( $filters['search'] ) . '%';
+			$values[] = '%' . $wpdb->esc_like( ArrayValue::string( $filters, 'search' ) ) . '%';
 		}
 
 		$where_clause = ! empty( $where ) ? 'WHERE ' . implode( ' AND ', $where ) : '';
 
 		$allowed_orderby = array( 'title', 'start_date', 'end_date', 'status', 'created_at' );
 		$orderby         = in_array( $filters['orderby'], $allowed_orderby, true ) ? $filters['orderby'] : 'created_at';
-		$order           = strtoupper( $filters['order'] ) === 'ASC' ? 'ASC' : 'DESC';
-		$limit_clause    = $filters['limit'] > 0 ? sprintf( 'LIMIT %d OFFSET %d', $filters['limit'], $filters['offset'] ) : '';
+		$order           = strtoupper( ArrayValue::string( $filters, 'order' ) ) === 'ASC' ? 'ASC' : 'DESC';
+		$limit_clause    = ArrayValue::int( $filters, 'limit' ) > 0 ? sprintf( 'LIMIT %d OFFSET %d', ArrayValue::int( $filters, 'limit' ), ArrayValue::int( $filters, 'offset' ) ) : '';
 
 		$sql = "SELECT DISTINCT r.*
                 FROM %i r
@@ -457,16 +457,16 @@ class ReregistrationRepository {
 		$result = $wpdb->insert(
 			$table,
 			array(
-				'title'                      => sanitize_text_field( $data['title'] ),
+				'title'                      => sanitize_text_field( ArrayValue::string( $data, 'title' ) ),
 				'start_date'                 => $data['start_date'],
 				'end_date'                   => $data['end_date'],
-				'auto_approve'               => (int) $data['auto_approve'],
-				'email_invitation_enabled'   => (int) $data['email_invitation_enabled'],
-				'email_reminder_enabled'     => (int) $data['email_reminder_enabled'],
-				'email_confirmation_enabled' => (int) $data['email_confirmation_enabled'],
-				'reminder_days'              => (int) $data['reminder_days'],
+				'auto_approve'               => ( ArrayValue::bool( $data, 'auto_approve' ) ? 1 : 0 ),
+				'email_invitation_enabled'   => ( ArrayValue::bool( $data, 'email_invitation_enabled' ) ? 1 : 0 ),
+				'email_reminder_enabled'     => ( ArrayValue::bool( $data, 'email_reminder_enabled' ) ? 1 : 0 ),
+				'email_confirmation_enabled' => ( ArrayValue::bool( $data, 'email_confirmation_enabled' ) ? 1 : 0 ),
+				'reminder_days'              => ArrayValue::int( $data, 'reminder_days' ),
 				'status'                     => $data['status'],
-				'created_by'                 => (int) $data['created_by'],
+				'created_by'                 => ArrayValue::int( $data, 'created_by' ),
 			),
 			array( '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%s', '%d' )
 		);

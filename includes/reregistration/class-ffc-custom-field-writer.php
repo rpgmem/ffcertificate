@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Reregistration;
 
+use FreeFormCertificate\Core\ArrayValue;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -115,27 +117,27 @@ class CustomFieldWriter {
 
 		// Auto-generate field_key from label if empty.
 		if ( empty( $data['field_key'] ) ) {
-			$data['field_key'] = self::generate_field_key( $data['field_label'] );
+			$data['field_key'] = self::generate_field_key( ArrayValue::string( $data, 'field_label' ) );
 		}
 
 		// Ensure field_key uniqueness within audience.
-		$data['field_key'] = self::ensure_unique_key( $data['field_key'], (int) $data['audience_id'] );
+		$data['field_key'] = self::ensure_unique_key( ArrayValue::string( $data, 'field_key' ), ArrayValue::int( $data, 'audience_id' ) );
 
 		$insert_data = array(
-			'audience_id'       => (int) $data['audience_id'],
+			'audience_id'       => ArrayValue::int( $data, 'audience_id' ),
 			'field_key'         => sanitize_key( $data['field_key'] ),
-			'field_label'       => sanitize_text_field( $data['field_label'] ),
+			'field_label'       => sanitize_text_field( ArrayValue::string( $data, 'field_label' ) ),
 			'field_type'        => $data['field_type'],
-			'field_group'       => sanitize_text_field( (string) $data['field_group'] ),
+			'field_group'       => sanitize_text_field( ArrayValue::string( $data, 'field_group' ) ),
 			'field_source'      => $data['field_source'],
-			'field_profile_key' => null !== $data['field_profile_key'] ? sanitize_key( (string) $data['field_profile_key'] ) : null,
-			'field_mask'        => null !== $data['field_mask'] ? sanitize_text_field( (string) $data['field_mask'] ) : null,
-			'is_sensitive'      => (int) $data['is_sensitive'],
+			'field_profile_key' => null !== $data['field_profile_key'] ? sanitize_key( ArrayValue::string( $data, 'field_profile_key' ) ) : null,
+			'field_mask'        => null !== $data['field_mask'] ? sanitize_text_field( ArrayValue::string( $data, 'field_mask' ) ) : null,
+			'is_sensitive'      => ( ArrayValue::bool( $data, 'is_sensitive' ) ? 1 : 0 ),
 			'field_options'     => is_string( $data['field_options'] ) ? $data['field_options'] : wp_json_encode( $data['field_options'] ),
 			'validation_rules'  => is_string( $data['validation_rules'] ) ? $data['validation_rules'] : wp_json_encode( $data['validation_rules'] ),
-			'sort_order'        => (int) $data['sort_order'],
-			'is_required'       => (int) $data['is_required'],
-			'is_active'         => (int) $data['is_active'],
+			'sort_order'        => ArrayValue::int( $data, 'sort_order' ),
+			'is_required'       => ( ArrayValue::bool( $data, 'is_required' ) ? 1 : 0 ),
+			'is_active'         => ( ArrayValue::bool( $data, 'is_active' ) ? 1 : 0 ),
 		);
 
 		$result = $wpdb->insert(

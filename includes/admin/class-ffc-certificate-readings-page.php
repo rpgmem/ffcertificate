@@ -725,6 +725,6 @@ final class CertificateReadingsPage {
 				'number'         => self::SEARCH_LIMIT,
 			)
 		);
-		return array_values( array_map( 'intval', $ids ) );
+		return array_map( 'intval', $ids );
 	}
 }

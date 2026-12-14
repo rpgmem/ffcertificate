@@ -819,6 +819,9 @@ class CertTemplateAdminScreen {
 	 * @return void
 	 */
 	public static function convert_to_html( int $post_id ): void {
+		if ( $post_id < 1 ) {
+			return;
+		}
 		delete_post_meta( $post_id, \FreeFormCertificate\Core\VisualLayout::META_LAYOUT );
 		delete_post_meta( $post_id, \FreeFormCertificate\Core\VisualLayout::META_EDITOR );
 	}

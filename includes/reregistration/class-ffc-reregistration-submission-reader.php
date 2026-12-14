@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Reregistration;
 
+use FreeFormCertificate\Core\ArrayValue;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -475,8 +477,8 @@ class ReregistrationSubmissionReader {
 
 		$allowed_orderby = array( 'created_at', 'submitted_at', 'reviewed_at', 'status' );
 		$orderby         = in_array( $filters['orderby'], $allowed_orderby, true ) ? 's.' . $filters['orderby'] : 's.created_at';
-		$order           = strtoupper( $filters['order'] ) === 'DESC' ? 'DESC' : 'ASC';
-		$limit_clause    = $filters['limit'] > 0 ? sprintf( 'LIMIT %d OFFSET %d', $filters['limit'], $filters['offset'] ) : '';
+		$order           = strtoupper( ArrayValue::string( $filters, 'order' ) ) === 'DESC' ? 'DESC' : 'ASC';
+		$limit_clause    = ArrayValue::int( $filters, 'limit' ) > 0 ? sprintf( 'LIMIT %d OFFSET %d', ArrayValue::int( $filters, 'limit' ), ArrayValue::int( $filters, 'offset' ) ) : '';
 
 		// `s.id` breaks ties in the order, so a page boundary between rows
 		// created in the same second never shows one twice or skips one.

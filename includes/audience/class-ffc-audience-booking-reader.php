@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
+use FreeFormCertificate\Core\ArrayValue;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -137,7 +139,7 @@ class AudienceBookingReader {
 		}
 
 		if ( $args['booking_date'] ) {
-			list( $day_sql, $day_args ) = AudienceBookingRules::occupies_day_clause( (string) $args['booking_date'], 'b.' );
+			list( $day_sql, $day_args ) = AudienceBookingRules::occupies_day_clause( ArrayValue::string( $args, 'booking_date' ), 'b.' );
 			$where[]                    = $day_sql;
 			$values                     = array_merge( $values, $day_args );
 		}
@@ -158,14 +160,14 @@ class AudienceBookingReader {
 		// `b.` prefix, so every order fell back to `booking_date ASC` and the
 		// admin list's newest-first read never took effect (#2290). The date,
 		// the time and the id break ties in the same direction (#2288).
-		$direction = 'DESC' === strtoupper( (string) $args['order'] ) ? 'DESC' : 'ASC';
+		$direction = 'DESC' === strtoupper( ArrayValue::string( $args, 'order' ) ) ? 'DESC' : 'ASC';
 		$order_key = is_string( $args['orderby'] ) && isset( self::ORDER_COLUMNS[ $args['orderby'] ] ) ? $args['orderby'] : 'booking_date';
 		$order_by  = array();
 		foreach ( array( self::ORDER_COLUMNS[ $order_key ], 'b.booking_date', 'b.start_time', 'b.id' ) as $order_sql ) {
 			$order_by[ $order_sql ] = "{$order_sql} {$direction}";
 		}
 		$orderby      = implode( ', ', $order_by );
-		$limit_clause = $args['limit'] > 0 ? sprintf( 'LIMIT %d OFFSET %d', $args['limit'], $args['offset'] ) : '';
+		$limit_clause = ArrayValue::int( $args, 'limit' ) > 0 ? sprintf( 'LIMIT %d OFFSET %d', ArrayValue::int( $args, 'limit' ), ArrayValue::int( $args, 'offset' ) ) : '';
 
 		$sql = "SELECT b.*, e.name as environment_name, e.schedule_id
                 FROM %i b
