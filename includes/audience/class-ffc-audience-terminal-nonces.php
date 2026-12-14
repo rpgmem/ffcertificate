@@ -112,13 +112,13 @@ final class AudienceTerminalNonces {
 	}
 
 	/**
-	 * The directory under uploads, or null without one.
+	 * The directory under uploads, or null when WordPress reports none.
 	 *
 	 * @return string|null
 	 */
 	public static function base(): ?string {
-		$basedir = wp_upload_dir( null, false )['basedir'];
-		return '' === $basedir ? null : untrailingslashit( $basedir ) . '/' . self::DIRECTORY;
+		$uploads = wp_upload_dir( null, false );
+		return false !== $uploads['error'] ? null : untrailingslashit( $uploads['basedir'] ) . '/' . self::DIRECTORY;
 	}
 
 	/**

@@ -72,7 +72,7 @@ class AudienceTerminalNoncesTest extends TestCase {
 				return true;
 			}
 		);
-		Functions\when( 'wp_upload_dir' )->alias( fn() => array( 'basedir' => $this->uploads ) );
+		Functions\when( 'wp_upload_dir' )->alias( fn() => array( 'basedir' => $this->uploads, 'error' => false ) );
 		Functions\when( 'untrailingslashit' )->alias( static fn( $path ) => rtrim( (string) $path, '/\\' ) );
 		Functions\when( 'wp_mkdir_p' )->alias( static fn( $dir ) => is_dir( $dir ) || mkdir( $dir, 0755, true ) );
 		Functions\when( 'wp_delete_file' )->alias( static fn( $file ) => unlink( $file ) );
@@ -187,7 +187,7 @@ class AudienceTerminalNoncesTest extends TestCase {
 	}
 
 	public function test_without_an_upload_directory_the_transient_holds_it(): void {
-		Functions\when( 'wp_upload_dir' )->justReturn( array( 'basedir' => '' ) );
+		Functions\when( 'wp_upload_dir' )->justReturn( array( 'basedir' => $this->uploads, 'error' => 'Unable to create directory.' ) );
 
 		$this->assertTrue( AudienceTerminalNonces::spend( self::KEY, self::NOW, self::NOW, self::WINDOW ) );
 		$this->assertFalse( AudienceTerminalNonces::spend( self::KEY, self::NOW, self::NOW, self::WINDOW ) );
