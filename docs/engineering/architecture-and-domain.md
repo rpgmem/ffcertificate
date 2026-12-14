@@ -19,3 +19,28 @@ On/off **toggle switches** (`.ffc-control-toggle`, rendered via `AdminUI::render
 Two things the convergence measured, worth not re-deriving. Every one of the 16 form-meta fields is a checkbox from `AdminUI::render_toggle()`, so adopting the settings half's `change`+`input` binding changed nothing visible — there is no text field on that path to "save while typing", and a checkbox's two events coalesce in the debounce. And the **delegated** binding was the half *not* kept, against the original proposal: nothing exercises it (all fields of both kinds are server-rendered at page load), and adopting it would have meant rewriting the half with 115 fields, per-field debounce, multi-checkbox groups and `confirmOff` to gain that. `bootAutoSaveFields()` is idempotent and exported, so DOM inserted later has a supported answer — call it again.
 
 - **Never log raw PII.** Debug logs hash IPs / CPF — a truncated **keyed** hash, never the value — and stay behind the off-by-default debug toggles regardless. See `IpGeolocation` and `ClientIpResolver` (16 hex chars of `Encryption::keyed_hash()`) and `PreflightTelemetry` (12 of `IpAddress::fingerprint()`) (#596, #2109). A bare `hash( 'sha256', $ip )` is not a hash here: the IPv4 space is 2^32 addresses, so a table reverses it, which is what those two call sites shipped until #2109. **The truncation length is the call site's, not a plugin-wide constant**; this file used to quote one length for all of them and disagreed with `PreflightTelemetry` for as long as it did. What is plugin-wide is the rule: hash before logging.
+
+## Concurrency and single-use keys (#3274)
+
+Unlike the sections above, this one did not move out of `CLAUDE.md`: it is the record behind the rule `CLAUDE.md` "Concurrency and single-use keys" states, written when the rule was added. The numbers are what was measured then.
+
+**Check again after the lock (#3270).** A terminal sending the same reading twice, or two terminals reading the same person, produced two certificates. `CertificateFormTarget::issue()` checked "already issued?", took the person's lock and issued; both requests passed the check before either held the lock. A bench that fired the same reading from parallel requests produced a duplicate in 19 of 20 rounds. #3271 added `issued_meanwhile()` after `$lock->apply()`, which re-reads the terminal readings and the existing submission and returns the earlier result, and the bench dropped to 0 of 20.
+
+**The same race in a sibling plugin (total-mail-queue#258).** Total Mail Queue's cron lock read the option, wrote its token with `update_option()` and read it back to confirm. That did not serialise two cron triggers: a claimer that read the lock before the first one wrote could write its own token afterwards and read it back, so both proceeded and the first email of the batch went out twice. Nothing downstream checked that a row was still waiting. total-mail-queue#259 took the lock with `INSERT IGNORE` (a free lock) or `UPDATE … WHERE option_value = <the expired value read>` (an expired one), and claimed each row with a conditional `UPDATE` on a `claimed_until` column before sending it. `add_option()` was not an option: it overwrites on a duplicate key. WaitCast already claimed a ticket this way (`Tickets::claim()`), which is the shape the rule names.
+
+**Single-use keys (#3272).** Every signed terminal request spends a nonce, and the nonce was a transient. With no persistent object cache that was two `wp_options` rows per request, `_transient_` and `_transient_timeout_`, which nothing reads again; WordPress deletes expired transients only in its daily `delete_expired_transients` run, so a terminal signing a request every few seconds kept the table full of dead rows. Measured on the bench, a spend cost 0.733 ms and 3 queries as a transient and 0.015 ms as a file.
+
+`AudienceTerminalNonces` (#3273) spends a nonce in this order:
+
+- **The object cache** (`wp_cache_add()`, which refuses an existing key atomically), when `wp_using_ext_object_cache()` says one is there.
+- **A file.** Otherwise it creates an empty file with `fopen( $path, 'x' )`, which fails when the file exists, so creation is the atomic check. The file lives in `uploads/ffc-terminal-nonces/<bucket>/`, where the bucket is `intdiv( signed time, the 300-second tolerance )`. A replay carries the same signed time, so it lands in the same bucket and finds the file. Creating a new bucket deletes every bucket two or more windows old, so about three buckets, around fifteen minutes of nonces, are on disk at any time. The directory carries an `.htaccess` deny and an `index.php`, and `uninstall.php` removes it.
+- **The transient**, only when the upload directory cannot be used.
+
+One trap cost a CI round: `wp_upload_dir()` reports failure in its `error` key, and PHPStan types `basedir` as a non-empty string, so a test of an empty `basedir` is dead code.
+
+**What the bucket file store does not cover.** Several web nodes need shared storage or an object cache, which `docs/DEPLOYMENT.md` says.
+
+**Two judgements made along the way.**
+
+- **Spending the nonce on non-GET requests only was rejected.** A signed GET still goes through the token rotation's `settle()`, and a replayed GET carrying the previous token after the grace period would have ended the terminal's session.
+- **Site PWA's push-open counter was left as it is.** It keeps the ids already counted in one option, read and rewritten on every tap, so two simultaneous taps can lose a count. It is a statistic, and a file store would have been more machinery than the loss is worth.
