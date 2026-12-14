@@ -278,6 +278,7 @@ Two properties they share, and both are load-bearing. Every one carries a **self
 - **Inline-handler guard** (`InlineEventHandlerTest`) — no `onclick=`-style attribute: a `data-ffc-*` attribute and one delegated listener.
 - **File-naming guard** (`FileNamingTest`) — one declaration per file, named `class-ffc-<kebab>.php` (or `interface-…`), loaded only by the autoloader.
 - **Template-loader guard** (`TemplateLoaderTest`) — every file under `templates/` has a loader.
+- **Distribution-root guard** (`DistributionRootTest`) — the root entries that survive `.distignore` are exactly the listed ones, and the release workflow's staging directory is excluded; a new root file is either listed or excluded.
 
 ### Config-level exclusions — `.claude/rules/lint-config.md`
 
