@@ -468,6 +468,25 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertFalse( $presence->check_terminal_permission( $request ) );
 	}
 
+	// The permission callback and the handler ask about the same request: the
+	// handler is answered from the permission's ask, once, and any later ask
+	// reads the terminal again (#3268).
+	public function test_a_request_is_authorized_once_for_its_handler(): void {
+		$paired  = $this->paired( array( 11 ), self::DEVICE );
+		$request = \Mockery::mock( 'WP_REST_Request' );
+		SignedTerminalRequest::sign( $request );
+		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
+		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturn( $paired['token'] );
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+
+		$controller = new AudienceTerminalRestController();
+		$this->assertTrue( $controller->check_terminal_permission( $request ) );
+		$this->tables->terminals[ $paired['terminal_id'] ]['label'] = 'Renamed meanwhile';
+
+		$this->assertNotSame( 'Renamed meanwhile', AudienceTerminalRestController::terminal_of( $request )['label'], 'the handler takes what the permission read' );
+		$this->assertSame( 'Renamed meanwhile', AudienceTerminalRestController::terminal_of( $request )['label'], 'a later ask reads again' );
+	}
+
 	// A token copied from the tablet works nowhere without the key that
 	// cannot leave its browser (#3000): every terminal route asks for the
 	// proof, and a terminal with no key is told to pair again.

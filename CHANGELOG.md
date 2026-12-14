@@ -14,6 +14,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **The check-in projection and the attendance screen poll only while someone watches** (#3266). Neither polls while hidden, the projection stops once check-in closes, and its answers drop the list of who is present, which it never drew.
+- **A check-in terminal's request reads each row once** (#3268). The handler takes the terminal its permission check already read and verified, and a cached booking hands over its users and audiences; `terminal/self` went from 18 queries to 15.
 
 ### Fixed
 
