@@ -11,6 +11,11 @@
  * screen where the browser can do it (#3171). It is its own document, with
  * no Site PWA frame, so it uses the browser's APIs directly, as the terminal
  * does.
+ *
+ * Nobody reads a page that is hidden, so neither polls while it is, and
+ * each polls once when shown again; the projection stops for good once an
+ * answer says check-in closed, and asks for the count only, never the list
+ * it does not draw (#3266).
  */
 (function () {
 	'use strict';
@@ -27,6 +32,9 @@
 		if (withQr) {
 			body.append('qr', '1');
 		}
+		if (config.projection) {
+			body.append('count', '1');
+		}
 
 		return fetch(config.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
 			.then(function (response) {
@@ -38,6 +46,18 @@
 			.catch(function () {
 				return null;
 			});
+	}
+
+	function hidden() {
+		return true === document.hidden;
+	}
+
+	function onShown(callback) {
+		document.addEventListener('visibilitychange', function () {
+			if (!hidden()) {
+				callback();
+			}
+		});
 	}
 
 	// The count shows in the Participants tab and in the summary (#2360).
@@ -80,13 +100,20 @@
 		if (!root) {
 			return;
 		}
-		window.setInterval(function () {
+		function refresh() {
 			poll(false).then(function (state) {
 				if (state) {
 					refreshList(root, state);
 				}
 			});
+		}
+
+		window.setInterval(function () {
+			if (!hidden()) {
+				refresh();
+			}
 		}, LIST_INTERVAL);
+		onShown(refresh);
 	}
 
 	function initProjection() {
@@ -98,6 +125,9 @@
 		var timer = stage.querySelector('.ffc-attendance-timer');
 		var remaining = timer ? Number(timer.value) || 0 : 0;
 		var open = !stage.querySelector('.ffc-attendance-stage-closed');
+		var qrTimer = null;
+		var countTimer = null;
+		var missed = false;
 		// Site PWA's device helpers (#3173), lent to this page by the
 		// projection's own request: the screen kept on while check-in is open
 		// and the full screen. Without them the page is a plain page.
@@ -142,6 +172,7 @@
 			setCount(stage, state);
 			if (!state.open) {
 				open = false;
+				stop();
 				release();
 				qr.textContent = '';
 				var closed = document.createElement('p');
@@ -163,10 +194,41 @@
 			schedule(remaining);
 		}
 
+		// The code is asked for at the boundary; a hidden page asks when it
+		// is shown again instead, so it never draws a code that expired.
 		function schedule(seconds) {
-			window.setTimeout(function () {
+			qrTimer = window.setTimeout(function () {
+				qrTimer = null;
+				if (hidden()) {
+					missed = true;
+					return;
+				}
 				poll(true).then(apply);
 			}, Math.max(1, seconds) * 1000);
+		}
+
+		function stop() {
+			if (null !== qrTimer) {
+				window.clearTimeout(qrTimer);
+				qrTimer = null;
+			}
+			if (null !== countTimer) {
+				window.clearInterval(countTimer);
+				countTimer = null;
+			}
+		}
+
+		function count() {
+			poll(false).then(function (state) {
+				if (!state || !open) {
+					return;
+				}
+				if (state.open) {
+					setCount(stage, state);
+				} else {
+					apply(state);
+				}
+			});
 		}
 
 		if (timer) {
@@ -176,13 +238,22 @@
 			}, 1000);
 		}
 
-		window.setInterval(function () {
-			poll(false).then(function (state) {
-				if (state) {
-					setCount(stage, state);
-				}
-			});
+		countTimer = window.setInterval(function () {
+			if (open && !hidden()) {
+				count();
+			}
 		}, LIST_INTERVAL);
+		onShown(function () {
+			if (!open) {
+				return;
+			}
+			if (missed) {
+				missed = false;
+				poll(true).then(apply);
+			} else {
+				count();
+			}
+		});
 
 		keepAwake();
 		initFullscreen();

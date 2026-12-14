@@ -1149,6 +1149,22 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertArrayNotHasKey( 'qr', $closed );
 	}
 
+	/**
+	 * The projection draws the count only, so it asks without the list of
+	 * who is present, which grows with the booking (#3266).
+	 */
+	public function test_a_count_only_poll_carries_no_rows(): void {
+		$this->roster_present_for_7();
+
+		$counted = AudienceAttendanceAjax::state( $this->booking(), self::TODAY, false, self::NOW, false );
+		$listed  = AudienceAttendanceAjax::state( $this->booking(), self::TODAY, false, self::NOW );
+
+		$this->assertSame( 1, $counted['present'] );
+		$this->assertSame( 2, $counted['total'] );
+		$this->assertArrayNotHasKey( 'rows', $counted );
+		$this->assertSame( 7, $listed['rows'][0]['user_id'] );
+	}
+
 	public function test_the_screen_draws_the_open_form_today_and_the_roster(): void {
 		$this->roster_present_for_7();
 		$_GET = array( 'booking_id' => '5' );

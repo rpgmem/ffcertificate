@@ -74,7 +74,7 @@ class AudienceAttendanceAjax {
 			wp_send_json_error( array( 'message' => __( 'Booking not found.', 'ffcertificate' ) ), 404 );
 		}
 
-		wp_send_json_success( self::state( $booking, $date, RequestInput::get_post_bool( 'qr' ), time() ) );
+		wp_send_json_success( self::state( $booking, $date, RequestInput::get_post_bool( 'qr' ), time(), ! RequestInput::get_post_bool( 'count' ) ) );
 	}
 
 	/**
@@ -84,14 +84,16 @@ class AudienceAttendanceAjax {
 	 * @param string $date    Day (Y-m-d).
 	 * @param bool   $with_qr Whether to draw the current code.
 	 * @param int    $now     Unix time.
+	 * @param bool   $with_rows Whether to list who is present: the projection
+	 *                          draws only the count, so it asks without (#3266).
 	 * @return array<string, mixed>
 	 */
-	public static function state( object $booking, string $date, bool $with_qr, int $now ): array {
+	public static function state( object $booking, string $date, bool $with_qr, int $now, bool $with_rows = true ): array {
 		$roster = AudienceAttendanceRoster::for_day( $booking, $date );
 		$window = AudienceCheckinWindowReader::open_for( (int) ( $booking->id ?? 0 ), $date, $now );
 
 		$present = array();
-		foreach ( $roster['rows'] as $row ) {
+		foreach ( $with_rows ? $roster['rows'] : array() as $row ) {
 			if ( null !== $row['present_at'] ) {
 				$present[] = array(
 					'user_id' => $row['user_id'],
@@ -106,10 +108,13 @@ class AudienceAttendanceAjax {
 		$state = array(
 			'present'      => $roster['present'],
 			'total'        => $roster['total'],
-			'rows'         => $present,
 			'open'         => null !== $window,
 			'closes_label' => null === $window ? '' : DateFormatter::format_time( $window['closes_at'] ),
 		);
+
+		if ( $with_rows ) {
+			$state['rows'] = $present;
+		}
 
 		if ( $with_qr && null !== $window && AudienceCheckinPolicy::qr_allowed( $booking ) ) {
 			$state['qr']                = \FreeFormCertificate\Generators\QrSvgRenderer::render(
