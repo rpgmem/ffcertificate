@@ -113,7 +113,9 @@ class UrlShortenerPostLifecycle {
 		if ( $record && 'disabled' === ( $record['status'] ?? '' ) ) {
 			$this->service->set_active( (int) $record['id'], true );
 		}
-		delete_post_meta( $post->ID, self::PAUSED_META );
+		if ( $post->ID > 0 ) {
+			delete_post_meta( $post->ID, self::PAUSED_META );
+		}
 	}
 
 	/**

@@ -29,6 +29,8 @@ final class AudienceBookingOutcome {
 	 *
 	 * @param int                  $status HTTP status.
 	 * @param array<string, mixed> $body   What the calendar reads.
+	 *
+	 * @phpstan-param int<100, 599> $status
 	 */
 	public function __construct(
 		public readonly int $status,
@@ -44,6 +46,8 @@ final class AudienceBookingOutcome {
 	 * @param string                                          $code    Machine-readable reason, '' for none.
 	 * @param list<array{code: string, message: string}>|null $reasons Every rule broken, when known.
 	 * @return self
+	 *
+	 * @phpstan-param int<100, 599> $status
 	 */
 	public static function refusal( int $status, string $message, string $code = '', ?array $reasons = null ): self {
 		$body = array(

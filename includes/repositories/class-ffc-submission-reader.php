@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Repositories;
 
+use FreeFormCertificate\Core\ArrayValue;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; }
 
@@ -424,8 +426,8 @@ class SubmissionReader extends AbstractRepository {
 
 		// A page below 1 is a negative OFFSET and a size of 0 a division by
 		// zero; whatever the caller passed, read a real page (#2342).
-		$args['page']     = max( 1, (int) $args['page'] );
-		$args['per_page'] = max( 1, (int) $args['per_page'] );
+		$args['page']     = max( 1, ArrayValue::int( $args, 'page' ) );
+		$args['per_page'] = max( 1, ArrayValue::int( $args, 'per_page' ) );
 
 		$where = array( $this->wpdb->prepare( 'status = %s', $args['status'] ) );
 
@@ -453,13 +455,13 @@ class SubmissionReader extends AbstractRepository {
 		}
 
 		if ( ! empty( $args['search'] ) ) {
-			$where[] = $this->search_condition( (string) $args['search'], $where );
+			$where[] = $this->search_condition( ArrayValue::string( $args, 'search' ), $where );
 		}
 
 		$where_clause = 'WHERE ' . implode( ' AND ', $where );
 		$offset       = ( $args['page'] - 1 ) * $args['per_page'];
-		$orderby      = $this->sanitize_order_column( $args['orderby'] );
-		$order        = strtoupper( $args['order'] ) === 'ASC' ? 'ASC' : 'DESC';
+		$orderby      = $this->sanitize_order_column( ArrayValue::string( $args, 'orderby' ) );
+		$order        = strtoupper( ArrayValue::string( $args, 'order' ) ) === 'ASC' ? 'ASC' : 'DESC';
 
 		$items = $this->wpdb->get_results(
 			$this->wpdb->prepare(
