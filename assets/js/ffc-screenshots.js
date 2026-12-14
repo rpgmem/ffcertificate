@@ -277,7 +277,11 @@
 	function onPointerDown( event ) {
 		pointers[ event.pointerId ] = { x: event.clientX, y: event.clientY };
 		if ( event.target.setPointerCapture ) {
-			event.target.setPointerCapture( event.pointerId );
+			try {
+				event.target.setPointerCapture( event.pointerId );
+			} catch ( e ) {
+				// The pointer is no longer active (it lifted already): the gesture works without capture.
+			}
 		}
 		if ( Object.keys( pointers ).length === 2 ) {
 			gesture = { type: 'pinch', start: distance(), scale: scale };
