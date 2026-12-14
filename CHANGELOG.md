@@ -11,6 +11,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **A breastfeeding icon joins the priority groups** (#3259). `breastfeeding` draws two heads in an embrace beside `lap-child`, in the registry's stroke style.
 
+### Fixed
+
+- **The release zip carries only the plugin** (#3264). Nine screenshots at the repository root, three dev-only files and an empty copy of the staging directory had shipped in every zip since 6.44.0; `DistributionRootTest` now holds the zip's root to a list.
+
 ## [7.5.0] (2026-12-13) — `b38ddd9d`
 
 ### Added
