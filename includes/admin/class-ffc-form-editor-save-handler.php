@@ -791,6 +791,8 @@ class FormEditorSaveHandler {
 	 * Persist the Public CSV Download configuration metas.
 	 *
 	 * @param int $post_id The post ID.
+	 *
+	 * @phpstan-param positive-int $post_id
 	 */
 	private function save_csv_public_meta( int $post_id ): void {
 		// The metabox posts a hidden `ffc_csv_public[present]` carrier, so a
@@ -912,6 +914,8 @@ class FormEditorSaveHandler {
 	 * Persist the Device Fingerprint Limit override metas.
 	 *
 	 * @param int $post_id The post ID.
+	 *
+	 * @phpstan-param positive-int $post_id
 	 */
 	private function save_device_limit_meta( int $post_id ): void {
 		// Same hidden `ffc_device_limit[present]` carrier as the CSV box.
