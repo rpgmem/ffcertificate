@@ -815,3 +815,35 @@ if ( is_dir( $ffcertificate_tmp ) ) {
 		rmdir( $ffcertificate_tmp );
 	}
 }
+
+// ──────────────────────────────────────
+// Terminal request nonces (#3272)
+// ──────────────────────────────────────
+// Empty files under `uploads/ffc-terminal-nonces/<bucket>/`, each named by a
+// hash. Only the buckets (numeric names), the files in them and the two
+// guard files are removed, and the directory only once it is empty.
+$ffcertificate_nonces = trailingslashit( (string) ( $ffcertificate_upload['basedir'] ?? '' ) ) . 'ffc-terminal-nonces';
+if ( is_dir( $ffcertificate_nonces ) ) {
+	foreach ( (array) glob( $ffcertificate_nonces . '/*', GLOB_ONLYDIR ) as $ffcertificate_bucket ) {
+		if ( ! is_string( $ffcertificate_bucket ) || 1 !== preg_match( '/^\d+$/', basename( $ffcertificate_bucket ) ) ) {
+			continue;
+		}
+		foreach ( (array) glob( $ffcertificate_bucket . '/*' ) as $ffcertificate_nonce_file ) {
+			if ( is_string( $ffcertificate_nonce_file ) && is_file( $ffcertificate_nonce_file ) ) {
+				wp_delete_file( $ffcertificate_nonce_file );
+			}
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Removes the plugin's own emptied nonce bucket on uninstall; WP_Filesystem would need credentials on a path with no user present.
+		rmdir( $ffcertificate_bucket );
+	}
+	foreach ( array( '.htaccess', 'index.php' ) as $ffcertificate_guard ) {
+		if ( is_file( $ffcertificate_nonces . '/' . $ffcertificate_guard ) ) {
+			wp_delete_file( $ffcertificate_nonces . '/' . $ffcertificate_guard );
+		}
+	}
+	$ffcertificate_left = scandir( $ffcertificate_nonces );
+	if ( is_array( $ffcertificate_left ) && array() === array_diff( $ffcertificate_left, array( '.', '..' ) ) ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Removes the plugin's own emptied nonce directory on uninstall; WP_Filesystem would need credentials on a path with no user present.
+		rmdir( $ffcertificate_nonces );
+	}
+}
