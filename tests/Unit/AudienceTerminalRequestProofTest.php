@@ -29,21 +29,25 @@ class AudienceTerminalRequestProofTest extends TestCase {
 	private const BODY = '{"code":"QR-CODE"}';
 
 	/**
-	 * Stored transients.
+	 * Nonces spent, through the object cache (#3272); where they are kept
+	 * is AudienceTerminalNoncesTest's.
 	 *
 	 * @var array<string, mixed>
 	 */
-	private array $transients = array();
+	private array $spent = array();
 
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		$this->transients = array();
+		$this->spent = array();
 		Functions\when( '__' )->returnArg();
-		Functions\when( 'get_transient' )->alias( fn( $key ) => $this->transients[ $key ] ?? false );
-		Functions\when( 'set_transient' )->alias(
+		Functions\when( 'wp_using_ext_object_cache' )->justReturn( true );
+		Functions\when( 'wp_cache_add' )->alias(
 			function ( $key, $value ) {
-				$this->transients[ $key ] = $value;
+				if ( isset( $this->spent[ $key ] ) ) {
+					return false;
+				}
+				$this->spent[ $key ] = $value;
 				return true;
 			}
 		);
@@ -130,7 +134,7 @@ class AudienceTerminalRequestProofTest extends TestCase {
 		$this->assertSame( 'ffc_terminal_proof', $this->outcome( $terminal, $this->request( $headers, 'POST', self::ROUTE, '{"code":"OTHER"}' ) ), 'another body' );
 		$this->assertSame( 'ffc_terminal_proof', $this->outcome( $terminal, $this->request( $headers, 'POST', '/ffc/v1/terminal/self', self::BODY ) ), 'another route' );
 		$this->assertSame( 'ffc_terminal_proof', $this->outcome( $terminal, $this->request( $headers, 'PUT', self::ROUTE, self::BODY ) ), 'another method' );
-		$this->assertSame( array(), $this->transients, 'a forged request spends no nonce' );
+		$this->assertSame( array(), $this->spent, 'a forged request spends no nonce' );
 	}
 
 	// A request signed too long ago, or too far ahead, is refused as such,

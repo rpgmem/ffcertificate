@@ -41,3 +41,32 @@ with your host that `wp-content/uploads/ffc-tmp/` is not directly served.
 
 > The same directory on **Apache** needs no action: the bundled `.htaccess`
 > already denies it.
+
+## Terminal request nonces
+
+Each signed request from a check-in terminal spends a single-use nonce (#3272).
+Without a persistent object cache, the plugin keeps it as an empty file named
+by a hash under:
+
+```
+wp-content/uploads/ffc-terminal-nonces/<bucket>/
+```
+
+A bucket covers five minutes, and the first request of a new one deletes the
+buckets older than the replay window, so the directory holds about fifteen
+minutes of files: a few hundred for a handful of terminals, a few thousand at
+the peak of a busy entrance. The files are empty, so serving them would reveal
+nothing, but the same nginx rule as above keeps the directory from being listed:
+
+```nginx
+location ^~ /wp-content/uploads/ffc-terminal-nonces/ {
+    deny all;
+    return 404;
+}
+```
+
+**With a persistent object cache** (Redis, Memcached) the nonces go there instead
+and the directory is never made. **Behind a load balancer** whose machines do
+not share `wp-content/uploads` and have no shared object cache, a replay sent
+to another machine than the original is not refused: give the machines a shared
+object cache.

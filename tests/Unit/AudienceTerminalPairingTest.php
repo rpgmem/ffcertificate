@@ -123,6 +123,19 @@ class AudienceTerminalPairingTest extends TestCase {
 				return true;
 			}
 		);
+		// Nonces are spent in the object cache here (#3272); where they are
+		// kept is AudienceTerminalNoncesTest's.
+		$nonces = array();
+		Functions\when( 'wp_using_ext_object_cache' )->justReturn( true );
+		Functions\when( 'wp_cache_add' )->alias(
+			static function ( $key ) use ( &$nonces ) {
+				if ( isset( $nonces[ $key ] ) ) {
+					return false;
+				}
+				$nonces[ $key ] = true;
+				return true;
+			}
+		);
 		// The booking reader looks in the object cache first; serving the
 		// bookings from there keeps its own queries out of this test.
 		Functions\when( 'wp_cache_get' )->alias(

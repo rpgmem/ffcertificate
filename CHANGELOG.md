@@ -15,6 +15,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **The check-in projection and the attendance screen poll only while someone watches** (#3266). Neither polls while hidden, the projection stops once check-in closes, and its answers drop the list of who is present, which it never drew.
 - **A check-in terminal's request reads each row once** (#3268). The handler takes the terminal its permission check already read and verified, and a cached booking hands over its users and audiences; `terminal/self` went from 18 queries to 15.
+- **A terminal's request nonces leave `wp_options`** (#3272). Each one is spent through a persistent object cache when there is one, otherwise as an empty file under `uploads/ffc-terminal-nonces` that is created atomically and swept after fifteen minutes; the terminal now asks for its schedule every minute.
 
 ### Fixed
 

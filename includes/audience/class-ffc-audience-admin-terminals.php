@@ -48,7 +48,7 @@ class AudienceAdminTerminals {
 
 	/**
 	 * A terminal heard from within this many seconds is online. It asks for
-	 * its schedule every 30 seconds while it has a connection.
+	 * its schedule every minute while it has a connection.
 	 */
 	public const ONLINE_SECONDS = 120;
 
