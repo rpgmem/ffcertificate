@@ -140,6 +140,13 @@ if ( array() === $per_file ) {
 }
 
 if ( $total > $max_errors ) {
+	// Name every error, so the failure can be fixed from the log alone.
+	print "\n";
+	foreach ( $readers as $file ) {
+		foreach ( $decoded['files'][ $file ]['messages'] ?? array() as $message ) {
+			printf( "%s:%d %s\n", str_replace( $root . '/', '', $file ), (int) ( $message['line'] ?? 0 ), (string) ( $message['message'] ?? '' ) );
+		}
+	}
 	printf( "\nFAIL: %d error(s) over the allowance of %d.\n", $total - $max_errors, $max_errors );
 	exit( 1 );
 }
