@@ -573,12 +573,23 @@ class AudienceBookingReader {
 	public static function get_all_affected_users( int $booking_id ): array {
 		$users = array();
 
+		// The booking's own lists when {@see self::get_by_id()} already
+		// cached it, which every write to them invalidates; otherwise each
+		// list is read on its own, as before (#3268).
+		/**
+		 * The key {@see self::get_by_id()} writes.
+		 *
+		 * @var BookingRow|false $cached
+		 */
+		$cached  = static::cache_get( "id_{$booking_id}" );
+		$booking = false === $cached ? null : $cached;
+
 		// Get directly added users.
-		$direct_users = self::get_booking_users( $booking_id );
+		$direct_users = null !== $booking && isset( $booking->users ) ? $booking->users : self::get_booking_users( $booking_id );
 		$users        = array_merge( $users, $direct_users );
 
 		// Get users from audiences.
-		$audiences = self::get_booking_audiences( $booking_id );
+		$audiences = null !== $booking && isset( $booking->audiences ) ? $booking->audiences : self::get_booking_audiences( $booking_id );
 		foreach ( $audiences as $audience ) {
 			$audience_users = AudienceReader::get_members( (int) $audience->id, true );
 			$users          = array_merge( $users, $audience_users );

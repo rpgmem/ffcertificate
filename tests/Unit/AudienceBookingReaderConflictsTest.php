@@ -185,6 +185,22 @@ class AudienceBookingReaderConflictsTest extends TestCase {
 		$this->assertSame( 1, $this->ranWith( 'WHERE ba.booking_id = %d' ), 'The booking audiences are read once.' );
 	}
 
+	public function test_get_all_affected_users_takes_the_lists_of_a_cached_booking(): void {
+		$cached = (object) array(
+			'id'        => '40',
+			'users'     => array( 1, 2 ),
+			'audiences' => array( (object) array( 'id' => '5' ) ),
+		);
+		Functions\when( 'wp_cache_get' )->alias( static fn( $key ) => 'id_40' === $key ? $cached : false );
+		$this->members = array( 5 => array( 2, 3 ) );
+
+		$users = AudienceBookingReader::get_all_affected_users( 40 );
+
+		$this->assertSame( array( 1, 2, 3 ), array_values( $users ) );
+		$this->assertSame( 0, $this->ranWith( 'SELECT user_id FROM' ), 'The cached booking already holds its users (#3268).' );
+		$this->assertSame( 0, $this->ranWith( 'WHERE ba.booking_id = %d' ), 'and its audiences.' );
+	}
+
 	// ==================================================================
 	// get_user_conflicts()
 	// ==================================================================

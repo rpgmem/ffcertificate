@@ -59,6 +59,14 @@ class AudienceTerminalRestController {
 	public const TOKEN_HEADER = 'X-FFC-Terminal';
 
 	/**
+	 * What {@see self::authorize()} answered a request, kept for its next
+	 * ask only.
+	 *
+	 * @var \WeakMap<\WP_REST_Request, array<string, TerminalRow|\WP_Error>>|null
+	 */
+	private static ?\WeakMap $authorized = null;
+
+	/**
 	 * The header a terminal sends the count of readings it holds unsent in
 	 * (#2748).
 	 */
@@ -1133,6 +1141,41 @@ class AudienceTerminalRestController {
 	 * @return TerminalRow|\WP_Error
 	 */
 	public static function authorize( \WP_REST_Request $request, bool $to_send_queue = false ) {
+		// The permission callback and then the handler ask about the same
+		// request: the handler's ask is answered from the permission's, once,
+		// so the terminal is read, verified and noted once a request (#3268).
+		// Any later ask, after a handler changed the terminal, asks again.
+		self::$authorized ??= new \WeakMap();
+		// Keyed on what names and proves the request too, so a request whose
+		// headers changed is asked again rather than answered from before.
+		$kind = implode(
+			'|',
+			array(
+				$to_send_queue ? 'queue' : 'terminal',
+				(string) $request->get_header( self::TOKEN_HEADER ),
+				(string) $request->get_header( AudienceTerminalRequestProof::SIGNATURE_HEADER ),
+				(string) $request->get_header( AudienceTerminalRequestProof::NONCE_HEADER ),
+				(string) $request->get_header( AudienceTerminalRequestProof::TIME_HEADER ),
+			)
+		);
+		if ( isset( self::$authorized[ $request ][ $kind ] ) ) {
+			$found = self::$authorized[ $request ][ $kind ];
+			unset( self::$authorized[ $request ] );
+			return $found;
+		}
+		$found                        = self::authorize_once( $request, $to_send_queue );
+		self::$authorized[ $request ] = array( $kind => $found );
+		return $found;
+	}
+
+	/**
+	 * {@see self::authorize()} for a request not answered yet.
+	 *
+	 * @param \WP_REST_Request $request       Request.
+	 * @param bool             $to_send_queue Whether the request only sends the queue (#2802).
+	 * @return TerminalRow|\WP_Error
+	 */
+	private static function authorize_once( \WP_REST_Request $request, bool $to_send_queue ) {
 		$now   = time();
 		$token = (string) $request->get_header( self::TOKEN_HEADER );
 		$found = '' === $token ? null : AudienceTerminalPairing::find_token( $token, $now, $to_send_queue );
