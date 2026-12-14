@@ -164,7 +164,7 @@ class SelfSchedulingSaveHandler {
 	 * @return void
 	 */
 	private function save_names( int $post_id ): void {
-		if ( ! RequestInput::has_post( 'ffc_calendar_names' ) ) {
+		if ( $post_id < 1 || ! RequestInput::has_post( 'ffc_calendar_names' ) ) {
 			return;
 		}
 		$names = \FreeFormCertificate\Scheduling\CalendarAppearance::clean_override( RequestInput::get_post_raw_array( 'ffc_calendar_names' ) );
