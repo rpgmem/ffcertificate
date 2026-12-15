@@ -66,10 +66,103 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<tr><td><code>ffc_create_identity_account</code></td><td><?php esc_html_e( 'Creates the account an identity split moves records onto — args ( null, email ), returns a user id or WP_Error. A filter rather than a direct call because the split and the single account-creation path are in modules that would otherwise depend on each other. It deliberately does NOT resolve the identifier first: the identifier resolves to the account the records are being taken off.', 'ffcertificate' ); ?></td></tr>
 				<tr><td><code>ffc_resolve_identity_account</code></td><td><?php esc_html_e( 'Which account already answers to a set of identifiers — args ( 0, cpf_hash, rf_hash, email ), returns a user id or 0. Read-only: it resolves and never creates, which is what makes it safe to ask BEFORE the filter below. Orphan adoption asks it so the screen can say whether a login was opened or merely matched.', 'ffcertificate' ); ?></td></tr>
 				<tr><td><code>ffc_adopt_identity_account</code></td><td><?php esc_html_e( 'The account for a set of identifiers: the one that answers to them, or a new one, with every unlinked record carrying them adopted into it — args ( null, cpf_hash, rf_hash, email ), returns a user id or WP_Error. Unlike ffc_create_identity_account it DOES resolve first: an orphan has no account to be taken off, so resolving is the point rather than the thing to avoid.', 'ffcertificate' ); ?></td></tr>
-				<tr><td><code>ffc_identity_api</code></td><td><?php esc_html_e( 'The version of the contract with other plugins — args ( 0 ), returns this plugin\'s version, 1 today. A plugin that needs the identity lookup or the activity-log entries below asks it first, so it never calls a filter nobody answers.', 'ffcertificate' ); ?></td></tr>
-				<tr><td><code>ffc_resolve_identity_user</code></td><td><?php esc_html_e( 'Which existing account a CPF, an RF or an e-mail belongs to, for another plugin — args ( 0, kind, value ), kind being cpf, rf or email and value the plain value, returns a user id or 0. The hash is made inside this plugin and never handed back, and it resolves by the same rule as the filter above; an invalid value answers 0, like no match. It never creates an account.', 'ffcertificate' ); ?></td></tr>
-				<tr><td><code>ffc_external_activity_retention_days</code></td><td><?php esc_html_e( 'How long the activity log keeps another plugin\'s entries, in days — args ( 0 ), returns the retention set on Settings → Advanced, the longest retention that setting allows while it keeps the log indefinitely, or 0 while the log or the "Entries from other plugins" item is off. The log\'s record limit can end an entry sooner on a busy site, so a plugin should keep its own records no longer than this.', 'ffcertificate' ); ?></td></tr>
-				<tr><td><code>ffc_external_activity_labels</code></td><td><?php esc_html_e( 'Names another plugin\'s actions in the activity log — args ( array of stored action => label ); a stored action is external_<source>_<action>. An action with no name shows its code in words.', 'ffcertificate' ); ?></td></tr>
+			</tbody>
+		</table>
+	</div>
+
+	<div class="ffc-doc-example" id="developer-contracts">
+		<h4><?php esc_html_e( 'Contracts with other plugins', 'ffcertificate' ); ?></h4>
+		<p><?php esc_html_e( 'Filters another plugin calls to read from this one, inside the same request. Each contract has a version filter: ask it first, and call the others only when it answers 1 or more, so nothing is called that nobody answers.', 'ffcertificate' ); ?></p>
+
+		<h5 class="ffc-doc-contract-title ffc-icon-user"><?php esc_html_e( 'Identity', 'ffcertificate' ); ?></h5>
+		<dl class="ffc-doc-hook">
+			<dt><code>ffc_identity_api</code></dt>
+			<dd>
+				<p><?php esc_html_e( 'The version of the identity contract.', 'ffcertificate' ); ?></p>
+				<ul class="ffc-doc-hook-facts">
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Arguments', 'ffcertificate' ); ?></span> <code>0</code></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Return value', 'ffcertificate' ); ?></span> <?php esc_html_e( 'This plugin\'s version: 1 today.', 'ffcertificate' ); ?></li>
+				</ul>
+			</dd>
+			<dt><code>ffc_resolve_identity_user</code></dt>
+			<dd>
+				<p><?php esc_html_e( 'Which existing account a CPF, an RF or an e-mail belongs to.', 'ffcertificate' ); ?></p>
+				<ul class="ffc-doc-hook-facts">
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Arguments', 'ffcertificate' ); ?></span> <code>0, kind, value</code></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Return value', 'ffcertificate' ); ?></span> <?php esc_html_e( 'A user id, or 0 when nothing matches.', 'ffcertificate' ); ?></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Note', 'ffcertificate' ); ?></span> <?php esc_html_e( 'kind is cpf, rf or email; value is the plain value, with or without a mask.', 'ffcertificate' ); ?></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Note', 'ffcertificate' ); ?></span> <?php esc_html_e( 'The hash is made inside this plugin and never handed back. An invalid value answers 0, like no match. It never creates an account.', 'ffcertificate' ); ?></li>
+				</ul>
+			</dd>
+			<dt><code>ffc_external_activity_retention_days</code></dt>
+			<dd>
+				<p><?php esc_html_e( 'How long the activity log keeps another plugin\'s entries.', 'ffcertificate' ); ?></p>
+				<ul class="ffc-doc-hook-facts">
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Arguments', 'ffcertificate' ); ?></span> <code>0</code></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Return value', 'ffcertificate' ); ?></span> <?php esc_html_e( 'Days; 0 while the log or the "Entries from other plugins" item is off.', 'ffcertificate' ); ?></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Note', 'ffcertificate' ); ?></span> <?php esc_html_e( 'A busy site can end an entry sooner through the log\'s record limit, so keep your own records no longer than this.', 'ffcertificate' ); ?></li>
+				</ul>
+			</dd>
+			<dt><code>ffc_external_activity_labels</code></dt>
+			<dd>
+				<p><?php esc_html_e( 'Names another plugin\'s actions in the activity log.', 'ffcertificate' ); ?></p>
+				<ul class="ffc-doc-hook-facts">
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Arguments', 'ffcertificate' ); ?></span> <code>array( action => label )</code></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Return value', 'ffcertificate' ); ?></span> <?php esc_html_e( 'The same array, with your labels added.', 'ffcertificate' ); ?></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Note', 'ffcertificate' ); ?></span> <?php esc_html_e( 'A stored action is external_<source>_<action>; one with no name shows its code in words.', 'ffcertificate' ); ?></li>
+				</ul>
+			</dd>
+		</dl>
+
+		<h5 class="ffc-doc-contract-title ffc-icon-calendar"><?php esc_html_e( 'Audience calendars', 'ffcertificate' ); ?></h5>
+		<p><?php esc_html_e( 'Answers only while the Audience Calendars module is on, and only what a visitor already sees on a public calendar: never a person, a private or inactive calendar, or a cancelled booking.', 'ffcertificate' ); ?></p>
+		<dl class="ffc-doc-hook">
+			<dt><code>ffc_audience_api</code></dt>
+			<dd>
+				<p><?php esc_html_e( 'The version of the audience-calendar contract.', 'ffcertificate' ); ?></p>
+				<ul class="ffc-doc-hook-facts">
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Arguments', 'ffcertificate' ); ?></span> <code>0</code></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Return value', 'ffcertificate' ); ?></span> <?php esc_html_e( 'This plugin\'s version: 1 today; 0 while the module is off.', 'ffcertificate' ); ?></li>
+				</ul>
+			</dd>
+			<dt><code>ffc_audience_catalogue</code></dt>
+			<dd>
+				<p><?php esc_html_e( 'What can be picked: the calendars, their spaces and the audiences.', 'ffcertificate' ); ?></p>
+				<ul class="ffc-doc-hook-facts">
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Arguments', 'ffcertificate' ); ?></span> <code>array()</code></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Return value', 'ffcertificate' ); ?></span> <?php esc_html_e( 'schedules (id, name, spaces) and audiences (id, name, colour, parent_id), active only.', 'ffcertificate' ); ?></li>
+				</ul>
+			</dd>
+			<dt><code>ffc_audience_events</code></dt>
+			<dd>
+				<p><?php esc_html_e( 'The active bookings of a date range.', 'ffcertificate' ); ?></p>
+				<ul class="ffc-doc-hook-facts">
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Arguments', 'ffcertificate' ); ?></span> <code>array(), query</code></li>
+					<li><span class="ffc-doc-hook-label"><?php esc_html_e( 'Return value', 'ffcertificate' ); ?></span> <?php esc_html_e( 'A list of events, by first day in the range and then start time.', 'ffcertificate' ); ?></li>
+				</ul>
+			</dd>
+		</dl>
+		<table class="widefat striped ffc-doc-fields">
+			<thead><tr><th scope="col"><?php esc_html_e( 'Query key', 'ffcertificate' ); ?></th><th scope="col"><?php esc_html_e( 'Meaning', 'ffcertificate' ); ?></th></tr></thead>
+			<tbody>
+				<tr><td><code>start_date</code></td><td><?php esc_html_e( 'First day, Y-m-d. Required.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>end_date</code></td><td><?php esc_html_e( 'Last day, Y-m-d; the first day when absent. A longer range is cut to 31 days.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>schedule_ids</code></td><td><?php esc_html_e( 'Calendars to read; empty means every public calendar.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>space_ids</code></td><td><?php esc_html_e( 'Spaces to read; empty means every space.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>audience_ids</code></td><td><?php esc_html_e( 'Audiences to read, each with its sub-audiences; empty means every booking.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>limit</code></td><td><?php esc_html_e( 'Most events answered; at most 50.', 'ffcertificate' ); ?></td></tr>
+			</tbody>
+		</table>
+		<table class="widefat striped ffc-doc-fields">
+			<thead><tr><th scope="col"><?php esc_html_e( 'Event field', 'ffcertificate' ); ?></th><th scope="col"><?php esc_html_e( 'Meaning', 'ffcertificate' ); ?></th></tr></thead>
+			<tbody>
+				<tr><td><code>id / schedule_id / schedule_name</code></td><td><?php esc_html_e( 'The booking and its calendar.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>space</code></td><td><?php esc_html_e( 'id, name and colour of the space.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>title</code></td><td><?php esc_html_e( 'The booking\'s description, as plain text.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>all_day</code></td><td><?php esc_html_e( 'Whether it takes the whole day.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>days</code></td><td><?php esc_html_e( 'Every day it books, Y-m-d, skipped days left out: a booking of several days is one event.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>times</code></td><td><?php esc_html_e( 'Each day\'s hours: day => start and end, H:i.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>audiences</code></td><td><?php esc_html_e( 'id, name and colour of each audience it is for.', 'ffcertificate' ); ?></td></tr>
 			</tbody>
 		</table>
 	</div>

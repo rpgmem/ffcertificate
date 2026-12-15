@@ -10,6 +10,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **A breastfeeding icon joins the priority groups** (#3259). `breastfeeding` draws two heads in an embrace beside `lap-child`, in the registry's stroke style.
+- **Another plugin can read the public audience calendars** (#3276). `ffc_audience_api`, `ffc_audience_catalogue` and `ffc_audience_events` answer the public, active calendars, their spaces, the audiences and the active bookings of a range, with no person in any answer; WaitCast's agenda block is the first consumer.
 
 ### Changed
 

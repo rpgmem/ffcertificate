@@ -39382,21 +39382,9 @@ msgstr "Com o Site PWA ativo, o terminal também responde ao lado da página de 
 msgid "Entries from other plugins (records of personal data they keep under this audit)"
 msgstr "Entradas de outros plugins (registros de dados pessoais que eles mantêm sob esta auditoria)"
 
-#: includes/settings/views/documentation/developer-hooks-api.php
-msgid "The version of the contract with other plugins — args ( 0 ), returns this plugin's version, 1 today. A plugin that needs the identity lookup or the activity-log entries below asks it first, so it never calls a filter nobody answers."
-msgstr "A versão do contrato com outros plugins — args ( 0 ), retorna a versão deste plugin, hoje 1. Um plugin que precisa da consulta de identidade ou das entradas no registro de atividades abaixo pergunta primeiro, para nunca chamar um filtro que ninguém responde."
 
-#: includes/settings/views/documentation/developer-hooks-api.php
-msgid "Which existing account a CPF, an RF or an e-mail belongs to, for another plugin — args ( 0, kind, value ), kind being cpf, rf or email and value the plain value, returns a user id or 0. The hash is made inside this plugin and never handed back, and it resolves by the same rule as the filter above; an invalid value answers 0, like no match. It never creates an account."
-msgstr "A qual conta existente pertence um CPF, um RF ou um e-mail, para outro plugin — args ( 0, kind, value ), sendo kind cpf, rf ou email e value o valor em claro, retorna um id de usuário ou 0. O hash é feito dentro deste plugin e nunca devolvido, e a resolução segue a mesma regra do filtro acima; um valor inválido responde 0, como nenhuma correspondência. Nunca cria uma conta."
 
-#: includes/settings/views/documentation/developer-hooks-api.php
-msgid "How long the activity log keeps another plugin's entries, in days — args ( 0 ), returns the retention set on Settings → Advanced, the longest retention that setting allows while it keeps the log indefinitely, or 0 while the log or the \"Entries from other plugins\" item is off. The log's record limit can end an entry sooner on a busy site, so a plugin should keep its own records no longer than this."
-msgstr "Por quanto tempo o registro de atividades guarda as entradas de outro plugin, em dias — args ( 0 ), retorna a retenção definida em Configurações → Avançado, a maior retenção que essa configuração permite enquanto ela guarda o registro indefinidamente, ou 0 enquanto o registro ou o item \"Entradas de outros plugins\" estiver desligado. O limite de registros pode encerrar uma entrada antes num site movimentado, então um plugin deve guardar os próprios registros por no máximo esse tempo."
 
-#: includes/settings/views/documentation/developer-hooks-api.php
-msgid "Names another plugin's actions in the activity log — args ( array of stored action => label ); a stored action is external_<source>_<action>. An action with no name shows its code in words."
-msgstr "Dá nome às ações de outro plugin no registro de atividades — args ( array de ação armazenada => rótulo ); uma ação armazenada é external_<source>_<action>. Uma ação sem nome mostra o seu código por extenso."
 
 #: includes/settings/views/documentation/developer-hooks-api.php
 msgid "Writes an entry from another plugin into the activity log, on the \"Entries from other plugins\" audit item — args ( source, action, context, user_id ). Source and action are lowercase slugs of up to 40 characters, and anything else writes nothing; context goes through the same encryption as this plugin's entries; user_id defaults to the signed-in user."
@@ -39493,3 +39481,163 @@ msgstr[1] "Os certificados são emitidos automaticamente: %d pessoas cuja frequ�
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Issue automatically, on the Post-event form tab of a calendar or a booking, issues the certificate of each participant whose attendance meets the booking's rule from their profile, once an hour while the form is open, whatever the invitation setting says. Who is issued is not invited and receives only the usual certificate e-mail. Someone whose profile lacks a value the form asks for, a consent, or the answers of a quiz is invited instead, and completes the form on their phone; the booking's Post-event form tab counts who is still waiting. A run issues at most 200 certificates, and the next run goes on."
 msgstr "Emitir automaticamente, na aba Formulário pós-evento de um calendário ou de uma reserva, emite o certificado de cada participante cuja frequência cumpre a regra da reserva a partir do perfil, de hora em hora enquanto o formulário está aberto, qualquer que seja a configuração de convite. Quem recebe o certificado não é convidado e recebe só o e-mail de certificado de sempre. Quem não tem no perfil um dado que o formulário pede, um consentimento ou as respostas de um questionário é convidado e completa o formulário pelo celular; a aba Formulário pós-evento da reserva conta quem ainda espera. Cada execução emite no máximo 200 certificados, e a seguinte continua."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Contracts with other plugins"
+msgstr "Contratos com outros plugins"
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Filters another plugin calls to read from this one, inside the same request. Each contract has a version filter: ask it first, and call the others only when it answers 1 or more, so nothing is called that nobody answers."
+msgstr "Filtros que outro plugin chama para ler dados deste, na mesma requisição. Cada contrato tem um filtro de versão: pergunte a ele primeiro e chame os outros só quando ele responder 1 ou mais, para nunca chamar um filtro que ninguém responde."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Identity"
+msgstr "Identidade"
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The version of the identity contract."
+msgstr "A versão do contrato de identidade."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Arguments"
+msgstr "Argumentos"
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "This plugin's version: 1 today."
+msgstr "A versão deste plugin: hoje 1."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Which existing account a CPF, an RF or an e-mail belongs to."
+msgstr "A qual conta existente pertence um CPF, um RF ou um e-mail."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "A user id, or 0 when nothing matches."
+msgstr "O id de um usuário, ou 0 quando nada corresponde."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "kind is cpf, rf or email; value is the plain value, with or without a mask."
+msgstr "kind é cpf, rf ou email; value é o valor puro, com ou sem máscara."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The hash is made inside this plugin and never handed back. An invalid value answers 0, like no match. It never creates an account."
+msgstr "O hash é feito dentro deste plugin e nunca devolvido. Um valor inválido responde 0, como quando não há correspondência. Nunca cria uma conta."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "How long the activity log keeps another plugin's entries."
+msgstr "Por quanto tempo o registro de atividades guarda as entradas de outro plugin."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Days; 0 while the log or the \"Entries from other plugins\" item is off."
+msgstr "Dias; 0 enquanto o registro ou o item \"Entradas de outros plugins\" estiver desligado."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "A busy site can end an entry sooner through the log's record limit, so keep your own records no longer than this."
+msgstr "Em um site movimentado, o limite de registros pode encerrar uma entrada antes; por isso, não guarde seus próprios registros por mais tempo que isso."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Names another plugin's actions in the activity log."
+msgstr "Dá nome às ações de outro plugin no registro de atividades."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The same array, with your labels added."
+msgstr "O mesmo array, com os seus rótulos acrescentados."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "A stored action is external_<source>_<action>; one with no name shows its code in words."
+msgstr "Uma ação gravada é external_<origem>_<ação>; uma sem nome mostra o seu código em palavras."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Audience calendars"
+msgstr "Calendários de público-alvo"
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Answers only while the Audience Calendars module is on, and only what a visitor already sees on a public calendar: never a person, a private or inactive calendar, or a cancelled booking."
+msgstr "Responde só enquanto o módulo Calendários de Público-alvo estiver ligado, e só o que um visitante já vê em um calendário público: nunca uma pessoa, um calendário privado ou inativo, ou um agendamento cancelado."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The version of the audience-calendar contract."
+msgstr "A versão do contrato dos calendários de público-alvo."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "This plugin's version: 1 today; 0 while the module is off."
+msgstr "A versão deste plugin: hoje 1; 0 enquanto o módulo estiver desligado."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "What can be picked: the calendars, their spaces and the audiences."
+msgstr "O que pode ser escolhido: os calendários, os seus espaços e os públicos-alvo."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "schedules (id, name, spaces) and audiences (id, name, colour, parent_id), active only."
+msgstr "schedules (id, nome, espaços) e audiences (id, nome, cor, parent_id), só os ativos."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The active bookings of a date range."
+msgstr "Os agendamentos ativos de um período."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "A list of events, by first day in the range and then start time."
+msgstr "Uma lista de eventos, pelo primeiro dia no período e depois pelo horário de início."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Query key"
+msgstr "Chave da consulta"
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "First day, Y-m-d. Required."
+msgstr "Primeiro dia, Y-m-d. Obrigatório."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Last day, Y-m-d; the first day when absent. A longer range is cut to 31 days."
+msgstr "Último dia, Y-m-d; o primeiro dia quando ausente. Um período maior é cortado em 31 dias."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Calendars to read; empty means every public calendar."
+msgstr "Calendários a ler; vazio significa todos os calendários públicos."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Spaces to read; empty means every space."
+msgstr "Espaços a ler; vazio significa todos os espaços."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Audiences to read, each with its sub-audiences; empty means every booking."
+msgstr "Públicos-alvo a ler, cada um com os seus subpúblicos; vazio significa todos os agendamentos."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Most events answered; at most 50."
+msgstr "Máximo de eventos na resposta; no máximo 50."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Event field"
+msgstr "Campo do evento"
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The booking and its calendar."
+msgstr "O agendamento e o seu calendário."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "id, name and colour of the space."
+msgstr "id, nome e cor do espaço."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The booking's description, as plain text."
+msgstr "A descrição do agendamento, como texto simples."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Whether it takes the whole day."
+msgstr "Se ocupa o dia inteiro."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Every day it books, Y-m-d, skipped days left out: a booking of several days is one event."
+msgstr "Cada dia que reserva, Y-m-d, sem os dias pulados: um agendamento de vários dias é um evento só."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Each day's hours: day => start and end, H:i."
+msgstr "O horário de cada dia: dia => início e fim, H:i."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "id, name and colour of each audience it is for."
+msgstr "id, nome e cor de cada público-alvo a que se destina."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Return value"
+msgstr "Valor retornado"
