@@ -95,6 +95,10 @@ class AudienceLoader {
 		// invitations only while it is bound (#3241), on every request.
 		AudiencePostEventForm::init();
 
+		// What another plugin may read of the public calendars (#3276), on
+		// every request: a consumer asks it while building its own screens.
+		AudienceContract::init();
+
 		// Register hooks.
 		$this->register_hooks();
 

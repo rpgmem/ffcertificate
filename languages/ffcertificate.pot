@@ -39415,3 +39415,15 @@ msgstr[1] ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Issue automatically, on the Post-event form tab of a calendar or a booking, issues the certificate of each participant whose attendance meets the booking's rule from their profile, once an hour while the form is open, whatever the invitation setting says. Who is issued is not invited and receives only the usual certificate e-mail. Someone whose profile lacks a value the form asks for, a consent, or the answers of a quiz is invited instead, and completes the form on their phone; the booking's Post-event form tab counts who is still waiting. A run issues at most 200 certificates, and the next run goes on."
 msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The version of the audience-calendar contract with other plugins — args ( 0 ), returns this plugin's version, 1 today, or 0 while the Audience Calendars module is off. A plugin asks it before the two filters below."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The public, active audience calendars with their active spaces, and the active audiences — args ( array() ), returns schedules (id, name, spaces with id, name and colour) and audiences (id, name, colour, parent id). A private or inactive calendar is never listed."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The active bookings of a date range on the public, active calendars — args ( array(), query ), the query taking start_date, end_date (at most 31 days), schedule_ids, space_ids, audience_ids (an audience includes its sub-audiences) and limit (at most 50). Each event carries its calendar, space, description as title, all-day flag, booked days and each day's hours, and its audiences; never a person, a private calendar or a cancelled booking."
+msgstr ""
