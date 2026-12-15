@@ -93,9 +93,9 @@ class ActivityLogQuery {
 
 		$allowed_orderby = array( 'id', 'action', 'level', 'user_id', 'created_at' );
 		$orderby         = in_array( $args['orderby'], $allowed_orderby, true ) ? $args['orderby'] : 'created_at';
-		$order           = strtoupper( $args['order'] ) === 'ASC' ? 'ASC' : 'DESC';
-		$offset          = absint( $args['offset'] );
-		$limit           = absint( $args['limit'] );
+		$order           = strtoupper( ArrayValue::string( $args, 'order' ) ) === 'ASC' ? 'ASC' : 'DESC';
+		$offset          = absint( ArrayValue::int( $args, 'offset' ) );
+		$limit           = absint( ArrayValue::int( $args, 'limit' ) );
 
 		$results = $wpdb->get_results(
 			$wpdb->prepare(

@@ -2,8 +2,8 @@
 Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
-Tested up to: 7.1.5
-Stable tag: 7.5.0
+Tested up to: 7.2
+Stable tag: 7.6.0
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.5.0 =
-Other plugins can find accounts and write to the audit log (WaitCast 1.6.0 needs it). A booking's certificate prints its time and can be issued from the profile; a late presence change needs a reason. ⚠ An on-site sign-up waits for the attendance rule.
+= 7.6.0 =
+Other plugins can read the public audience calendars (WaitCast 1.7.0's agenda needs it), and a no-show at WaitCast is recorded on the appointment. Two terminal readings at once issue one certificate; terminal nonces leave wp_options.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one

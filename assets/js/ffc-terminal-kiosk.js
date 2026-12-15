@@ -62,6 +62,9 @@
     /** A clock gap the operator menu reports: the code's tolerance, in milliseconds. */
     var CLOCK_WARN = 15000;
     var SYNC_MS = 30000;
+    // How often the terminal asks for its schedule (#3272). The queue keeps
+    // SYNC_MS, and sends nothing while it is empty.
+    var SCHEDULE_MS = 60000;
     var REVOCATIONS_MS = 600000;
     var SYNC_BATCH = 50;
     var QUEUE_MAX = 2000;
@@ -2531,7 +2534,7 @@
             refreshSchedule();
             followPlan();
             keepAwake();
-        }, SYNC_MS);
+        }, SCHEDULE_MS);
         if (env.onVisible) {
             env.onVisible(keepAwake);
         }

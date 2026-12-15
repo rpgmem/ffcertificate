@@ -117,6 +117,9 @@ class FormEditorSaveHandler {
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
 			return;
 		}
+		if ( $post_id < 1 ) {
+			return;
+		}
 		if ( ! wp_verify_nonce( RequestInput::get_post_string( 'ffc_form_nonce' ), 'ffc_save_form_data' ) ) {
 			return;
 		}
@@ -204,6 +207,8 @@ class FormEditorSaveHandler {
 	 * postpone / advance again within the new window.
 	 *
 	 * @param int $post_id The post ID.
+	 *
+	 * @phpstan-param positive-int $post_id
 	 */
 	private function reset_operator_one_shot_meta( int $post_id ): void {
 		delete_post_meta( $post_id, \FreeFormCertificate\Frontend\ExtendEndAction::META_POSTPONED_AT );
@@ -570,6 +575,8 @@ class FormEditorSaveHandler {
 	 * template no longer declares stay stored and unused.
 	 *
 	 * @param int $post_id The post ID.
+	 *
+	 * @phpstan-param positive-int $post_id
 	 */
 	private function save_template_link_meta( int $post_id ): void {
 		if ( ! RequestInput::has_post( 'ffc_layout_source' ) ) {
@@ -603,6 +610,8 @@ class FormEditorSaveHandler {
 	 * stay after it was deactivated.
 	 *
 	 * @param int $post_id The post ID.
+	 *
+	 * @phpstan-param positive-int $post_id
 	 */
 	private function save_signer_meta( int $post_id ): void {
 		for ( $position = 1; $position <= \FreeFormCertificate\Core\CertificateSigners::MAX_PER_FORM; $position++ ) {
@@ -782,6 +791,8 @@ class FormEditorSaveHandler {
 	 * Persist the Public CSV Download configuration metas.
 	 *
 	 * @param int $post_id The post ID.
+	 *
+	 * @phpstan-param positive-int $post_id
 	 */
 	private function save_csv_public_meta( int $post_id ): void {
 		// The metabox posts a hidden `ffc_csv_public[present]` carrier, so a
@@ -903,6 +914,8 @@ class FormEditorSaveHandler {
 	 * Persist the Device Fingerprint Limit override metas.
 	 *
 	 * @param int $post_id The post ID.
+	 *
+	 * @phpstan-param positive-int $post_id
 	 */
 	private function save_device_limit_meta( int $post_id ): void {
 		// Same hidden `ffc_device_limit[present]` carrier as the CSV box.

@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
+use FreeFormCertificate\Core\ArrayValue;
+
 // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- {$day_sql} is the fixed predicate from AudienceBookingRules::occupies_day_clause(), with its values bound through the spread arguments.
 // phpcs:disable WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The argument list is built by array_merge() and spread into prepare(), so the sniff cannot count its placeholders.
 
@@ -116,16 +118,16 @@ class AudienceBookingWriter {
 
 		// A range is a booking whose end date differs from its start. Its days
 		// are planned once here; a single day is one occurrence and never skips.
-		$end_date     = '' !== (string) $data['end_date'] ? (string) $data['end_date'] : (string) $data['booking_date'];
-		$is_range     = $end_date !== (string) $data['booking_date'];
-		$time_mode    = $is_range ? (string) $data['time_mode'] : 'daily';
+		$end_date     = '' !== ArrayValue::string( $data, 'end_date' ) ? ArrayValue::string( $data, 'end_date' ) : ArrayValue::string( $data, 'booking_date' );
+		$is_range     = ArrayValue::string( $data, 'booking_date' ) !== $end_date;
+		$time_mode    = $is_range ? ArrayValue::string( $data, 'time_mode' ) : 'daily';
 		$skip_blocked = $is_range && ! empty( $data['skip_blocked'] );
 		$plan         = AudienceBookingRules::occurrences(
-			(int) $data['environment_id'],
-			(string) $data['booking_date'],
+			ArrayValue::int( $data, 'environment_id' ),
+			ArrayValue::string( $data, 'booking_date' ),
 			$end_date,
-			(string) $data['start_time'],
-			(string) $data['end_time'],
+			ArrayValue::string( $data, 'start_time' ),
+			ArrayValue::string( $data, 'end_time' ),
 			$time_mode,
 			$skip_blocked
 		);
@@ -142,7 +144,7 @@ class AudienceBookingWriter {
 		$wpdb->query( 'START TRANSACTION' );
 
 		$override_ids = is_array( $data['override_ids'] ) ? self::numeric_ids( $data['override_ids'] ) : array();
-		$claimed      = self::claim_days( (int) $data['environment_id'], $plan['days'], $override_ids, (string) $data['override_note'], 0 );
+		$claimed      = self::claim_days( ArrayValue::int( $data, 'environment_id' ), $plan['days'], $override_ids, ArrayValue::string( $data, 'override_note' ), 0 );
 		if ( null === $claimed ) {
 			$wpdb->query( 'ROLLBACK' );
 			return false;

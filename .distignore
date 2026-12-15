@@ -6,6 +6,8 @@
 /.github
 /.githooks
 /.gitignore
+/.gitattributes
+/.git-blame-ignore-revs
 /.distignore
 /.phpunit.result.cache
 
@@ -17,6 +19,7 @@
 /node_modules
 /vendor
 /phpcs.xml.dist
+/phpcs-tests.xml.dist
 /phpstan.neon.dist
 /phpstan-rows.neon.dist
 /phpstan-baseline.neon
@@ -36,6 +39,7 @@
 /README.md
 /CONTRIBUTING.md
 /SECURITY.md
+/CODE_OF_CONDUCT.md
 # Internal agent/maintainer conventions — not for end users
 /CLAUDE.md
 
@@ -61,3 +65,6 @@
 Thumbs.db
 .vscode
 .idea
+
+# The release workflow's staging directory, inside the checkout it copies (#3264)
+/build

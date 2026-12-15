@@ -182,3 +182,7 @@ The same guard reads the plugin's other public names where they are declared: th
 ## Template-loader guard (#2990)
 
 `tests/Unit/TemplateLoaderTest.php` fails when a file under `templates/` has no loader: a path literal whose segments end the template's path, a bare file name (a view map, a seeder entry), an e-mail key for `templates/emails/`, or a family built at run time and named in `FAMILIES` with the literal its builder starts from. It blocks at zero, pins one canary per shape and recounts the directory with `scandir()`. It sees presence, never truth: a literal that matches a name passes whether or not a code path reaches it.
+
+## Distribution-root guard (#3264)
+
+`tests/Unit/DistributionRootTest.php` reads `.distignore` the way rsync does in `release.yml` (a leading slash anchors to the root, a pattern without a slash matches the name anywhere) and compares the root entries that survive it exactly with `SHIPPED`, both ways. `.distignore` is an exclusion list, so before this a file committed at the root shipped unless someone remembered it: 6.44.0's nine screenshots rode every zip until #3264. Entries `.gitignore` keeps out of a clean checkout are not read, because the zip is built from one. It also reads the staging directory from `release.yml`'s `mkdir -p` and asserts `.distignore` excludes it, since the workflow stages inside the checkout it copies. It sees the root only: a stray file under `assets/` or `includes/` still ships. Its self-check is the exact comparison plus a canary over synthetic patterns.

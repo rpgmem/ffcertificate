@@ -978,11 +978,9 @@ final class DateMessagesAdminPage {
 
 		$options = array();
 		foreach ( $users as $user ) {
-			if ( $user instanceof \WP_User ) {
-				// Staff addresses are personal data too (#1863): the name tells
-				// the accounts apart, the masked address confirms which.
-				$options[ $user->ID ] = $user->display_name . ' <' . \FreeFormCertificate\Core\DocumentFormatter::mask_email( (string) $user->user_email ) . '>';
-			}
+			// Staff addresses are personal data too (#1863): the name tells
+			// the accounts apart, the masked address confirms which.
+			$options[ $user->ID ] = $user->display_name . ' <' . \FreeFormCertificate\Core\DocumentFormatter::mask_email( (string) $user->user_email ) . '>';
 		}
 		return $options;
 	}

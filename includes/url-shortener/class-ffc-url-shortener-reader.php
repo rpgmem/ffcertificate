@@ -467,7 +467,7 @@ class UrlShortenerReader extends AbstractRepository {
 		}
 
 		if ( ! empty( $args['search'] ) ) {
-			$like            = '%' . $this->wpdb->esc_like( $args['search'] ) . '%';
+			$like            = '%' . $this->wpdb->esc_like( ArrayValue::string( $args, 'search' ) ) . '%';
 			$where_clauses[] = '(title LIKE %s OR target_url LIKE %s OR short_code LIKE %s)';
 			$where_values[]  = $like;
 			$where_values[]  = $like;
@@ -478,10 +478,10 @@ class UrlShortenerReader extends AbstractRepository {
 
 		$allowed_columns = array( 'id', 'title', 'short_code', 'click_count', 'created_at', 'status' );
 		$orderby         = in_array( $args['orderby'], $allowed_columns, true ) ? $args['orderby'] : 'created_at';
-		$order           = strtoupper( $args['order'] ) === 'ASC' ? 'ASC' : 'DESC';
+		$order           = strtoupper( ArrayValue::string( $args, 'order' ) ) === 'ASC' ? 'ASC' : 'DESC';
 
-		$offset   = ( max( 1, (int) $args['page'] ) - 1 ) * (int) $args['per_page'];
-		$per_page = (int) $args['per_page'];
+		$offset   = ( max( 1, ArrayValue::int( $args, 'page' ) ) - 1 ) * ArrayValue::int( $args, 'per_page' );
+		$per_page = ArrayValue::int( $args, 'per_page' );
 
 		// Build count query.
 		$count_query = "SELECT COUNT(*) FROM %i {$where_sql}";

@@ -453,6 +453,8 @@ final class UserProfileService {
 	 * @param int                  $user_id WordPress user ID.
 	 * @param array<string, mixed> $slice   Fields known to target usermeta.
 	 * @return bool
+	 *
+	 * @phpstan-param positive-int $user_id
 	 */
 	private static function write_usermeta( int $user_id, array $slice ): bool {
 		$any = false;
@@ -605,6 +607,8 @@ final class UserProfileService {
 	 * @param int                  $user_id  WordPress user ID.
 	 * @param array<string, mixed> $filtered Patch restricted to known fields.
 	 * @return void
+	 *
+	 * @phpstan-param positive-int $user_id
 	 */
 	private static function apply_mirrors( int $user_id, array $filtered ): void {
 		foreach ( $filtered as $field => $value ) {
@@ -648,6 +652,8 @@ final class UserProfileService {
 	 * @param string|null $transform Symbolic transform, or null to copy as is.
 	 * @param mixed       $value     The primary field's stored value.
 	 * @return void
+	 *
+	 * @phpstan-param positive-int $user_id
 	 */
 	private static function write_meta_mirror( int $user_id, string $meta_key, ?string $transform, $value ): void {
 		$scalar = is_scalar( $value ) ? (string) $value : '';

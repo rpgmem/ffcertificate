@@ -2753,7 +2753,10 @@ describe('self-update (#3001)', () => {
 			...overrides,
 		});
 		const controls = T().start(el, { ...CONFIG, shell: SHELL }, e);
-		const checks = () => intervals.filter(([, ms]) => MINUTE === ms).map(([fn]) => fn);
+		// A reload check is armed after a release is seen; the schedule
+		// refresh start() arms also runs every minute (#3272).
+		const armed = intervals.length;
+		const checks = () => intervals.slice(armed).filter(([, ms]) => MINUTE === ms).map(([fn]) => fn);
 		return { el, e, reload, intervals, controls, clock, checks };
 	}
 	const read = async (el) => {
@@ -2762,6 +2765,13 @@ describe('self-update (#3001)', () => {
 		await settle();
 	};
 	const closeResult = (e) => { e.timeouts.splice(0).forEach(([fn]) => fn()); };
+
+	it('asks for its schedule every minute and sends its queue every 30 seconds', () => {
+		const { intervals } = shelled(SHELL);
+		const count = (ms) => intervals.filter(([, every]) => ms === every).length;
+		expect(count(MINUTE)).toBe(1); // the schedule
+		expect(count(30 * 1000)).toBe(2); // the queue, and the pairing's expiry check
+	});
 
 	it('arms no reload while the site serves the shell it opened with', async () => {
 		const { el, checks } = shelled(SHELL);

@@ -38973,7 +38973,7 @@ msgid "WaitCast service tickets"
 msgstr ""
 
 #: includes/settings/views/documentation/feature-self-scheduling.php
-msgid "With the WaitCast plugin active, personal calendars are offered to it as a booking source named Personal Calendars. A WaitCast service linked to a calendar takes the QR on the appointment's receipt: read at an issuer, a confirmed appointment for the day gives a ticket under the booked name, and a pending, waitlisted, cancelled, attended or no-show appointment is refused with the reason. Finishing that ticket at a desk marks the appointment attended, under the same date rule as the Attended action on the Appointments list; calling it absent changes nothing. Without WaitCast nothing of this runs."
+msgid "With the WaitCast plugin active, personal calendars are offered to it as a booking source named Personal Calendars. A WaitCast service linked to a calendar takes the QR on the appointment's receipt: read at an issuer, a confirmed appointment for the day gives a ticket under the booked name, and a pending, waitlisted, cancelled, attended or no-show appointment is refused with the reason. Finishing that ticket at a desk marks the appointment attended, under the same date rule as the Attended action on the Appointments list. Marking it absent changes nothing at once, because the ticket may return to the queue; when WaitCast closes the day and the booking's tickets ended absent or unattended with none finished, the appointment is marked a no-show, under the same rule as the No-show action, so the close-out no longer presumes it attended. Without WaitCast nothing of this runs."
 msgstr ""
 
 #: includes/integrations/class-ffc-wait-cast-panels.php
@@ -39304,21 +39304,9 @@ msgstr ""
 msgid "Entries from other plugins (records of personal data they keep under this audit)"
 msgstr ""
 
-#: includes/settings/views/documentation/developer-hooks-api.php
-msgid "The version of the contract with other plugins — args ( 0 ), returns this plugin's version, 1 today. A plugin that needs the identity lookup or the activity-log entries below asks it first, so it never calls a filter nobody answers."
-msgstr ""
 
-#: includes/settings/views/documentation/developer-hooks-api.php
-msgid "Which existing account a CPF, an RF or an e-mail belongs to, for another plugin — args ( 0, kind, value ), kind being cpf, rf or email and value the plain value, returns a user id or 0. The hash is made inside this plugin and never handed back, and it resolves by the same rule as the filter above; an invalid value answers 0, like no match. It never creates an account."
-msgstr ""
 
-#: includes/settings/views/documentation/developer-hooks-api.php
-msgid "How long the activity log keeps another plugin's entries, in days — args ( 0 ), returns the retention set on Settings → Advanced, the longest retention that setting allows while it keeps the log indefinitely, or 0 while the log or the \"Entries from other plugins\" item is off. The log's record limit can end an entry sooner on a busy site, so a plugin should keep its own records no longer than this."
-msgstr ""
 
-#: includes/settings/views/documentation/developer-hooks-api.php
-msgid "Names another plugin's actions in the activity log — args ( array of stored action => label ); a stored action is external_<source>_<action>. An action with no name shows its code in words."
-msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php
 msgid "Writes an entry from another plugin into the activity log, on the \"Entries from other plugins\" audit item — args ( source, action, context, user_id ). Source and action are lowercase slugs of up to 40 characters, and anything else writes nothing; context goes through the same encryption as this plugin's entries; user_id defaults to the signed-in user."
@@ -39414,4 +39402,164 @@ msgstr[1] ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Issue automatically, on the Post-event form tab of a calendar or a booking, issues the certificate of each participant whose attendance meets the booking's rule from their profile, once an hour while the form is open, whatever the invitation setting says. Who is issued is not invited and receives only the usual certificate e-mail. Someone whose profile lacks a value the form asks for, a consent, or the answers of a quiz is invited instead, and completes the form on their phone; the booking's Post-event form tab counts who is still waiting. A run issues at most 200 certificates, and the next run goes on."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Contracts with other plugins"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Filters another plugin calls to read from this one, inside the same request. Each contract has a version filter: ask it first, and call the others only when it answers 1 or more, so nothing is called that nobody answers."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Identity"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The version of the identity contract."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Arguments"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "This plugin's version: 1 today."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Which existing account a CPF, an RF or an e-mail belongs to."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "A user id, or 0 when nothing matches."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "kind is cpf, rf or email; value is the plain value, with or without a mask."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The hash is made inside this plugin and never handed back. An invalid value answers 0, like no match. It never creates an account."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "How long the activity log keeps another plugin's entries."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Days; 0 while the log or the \"Entries from other plugins\" item is off."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "A busy site can end an entry sooner through the log's record limit, so keep your own records no longer than this."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Names another plugin's actions in the activity log."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The same array, with your labels added."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "A stored action is external_<source>_<action>; one with no name shows its code in words."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Audience calendars"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Answers only while the Audience Calendars module is on, and only what a visitor already sees on a public calendar: never a person, a private or inactive calendar, or a cancelled booking."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The version of the audience-calendar contract."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "This plugin's version: 1 today; 0 while the module is off."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "What can be picked: the calendars, their spaces and the audiences."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "schedules (id, name, spaces) and audiences (id, name, colour, parent_id), active only."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The active bookings of a date range."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "A list of events, by first day in the range and then start time."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Query key"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "First day, Y-m-d. Required."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Last day, Y-m-d; the first day when absent. A longer range is cut to 31 days."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Calendars to read; empty means every public calendar."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Spaces to read; empty means every space."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Audiences to read, each with its sub-audiences; empty means every booking."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Most events answered; at most 50."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Event field"
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The booking and its calendar."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "id, name and colour of the space."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The booking's description, as plain text."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Whether it takes the whole day."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Every day it books, Y-m-d, skipped days left out: a booking of several days is one event."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Each day's hours: day => start and end, H:i."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "id, name and colour of each audience it is for."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Return value"
 msgstr ""

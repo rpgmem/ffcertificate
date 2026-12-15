@@ -1337,6 +1337,16 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		}
 
 		try {
+			// What terminal_read() checked ran before this lock (#3270): a
+			// reading of the same person handled at the same moment may have
+			// issued while this one waited, so it is checked again here.
+			$issued = $this->issued_meanwhile( $form_id, $reading, $person );
+			if ( null !== $issued ) {
+				if ( '' !== $ticket ) {
+					AccessRestrictionChecker::release_ticket( $form_id, $ticket );
+				}
+				return $issued;
+			}
 			if ( '' !== $ticket ) {
 				$data['ticket'] = $ticket;
 			}
@@ -1387,6 +1397,34 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 			'name'    => $reading['name'],
 			'time'    => DateFormatter::format_time( $reading['at'] ),
 		);
+	}
+
+	/**
+	 * The answer for a person whose certificate was issued after this
+	 * reading was checked and before it took the lock (#3270): by another
+	 * reading, or on the site. Null when it still has to be issued.
+	 *
+	 * @param int   $form_id Form id.
+	 * @param array $reading The reading.
+	 * @param array $person  Profile data.
+	 * @phpstan-param TerminalReading $reading
+	 * @phpstan-param array{name: string, email: string, cpf_rf: string} $person
+	 * @return Verdict|null
+	 */
+	private function issued_meanwhile( int $form_id, array $reading, array $person ): ?array {
+		$row = CertificateTerminalReadingRepository::for_person( $form_id, $reading['user_id'] );
+		if ( null !== $row && CertificateTerminalReadingRepository::ISSUED === $row['result'] ) {
+			return $this->already( $reading['name'] );
+		}
+		if ( '' === $person['cpf_rf'] ) {
+			return null;
+		}
+		$existing = ( $this->existing )( $form_id, $person['cpf_rf'], '' );
+		if ( ! $existing['is_reprint'] ) {
+			return null;
+		}
+		CertificateTerminalReadingRepository::record( $form_id, $reading['user_id'], $reading['terminal_id'], $reading['at'], CertificateTerminalReadingRepository::ISSUED, '', array(), (int) $existing['id'], time(), $row );
+		return $this->already( $reading['name'] );
 	}
 
 	/**

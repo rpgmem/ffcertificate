@@ -109,7 +109,9 @@ final class FormResign {
 
 		$done = count( $ids ) < self::BATCH;
 		if ( $done ) {
-			delete_post_meta( $form_id, self::META );
+			if ( $form_id > 0 ) {
+				delete_post_meta( $form_id, self::META );
+			}
 			ActivityLog::log(
 				self::LOG_ACTION,
 				ActivityLog::LEVEL_INFO,

@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
+use FreeFormCertificate\Core\ArrayValue;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -301,9 +303,9 @@ class AudienceReader {
 
 		$where_clause = ! empty( $where ) ? 'WHERE ' . implode( ' AND ', $where ) : '';
 
-		$orderby_sanitized = sanitize_sql_orderby( $args['orderby'] . ' ' . $args['order'] );
+		$orderby_sanitized = sanitize_sql_orderby( ArrayValue::string( $args, 'orderby' ) . ' ' . ArrayValue::string( $args, 'order' ) );
 		$orderby           = $orderby_sanitized ? $orderby_sanitized : 'name ASC';
-		$limit_clause      = $args['limit'] > 0 ? sprintf( 'LIMIT %d OFFSET %d', $args['limit'], $args['offset'] ) : '';
+		$limit_clause      = ArrayValue::int( $args, 'limit' ) > 0 ? sprintf( 'LIMIT %d OFFSET %d', ArrayValue::int( $args, 'limit' ), ArrayValue::int( $args, 'offset' ) ) : '';
 
 		$sql = "SELECT * FROM %i {$where_clause} ORDER BY {$orderby} {$limit_clause}";
 

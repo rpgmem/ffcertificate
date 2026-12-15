@@ -32,7 +32,7 @@ Project conventions for Claude (Anthropic CLI / agent sessions) working on this 
 2. **[Quality gates and testing](#2-quality-gates-and-testing)** — the CI gate list + coverage floors, the guards (what each enforces; how each works is in `.claude/rules/guards.md`), the running and idiom rules of test infrastructure, build & assets; config-level exclusions and the test-writing rules are in `.claude/rules/lint-config.md` and `.claude/rules/tests.md`.
 3. **[Architecture and patterns](#3-architecture-and-patterns)** — repository pattern, module bootstrap (loaders), shared-service directories, email pipeline, CSV export (in `.claude/rules/csv-export.md`), batched migrations, captcha (in `.claude/rules/captcha.md`), the Site PWA contract (in `.claude/rules/pwa-contract.md`).
 4. **[Stylesheets and theme](#4-stylesheets-and-theme)** — the icon registry, controls, buttons, admin layout, inline CSS (detailed in `.claude/rules/components.md`); how many sheets and why, naming, page scope and the palette are in `.claude/rules/stylesheets.md`.
-5. **[Domain conventions](#5-domain-conventions)** — date/time storage, settings reads and writes, admin number inputs, capability naming, security & PII.
+5. **[Domain conventions](#5-domain-conventions)** — date/time storage, settings reads and writes, admin number inputs, concurrency and single-use keys, capability naming, security & PII.
 6. **[Legacy and tech debt](#6-legacy-and-tech-debt)** — compat shims + evidence-gating, deprecation cycles and the `@removal` marker.
 
 ---
@@ -278,6 +278,7 @@ Two properties they share, and both are load-bearing. Every one carries a **self
 - **Inline-handler guard** (`InlineEventHandlerTest`) — no `onclick=`-style attribute: a `data-ffc-*` attribute and one delegated listener.
 - **File-naming guard** (`FileNamingTest`) — one declaration per file, named `class-ffc-<kebab>.php` (or `interface-…`), loaded only by the autoloader.
 - **Template-loader guard** (`TemplateLoaderTest`) — every file under `templates/` has a loader.
+- **Distribution-root guard** (`DistributionRootTest`) — the root entries that survive `.distignore` are exactly the listed ones, and the release workflow's staging directory is excluded; a new root file is either listed or excluded.
 
 ### Config-level exclusions — `.claude/rules/lint-config.md`
 
@@ -285,10 +286,12 @@ The audited verdicts on rules switched off in `phpcs.xml.dist`, `phpstan.neon.di
 
 ### Test infrastructure
 
-The rules for writing and debugging tests — the PHP and JS harness, jsdom, Patchwork and Brain\Monkey stubs and the order-dependence they cause, the pcov preload, clock reads, the coverage scope of `templates/` and the tab-indented `tests/` — are in `.claude/rules/tests.md`. It loads by itself when a session reads or edits a file under `tests/`; **read it before writing a test from anywhere else**. The two rules below stay here because they apply before every push and to product code.
+The rules for writing and debugging tests — the PHP and JS harness, jsdom, Patchwork and Brain\Monkey stubs and the order-dependence they cause, the pcov preload, clock reads, the coverage scope of `templates/` and the tab-indented `tests/` — are in `.claude/rules/tests.md`. It loads by itself when a session reads or edits a file under `tests/`; **read it before writing a test from anywhere else**. The rules below stay here because they apply before every push and to product code.
 
 - **Running the suite locally.** Install pcov once (`apt-get install -y --no-install-recommends php8.4-pcov`); the full suite is ~10 min. **The full run is required evidence only when the change can reach another file** — a stub added or removed (`Functions\when()`), a shared `tests/Support/` helper, a renamed identifier, or anything in `includes/`. That is what the order-dependence rule in `.claude/rules/tests.md` is scoped to: `--filter` is not evidence *there*. For a change that provably cannot pollute the process — a comment-only or assertion-message-only edit, where the token skeleton is byte-identical — the full local run buys nothing the `--filter` run and CI do not already give, and costs ~9 minutes per slice. Measured over the #1260 slices: two of four were comment-only and the full run found nothing in either. Do not skip it on the strength of *intent* — skip it on the strength of the skeleton diff being empty. Scope while iterating with `vendor/bin/phpunit --filter <Test>`; `vendor/bin/phpstan analyse --no-progress <path>` and `vendor/bin/phpcs --standard=phpcs.xml.dist -q <files>` (auto-fix with `vendor/bin/phpcbf`) reproduce the PHPStan/WPCS gates.
 - **PHPStan/phpdoc idioms.** Put `@phpstan-type` on the **class** docblock (not the file docblock); consumers use `@phpstan-import-type X from Y` on their own class docblock. Avoid `@todo (` and other `@tag (` openings — phpdoc parses the `(` and errors; use prose instead.
+
+**A test is seen to fail before it is trusted.** A new test is checked against the code it covers: break that line (drop the guard, flip the comparison, change the constant), run the test and see it fail, then restore the code and see it pass. The PR's Tests section says what was broken and which test caught it. When a change touches existing code, break the changed lines the same way, and a test that stays green is fixed in the same PR; the rest of the suite is not rewritten for its own sake. Two judgements keep this honest: a change that alters no behaviour (an equivalent mutant) is not a gap, and a value is pinned as a literal only when the number is a decision someone made (a 5-minute window, a 25-second timeout), never to freeze an incidental one.
 
 ### Build & assets
 
@@ -487,6 +490,15 @@ Three shapes make `required` a **bug** rather than a missing safeguard, and each
 3. **Requiredness belongs to the field's definition.** User-defined custom fields carry `is_required`; the markup must emit the attribute from that flag, never hardcode it. Both renderers do (#1120 closed the user-profile side, where the flag had only ever drawn an asterisk). Two types stay out on purpose: a **checkbox** would have to be *ticked* to satisfy `required`, a different promise from "fill this in"; and a value posted through a **hidden** input is barred from constraint validation outright, so marking it required does nothing.
 
 **A `required` field inside a JS-hidden block blocks the submit against a control nobody can see** — constraint validation ignores visibility, and only `disabled` bars a control (which would drop it from the POST). So the attribute travels with the block: `FFC.setRequiredWithin( $container, visible )` strips it and puts it back, using a marker attribute so a re-show never *promotes* fields that were never required. Call it wherever a block is shown or hidden — the calendar editor's four blocks, the quiz rows, and the collapsible audience sections on the user-profile screen all do. This was not hypothetical: the working-hours rows had carried `required` inside `.ffc-regular-only` since 4.1.0, so a stored row with an empty time jammed the save of any calendar switched to custom mode.
+
+### Concurrency and single-use keys (#3274)
+
+Two requests run the same code at the same moment far more often than it looks: a terminal resending a reading, two cron triggers, a double tap. Two rules hold wherever something must happen once.
+
+- **Claim in one statement, or check again after the lock.** A read made before the lock decides nothing: two requests both pass it before either locks. Either let one statement decide — an `UPDATE … WHERE status = %s`, an `INSERT` a unique key refuses — and act only when `rows_affected` says it changed a row, or re-read the state after taking the lock and stop if another request got there first (`CertificateFormTarget::issued_meanwhile()`, #3270). Writing a value and reading it back is not a claim: a request that read before the write can still write after it and read its own value back.
+- **A single-use key is not a transient.** Without a persistent object cache a transient is two `wp_options` rows, and one nobody reads again is removed only by WordPress's daily sweep, so a key spent on every request fills the table. Spend it in the object cache when `wp_using_ext_object_cache()`, otherwise as a file created with `fopen( …, 'x' )` in a directory per time bucket, deleted as the buckets age, with the transient only as the last resort (`AudienceTerminalNonces`, #3272). A transient stays right for a value that is read again: a counter, a cached answer.
+
+The failures behind both rules, the measurements and the Total Mail Queue case (total-mail-queue#258) are in `docs/engineering/architecture-and-domain.md`.
 
 ### Capability naming
 

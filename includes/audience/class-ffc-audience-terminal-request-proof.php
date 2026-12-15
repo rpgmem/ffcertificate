@@ -53,11 +53,8 @@ final class AudienceTerminalRequestProof {
 	 */
 	public const TOLERANCE = 300;
 
-	/** Transient prefix of a nonce already seen. */
-	private const NONCE_PREFIX = 'ffc_terminal_nonce_';
-
 	/**
-	 * The request each nonce was spent by in this process, by transient key.
+	 * The request each nonce was spent by in this process, by nonce key.
 	 *
 	 * @var array<string, int>
 	 */
@@ -109,12 +106,14 @@ final class AudienceTerminalRequestProof {
 		// Recorded only once the signature verified, so a forged request
 		// cannot burn a nonce the terminal will use. The permission check
 		// and the handler both ask about the same request, which is one use.
-		$seen = self::NONCE_PREFIX . substr( hash( 'sha256', $terminal['id'] . '|' . $nonce ), 0, 32 );
+		$seen = substr( hash( 'sha256', $terminal['id'] . '|' . $nonce ), 0, 32 );
 		$here = spl_object_id( $request );
-		if ( false !== get_transient( $seen ) && ( self::$spent[ $seen ] ?? null ) !== $here ) {
+		if ( ( self::$spent[ $seen ] ?? null ) === $here ) {
+			return true;
+		}
+		if ( ! AudienceTerminalNonces::spend( $seen, (int) $time, $now, self::TOLERANCE ) ) {
 			return self::refused( 'ffc_terminal_replay' );
 		}
-		set_transient( $seen, 1, 2 * self::TOLERANCE );
 		self::$spent[ $seen ] = $here;
 		return true;
 	}

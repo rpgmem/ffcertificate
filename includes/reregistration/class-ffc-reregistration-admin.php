@@ -116,15 +116,16 @@ class ReregistrationAdmin {
 	 * @return void
 	 */
 	public function init(): void {
-		$this->ajax_handler = new ReregistrationAjaxHandler();
+		$ajax_handler       = new ReregistrationAjaxHandler();
+		$this->ajax_handler = $ajax_handler;
 
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 30 );
 		add_action( 'admin_init', array( $this, 'handle_actions' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_action( 'wp_ajax_ffc_generate_record', array( $this->ajax_handler, 'ajax_generate_record' ) );
-		add_action( 'wp_ajax_ffc_rereg_count_members', array( $this->ajax_handler, 'ajax_count_members' ) );
-		add_action( 'wp_ajax_ffc_rereg_send_invitations', array( $this->ajax_handler, 'ajax_send_invitations' ) );
-		add_action( 'wp_ajax_ffc_view_submission_details', array( $this->ajax_handler, 'ajax_view_submission_details' ) );
+		add_action( 'wp_ajax_ffc_generate_record', array( $ajax_handler, 'ajax_generate_record' ) );
+		add_action( 'wp_ajax_ffc_rereg_count_members', array( $ajax_handler, 'ajax_count_members' ) );
+		add_action( 'wp_ajax_ffc_rereg_send_invitations', array( $ajax_handler, 'ajax_send_invitations' ) );
+		add_action( 'wp_ajax_ffc_view_submission_details', array( $ajax_handler, 'ajax_view_submission_details' ) );
 
 		// Registered HERE rather than from `add_menu()`, because `admin_menu`
 		// does not fire on `admin-ajax.php` -- which is the only request these

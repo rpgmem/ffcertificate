@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Reregistration;
 
+use FreeFormCertificate\Core\ArrayValue;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -96,8 +98,8 @@ class ReregistrationSubmissionWriter {
 		$data     = wp_parse_args( $data, $defaults );
 
 		$insert_data   = array(
-			'reregistration_id' => (int) $data['reregistration_id'],
-			'user_id'           => (int) $data['user_id'],
+			'reregistration_id' => ArrayValue::int( $data, 'reregistration_id' ),
+			'user_id'           => ArrayValue::int( $data, 'user_id' ),
 			'status'            => $data['status'],
 		);
 		$insert_format = array( '%d', '%d', '%s' );
@@ -113,7 +115,7 @@ class ReregistrationSubmissionWriter {
 		}
 
 		if ( null !== $data['notes'] ) {
-			$insert_data['notes'] = sanitize_textarea_field( $data['notes'] );
+			$insert_data['notes'] = sanitize_textarea_field( ArrayValue::string( $data, 'notes' ) );
 			$insert_format[]      = '%s';
 		}
 

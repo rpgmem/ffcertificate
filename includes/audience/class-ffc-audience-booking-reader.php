@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
+use FreeFormCertificate\Core\ArrayValue;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -27,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 6.12.0
  *
- * @phpstan-type BookingRow \stdClass&object{id: numeric-string, environment_id: numeric-string, booking_date: string, start_time: string, end_time: string, booking_type: string, description: string, status: string, created_by: numeric-string, created_at: numeric-string, cancelled_by: numeric-string|null, cancelled_at: numeric-string|null, cancellation_reason: string|null, series_id?: numeric-string|null, is_all_day?: numeric-string, end_date?: string|null, time_mode?: string|null, skipped_dates?: string|null, attendance_mode?: string|null, attendance_min_percent?: numeric-string|null, post_event_custom?: numeric-string|null, post_event_form_id?: numeric-string|null, post_event_window_days?: numeric-string|null, post_event_attendees_only?: numeric-string|null, post_event_auto_issue?: numeric-string|null, environment_name?: string|null, schedule_id?: numeric-string|null, audience_name?: string, audience_id?: numeric-string, title?: string, audiences?: array<int, mixed>, users?: array<int, int>}
+ * @phpstan-type BookingRow \stdClass&object{id: numeric-string, environment_id: numeric-string, booking_date: string, start_time: string, end_time: string, booking_type: string, description: string, status: string, created_by: numeric-string, created_at: numeric-string, cancelled_by: numeric-string|null, cancelled_at: numeric-string|null, cancellation_reason: string|null, series_id?: numeric-string|null, is_all_day?: numeric-string, end_date?: string|null, time_mode?: string|null, skipped_dates?: string|null, attendance_mode?: string|null, attendance_min_percent?: numeric-string|null, post_event_custom?: numeric-string|null, post_event_form_id?: numeric-string|null, post_event_window_days?: numeric-string|null, post_event_attendees_only?: numeric-string|null, post_event_auto_issue?: numeric-string|null, environment_name?: string|null, schedule_id?: numeric-string|null, audience_name?: string, audience_id?: numeric-string, title?: string, audiences?: list<\stdClass>, users?: array<int, int>}
  */
 class AudienceBookingReader {
 
@@ -137,7 +139,7 @@ class AudienceBookingReader {
 		}
 
 		if ( $args['booking_date'] ) {
-			list( $day_sql, $day_args ) = AudienceBookingRules::occupies_day_clause( (string) $args['booking_date'], 'b.' );
+			list( $day_sql, $day_args ) = AudienceBookingRules::occupies_day_clause( ArrayValue::string( $args, 'booking_date' ), 'b.' );
 			$where[]                    = $day_sql;
 			$values                     = array_merge( $values, $day_args );
 		}
@@ -158,14 +160,14 @@ class AudienceBookingReader {
 		// `b.` prefix, so every order fell back to `booking_date ASC` and the
 		// admin list's newest-first read never took effect (#2290). The date,
 		// the time and the id break ties in the same direction (#2288).
-		$direction = 'DESC' === strtoupper( (string) $args['order'] ) ? 'DESC' : 'ASC';
+		$direction = 'DESC' === strtoupper( ArrayValue::string( $args, 'order' ) ) ? 'DESC' : 'ASC';
 		$order_key = is_string( $args['orderby'] ) && isset( self::ORDER_COLUMNS[ $args['orderby'] ] ) ? $args['orderby'] : 'booking_date';
 		$order_by  = array();
 		foreach ( array( self::ORDER_COLUMNS[ $order_key ], 'b.booking_date', 'b.start_time', 'b.id' ) as $order_sql ) {
 			$order_by[ $order_sql ] = "{$order_sql} {$direction}";
 		}
 		$orderby      = implode( ', ', $order_by );
-		$limit_clause = $args['limit'] > 0 ? sprintf( 'LIMIT %d OFFSET %d', $args['limit'], $args['offset'] ) : '';
+		$limit_clause = ArrayValue::int( $args, 'limit' ) > 0 ? sprintf( 'LIMIT %d OFFSET %d', ArrayValue::int( $args, 'limit' ), ArrayValue::int( $args, 'offset' ) ) : '';
 
 		$sql = "SELECT b.*, e.name as environment_name, e.schedule_id
                 FROM %i b
@@ -571,12 +573,23 @@ class AudienceBookingReader {
 	public static function get_all_affected_users( int $booking_id ): array {
 		$users = array();
 
+		// The booking's own lists when {@see self::get_by_id()} already
+		// cached it, which every write to them invalidates; otherwise each
+		// list is read on its own, as before (#3268).
+		/**
+		 * The key {@see self::get_by_id()} writes.
+		 *
+		 * @var BookingRow|false $cached
+		 */
+		$cached  = static::cache_get( "id_{$booking_id}" );
+		$booking = false === $cached ? null : $cached;
+
 		// Get directly added users.
-		$direct_users = self::get_booking_users( $booking_id );
+		$direct_users = null !== $booking && isset( $booking->users ) ? $booking->users : self::get_booking_users( $booking_id );
 		$users        = array_merge( $users, $direct_users );
 
 		// Get users from audiences.
-		$audiences = self::get_booking_audiences( $booking_id );
+		$audiences = null !== $booking && isset( $booking->audiences ) ? $booking->audiences : self::get_booking_audiences( $booking_id );
 		foreach ( $audiences as $audience ) {
 			$audience_users = AudienceReader::get_members( (int) $audience->id, true );
 			$users          = array_merge( $users, $audience_users );

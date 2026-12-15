@@ -123,6 +123,19 @@ class AudienceTerminalPairingTest extends TestCase {
 				return true;
 			}
 		);
+		// Nonces are spent in the object cache here (#3272); where they are
+		// kept is AudienceTerminalNoncesTest's.
+		$nonces = array();
+		Functions\when( 'wp_using_ext_object_cache' )->justReturn( true );
+		Functions\when( 'wp_cache_add' )->alias(
+			static function ( $key ) use ( &$nonces ) {
+				if ( isset( $nonces[ $key ] ) ) {
+					return false;
+				}
+				$nonces[ $key ] = true;
+				return true;
+			}
+		);
 		// The booking reader looks in the object cache first; serving the
 		// bookings from there keeps its own queries out of this test.
 		Functions\when( 'wp_cache_get' )->alias(
@@ -466,6 +479,25 @@ class AudienceTerminalPairingTest extends TestCase {
 		$this->assertTrue( $presence->check_terminal_permission( $request ) );
 		$token = str_repeat( 'b', 64 );
 		$this->assertFalse( $presence->check_terminal_permission( $request ) );
+	}
+
+	// The permission callback and the handler ask about the same request: the
+	// handler is answered from the permission's ask, once, and any later ask
+	// reads the terminal again (#3268).
+	public function test_a_request_is_authorized_once_for_its_handler(): void {
+		$paired  = $this->paired( array( 11 ), self::DEVICE );
+		$request = \Mockery::mock( 'WP_REST_Request' );
+		SignedTerminalRequest::sign( $request );
+		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal-Queue' )->andReturn( '' );
+		$request->shouldReceive( 'get_header' )->with( 'X-FFC-Terminal' )->andReturn( $paired['token'] );
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+
+		$controller = new AudienceTerminalRestController();
+		$this->assertTrue( $controller->check_terminal_permission( $request ) );
+		$this->tables->terminals[ $paired['terminal_id'] ]['label'] = 'Renamed meanwhile';
+
+		$this->assertNotSame( 'Renamed meanwhile', AudienceTerminalRestController::terminal_of( $request )['label'], 'the handler takes what the permission read' );
+		$this->assertSame( 'Renamed meanwhile', AudienceTerminalRestController::terminal_of( $request )['label'], 'a later ask reads again' );
 	}
 
 	// A token copied from the tablet works nowhere without the key that

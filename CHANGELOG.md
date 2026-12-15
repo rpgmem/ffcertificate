@@ -7,7 +7,26 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [7.5.0] (2026-12-13)
+## [7.6.0] (2026-12-15)
+
+### Added
+
+- **A breastfeeding icon joins the priority groups** (#3259). `breastfeeding` draws two heads in an embrace beside `lap-child`, in the registry's stroke style.
+- **Another plugin can read the public audience calendars** (#3276). `ffc_audience_api`, `ffc_audience_catalogue` and `ffc_audience_events` answer the public, active calendars, their spaces, the audiences and the active bookings of a range, with no person in any answer; WaitCast's agenda block is the first consumer.
+
+### Changed
+
+- **The check-in projection and the attendance screen poll only while someone watches** (#3266). Neither polls while hidden, the projection stops once check-in closes, and its answers drop the list of who is present, which it never drew.
+- **A check-in terminal's request reads each row once** (#3268). The handler takes the terminal its permission check already read and verified, and a cached booking hands over its users and audiences; `terminal/self` went from 18 queries to 15.
+- **A terminal's request nonces leave `wp_options`** (#3272). Each one is spent through a persistent object cache when there is one, otherwise as an empty file under `uploads/ffc-terminal-nonces` that is created atomically and swept after fifteen minutes; the terminal now asks for its schedule every minute.
+
+### Fixed
+
+- **The release zip carries only the plugin** (#3264). Nine screenshots at the repository root, three dev-only files and an empty copy of the staging directory had shipped in every zip since 6.44.0; `DistributionRootTest` now holds the zip's root to a list.
+- **Two readings of one person at the same moment issue one certificate** (#3270). A terminal's online reading and its queued copy, or two terminals on one form, could both pass the checks before the identity lock and issue twice; the issuance now checks again inside the lock.
+- **A no-show at a WaitCast reception is recorded on the appointment** (#3278). When WaitCast closes a day on which a booking's tickets ended absent or unattended with none finished, the appointment is marked a no-show under the No-show action's rule, instead of the close-out presuming it attended.
+
+## [7.5.0] (2026-12-13) — `b38ddd9d`
 
 ### Added
 

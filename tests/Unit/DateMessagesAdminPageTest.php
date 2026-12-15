@@ -773,7 +773,7 @@ class DateMessagesAdminPageTest extends TestCase {
 		Functions\when( 'get_users' )->alias(
 			static function ( $args ) use ( &$queried, $admin ) {
 				$queried = $args;
-				return array( $admin, 'not a user' );
+				return array( $admin );
 			}
 		);
 

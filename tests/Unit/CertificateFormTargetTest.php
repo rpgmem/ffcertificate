@@ -494,6 +494,51 @@ class CertificateFormTargetTest extends TestCase {
 		$this->assertSame( 77, CertificateTerminalReadingRepository::for_person( self::FORM, self::USER )['submission_id'] );
 	}
 
+	public function test_a_reading_issued_while_this_one_waited_for_the_lock_is_not_issued_again(): void {
+		// The other reading of the same person finishes between this one's
+		// checks and its lock (#3270): its row is written by the time the
+		// first existing-certificate check returns.
+		$calls  = 0;
+		$target = $this->target(
+			array(
+				'existing' => static function () use ( &$calls ) {
+					if ( 0 === $calls++ ) {
+						CertificateTerminalReadingRepository::record( self::FORM, self::USER, 9, self::NOW, CertificateTerminalReadingRepository::ISSUED, '', array(), 600, self::NOW );
+					}
+					return array(
+						'is_reprint' => false,
+						'id'         => 0,
+					);
+				},
+			)
+		);
+		$result = $target->terminal_read( self::FORM, $this->reading() );
+
+		$this->assertSame( TerminalVerdict::ALREADY, $result['status'] );
+		$this->assertSame( array(), $this->saved, 'no second certificate' );
+		$this->assertSame( 600, CertificateTerminalReadingRepository::for_person( self::FORM, self::USER )['submission_id'], 'the reading keeps the certificate already issued' );
+	}
+
+	public function test_a_certificate_issued_on_the_site_while_this_reading_waited_is_not_issued_again(): void {
+		$calls  = 0;
+		$target = $this->target(
+			array(
+				'existing' => static function () use ( &$calls ) {
+					return array(
+						'is_reprint' => 0 !== $calls++,
+						'id'         => 91,
+					);
+				},
+			)
+		);
+		$result = $target->terminal_read( self::FORM, $this->reading() );
+
+		$this->assertSame( TerminalVerdict::ALREADY, $result['status'] );
+		$this->assertSame( array(), $this->saved, 'no second certificate' );
+		$this->assertSame( 2, $calls, 'checked again inside the lock' );
+		$this->assertSame( 91, CertificateTerminalReadingRepository::for_person( self::FORM, self::USER )['submission_id'] );
+	}
+
 	public function test_the_cpf_comes_from_an_earlier_submission_when_the_profile_holds_only_its_hash(): void {
 		$this->user_meta[ self::USER ] = array();
 		$this->db->latest_cpf          = (string) \FreeFormCertificate\Core\Encryption::encrypt( self::CPF );

@@ -98,6 +98,7 @@ class WaitCastBookingSourceTest extends TestCase {
 		$this->assertSame( array( $this->source, 'calendars' ), $source['calendars'] );
 		$this->assertSame( array( $this->source, 'resolve' ), $source['resolve'] );
 		$this->assertSame( array( $this->source, 'attended' ), $source['attended'] );
+		$this->assertSame( array( $this->source, 'absent' ), $source['absent'], 'a no-show reported by WaitCast reaches the appointment' );
 		foreach ( array( 'terms', 'days', 'slots', 'book' ) as $call ) {
 			$this->assertSame( array( $this->source, $call ), $source[ $call ], $call . ' is offered, so WaitCast books through this source' );
 		}
@@ -198,6 +199,40 @@ class WaitCastBookingSourceTest extends TestCase {
 		$this->source->attended( '15' );
 		foreach ( array( '', '0', '012', '12a', '-1' ) as $ref ) {
 			$this->source->attended( $ref );
+		}
+	}
+
+	public function test_a_no_show_is_marked_through_the_bookings_screens_rule(): void {
+		$this->appointments->shouldReceive( 'findById' )->with( 12 )->andReturn( self::row( array( 'appointment_date' => '2020-01-01' ) ) );
+		$this->appointments->shouldReceive( 'findById' )->with( 13 )->andReturn( self::row( array( 'appointment_date' => '2099-01-01' ) ) );
+		$this->appointments->shouldReceive( 'findById' )->with( 14 )->andReturn( self::row( array( 'appointment_date' => '2020-01-01', 'status' => 'completed' ) ) );
+		$this->appointments->shouldReceive( 'findById' )->with( 15 )->andReturn( null );
+		// Today, in a slot that starts at the day's last minute: it may be
+		// marked attended, never a no-show before it starts. Only a run in
+		// that very minute sees it started, so the clock is read around the call.
+		$this->appointments->shouldReceive( 'findById' )->with( 16 )->andReturn( self::row( array( 'appointment_date' => gmdate( 'Y-m-d' ), 'start_time' => '23:59:00' ) ) );
+		$this->appointments->shouldReceive( 'markNoShow' )->once()->with( 12 )->andReturn( 1 );
+		$late = 0;
+		$this->appointments->shouldReceive( 'markNoShow' )->with( 16 )->andReturnUsing(
+			static function () use ( &$late ): int {
+				++$late;
+				return 1;
+			}
+		);
+		$this->appointments->shouldNotReceive( 'markCompleted' );
+
+		$this->source->absent( '12' );
+		$this->source->absent( '13' );
+		$this->source->absent( '14' );
+		$this->source->absent( '15' );
+		$before = gmdate( 'H:i' );
+		$this->source->absent( '16' );
+		$after = gmdate( 'H:i' );
+		if ( '23:59' !== $before && '23:59' !== $after ) {
+			$this->assertSame( 0, $late, 'a slot of today that has not started is not a no-show' );
+		}
+		foreach ( array( '', '0', '012', '12a', '-1' ) as $ref ) {
+			$this->source->absent( $ref );
 		}
 	}
 

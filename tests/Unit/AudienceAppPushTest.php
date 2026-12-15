@@ -38,6 +38,8 @@ class AudienceAppPushTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		// The booking reader looks for a cached booking first (#3268).
+		Functions\when( 'wp_cache_get' )->justReturn( false );
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'get_current_user_id' )->justReturn( 1 );
 
