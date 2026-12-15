@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- **The audience calendar escapes an environment's colour where it writes it into markup** (#3283). The colour already had to be a hex value, so nothing changes on screen; the escape closes CodeQL's three `js/xss-through-dom` alerts on the month grid and the event list.
+
 ## [7.6.0] (2026-12-15) — `d63f050b`
 
 ### Added

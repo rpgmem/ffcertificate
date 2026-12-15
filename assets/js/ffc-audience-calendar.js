@@ -72,11 +72,16 @@
      */
     function colorDot(color) {
         var safe = safeColor(color);
-        return '<span class="ffc-color-dot" aria-hidden="true"' + (safe ? ' style="--ffc-color: ' + safe + ';"' : '') + '></span>';
+        return '<span class="ffc-color-dot" aria-hidden="true"' + (safe ? ' style="--ffc-color: ' + escapeHtml(safe) + ';"' : '') + '></span>';
     }
 
     /**
      * An operator's colour when it is a hex colour, else an empty string.
+     *
+     * The colour comes from the calendar's `data-config` attribute, so it is
+     * DOM text. A hex colour has nothing to escape, but every caller still
+     * passes it through escapeHtml() where it enters markup: CodeQL does not
+     * read this test as a sanitizer (js/xss-through-dom, #3283).
      */
     function safeColor(color) {
         return /^#[0-9a-f]{3,8}$/i.test(color || '') ? color : '';
@@ -123,7 +128,7 @@
         }
         return {
             cls: ' ffc-badge-environment',
-            style: ' style="--ffc-badge-row-bg:' + color + ';--ffc-badge-row-text:' + textOn(color) + ';"'
+            style: ' style="--ffc-badge-row-bg:' + escapeHtml(color) + ';--ffc-badge-row-text:' + textOn(color) + ';"'
         };
     }
 
@@ -940,7 +945,7 @@
                 // Booking item
                 var booking = evt.data;
                 var evtColor = safeColor(getEnvironmentColor(booking.environment_id));
-                out += '<div class="ffc-event-list-item ffc-event-list-booking" data-date="' + evt.date + '"' + (evtColor ? ' style="--ffc-color: ' + evtColor + ';"' : '') + '>';
+                out += '<div class="ffc-event-list-item ffc-event-list-booking" data-date="' + evt.date + '"' + (evtColor ? ' style="--ffc-color: ' + escapeHtml(evtColor) + ';"' : '') + '>';
 
                 // Time
                 if (parseInt(booking.is_all_day)) {
