@@ -708,6 +708,71 @@
     margin: var(--ffc-spacing-md) 0 0 var(--ffc-spacing-2xl);
 }
 
+/* A contract's hooks (#3276): the hook name, then what it is for and its
+   arguments, return value and notes as labelled lines, so a reader scans
+   the shape before the prose. */
+.ffc-doc-contract-title {
+    display: flex;
+    align-items: center;
+    gap: var(--ffc-spacing-xs);
+    margin: var(--ffc-spacing-2xl) 0 var(--ffc-spacing-xs);
+    color: var(--ffc-text);
+    font-size: var(--ffc-font-size-base);
+    font-weight: 600;
+}
+
+.ffc-doc-hook {
+    margin: var(--ffc-spacing-md) 0 0;
+}
+
+.ffc-doc-hook dt {
+    margin-top: var(--ffc-spacing-lg);
+}
+
+.ffc-doc-hook dt code {
+    color: var(--ffc-link);
+    font-size: var(--ffc-font-size-base);
+    font-weight: 600;
+}
+
+.ffc-doc-hook dd {
+    margin: var(--ffc-spacing-2xs) 0 0;
+    padding-left: var(--ffc-spacing-lg);
+    border-left: 2px solid var(--ffc-border-light);
+}
+
+.ffc-doc-hook dd p {
+    margin: 0 0 var(--ffc-spacing-xs);
+}
+
+.ffc-doc-example .ffc-doc-hook-facts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ffc-doc-hook-facts li {
+    margin: var(--ffc-spacing-3xs) 0;
+}
+
+.ffc-doc-hook-label {
+    display: inline-block;
+    min-width: 10em;
+    color: var(--ffc-text-muted);
+    font-size: var(--ffc-font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ffc-doc-fields {
+    margin-top: var(--ffc-spacing-lg);
+}
+
+.ffc-doc-fields td:first-child {
+    width: 30%;
+}
+
 /* Code Tags */
 .ffc-admin-page code {
     background: var(--ffc-bg-alt);
