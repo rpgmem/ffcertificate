@@ -128,6 +128,7 @@ class WaitCastBookingSource {
 				'calendars' => array( $this, 'calendars' ),
 				'resolve'   => array( $this, 'resolve' ),
 				'attended'  => array( $this, 'attended' ),
+				'absent'    => array( $this, 'absent' ),
 				'terms'     => array( $this, 'terms' ),
 				'days'      => array( $this, 'days' ),
 				'slots'     => array( $this, 'slots' ),
@@ -219,6 +220,28 @@ class WaitCastBookingSource {
 			return;
 		}
 		$this->appointment_repository()->markCompleted( $id );
+	}
+
+	/**
+	 * Mark the appointment a no-show once WaitCast closes a day on which its
+	 * tickets ended absent or unattended and none was finished (#3278). It
+	 * takes the bookings screen's own path: the started-slot rule of
+	 * {@see AppointmentAdminActions::can_mark()} and the conditional write
+	 * from `confirmed`, so a cancelled, already marked or future appointment
+	 * is left alone, and the close-out no longer presumes it attended.
+	 *
+	 * @param string $ref The appointment id.
+	 */
+	public function absent( string $ref ): void {
+		if ( 1 !== preg_match( '/^[1-9][0-9]*$/', $ref ) ) {
+			return;
+		}
+		$id          = (int) $ref;
+		$appointment = $this->appointment_repository()->findById( $id );
+		if ( ! is_array( $appointment ) || ! AppointmentAdminActions::can_mark( $appointment, 'no_show', time() ) ) {
+			return;
+		}
+		$this->appointment_repository()->markNoShow( $id );
 	}
 
 	/**
