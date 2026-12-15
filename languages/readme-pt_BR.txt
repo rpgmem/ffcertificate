@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.5.0 =
-Outros plugins podem localizar contas e gravar no registro de auditoria (o WaitCast 1.6.0 precisa disso). O certificado de um agendamento imprime o horário dele e pode ser emitido pelo perfil; mudar uma presença depois do check-in pede motivo. ⚠ A inscrição no local aguarda a regra de frequência.
+= 7.6.0 =
+Outros plugins podem ler as agendas públicas de público-alvo (a agenda do WaitCast 1.7.0 precisa disso), e a falta no WaitCast é registrada no agendamento. Duas leituras simultâneas no terminal emitem um só certificado.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
