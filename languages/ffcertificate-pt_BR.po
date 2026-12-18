@@ -12597,6 +12597,10 @@ msgstr "Sobrescrever Conflitos"
 msgid "Override detection of the sibling total-mail-queue plugin."
 msgstr "Substituir a detecção do plugin complementar total-mail-queue."
 
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Whether this request is an autosave, which every save handler skips — args ( doing_autosave ), read from DOING_AUTOSAVE."
+msgstr "Se esta requisição é um salvamento automático, que todo manipulador de salvamento ignora — args ( doing_autosave ), lido de DOING_AUTOSAVE."
+
 #: includes/frontend/class-ffc-frontend.php:570
 msgid "Override matches the baseline — nothing to do."
 msgstr "A exceção é idêntica ao horário padrão — nada a registrar."

@@ -221,11 +221,9 @@ class EventSignUpPageTest extends TestCase {
 	}
 
 	/**
-	 * Runs in its own process: NoCache defines the process-wide
-	 * DONOTCACHEPAGE constant, whose presence is what this test asserts.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Shares the process: DONOTCACHEPAGE, once defined, stays defined, and no
+	 * plugin code reads it, so the LiteSpeed reason is what proves the page
+	 * was marked; the constant is checked for presence only.
 	 */
 	public function test_the_page_is_never_cached(): void {
 		$this->options['ffc_event_sign_up_page_id'] = 501;

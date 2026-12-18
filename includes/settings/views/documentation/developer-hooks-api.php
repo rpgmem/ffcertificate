@@ -32,6 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<tr><td><code>ffc_email_plain_text</code></td><td><?php esc_html_e( 'Customize or suppress the auto-derived plain-text part (return an empty string for HTML-only).', 'ffcertificate' ); ?></td></tr>
 				<tr><td><code>ffc_scheduling_email</code></td><td><?php esc_html_e( 'Filter the to / subject / body of the audience, reregistration and date-message emails. Personal Calendars appointment emails do not pass through it (use ffc_email).', 'ffcertificate' ); ?></td></tr>
 				<tr><td><code>ffc_mail_queue_active</code></td><td><?php esc_html_e( 'Override detection of the sibling total-mail-queue plugin.', 'ffcertificate' ); ?></td></tr>
+				<tr><td><code>ffc_is_autosave</code></td><td><?php esc_html_e( 'Whether this request is an autosave, which every save handler skips — args ( doing_autosave ), read from DOING_AUTOSAVE.', 'ffcertificate' ); ?></td></tr>
 				<tr><td><code>ffc_certificate_html</code></td><td><?php esc_html_e( 'Rewrite the certificate HTML before it is rendered to PDF.', 'ffcertificate' ); ?></td></tr>
 				<tr><td><code>ffc_allowed_html_tags</code></td><td><?php esc_html_e( 'Adjust the allowed HTML tags in certificate templates.', 'ffcertificate' ); ?></td></tr>
 				<tr><td><code>ffc_qrcode_url</code></td><td><?php esc_html_e( 'Change the URL a certificate QR code encodes.', 'ffcertificate' ); ?></td></tr>

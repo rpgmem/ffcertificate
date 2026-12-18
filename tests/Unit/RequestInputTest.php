@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Core\RequestInput;
@@ -419,5 +420,18 @@ class RequestInputTest extends TestCase {
 		$_POST['ffc_probe_days'] = '30';
 		$this->assertSame( 30, \FreeFormCertificate\Core\RequestInput::get_post_optional_int( 'ffc_probe_days' ) );
 		unset( $_POST['ffc_probe_days'] );
+	}
+
+	public function test_is_autosave_passes_the_constant_through_the_filter(): void {
+		$this->assertFalse( defined( 'DOING_AUTOSAVE' ), 'no test may define DOING_AUTOSAVE: it would hold for the rest of the process' );
+		Filters\expectApplied( 'ffc_is_autosave' )->once()->with( false )->andReturnFirstArg();
+
+		$this->assertFalse( RequestInput::is_autosave() );
+	}
+
+	public function test_is_autosave_follows_the_filter(): void {
+		Filters\expectApplied( 'ffc_is_autosave' )->once()->andReturn( 1 );
+
+		$this->assertTrue( RequestInput::is_autosave() );
 	}
 }

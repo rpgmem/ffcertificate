@@ -16,6 +16,7 @@ namespace FreeFormCertificate\Admin;
 use FreeFormCertificate\Core\CertificateTemplateLink;
 use FreeFormCertificate\Core\TemplateFields;
 use FreeFormCertificate\Core\AdminUI;
+use FreeFormCertificate\Core\RequestInput;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -236,7 +237,7 @@ final class CertTemplateFieldsMetabox {
 	 * @param \WP_Post $post    Template post.
 	 */
 	public function save( int $post_id, \WP_Post $post ): void {
-		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || CertTemplateCpt::POST_TYPE !== $post->post_type ) {
+		if ( RequestInput::is_autosave() || CertTemplateCpt::POST_TYPE !== $post->post_type ) {
 			return;
 		}
 		if ( ! wp_verify_nonce( \FreeFormCertificate\Core\RequestInput::get_post_string( 'ffc_cert_template_fields_nonce' ), self::NONCE ) ) {
