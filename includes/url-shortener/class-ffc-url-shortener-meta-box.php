@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\UrlShortener;
 
 use FreeFormCertificate\Core\AjaxTrait;
+use FreeFormCertificate\Core\RequestInput;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -318,7 +319,7 @@ class UrlShortenerMetaBox {
 	 */
 	public function on_save_post( int $post_id, \WP_Post $post ): void {
 		// Skip auto-save, revisions, and non-publish.
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		if ( RequestInput::is_autosave() ) {
 			return;
 		}
 		if ( wp_is_post_revision( $post_id ) ) {

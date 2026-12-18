@@ -389,7 +389,7 @@ class SelfSchedulingCPT {
 	 */
 	public function sync_calendar_data( int $post_id, object $post, bool $update ): void {
 		// Skip autosaves and revisions.
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		if ( RequestInput::is_autosave() ) {
 			return;
 		}
 

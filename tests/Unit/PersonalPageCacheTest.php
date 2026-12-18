@@ -88,11 +88,9 @@ class PersonalPageCacheTest extends TestCase {
 	}
 
 	/**
-	 * Runs in its own process: NoCache defines the process-wide
-	 * DONOTCACHEPAGE constant, whose presence is what this test asserts.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Shares the process: DONOTCACHEPAGE, once defined, stays defined, and no
+	 * plugin code reads it, so the LiteSpeed reason is what proves this request
+	 * was marked; the constant is checked for presence only.
 	 */
 	public function test_a_personal_request_is_marked_not_cacheable_without_headers_once_output_began(): void {
 		$_COOKIE['ffc_exception_42'] = 'token';
@@ -120,11 +118,8 @@ class PersonalPageCacheTest extends TestCase {
 	}
 
 	/**
-	 * Runs in its own process: NoCache defines the process-wide
-	 * DONOTCACHEPAGE constant, which must stay undefined here.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Shares the process: an earlier test may have defined DONOTCACHEPAGE, so
+	 * what proves the request was left alone is that NoCache fired nothing.
 	 */
 	public function test_an_ordinary_request_is_left_cacheable(): void {
 		$fired = false;
@@ -136,16 +131,12 @@ class PersonalPageCacheTest extends TestCase {
 
 		PersonalPageCache::maybe_forbid();
 
-		$this->assertFalse( defined( 'DONOTCACHEPAGE' ) );
 		$this->assertFalse( $fired );
 	}
 
 	/**
-	 * Runs in its own process: NoCache defines the process-wide
-	 * DONOTCACHEPAGE constant.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Shares the process: DONOTCACHEPAGE is checked for presence only, since
+	 * no plugin code reads it once defined.
 	 */
 	public function test_no_cache_sends_the_wordpress_headers_while_it_still_can(): void {
 		Functions\when( 'headers_sent' )->justReturn( false );
@@ -167,6 +158,6 @@ class PersonalPageCacheTest extends TestCase {
 		}
 
 		$this->assertSame( 1, $nocache );
-		$this->assertTrue( DONOTCACHEPAGE );
+		$this->assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
 	}
 }

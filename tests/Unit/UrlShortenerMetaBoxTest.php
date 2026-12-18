@@ -6,6 +6,7 @@ namespace FreeFormCertificate\Tests\Unit;
 use FreeFormCertificate\Core\Capabilities;
 
 use Brain\Monkey;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
@@ -610,15 +611,11 @@ class UrlShortenerMetaBoxTest extends TestCase {
 	// ==================================================================
 
 	/**
-	 * Its own process: it defines DOING_AUTOSAVE, a constant no later test may inherit.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Answers through the ffc_is_autosave filter rather than defining
+	 * DOING_AUTOSAVE, which would hold for every later test in the process.
 	 */
 	public function test_on_save_post_skips_autosave(): void {
-		if ( ! defined( 'DOING_AUTOSAVE' ) ) {
-			define( 'DOING_AUTOSAVE', true );
-		}
+		Filters\expectApplied( 'ffc_is_autosave' )->once()->andReturn( true );
 
 		$post = $this->make_post( 1, 'publish', 'post' );
 

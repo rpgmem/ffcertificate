@@ -114,7 +114,7 @@ class FormEditorSaveHandler {
 	 * @param int $post_id The post ID.
 	 */
 	public function save_form_data( int $post_id ): void {
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		if ( RequestInput::is_autosave() ) {
 			return;
 		}
 		if ( $post_id < 1 ) {
