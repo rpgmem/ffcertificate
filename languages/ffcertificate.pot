@@ -12580,6 +12580,10 @@ msgstr ""
 msgid "Override detection of the sibling total-mail-queue plugin."
 msgstr ""
 
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "Whether this request is an autosave, which every save handler skips — args ( doing_autosave ), read from DOING_AUTOSAVE."
+msgstr ""
+
 #: includes/frontend/class-ffc-frontend.php:570
 msgid "Override matches the baseline — nothing to do."
 msgstr ""

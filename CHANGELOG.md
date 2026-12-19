@@ -7,7 +7,17 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [7.6.0] (2026-12-15)
+## [7.6.1] (2026-12-19)
+
+### Security
+
+- **The audience calendar escapes an environment's colour where it writes it into markup** (#3283). The colour already had to be a hex value, so nothing changes on screen; the escape closes CodeQL's three `js/xss-through-dom` alerts on the month grid and the event list.
+
+### Changed
+
+- **Seven unit tests share the suite's process again** (#3285). The no-cache tests prove a request was marked through the LiteSpeed reason, and the six save handlers ask `RequestInput::is_autosave()`, which a new `ffc_is_autosave` filter answers, so no test defines `DONOTCACHEPAGE` or `DOING_AUTOSAVE` for the processes after it.
+
+## [7.6.0] (2026-12-15) — `d63f050b`
 
 ### Added
 

@@ -5,6 +5,7 @@ namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
 use FreeFormCertificate\Tests\Support\CallLog;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
@@ -647,13 +648,11 @@ class SelfSchedulingSaveHandlerTest extends TestCase {
 	// ==================================================================
 
 	/**
-	 * Its own process: it defines DOING_AUTOSAVE, a constant no later test may inherit.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Answers through the ffc_is_autosave filter rather than defining
+	 * DOING_AUTOSAVE, which would hold for every later test in the process.
 	 */
 	public function test_save_calendar_data_skips_on_autosave(): void {
-		define( 'DOING_AUTOSAVE', true );
+		Filters\expectApplied( 'ffc_is_autosave' )->once()->andReturn( true );
 		$nonce_checked = false;
 		Functions\when( 'wp_verify_nonce' )->alias( function () use ( &$nonce_checked ) {
 			$nonce_checked = true;

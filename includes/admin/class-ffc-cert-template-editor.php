@@ -464,7 +464,7 @@ class CertTemplateEditor {
 	 * @return void
 	 */
 	public function save_edit_metabox( int $post_id, \WP_Post $post ): void {
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		if ( RequestInput::is_autosave() ) {
 			return;
 		}
 		if ( CertTemplateCpt::POST_TYPE !== $post->post_type ) {

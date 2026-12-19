@@ -55,7 +55,7 @@ class SelfSchedulingSaveHandler {
 	 */
 	public function save_calendar_data( int $post_id, object $post, bool $update ): void {
 		// Security checks.
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		if ( RequestInput::is_autosave() ) {
 			return;
 		}
 

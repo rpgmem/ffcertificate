@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Tests\Unit;
 
 use Brain\Monkey;
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
@@ -410,15 +411,11 @@ class SelfSchedulingCPTTest extends TestCase {
 	// ==================================================================
 
 	/**
-	 * Its own process: it defines DOING_AUTOSAVE, a constant no later test may inherit.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * Answers through the ffc_is_autosave filter rather than defining
+	 * DOING_AUTOSAVE, which would hold for every later test in the process.
 	 */
 	public function test_sync_calendar_data_skips_autosave(): void {
-		if ( ! defined( 'DOING_AUTOSAVE' ) ) {
-			define( 'DOING_AUTOSAVE', true );
-		}
+		Filters\expectApplied( 'ffc_is_autosave' )->once()->andReturn( true );
 
 		$cpt = new SelfSchedulingCPT();
 		$post = (object) array( 'post_status' => 'publish', 'post_title' => 'Test' );

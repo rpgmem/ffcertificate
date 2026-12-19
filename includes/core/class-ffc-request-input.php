@@ -407,4 +407,20 @@ class RequestInput {
 	public static function get_user_ip(): string {
 		return ClientIpResolver::resolve();
 	}
+
+	/**
+	 * Whether this request is a WordPress autosave.
+	 *
+	 * Every save handler returns early on an autosave, and they all ask here
+	 * rather than reading DOING_AUTOSAVE themselves, so the answer has one
+	 * home. The `ffc_is_autosave` filter receives what the constant says; a
+	 * test answers through it instead of defining a constant that would hold
+	 * for the rest of the process.
+	 *
+	 * @since 7.6.1
+	 * @return bool True during an autosave.
+	 */
+	public static function is_autosave(): bool {
+		return (bool) apply_filters( 'ffc_is_autosave', defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE );
+	}
 }
