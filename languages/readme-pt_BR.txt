@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.6.0 =
-Outros plugins podem ler as agendas públicas de público-alvo (a agenda do WaitCast 1.7.0 precisa disso), e a falta no WaitCast é registrada no agendamento. Duas leituras simultâneas no terminal emitem um só certificado.
+= 7.6.1 =
+A agenda de público-alvo escapa a cor do ambiente onde a escreve no HTML, fechando três alertas do CodeQL; nada muda na tela. Os salvamentos leem o salvamento automático pelo novo filtro ffc_is_autosave.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 

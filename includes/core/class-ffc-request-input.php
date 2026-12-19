@@ -417,7 +417,7 @@ class RequestInput {
 	 * test answers through it instead of defining a constant that would hold
 	 * for the rest of the process.
 	 *
-	 * @since 7.7.0
+	 * @since 7.6.1
 	 * @return bool True during an autosave.
 	 */
 	public static function is_autosave(): bool {
