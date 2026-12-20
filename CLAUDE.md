@@ -30,7 +30,7 @@ Project conventions for Claude (Anthropic CLI / agent sessions) working on this 
 
 1. **[Contributing workflow](#1-contributing-workflow)** — git / PR / release: pull-request workflow, branch naming, develop-branch workflow (the release, hotfix, sync and deploy recipe is in `.claude/rules/release-and-deploy.md`), versioning, CHANGELOG conventions, what not to do.
 2. **[Quality gates and testing](#2-quality-gates-and-testing)** — the CI gate list + coverage floors, the guards (what each enforces; how each works is in `.claude/rules/guards.md`), the running and idiom rules of test infrastructure, build & assets; config-level exclusions and the test-writing rules are in `.claude/rules/lint-config.md` and `.claude/rules/tests.md`.
-3. **[Architecture and patterns](#3-architecture-and-patterns)** — repository pattern, module bootstrap (loaders), shared-service directories, email pipeline, CSV export (in `.claude/rules/csv-export.md`), batched migrations, captcha (in `.claude/rules/captcha.md`), the Site PWA contract (in `.claude/rules/pwa-contract.md`).
+3. **[Architecture and patterns](#3-architecture-and-patterns)** — repository pattern, module bootstrap (loaders), shared-service directories, email pipeline, CSV export (in `.claude/rules/csv-export.md`), batched migrations, captcha (in `.claude/rules/captcha.md`), the Site PWA contract (in `.claude/rules/pwa-contract.md`), the WaitCast contract (in `.claude/rules/waitcast-contract.md`).
 4. **[Stylesheets and theme](#4-stylesheets-and-theme)** — the icon registry, controls, buttons, admin layout, inline CSS (detailed in `.claude/rules/components.md`); how many sheets and why, naming, page scope and the palette are in `.claude/rules/stylesheets.md`.
 5. **[Domain conventions](#5-domain-conventions)** — date/time storage, settings reads and writes, admin number inputs, concurrency and single-use keys, capability naming, security & PII.
 6. **[Legacy and tech debt](#6-legacy-and-tech-debt)** — compat shims + evidence-gating, deprecation cycles and the `@removal` marker.
@@ -378,6 +378,10 @@ Every public form is guarded by a honeypot plus a challenge from the configured 
 ### The Site PWA contract — `.claude/rules/pwa-contract.md`
 
 This plugin is the first consumer of Site PWA (`rpgmem/site-pwa`), and the two meet in PHP: this plugin hooks into the app's `site_pwa_*` action and filters to register its screens and to offer its look (`Shortcodes\AppLook`, #2873). Both sides are defensive, so **a rename here breaks the app in silence**. The contract, the `$api` versioning rule and what a change on this side requires are in `.claude/rules/pwa-contract.md`, which loads when a session works in the files on this side; **read it before renaming anything it names from anywhere else**. `SitePwaContractTest` pins this side and cannot see the other repository; `.github/scripts/site-pwa-integration-check.php` runs both plugins together, in both repositories' CI and after both testes deploys.
+
+### The WaitCast contract — `.claude/rules/waitcast-contract.md`
+
+WaitCast (`rpgmem/waitcast`) meets this plugin through hooks in both directions: it reads Personal Calendars bookings through the `ffc` booking source, receives Date Messages announcements on its panels, resolves accounts through `ffc_resolve_identity_user`, writes its audit entries into the activity log, reads the public audience schedules, the holidays and Dark Mode, and copies `Core\Icons`. Both sides are defensive, so **a rename on either side breaks the other in silence**. The inventory of every contract point and what a change requires are in `.claude/rules/waitcast-contract.md`, which loads with the files on this side; **read it before renaming anything it names from anywhere else**. `WaitCastContractTest` pins this side; `.github/scripts/waitcast-integration-check.php` runs both plugins together in both repositories' CI (#3290).
 
 ---
 
