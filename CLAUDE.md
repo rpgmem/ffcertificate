@@ -373,7 +373,7 @@ Every strategy must be safe by one of three means, and they are not interchangea
 
 ### Captcha architecture — `.claude/rules/captcha.md`
 
-Every public form is guarded by a honeypot plus a challenge from the configured strategy (math, ALTCHA or both, #1053). **Never verify or render a challenge directly**: go through `Core\Captcha\CaptchaProviderInterface`, whose `verify()` spends the challenge and `peek()` only checks it, and bind every challenge to a `CaptchaContext` taken from what the request acts on, never from the proof. The contract, the composite-mode caveat, the ALTCHA facts that cost time to rediscover and the bounded settings are in `.claude/rules/captcha.md`, which loads with `includes/core/captcha/` and the captcha scripts; **read it before touching a form's security fields from anywhere else**.
+Every public form is guarded by a honeypot plus a challenge the site's scheme selects: ALTCHA over HTTPS, the deprecated math question without it (#1053, #3300). **Never verify or render a challenge directly**: go through `Core\Captcha\CaptchaProviderInterface`, whose `verify()` spends the challenge and `peek()` only checks it, and bind every challenge to a `CaptchaContext` taken from what the request acts on, never from the proof. The contract, the composite-mode caveat, the ALTCHA facts that cost time to rediscover and the bounded settings are in `.claude/rules/captcha.md`, which loads with `includes/core/captcha/` and the captcha scripts; **read it before touching a form's security fields from anywhere else**.
 
 ### The Site PWA contract — `.claude/rules/pwa-contract.md`
 

@@ -51,6 +51,7 @@ class FormProcessorNonceRecoveryTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 
 		// No stored option anywhere: CaptchaProvider::resolve() falls back to
 		// math, and RateLimiter's IP gate runs on its defaults (ON).

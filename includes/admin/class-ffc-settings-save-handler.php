@@ -13,10 +13,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Admin;
 
-use FreeFormCertificate\Core\Captcha\AltchaCaptcha;
-use FreeFormCertificate\Core\Captcha\CaptchaProvider;
 use FreeFormCertificate\Core\Captcha\CaptchaSettings;
-use FreeFormCertificate\Core\Captcha\MathCaptcha;
 use FreeFormCertificate\Submissions\SubmissionHandler;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -691,7 +688,8 @@ class SettingsSaveHandler {
 	}
 
 	/**
-	 * Save the captcha strategy and its widget options (#1053).
+	 * Save the ALTCHA widget options (#1053). The strategy itself is not a
+	 * setting since #3300: `CaptchaProvider::resolve()` decides it from HTTPS.
 	 *
 	 * Gated on the tab marker, like every other section here, so saving any
 	 * other tab preserves these keys rather than rebuilding them from a POST
@@ -710,39 +708,9 @@ class SettingsSaveHandler {
 			return $clean;
 		}
 
-		$requested = CaptchaSettings::one_of(
-			$new['captcha_provider'] ?? '',
-			CaptchaProvider::available(),
-			MathCaptcha::ID
-		);
-
-		/*
-		 * The ALTCHA widget refuses to run outside a secure context — it
-		 * throws "Secure context (HTTPS) required" rather than degrading — so
-		 * a mode with no arithmetic fallback would leave every visitor on a
-		 * plain-HTTP site with a form they cannot submit. Refuse the save and
-		 * keep whatever was configured before, rather than accepting a value
-		 * that produces a broken public page.
-		 *
-		 * The composite mode is allowed: its `<noscript>` half still works,
-		 * which is exactly what it is for.
-		 */
-		if ( AltchaCaptcha::ID === $requested && ! is_ssl() ) {
-			add_settings_error(
-				'ffc_settings',
-				'ffc_captcha_requires_https',
-				__( 'The ALTCHA-only mode was not saved: the widget refuses to run on a page that is not served over HTTPS, which would leave every visitor unable to submit. Serve the site over HTTPS, or choose the mode that keeps the math challenge as a fallback.', 'ffcertificate' ),
-				'error'
-			);
-
-			$requested = CaptchaSettings::one_of(
-				$clean['captcha_provider'] ?? '',
-				CaptchaProvider::available(),
-				MathCaptcha::ID
-			);
-		}
-
-		$clean['captcha_provider'] = $requested;
+		// The mode stopped being a setting in #3300; the tab's save drops
+		// the stored one, which nothing reads any more.
+		unset( $clean['captcha_provider'] );
 
 		if ( isset( $new['captcha_altcha_complexity'] ) ) {
 			$clean['captcha_altcha_complexity'] = CaptchaSettings::clamp_complexity( $new['captcha_altcha_complexity'] );

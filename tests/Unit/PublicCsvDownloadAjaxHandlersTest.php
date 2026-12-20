@@ -89,6 +89,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 		// The page lookup keeps its answers in a transient (#2341): no
 		// answer kept, and the search below decides.
 		Functions\when( 'get_transient' )->justReturn( false );
@@ -138,7 +139,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 		Functions\when( 'apply_filters' )->returnArg( 2 );
 		Functions\when( 'do_action' )->justReturn( null );
 		Functions\when( 'is_ssl' )->justReturn( false );
-		Functions\when( 'home_url' )->alias( static fn( $p = '' ) => 'https://example.com' . $p );
+		Functions\when( 'home_url' )->alias( static fn( $p = '' ) => 'http://example.com' . $p );  // The math challenge runs only without HTTPS (#3300).
 		Functions\when( 'get_the_title' )->justReturn( 'Form X' );
 		Functions\when( 'get_post_type' )->alias( fn( $id ) => isset( $this->meta[ (int) $id ] ) ? 'ffc_form' : false );
 		// The participant form is embedded in one page.
@@ -150,7 +151,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 		Functions\when( 'get_option' )->alias(
 			function ( $key, $default = false ) {
 				if ( 'ffc_settings' === $key ) {
-					return array( 'captcha_provider' => 'math' ) + ( $this->log_on ? ActivityLogBuffer::ENABLED_SETTINGS : array() );
+					return $this->log_on ? ActivityLogBuffer::ENABLED_SETTINGS : array();
 				}
 				if ( 'ffc_rate_limit_settings' === $key ) {
 					// Off so an allowed request writes nothing.
@@ -597,10 +598,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 		list( $_POST ) = $this->answered_post();
 		Functions\when( 'get_option' )->alias(
 			static fn( $key, $default = false ) => 'ffc_settings' === $key
-				? array(
-					'captcha_provider'    => 'math',
-					'enable_activity_log' => 1,
-				)
+				? array( 'enable_activity_log' => 1 )
 				: $default
 		);
 		ActivityLogBuffer::stub_functions();

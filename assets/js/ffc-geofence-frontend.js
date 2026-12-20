@@ -114,9 +114,8 @@
                 browserCheck: global.browserCheck !== false,
                 altchaOnly: global.altchaOnly === true,
                 // Browsers give the location only to a secure page, and the
-                // ALTCHA widget refuses to run outside one. The composite
-                // captcha mode is not stopped: its math half works on any
-                // page. The queue's `secure` step decides; the message is
+                // ALTCHA widget refuses to run outside one; the math
+                // challenge works on any page. The queue's `secure` step decides; the message is
                 // the geofence's.
                 needsSecure: function(ctx) {
                     return self.needsGps(ctx.config) || (!ctx.content && ctx.altchaOnly === true);

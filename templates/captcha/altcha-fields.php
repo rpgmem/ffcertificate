@@ -32,7 +32,6 @@
  * @var array<string, string> $ffc_altcha_attributes    The two configurable attributes.
  * @var string               $ffc_altcha_configuration Widget configuration, JSON.
  * @var string               $ffc_altcha_language      Language key registered in the i18n store.
- * @var bool                 $ffc_altcha_noscript_notice Whether to say the form needs JavaScript.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,11 +47,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 		type="<?php echo esc_attr( $ffc_altcha_attributes['type'] ); ?>"
 		auto="<?php echo esc_attr( $ffc_altcha_attributes['auto'] ); ?>"
 	></altcha-widget>
-	<?php if ( $ffc_altcha_noscript_notice ) : ?>
-		<noscript>
-			<p class="ffc-altcha-noscript">
-				<?php esc_html_e( 'This form requires JavaScript to verify that you are not a robot.', 'ffcertificate' ); ?>
-			</p>
-		</noscript>
-	<?php endif; ?>
+	<noscript>
+		<p class="ffc-altcha-noscript">
+			<?php esc_html_e( 'This form requires JavaScript to verify that you are not a robot.', 'ffcertificate' ); ?>
+		</p>
+	</noscript>
+	<p class="ffc-altcha-unsupported" role="alert" hidden>
+		<?php esc_html_e( 'Your browser does not support the security check. Update it or use another device.', 'ffcertificate' ); ?>
+	</p>
 </div>

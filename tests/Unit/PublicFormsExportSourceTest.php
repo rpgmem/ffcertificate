@@ -121,6 +121,7 @@ class PublicFormsExportSourceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 
 		$this->post_backup = $_POST ?? array();
 		$this->get_backup  = $_GET ?? array();

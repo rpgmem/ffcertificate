@@ -1142,8 +1142,13 @@ class FrontendShortcodesTest extends TestCase {
 	public function test_the_form_markup_matches_the_preflight_baseline(): void {
 		$variants = array(
 			'plain, math captcha'     => fn() => $this->render_baseline_form( array(), array() ),
-			'ALTCHA only'             => fn() => $this->render_baseline_form( array(), array( 'captcha_provider' => 'altcha' ) ),
-			'ALTCHA with math'        => fn() => $this->render_baseline_form( array(), array( 'captcha_provider' => 'both' ) ),
+			'ALTCHA only'             => function () {
+				// ALTCHA is chosen by the site's scheme since #3300.
+				\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
+				$html = $this->render_baseline_form( array(), array() );
+				\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+				return $html;
+			},
 			'date window'             => fn() => $this->render_baseline_form( array( 'datetime_enabled' => '1', 'date_start' => '2027-03-01', 'date_end' => '2027-03-31' ), array() ),
 			'GPS'                     => fn() => $this->render_baseline_form( array( 'geo_enabled' => '1', 'geo_gps_enabled' => '1', 'geo_areas' => "-23.55, -46.63, 200" ), array() ),
 			'IP only'                 => fn() => $this->render_baseline_form( array( 'geo_enabled' => '1', 'geo_ip_enabled' => '1', 'geo_areas' => "-23.55, -46.63, 200" ), array() ),
@@ -1197,6 +1202,9 @@ class FrontendShortcodesTest extends TestCase {
 	 */
 	private static function allowed_differences( array $baseline ): array {
 		$noscript = '<div class="ffc-notice ffc-notice-warning" role="status" data-ffc-notice="noscript"><span class="ffc-notice-icon ffc-icon-warning" aria-hidden="true"></span><div class="ffc-notice-body"><strong class="ffc-notice-title">JavaScript is off</strong><p class="ffc-notice-text">This form needs JavaScript, which is turned off in this browser. Turn it on, or open this page in another browser, to get your document.</p></div></div>';
+
+		// #3300 removed the composite mode, so its variant left the list.
+		unset( $baseline['ALTCHA with math'] );
 
 		foreach ( $baseline as $name => $record ) {
 			$record['form'] = str_replace( '" autocomplete="off"', '" method="post" autocomplete="off"', (string) $record['form'] );

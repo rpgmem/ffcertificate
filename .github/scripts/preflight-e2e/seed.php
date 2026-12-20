@@ -4,13 +4,12 @@
  *
  * Usage:
  *   php .github/scripts/preflight-e2e/seed.php /path/to/wp-load.php <manifest.json>
- *   php .github/scripts/preflight-e2e/seed.php /path/to/wp-load.php --captcha=<math|altcha|both>
  *   php .github/scripts/preflight-e2e/seed.php /path/to/wp-load.php --browser-check=<0|1>
  *
  * The first form creates the forms and pages run.mjs drives and writes their
- * URLs to the manifest. The second only switches the captcha provider, which
- * is a site-wide setting, so run.mjs can record the ALTCHA path on the same
- * install. Run it against an EMPTY install with the plugin active: it writes
+ * URLs to the manifest. The second only switches the browser check. The
+ * captcha is not a setting since #3300: it follows the scheme the install is
+ * served over. Run it against an EMPTY install with the plugin active: it writes
  * forms, pages and settings. Every value below is fictitious.
  *
  * @package FreeFormCertificate
@@ -19,7 +18,7 @@
 // phpcs:ignoreFile -- Developer tooling run from the CLI against a throwaway install, never shipped.
 
 if ( PHP_SAPI !== 'cli' || empty( $argv[1] ) || empty( $argv[2] ) ) {
-	fwrite( STDERR, "Usage: php seed.php /path/to/wp-load.php <manifest.json|--captcha=mode|--browser-check=0|1>\n" );
+	fwrite( STDERR, "Usage: php seed.php /path/to/wp-load.php <manifest.json|--browser-check=0|1>\n" );
 	exit( 1 );
 }
 
@@ -34,14 +33,6 @@ if ( 0 === strpos( $argv[2], '--browser-check=' ) ) {
 	$settings['browser_check'] = '1' === substr( $argv[2], strlen( '--browser-check=' ) );
 	update_option( 'ffc_settings', $settings );
 	echo 'browser_check=' . ( $settings['browser_check'] ? '1' : '0' ) . "\n";
-	exit( 0 );
-}
-
-if ( 0 === strpos( $argv[2], '--captcha=' ) ) {
-	$settings                     = (array) get_option( 'ffc_settings', array() );
-	$settings['captcha_provider'] = substr( $argv[2], strlen( '--captcha=' ) );
-	update_option( 'ffc_settings', $settings );
-	echo 'captcha_provider=' . $settings['captcha_provider'] . "\n";
 	exit( 0 );
 }
 
@@ -150,10 +141,6 @@ $manifest['pages']['content'] = ffc_e2e_page(
 	'E2E gated content',
 	'[ffc_geofence areas="' . FFC_E2E_LAT . ', ' . FFC_E2E_LNG . ', 500" gps="yes" ip="no"]<p class="e2e-secret">Gated paragraph</p>[/ffc_geofence]'
 );
-
-$settings                     = (array) get_option( 'ffc_settings', array() );
-$settings['captcha_provider'] = 'math';
-update_option( 'ffc_settings', $settings );
 
 // One browser issues, reprints and issues again within a minute, from one
 // address: the per-IP and per-e-mail limits would stop the second request

@@ -32,6 +32,7 @@ class DynamicFragmentsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 
 		Functions\when( '__' )->returnArg();
 		// The honeypot stamp the response carries is signed (#2339).

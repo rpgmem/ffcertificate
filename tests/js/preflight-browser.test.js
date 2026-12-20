@@ -247,12 +247,12 @@ describe('secure step for the ALTCHA-only captcha (#2030)', () => {
 		}
 	});
 
-	it('lets the form through on HTTPS, in the composite mode, and on gated content', () => {
+	it('lets the form through on HTTPS, under the math challenge, and on gated content', () => {
 		const restore = installLocation('http:', 'example.org');
 		try {
-			const $composite = mountForm(9);
-			window.FFC.Preflight.run(['secure', 'geo'], formContext($composite, { altchaOnly: false }));
-			expect($composite.hasClass('ffc-validated')).toBe(true);
+			const $math = mountForm(9);
+			window.FFC.Preflight.run(['secure', 'geo'], formContext($math, { altchaOnly: false }));
+			expect($math.hasClass('ffc-validated')).toBe(true);
 		} finally {
 			restore();
 		}

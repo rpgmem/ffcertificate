@@ -1038,10 +1038,6 @@ msgstr ""
 msgid "A valid form_id is required"
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:49
-msgid "A visitor without JavaScript cannot submit the form at all. The widget also refuses to run outside a secure connection, so this mode cannot be saved on a site that is not served over HTTPS."
-msgstr ""
-
 #. 1: number of selected rows, 2: date, 3: time
 #: includes/recruitment/class-ffc-recruitment-admin-assets-manager.php:234
 msgid "About to issue {count} call(s) for {date} at {time}."
@@ -1833,10 +1829,6 @@ msgstr ""
 msgid "Altcha (official website)"
 msgstr ""
 
-#: includes/settings/views/ffc-tab-captcha.php:48 includes/settings/views/documentation/config-captcha.php:46
-msgid "ALTCHA only"
-msgstr ""
-
 #: includes/settings/views/ffc-tab-captcha.php:121
 msgid "ALTCHA widget"
 msgstr ""
@@ -1851,10 +1843,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/operations-troubleshooting.php:106
 msgid "An admin cannot see a plugin menu"
-msgstr ""
-
-#: includes/settings/views/ffc-tab-captcha.php:37
-msgid "An arithmetic question the visitor answers. Works everywhere — no JavaScript, no HTTPS required."
 msgstr ""
 
 #: includes/settings/views/documentation/config-advanced.php:21
@@ -3520,10 +3508,6 @@ msgstr ""
 
 #: includes/settings/views/ffc-tab-rate-limit.php:57
 msgid "Captcha Challenges"
-msgstr ""
-
-#: includes/settings/views/ffc-tab-captcha.php:86
-msgid "Captcha mode"
 msgstr ""
 
 #: includes/settings/tabs/class-ffc-tab-captcha.php:82
@@ -8506,10 +8490,6 @@ msgstr ""
 msgid "Functional Registry (RF)"
 msgstr ""
 
-#: includes/settings/views/ffc-tab-rate-limit.php:59
-msgid "How many ALTCHA challenges one address may request, and over how long. Only applies to the captcha modes that show the widget; the math mode never asks the server for one. Past the cap the widget cannot load a challenge and the form is unusable for everyone on that address — which behind institutional NAT is everyone in the building."
-msgstr ""
-
 #. %s: link to the Rate Limit settings tab
 #: includes/settings/views/ffc-tab-captcha.php:172
 #, php-format
@@ -9608,10 +9588,6 @@ msgstr ""
 msgid "How much computation the visitor's browser spends proving it is not a script. The browser searches for a secret number up to this value, so it does about half this many hash operations. Allowed range: %1$s to %2$s."
 msgstr ""
 
-#: includes/settings/views/ffc-tab-captcha.php:123
-msgid "How the proof-of-work challenge behaves and how hard it is. Applies to the two modes that show the widget."
-msgstr ""
-
 #: includes/settings/tabs/class-ffc-tab-ip-diagnostics.php:390
 msgid "How this very request would be resolved. IPs are masked unless you are a full administrator."
 msgstr ""
@@ -10317,10 +10293,6 @@ msgstr ""
 
 #: includes/settings/views/ffc-tab-general.php:18
 msgid "January 4, 2026 (Month Day, Year)"
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:48
-msgid "JavaScript and HTTPS"
 msgstr ""
 
 #: includes/settings/views/documentation/feature-record.php:126
@@ -12072,10 +12044,6 @@ msgstr ""
 msgid "Notes:"
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:36 includes/settings/views/documentation/config-captcha.php:42
-msgid "Nothing"
-msgstr ""
-
 #: includes/settings/views/documentation/config-captcha.php:66
 msgid "Nothing leaves this server. The widget file is served from this site rather than a content delivery network, the challenge is issued by this WordPress installation, the computation happens in the visitor's browser, and the answer is checked here. Two privacy-relevant widget features are switched off and deliberately not offered as settings: the behavioural signature (pointer and keyboard timings) and the widget's own cookie. The proof of work already carries the anti-automation load, and turning either back on would change what the site has to disclose."
 msgstr ""
@@ -13765,10 +13733,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/operations-troubleshooting.php:94
 msgid "Re-save Settings → Permalinks once to flush WordPress rewrite rules"
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:43
-msgid "Reach, not strength: the server accepts either proof, so an attacker picks the cheaper one and the effective security equals the math challenge alone."
 msgstr ""
 
 #: includes/settings/views/documentation/config-rate-limit.php:36
@@ -15648,10 +15612,6 @@ msgstr ""
 msgid "Settings → Advanced → Encryption Key Health"
 msgstr ""
 
-#: includes/admin/class-ffc-captcha-mode-notice.php:101
-msgid "Settings → Captcha"
-msgstr ""
-
 #: includes/settings/views/documentation/config-captcha.php:20
 msgid "Settings → Captcha chooses the challenge that guards every public form at once: certificate submissions, certificate verification, appointment booking and the public CSV download. The invisible honeypot field is always on and is not part of this choice."
 msgstr ""
@@ -16036,10 +15996,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/config-captcha.php:47
 msgid "Solves a proof of work in the browser."
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:41
-msgid "Solves a proof of work, or answers the arithmetic question when JavaScript is off."
 msgstr ""
 
 #. 1: opening <code> tag, 2: closing </code> tag, 3: link to the Migrations settings tab.
@@ -16814,10 +16770,6 @@ msgstr ""
 msgid "The adjutancy record will be permanently removed."
 msgstr ""
 
-#: includes/admin/class-ffc-settings-save-handler.php:450
-msgid "The ALTCHA-only mode was not saved: the widget refuses to run on a page that is not served over HTTPS, which would leave every visitor unable to submit. Serve the site over HTTPS, or choose the mode that keeps the math challenge as a fallback."
-msgstr ""
-
 #: includes/settings/views/documentation/feature-self-scheduling.php:72
 msgid "The appointment receipt (comprovante) PDF draws from the shared certificate template pool — the same editable, duplicable templates managed in the Document Templates hub — rather than a single hardcoded layout. Two receipt defaults ship (Regular and Custom); the Scheduling → Settings → Receipt tab selects, per scheduling mode, which pool template each calendar type uses (falling back to the shipped default when unset)."
 msgstr ""
@@ -16862,10 +16814,6 @@ msgstr ""
 
 #: templates/admin/recruitment/candidate-edit/sensitive-section.php:65
 msgid "The candidate's user_id column is cleared."
-msgstr ""
-
-#: includes/settings/views/documentation/config-cache.php:23
-msgid "the captcha/nonce are refreshed by AJAX so a cached page stays valid. The ALTCHA widget fetches its own challenge, so in its modes there is nothing to refresh."
 msgstr ""
 
 #: includes/frontend/class-ffc-frontend.php:356
@@ -17329,10 +17277,6 @@ msgstr ""
 msgid "The test email could not be sent. Check your SMTP settings and try again."
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:22
-msgid "The three modes"
-msgstr ""
-
 #: includes/settings/views/documentation/reference-emails.php:35
 msgid "the transport (how mail leaves the server) plus the global \"Disable all emails\" switch."
 msgstr ""
@@ -17391,10 +17335,6 @@ msgstr ""
 
 #: includes/recruitment/class-ffc-recruitment-error-messages.php:178
 msgid "There are no preliminary rows to promote."
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:63
-msgid "These options only appear when a mode that shows the widget is selected. The widget follows the site's colours and its light/dark mode on its own."
 msgstr ""
 
 #: includes/settings/views/ffc-tab-user-access.php:189
@@ -17634,10 +17574,6 @@ msgstr ""
 msgid "This is how your plugin emails will look with the current model."
 msgstr ""
 
-#: includes/settings/views/ffc-tab-captcha.php:44
-msgid "This is reach, not strength. The server accepts either proof, so an attacker simply picks the cheaper one — the effective security equals the math challenge alone. Choose it when some of your visitors cannot run the widget."
-msgstr ""
-
 #: includes/settings/views/documentation/reference-security.php:58
 msgid "This is the form/submission device limit; the broader request throttling lives in Settings → Rate Limit."
 msgstr ""
@@ -17708,16 +17644,6 @@ msgstr ""
 
 #: includes/settings/tabs/class-ffc-tab-ip-diagnostics.php:588
 msgid "This single choice governs every IP read in the plugin — logging, geolocation, and the security controls (rate limiting, geofence, and the public listing throttle) alike. Secure is recommended: it yields the real client behind Cloudflare / a configured proxy and cannot be spoofed. Legacy stays effective by default (no behaviour change) and is safe, but trusts forwarded headers, so it can be spoofed."
-msgstr ""
-
-#: includes/settings/views/ffc-tab-captcha.php:67
-msgid "This site is not being served over HTTPS. The ALTCHA widget refuses to run outside a secure connection, so the ALTCHA-only mode cannot be selected here — the fallback mode remains available."
-msgstr ""
-
-#. %s: link to the captcha settings tab
-#: includes/admin/class-ffc-captcha-mode-notice.php:100
-#, php-format
-msgid "This site is served over HTTPS, so it can run the ALTCHA proof-of-work challenge — a stronger guard than the arithmetic question, and still served entirely from this site with nothing sent to a third party. Consider switching in %s. Keep the fallback mode if some of your visitors browse without JavaScript."
 msgstr ""
 
 #: includes/frontend/class-ffc-frontend.php:716
@@ -18981,10 +18907,6 @@ msgstr ""
 msgid "Visitor (IP hash)"
 msgstr ""
 
-#: includes/settings/views/ffc-tab-captcha.php:43
-msgid "Visitors with JavaScript solve a proof of work; everyone else answers the arithmetic question."
-msgstr ""
-
 #: includes/frontend/class-ffc-frontend.php:318
 msgid "Wait..."
 msgstr ""
@@ -19106,14 +19028,6 @@ msgstr ""
 msgid "Weak signals"
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:37
-msgid "Weakest against automation — the answer space is small, so a script that does arithmetic gets through."
-msgstr ""
-
-#: includes/settings/views/ffc-tab-captcha.php:38
-msgid "Weakest option against automation: the answer space is small, so a script that solves arithmetic gets through. Signed, expiring and single-use tokens stop a captured answer from being replayed, but they do not make the question harder."
-msgstr ""
-
 #: includes/settings/views/ffc-tab-rate-limit.php:322
 msgid "WebGL renderer/vendor"
 msgstr ""
@@ -19140,10 +19054,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/reference-privacy.php:44
 msgid "What happens when a user account is deleted"
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:29
-msgid "What it costs"
 msgstr ""
 
 #: includes/settings/views/documentation/operations-maintenance.php:26 includes/settings/views/documentation/reference-capabilities.php:65 includes/settings/views/documentation/config-general.php:26
@@ -23985,9 +23895,6 @@ msgstr ""
 msgid "Removes audience groups and the scheduling admin."
 msgstr ""
 
-msgid "Requires JavaScript and HTTPS. A visitor with JavaScript disabled cannot submit the form at all — acceptable when the audience is known, such as staff filling in forms on a workstation."
-msgstr ""
-
 msgid "See Audience Calendars"
 msgstr ""
 
@@ -25503,10 +25410,6 @@ msgstr ""
 msgid "\"Protected by ALTCHA\" footer"
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:40 includes/settings/views/ffc-tab-captcha.php:41
-msgid "ALTCHA + Math"
-msgstr ""
-
 #: includes/settings/views/ffc-tab-captcha.php:225
 msgid "On: the widget on the public form shows the ALTCHA logo beside the challenge. Off: the logo is hidden and only the challenge remains."
 msgstr ""
@@ -25609,10 +25512,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/config-ip-diagnostics.php:28
 msgid "The Custom proxy CIDRs field appears only in the Custom mode, the only one that reads it."
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:53
-msgid "The mode is a scale, from the one that reaches every visitor on the left to the strongest on the right. A new install starts on ALTCHA only when the site is served over HTTPS and on Math otherwise; an existing install keeps the mode it has, and one that never saved the tab stays on Math."
 msgstr ""
 
 #: includes/settings/views/ffc-tab-public-design.php:120
@@ -28280,9 +28179,6 @@ msgstr ""
 msgid "Deleted %d geolocation debug entries."
 msgstr ""
 
-msgid "Secure connection: a form that asks for the location, or any form while the captcha is ALTCHA only, needs a page the browser treats as secure (HTTPS, or localhost); on any other page the visitor is asked to contact the site administrator. The browser decides, so a development host such as a .local name or a LAN address over plain HTTP is stopped too."
-msgstr ""
-
 msgid "Every form runs the browser and cookie checks, not only the ones with a restriction. The \"already submitted\" notice is drawn only after the queue passes. Settings → Certificates → Browser check turns the browser check off, should visitors be stopped by mistake. An administrator for whom the geolocation bypass is on skips the browser and cookie checks. Each stop is written to the Activity Log as a pre-flight block, naming the form, or the CSV download page the visitor was on, and the form editor counts its own form's."
 msgstr ""
 
@@ -28502,9 +28398,6 @@ msgstr ""
 msgid "Local storage"
 msgstr ""
 
-msgid "Not supported: missing %s. A form whose captcha is ALTCHA only cannot be sent."
-msgstr ""
-
 msgid "Offline"
 msgstr ""
 
@@ -28677,9 +28570,6 @@ msgid "math question"
 msgstr ""
 
 msgid "ALTCHA"
-msgstr ""
-
-msgid "ALTCHA with a math question when JavaScript is off"
 msgstr ""
 
 msgid "Device limit: %s"
@@ -32047,10 +31937,6 @@ msgstr ""
 msgid "How many times an area's radius a reading's margin of error may reach and still count as inside (1 to 3, default 1.5)."
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:69
-msgid "In the fallback mode, a submission that arrives without a proof of work is recorded in the Activity Log with a truncated keyed fingerprint of the IP, never the address — so you can tell whether anyone still needs the fallback before switching it off."
-msgstr ""
-
 #: includes/settings/views/ffc-tab-geolocation.php:164
 #, php-format
 msgid "New location: %s"
@@ -32092,20 +31978,12 @@ msgstr ""
 msgid "The browser reads the GPS position and sends it with the submission, and the server checks it against the form's areas and then discards it: it is neither stored nor logged. When a form caches the check, the browser keeps only a note that it passed, never the position. IP geolocation results are cached temporarily, under a keyed hash of the address."
 msgstr ""
 
-#: includes/settings/views/documentation/feature-certificates.php:56
-msgid "The verification page ([ffc_verification]) has a \"Test my device\" mode, linked from its footer and reached by adding ?ffc_device_check=1 to its address. It runs these checks on the visitor's own device and shows each result in sections (network, browser, form protections, device settings, display and PDF download) that stay closed while everything passes and open by themselves when a check warns or fails: secure connection, connection, whether a request reaches the server (and how long it took), the browser by name and version, cookies, local storage, the captcha (what ALTCHA needs, and whether its widget loaded), the device ID the device limit reads (a short code, how many signals were read and whether they hold between two reads), the device clock against the server's, time zone and language, the device's location (the permission and, when the visitor asks, how precise it is), screen, the theme in use and, last, PDF download. A summary above the sections says whether the device is ready, ready with warnings, or may fail; the test is finished only once the visitor presses \"Test my location\", which reads how precise the location is. A row that fails carries an information button with how to fix it, and a check still running counts down from 20 seconds. A content or script blocker is named where it stops the server request, the device ID or the captcha; when it stops the test's own scripts, the page says so after a few seconds without them. A page served from an old cache, whose scripts belong to an earlier release, is named too, and how often one address may run the test is set on Settings → Rate Limit (default 60 runs per 10 minutes). Apart from that one test request nothing is sent, nothing is stored, and the position itself is never sent or shown. A \"Copy the results\" button puts the results, the plugin's version, the captcha mode, whether the device limit is on, the browser's identification and the time in the clipboard, for a message to whoever supports the visitor."
-msgstr ""
-
 #: includes/frontend/class-ffc-device-check.php:235
 msgid "This page runs the checks a form runs before it is used and shows each result. It sends one request to the server, to see whether a request gets through, and stores nothing; your position is never sent or shown: only how precise it is."
 msgstr ""
 
 #: includes/settings/views/ffc-tab-rate-limit.php:401
 msgid "Unlike the limits above, 0 is a value in the endpoints below: it lifts the cap on that axis entirely, leaving the other one to do the work. Set both to 0 and an endpoint is unlimited even with its toggle on."
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:54
-msgid "Whichever mode is in force, the token is signed with a key derived from this site, expires, and is accepted once and only where it was issued: a challenge solved on one form is refused on another, so a captured answer cannot be replayed. A wrong answer to the arithmetic question spends its token, so one question cannot be tried against every answer, and, while the IP limit of the Rate Limit tab is on, each failed attempt counts against the visitor's address there."
 msgstr ""
 
 #: includes/settings/views/documentation/config-rate-limit.php:40
@@ -39566,4 +39444,75 @@ msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php
 msgid "Return value"
+msgstr ""
+
+#: includes/settings/views/ffc-tab-captcha.php:62
+msgid "An arithmetic question the visitor answers. A script that solves arithmetic gets through."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php:27
+msgid "Challenge"
+msgstr ""
+
+#: includes/settings/views/ffc-tab-captcha.php:53
+msgid "Chosen by the site: it is served over HTTPS. A visitor needs JavaScript and a browser from 2022 or later; anyone else is told so on the form."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php:36
+msgid "HTTPS, JavaScript and a browser from 2022 or later. A visitor without them is told so on the form and asked to update the browser or use another device."
+msgstr ""
+
+#: includes/settings/views/ffc-tab-rate-limit.php:84
+msgid "How many ALTCHA challenges one address may request, and over how long. Only applies on a site served over HTTPS, where the widget is in use; the math question never asks the server for one. Past the cap the widget cannot load a challenge and the form is unusable for everyone on that address — which behind institutional NAT is everyone in the building."
+msgstr ""
+
+#: includes/settings/views/ffc-tab-captcha.php:80
+msgid "How the proof-of-work challenge behaves and how hard it is."
+msgstr ""
+
+#: includes/frontend/class-ffc-device-check.php:355
+#, php-format
+msgid "Not supported: missing %s. A form whose captcha is ALTCHA cannot be sent."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php:41
+msgid "Nothing. It is deprecated: a script that does arithmetic gets through, and it is removed in a coming release. A site without HTTPS shows a warning on the plugin's screens until it is served over HTTPS."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php:61
+msgid "Secure connection: a form that asks for the location, or any form while the captcha is ALTCHA, needs a page the browser treats as secure (HTTPS, or localhost); on any other page the visitor is asked to contact the site administrator. The browser decides, so a development host such as a .local name or a LAN address over plain HTTP is stopped too."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php:23
+msgid "The challenge is not a choice: the site uses ALTCHA when it is served over HTTPS and the math question when it is not. The tab shows which one is in force."
+msgstr ""
+
+#: includes/settings/views/documentation/feature-certificates.php:68
+msgid "The verification page ([ffc_verification]) has a \"Test my device\" mode, linked from its footer and reached by adding ?ffc_device_check=1 to its address. It runs these checks on the visitor's own device and shows each result in sections (network, browser, form protections, device settings, display and PDF download) that stay closed while everything passes and open by themselves when a check warns or fails: secure connection, connection, whether a request reaches the server (and how long it took), the browser by name and version, cookies, local storage, the captcha (what ALTCHA needs, and whether its widget loaded), the device ID the device limit reads (a short code, how many signals were read and whether they hold between two reads), the device clock against the server's, time zone and language, the device's location (the permission and, when the visitor asks, how precise it is), screen, the theme in use and, last, PDF download. A summary above the sections says whether the device is ready, ready with warnings, or may fail; the test is finished only once the visitor presses \"Test my location\", which reads how precise the location is. A row that fails carries an information button with how to fix it, and a check still running counts down from 20 seconds. A content or script blocker is named where it stops the server request, the device ID or the captcha; when it stops the test's own scripts, the page says so after a few seconds without them. A page served from an old cache, whose scripts belong to an earlier release, is named too, and how often one address may run the test is set on Settings → Rate Limit (default 60 runs per 10 minutes). Apart from that one test request nothing is sent, nothing is stored, and the position itself is never sent or shown. A \"Copy the results\" button puts the results, the plugin's version, the captcha in use, whether the device limit is on, the browser's identification and the time in the clipboard, for a message to whoever supports the visitor."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php:56
+msgid "These options only appear on a site served over HTTPS, where the widget is in use. It follows the site's colours and its light/dark mode on its own."
+msgstr ""
+
+#. translators: %s: the release that removes the math question.
+#: includes/core/captcha/class-ffc-math-captcha.php:60
+#, php-format
+msgid "This site is not served over HTTPS, so its public forms are guarded by the math question, which a script that does arithmetic gets through. The math question is removed in version %s; from then on the public forms need HTTPS and refuse every submission without it. Serve the site over HTTPS to switch to ALTCHA now."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php:22
+msgid "Which challenge the site uses"
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php:45
+msgid "Whichever challenge is in force, the token is signed with a key derived from this site, expires, and is accepted once and only where it was issued: a challenge solved on one form is refused on another, so a captured answer cannot be replayed. A wrong answer to the arithmetic question spends its token, so one question cannot be tried against every answer, and, while the IP limit of the Rate Limit tab is on, each failed attempt counts against the visitor's address there."
+msgstr ""
+
+#: templates/captcha/altcha-fields.php:56
+msgid "Your browser does not support the security check. Update it or use another device."
+msgstr ""
+
+#: includes/settings/views/documentation/config-cache.php:23
+msgid "the captcha/nonce are refreshed by AJAX so a cached page stays valid. The ALTCHA widget fetches its own challenge, so with it there is nothing to refresh."
 msgstr ""
