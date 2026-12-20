@@ -61,7 +61,9 @@ jobs:
           echo "::notice::Random order seed: $seed (replay: vendor/bin/phpunit --order-by=random --random-order-seed=$seed)"
       - name: Run PHPUnit in random order
         shell: bash
-        run: vendor/bin/phpunit --order-by=random --random-order-seed=${{ steps.seed.outputs.seed }} 2>&1 | tee phpunit-random.log
+        # The log goes outside the checkout: DistributionRootTest reads the
+        # repository root, so a file written there fails it (#3301).
+        run: vendor/bin/phpunit --order-by=random --random-order-seed=${{ steps.seed.outputs.seed }} 2>&1 | tee "$RUNNER_TEMP/phpunit-random.log"
       - name: Open or update the failure's issue
         if: failure() && steps.seed.outputs.seed != ''
         env:
@@ -69,4 +71,5 @@ jobs:
           SEED: ${{ steps.seed.outputs.seed }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           REPLAY: vendor/bin/phpunit --order-by=random --random-order-seed=<seed>
+          LOG: ${{ runner.temp }}/phpunit-random.log
         run: bash .github/scripts/suite-order-issue.sh
