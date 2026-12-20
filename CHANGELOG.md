@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **The contract with WaitCast is checked with both plugins running** (#3290). `waitcast-integration.yml` runs WaitCast's `develop` beside this plugin and asks its classes what this side registered; `WaitCastContractTest` pins the names and versions WaitCast reads, listed in `.claude/rules/waitcast-contract.md`.
+
 ## [7.6.1] (2026-12-19) — `0eb263a6`
 
 ### Security
