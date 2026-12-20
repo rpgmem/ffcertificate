@@ -42,6 +42,7 @@ WaitCast (`rpgmem/waitcast`) runs queues, tickets and waiting-room panels, and i
 | --- | --- | --- |
 | `waitcast-integration.yml` here: pull requests, `develop`, daily | WaitCast's `develop` | `--write` |
 | WaitCast's `ffc-integration.yml` | this repository's `develop` | `--write`, plus the icon copy checked against `Core\Icons` |
+| `deploy-develop.yml` here and in WaitCast, after the testes smoke (#3305) | the testes site as deployed | `--read-only` |
 
 The workflows are not required checks: a red run can be the other repository's `develop`, which no PR here fixes. A red run is a contract that moved: fix the side that moved, or keep the old shape working until the other side ships. When the contract grows, the script grows with it in the same PR. `--read-only` writes nothing and says SKIPPED where WaitCast is not active, so it can run on a real site.
 

@@ -15,6 +15,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **Vendored bundles updated** (#3298): ALTCHA 3.9.1, html2canvas-pro 2.6.8 and thumbmark 1.13.1. ALTCHA 3.9 needs Chrome or Edge 107, Firefox 104 or Safari 15.4 (2022), so an older browser cannot complete its check.
 - ⚠ **The captcha follows the site's scheme, and is no longer a setting** (#3300). A site served over HTTPS uses ALTCHA, one without HTTPS the math question; the stored mode is ignored and dropped on the next save. A browser that cannot run ALTCHA is told so on the form.
+- **The testes deploy checks the WaitCast contract** (#3305). After the smoke, `waitcast-integration-check.php --read-only` runs on the testes site, as the Site PWA one does; it writes nothing, says SKIPPED without WaitCast, and a timeout only warns.
 
 ### Deprecated
 
