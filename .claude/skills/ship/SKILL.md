@@ -22,7 +22,7 @@ The rules behind each step are in `CLAUDE.md` "Contributing workflow"; this is t
 
 ## 3. Prove it before the push
 
-Delegate to the `pre-push-check` agent: it reads the diff, runs the checks the touched paths need, and returns only the failures. Fix and run it again until it is clean. The full PHPUnit suite is required evidence when the change can reach another file (a stub, a `tests/Support/` helper, a renamed identifier, anything in `includes/`); a comment-only change is exempt.
+Delegate to the `pre-push-check` agent: it reads the diff, runs the checks the touched paths need, and returns only the failures. Fix and run it again until it is clean. The full PHPUnit suite is not run locally: CI runs it and gates the merge.
 
 ## 4. Draft PR
 
