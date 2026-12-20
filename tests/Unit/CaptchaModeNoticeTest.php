@@ -55,7 +55,7 @@ class CaptchaModeNoticeTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		unset( $_GET['page'] );
+		unset( $_GET['page'], $_GET['tab'] );
 		CaptchaProvider::reset();
 		Monkey\tearDown();
 		parent::tearDown();
@@ -91,6 +91,18 @@ class CaptchaModeNoticeTest extends TestCase {
 		$_GET['page'] = 'options-general';
 
 		$this->assertSame( '', $this->rendered() );
+	}
+
+	public function test_it_stays_off_the_captcha_tab_which_shows_the_warning_itself(): void {
+		$_GET['tab'] = 'captcha';
+
+		$this->assertSame( '', $this->rendered() );
+	}
+
+	public function test_it_shows_on_the_other_settings_tabs(): void {
+		$_GET['tab'] = 'general';
+
+		$this->assertStringContainsString( 'ffc-captcha-mode-notice', $this->rendered() );
 	}
 
 	public function test_it_shows_on_the_certificate_forms_screen(): void {

@@ -39577,7 +39577,7 @@ msgstr "Estas opções só aparecem em um site servido por HTTPS, onde o widget 
 #: includes/core/captcha/class-ffc-math-captcha.php:60
 #, php-format
 msgid "This site is not served over HTTPS, so its public forms are guarded by the math question, which a script that does arithmetic gets through. The math question is removed in version %s; from then on the public forms need HTTPS and refuse every submission without it. Serve the site over HTTPS to switch to ALTCHA now."
-msgstr "Este site não é servido por HTTPS, então seus formulários públicos são protegidos pela pergunta matemática, pela qual um script que faz contas passa. A pergunta matemática será removida na versão %s; a partir dela os formulários públicos exigem HTTPS e recusam todo envio sem ele. Sirva o site por HTTPS para passar ao ALTCHA agora."
+msgstr "Este site não é servido por HTTPS, então seus formulários públicos são protegidos pela pergunta matemática, pela qual um script que faz contas passa. A pergunta matemática será removida na versão %s; a partir dela os formulários públicos exigem HTTPS e recusam toda submissão sem ele. Sirva o site por HTTPS para passar ao ALTCHA agora."
 
 #: includes/settings/views/documentation/config-captcha.php:22
 msgid "Which challenge the site uses"

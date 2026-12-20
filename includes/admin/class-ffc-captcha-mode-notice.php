@@ -78,7 +78,7 @@ class CaptchaModeNotice {
 			return false;
 		}
 
-		if ( ! self::on_plugin_screen() ) {
+		if ( ! self::on_plugin_screen() || self::on_captcha_tab() ) {
 			return false;
 		}
 
@@ -102,5 +102,16 @@ class CaptchaModeNotice {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 
 		return null !== $screen && 'ffc_form' === $screen->post_type;
+	}
+
+	/**
+	 * Whether the request is Settings → Captcha, which shows the same warning
+	 * inside the tab, so the page would otherwise say it twice.
+	 *
+	 * @return bool
+	 */
+	private static function on_captcha_tab(): bool {
+		return 'ffc-settings' === \FreeFormCertificate\Core\RequestInput::get_get_string( 'page' )
+			&& 'captcha' === \FreeFormCertificate\Core\RequestInput::get_get_string( 'tab' );
 	}
 }
