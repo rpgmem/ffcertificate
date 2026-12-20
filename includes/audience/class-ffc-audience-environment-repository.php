@@ -274,9 +274,13 @@ class AudienceEnvironmentRepository {
 			array( '%d', '%s', '%s', '%s', '%s', '%s', '%s' )
 		);
 
+		// Read the id before the bump: the cache version is an option, and
+		// the first bump on a site adds it, which moves insert_id (#3293).
+		$id = $result ? (int) $wpdb->insert_id : false;
+
 		\FreeFormCertificate\Core\CacheVersion::bump( self::CACHE_DOMAIN );
 
-		return $result ? $wpdb->insert_id : false;
+		return $id;
 	}
 
 	/**
@@ -447,9 +451,13 @@ class AudienceEnvironmentRepository {
 			array( '%d', '%s', '%s', '%s', '%d' )
 		);
 
+		// Read the id before the bump: the cache version is an option, and
+		// the first bump on a site adds it, which moves insert_id (#3293).
+		$id = $result ? (int) $wpdb->insert_id : false;
+
 		\FreeFormCertificate\Core\CacheVersion::bump( self::CACHE_DOMAIN );
 
-		return $result ? $wpdb->insert_id : false;
+		return $id;
 	}
 
 	/**
