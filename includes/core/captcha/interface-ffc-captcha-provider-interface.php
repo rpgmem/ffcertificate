@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 interface CaptchaProviderInterface {
 
 	/**
-	 * Stable identifier, matching the `captcha_provider` setting value.
+	 * Stable identifier of the strategy.
 	 *
 	 * @return string
 	 */

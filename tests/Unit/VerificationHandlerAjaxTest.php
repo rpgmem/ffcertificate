@@ -85,6 +85,7 @@ class VerificationHandlerAjaxTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 		// The form background and the receipt background are cleaned on read (#2344).
 		Functions\when( 'esc_url_raw' )->returnArg();
 
@@ -130,7 +131,7 @@ class VerificationHandlerAjaxTest extends TestCase {
 		Functions\when( 'wp_timezone' )->alias( static fn() => new \DateTimeZone( 'UTC' ) );
 		Functions\when( 'get_bloginfo' )->justReturn( 'Test Site' );
 		Functions\when( 'get_home_url' )->justReturn( 'https://example.com' );
-		Functions\when( 'home_url' )->alias( static fn( $path = '' ) => 'https://example.com' . $path );
+		Functions\when( 'home_url' )->alias( static fn( $path = '' ) => 'http://example.com' . $path );  // The math challenge runs only without HTTPS (#3300).
 		Functions\when( 'site_url' )->alias( static fn( $p = '' ) => 'https://example.com/' . ltrim( (string) $p, '/' ) );
 		Functions\when( 'untrailingslashit' )->alias( static fn( $u ) => rtrim( (string) $u, '/' ) );
 		Functions\when( 'trailingslashit' )->alias( static fn( $u ) => rtrim( (string) $u, '/' ) . '/' );

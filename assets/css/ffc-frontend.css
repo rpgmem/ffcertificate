@@ -583,9 +583,11 @@ details.ffc-consent-description > p {
     --altcha-spinner-color: var(--ffc-primary);
 }
 
-/* The widget's own fallback text when JavaScript is off, and the message the
-   glue script writes when the widget reports an error. */
+/* The widget's own fallback text when JavaScript is off, the one the glue
+   script reveals on a browser that cannot run the widget, and the message it
+   writes when the widget reports an error. */
 .ffc-shortcode .ffc-altcha-noscript,
+.ffc-shortcode .ffc-altcha-unsupported,
 .ffc-shortcode .ffc-altcha-error {
     margin: var(--ffc-spacing-md) 0 0;
     color: var(--ffc-danger);

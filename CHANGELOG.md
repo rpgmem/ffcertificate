@@ -11,6 +11,18 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **The contract with WaitCast is checked with both plugins running** (#3290). `waitcast-integration.yml` runs WaitCast's `develop` beside this plugin and asks its classes what this side registered; `WaitCastContractTest` pins the names and versions WaitCast reads, listed in `.claude/rules/waitcast-contract.md`.
 
+### Changed
+
+- ⚠ **The captcha follows the site's scheme, and is no longer a setting** (#3300). A site served over HTTPS uses ALTCHA, one without HTTPS the math question; the stored mode is ignored and dropped on the next save. A browser that cannot run ALTCHA is told so on the form.
+
+### Deprecated
+
+- **The math question is deprecated** (#3300). A site without HTTPS keeps it until the release the Captcha tab names, and a warning on the plugin's screens says so; from that release its public forms need HTTPS.
+
+### Removed
+
+- ⚠ **The ALTCHA + Math mode is removed** (#3300). The server accepted either proof, so it was as weak as the math question, and its `<noscript>` half was the way around ALTCHA. A site that used it now runs ALTCHA.
+
 ## [7.6.1] (2026-12-19) — `0eb263a6`
 
 ### Security

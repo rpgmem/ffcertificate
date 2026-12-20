@@ -19,6 +19,7 @@ class DeviceCheckTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'esc_html__' )->returnArg();
 		Functions\when( 'esc_html' )->returnArg();
@@ -232,11 +233,11 @@ class DeviceCheckTest extends TestCase {
 		);
 		Functions\when( 'wp_script_is' )->alias( static fn( $handle, $list = 'enqueued' ) => 'ffc-altcha' === $handle && 'registered' === $list );
 
-		foreach ( array( 'altcha', 'both' ) as $mode ) {
-			Functions\when( 'get_option' )->justReturn( array( 'captcha_provider' => $mode ) );
-			DeviceCheck::enqueue_assets();
-			$this->assertSame( array( 'ffc-core', 'ffc-preflight', 'ffc-altcha' ), $scripts['ffc-device-check'], $mode );
-		}
+		// The site's scheme picks ALTCHA since #3300.
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
+		Functions\when( 'get_option' )->justReturn( array() );
+		DeviceCheck::enqueue_assets();
+		$this->assertSame( array( 'ffc-core', 'ffc-preflight', 'ffc-altcha' ), $scripts['ffc-device-check'] );
 	}
 }
 

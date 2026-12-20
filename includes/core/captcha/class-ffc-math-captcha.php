@@ -7,8 +7,11 @@
  * {@see \FreeFormCertificate\Core\SecurityService} — this is the strategy
  * wrapper, not a reimplementation.
  *
- * It stays available whatever else is configured: it is the only challenge
- * that works without JavaScript, and the rollback that needs no redeploy.
+ * Deprecated (#3300): it answers only on a site not served over HTTPS, where
+ * the ALTCHA widget refuses to run, and it is removed in the release below.
+ * After that, a site without HTTPS has no challenge its public forms accept.
+ *
+ * @removal 7.9.0 -- the math challenge goes; public forms then need HTTPS.
  *
  * @package FreeFormCertificate\Core\Captcha
  * @since 6.23.0
@@ -35,6 +38,29 @@ class MathCaptcha implements CaptchaProviderInterface {
 	 * @var string
 	 */
 	public const ID = 'math';
+
+	/**
+	 * The release that removes this strategy, for the notices that name it.
+	 *
+	 * The `@removal` marker on the class is what fails the build; this is
+	 * only the text the administrator reads, and moves with it.
+	 *
+	 * @var string
+	 */
+	public const REMOVAL_VERSION = '7.9.0';
+
+	/**
+	 * What an administrator of a site without HTTPS is told (#3300).
+	 *
+	 * @return string Plain text, not escaped.
+	 */
+	public static function removal_notice(): string {
+		return sprintf(
+			/* translators: %s: plugin version that removes the math challenge */
+			__( 'This site is not served over HTTPS, so its public forms are guarded by the math question, which a script that does arithmetic gets through. The math question is removed in version %s; from then on the public forms need HTTPS and refuse every submission without it. Serve the site over HTTPS to switch to ALTCHA now.', 'ffcertificate' ),
+			self::REMOVAL_VERSION
+		);
+	}
 
 	/**
 	 * Renders served so far in this request.

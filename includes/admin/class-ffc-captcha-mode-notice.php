@@ -1,20 +1,19 @@
 <?php
 /**
- * Dismissible nudge toward the ALTCHA-only captcha mode (#1053).
+ * Notice that the math challenge is going away (#3300).
  *
- * The math challenge has a 46-value answer space; a script that does
- * arithmetic passes it. Signed, expiring, single-use tokens close replay, but
- * they do not make the question harder — so on a site that can run the widget,
- * staying on the math challenge is leaving the weakest option in place.
+ * On a site not served over HTTPS the public forms are guarded by the math
+ * question, because the ALTCHA widget refuses to run outside a secure context,
+ * and the math question is removed in `MathCaptcha::REMOVAL_VERSION`. From
+ * then on such a site's public forms refuse every submission, so the notice is
+ * not one that can be put away for good: it closes for the page and comes
+ * back on the next, until the site is on HTTPS.
  *
- * Three gates, and each has a reason:
+ * It shows on the plugin's own screens only, to the people who can change the
+ * site's setup, so it is not noise on the rest of the admin.
  *
- *   - HTTPS only. The widget refuses to run outside a secure context, so on a
- *     plain-HTTP site this would be advice the administrator cannot take.
- *   - Not already on ALTCHA-only. Nothing to suggest.
- *   - Dismissible, one-shot. A site on the composite mode may have chosen
- *     reach deliberately; the suggestion is worth making once, not every
- *     time they open the admin.
+ * Until #3300 this class nudged a site on HTTPS toward the ALTCHA-only mode;
+ * the mode is no longer a choice, so that advice has nothing left to point at.
  *
  * @package FreeFormCertificate\Admin
  * @since   6.23.0
@@ -24,84 +23,84 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Admin;
 
-use FreeFormCertificate\Core\Captcha\AltchaCaptcha;
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
+use FreeFormCertificate\Core\Captcha\MathCaptcha;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Suggests the ALTCHA-only mode on sites that can run it.
+ * Warns the administrators of a site without HTTPS that the math challenge goes.
  */
-class CaptchaModeNotice extends AbstractDismissibleNotice {
-
-	const OPTION_DISMISSED = 'ffc_captcha_mode_notice_dismissed';
-	const NONCE_ACTION     = 'ffc_dismiss_captcha_mode';
-	const AJAX_ACTION      = 'ffc_dismiss_captcha_mode';
+class CaptchaModeNotice {
 
 	/**
-	 * Option key the dismissed flag is stored under.
+	 * Register the render hook.
+	 *
+	 * `admin_notices` at the default priority, where WordPress prints every
+	 * notice above the screen's content.
+	 *
+	 * @return void
 	 */
-	protected static function option_key(): string {
-		return self::OPTION_DISMISSED;
+	public static function init(): void {
+		add_action( 'admin_notices', array( self::class, 'maybe_render' ) );
 	}
 
 	/**
-	 * Nonce + `wp_ajax_{action}` hook suffix.
+	 * Print the notice when every gate passes.
+	 *
+	 * @return void
 	 */
-	protected static function action(): string {
-		return self::AJAX_ACTION;
-	}
-
-	/**
-	 * Stable class for styling / test hooks.
-	 */
-	protected static function extra_class(): string {
-		return 'ffc-captcha-mode-notice';
-	}
-
-	/**
-	 * One-shot: a plain flag, so once dismissed it stays dismissed.
-	 */
-	protected static function dismiss_signature(): string {
-		return '1';
-	}
-
-	/**
-	 * Only where the advice can actually be taken, and is not already taken.
-	 */
-	protected static function should_show(): bool {
-		if ( ! class_exists( '\FreeFormCertificate\Core\Captcha\CaptchaProvider' ) ) {
-			return false;
+	public static function maybe_render(): void {
+		if ( ! self::should_render() ) {
+			return;
 		}
 
-		// Advice an administrator cannot act on is noise: without a secure
-		// context the widget throws rather than degrading.
-		if ( ! is_ssl() ) {
-			return false;
-		}
-
-		return AltchaCaptcha::ID !== CaptchaProvider::resolve()->id();
-	}
-
-	/**
-	 * The inner notice HTML (one paragraph, already escaped).
-	 */
-	protected static function notice_message(): string {
-		$captcha_url = admin_url( 'admin.php?page=ffc-settings&tab=captcha' );
-
-		return '<p><strong>'
-			. esc_html__( 'Free Form Certificate — captcha', 'ffcertificate' )
-			. '</strong> — '
-			. wp_kses(
-				sprintf(
-					/* translators: %s: link to the captcha settings tab */
-					__( 'This site is served over HTTPS, so it can run the ALTCHA proof-of-work challenge — a stronger guard than the arithmetic question, and still served entirely from this site with nothing sent to a third party. Consider switching in %s. Keep the fallback mode if some of your visitors browse without JavaScript.', 'ffcertificate' ),
-					'<a href="' . esc_url( $captcha_url ) . '">' . esc_html__( 'Settings → Captcha', 'ffcertificate' ) . '</a>'
-				),
-				array( 'a' => array( 'href' => array() ) )
+		\FreeFormCertificate\Core\AdminNotice::render(
+			'warning',
+			'<p><strong>' . esc_html__( 'Free Form Certificate — captcha', 'ffcertificate' ) . '</strong> — '
+				. esc_html( MathCaptcha::removal_notice() ) . '</p>',
+			array(
+				'paragraph_wrap'     => false,
+				'additional_classes' => array( 'ffc-captcha-mode-notice' ),
 			)
-			. '</p>';
+		);
+	}
+
+	/**
+	 * A manager, on one of the plugin's screens, on a site without HTTPS.
+	 *
+	 * @return bool
+	 */
+	public static function should_render(): bool {
+		if ( CaptchaProvider::secure_site() ) {
+			return false;
+		}
+
+		if ( ! self::on_plugin_screen() ) {
+			return false;
+		}
+
+		return current_user_can( 'manage_options' )
+			|| \FreeFormCertificate\Core\Capabilities::current_user_can_admin_or( 'ffc_manage_settings' );
+	}
+
+	/**
+	 * Whether the request is one of the plugin's admin screens.
+	 *
+	 * The same test the admin assets use: a `page=ffc-*` menu screen or a
+	 * certificate form's editor and list.
+	 *
+	 * @return bool
+	 */
+	private static function on_plugin_screen(): bool {
+		if ( str_starts_with( \FreeFormCertificate\Core\RequestInput::get_get_string( 'page' ), 'ffc-' ) ) {
+			return true;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		return null !== $screen && 'ffc_form' === $screen->post_type;
 	}
 }

@@ -287,3 +287,43 @@ describe('ffc-captcha — a refused challenge says how long to wait (#2339)', ()
 		expect(document.querySelector('.ffc-altcha-error').textContent).toBe('falhou');
 	});
 });
+
+describe('ffc-captcha — a browser that cannot run the widget is told so (#3300)', () => {
+	function notice() {
+		const p = document.createElement('p');
+		p.className = 'ffc-altcha-unsupported';
+		p.hidden = true;
+		document.body.append(p);
+		return p;
+	}
+
+	it('reveals the notice when the widget element was never defined', () => {
+		const p = notice();
+
+		expect(window.FFC.Captcha.revealUnsupported()).toBe(true);
+		expect(p.hidden).toBe(false);
+	});
+
+	it('reveals the notice on a browser without custom elements', () => {
+		const p = notice();
+		const original = window.customElements;
+		Object.defineProperty(window, 'customElements', { value: undefined, configurable: true });
+
+		try {
+			window.FFC.Captcha.revealUnsupported();
+		} finally {
+			Object.defineProperty(window, 'customElements', { value: original, configurable: true });
+		}
+
+		expect(p.hidden).toBe(false);
+	});
+
+	it('keeps the notice hidden once the widget is defined', () => {
+		const p = notice();
+		const get = vi.spyOn(window.customElements, 'get').mockReturnValue(class {});
+
+		expect(window.FFC.Captcha.revealUnsupported()).toBe(false);
+		expect(p.hidden).toBe(true);
+		get.mockRestore();
+	});
+});

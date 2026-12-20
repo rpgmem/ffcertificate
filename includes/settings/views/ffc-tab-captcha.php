@@ -6,9 +6,8 @@
  * @since   6.23.0
  */
 
-use FreeFormCertificate\Core\Captcha\AltchaCaptcha;
+use FreeFormCertificate\Core\Captcha\CaptchaProvider;
 use FreeFormCertificate\Core\Captcha\CaptchaSettings;
-use FreeFormCertificate\Core\Captcha\CompositeCaptcha;
 use FreeFormCertificate\Core\Captcha\MathCaptcha;
 use FreeFormCertificate\Core\SettingsReader;
 
@@ -16,38 +15,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$ffc_settings = SettingsReader::all();
-
-$ffc_provider    = CaptchaSettings::one_of( $ffc_settings['captcha_provider'] ?? '', array( MathCaptcha::ID, AltchaCaptcha::ID, CompositeCaptcha::ID ), MathCaptcha::ID );
+$ffc_settings    = SettingsReader::all();
 $ffc_attributes  = CaptchaSettings::widget_attributes();
 $ffc_complexity  = CaptchaSettings::complexity();
 $ffc_ttl         = CaptchaSettings::ttl();
 $ffc_hide_logo   = (int) ( $ffc_settings['captcha_altcha_hide_logo'] ?? 0 );
 $ffc_hide_footer = (int) ( $ffc_settings['captcha_altcha_hide_footer'] ?? 0 );
-$ffc_is_ssl      = is_ssl();
-
-/*
- * Each mode carries a consequence, not a preference, so the warning travels
- * with the option instead of living in a paragraph above the group where it
- * would be read once and forgotten.
- */
-$ffc_modes = array(
-	MathCaptcha::ID      => array(
-		'label'   => __( 'Math', 'ffcertificate' ),
-		'summary' => __( 'An arithmetic question the visitor answers. Works everywhere — no JavaScript, no HTTPS required.', 'ffcertificate' ),
-		'warning' => __( 'Weakest option against automation: the answer space is small, so a script that solves arithmetic gets through. Signed, expiring and single-use tokens stop a captured answer from being replayed, but they do not make the question harder.', 'ffcertificate' ),
-	),
-	CompositeCaptcha::ID => array(
-		'label'   => __( 'ALTCHA + Math', 'ffcertificate' ),
-		'summary' => __( 'Visitors with JavaScript solve a proof of work; everyone else answers the arithmetic question.', 'ffcertificate' ),
-		'warning' => __( 'This is reach, not strength. The server accepts either proof, so an attacker simply picks the cheaper one — the effective security equals the math challenge alone. Choose it when some of your visitors cannot run the widget.', 'ffcertificate' ),
-	),
-	AltchaCaptcha::ID    => array(
-		'label'   => __( 'ALTCHA only', 'ffcertificate' ),
-		'summary' => __( 'Every visitor solves a proof of work in the browser. Nothing is sent to any third party.', 'ffcertificate' ),
-		'warning' => __( 'Requires JavaScript and HTTPS. A visitor with JavaScript disabled cannot submit the form at all — acceptable when the audience is known, such as staff filling in forms on a workstation.', 'ffcertificate' ),
-	),
-);
+$ffc_secure      = CaptchaProvider::secure_site();
 ?>
 
 <div class="ffc-settings-wrap">
@@ -57,15 +31,6 @@ $ffc_modes = array(
 	<p class="description">
 		<?php esc_html_e( 'The challenge that guards public forms: certificate submissions, certificate verification, appointment booking and the public CSV download. It applies to all of them at once.', 'ffcertificate' ); ?>
 	</p>
-
-	<?php if ( ! $ffc_is_ssl ) : ?>
-		<?php
-		\FreeFormCertificate\Core\AdminNotice::callout(
-			'warning',
-			esc_html__( 'This site is not being served over HTTPS. The ALTCHA widget refuses to run outside a secure connection, so the ALTCHA-only mode cannot be selected here — the fallback mode remains available.', 'ffcertificate' )
-		);
-		?>
-	<?php endif; ?>
 
 	<form method="post">
 		<?php wp_nonce_field( 'ffc_settings_action', 'ffc_settings_nonce' ); ?>
@@ -78,25 +43,24 @@ $ffc_modes = array(
 				<td>
 					<?php
 					/*
-					 * Steps from the weakest to the strongest, so the traffic palette
-					 * reads red, amber, green (#1758). Each step's consequence is its description, so the
-					 * warning still travels with the option. The ALTCHA-only stop
-					 * is disabled without HTTPS; the save handler refuses it too.
+					 * A status, not a control (#3300): the site's scheme decides
+					 * the mode, so there is nothing to choose here.
 					 */
-					\FreeFormCertificate\Core\AdminUI::render_steps(
-						array(
-							'name'             => 'ffc_settings[captcha_provider]',
-							'id'               => 'ffc_captcha_provider',
-							'value'            => $ffc_provider,
-							'default'          => MathCaptcha::ID,
-							'palette'          => 'traffic',
-							'legend'           => __( 'Captcha mode', 'ffcertificate' ),
-							'options'          => array_map( static fn( array $mode ): string => $mode['label'], $ffc_modes ),
-							'descriptions'     => array_map( static fn( array $mode ): string => $mode['summary'] . ' ' . $mode['warning'], $ffc_modes ),
-							'disabled_options' => $ffc_is_ssl ? array() : array( AltchaCaptcha::ID ),
-						)
-					);
-					?>
+					if ( $ffc_secure ) :
+						?>
+						<p><strong class="ffc-icon-shield"><?php esc_html_e( 'ALTCHA', 'ffcertificate' ); ?></strong></p>
+						<p class="description"><?php esc_html_e( 'Every visitor solves a proof of work in the browser. Nothing is sent to any third party.', 'ffcertificate' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Chosen by the site: it is served over HTTPS. A visitor needs JavaScript and a browser from 2022 or later; anyone else is told so on the form.', 'ffcertificate' ); ?></p>
+						<?php
+					else :
+						\FreeFormCertificate\Core\AdminNotice::callout(
+							'warning',
+							esc_html( MathCaptcha::removal_notice() )
+						);
+						?>
+						<p><strong class="ffc-icon-warning"><?php esc_html_e( 'Math', 'ffcertificate' ); ?></strong></p>
+						<p class="description"><?php esc_html_e( 'An arithmetic question the visitor answers. A script that solves arithmetic gets through.', 'ffcertificate' ); ?></p>
+					<?php endif; ?>
 				</td>
 			</tr>
 			</tbody>
@@ -104,19 +68,16 @@ $ffc_modes = array(
 
 		<?php
 		/*
-		 * Its own panel, and hidden entirely under the math-only mode: these
-		 * settings have no effect there, and a disabled-looking block of
-		 * inapplicable controls is harder to read past than no block at all.
-		 * The initial state is rendered server-side so it is correct without
-		 * JavaScript; the radio group toggles it live from there.
+		 * Its own panel, and only where the widget runs: without HTTPS these
+		 * settings have no effect, and a block of inapplicable controls is
+		 * harder to read past than no block at all.
 		 */
-		?>
-		<div class="ffc-captcha-widget-panel card"
-			id="ffc-captcha-widget-panel"
-			<?php echo MathCaptcha::ID === $ffc_provider ? 'hidden' : ''; ?>>
+		if ( $ffc_secure ) :
+			?>
+		<div class="ffc-captcha-widget-panel card" id="ffc-captcha-widget-panel">
 			<h3><?php esc_html_e( 'ALTCHA widget', 'ffcertificate' ); ?></h3>
 			<p class="description">
-				<?php esc_html_e( 'How the proof-of-work challenge behaves and how hard it is. Applies to the two modes that show the widget.', 'ffcertificate' ); ?>
+				<?php esc_html_e( 'How the proof-of-work challenge behaves and how hard it is.', 'ffcertificate' ); ?>
 			</p>
 
 		<table class="form-table" role="presentation">
@@ -239,7 +200,8 @@ $ffc_modes = array(
 		</table>
 		</div>
 
-		<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
+			<?php \FreeFormCertificate\Core\AdminUI::render_save_button(); ?>
+		<?php endif; ?>
 	</form>
 </div>
 

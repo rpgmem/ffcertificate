@@ -437,19 +437,6 @@ describe('FFC.Frontend.UI.refreshCaptcha', () => {
 		expect(widget.reset).toHaveBeenCalledTimes(1);
 	});
 
-	/**
-	 * The `both` mode is not a third branch: `CompositeCaptcha` delegates its
-	 * payload to the ALTCHA half, so it arrives here already named `altcha`.
-	 * Pinned so nobody adds a `'both'` case that would never be reached.
-	 */
-	it('never receives a "both" provider, and would ignore one', () => {
-		const { $form, widget } = mountAltcha();
-
-		window.FFC.Frontend.UI.refreshCaptcha($form, { provider: 'both' });
-
-		expect(widget.reset).not.toHaveBeenCalled();
-	});
-
 	it('leaves an unrecognised provider alone rather than half-applying it', () => {
 		const $form = mountMath();
 

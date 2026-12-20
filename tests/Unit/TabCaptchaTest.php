@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Tests\Unit;
 
-use FreeFormCertificate\Core\AssetHelper;
 use FreeFormCertificate\Settings\SettingsTab;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
@@ -70,47 +69,21 @@ class TabCaptchaTest extends TestCase {
 		$this->assertSame( 'Captcha', $this->tab->get_title() );
 		$this->assertSame( 'ffc-icon-robot', $this->tab->get_icon() );
 		$this->assertSame( 35, $this->tab->get_order() );
-		$this->assertContains( 'admin_enqueue_scripts', $this->hooks );
+		// Nothing to switch in the browser since the mode left the form (#3300).
+		$this->assertNotContains( 'admin_enqueue_scripts', $this->hooks );
 	}
 
-	public function test_the_script_stays_off_other_screens_and_tabs(): void {
-		$enqueued = array();
-		Functions\when( 'wp_enqueue_script' )->alias(
-			static function ( $handle ) use ( &$enqueued ) {
-				$enqueued[] = $handle;
-			}
-		);
-
-		$this->tab->enqueue_scripts( 'edit.php' );
-		$_GET['tab'] = 'general';
-		$this->tab->enqueue_scripts( 'toplevel_page_ffc-settings' );
-
-		$this->assertSame( array(), $enqueued );
-	}
-
-	public function test_the_script_loads_on_the_captcha_tab(): void {
-		SettingsTab::set_resolved_active_tab( 'captcha' );
-		$enqueued = array();
-		Functions\when( 'wp_enqueue_script' )->alias(
-			static function ( $handle, $src ) use ( &$enqueued ) {
-				$enqueued[ $handle ] = $src;
-			}
-		);
-
-		$this->tab->enqueue_scripts( 'toplevel_page_ffc-settings' );
-
-		// The real AssetHelper answers the suffix. It depends on SCRIPT_DEBUG,
-		// which an earlier test in the process may have defined, so it is read
-		// rather than assumed.
-		$this->assertSame(
-			array( 'ffc-admin-captcha-settings' => FFC_PLUGIN_URL . 'assets/js/ffc-admin-captcha-settings' . AssetHelper::asset_suffix() . '.js' ),
-			$enqueued
-		);
-	}
-
-	public function test_render_draws_the_mode_choice_and_warns_without_https(): void {
+	/**
+	 * Render the tab with every WordPress call it makes stubbed.
+	 *
+	 * @param bool $ssl Whether the request is HTTPS.
+	 * @return string
+	 */
+	private function render_tab( bool $ssl ): string {
 		Functions\when( 'get_option' )->justReturn( array( 'captcha_provider' => 'both' ) );
-		Functions\when( 'is_ssl' )->justReturn( false );
+		Functions\when( 'is_ssl' )->justReturn( $ssl );
+		Functions\when( 'home_url' )->justReturn( 'http://example.test' );
+		Functions\when( 'wp_parse_url' )->alias( static fn( $url, $part = -1 ) => parse_url( $url, $part ) );
 		Functions\when( 'esc_attr__' )->returnArg();
 		Functions\when( 'selected' )->justReturn( '' );
 		Functions\when( 'checked' )->alias( static fn( $a, $b = true ) => print( (string) $a === (string) $b ? ' checked' : '' ) );
@@ -123,23 +96,39 @@ class TabCaptchaTest extends TestCase {
 
 		ob_start();
 		$this->tab->render();
-		$html = (string) ob_get_clean();
+		return (string) ob_get_clean();
+	}
 
-		// The HTTPS warning is an in-content callout in the warning tone (#1843).
-		$this->assertSame( 1, substr_count( $html, 'class="ffc-notice ffc-notice-warning"' ), 'the HTTPS warning is shown' );
+	/**
+	 * Over HTTPS the mode is a status naming ALTCHA, and the widget's own
+	 * settings follow; a stored `captcha_provider` is ignored (#3300).
+	 */
+	public function test_over_https_the_mode_is_altcha_and_the_widget_settings_show(): void {
+		$html = $this->render_tab( true );
+
 		$this->assertStringContainsString( 'name="_ffc_tab" value="captcha"', $html );
-		$this->assertStringContainsString( 'ALTCHA + Math', $html );
-		$this->assertStringContainsString( 'This is reach, not strength.', $html );
-		// Steps, left to right Math, ALTCHA + Math, ALTCHA only (#1758); without
-		// HTTPS the ALTCHA-only stop is drawn but cannot be chosen.
-		$this->assertStringContainsString( 'class="ffc-control-steps ffc-control-steps-traffic"', $html );
-		$this->assertStringContainsString( 'name="ffc_settings[captcha_provider]" value="altcha" disabled>', $html );
-		$this->assertStringContainsString( 'name="ffc_settings[captcha_provider]" value="both" checked>', $html );
-		$this->assertLessThan( strpos( $html, 'value="both"' ), strpos( $html, 'value="math"' ) );
-		$this->assertLessThan( strpos( $html, 'value="altcha"' ), strpos( $html, 'value="both"' ) );
+		$this->assertStringContainsString( '<strong class="ffc-icon-shield">ALTCHA</strong>', $html );
+		$this->assertStringNotContainsString( 'ffc-notice-warning', $html, 'no deprecation warning over HTTPS' );
+		$this->assertStringNotContainsString( 'captcha_provider', $html, 'the mode is no longer a field' );
+		$this->assertStringContainsString( 'id="ffc-captcha-widget-panel"', $html );
 		// Display: on means shown, so stored hide_* = 0 renders both on.
 		$this->assertStringContainsString( 'name="ffc_settings[captcha_altcha_show_logo]" value="1" checked aria-describedby="captcha_altcha_show_logo-description">', $html );
 		$this->assertStringContainsString( 'name="ffc_settings[captcha_altcha_show_footer]" value="1" checked aria-describedby="captcha_altcha_show_footer-description">', $html );
+	}
+
+	/**
+	 * Without HTTPS the tab warns that the math question is being removed,
+	 * names it as the mode, and draws no widget settings, which would have
+	 * no effect (#3300).
+	 */
+	public function test_without_https_the_tab_warns_and_hides_the_widget_settings(): void {
+		$html = $this->render_tab( false );
+
+		$this->assertSame( 1, substr_count( $html, 'class="ffc-notice ffc-notice-warning"' ), 'the deprecation warning is shown' );
+		$this->assertStringContainsString( 'The math question is removed in version ' . \FreeFormCertificate\Core\Captcha\MathCaptcha::REMOVAL_VERSION, $html );
+		$this->assertStringContainsString( '<strong class="ffc-icon-warning">Math</strong>', $html );
+		$this->assertStringNotContainsString( 'ffc-captcha-widget-panel', $html );
+		$this->assertStringNotContainsString( 'captcha_altcha_complexity', $html );
 	}
 
 	/**
@@ -147,7 +136,7 @@ class TabCaptchaTest extends TestCase {
 	 * shared stack rather than behind a `<br />` (#1816).
 	 */
 	public function test_the_display_toggles_are_stacked_and_described(): void {
-		Functions\when( 'get_option' )->justReturn( array( 'captcha_provider' => 'altcha' ) );
+		Functions\when( 'get_option' )->justReturn( array() );
 		Functions\when( 'is_ssl' )->justReturn( true );
 		Functions\when( 'esc_attr__' )->returnArg();
 		Functions\when( 'selected' )->justReturn( '' );

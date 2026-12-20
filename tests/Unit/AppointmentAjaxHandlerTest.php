@@ -34,6 +34,7 @@ class AppointmentAjaxHandlerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 
 		// Translation stubs
 		Functions\when( '__' )->returnArg();

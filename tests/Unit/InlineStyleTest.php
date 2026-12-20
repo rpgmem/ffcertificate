@@ -249,9 +249,6 @@ final class InlineStyleTest extends TestCase {
 		'includes/audience/class-ffc-audience-shortcode.php' => array(
 			'style=: style="display: none;' => array( 2, self::INITIAL_STATE ),
 		),
-		'includes/core/captcha/class-ffc-composite-captcha.php' => array(
-			'<style>: <style' => array( 1, self::NOSCRIPT ),
-		),
 		'includes/core/class-ffc-badge-html.php' => array(
 			'style=: style="' => array( 1, self::OPERATOR_COLOUR ),
 		),
