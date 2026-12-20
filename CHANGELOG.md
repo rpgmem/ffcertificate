@@ -39,6 +39,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The release zip carries only the plugin** (#3264). Nine screenshots at the repository root, three dev-only files and an empty copy of the staging directory had shipped in every zip since 6.44.0; `DistributionRootTest` now holds the zip's root to a list.
 - **Two readings of one person at the same moment issue one certificate** (#3270). A terminal's online reading and its queued copy, or two terminals on one form, could both pass the checks before the identity lock and issue twice; the issuance now checks again inside the lock.
 - **A no-show at a WaitCast reception is recorded on the appointment** (#3278). When WaitCast closes a day on which a booking's tickets ended absent or unattended with none finished, the appointment is marked a no-show under the No-show action's rule, instead of the close-out presuming it attended.
+- **A space or a closed date created first on a new site gets its own id** (#3293). The cache-version bump after the insert adds an option on a fresh site, and its id was returned in place of the row's; adding a member read its id after the grant's log row the same way. The id is now read right after the insert.
 
 ## [7.5.0] (2026-12-13) — `b38ddd9d`
 

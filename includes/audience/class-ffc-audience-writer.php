@@ -410,6 +410,10 @@ class AudienceWriter {
 			return false;
 		}
 
+		// Read the id before the grant below: a new grant writes an
+		// activity-log row, which moves insert_id (#3293).
+		$member_id = (int) $wpdb->insert_id;
+
 		// Invalidating here rather than in the bulk wrappers is what covers
 		// `bulk_add_members()` too — it is a loop over this method.
 		self::invalidate_user_audiences( array( $user_id ) );
@@ -435,7 +439,7 @@ class AudienceWriter {
 			\FreeFormCertificate\UserDashboard\CapabilityManager::grant_audience_capabilities( $user_id );
 		}
 
-		return $wpdb->insert_id;
+		return $member_id;
 	}
 
 	/**
