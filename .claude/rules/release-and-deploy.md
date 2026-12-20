@@ -132,7 +132,7 @@ After the rsync, `deploy-develop.yml` scp's `.github/scripts/testes-smoke.php` t
 
 This exists because the host is the only place with the provider's real MariaDB, PHP SAPI and wp-config — the stack that has produced dbDelta failures CI could not reproduce.
 
-**A second step checks the contract with Site PWA** on the same host, after the smoke: `site-pwa-integration-check.php --read-only`. It writes nothing, says SKIPPED where Site PWA is not active, and fails the job like the smoke does, a timeout again only warning (`.claude/rules/pwa-contract.md` "Checked with both plugins running").
+**A second step checks the contract with Site PWA** on the same host, after the smoke: `site-pwa-integration-check.php --read-only`. It writes nothing, says SKIPPED where Site PWA is not active, and fails the job like the smoke does, a timeout again only warning (`.claude/rules/pwa-contract.md` "Checked with both plugins running"). **A third checks the contract with WaitCast** the same way: `waitcast-integration-check.php --read-only`, which WaitCast's own testes deploy also runs, fetched from this repository's `develop` (#3305; `.claude/rules/waitcast-contract.md` "Checked with both plugins running").
 
 Two constraints to keep in mind before extending it. **It can never be a merge gate** — this workflow fires on push to `develop`, so the merge already happened; gating belongs in CI. And it runs against an **established install**, so the table check proves the tables are there, not that a fresh activation would create them; that is the `fresh-install` CI job (`CLAUDE.md` "Quality gates and testing" → "Fresh-install gate").
 
