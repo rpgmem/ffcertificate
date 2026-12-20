@@ -83,16 +83,16 @@ final class VendoredBundleInventoryTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const REGISTER = array(
-		'altcha-3.7.0.LICENSE.txt',
-		'altcha-3.7.0.umd.js',
-		'html2canvas-pro-2.6.6.LICENSE.txt',
-		'html2canvas-pro-2.6.6.min.js',
+		'altcha-3.9.1.LICENSE.txt',
+		'altcha-3.9.1.umd.js',
+		'html2canvas-pro-2.6.8.LICENSE.txt',
+		'html2canvas-pro-2.6.8.min.js',
 		'jspdf-4.2.1.LICENSE.txt',
 		'jspdf-4.2.1.umd.min.js',
 		'qrcodegen-1.8.0.LICENSE.txt',
 		'qrcodegen-1.8.0.js',
-		'thumbmark-1.13.0.LICENSE.txt',
-		'thumbmark-1.13.0.umd.js',
+		'thumbmark-1.13.1.LICENSE.txt',
+		'thumbmark-1.13.1.umd.js',
 	);
 
 	/**
@@ -202,7 +202,7 @@ final class VendoredBundleInventoryTest extends TestCase {
 
 	/**
 	 * The library part of a bundle's file name: everything before the hyphen
-	 * that opens the version (`html2canvas-pro` in `html2canvas-pro-2.6.6.min.js`).
+	 * that opens the version (`html2canvas-pro` in `html2canvas-pro-2.6.8.min.js`).
 	 *
 	 * @param string $entry A file name in `libs/js/`.
 	 */

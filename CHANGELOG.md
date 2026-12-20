@@ -11,6 +11,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **The contract with WaitCast is checked with both plugins running** (#3290). `waitcast-integration.yml` runs WaitCast's `develop` beside this plugin and asks its classes what this side registered; `WaitCastContractTest` pins the names and versions WaitCast reads, listed in `.claude/rules/waitcast-contract.md`.
 
+### Changed
+
+- **Vendored bundles updated** (#3298): ALTCHA 3.9.1, html2canvas-pro 2.6.8 and thumbmark 1.13.1. ALTCHA 3.9 needs Chrome or Edge 107, Firefox 104 or Safari 15.4 (2022), so an older browser cannot complete its check.
+
 ## [7.6.1] (2026-12-19) — `0eb263a6`
 
 ### Security
