@@ -401,10 +401,6 @@ $inputs.each(function() {
          * lives behind a URL rather than in the cached HTML. Only this error
          * path has something to undo.
          *
-         * `CompositeCaptcha` delegates its payload to the ALTCHA half, so the
-         * `both` mode arrives here as `altcha`. There is no third branch to
-         * add.
-         *
          * **Everything is scoped to `$form` and matched by NAME, and that is
          * load-bearing (#1056).** `ffc-calendar-frontend.js` carried its own
          * copy of this until #1305 folded it back here, and that copy existed

@@ -313,9 +313,35 @@
 		}, true);
 	}
 
+	/**
+	 * Tell a visitor whose browser cannot run the widget (#3300).
+	 *
+	 * The widget is a custom element; a browser without custom elements, or
+	 * one where the widget's script failed to run, leaves an empty box and a
+	 * form that every submit refuses. Asked once the page has loaded, so a
+	 * widget script still in flight is not mistaken for a missing one.
+	 */
+	function revealUnsupported() {
+		var supported = !!(window.customElements && window.customElements.get('altcha-widget'));
+		if (supported) {
+			return false;
+		}
+		var notices = document.querySelectorAll('.ffc-altcha-unsupported');
+		for (var i = 0; i < notices.length; i++) {
+			notices[i].hidden = false;
+		}
+		return notices.length > 0;
+	}
+
 	registerStrings();
 	installFetch();
 	watchStates();
+
+	if ('complete' === document.readyState) {
+		revealUnsupported();
+	} else {
+		window.addEventListener('load', revealUnsupported);
+	}
 
 	// A widget that upgrades after this module ran resolves its language on
 	// its own, against a store that already carries our entry — but a page
@@ -338,5 +364,5 @@
 	// widget bundle loads late, and so a test can exercise it without
 	// re-running this module and stacking a second set of listeners.
 	window.FFC = window.FFC || {};
-	window.FFC.Captcha = { reset: resetAll, registerStrings: registerStrings, installFetch: installFetch };
+	window.FFC.Captcha = { reset: resetAll, registerStrings: registerStrings, installFetch: installFetch, revealUnsupported: revealUnsupported };
 })();

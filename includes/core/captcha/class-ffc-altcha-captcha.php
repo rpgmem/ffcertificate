@@ -45,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AltchaCaptcha implements CaptchaProviderInterface {
 
 	/**
-	 * Provider id, matching the `captcha_provider` setting value.
+	 * Provider id.
 	 *
 	 * @var string
 	 */
@@ -274,31 +274,16 @@ class AltchaCaptcha implements CaptchaProviderInterface {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * On its own the widget is the only way through, so a visitor without
-	 * JavaScript is told so.
+	 * The widget is the only way through, so the markup also carries the two
+	 * messages a visitor who cannot run it reads: one inside `<noscript>`, and
+	 * one hidden that `assets/js/ffc-captcha.js` reveals when the browser has
+	 * no custom elements or never defined the widget (#3300).
 	 *
-	 * @param string $context What the challenge is issued for.
+	 * @param string $context What the challenge is issued for; the widget
+	 *                        fetches with it on every request.
 	 * @return string Escaped HTML.
 	 */
 	public function render_fields( string $context = '' ): string {
-		return $this->render_widget( true, $context );
-	}
-
-	/**
-	 * Render the widget, with or without the no-JavaScript notice.
-	 *
-	 * The notice is a property of the *mode*, not of the widget: it is true
-	 * in ALTCHA-only mode and false in the composite one, where a math
-	 * challenge sits right below it. Rendered there anyway it contradicts the
-	 * field the visitor is about to answer — telling them in red that the
-	 * form cannot be submitted, immediately above the thing that submits it.
-	 *
-	 * @param bool   $ffc_altcha_noscript_notice Whether to emit the notice.
-	 * @param string $context                    What the challenge is issued for; the
-	 *                                           widget fetches with it on every request.
-	 * @return string Escaped HTML.
-	 */
-	public function render_widget( bool $ffc_altcha_noscript_notice, string $context = '' ): string {
 		// Enqueued here rather than from a page-type branch, so the scripts
 		// follow the widget onto every surface that renders it. Shortcodes
 		// render during `the_content`, well before `wp_footer`, and both

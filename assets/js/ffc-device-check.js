@@ -645,10 +645,10 @@
 			missing.push('Web Workers');
 		}
 		if (missing.length) {
-			set('captcha', 'fail', text('captchaNo', 'Not supported: missing %s. A form whose captcha is ALTCHA only cannot be sent.').replace('%s', missing.join(', ')), 'helpCaptcha');
+			set('captcha', 'fail', text('captchaNo', 'Not supported: missing %s. A form whose captcha is ALTCHA cannot be sent.').replace('%s', missing.join(', ')), 'helpCaptcha');
 			return;
 		}
-		var altcha = 'altcha' === cfg.captcha || 'both' === cfg.captcha;
+		var altcha = 'altcha' === cfg.captcha;
 		if (altcha && !(window.customElements && window.customElements.get('altcha-widget'))) {
 			set('captcha', 'fail', text('captchaNotLoaded', 'Did not load: a content or script blocker may be stopping it. The forms cannot be sent.'), 'helpCaptchaBlocked');
 			return;
@@ -1049,9 +1049,6 @@
 	function captchaMode(id) {
 		if ('math' === id) {
 			return text('captchaModeMath', 'math question');
-		}
-		if ('both' === id) {
-			return text('captchaModeBoth', 'ALTCHA with a math question when JavaScript is off');
 		}
 		return 'altcha' === id ? text('captchaModeAltcha', 'ALTCHA') : '?';
 	}

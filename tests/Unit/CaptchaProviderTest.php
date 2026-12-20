@@ -38,6 +38,20 @@ class CaptchaProviderTest extends TestCase {
 	 */
 	private array $settings = array();
 
+	/**
+	 * What `is_ssl()` answers.
+	 *
+	 * @var bool
+	 */
+	private bool $ssl = false;
+
+	/**
+	 * What `home_url()` answers.
+	 *
+	 * @var string
+	 */
+	private string $home = '';
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
@@ -74,6 +88,11 @@ class CaptchaProviderTest extends TestCase {
 				return 'ffc_settings' === $key ? $this->settings : $default;
 			}
 		);
+		$this->ssl  = false;
+		$this->home = 'http://example.test';
+		Functions\when( 'is_ssl' )->alias( fn(): bool => $this->ssl );
+		Functions\when( 'home_url' )->alias( fn(): string => $this->home );
+		Functions\when( 'wp_parse_url' )->alias( static fn( $url, $part = -1 ) => parse_url( $url, $part ) );
 		Functions\when( 'get_transient' )->alias(
 			function ( string $key ) {
 				return $this->transients[ $key ] ?? false;
@@ -98,25 +117,41 @@ class CaptchaProviderTest extends TestCase {
 	// CaptchaProvider
 	// ==================================================================
 
-	public function test_resolve_returns_the_math_strategy_by_default(): void {
+	public function test_resolve_returns_math_on_a_site_without_https(): void {
 		$provider = CaptchaProvider::resolve();
 
 		$this->assertInstanceOf( CaptchaProviderInterface::class, $provider );
 		$this->assertSame( MathCaptcha::ID, $provider->id() );
+		$this->assertFalse( CaptchaProvider::secure_site() );
 	}
 
-	public function test_resolve_honours_a_configured_provider(): void {
-		$this->settings = array( CaptchaProvider::SETTING_KEY => MathCaptcha::ID );
+	public function test_resolve_returns_altcha_when_the_request_is_https(): void {
+		$this->ssl = true;
 
-		$this->assertSame( MathCaptcha::ID, CaptchaProvider::resolve()->id() );
+		$this->assertTrue( CaptchaProvider::secure_site() );
+		$this->assertSame( \FreeFormCertificate\Core\Captcha\AltchaCaptcha::ID, CaptchaProvider::resolve()->id() );
 	}
 
-	public function test_resolve_falls_back_to_math_on_an_unknown_value(): void {
-		// A typo in an option must not take the public forms down, and math is
-		// the strategy with the fewest runtime requirements.
-		$this->settings = array( CaptchaProvider::SETTING_KEY => 'not-a-provider' );
+	public function test_resolve_returns_altcha_when_the_home_url_is_https(): void {
+		// Behind a proxy that ends TLS `is_ssl()` reads false while every
+		// visitor is on HTTPS; the home URL decides then (#3300).
+		$this->home = 'https://example.test';
 
+		$this->assertTrue( CaptchaProvider::secure_site() );
+		$this->assertSame( \FreeFormCertificate\Core\Captcha\AltchaCaptcha::ID, CaptchaProvider::resolve()->id() );
+	}
+
+	public function test_resolve_ignores_a_stored_mode(): void {
+		// The mode was a setting until #3300; an install that stored `altcha`
+		// or `both` without HTTPS gets math, and one that stored `math` over
+		// HTTPS gets ALTCHA.
+		$this->settings = array( 'captcha_provider' => 'altcha' );
 		$this->assertSame( MathCaptcha::ID, CaptchaProvider::resolve()->id() );
+
+		CaptchaProvider::reset();
+		$this->ssl      = true;
+		$this->settings = array( 'captcha_provider' => 'math' );
+		$this->assertSame( \FreeFormCertificate\Core\Captcha\AltchaCaptcha::ID, CaptchaProvider::resolve()->id() );
 	}
 
 	public function test_resolve_memoises_the_instance(): void {
@@ -130,14 +165,9 @@ class CaptchaProviderTest extends TestCase {
 		$this->assertNotSame( $first, CaptchaProvider::resolve() );
 	}
 
-	public function test_supports_recognises_only_registered_ids(): void {
-		$this->assertTrue( CaptchaProvider::supports( MathCaptcha::ID ) );
-		$this->assertFalse( CaptchaProvider::supports( 'not-a-provider' ) );
-		$this->assertFalse( CaptchaProvider::supports( '' ) );
-	}
-
-	public function test_available_lists_math(): void {
-		$this->assertContains( MathCaptcha::ID, CaptchaProvider::available() );
+	public function test_math_removal_notice_names_the_removal_release(): void {
+		$this->assertSame( '7.9.0', MathCaptcha::REMOVAL_VERSION, 'the release the math challenge leaves in, decided in #3300' );
+		$this->assertStringContainsString( 'removed in version ' . MathCaptcha::REMOVAL_VERSION, MathCaptcha::removal_notice() );
 	}
 
 	// ==================================================================

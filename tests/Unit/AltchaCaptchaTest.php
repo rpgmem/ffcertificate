@@ -593,12 +593,14 @@ class AltchaCaptchaTest extends TestCase {
 		);
 	}
 
-	public function test_only_the_altcha_only_mode_tells_a_visitor_without_javascript(): void {
+	public function test_a_visitor_who_cannot_run_the_widget_is_told_so(): void {
 		$this->stub_render();
-		$captcha = new AltchaCaptcha();
+		$html = ( new AltchaCaptcha() )->render_fields();
 
-		$this->assertStringContainsString( '<noscript>', $captcha->render_fields() );
-		$this->assertStringNotContainsString( '<noscript>', $captcha->render_widget( false ), 'The composite mode has the math challenge for that.' );
+		$this->assertStringContainsString( '<noscript>', $html, 'without JavaScript' );
+		// Hidden until ffc-captcha.js finds no widget defined (#3300).
+		$this->assertStringContainsString( '<p class="ffc-altcha-unsupported" role="alert" hidden>', $html );
+		$this->assertStringContainsString( 'Your browser does not support the security check.', $html );
 	}
 
 	public function test_registers_the_bundle_and_the_glue_with_their_dependencies(): void {

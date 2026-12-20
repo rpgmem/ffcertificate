@@ -140,8 +140,8 @@ class BrowserGate {
 	public static function settings(): array {
 		return array(
 			'browserCheck' => SettingsReader::browser_check_enabled(),
-			// The ALTCHA widget refuses to run outside a secure context. The
-			// composite mode is not included: its math half works anywhere.
+			// The ALTCHA widget refuses to run outside a secure context, which
+			// the site picks it for; the math challenge works anywhere.
 			'altchaOnly'   => 'altcha' === CaptchaProvider::resolve()->id(),
 		);
 	}

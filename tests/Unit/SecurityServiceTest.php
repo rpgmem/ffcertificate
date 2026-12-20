@@ -31,6 +31,7 @@ class SecurityServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 
 		// CaptchaProvider::resolve() reads ffc_settings.
 		Functions\when( 'get_option' )->justReturn( array() );

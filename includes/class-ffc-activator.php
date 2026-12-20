@@ -144,7 +144,6 @@ class Activator {
 	 * never saved a tab keeps reading; these are the defaults a site starts
 	 * with from now on:
 	 *
-	 * - the captcha mode: ALTCHA only on HTTPS, the math challenge otherwise;
 	 * - the "Protected by ALTCHA" footer: hidden;
 	 * - the form cache: 15 minutes.
 	 */
@@ -156,7 +155,6 @@ class Activator {
 		add_option(
 			'ffc_settings',
 			array(
-				'captcha_provider'           => \FreeFormCertificate\Core\Captcha\CaptchaSettings::fresh_install_provider(),
 				'captcha_altcha_hide_footer' => 1,
 			)
 		);

@@ -86,9 +86,10 @@ class PluginActivationSmokeTest extends IntegrationTestCase {
 		// The public /valid verification page is provisioned + recorded.
 		$this->assertSame( 4242, $this->options['ffc_verification_page_id'] ?? null );
 
-		// A fresh install starts with its own defaults (#1758); home_url() is
-		// https here, so the captcha starts on ALTCHA only.
-		$this->assertSame( 'altcha', $this->options['ffc_settings']['captcha_provider'] ?? null );
+		// A fresh install starts with its own defaults (#1758); the captcha
+		// mode is not one of them since #3300, the site's scheme decides it.
+		$this->assertSame( 1, $this->options['ffc_settings']['captcha_altcha_hide_footer'] ?? null );
+		$this->assertArrayNotHasKey( 'captcha_provider', $this->options['ffc_settings'] );
 		// The form-settings cache and its expiry are retired (#2241).
 		$this->assertArrayNotHasKey( 'cache_expiration', $this->options['ffc_settings'] );
 	}

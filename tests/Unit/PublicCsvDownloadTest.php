@@ -70,6 +70,7 @@ class PublicCsvDownloadTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 		$this->superglobals = array(
 			'post'   => $_POST,
 			'get'    => $_GET,
@@ -113,7 +114,7 @@ class PublicCsvDownloadTest extends TestCase {
 			return array_merge( $defaults, is_array( $atts ) ? $atts : array() );
 		} );
 		Functions\when( 'admin_url' )->alias( function ( $path ) { return 'https://example.com/wp-admin/' . ltrim( (string) $path, '/' ); } );
-		Functions\when( 'home_url' )->alias( function ( $path = '/' ) { return 'https://example.com' . $path; } );
+		Functions\when( 'home_url' )->alias( function ( $path = '/' ) { return 'http://example.com' . $path; } );  // The math challenge runs only without HTTPS (#3300).
 		Functions\when( 'wp_nonce_field' )->alias( function () { echo '<input type="hidden" name="_ffc_pcd_nonce" value="nonce">'; } );
 		Functions\when( 'wp_verify_nonce' )->justReturn( true );
 		Functions\when( 'wp_rand' )->justReturn( 3 );

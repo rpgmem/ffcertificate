@@ -5,8 +5,9 @@
  *   node .github/scripts/preflight-e2e/run.mjs <wp-dir> <manifest.json> [baseline.json]
  *
  * <wp-dir> is a throwaway install seeded by seed.php and served at the URLs
- * the manifest names; run.mjs calls seed.php itself to switch the captcha
- * provider for the ALTCHA case and back. Each scenario drives Chromium the
+ * the manifest names. The captcha follows the site's scheme (#3300): an
+ * install served over HTTP records the math path, one served over HTTPS the
+ * ALTCHA path, and submit() answers whichever the form shows. Each scenario drives Chromium the
  * way a visitor would and records what the visitor ends up seeing, so the
  * Vitest baselines (which mock the browser) are checked against the real
  * plugin once. With FFC_UPDATE_PREFLIGHT_BASELINE=1 the result is written to
@@ -31,7 +32,6 @@ const base = new URL( m.pages.plain ).origin;
 const wpLoad = join( wpDir, 'wp-load.php' );
 
 const php = ( ...args ) => execFileSync( 'php', args, { encoding: 'utf8' } ).trim();
-const setCaptcha = ( mode ) => php( join( here, 'seed.php' ), wpLoad, `--captcha=${ mode }` );
 const setBrowserCheck = ( on ) => php( join( here, 'seed.php' ), wpLoad, `--browser-check=${ on ? 1 : 0 }` );
 const wp = ( ...args ) => execFileSync( 'wp', [ ...args, `--path=${ wpDir }`, '--allow-root' ], { encoding: 'utf8' } ).trim();
 const submissions = () => Number( wp( 'db', 'query', 'SELECT COUNT(*) FROM wp_ffc_submissions', '--skip-column-names' ) );
@@ -105,9 +105,8 @@ async function settle( page ) {
  *
  * @param {import('playwright').Page} page
  * @param {{name: string, email: string, cpf: string}} who
- * @param {'math'|'altcha'} captcha
  */
-async function submit( page, who, captcha ) {
+async function submit( page, who ) {
 	await page.fill( 'input[name="name"]', who.name );
 	await page.fill( 'input[name="email"]', who.email );
 	await page.fill( 'input[name="cpf_rf"]', who.cpf );
@@ -115,7 +114,7 @@ async function submit( page, who, captcha ) {
 	if ( await consent.count() ) {
 		await consent.check( { force: true } );
 	}
-	if ( 'math' === captcha ) {
+	if ( await page.locator( '.ffc-captcha-label-text' ).count() ) {
 		const label = await page.locator( '.ffc-captcha-label-text' ).innerText();
 		await page.fill( 'input[name="ffc_captcha_ans"]', String( solveMath( label ) ) );
 	} else {
@@ -151,7 +150,6 @@ const record = ( name, value ) => {
 	console.log( name, JSON.stringify( value ) );
 };
 
-setCaptcha( 'math' );
 const browser = await chromium.launch();
 const visitor = { name: 'Maria Teste Silva', email: 'maria.teste@example.org', cpf: '529.982.247-25' };
 
@@ -169,16 +167,16 @@ async function visit( options = {}, initScript ) {
 	return { context, page: await context.newPage() };
 }
 
-// 1 + 5. Plain form, math captcha: first issue, then the same person again.
+// 1 + 5. Plain form: first issue, then the same person again.
 {
 	const before = submissions();
 	const { context, page } = await visit();
 	await page.goto( m.pages.plain );
 	await settle( page );
-	const first = await submit( page, visitor, 'math' );
+	const first = await submit( page, visitor );
 	await page.goto( m.pages.plain );
 	await settle( page );
-	const again = await submit( page, visitor, 'math' );
+	const again = await submit( page, visitor );
 	const sameCode = '' !== first.code && first.code === again.code;
 	delete first.code;
 	delete again.code;
@@ -338,21 +336,6 @@ for ( const [ name, pattern ] of Object.entries( {
 	] );
 	record( 'no-javascript', { ...shown, method: request.method(), queryInUrl: new URL( request.url() ).search !== '' } );
 	await context.close();
-}
-
-// 8. ALTCHA: the same plain form under the proof-of-work captcha.
-try {
-	setCaptcha( 'altcha' );
-	const before = submissions();
-	const { context, page } = await visit();
-	await page.goto( m.pages.plain );
-	await settle( page );
-	const outcome = await submit( page, { ...visitor, email: 'joao.teste@example.org', cpf: '111.444.777-35', name: 'Joao Teste Souza' }, 'altcha' );
-	delete outcome.code;
-	record( 'altcha-issue', { ...outcome, rowsAdded: submissions() - before } );
-	await context.close();
-} finally {
-	setCaptcha( 'math' );
 }
 
 await browser.close();

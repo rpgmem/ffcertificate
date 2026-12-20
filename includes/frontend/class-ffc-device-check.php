@@ -352,7 +352,7 @@ final class DeviceCheck {
 			'storageNo'              => __( 'Blocked (a private window?): the "already submitted" notice and "Continue anyway" will not be remembered.', 'ffcertificate' ),
 			'captchaYes'             => __( 'Supported', 'ffcertificate' ),
 			/* translators: %s: the browser features that are missing. */
-			'captchaNo'              => __( 'Not supported: missing %s. A form whose captcha is ALTCHA only cannot be sent.', 'ffcertificate' ),
+			'captchaNo'              => __( 'Not supported: missing %s. A form whose captcha is ALTCHA cannot be sent.', 'ffcertificate' ),
 			'clockReading'           => __( 'Comparing with the server…', 'ffcertificate' ),
 			/* translators: %s: the difference, such as "2 s". */
 			'clockOk'                => __( 'Correct (differs by %s)', 'ffcertificate' ),
@@ -455,7 +455,6 @@ final class DeviceCheck {
 			'summaryCaptcha'         => __( 'Captcha mode: %s', 'ffcertificate' ),
 			'captchaModeMath'        => __( 'math question', 'ffcertificate' ),
 			'captchaModeAltcha'      => __( 'ALTCHA', 'ffcertificate' ),
-			'captchaModeBoth'        => __( 'ALTCHA with a math question when JavaScript is off', 'ffcertificate' ),
 			/* translators: %s: on or off. */
 			'summaryDeviceLimit'     => __( 'Device limit: %s', 'ffcertificate' ),
 			'summaryOn'              => __( 'on', 'ffcertificate' ),
@@ -512,7 +511,7 @@ final class DeviceCheck {
 		// the page loads the bundle the forms use, before the script (#2062).
 		// Only the bundle: the test never draws a challenge.
 		$captcha = CaptchaProvider::resolve()->id();
-		if ( 'math' !== $captcha ) {
+		if ( AltchaCaptcha::ID === $captcha ) {
 			if ( ! wp_script_is( 'ffc-altcha', 'registered' ) ) {
 				AltchaCaptcha::register_assets();
 			}

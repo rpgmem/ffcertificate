@@ -81,7 +81,7 @@ $ffcertificate_stats = \FreeFormCertificate\Security\RateLimiter::get_stats();
 <div class="card">
 	<h2 class="ffc-icon-robot"><?php esc_html_e( 'Captcha Challenges', 'ffcertificate' ); ?></h2>
 	<p class="description">
-		<?php esc_html_e( 'How many ALTCHA challenges one address may request, and over how long. Only applies to the captcha modes that show the widget; the math mode never asks the server for one. Past the cap the widget cannot load a challenge and the form is unusable for everyone on that address — which behind institutional NAT is everyone in the building.', 'ffcertificate' ); ?>
+		<?php esc_html_e( 'How many ALTCHA challenges one address may request, and over how long. Only applies on a site served over HTTPS, where the widget is in use; the math question never asks the server for one. Past the cap the widget cannot load a challenge and the form is unusable for everyone on that address — which behind institutional NAT is everyone in the building.', 'ffcertificate' ); ?>
 	</p>
 	<table class="form-table" role="presentation"><tbody>
 		<tr>

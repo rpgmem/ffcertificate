@@ -399,12 +399,8 @@ class Settings {
 			// the later of the campaign's end and the approval (#1887); 0 never
 			// hides. Clamped to 0..365 by `ReregistrationBannerWindow`.
 			'rereg_approved_banner_days'        => 30,
-			// Captcha (#1053). `math` on upgrade: the arithmetic challenge is
-			// the only one that runs without JavaScript and without a secure
-			// context, so it is the choice that cannot lock anyone out of a
-			// form they could use before. A NEW install is seeded instead
-			// (Activator, #1758): ALTCHA only on HTTPS, math otherwise.
-			'captcha_provider'                  => 'math', // 'math' | 'altcha' | 'both'.
+			// Captcha (#1053). The mode is not a setting since #3300:
+			// `CaptchaProvider::resolve()` picks ALTCHA on HTTPS and math otherwise.
 			// Work factor for the ALTCHA proof of work — the upper bound of
 			// the secret number the solver has to find, so expected work is
 			// about half of it. Bounded by CaptchaSettings, not here.
