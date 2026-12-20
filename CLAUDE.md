@@ -457,6 +457,7 @@ Existing examples: `appointment_date` (DATE), `start_time` / `end_time` (TIME), 
 
 - Display goes through `DateFormatter::format_*()`. No `gmdate()`, no `date_i18n()`, no `wp_date()` outside the helper unless there's a documented reason (e.g. building an iCal `DTSTAMP` per RFC 5545).
 - **In the browser, the same rule holds through `FFC.formatDate()` / `FFC.formatTime()`** (#2676), which read the plugin's formats from `ffcCoreConfig.dates` (`DateFormatter::script_config()`). Prefer sending the value already formatted from PHP when the server builds it; format in JS only what JS builds. Two exceptions, both deliberate: a calendar day heading writes the month by name in the WordPress locale (`FFC.formatDate( ymd, 'long' )`), and `ffc-signed-qr.js` carries its own date-token reader, because the standalone verifier inlines that file alone and cannot reach `ffc-core`.
+- **A weekday is a number from 0 to 6, Sunday = 0** — PHP's `'w'`, JavaScript's `getDay()`, `Core\Utils::get_day_of_week_number()` — wherever it is stored, compared or keyed. Never `'N'` (1 to 7, Sunday = 7): the two agree on six days, so a mix-up passes every test that does not run on a Sunday (waitcast#623). Read the weekday on the site's clock (`wp_date( 'w', $ts )`) for an instant, and from the date itself for a Category B value.
 - Filenames / log keys / API contracts that need a stable ISO format may use `gmdate('Y-m-d\TH:i:s\Z', $ts)` — but the column those filenames represent should still follow Category A or B.
 
 ### Settings reads
