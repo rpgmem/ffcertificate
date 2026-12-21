@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.6.1 =
-A agenda de público-alvo escapa a cor do ambiente onde a escreve no HTML, fechando três alertas do CodeQL; nada muda na tela. Os salvamentos leem o salvamento automático pelo novo filtro ffc_is_autosave.
+= 7.7.0 =
+⚠ O captcha agora segue o protocolo do site: ALTCHA com HTTPS, a conta de matemática (obsoleta) sem ele. O modo ALTCHA + Matemática foi removido. O ALTCHA 3.9 exige um navegador de 2022 ou mais recente.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
