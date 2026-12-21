@@ -22,6 +22,7 @@ class SelfSchedulingShortcodeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 		// The certificate renderers take the site's Font Library fonts (#2569):
 		// a site with none, read the same way whatever ran before.
 		Functions\when( 'post_type_exists' )->justReturn( false );

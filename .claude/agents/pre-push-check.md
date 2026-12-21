@@ -20,7 +20,7 @@ Run each check whose condition matches, from the repository root:
   - `vendor/bin/phpcs --standard=phpcs.xml.dist -q <changed files>`
   - `php -l <each changed file>`
 - **Any `*.php` under `tests/`:** `vendor/bin/phpcs --standard=phpcs-tests.xml.dist -q <changed files>`, and the changed test classes with `vendor/bin/phpunit --filter '<Class1>|<Class2>'`.
-- **The full PHPUnit suite** (`vendor/bin/phpunit`, about 10 minutes; run it in the background and wait for it) when the diff touches `includes/`, a `tests/Support/` helper, a stub (`Functions\when`), or renames an identifier. Skip it only when every changed line is a comment or an assertion message.
+- **Never the full PHPUnit suite.** It runs in CI and gates the merge (`CLAUDE.md` "Test infrastructure"); report which test classes you ran and say the full run is left to CI.
 - **`assets/js/*.js` (not `.min.js`):** `npx eslint <files>` and the Vitest file that loads each script (`grep -l "<script name>" tests/js/*.test.js`), run with `npx vitest run <test files>`.
 - **`assets/css/*.css` (not `.min.css`):** `npx stylelint <files>` and `vendor/bin/phpunit --filter 'CssNamespaceAnchor|StylesheetOwnership|AdminStylesheetTokens|SpacingTokens|TypographyTokens|DarkModeCss|OpacityContrast|InlineStyle'`.
 - **Any JS or CSS source changed:** run `npm run build`, then `git status --short assets/` — a changed `.min.*` file means the bundle was not rebuilt before; report it.

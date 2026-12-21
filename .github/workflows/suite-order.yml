@@ -9,17 +9,19 @@ name: Suite order
 # permutation on every run.
 #
 # It never runs on a pull request, so a dependency it finds cannot redden
-# someone else's change. A failure is triaged into its own issue carrying the
-# seed, and reproduced locally with:
+# someone else's change. A failure opens one issue per failing test, or
+# comments on the open one, carrying the seed (#3296); each is fixed later in
+# its own pull request, one at a time. Reproduce locally with:
 #   vendor/bin/phpunit --order-by=random --random-order-seed=<seed>
 
 on:
   push:
     branches: [develop]
   schedule:
-    # Daily, so the alarm keeps exploring on quiet days. 05:17 UTC keeps it
-    # off the hour and outside business hours in Brazil.
-    - cron: '17 5 * * *'
+    # Weekly, Saturday 04:00 Brasília (07:00 UTC): an hour nobody is likely
+    # to be changing code, so the alarm keeps exploring without landing on
+    # someone's work (#3296). The push trigger names the commit that exposed it.
+    - cron: '0 7 * * 6'
   workflow_dispatch:
     inputs:
       seed:
@@ -29,6 +31,8 @@ on:
 
 permissions:
   contents: read
+  # Only the last step writes: it opens or comments on the failure's issue.
+  issues: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -56,4 +60,16 @@ jobs:
           echo "seed=$seed" >> "$GITHUB_OUTPUT"
           echo "::notice::Random order seed: $seed (replay: vendor/bin/phpunit --order-by=random --random-order-seed=$seed)"
       - name: Run PHPUnit in random order
-        run: vendor/bin/phpunit --order-by=random --random-order-seed=${{ steps.seed.outputs.seed }}
+        shell: bash
+        # The log goes outside the checkout: DistributionRootTest reads the
+        # repository root, so a file written there fails it (#3301).
+        run: vendor/bin/phpunit --order-by=random --random-order-seed=${{ steps.seed.outputs.seed }} 2>&1 | tee "$RUNNER_TEMP/phpunit-random.log"
+      - name: Open or update the failure's issue
+        if: failure() && steps.seed.outputs.seed != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEED: ${{ steps.seed.outputs.seed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPLAY: vendor/bin/phpunit --order-by=random --random-order-seed=<seed>
+          LOG: ${{ runner.temp }}/phpunit-random.log
+        run: bash .github/scripts/suite-order-issue.sh

@@ -7,7 +7,27 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [7.6.1] (2026-12-19)
+## [7.7.0] (2026-12-21)
+
+### Added
+
+- **The contract with WaitCast is checked with both plugins running** (#3290). `waitcast-integration.yml` runs WaitCast's `develop` beside this plugin and asks its classes what this side registered; `WaitCastContractTest` pins the names and versions WaitCast reads, listed in `.claude/rules/waitcast-contract.md`.
+
+### Changed
+
+- **Vendored bundles updated** (#3298): ALTCHA 3.9.1, html2canvas-pro 2.6.8 and thumbmark 1.13.1. ALTCHA 3.9 needs Chrome or Edge 107, Firefox 104 or Safari 15.4 (2022), so an older browser cannot complete its check.
+- ⚠ **The captcha follows the site's scheme, and is no longer a setting** (#3300). A site served over HTTPS uses ALTCHA, one without HTTPS the math question; the stored mode is ignored and dropped on the next save. A browser that cannot run ALTCHA is told so on the form.
+- **The testes deploy checks the WaitCast contract** (#3305). After the smoke, `waitcast-integration-check.php --read-only` runs on the testes site, as the Site PWA one does; it writes nothing, says SKIPPED without WaitCast, and a timeout only warns.
+
+### Deprecated
+
+- **The math question is deprecated** (#3300). A site without HTTPS keeps it until the release the Captcha tab names, and a warning on the plugin's screens says so; from that release its public forms need HTTPS.
+
+### Removed
+
+- ⚠ **The ALTCHA + Math mode is removed** (#3300). The server accepted either proof, so it was as weak as the math question, and its `<noscript>` half was the way around ALTCHA. A site that used it now runs ALTCHA.
+
+## [7.6.1] (2026-12-19) — `0eb263a6`
 
 ### Security
 
@@ -35,6 +55,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The release zip carries only the plugin** (#3264). Nine screenshots at the repository root, three dev-only files and an empty copy of the staging directory had shipped in every zip since 6.44.0; `DistributionRootTest` now holds the zip's root to a list.
 - **Two readings of one person at the same moment issue one certificate** (#3270). A terminal's online reading and its queued copy, or two terminals on one form, could both pass the checks before the identity lock and issue twice; the issuance now checks again inside the lock.
 - **A no-show at a WaitCast reception is recorded on the appointment** (#3278). When WaitCast closes a day on which a booking's tickets ended absent or unattended with none finished, the appointment is marked a no-show under the No-show action's rule, instead of the close-out presuming it attended.
+- **A space or a closed date created first on a new site gets its own id** (#3293). The cache-version bump after the insert adds an option on a fresh site, and its id was returned in place of the row's; adding a member read its id after the grant's log row the same way. The id is now read right after the insert.
 
 ## [7.5.0] (2026-12-13) — `b38ddd9d`
 

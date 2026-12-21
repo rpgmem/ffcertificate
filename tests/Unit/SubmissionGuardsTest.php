@@ -86,6 +86,7 @@ class SubmissionGuardsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
 
 		// Memoised per request by the real classes.
 		$cache = new \ReflectionProperty( RateLimitChecker::class, 'settings_cache' );

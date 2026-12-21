@@ -188,14 +188,5 @@
 		],
 		"method": "POST",
 		"queryInUrl": false
-	},
-	"altcha-issue": {
-		"successCard": true,
-		"platformLines": [
-			"desktop"
-		],
-		"error": "",
-		"pdf": "certificate_N_C-CODE.pdf",
-		"rowsAdded": 1
 	}
 }

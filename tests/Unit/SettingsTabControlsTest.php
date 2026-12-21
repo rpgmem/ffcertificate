@@ -23,32 +23,6 @@ class SettingsTabControlsTest extends TestCase {
 		return (string) file_get_contents( $path );
 	}
 
-	public function test_the_captcha_mode_is_traffic_steps_from_math_to_altcha_only(): void {
-		$src = self::source( 'includes/settings/views/ffc-tab-captcha.php' );
-
-		$this->assertStringContainsString( 'render_steps(', $src );
-		$this->assertStringContainsString( "'name'             => 'ffc_settings[captcha_provider]'", $src );
-		$this->assertStringContainsString( "'palette'          => 'traffic'", $src );
-		$this->assertMatchesRegularExpression(
-			'/\$ffc_modes = array\(\s*MathCaptcha::ID\s*=>.*?CompositeCaptcha::ID\s*=>.*?AltchaCaptcha::ID\s*=>/s',
-			$src,
-			'Left to right: Math (red), ALTCHA + Math (amber), ALTCHA only (green).'
-		);
-		$this->assertStringNotContainsString( 'type="radio"', $src, 'No stacked radio is left for the mode.' );
-	}
-
-	public function test_the_altcha_only_stop_is_disabled_without_https(): void {
-		$this->assertStringContainsString(
-			"'disabled_options' => \$ffc_is_ssl ? array() : array( AltchaCaptcha::ID ),",
-			self::source( 'includes/settings/views/ffc-tab-captcha.php' )
-		);
-		$this->assertStringContainsString(
-			'AltchaCaptcha::ID === $requested && ! is_ssl()',
-			self::source( 'includes/admin/class-ffc-settings-save-handler.php' ),
-			'The save-time refusal stays: a disabled stop is not a guard.'
-		);
-	}
-
 	public function test_the_display_toggles_post_what_is_shown(): void {
 		$src = self::source( 'includes/settings/views/ffc-tab-captcha.php' );
 

@@ -97,52 +97,21 @@ class SettingsSaveHandlerTest extends TestCase {
 		$this->assertSame( $current, $result );
 	}
 
-	public function test_a_known_mode_is_saved(): void {
-		Functions\when( 'is_ssl' )->justReturn( true );
-
-		$this->assertSame( 'both', $this->save_captcha( array( 'captcha_provider' => 'both' ) )['captcha_provider'] );
-		$this->assertSame( 'altcha', $this->save_captcha( array( 'captcha_provider' => 'altcha' ) )['captcha_provider'] );
-	}
-
-	public function test_an_unknown_mode_falls_back_to_the_math_challenge(): void {
-		Functions\when( 'is_ssl' )->justReturn( true );
-
-		$this->assertSame( 'math', $this->save_captcha( array( 'captcha_provider' => 'nonsense' ) )['captcha_provider'] );
-	}
-
-	public function test_the_altcha_only_mode_is_refused_without_https(): void {
-		// The widget throws "Secure context (HTTPS) required" rather than
-		// degrading, so accepting this would hand every visitor a form they
-		// cannot submit. The previous value has to survive.
-		Functions\when( 'is_ssl' )->justReturn( false );
-		$errors = array();
-		Functions\when( 'add_settings_error' )->alias(
-			function ( $slug, $code ) use ( &$errors ): void {
-				$errors[] = $code;
-			}
-		);
-
+	public function test_the_retired_mode_key_is_dropped_on_save(): void {
+		// The mode is the site's scheme since #3300; a stored one, and one a
+		// stale page still posts, must not be kept.
 		$result = $this->save_captcha(
 			array( 'captcha_provider' => 'altcha' ),
-			array( 'captcha_provider' => 'both' )
+			array( 'captcha_provider' => 'both', 'captcha_altcha_ttl' => 300 )
 		);
 
-		$this->assertSame( 'both', $result['captcha_provider'], 'The refused save must not silently change the mode.' );
-		$this->assertContains( 'ffc_captcha_requires_https', $errors, 'Refusing silently would read as a save that worked.' );
-	}
-
-	public function test_the_fallback_mode_is_allowed_without_https(): void {
-		// Its <noscript> half still works, which is exactly what it is for.
-		Functions\when( 'is_ssl' )->justReturn( false );
-
-		$this->assertSame( 'both', $this->save_captcha( array( 'captcha_provider' => 'both' ) )['captcha_provider'] );
+		$this->assertArrayNotHasKey( 'captcha_provider', $result );
+		$this->assertSame( 300, $result['captcha_altcha_ttl'], 'every other stored key stays' );
 	}
 
 	public function test_the_work_factor_is_clamped_on_save(): void {
-		Functions\when( 'is_ssl' )->justReturn( true );
-
-		$low  = $this->save_captcha( array( 'captcha_provider' => 'math', 'captcha_altcha_complexity' => 1 ) );
-		$high = $this->save_captcha( array( 'captcha_provider' => 'math', 'captcha_altcha_complexity' => 99999999 ) );
+		$low  = $this->save_captcha( array( 'captcha_altcha_complexity' => 1 ) );
+		$high = $this->save_captcha( array( 'captcha_altcha_complexity' => 99999999 ) );
 
 		$this->assertSame( 10000, $low['captcha_altcha_complexity'] );
 		$this->assertSame( 1000000, $high['captcha_altcha_complexity'] );
@@ -151,10 +120,8 @@ class SettingsSaveHandlerTest extends TestCase {
 	public function test_display_toggles_that_are_off_hide_the_logo_and_footer(): void {
 		// The toggles say what is SHOWN (#1758) while the keys store what is
 		// hidden. A toggle absent from the POST is off, so that part is hidden.
-		Functions\when( 'is_ssl' )->justReturn( true );
-
 		$result = $this->save_captcha(
-			array( 'captcha_provider' => 'math' ),
+			array(),
 			array( 'captcha_altcha_hide_logo' => 0, 'captcha_altcha_hide_footer' => 0 )
 		);
 
@@ -163,11 +130,8 @@ class SettingsSaveHandlerTest extends TestCase {
 	}
 
 	public function test_display_toggles_that_are_on_show_the_logo_and_footer(): void {
-		Functions\when( 'is_ssl' )->justReturn( true );
-
 		$result = $this->save_captcha(
 			array(
-				'captcha_provider'           => 'math',
 				'captcha_altcha_show_logo'   => '1',
 				'captcha_altcha_show_footer' => '1',
 			),
@@ -179,11 +143,8 @@ class SettingsSaveHandlerTest extends TestCase {
 	}
 
 	public function test_display_toggles_are_independent(): void {
-		Functions\when( 'is_ssl' )->justReturn( true );
-
 		$result = $this->save_captcha(
 			array(
-				'captcha_provider'         => 'math',
 				'captcha_altcha_show_logo' => '1',
 			)
 		);
@@ -193,11 +154,8 @@ class SettingsSaveHandlerTest extends TestCase {
 	}
 
 	public function test_widget_attributes_are_validated_against_the_allowed_sets(): void {
-		Functions\when( 'is_ssl' )->justReturn( true );
-
 		$result = $this->save_captcha(
 			array(
-				'captcha_provider'    => 'math',
 				'captcha_altcha_type' => 'radio',
 				'captcha_altcha_auto' => 'onfocus',
 			)
@@ -211,11 +169,8 @@ class SettingsSaveHandlerTest extends TestCase {
 		// Neither worked in an inline placement, so they stopped being
 		// offered; a POST that still carries them (a stale page, a bot) must
 		// not resurrect a key nothing reads.
-		Functions\when( 'is_ssl' )->justReturn( true );
-
 		$result = $this->save_captcha(
 			array(
-				'captcha_provider'       => 'math',
 				'captcha_altcha_display' => 'bar',
 				'captcha_altcha_theme'   => 'dark',
 			)
