@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 7.7.0
+Stable tag: 7.7.1
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.7.0 =
-⚠ The captcha now follows the site's scheme: ALTCHA over HTTPS, the deprecated math question without it. The ALTCHA + Math mode is removed. ALTCHA 3.9 needs a browser from 2022 or later.
+= 7.7.1 =
+Certificates and settings work on WordPress's SQLite driver, where every submission was refused as still being processed. The README opens a demo in WordPress Playground.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one
