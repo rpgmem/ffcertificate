@@ -11,6 +11,8 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **A browser smoke runs the plugin's scripts in Chromium** (#3311). On every pull request a fresh WordPress issues a certificate and requires the PDF, verifies it from the success card's link and books a slot; any uncaught exception or console error from the plugin's scripts fails the job.
 
+- **A demo in WordPress Playground** (#3312). The README opens the latest release in the browser, with every module filled with fictitious records by the testes seed; `docs/playground/blueprint.json` holds the recipe.
+
 ### Fixed
 
 - **Certificates and settings work on WordPress's SQLite driver** (#3314). The driver answers `GET_LOCK` with `'1=1'`, which read as a timeout, so every submission was refused as "still being processed" and every settings autosave failed; any answer but 1 or 0 now means the server cannot lock.

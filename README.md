@@ -6,6 +6,8 @@ Every module, certificates included, can be switched on or off. The complete ref
 
 **Requires** WordPress 6.8 or later and PHP 8.3 or later · **License** AGPLv3 or later
 
+**Try it in your browser:** [open a demo in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/rpgmem/ffcertificate/main/docs/playground/blueprint.json). It installs the latest release, fills every module with fictitious records and signs you in as the administrator. Everything runs in your browser and is gone when you close the tab.
+
 ![Certificates dashboard](docs/screenshots/01-certificates-dashboard.png)
 
 ## Certificates
