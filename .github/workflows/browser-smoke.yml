@@ -1,0 +1,125 @@
+name: Browser smoke
+
+# The plugin's scripts in a real browser on a fresh WordPress (#3311). The
+# PHPUnit and Vitest suites mock the browser, so a script that throws on load,
+# or a PDF the bundled jsPDF can no longer draw, passes both. This job installs
+# a throwaway WordPress, seeds a certificate form and a personal calendar with
+# `.github/scripts/browser-smoke/seed.php`, serves it with PHP's built-in
+# server and runs `.github/scripts/browser-smoke/smoke.mjs` in Chromium: it
+# submits the form and requires a PDF, verifies the certificate from the link
+# the success card gives, books a slot, and fails on any uncaught exception or
+# console error from the plugin's scripts.
+#
+# It is not a required check until it has a clean record: a browser job can
+# fail for reasons of its own (a download, a Chromium change), and a required
+# check that flakes blocks every pull request. CLAUDE.md "CI gates" names it;
+# make it required there and in the ruleset together.
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Browser smoke (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: fake-db-password
+          MARIADB_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: ffcertificate
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, zip, gd
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Playwright and Chromium
+        working-directory: ffcertificate
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Install WP-CLI
+        run: |
+          for attempt in 1 2 3; do
+            if curl -fsSL --connect-timeout 20 -o wp-cli.phar \
+              https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::could not download the wp-cli phar after 3 attempts"
+              exit 1
+            fi
+            echo "::warning::wp-cli download attempt $attempt failed; retrying in 10s"
+            sleep 10
+          done
+          chmod +x wp-cli.phar
+          sudo mv wp-cli.phar /usr/local/bin/wp
+      - name: Install a throwaway WordPress with the plugin on
+        run: |
+          for attempt in 1 2 3; do
+            rm -rf "$HOME/wp"
+            if wp core download --path="$HOME/wp"; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::could not download WordPress core after 3 attempts"
+              exit 1
+            fi
+            echo "::warning::WordPress download attempt $attempt failed; retrying in 10s"
+            sleep 10
+          done
+          wp config create --path="$HOME/wp" \
+            --dbname=wordpress --dbuser=root --dbpass=fake-db-password --dbhost=127.0.0.1
+          wp core install --path="$HOME/wp" \
+            --url=http://127.0.0.1:8890 --title="FFC browser smoke" \
+            --admin_user=admin --admin_password=fake-admin-password \
+            --admin_email=ci@example.invalid --skip-email
+          mkdir -p "$HOME/wp/wp-content/plugins/ffcertificate"
+          rsync -a --exclude '.git' --exclude 'node_modules' --exclude 'vendor' --exclude 'tests' \
+            ffcertificate/ "$HOME/wp/wp-content/plugins/ffcertificate/"
+          wp plugin activate ffcertificate --path="$HOME/wp"
+          wp rewrite structure '/%postname%/' --path="$HOME/wp"
+          php ffcertificate/.github/scripts/browser-smoke/seed.php "$HOME/wp/wp-load.php" "$RUNNER_TEMP/manifest.json"
+      - name: Serve it
+        run: |
+          php -S 127.0.0.1:8890 -t "$HOME/wp" ffcertificate/.github/scripts/browser-smoke/router.php > "$RUNNER_TEMP/server.log" 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8890/; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::the site did not answer"
+          cat "$RUNNER_TEMP/server.log"
+          exit 1
+      - name: Run the smoke
+        working-directory: ffcertificate
+        run: node .github/scripts/browser-smoke/smoke.mjs "$RUNNER_TEMP/manifest.json"
+      - name: Server log
+        if: failure()
+        run: tail -n 100 "$RUNNER_TEMP/server.log"
