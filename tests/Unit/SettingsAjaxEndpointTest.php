@@ -439,7 +439,24 @@ class SettingsAjaxEndpointTest extends TestCase {
 		$this->assertSame( array( 'lock' ), $log );
 	}
 
-	public function test_handle_still_reads_fresh_when_the_server_cannot_lock(): void {
+	/**
+	 * GET_LOCK answers that mean the server cannot lock, never a timeout.
+	 *
+	 * @return array<string, array{0: string|null}>
+	 */
+	public function cannot_lock_answers(): array {
+		return array(
+			'an error (NULL)'                   => array( null ),
+			'the SQLite driver\'s text (#3314)' => array( '1=1' ),
+		);
+	}
+
+	/**
+	 * @dataProvider cannot_lock_answers
+	 *
+	 * @param string|null $answer What GET_LOCK returns.
+	 */
+	public function test_handle_still_reads_fresh_when_the_server_cannot_lock( ?string $answer ): void {
 		$log     = array();
 		$written = null;
 		$this->stale_until_flushed( $log );
@@ -449,8 +466,7 @@ class SettingsAjaxEndpointTest extends TestCase {
 				return true;
 			}
 		);
-		// GET_LOCK answering NULL is an error, not a timeout.
-		$GLOBALS['wpdb'] = $this->lock_db( null, $log );
+		$GLOBALS['wpdb'] = $this->lock_db( $answer, $log );
 		$_POST           = array( 'nonce' => 'x', 'key' => 'debug_email_handler', 'value' => '1' );
 
 		try {

@@ -30,8 +30,10 @@ final class NamedLock {
 	 * @param string $name    Lock name, at most 64 characters (MySQL's limit).
 	 * @param int    $timeout Seconds to wait for another holder.
 	 * @return bool|null True when held, false when the wait ran out, null
-	 *                   when the server cannot take named locks (an error,
-	 *                   not a timeout) — the caller then goes on unlocked.
+	 *                   when the server cannot take named locks — an error,
+	 *                   or an answer that is not GET_LOCK's 1 or 0, which is
+	 *                   what WordPress's SQLite driver gives (#3314) — and the
+	 *                   caller then goes on unlocked.
 	 */
 	public static function acquire( string $name, int $timeout ): ?bool {
 		global $wpdb;
@@ -40,10 +42,29 @@ final class NamedLock {
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A named lock has no WordPress API and must never be cached.
 		$granted = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, $timeout ) );
-		if ( null === $granted ) {
-			return null;
+		if ( '1' === (string) $granted ) {
+			return true;
 		}
-		return '1' === (string) $granted;
+		if ( '0' === (string) $granted ) {
+			return false;
+		}
+		return null;
+	}
+
+	/**
+	 * The lock name for a read-modify-write of one option.
+	 *
+	 * Scoped by the options table, so two sites sharing one database server
+	 * never wait on each other, and hashed to stay inside MySQL's 64
+	 * characters.
+	 *
+	 * @param string $option_name Option name.
+	 * @return string Lock name.
+	 */
+	public static function option_lock_name( string $option_name ): string {
+		global $wpdb;
+		$table = is_object( $wpdb ) && isset( $wpdb->options ) ? (string) $wpdb->options : '';
+		return 'ffc_option_' . md5( $table . '|' . $option_name );
 	}
 
 	/**
