@@ -13,6 +13,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **A demo in WordPress Playground** (#3312). The README opens the latest release in the browser, with every module filled with fictitious records by the testes seed; `docs/playground/blueprint.json` holds the recipe.
 
+### Fixed
+
+- **Certificates and settings work on WordPress's SQLite driver** (#3314). The driver answers `GET_LOCK` with `'1=1'`, which read as a timeout, so every submission was refused as "still being processed" and every settings autosave failed; any answer but 1 or 0 now means the server cannot lock.
+
 ## [7.7.0] (2026-12-21) — `53056b05`
 
 ### Added
