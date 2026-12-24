@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **A browser smoke runs the plugin's scripts in Chromium** (#3311). On every pull request a fresh WordPress issues a certificate and requires the PDF, verifies it from the success card's link and books a slot; any uncaught exception or console error from the plugin's scripts fails the job.
+
 ## [7.7.0] (2026-12-21) — `53056b05`
 
 ### Added
