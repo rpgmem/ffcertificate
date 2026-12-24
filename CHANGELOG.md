@@ -11,6 +11,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **A browser smoke runs the plugin's scripts in Chromium** (#3311). On every pull request a fresh WordPress issues a certificate and requires the PDF, verifies it from the success card's link and books a slot; any uncaught exception or console error from the plugin's scripts fails the job.
 
+### Fixed
+
+- **Certificates and settings work on WordPress's SQLite driver** (#3314). The driver answers `GET_LOCK` with `'1=1'`, which read as a timeout, so every submission was refused as "still being processed" and every settings autosave failed; any answer but 1 or 0 now means the server cannot lock.
+
 ## [7.7.0] (2026-12-21) — `53056b05`
 
 ### Added
