@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.7.0 =
-⚠ O captcha agora segue o protocolo do site: ALTCHA com HTTPS, a conta de matemática (obsoleta) sem ele. O modo ALTCHA + Matemática foi removido. O ALTCHA 3.9 exige um navegador de 2022 ou mais recente.
+= 7.7.1 =
+Certificados e configurações funcionam no driver SQLite do WordPress, onde toda emissão era recusada como ainda em processamento. O README abre uma demonstração no WordPress Playground.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 

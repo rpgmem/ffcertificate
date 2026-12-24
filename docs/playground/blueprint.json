@@ -1,0 +1,26 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Free Form Certificate demo",
+		"description": "The latest release of Free Form Certificate with fictitious records in every module.",
+		"author": "rpgmem",
+		"categories": [ "Forms", "Education" ]
+	},
+	"preferredVersions": { "php": "8.3", "wp": "latest" },
+	"features": { "networking": true },
+	"login": true,
+	"landingPage": "/wp-admin/admin.php?page=ffc-certificates-dashboard",
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": { "resource": "git:directory", "url": "https://github.com/rpgmem/ffcertificate", "ref": "main" },
+			"options": { "activate": true, "targetFolderName": "ffcertificate" }
+		},
+		{ "step": "setSiteOptions", "options": { "permalink_structure": "/%postname%/" } },
+		{ "step": "writeFile", "path": "/tmp/ffc-noop.php", "data": "<?php\n" },
+		{
+			"step": "runPHP",
+			"code": "<?php\nrequire '/wordpress/wp-load.php';\n// The seed reports through STDOUT and STDERR, which Playground does not define.\ndefine( 'STDOUT', fopen( '/tmp/ffc-seed.log', 'w' ) );\ndefine( 'STDERR', STDOUT );\n// testes-seed.php loads WordPress from its first argument: it is loaded already.\n$argv = array( 'testes-seed.php', '/tmp/ffc-noop.php', '--yes-wipe', '--site=' . home_url() );\nrequire '/wordpress/wp-content/plugins/ffcertificate/.github/scripts/testes-seed.php';\n"
+		}
+	]
+}

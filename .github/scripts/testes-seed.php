@@ -13,6 +13,10 @@
  *   php testes-seed.php /path/to/wp-load.php --yes-wipe --site=https://testes.example.org
  *   wp eval-file testes-seed.php yes-wipe site=https://testes.example.org
  *
+ * The Playground demo (`docs/playground/blueprint.json`, #3312) runs it too,
+ * through the first form, from a `runPHP` step that has already loaded
+ * WordPress; keep that entry working when changing this one.
+ *
  * WP-CLI refuses an unknown `--flag` (even after `--`), so under `wp eval-file`
  * the two arguments are passed without their dashes; either spelling works in
  * either mode.

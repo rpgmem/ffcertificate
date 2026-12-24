@@ -70,6 +70,23 @@ class NamedLockTest extends TestCase {
 		$this->assertSame( "SELECT GET_LOCK('a', 3)", $this->events[0] );
 	}
 
+	public function test_an_answer_that_is_not_a_lock_answer_reads_as_cannot_lock(): void {
+		// WordPress's SQLite driver answers GET_LOCK with the text '1=1' (#3314).
+		$this->server( '1=1' );
+		$this->assertNull( NamedLock::acquire( 'a', 3 ) );
+		$this->server( '' );
+		$this->assertNull( NamedLock::acquire( 'a', 3 ) );
+	}
+
+	public function test_an_option_lock_is_named_by_its_table_and_option(): void {
+		$GLOBALS['wpdb'] = (object) array( 'options' => 'wp_options' );
+		$name            = NamedLock::option_lock_name( 'ffc_settings' );
+		$this->assertSame( 'ffc_option_' . md5( 'wp_options|ffc_settings' ), $name );
+		$this->assertLessThanOrEqual( 64, strlen( $name ) );
+		$GLOBALS['wpdb'] = (object) array( 'options' => 'wp_2_options' );
+		$this->assertNotSame( $name, NamedLock::option_lock_name( 'ffc_settings' ), 'Another site, another lock.' );
+	}
+
 	public function test_acquire_without_a_database_is_unsupported(): void {
 		unset( $GLOBALS['wpdb'] );
 		$this->assertNull( NamedLock::acquire( 'a', 3 ) );
