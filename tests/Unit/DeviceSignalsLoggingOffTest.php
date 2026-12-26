@@ -75,16 +75,16 @@ class DeviceSignalsLoggingOffTest extends TestCase {
 		);
 		$version = $m[1];
 
-		$path = $root . "/libs/js/thumbmark-{$version}.umd.js";
+		$path = $root . "/libs/js/thumbmark-{$version}.umd.min.js";
 		$this->assertFileExists(
 			$path,
 			"Vendored thumbmarkjs bundle for the pinned FFC_THUMBMARK_VERSION ({$version}) is missing. "
-			. "Re-download from https://cdn.jsdelivr.net/npm/@thumbmarkjs/thumbmarkjs@{$version}/dist/thumbmark.umd.js"
+			. "Re-download from https://cdn.jsdelivr.net/npm/@thumbmarkjs/thumbmarkjs@{$version}/dist/thumbmark.umd.js (npm's build is already minified; it is saved as thumbmark-{$version}.umd.min.js)"
 		);
 		$this->assertGreaterThan( 10000, (int) filesize( $path ), 'Vendored bundle looks truncated.' );
 
 		// Exactly one bundle — a stale older version must not be left behind.
-		$bundles = glob( $root . '/libs/js/thumbmark-*.umd.js' );
+		$bundles = glob( $root . '/libs/js/thumbmark-*.umd.min.js' );
 		$this->assertCount(
 			1,
 			(array) $bundles,

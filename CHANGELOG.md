@@ -12,6 +12,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The QR encoder ships minified** (#3320). qrcodegen publishes TypeScript only, so `libs/js/qrcodegen-1.8.0.min.js` is the compiled file run through terser: 12 KB instead of 45 KB, the same bytes as WaitCast's copy.
 - **html2canvas-pro 2.7.0** (#3321), npm's `dist/html2canvas-pro.min.js` byte for byte, up from 2.6.8; it draws the certificate for the PDF.
 - **The QR encoder in `libs/phpqrcode/` is registered in the main file** (#3321): `FFC_PHPQRCODE_VERSION` names phpqrcode 1.1.4, its upstream and its licence beside the JavaScript bundles, and jsPDF's line gains its licence.
+- **thumbmarkjs 1.14.0** (#3321), npm's `dist/thumbmark.umd.js` byte for byte, now named `thumbmark-1.14.0.umd.min.js` because npm's build is minified. The device fingerprint is unchanged, so registered devices are still recognised, and `logging: false` still keeps it off the network. `VendoredBundleInventoryTest` now resolves every `libs/js/` enqueue path and fails on one that names a missing file.
 
 ## [7.7.1] (2026-12-24) — `1081b43`
 

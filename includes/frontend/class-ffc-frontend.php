@@ -423,7 +423,7 @@ class Frontend {
 			if ( class_exists( '\FreeFormCertificate\Security\RateLimiter' ) ) {
 				$rl_settings = \FreeFormCertificate\Security\RateLimiter::get_settings();
 				if ( ! empty( $rl_settings['device']['enabled'] ) ) {
-					wp_enqueue_script( 'ffc-thumbmark', FFC_PLUGIN_URL . 'libs/js/thumbmark-' . FFC_THUMBMARK_VERSION . '.umd.js', array(), FFC_THUMBMARK_VERSION, true );
+					wp_enqueue_script( 'ffc-thumbmark', FFC_PLUGIN_URL . 'libs/js/thumbmark-' . FFC_THUMBMARK_VERSION . '.umd.min.js', array(), FFC_THUMBMARK_VERSION, true );
 					wp_enqueue_script( 'ffc-device-signals', FFC_PLUGIN_URL . "assets/js/ffc-device-signals{$s}.js", array( 'ffc-thumbmark' ), FFC_VERSION, true );
 					wp_localize_script(
 						'ffc-device-signals',
