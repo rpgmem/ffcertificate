@@ -127,7 +127,7 @@ final class FileNamingTest extends TestCase {
 		$this->assertTrue( self::names_a_class_file( "'includes/user-dashboard/class-ffc-user-manager.php'" ) );
 		$this->assertTrue( self::names_a_class_file( "'/class-ffc-recruitment-rest-support-trait.php'" ) );
 		$this->assertFalse( self::names_a_class_file( "'wp-admin/includes/class-wp-list-table.php'" ) );
-		$this->assertFalse( self::names_a_class_file( "'libs/phpqrcode/qrlib.php'" ) );
+		$this->assertFalse( self::names_a_class_file( "'libs/php/chillerlan/php-qrcode/src/QRCode.php'" ) );
 		$this->assertFalse( self::names_a_class_file( "'ffc-tab-modules.php'" ) );
 	}
 

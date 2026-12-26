@@ -36,21 +36,20 @@
  * bytes match upstream. Both need the network and a human. What it guarantees
  * is that the inventory cannot change without somebody saying so.
  *
- * `libs/phpqrcode/` is the other third-party code that ships, and the PHP
- * half of the same blind spot (#2643). It is the QR encoder: 1.1.4 by
- * Dominik Dzienia (LGPL-3.0), last released in 2010, with no maintained
- * successor that keeps its API. It stays, on purpose. What the plugin asks of
- * it is pure computation over a string it already holds (`QRcode::text()`,
- * `QRcode::png()`, `QRspec` / `QRinput` for the capacity check), with its file
- * cache switched off in `qrconfig.php`, so nothing a visitor sends reaches a
- * path, a network call or an eval. The copy is not byte-identical to any
- * upstream: it carries local return-value fixes (`qrinput.php`, `qrmask.php`,
- * `qrsplit.php`, …) and lacks the later fork's `qrvect.php`, so there is no
- * release to diff it against and no newer one to move to. Replacing it would
- * mean a new encoder under three classes and every QR the plugin draws, for
- * no measured defect. So it is frozen like the bundles: a file that appears,
- * leaves or is renamed fails here, and the edit to PHP_LIBRARY is the moment
- * somebody looks at it.
+ * `libs/php/chillerlan/` is the other third-party code that ships, and the PHP
+ * half of the same blind spot. It is the QR encoder (#3327): the encoder
+ * classes of chillerlan/php-qrcode and the options base they extend,
+ * chillerlan/php-settings-container, with every namespace prefixed with
+ * `FreeFormCertificate\Vendor\` so another plugin's copy cannot collide. The
+ * reader, the image outputs and the Composer metadata are left out: the
+ * plugin draws its own SVG and PNG from the matrix. To update it, run
+ * Strauss over the new release (`brianhenryie/strauss`, `namespace_prefix`
+ * `FreeFormCertificate\Vendor\`), copy `src/Common`, `src/Data` and the root
+ * classes again without the `*LuminanceSource*` files, and the two libraries'
+ * licences; then bump the two constants and this register together, and
+ * regenerate `tests/fixtures/qr-encoder-vectors.json` only if the drawn
+ * matrices changed on purpose. The phpqrcode copy it replaced lived at
+ * `libs/phpqrcode/` until #3327.
  *
  * Dependency-free on purpose — no WordPress, no Brain\Monkey — like the module
  * boundary, AJAX wiring and suppression guards. It reads source text only.
@@ -107,27 +106,46 @@ final class VendoredBundleInventoryTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const LIBS = array( 'js', 'phpqrcode' );
+	private const LIBS = array( 'js', 'php' );
 
 	/**
-	 * Everything `libs/phpqrcode/` is allowed to contain, frozen (#2643).
+	 * Every file under `libs/php/chillerlan/`, frozen (#3327).
 	 *
 	 * @var array<int, string>
 	 */
 	private const PHP_LIBRARY = array(
-		'LICENSE',
-		'qrbitstream.php',
-		'qrconfig.php',
-		'qrconst.php',
-		'qrencode.php',
-		'qrimage.php',
-		'qrinput.php',
-		'qrlib.php',
-		'qrmask.php',
-		'qrrscode.php',
-		'qrspec.php',
-		'qrsplit.php',
-		'qrtools.php',
+		'php-qrcode/LICENSE-ASL-2.0',
+		'php-qrcode/LICENSE-MIT',
+		'php-qrcode/NOTICE',
+		'php-qrcode/src/Common/BitBuffer.php',
+		'php-qrcode/src/Common/ECICharset.php',
+		'php-qrcode/src/Common/EccLevel.php',
+		'php-qrcode/src/Common/GF256.php',
+		'php-qrcode/src/Common/GenericGFPoly.php',
+		'php-qrcode/src/Common/MaskPattern.php',
+		'php-qrcode/src/Common/Mode.php',
+		'php-qrcode/src/Common/Version.php',
+		'php-qrcode/src/Data/AlphaNum.php',
+		'php-qrcode/src/Data/Byte.php',
+		'php-qrcode/src/Data/ECI.php',
+		'php-qrcode/src/Data/Hanzi.php',
+		'php-qrcode/src/Data/Kanji.php',
+		'php-qrcode/src/Data/Number.php',
+		'php-qrcode/src/Data/QRCodeDataException.php',
+		'php-qrcode/src/Data/QRData.php',
+		'php-qrcode/src/Data/QRDataModeAbstract.php',
+		'php-qrcode/src/Data/QRDataModeInterface.php',
+		'php-qrcode/src/Data/QRMatrix.php',
+		'php-qrcode/src/Data/ReedSolomonEncoder.php',
+		'php-qrcode/src/QRCode.php',
+		'php-qrcode/src/QRCodeException.php',
+		'php-qrcode/src/QRCodeReaderOptionsTrait.php',
+		'php-qrcode/src/QROptions.php',
+		'php-qrcode/src/QROptionsTrait.php',
+		'php-settings-container/LICENSE',
+		'php-settings-container/src/Attributes/ThrowOnInvalidProperty.php',
+		'php-settings-container/src/SettingsContainerAbstract.php',
+		'php-settings-container/src/SettingsContainerInterface.php',
 	);
 
 	/**
@@ -313,15 +331,28 @@ final class VendoredBundleInventoryTest extends TestCase {
 			. 'invisible to Dependabot, so it is decided in an issue before it lands (#1208, #2643).'
 		);
 
+		$this->assertSame(
+			array( 'chillerlan' ),
+			self::entries( 'libs/php' ),
+			'`libs/php/` holds a library nobody registered: add it to PHP_LIBRARY and the main file, in an issue first.'
+		);
+
 		$register = self::PHP_LIBRARY;
 		sort( $register );
 
+		$files    = array();
+		$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::root() . '/libs/php/chillerlan', \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $iterator as $file ) {
+			$files[] = substr( $file->getPathname(), strlen( self::root() . '/libs/php/chillerlan/' ) );
+		}
+		sort( $files );
+
 		$this->assertSame(
 			$register,
-			self::entries( 'libs/phpqrcode' ),
-			"`libs/phpqrcode/` no longer matches the frozen register. The encoder is kept on purpose\n"
-			. "and patched locally (see this file's docblock): a changed file list is a change to\n"
-			. 'third-party code that ships, so say why in the PR and update PHP_LIBRARY.'
+			$files,
+			"`libs/php/chillerlan/` no longer matches the frozen register. It is prefixed third-party code\n"
+			. "that ships (see this file's docblock): a changed file list is a change to it, so say why\n"
+			. 'in the PR and update PHP_LIBRARY.'
 		);
 	}
 
@@ -392,25 +423,29 @@ final class VendoredBundleInventoryTest extends TestCase {
 	/**
 	 * The PHP encoder is registered in the main file like the bundles (#3321).
 	 *
-	 * Its files carry no version and the directory has none in its name, so
-	 * the constant is the one place the release is written down, read by a
-	 * person auditing what ships rather than by code.
+	 * Its files carry no version and the directories have none in their names,
+	 * so the constants are the one place the releases are written down, read
+	 * by a person auditing what ships rather than by code.
 	 */
-	public function test_the_main_file_declares_the_php_library_version(): void {
+	public function test_the_main_file_declares_the_php_library_versions(): void {
 		$versions = self::library_versions();
 
-		$this->assertArrayHasKey( 'phpqrcode', $versions, 'ffcertificate.php declares FFC_PHPQRCODE_VERSION beside the bundles.' );
-		$this->assertSame( '1.1.4', $versions['phpqrcode'], 'The vendored encoder is phpqrcode 1.1.4; a different copy changes this line and PHP_LIBRARY together.' );
-		$this->assertDirectoryExists( self::root() . '/libs/phpqrcode' );
+		$this->assertSame( '6.0.1', $versions['php-qrcode'] ?? null, 'FFC_PHP_QRCODE_VERSION names the vendored chillerlan/php-qrcode release.' );
+		$this->assertSame( '3.3.0', $versions['php-settings-container'] ?? null, 'FFC_PHP_SETTINGS_CONTAINER_VERSION names the release php-qrcode was prefixed with.' );
+		$this->assertArrayNotHasKey( 'phpqrcode', $versions, 'phpqrcode left in #3327.' );
+		foreach ( array( 'php-qrcode', 'php-settings-container' ) as $library ) {
+			$this->assertDirectoryExists( self::root() . '/libs/php/chillerlan/' . $library . '/src' );
+		}
 	}
+
 
 	public function test_every_library_constant_has_a_bundle(): void {
 		$present = self::present();
 		$orphans = array();
 
 		foreach ( self::library_versions() as $prefix => $version ) {
-			if ( in_array( $prefix, self::LIBS, true ) ) {
-				continue; // A library with its own directory under libs/, not a bundle.
+			if ( is_dir( self::root() . '/libs/php/chillerlan/' . $prefix ) ) {
+				continue; // A PHP library with its own directory under libs/, not a bundle.
 			}
 
 			$matched = false;

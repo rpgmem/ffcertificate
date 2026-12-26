@@ -144,10 +144,6 @@ class UrlShortenerQrRestControllerTest extends TestCase {
 		);
 		$this->service->shouldReceive( 'get_short_url' )->with( 'abc123' )->andReturn( 'https://example.com/go/abc123' );
 
-		// The generator writes the PNG to a temporary file and reads it back.
-		Functions\when( 'wp_tempnam' )->alias( static fn( $prefix = '' ) => tempnam( sys_get_temp_dir(), (string) $prefix ) );
-		Functions\when( 'wp_delete_file' )->alias( static fn( $file ) => @unlink( $file ) );
-
 		$result = $this->controller->get_qr( $this->request( array( 'code' => 'abc123', 'format' => 'png', 'size' => 300 ) ) );
 
 		$this->assertSame( 'abc123', $result['code'] );
@@ -173,22 +169,13 @@ class UrlShortenerQrRestControllerTest extends TestCase {
 		$this->repo->shouldReceive( 'findByShortCode' )->with( 'abc123' )->andReturn(
 			array( 'id' => 1, 'short_code' => 'abc123', 'status' => 'active' )
 		);
-		$this->service->shouldReceive( 'get_short_url' )->with( 'abc123' )->andReturn( 'https://example.com/go/abc123' );
-
-		// No temporary file can be created: the real generator gives up and
-		// returns an empty image. The default size is not the cached one, so
-		// no cache row is read or written.
-		$tempnam_calls = 0;
-		Functions\when( 'wp_tempnam' )->alias(
-			static function () use ( &$tempnam_calls ) {
-				++$tempnam_calls;
-				return false;
-			}
-		);
+		// No QR code holds a URL past 2953 bytes: the real generator gives up
+		// and returns an empty image. The default size is not the cached one,
+		// so no cache row is read or written.
+		$this->service->shouldReceive( 'get_short_url' )->with( 'abc123' )->andReturn( 'https://example.com/go/' . str_repeat( 'x', 3000 ) );
 
 		$result = $this->controller->get_qr( $this->request( array( 'code' => 'abc123', 'format' => 'png' ) ) );
 
-		$this->assertSame( 1, $tempnam_calls, 'the real generator was reached' );
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 500, $result->get_error_data()['status'] );
 	}

@@ -115,20 +115,18 @@ class MagicLinkHelperTest extends TestCase {
 	// get_magic_link_qr_code()
 	// ==================================================================
 
-	public function test_qr_code_uses_local_generator_or_empty(): void {
-		// The local QR generator depends on the bundled phpqrcode lib, which is not
-		// available in unit-test bootstrap. When that's the case, get_magic_link_qr_code()
-		// should return an empty string (rather than leaking the token to a third-party service).
+	public function test_qr_code_is_drawn_locally(): void {
+		// The QR is drawn locally or not at all: get_magic_link_qr_code() returns
+		// an image or an empty string, never a link that leaks the token to a
+		// third-party service.
 		$token  = 'abcdef1234567890abcdef1234567890';
 		$result = MagicLinkHelper::get_magic_link_qr_code( $token );
 
 		// Must NOT leak to chart.googleapis.com; and must not be a raw magic link.
 		$this->assertStringNotContainsString( 'chart.googleapis.com', $result );
 
-		// Either empty (no generator available) or a data: URI produced locally.
-		if ( '' !== $result ) {
-			$this->assertStringStartsWith( 'data:', $result );
-		}
+		// A PNG drawn here, returned as base64.
+		$this->assertStringStartsWith( "\x89PNG", (string) base64_decode( $result, true ) );
 	}
 
 	public function test_qr_code_empty_token_returns_empty(): void {

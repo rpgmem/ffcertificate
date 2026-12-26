@@ -238,7 +238,7 @@ class UrlShortenerQrHandler {
 	 *
 	 * Drawn by `QrSvgRenderer` in the global design when it is applied to
 	 * short URLs, plain otherwise -- no GD, no temp file. The renderer reads
-	 * the binarised matrix; the previous body tested phpqrcode's raw frame
+	 * the binarised matrix; the body before it tested the encoder's raw frame
 	 * bytes for truth, which painted every module dark (#1563).
 	 *
 	 * @param string $url  The URL to encode.
