@@ -10,6 +10,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **The QR encoder ships minified** (#3320). qrcodegen publishes TypeScript only, so `libs/js/qrcodegen-1.8.0.min.js` is the compiled file run through terser: 12 KB instead of 45 KB, the same bytes as WaitCast's copy.
+- **html2canvas-pro 2.7.0** (#3321), npm's `dist/html2canvas-pro.min.js` byte for byte, up from 2.6.8; it draws the certificate for the PDF.
 
 ## [7.7.1] (2026-12-24) — `1081b43`
 
