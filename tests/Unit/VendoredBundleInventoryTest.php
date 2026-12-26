@@ -389,11 +389,30 @@ final class VendoredBundleInventoryTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The PHP encoder is registered in the main file like the bundles (#3321).
+	 *
+	 * Its files carry no version and the directory has none in its name, so
+	 * the constant is the one place the release is written down, read by a
+	 * person auditing what ships rather than by code.
+	 */
+	public function test_the_main_file_declares_the_php_library_version(): void {
+		$versions = self::library_versions();
+
+		$this->assertArrayHasKey( 'phpqrcode', $versions, 'ffcertificate.php declares FFC_PHPQRCODE_VERSION beside the bundles.' );
+		$this->assertSame( '1.1.4', $versions['phpqrcode'], 'The vendored encoder is phpqrcode 1.1.4; a different copy changes this line and PHP_LIBRARY together.' );
+		$this->assertDirectoryExists( self::root() . '/libs/phpqrcode' );
+	}
+
 	public function test_every_library_constant_has_a_bundle(): void {
 		$present = self::present();
 		$orphans = array();
 
 		foreach ( self::library_versions() as $prefix => $version ) {
+			if ( in_array( $prefix, self::LIBS, true ) ) {
+				continue; // A library with its own directory under libs/, not a bundle.
+			}
+
 			$matched = false;
 
 			foreach ( $present as $entry ) {
