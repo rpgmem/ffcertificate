@@ -31,7 +31,7 @@ define( 'FFC_JSPDF_VERSION', '4.2.1' );         // jsPDF - https://github.com/pa
 define( 'FFC_THUMBMARK_VERSION', '1.13.1' );    // thumbmarkjs - https://github.com/thumbmarkjs/thumbmarkjs (MIT, vendored at libs/js/).
 define( 'FFC_QRCODEGEN_VERSION', '1.8.0' );     // Nayuki QR Code generator - https://github.com/nayuki/QR-Code-generator (MIT, compiled from its TypeScript source and minified with terser, at libs/js/).
 define( 'FFC_PHPQRCODE_VERSION', '1.1.4' );     // PHP QR Code encoder - https://sourceforge.net/projects/phpqrcode/ (LGPL-3.0, unmaintained since 2010, with local fixes, at libs/phpqrcode/).
-define( 'FFC_ALTCHA_VERSION', '3.9.1' );        // ALTCHA widget - https://github.com/altcha-org/altcha (MIT, vendored at libs/js/).
+define( 'FFC_ALTCHA_VERSION', '3.9.2' );        // ALTCHA widget - https://github.com/altcha-org/altcha (MIT, npm dist/main/altcha.umd.min.cjs, vendored at libs/js/).
 
 define( 'FFC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FFC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
