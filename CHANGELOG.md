@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The QR encoder ships minified** (#3320). qrcodegen publishes TypeScript only, so `libs/js/qrcodegen-1.8.0.min.js` is the compiled file run through terser: 12 KB instead of 45 KB, the same bytes as WaitCast's copy.
+
 ## [7.7.1] (2026-12-24) — `1081b43`
 
 ### Added

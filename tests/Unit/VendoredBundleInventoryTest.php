@@ -78,6 +78,13 @@ final class VendoredBundleInventoryTest extends TestCase {
 	 * terminal's camera (#3169) and left before any release, when the
 	 * terminal took Site PWA's reader (#3173). The #1208 decision each
 	 * triggered is recorded in CLAUDE.md "Parked architecture decisions".
+	 *
+	 * Every bundle ships minified. Upstream publishes qrcodegen as TypeScript
+	 * only, so its file is v1.8.0 compiled with `tsc --target es2015` and then
+	 * `npx terser qrcodegen.js --compress --mangle` (terser 5.51.4, #3320),
+	 * the same bytes as WaitCast's copy. SHA-256 before the minifier:
+	 * 3aa8abbf00917b15de7577e5474bef316c1d5b0e46f5ccf2bb679fd65a738338;
+	 * after it: 48615cac46c5d97bee0175066a166b8a360eefaeee542c96af643944b0da49ef.
 	 * Read the failure message before editing this list.
 	 *
 	 * @var array<int, string>
@@ -90,7 +97,7 @@ final class VendoredBundleInventoryTest extends TestCase {
 		'jspdf-4.2.1.LICENSE.txt',
 		'jspdf-4.2.1.umd.min.js',
 		'qrcodegen-1.8.0.LICENSE.txt',
-		'qrcodegen-1.8.0.js',
+		'qrcodegen-1.8.0.min.js',
 		'thumbmark-1.13.1.LICENSE.txt',
 		'thumbmark-1.13.1.umd.js',
 	);
