@@ -620,7 +620,7 @@ class AltchaCaptchaTest extends TestCase {
 
 		AltchaCaptcha::register_assets();
 
-		$this->assertSame( FFC_PLUGIN_URL . 'libs/js/altcha-' . FFC_ALTCHA_VERSION . '.umd.js', $registered['ffc-altcha'][0] ?? null );
+		$this->assertSame( FFC_PLUGIN_URL . 'libs/js/altcha-' . FFC_ALTCHA_VERSION . '.umd.min.js', $registered['ffc-altcha'][0] ?? null );
 		$this->assertStringStartsWith( FFC_PLUGIN_URL . 'assets/js/ffc-captcha', $registered['ffc-captcha'][0] ?? '' );
 		$this->assertSame( array( 'ffc-altcha', 'ffc-core' ), $registered['ffc-captcha'][1] ?? null );
 		$this->assertSame(

@@ -90,8 +90,8 @@ final class VendoredBundleInventoryTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const REGISTER = array(
-		'altcha-3.9.1.LICENSE.txt',
-		'altcha-3.9.1.umd.js',
+		'altcha-3.9.2.LICENSE.txt',
+		'altcha-3.9.2.umd.min.js',
 		'html2canvas-pro-2.7.0.LICENSE.txt',
 		'html2canvas-pro-2.7.0.min.js',
 		'jspdf-4.2.1.LICENSE.txt',
