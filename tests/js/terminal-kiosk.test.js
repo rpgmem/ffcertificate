@@ -16,7 +16,7 @@ const TOKEN = 'a'.repeat(64);
 
 beforeAll(() => {
 	loadScript('assets/js/ffc-presence-verifier.js');
-	loadScript('libs/js/qrcodegen-1.8.0.js');
+	loadScript('libs/js/qrcodegen-1.8.0.min.js');
 	loadScript('assets/js/ffc-terminal-join.js');
 	loadScript('assets/js/ffc-terminal-kiosk.js');
 });

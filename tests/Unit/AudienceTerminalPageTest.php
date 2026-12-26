@@ -381,7 +381,7 @@ class AudienceTerminalPageTest extends TestCase {
 			$this->assertFalse( $registered[ $handle ][0] ?? null, $handle . ' is registered with no address of its own, so no cache can hand back an older copy' );
 			$this->assertArrayHasKey( $handle, $enqueued, $handle . ' is enqueued after it is registered: an enqueue with an empty source registers nothing and prints nothing (#2918)' );
 			// The QR encoder is the vendored bundle, read from its versioned file.
-			$file = 'ffc-terminal-qrcodegen' === $handle ? 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.js' : 'assets/js/' . $handle . \FreeFormCertificate\Core\AssetHelper::asset_suffix() . '.js';
+			$file = 'ffc-terminal-qrcodegen' === $handle ? 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.min.js' : 'assets/js/' . $handle . \FreeFormCertificate\Core\AssetHelper::asset_suffix() . '.js';
 			$this->assertStringStartsWith( (string) file_get_contents( FFC_PLUGIN_DIR . $file ), $source, $handle . ' is the file itself' );
 			$this->assertStringEndsWith( "\n//# sourceURL=" . $handle . '.js', $source, 'an error names the script it came from' );
 		}

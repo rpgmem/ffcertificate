@@ -279,7 +279,7 @@ final class AudienceAppScreens {
 		);
 		wp_enqueue_script(
 			'ffc-qrcodegen',
-			FFC_PLUGIN_URL . 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.js',
+			FFC_PLUGIN_URL . 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.min.js',
 			array(),
 			FFC_QRCODEGEN_VERSION,
 			true
@@ -378,7 +378,7 @@ final class AudienceAppScreens {
 		);
 		wp_enqueue_script(
 			'ffc-qrcodegen',
-			FFC_PLUGIN_URL . 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.js',
+			FFC_PLUGIN_URL . 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.min.js',
 			array(),
 			FFC_QRCODEGEN_VERSION,
 			true
