@@ -97,8 +97,8 @@ final class VendoredBundleInventoryTest extends TestCase {
 		'jspdf-4.2.1.umd.min.js',
 		'qrcodegen-1.8.0.LICENSE.txt',
 		'qrcodegen-1.8.0.min.js',
-		'thumbmark-1.13.1.LICENSE.txt',
-		'thumbmark-1.13.1.umd.js',
+		'thumbmark-1.14.0.LICENSE.txt',
+		'thumbmark-1.14.0.umd.min.js',
 	);
 
 	/**
@@ -491,6 +491,46 @@ final class VendoredBundleInventoryTest extends TestCase {
 			. "screen announced a cache key for a bundle it was not serving (#1203):\n\n  "
 			. implode( "\n  ", $offenders )
 		);
+	}
+
+	/**
+	 * Every `libs/js/` path an enqueue builds names a file that is there (#3321).
+	 *
+	 * The constant half was already held: a bumped version with no renamed file
+	 * fails above. The suffix half was not. Renaming a bundle to `.umd.min.js`
+	 * while one enqueue still built `.umd.js` passed every test, and served a
+	 * 404 for the script. So each path is resolved with the main file's
+	 * constants, and the file it names must exist.
+	 */
+	public function test_every_libs_js_path_resolves_to_a_file(): void {
+		$versions = self::library_versions();
+		$missing  = array();
+		$resolved = array();
+
+		foreach ( self::libs_js_statements() as $reference ) {
+			if ( 1 !== preg_match( "/'libs\\/js\\/([a-z0-9-]+)-'\\s*\\.\\s*\\\\?FFC_([A-Z0-9_]+)_VERSION\\s*\\.\\s*'([^']+)'/", $reference['statement'], $m ) ) {
+				$missing[] = $reference['where'] . ' — the path is not built as `\'libs/js/<library>-\' . FFC_<LIBRARY>_VERSION . \'<suffix>\'`';
+				continue;
+			}
+
+			$library = str_replace( '_', '-', strtolower( $m[2] ) );
+			$file    = $m[1] . '-' . ( $versions[ $library ] ?? '?' ) . $m[3];
+
+			if ( ! is_file( self::root() . '/libs/js/' . $file ) ) {
+				$missing[] = $reference['where'] . ' — libs/js/' . $file . ' does not exist';
+				continue;
+			}
+
+			$resolved[ $file ] = true;
+		}
+
+		$this->assertSame( array(), $missing, "A `libs/js/` enqueue names a file that is not there, so the browser gets a 404:\n\n  " . implode( "\n  ", $missing ) );
+
+		$scripts = array_values( array_filter( self::present(), static fn ( string $entry ): bool => str_ends_with( $entry, '.js' ) ) );
+		sort( $scripts );
+		$found = array_keys( $resolved );
+		sort( $found );
+		$this->assertSame( $scripts, $found, 'Every bundle in libs/js/ is reached by a resolved enqueue path; a scan that resolves fewer has stopped early.' );
 	}
 
 	public function test_the_scan_finds_the_bundles_and_their_enqueues(): void {
