@@ -116,6 +116,7 @@ class VerificationHandlerAjaxTest extends TestCase {
 		Functions\when( 'esc_html_e' )->alias( static function ( $text ) { echo $text; } );
 		Functions\when( 'esc_attr' )->returnArg();
 		Functions\when( 'esc_url' )->returnArg();
+		Functions\when( 'esc_attr__' )->returnArg();
 		Functions\when( 'wp_kses' )->alias( static fn( $v ) => (string) $v );
 		Functions\when( 'wp_kses_post' )->returnArg();
 		Functions\when( 'number_format_i18n' )->alias( static fn( $n ) => (string) $n );
