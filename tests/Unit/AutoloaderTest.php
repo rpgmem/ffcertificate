@@ -177,7 +177,7 @@ class AutoloaderTest extends TestCase {
 	}
 
 	/**
-	 * The prefixed QR encoder under libs/php/chillerlan/ loads through the
+	 * The prefixed QR encoder under libs/php/ loads through the
 	 * plugin's autoloader, both of its packages (#3327).
 	 */
 	public function test_autoload_resolves_the_vendored_encoder_under_libs(): void {

@@ -11,7 +11,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **The QR encoder ships minified** (#3320). qrcodegen publishes TypeScript only, so `libs/js/qrcodegen-1.8.0.min.js` is the compiled file run through terser: 12 KB instead of 45 KB, the same bytes as WaitCast's copy.
 - **html2canvas-pro 2.7.0** (#3321), npm's `dist/html2canvas-pro.min.js` byte for byte, up from 2.6.8; it draws the certificate for the PDF.
-- **QR codes are encoded by chillerlan/php-qrcode 6.0.1** (#3327, #3321), vendored in `libs/php/chillerlan/` with its namespace prefixed, replacing phpqrcode 1.1.4, unmaintained and deprecated on PHP 8.5. Codes keep their size and pixel dimensions, a 40-H code holds the standard's 1273 bytes (was 1268), and the PNG is drawn in memory.
+- **QR codes are encoded by chillerlan/php-qrcode 6.0.1** (#3327, #3321), vendored in `libs/php/php-qrcode/` with its namespace prefixed, replacing phpqrcode 1.1.4, unmaintained and deprecated on PHP 8.5. Codes keep their size and pixel dimensions, a 40-H code holds the standard's 1273 bytes (was 1268), and the PNG is drawn in memory.
 - **ALTCHA 3.9.2** (#3321), npm's `dist/main/altcha.umd.min.cjs` byte for byte, now named `altcha-3.9.2.umd.min.js` because it was always the minified build; 3.9.2 changes only the version it logs.
 - **thumbmarkjs 1.14.0** (#3321), npm's `dist/thumbmark.umd.js` byte for byte, now named `thumbmark-1.14.0.umd.min.js` because npm's build is minified. The device fingerprint is unchanged, so registered devices are still recognised, and `logging: false` still keeps it off the network. `VendoredBundleInventoryTest` now resolves every `libs/js/` enqueue path and fails on one that names a missing file.
 

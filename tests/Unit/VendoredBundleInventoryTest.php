@@ -36,7 +36,7 @@
  * bytes match upstream. Both need the network and a human. What it guarantees
  * is that the inventory cannot change without somebody saying so.
  *
- * `libs/php/chillerlan/` is the other third-party code that ships, and the PHP
+ * `libs/php/` is the other third-party code that ships, and the PHP
  * half of the same blind spot. It is the QR encoder (#3327): the encoder
  * classes of chillerlan/php-qrcode and the options base they extend,
  * chillerlan/php-settings-container, with every namespace prefixed with
@@ -109,7 +109,7 @@ final class VendoredBundleInventoryTest extends TestCase {
 	private const LIBS = array( 'js', 'php' );
 
 	/**
-	 * Every file under `libs/php/chillerlan/`, frozen (#3327).
+	 * Every file under `libs/php/`, frozen (#3327).
 	 *
 	 * @var array<int, string>
 	 */
@@ -332,7 +332,7 @@ final class VendoredBundleInventoryTest extends TestCase {
 		);
 
 		$this->assertSame(
-			array( 'chillerlan' ),
+			array( 'php-qrcode', 'php-settings-container' ),
 			self::entries( 'libs/php' ),
 			'`libs/php/` holds a library nobody registered: add it to PHP_LIBRARY and the main file, in an issue first.'
 		);
@@ -341,16 +341,16 @@ final class VendoredBundleInventoryTest extends TestCase {
 		sort( $register );
 
 		$files    = array();
-		$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::root() . '/libs/php/chillerlan', \FilesystemIterator::SKIP_DOTS ) );
+		$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::root() . '/libs/php', \FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $iterator as $file ) {
-			$files[] = substr( $file->getPathname(), strlen( self::root() . '/libs/php/chillerlan/' ) );
+			$files[] = substr( $file->getPathname(), strlen( self::root() . '/libs/php/' ) );
 		}
 		sort( $files );
 
 		$this->assertSame(
 			$register,
 			$files,
-			"`libs/php/chillerlan/` no longer matches the frozen register. It is prefixed third-party code\n"
+			"`libs/php/` no longer matches the frozen register. It is prefixed third-party code\n"
 			. "that ships (see this file's docblock): a changed file list is a change to it, so say why\n"
 			. 'in the PR and update PHP_LIBRARY.'
 		);
@@ -434,7 +434,7 @@ final class VendoredBundleInventoryTest extends TestCase {
 		$this->assertSame( '3.3.0', $versions['php-settings-container'] ?? null, 'FFC_PHP_SETTINGS_CONTAINER_VERSION names the release php-qrcode was prefixed with.' );
 		$this->assertArrayNotHasKey( 'phpqrcode', $versions, 'phpqrcode left in #3327.' );
 		foreach ( array( 'php-qrcode', 'php-settings-container' ) as $library ) {
-			$this->assertDirectoryExists( self::root() . '/libs/php/chillerlan/' . $library . '/src' );
+			$this->assertDirectoryExists( self::root() . '/libs/php/' . $library . '/src' );
 		}
 	}
 
@@ -444,7 +444,7 @@ final class VendoredBundleInventoryTest extends TestCase {
 		$orphans = array();
 
 		foreach ( self::library_versions() as $prefix => $version ) {
-			if ( is_dir( self::root() . '/libs/php/chillerlan/' . $prefix ) ) {
+			if ( is_dir( self::root() . '/libs/php/' . $prefix ) ) {
 				continue; // A PHP library with its own directory under libs/, not a bundle.
 			}
 

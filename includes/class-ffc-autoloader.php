@@ -36,8 +36,8 @@ class FFC_Autoloader {
 	 * @var array<string, string> namespace prefix => directory under libs/
 	 */
 	private const VENDOR_PREFIXES = array(
-		'FreeFormCertificate\\Vendor\\chillerlan\\QRCode\\'   => 'php/chillerlan/php-qrcode/src/',
-		'FreeFormCertificate\\Vendor\\chillerlan\\Settings\\' => 'php/chillerlan/php-settings-container/src/',
+		'FreeFormCertificate\\Vendor\\chillerlan\\QRCode\\'   => 'php/php-qrcode/src/',
+		'FreeFormCertificate\\Vendor\\chillerlan\\Settings\\' => 'php/php-settings-container/src/',
 	);
 
 	/**

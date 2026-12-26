@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Encodes text into a QR matrix with chillerlan/php-qrcode (#3327).
  *
- * The library is vendored under `libs/php/chillerlan/`, its namespace prefixed
+ * The library is vendored under `libs/php/php-qrcode/`, its namespace prefixed
  * so another plugin's copy cannot collide. Everything else in the plugin
  * reaches it through this class: `QrSvgRenderer::matrix()` and the PNG for
  * the matrix, `QrCapacity` for the version and the room left.
