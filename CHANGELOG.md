@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **html2canvas-pro 2.7.0** (#3321), npm's `dist/html2canvas-pro.min.js` byte for byte, up from 2.6.8; it draws the certificate for the PDF.
+
 ## [7.7.1] (2026-12-24) — `1081b43`
 
 ### Added
