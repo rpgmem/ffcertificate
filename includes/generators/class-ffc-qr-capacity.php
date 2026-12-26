@@ -17,13 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * How full a QR code is, and how much more it holds (#1584).
  *
- * A fixed byte table cannot answer this. The encoder packs digits and
- * upper-case runs more densely than bytes, and the bundled encoder gives up
- * a few bytes before the theoretical capacity, because its iterative version
- * estimate overshoots near the limit. So every answer here comes from running
- * the encoder's own split and `QRinput::convertData()`, the exact steps
- * `QRcode::text()` takes before masking. Masking is what makes encoding slow,
- * and it never changes whether the data fits.
+ * A fixed byte table cannot answer this, because the encoder packs digits
+ * and upper-case runs more densely than bytes. So every answer here comes
+ * from `QrEncoder`, the same split and the same version choice the drawn
+ * code takes (#3327), without the masking that makes encoding slow and never
+ * changes whether the data fits.
  */
 final class QrCapacity {
 
@@ -34,11 +32,11 @@ final class QrCapacity {
 	public const DENSE_VERSION = 10;
 
 	/** Largest QR code version. */
-	private const MAX_VERSION = 40;
+	private const MAX_VERSION = QrEncoder::MAX_VERSION;
 
 	/**
 	 * How far below the bit-count bound the encoder's real limit can sit, in
-	 * bytes. Measured at most 15; the margin only narrows the search.
+	 * bytes: the split can shift near the limit. The margin only narrows the search.
 	 */
 	private const SEARCH_MARGIN = 48;
 
@@ -92,8 +90,7 @@ final class QrCapacity {
 	 * part of its version unused. When the text also fits that version at a
 	 * higher level, the spare room becomes error correction at no cost in
 	 * size: the code survives more damage and prints exactly as large. The
-	 * version is read the way the encoder reads it, through
-	 * `QRinput::convertData()`, without the masking that makes encoding slow.
+	 * version is read the way the encoder picks it, through `QrEncoder`.
 	 *
 	 * @param string $text Text to encode.
 	 * @param string $ecc  The level asked for.
@@ -152,15 +149,7 @@ final class QrCapacity {
 	 * @return int
 	 */
 	private static function version( string $text, string $ecc ): int {
-		$input = self::input( $text, $ecc );
-		if ( null === $input ) {
-			return 0;
-		}
-		try {
-			return 0 === $input->convertData() ? (int) $input->getVersion() : 0;
-		} catch ( \Throwable $e ) {
-			return 0;
-		}
+		return QrEncoder::version( $text, $ecc );
 	}
 
 	/**
@@ -171,15 +160,7 @@ final class QrCapacity {
 	 * @return bool
 	 */
 	public static function fits( string $text, string $ecc ): bool {
-		$input = self::input( $text, $ecc );
-		if ( null === $input ) {
-			return false;
-		}
-		try {
-			return 0 === $input->convertData();
-		} catch ( \Throwable $e ) {
-			return false;
-		}
+		return QrEncoder::fits( $text, $ecc );
 	}
 
 	/**
@@ -252,17 +233,7 @@ final class QrCapacity {
 	 * @return int
 	 */
 	private static function bits( string $text, string $ecc ): int {
-		$input = self::input( $text, $ecc );
-		if ( null === $input ) {
-			return PHP_INT_MAX;
-		}
-		try {
-			$input->setVersion( self::MAX_VERSION );
-			$bits = $input->createBitStream();
-		} catch ( \Throwable $e ) {
-			return PHP_INT_MAX;
-		}
-		return $bits < 0 ? PHP_INT_MAX : (int) $bits;
+		return '' === $text ? PHP_INT_MAX : QrEncoder::bits( $text, self::MAX_VERSION );
 	}
 
 	/**
@@ -272,32 +243,7 @@ final class QrCapacity {
 	 * @return int
 	 */
 	private static function data_bits( string $ecc ): int {
-		self::load();
-		return (int) \QRspec::getDataLength( self::MAX_VERSION, self::level( $ecc ) ) * 8;
-	}
-
-	/**
-	 * The encoder's input for the text, split into modes the way
-	 * `QRcode::text()` splits it.
-	 *
-	 * @param string $text Text.
-	 * @param string $ecc  Level.
-	 * @return \QRinput|null
-	 */
-	private static function input( string $text, string $ecc ): ?\QRinput {
-		if ( '' === $text ) {
-			return null;
-		}
-		self::load();
-		try {
-			$input = new \QRinput( 0, self::level( $ecc ) );
-			if ( \QRsplit::splitStringToQRinput( $text, $input, \QR_MODE_8, true ) < 0 ) {
-				return null;
-			}
-		} catch ( \Throwable $e ) {
-			return null;
-		}
-		return $input;
+		return QrEncoder::data_bits( self::MAX_VERSION, $ecc );
 	}
 
 	/**
@@ -309,30 +255,5 @@ final class QrCapacity {
 	private static function level_name( string $ecc ): string {
 		$ecc = strtoupper( $ecc );
 		return in_array( $ecc, array( 'L', 'M', 'Q', 'H' ), true ) ? $ecc : 'M';
-	}
-
-	/**
-	 * The encoder's constant for a level.
-	 *
-	 * @param string $ecc Level name.
-	 * @return int
-	 */
-	private static function level( string $ecc ): int {
-		$levels = array(
-			'L' => \QR_ECLEVEL_L,
-			'M' => \QR_ECLEVEL_M,
-			'Q' => \QR_ECLEVEL_Q,
-			'H' => \QR_ECLEVEL_H,
-		);
-		return $levels[ self::level_name( $ecc ) ];
-	}
-
-	/**
-	 * Load the bundled encoder.
-	 */
-	private static function load(): void {
-		if ( ! class_exists( '\\QRcode' ) ) {
-			require_once FFC_PLUGIN_DIR . 'libs/phpqrcode/qrlib.php';
-		}
 	}
 }

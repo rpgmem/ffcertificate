@@ -36,7 +36,7 @@ use FreeFormCertificate\UrlShortener\UrlShortenerService;
  *
  * WHAT THIS FILE DOES NOT PROVE
  *
- * That the PNG comes out correct -- that depends on GD and on phpqrcode, and is
+ * That the PNG comes out correct -- that depends on GD and on the encoder, and is
  * not what regresses here. The assertions speak about the cache's contract,
  * which is where the defect lived.
  *

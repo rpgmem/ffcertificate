@@ -76,6 +76,7 @@ class PdfGeneratorTest extends TestCase {
 		Functions\when( 'esc_html__' )->returnArg();
 		Functions\when( 'esc_url' )->returnArg();
 		Functions\when( 'esc_attr' )->returnArg();
+		Functions\when( 'esc_attr__' )->returnArg();
 
 		// Namespaced stubs: prevent "is not defined" errors when Sprint 27 tests run first.
 		// PdfGenerator is in Generators namespace.

@@ -85,6 +85,9 @@ use PHPUnit\Framework\TestCase;
  */
 final class ModuleBoundaryTest extends TestCase {
 
+	/** The namespace segment of vendored third-party code, which no module owns. */
+	private const VENDOR_PREFIX = 'Vendor';
+
 	private const BASELINE_FILE = __DIR__ . '/../fixtures/module-boundary-baseline.php';
 
 	private const CYCLE_BASELINE_FILE = __DIR__ . '/../fixtures/module-cycle-baseline.php';
@@ -226,7 +229,10 @@ final class ModuleBoundaryTest extends TestCase {
 			}
 		}
 
-		return array_values( array_unique( $found ) );
+		// `FreeFormCertificate\Vendor\` prefixes third-party code vendored under
+		// `libs/` (#3327). It is not a module of the plugin, so reaching it is
+		// not cross-module coupling; `VendoredBundleInventoryTest` freezes it.
+		return array_values( array_diff( array_unique( $found ), array( self::VENDOR_PREFIX ) ) );
 	}
 
 	/**

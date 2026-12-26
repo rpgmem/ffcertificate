@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Draws a QR matrix as SVG in a given {@see QrDesign} (#1563).
  *
- * The bundled `phpqrcode` stays the encoder; this class only draws. The
+ * `QrEncoder` encodes; this class only draws. The
  * three finder patterns ("eyes") are drawn as shapes of their own instead of
  * as modules, which is what lets a design round them without breaking the
  * pattern a reader locks onto first.
@@ -49,53 +49,15 @@ final class QrSvgRenderer {
 	/**
 	 * Encode text into a boolean module matrix.
 	 *
-	 * Reads phpqrcode's binarised output, never its raw frame: the raw frame
-	 * keeps function-pattern flags in the high bits, so a light module there
-	 * is a non-zero byte, and testing the byte for truth paints every module
-	 * dark — which is what the short URL SVG download did until #1563.
+	 * The encoder is `QrEncoder` (#3327); this stays the entry point every
+	 * caller already uses.
 	 *
 	 * @param string $text Payload.
 	 * @param string $ecc  L, M, Q or H.
 	 * @return array<int, array<int, bool>> Rows of modules; empty on failure.
 	 */
 	public static function matrix( string $text, string $ecc = 'M' ): array {
-		if ( '' === $text ) {
-			return array();
-		}
-
-		if ( ! class_exists( '\\QRcode' ) ) {
-			require_once FFC_PLUGIN_DIR . 'libs/phpqrcode/qrlib.php';
-		}
-
-		$levels = array(
-			'L' => \QR_ECLEVEL_L,
-			'M' => \QR_ECLEVEL_M,
-			'Q' => \QR_ECLEVEL_Q,
-			'H' => \QR_ECLEVEL_H,
-		);
-		$level  = $levels[ strtoupper( $ecc ) ] ?? \QR_ECLEVEL_M;
-
-		try {
-			$rows = \QRcode::text( $text, false, $level );
-		} catch ( \Throwable $e ) {
-			return array();
-		}
-
-		if ( ! is_array( $rows ) ) {
-			return array();
-		}
-
-		$matrix = array();
-		foreach ( $rows as $row ) {
-			$matrix[] = array_map(
-				static function ( string $cell ): bool {
-					return '1' === $cell;
-				},
-				str_split( (string) $row )
-			);
-		}
-
-		return $matrix;
+		return QrEncoder::matrix( $text, $ecc );
 	}
 
 	/**

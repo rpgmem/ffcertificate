@@ -27,6 +27,8 @@ parameters:
 
     scanDirectories:
         - vendor/php-stubs/wordpress-stubs/
+        # The vendored QR encoder (#3327): read for its types, never analysed.
+        - libs/php/
 
     bootstrapFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php

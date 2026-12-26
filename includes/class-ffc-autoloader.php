@@ -28,6 +28,19 @@ class FFC_Autoloader {
 	private const NAMESPACE_PREFIX = 'FreeFormCertificate\\';
 
 	/**
+	 * Third-party PHP vendored under `libs/`, its namespace prefixed with
+	 * Strauss so another plugin's copy of the same library cannot collide
+	 * (#3327). Mapped PSR-4: the rest of the class name is the path under
+	 * the directory, as upstream lays it out.
+	 *
+	 * @var array<string, string> namespace prefix => directory under libs/
+	 */
+	private const VENDOR_PREFIXES = array(
+		'FreeFormCertificate\\Vendor\\chillerlan\\QRCode\\'   => 'php/php-qrcode/src/',
+		'FreeFormCertificate\\Vendor\\chillerlan\\Settings\\' => 'php/php-settings-container/src/',
+	);
+
+	/**
 	 * Base directory for the namespace
 	 *
 	 * @var string
@@ -70,6 +83,16 @@ class FFC_Autoloader {
 		// Check if class uses our namespace.
 		if ( strpos( $class, self::NAMESPACE_PREFIX ) !== 0 ) {
 			return;
+		}
+
+		foreach ( self::VENDOR_PREFIXES as $prefix => $dir ) {
+			if ( 0 === strpos( $class, $prefix ) ) {
+				$file = dirname( $this->base_dir ) . '/libs/' . $dir . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+				if ( file_exists( $file ) ) {
+					require_once $file;
+				}
+				return;
+			}
 		}
 
 		// Remove namespace prefix.

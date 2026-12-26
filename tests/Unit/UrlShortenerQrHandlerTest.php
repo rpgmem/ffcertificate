@@ -16,9 +16,9 @@ use FreeFormCertificate\UrlShortener\UrlShortenerRepository;
  * Tests for UrlShortenerQrHandler: resolve_qr_target (via reflection) with
  * post_id and short code scenarios, the QR cache and the download handlers.
  *
- * The PNG paths run the real QRCodeGenerator (phpqrcode over GD) with
- * `wp_tempnam()` stubbed, so a test chooses whether a temp file exists --
- * which is how a generation failure is produced. The cache and download
+ * The PNG paths run the real QRCodeGenerator (QrEncoder over GD); a
+ * generation failure is produced the way it happens, by a URL no QR code
+ * holds. The cache and download
  * paths run the real UrlShortenerRepository, Reader and Writer over a
  * `$wpdb` double: `ffc_short_urls` rows and their `qr_cache` column live in
  * this class, every UPDATE is recorded, and an unexpected query fails the
@@ -27,6 +27,14 @@ use FreeFormCertificate\UrlShortener\UrlShortenerRepository;
  * @covers \FreeFormCertificate\UrlShortener\UrlShortenerQrHandler
  */
 class UrlShortenerQrHandlerTest extends TestCase {
+
+	/**
+	 * A URL longer than a version 40-L code holds (2953 bytes), so no level draws it.
+	 */
+	private static function oversized_url(): string {
+		return 'https://example.com/?q=' . str_repeat( 'x', 3000 );
+	}
+
 
 	use MockeryPHPUnitIntegration;
 
@@ -66,12 +74,6 @@ class UrlShortenerQrHandlerTest extends TestCase {
 	 */
 	private array $updates = array();
 
-	/** How many temp files the QR generator asked for. */
-	private int $tempnam_calls = 0;
-
-	/** Whether `wp_tempnam()` hands out a file (false makes generation fail). */
-	private bool $tempnam_works = true;
-
 	/**
 	 * The `$wpdb` global before the test, restored in tearDown().
 	 *
@@ -106,24 +108,6 @@ class UrlShortenerQrHandlerTest extends TestCase {
 		Functions\when( 'wp_json_encode' )->alias(
 			static function ( $data ) {
 				return json_encode( $data );
-			}
-		);
-
-		// QRCodeGenerator::generate() prefers wp_tempnam() when it exists, so
-		// it is stubbed here and the branch is chosen rather than inherited.
-		$this->tempnam_calls = 0;
-		$this->tempnam_works = true;
-		Functions\when( 'wp_tempnam' )->alias(
-			function () {
-				++$this->tempnam_calls;
-				return $this->tempnam_works ? (string) tempnam( sys_get_temp_dir(), 'ffc_qr_' ) : false;
-			}
-		);
-		Functions\when( 'wp_delete_file' )->alias(
-			static function ( $file ) {
-				if ( file_exists( $file ) ) {
-					unlink( $file );
-				}
 			}
 		);
 
@@ -451,7 +435,7 @@ class UrlShortenerQrHandlerTest extends TestCase {
 	}
 
 	// ==================================================================
-	// generate_svg() — pure matrix → SVG (phpqrcode raw, no GD/temp files)
+	// generate_svg() — pure matrix → SVG (no GD, no temp files)
 	// ==================================================================
 
 	public function test_generate_svg_returns_svg_markup(): void {
@@ -464,7 +448,7 @@ class UrlShortenerQrHandlerTest extends TestCase {
 	}
 
 	public function test_generate_svg_paints_only_the_dark_modules(): void {
-		// The previous body tested phpqrcode's raw frame bytes for truth, and
+		// An earlier body tested the encoder's raw frame bytes for truth, and
 		// a light module there is a non-zero byte -- so every module came out
 		// dark and the download was a solid square (#1563).
 		$svg    = $this->handler->generate_svg( 'https://example.com/x', 200 );
@@ -500,14 +484,11 @@ class UrlShortenerQrHandlerTest extends TestCase {
 
 		$this->assertStringStartsWith( 'data:image/png;base64,', $src );
 		$this->assertIsPngBase64( substr( $src, strlen( 'data:image/png;base64,' ) ) );
-		$this->assertSame( 1, $this->tempnam_calls, 'The PNG is drawn by the server generator.' );
 	}
 
 	public function test_preview_src_is_empty_when_generation_fails(): void {
-		// No temp file: the generator gives up and returns ''.
-		$this->tempnam_works = false;
-
-		$this->assertSame( '', $this->handler->preview_src( 'https://example.com/x', 400 ) );
+		// No QR code holds the URL: the generator gives up and returns ''.
+		$this->assertSame( '', $this->handler->preview_src( self::oversized_url(), 400 ) );
 	}
 
 	public function test_generate_svg_clamps_module_size_for_tiny_size(): void {
@@ -558,7 +539,6 @@ class UrlShortenerQrHandlerTest extends TestCase {
 
 		$this->assertSame( 'CACHED64', $result );
 		// Generator must NOT run and cache must NOT be written on a hit.
-		$this->assertSame( 0, $this->tempnam_calls, 'The generator ran on a cache hit.' );
 		$this->assertSame( array(), $this->updates, 'The cache was written on a hit.' );
 	}
 
@@ -569,7 +549,6 @@ class UrlShortenerQrHandlerTest extends TestCase {
 		$result = $this->handler->generate_qr_base64( 'https://example.com/x', 200, 'code2' );
 
 		$this->assertIsPngBase64( $result );
-		$this->assertSame( 1, $this->tempnam_calls );
 
 		// What was stored is the envelope, not the loose base64 (#1233).
 		$this->assertCount( 1, $this->updates );
@@ -588,7 +567,6 @@ class UrlShortenerQrHandlerTest extends TestCase {
 		$result = $this->handler->generate_qr_base64( 'https://example.com/x', 200 );
 
 		$this->assertIsPngBase64( $result );
-		$this->assertSame( 1, $this->tempnam_calls, 'The generator must run exactly once.' );
 		$this->assertSame( array(), $this->prepared );
 	}
 
@@ -676,10 +654,8 @@ class UrlShortenerQrHandlerTest extends TestCase {
 
 		$this->store_short_url( 'abc' );
 		$this->use_real_repository();
-		$this->service->shouldReceive( 'get_short_url' )->with( 'abc' )->andReturn( 'https://example.com/go/abc' );
-
-		// No temp file: the generator returns '' and the handler reports it.
-		$this->tempnam_works = false;
+		// No QR code holds the URL: the generator returns '' and the handler reports it.
+		$this->service->shouldReceive( 'get_short_url' )->with( 'abc' )->andReturn( self::oversized_url() );
 
 		Functions\when( 'wp_send_json_error' )->alias(
 			static function () {
@@ -753,8 +729,7 @@ class UrlShortenerQrHandlerTest extends TestCase {
 			// Expected.
 		}
 
-		$this->assertSame( 0, $this->tempnam_calls, 'The server PNG generator ran although the design applies.' );
-		$this->assertTrue( $sent['rasterize'] );
+		$this->assertTrue( $sent['rasterize'], 'The browser rasterises the designed SVG; the server PNG generator does not run.' );
 		$this->assertSame( 'qr-abc.png', $sent['filename'] );
 		$this->assertSame( 'image/png', $sent['mime'] );
 		$this->assertStringContainsString( '<path d="M', base64_decode( $sent['data'] ) );

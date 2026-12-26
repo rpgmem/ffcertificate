@@ -46,12 +46,6 @@ class QRCodeGeneratorTest extends TestCase {
 		Functions\when( 'absint' )->alias( function( $val ) { return abs( intval( $val ) ); } );
 		Functions\when( 'sanitize_text_field' )->returnArg();
 		Functions\when( 'apply_filters' )->alias( function() { $args = func_get_args(); return $args[1] ?? null; } );
-		Functions\when( 'wp_delete_file' )->alias( function( $f ) { if ( file_exists( $f ) ) { @unlink( $f ); } } );
-		// generate() prefers wp_tempnam() when it exists. Stubbed here so the
-		// branch is chosen rather than inherited from whichever earlier class
-		// taught Patchwork the function (#2091); the fallback without it is
-		// QRCodeGeneratorTempFileTest's, in a process of its own.
-		Functions\when( 'wp_tempnam' )->alias( static fn( $prefix = '' ) => tempnam( sys_get_temp_dir(), (string) $prefix ) );
 
 		$this->generator = new QRCodeGenerator();
 		$this->ref = new \ReflectionClass( QRCodeGenerator::class );
@@ -157,40 +151,6 @@ class QRCodeGeneratorTest extends TestCase {
 		$params = $this->invokePrivate( 'parse_placeholder_params', [ '{{qr_code:invalid:size=150}}' ] );
 
 		$this->assertSame( 150, $params['size'] );
-	}
-
-	// ==================================================================
-	// get_error_correction_constant() — Error level mapping
-	// ==================================================================
-
-	public function test_error_level_L(): void {
-		$constant = $this->invokePrivate( 'get_error_correction_constant', [ 'L' ] );
-		$this->assertSame( QR_ECLEVEL_L, $constant );
-	}
-
-	public function test_error_level_M(): void {
-		$constant = $this->invokePrivate( 'get_error_correction_constant', [ 'M' ] );
-		$this->assertSame( QR_ECLEVEL_M, $constant );
-	}
-
-	public function test_error_level_Q(): void {
-		$constant = $this->invokePrivate( 'get_error_correction_constant', [ 'Q' ] );
-		$this->assertSame( QR_ECLEVEL_Q, $constant );
-	}
-
-	public function test_error_level_H(): void {
-		$constant = $this->invokePrivate( 'get_error_correction_constant', [ 'H' ] );
-		$this->assertSame( QR_ECLEVEL_H, $constant );
-	}
-
-	public function test_error_level_lowercase_resolves(): void {
-		$constant = $this->invokePrivate( 'get_error_correction_constant', [ 'h' ] );
-		$this->assertSame( QR_ECLEVEL_H, $constant );
-	}
-
-	public function test_error_level_unknown_defaults_to_M(): void {
-		$constant = $this->invokePrivate( 'get_error_correction_constant', [ 'Z' ] );
-		$this->assertSame( QR_ECLEVEL_M, $constant );
 	}
 
 	// ==================================================================
@@ -324,21 +284,20 @@ class QRCodeGeneratorTest extends TestCase {
 		$this->assertStringStartsWith( "\x89PNG", (string) base64_decode( $base64, true ) );
 	}
 
-	public function test_generate_refuses_what_no_level_holds_without_the_library_writing_a_log(): void {
-		$log = dirname( __DIR__, 2 ) . '/libs/phpqrcode/errors.txt';
-		$this->assertFileDoesNotExist( $log, 'Precondition: no log left by an earlier run.' );
+	public function test_generate_refuses_what_no_level_holds_and_leaves_no_output_buffer(): void {
+		$level = ob_get_level();
 
 		$this->assertSame( '', $this->generator->generate( 'https://example.com/?' . str_repeat( 'x', 4000 ) ) );
+		$this->assertSame( $level, ob_get_level(), 'phpqrcode left a buffer open on overflow (#2660); the encoder must not.' );
+	}
 
-		// The library itself, on overflow: it also leaves an output buffer
-		// open, which the capacity check in generate() keeps it from reaching.
-		$level = ob_get_level();
-		\QRcode::png( str_repeat( 'x', 4000 ), false, QR_ECLEVEL_L );
-		while ( ob_get_level() > $level ) {
-			ob_end_clean();
-		}
+	public function test_generate_draws_the_png_at_the_size_asked(): void {
+		$base64 = $this->generator->generate( 'https://example.com/verify?t=abc', array( 'size' => 200, 'margin' => 2, 'error_level' => 'M' ) );
+		$info   = getimagesizefromstring( (string) base64_decode( $base64, true ) );
 
-		$this->assertFileDoesNotExist( $log, 'The library must never write into the plugin folder (#2660).' );
+		$this->assertNotFalse( $info );
+		$side = count( \FreeFormCertificate\Generators\QrEncoder::matrix( 'https://example.com/verify?t=abc', \FreeFormCertificate\Generators\QrCapacity::fit_level( 'https://example.com/verify?t=abc', 'M' ) ?? 'M' ) );
+		$this->assertSame( ( $side + 4 ) * 20, $info[0], 'size / 10 pixels per module, margin modules each side.' );
 	}
 
 	public function test_a_document_prints_its_link_where_no_code_can_be_drawn(): void {
@@ -568,8 +527,7 @@ class QRCodeGeneratorTest extends TestCase {
 	// generate_magic_link_qr() — the helper PdfGenerator delegates to
 	// when the certificate template carries the magic-link QR variant.
 	// Only the two early-return branches are unit-testable here; the
-	// happy path drives \QRcode::png and is exercised by integration
-	// tests.
+	// happy path draws through QrEncoder, covered by QrEncoderTest.
 	// ──────────────────────────────────────────────────────────────────.
 
 	public function test_generate_magic_link_qr_returns_empty_when_submission_not_found(): void {
@@ -656,7 +614,7 @@ class QRCodeGeneratorTest extends TestCase {
 			array( 'qr_cache_enabled' => 1 )
 		);
 		global $wpdb;
-		// Column present + cached value → cache-hit branch (no \QRcode render).
+		// Column present + cached value → cache-hit branch (no render).
 		$wpdb->shouldReceive( 'get_results' )
 			->andReturn( array( (object) array( 'Field' => 'qr_code_cache' ) ) );
 		$wpdb->shouldReceive( 'get_var' )->andReturn( 'CACHEDB64' );
