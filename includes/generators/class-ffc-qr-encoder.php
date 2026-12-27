@@ -12,6 +12,7 @@ namespace FreeFormCertificate\Generators;
 
 use FreeFormCertificate\Vendor\chillerlan\QRCode\Common\EccLevel;
 use FreeFormCertificate\Vendor\chillerlan\QRCode\Common\Version;
+use FreeFormCertificate\Vendor\chillerlan\QRCode\Data\QRMatrix;
 use FreeFormCertificate\Vendor\chillerlan\QRCode\QRCode;
 use FreeFormCertificate\Vendor\chillerlan\QRCode\QROptions;
 
@@ -130,6 +131,43 @@ final class QrEncoder {
 		}
 
 		return $matrix;
+	}
+
+	/**
+	 * The modules a reader locates the code by, apart from the three finders.
+	 *
+	 * Alignment and timing patterns, format and version information and the
+	 * dark module do not depend on the text, only on the version, so they are
+	 * read off an empty matrix of that size. A design may shape the data
+	 * modules as it likes; these stay square, because a reader looks for
+	 * their exact geometry (#3330).
+	 *
+	 * @param int $side Modules per side of the code, without the quiet zone.
+	 * @return array<int, array<int, true>> Row => column => true; empty for a side no version has.
+	 */
+	public static function structure( int $side ): array {
+		static $cache = array();
+		$version      = intdiv( $side - 17, 4 );
+		if ( 0 !== ( $side - 17 ) % 4 || $version < 1 || $version > self::MAX_VERSION ) {
+			return array();
+		}
+		if ( isset( $cache[ $side ] ) ) {
+			return $cache[ $side ];
+		}
+
+		$matrix = ( new QRMatrix( new Version( $version ), new EccLevel( EccLevel::M ) ) )->initFunctionalPatterns();
+		$types  = array( QRMatrix::M_ALIGNMENT, QRMatrix::M_TIMING, QRMatrix::M_FORMAT, QRMatrix::M_VERSION, QRMatrix::M_DARKMODULE_LIGHT );
+		$out    = array();
+		for ( $y = 0; $y < $side; $y++ ) {
+			for ( $x = 0; $x < $side; $x++ ) {
+				if ( $matrix->checkTypeIn( $x, $y, $types ) ) {
+					$out[ $y ][ $x ] = true;
+				}
+			}
+		}
+
+		$cache[ $side ] = $out;
+		return $out;
 	}
 
 	/**

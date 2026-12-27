@@ -150,11 +150,14 @@ final class QrSvgRenderer {
 			return ! empty( $matrix[ $r ][ $c ] );
 		};
 
-		$modules = array();
+		// Alignment, timing and format modules stay square whatever the dots:
+		// a reader looks for their geometry, not for a style (#3330).
+		$structure = QrEncoder::structure( $n );
+		$modules   = array();
 		for ( $r = 0; $r < $n; $r++ ) {
 			for ( $c = 0; $c < $n; $c++ ) {
 				if ( $is_on( $r, $c ) ) {
-					$modules[] = self::module( $design->dots, ( $c + $margin ) * $u, ( $r + $margin ) * $u, $is_on( $r, $c + 1 ), $is_on( $r + 1, $c ) );
+					$modules[] = self::module( isset( $structure[ $r ][ $c ] ) ? 'square' : $design->dots, ( $c + $margin ) * $u, ( $r + $margin ) * $u, $is_on( $r, $c + 1 ), $is_on( $r + 1, $c ) );
 				}
 			}
 		}
@@ -711,7 +714,7 @@ final class QrSvgRenderer {
 			$radius = array(
 				'square'  => 0,
 				'rounded' => $u * 1.8,
-				'circle'  => $u * 3,
+				'circle'  => $u * 2.6,
 			);
 			$frame  = sprintf(
 				'<rect x="%1$s" y="%2$s" width="%3$s" height="%3$s" rx="%4$s" fill="none" stroke="%5$s" stroke-width="%6$d"/>',
