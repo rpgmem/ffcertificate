@@ -185,4 +185,50 @@ final class QrEncoderTest extends TestCase {
 	public function test_no_png_without_a_matrix(): void {
 		$this->assertSame( '', QrEncoder::png( array(), 10, 4 ) );
 	}
+
+	/**
+	 * The modules a reader locates a code by, counted by hand from ISO/IEC
+	 * 18004: 30 format bits and the dark module in every version, the two
+	 * timing rows between the finders, one 5x5 alignment pattern from version
+	 * 2, six from version 7 (two of them over the timing rows) and the two
+	 * 6x3 version blocks.
+	 *
+	 * @return array<string, array{0: int, 1: int}>
+	 */
+	public static function structures(): array {
+		return array(
+			'version 1' => array( 21, 30 + 1 + 2 * 5 ),
+			'version 2' => array( 25, 30 + 1 + 2 * 9 + 25 ),
+			'version 7' => array( 45, 30 + 1 + 2 * 29 + 6 * 25 - 2 * 5 + 2 * 18 ),
+		);
+	}
+
+	/**
+	 * @dataProvider structures
+	 */
+	public function test_structure_counts_the_modules_a_reader_locates_by( int $side, int $count ): void {
+		$this->assertSame( $count, array_sum( array_map( 'count', QrEncoder::structure( $side ) ) ) );
+	}
+
+	public function test_structure_places_each_kind_where_the_standard_does(): void {
+		$v2 = QrEncoder::structure( 25 );
+		$this->assertTrue( isset( $v2[6][8], $v2[6][16], $v2[8][6], $v2[16][6] ), 'Timing rows run between the finders.' );
+		$this->assertTrue( isset( $v2[16][16], $v2[18][18], $v2[20][20] ), 'Version 2 has one alignment pattern, centred at 18.' );
+		$this->assertTrue( isset( $v2[17][8] ), 'The dark module sits at 4v + 9, column 8.' );
+		$this->assertTrue( isset( $v2[8][0], $v2[0][8], $v2[8][24], $v2[24][8] ), 'Format bits sit beside each finder.' );
+		$this->assertFalse( isset( $v2[0][0] ), 'The finders are drawn as eyes, not listed here.' );
+		$this->assertFalse( isset( $v2[12][12] ), 'A data module is not structure.' );
+		$this->assertFalse( isset( $v2[0][14] ), 'Version 2 carries no version block.' );
+
+		$v7 = QrEncoder::structure( 45 );
+		$this->assertTrue( isset( $v7[0][34], $v7[5][36], $v7[34][0], $v7[36][5] ), 'From version 7 the two version blocks appear.' );
+		$this->assertTrue( isset( $v7[22][22] ), 'Version 7 has an alignment pattern at the centre.' );
+	}
+
+	public function test_structure_is_empty_for_a_side_no_version_has(): void {
+		$this->assertSame( array(), QrEncoder::structure( 20 ) );
+		$this->assertSame( array(), QrEncoder::structure( 17 ) );
+		$this->assertSame( array(), QrEncoder::structure( 185 ) );
+		$this->assertNotSame( array(), QrEncoder::structure( 177 ) );
+	}
 }

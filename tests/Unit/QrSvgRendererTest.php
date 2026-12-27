@@ -176,7 +176,9 @@ class QrSvgRendererTest extends TestCase {
 		$svg    = QrSvgRenderer::render( self::URL, $design );
 
 		$this->assertSame( 3, substr_count( $svg, 'stroke="#8a2be2"' ) );
-		$this->assertSame( 3, substr_count( $svg, 'rx="30" fill="none"' ) );
+		// A circle frame is a rounded square of radius 2.6 modules, not a full
+		// circle: a full circle failed the readability margin (#3330).
+		$this->assertSame( 3, substr_count( $svg, 'rx="26" fill="none"' ) );
 		$this->assertSame( 3, substr_count( $svg, 'fill="#0b6b3a"' ) );
 	}
 
@@ -452,5 +454,41 @@ class QrSvgRendererTest extends TestCase {
 		foreach ( $drawn as $svg ) {
 			$this->assertNotFalse( simplexml_load_string( $svg ) );
 		}
+	}
+
+	public function test_structural_modules_stay_square_whatever_the_dots(): void {
+		$matrix    = QrSvgRenderer::matrix( self::URL, 'M' );
+		$n         = count( $matrix );
+		$structure = \FreeFormCertificate\Generators\QrEncoder::structure( $n );
+		$svg       = QrSvgRenderer::render_matrix( $matrix, new QrDesign( array( 'dots' => 'dots' ) ), 0 );
+		$start     = strpos( $svg, '<g fill=' );
+		$group     = substr( $svg, $start, strpos( $svg, '</g>', $start ) - $start );
+
+		$dark = 0;
+		foreach ( $structure as $r => $columns ) {
+			foreach ( array_keys( $columns ) as $c ) {
+				if ( $matrix[ $r ][ $c ] ) {
+					++$dark;
+					$this->assertStringContainsString( sprintf( '<rect x="%d" y="%d" width="10" height="10"/>', $c * 10, $r * 10 ), $group, "Module $r,$c is structure." );
+				}
+			}
+		}
+		$this->assertGreaterThan( 20, $dark, 'The code has timing and format modules to draw.' );
+		$this->assertSame( $dark, substr_count( $group, '<rect x=' ), 'Only structure is square; data keeps the dots.' );
+	}
+
+	public function test_the_x_dot_and_the_leaf_frame_keep_their_margin_proportions(): void {
+		$x = QrSvgRenderer::render( self::URL, new QrDesign( array( 'dots' => 'x' ) ) );
+		// Arms a quarter of a module wide: the saltire's first point sits a
+		// quarter module (2.5 units) below the module's top. At a fifth,
+		// thinning the ink by 5% made them unreadable (#3330).
+		$this->assertSame( 1, preg_match( '/<path d="M\\d+ (\\d+(?:\\.\\d+)?)L/', $x, $first ) );
+		$this->assertSame( 2.5, fmod( (float) $first[1], 10.0 ) );
+
+		$leaf = QrSvgRenderer::render( self::URL, new QrDesign( array( 'eye_frame' => 'leaf' ) ) );
+		// The leaf's round corners have a radius of 2 modules: the top-left
+		// eye's path starts that far right of its corner (#3330).
+		$this->assertSame( 1, preg_match( '/<path d="M([\\d.]+) ([\\d.]+)H/', $leaf, $corner ) );
+		$this->assertEqualsWithDelta( 20.0, (float) $corner[1] - (float) $corner[2], 0.001 );
 	}
 }

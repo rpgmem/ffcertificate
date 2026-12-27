@@ -181,18 +181,20 @@ jobs:
   qr-zbar:
     name: QR read-back (zbar)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-composer
         with:
           php-version: '8.4'
-      - name: Install zbar
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends zbar-tools
-      - name: Read every QR code back with zbar
+      # zbar is the reader; rsvg-convert draws the SVG designs the readability
+      # margin reads (QrDesignReadabilityTest, #3330).
+      - name: Install zbar and rsvg-convert
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends zbar-tools librsvg2-bin
+      - name: Read every QR code and every design back with zbar
         env:
           FFC_REQUIRE_ZBAR: '1'
-        run: vendor/bin/phpunit --filter QrRoundTripTest
+        run: vendor/bin/phpunit --filter 'QrRoundTripTest|QrDesignReadabilityTest'
 
   # The #563 coverage campaign grew the suite to ~6200 tests, many of them
   # @runTestsInSeparateProcesses (alias-mock containment) — slow under pcov on
