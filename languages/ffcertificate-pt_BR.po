@@ -39477,7 +39477,7 @@ msgstr "Todo visitante resolve uma prova de trabalho ALTCHA no navegador. Ela ex
 
 #: includes/settings/views/documentation/config-captcha.php
 msgid "A site that is not served over HTTPS cannot run the challenge, so its public forms refuse every submission and say so, and the plugin's screens show an error until the site is on HTTPS. A site opened at localhost or 127.0.0.1 counts as secure, as browsers treat it, so a development copy keeps working forms."
-msgstr "Um site que não é servido por HTTPS não consegue executar o desafio: seus formulários públicos recusam todos os envios e avisam o motivo, e as telas do plugin mostram um erro até que o site passe a usar HTTPS. Um site aberto em localhost ou 127.0.0.1 conta como seguro, assim como os navegadores o tratam, então uma cópia de desenvolvimento continua com os formulários funcionando."
+msgstr "Um site que não é servido por HTTPS não consegue executar o desafio: seus formulários públicos recusam todas as submissões e avisam o motivo, e as telas do plugin mostram um erro até que o site passe a usar HTTPS. Um site aberto em localhost ou 127.0.0.1 conta como seguro, assim como os navegadores o tratam, então uma cópia de desenvolvimento continua com os formulários funcionando."
 
 #: includes/settings/views/documentation/config-captcha.php
 msgid "The challenge is signed with a key derived from this site, expires, and is accepted once and only where it was issued: a challenge solved on one form is refused on another, so a captured solution cannot be replayed. While the IP limit of the Rate Limit tab is on, each failed attempt counts against the visitor's address there."
@@ -39493,7 +39493,7 @@ msgstr "Este formulário está indisponível porque o site não é servido por H
 
 #: includes/admin/class-ffc-captcha-mode-notice.php
 msgid "This site is not served over HTTPS, so the security check of its public forms cannot run, and every form refuses submissions. Serve the site over HTTPS to open them again."
-msgstr "Este site não é servido por HTTPS, então a verificação de segurança dos formulários públicos não consegue ser executada e todos os formulários recusam envios. Sirva o site por HTTPS para reabri-los."
+msgstr "Este site não é servido por HTTPS, então a verificação de segurança dos formulários públicos não consegue ser executada e todos os formulários recusam submissões. Sirva o site por HTTPS para reabri-los."
 
 #: includes/settings/views/ffc-tab-captcha.php
 msgid "Unavailable"
