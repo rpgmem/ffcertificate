@@ -447,7 +447,6 @@ class Settings {
 			'logo_gov'                          => '',
 			'logo_org'                          => '',
 			'main_address'                      => '',
-			'public_csv_sync_max_rows'          => 2000,
 			'url_shortener_auto_create'         => 1,
 			'url_shortener_code_length'         => 6,
 			'url_shortener_enabled'             => 1,

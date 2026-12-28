@@ -104,13 +104,9 @@ class FrontendTest extends TestCase {
 			return $atts;
 		} );
 
-		// PublicCsvDownload::register_hooks() instantiates PublicCsvExporter,
-		// whose SubmissionRepository constructor reads $wpdb->prefix. No test
-		// here queries the database, so the double answers no method and any
-		// query fails the test.
-		$wpdb            = Mockery::mock( 'wpdb' );
-		$wpdb->prefix    = 'wp_';
-		$GLOBALS['wpdb'] = $wpdb;
+		// No test here queries the database: the double answers no method, so
+		// any query fails the test.
+		$GLOBALS['wpdb'] = Mockery::mock( 'wpdb' );
 	}
 
 	protected function tearDown(): void {

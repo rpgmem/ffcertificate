@@ -362,13 +362,6 @@ class SettingsAjaxEndpoint {
 					'max' => \FreeFormCertificate\Core\QuizLeaveLevel::GRACE_MAX_MS,
 				),
 			),
-			'public_csv_sync_max_rows'    => array(
-				'int',
-				array(
-					'min' => 100,
-					'max' => 50000,
-				),
-			),
 			'public_csv_default_limit'    => array(
 				'int',
 				array(

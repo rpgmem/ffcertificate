@@ -26,9 +26,8 @@ use FreeFormCertificate\Tests\Support\SiteClock;
  * {@see PublicCsvDownload}.
  *
  * The collaborators run for real: CsvDownloadValidator,
- * CsvDownloadFormInfoBuilder and CsvDownloadFlash (built by the
- * constructor), EarlyOpenAction / ExtendEndAction / ScheduleExceptionAction
- * and ScheduleExceptionSession, Geofence, FormCache, the captcha
+ * CsvDownloadFormInfoBuilder (built by the constructor), EarlyOpenAction /
+ * ExtendEndAction / ScheduleExceptionAction and ScheduleExceptionSession, Geofence, FormCache, the captcha
  * (SecurityService, AltchaCaptcha, ChallengeSigner, ChallengeStore) with
  * `ffc_settings` stubbed, and RateLimiter / IpLimiter / RateCounter /
  * RateLimitRepository over an in-memory transient store. The form is post
