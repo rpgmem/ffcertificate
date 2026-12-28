@@ -8,7 +8,6 @@
 
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
 use FreeFormCertificate\Core\Captcha\CaptchaSettings;
-use FreeFormCertificate\Core\Captcha\MathCaptcha;
 use FreeFormCertificate\Core\SettingsReader;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -54,12 +53,11 @@ $ffc_secure      = CaptchaProvider::secure_site();
 						<?php
 					else :
 						\FreeFormCertificate\Core\AdminNotice::callout(
-							'warning',
-							esc_html( MathCaptcha::removal_notice() )
+							'error',
+							esc_html( \FreeFormCertificate\Admin\CaptchaModeNotice::message() )
 						);
 						?>
-						<p><strong class="ffc-icon-warning"><?php esc_html_e( 'Math', 'ffcertificate' ); ?></strong></p>
-						<p class="description"><?php esc_html_e( 'An arithmetic question the visitor answers. A script that solves arithmetic gets through.', 'ffcertificate' ); ?></p>
+						<p><strong class="ffc-icon-warning"><?php esc_html_e( 'Unavailable', 'ffcertificate' ); ?></strong></p>
 					<?php endif; ?>
 				</td>
 			</tr>

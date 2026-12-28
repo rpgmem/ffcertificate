@@ -7,6 +7,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed
+
+- ⚠ **The math question is removed: public forms need HTTPS** (#3304). A site served over HTTP has no challenge, so its forms refuse every submission with a message and the plugin's screens show an error until it moves to HTTPS. `localhost` and `127.0.0.1` count as secure, as browsers treat them.
+
 ## [7.8.0] (2026-12-28) — `4d1cbf39`
 
 ### Changed

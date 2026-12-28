@@ -117,16 +117,16 @@ class TabCaptchaTest extends TestCase {
 	}
 
 	/**
-	 * Without HTTPS the tab warns that the math question is being removed,
-	 * names it as the mode, and draws no widget settings, which would have
-	 * no effect (#3300).
+	 * Without HTTPS the tab says the public forms are closed, names the
+	 * challenge as unavailable, and draws no widget settings, which would
+	 * have no effect (#3300, #3304).
 	 */
-	public function test_without_https_the_tab_warns_and_hides_the_widget_settings(): void {
+	public function test_without_https_the_tab_says_the_forms_are_closed(): void {
 		$html = $this->render_tab( false );
 
-		$this->assertSame( 1, substr_count( $html, 'class="ffc-notice ffc-notice-warning"' ), 'the deprecation warning is shown' );
-		$this->assertStringContainsString( 'The math question is removed in version ' . \FreeFormCertificate\Core\Captcha\MathCaptcha::REMOVAL_VERSION, $html );
-		$this->assertStringContainsString( '<strong class="ffc-icon-warning">Math</strong>', $html );
+		$this->assertSame( 1, substr_count( $html, 'class="ffc-notice ffc-notice-danger"' ), 'the error is shown' );
+		$this->assertStringContainsString( \FreeFormCertificate\Admin\CaptchaModeNotice::message(), $html );
+		$this->assertStringContainsString( '<strong class="ffc-icon-warning">Unavailable</strong>', $html );
 		$this->assertStringNotContainsString( 'ffc-captcha-widget-panel', $html );
 		$this->assertStringNotContainsString( 'captcha_altcha_complexity', $html );
 	}

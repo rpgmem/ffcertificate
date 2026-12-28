@@ -280,10 +280,10 @@ describe('frontend.verificationForm submit', () => {
 					<div class="ffc-form-field">
 						<input type="text" name="ffc_auth_code" value="" />
 					</div>
-					<input type="text" name="ffc_captcha_ans" value="abc" />
-					<input type="hidden" name="ffc_captcha_hash" value="hash-1" />
 					<input type="hidden" name="ffc_honeypot_trap" value="" />
-					<span class="ffc-captcha-label-text">Original</span>
+					<div class="ffc-security-row ffc-altcha-row">
+						<altcha-widget name="altcha"><input type="hidden" name="altcha" value="proof-1" /></altcha-widget>
+					</div>
 					<button type="submit">Verify</button>
 				</form>
 			</div>
@@ -318,8 +318,7 @@ describe('frontend.verificationForm submit', () => {
 		expect(typeof sent).toBe('string');
 		expect(sent).toContain('action=ffc_verify_certificate');
 		expect(sent).toContain('ffc_auth_code=AAAA-1111');
-		expect(sent).toContain('ffc_captcha_ans=abc');
-		expect(sent).toContain('ffc_captcha_hash=hash-1');
+		expect(sent).toContain('altcha=proof-1');
 	});
 
 	/**
@@ -333,20 +332,20 @@ describe('frontend.verificationForm submit', () => {
 	 *
 	 * The field is reachable by `serialize()` because the widget is registered
 	 * without a shadow root, so its hidden input sits in the light DOM inside
-	 * the form. That is asserted here with a plain input of the same name: what
-	 * this test pins is that the handler sends WHATEVER the form carries, which
-	 * is the property that stops the next provider from being forgotten too.
+	 * the form. What this test pins is that the handler sends WHATEVER the
+	 * form carries, which is the property that stops the next provider from
+	 * being forgotten too, so it asserts with a field no strategy uses yet.
 	 */
 	it('sends a provider field the old hand-written list never knew about', async () => {
 		mountForm();
-		window.$('.ffc-verification-form').append('<input type="hidden" name="altcha" value="eyJhbGciOiJ9" />');
+		window.$('.ffc-verification-form').append('<input type="hidden" name="ffc_next_proof" value="eyJhbGciOiJ9" />');
 		window.$('input[name="ffc_auth_code"]').val('AAAA-1111');
 		const postSpy = vi.spyOn(window.$, 'post').mockImplementation(() => postChain({}));
 
 		window.$('.ffc-verification-form').trigger('submit');
 		await flush();
 
-		expect(postSpy.mock.calls[0][1]).toContain('altcha=eyJhbGciOiJ9');
+		expect(postSpy.mock.calls[0][1]).toContain('ffc_next_proof=eyJhbGciOiJ9');
 	});
 
 	it('trims the code in place, so what is submitted is what the visitor sees', async () => {
@@ -394,13 +393,13 @@ describe('frontend.verificationForm submit', () => {
 		// `provider` is what the server actually sends — `with_fresh_challenge()`
 		// merges the strategy's own `challenge_payload()`, and the client
 		// dispatches on it (#1305).
+		const widget = document.querySelector('altcha-widget');
+		widget.reset = vi.fn();
 		vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: {
 				success: false,
 				data: {
 					refresh_captcha: true,
-					provider: 'math',
-					new_label: 'New Question',
-					new_hash: 'new-hash',
+					provider: 'altcha',
 					message: 'Wrong captcha',
 				},
 			} }));
@@ -408,8 +407,7 @@ describe('frontend.verificationForm submit', () => {
 		window.$('.ffc-verification-form').trigger('submit');
 		await flush();
 
-		expect(window.$('.ffc-captcha-label-text').text()).toBe('New Question');
-		expect(window.$('input[name="ffc_captcha_hash"]').val()).toBe('new-hash');
+		expect(widget.reset).toHaveBeenCalled();
 		expect(window.$('[data-ffc-notice="verify-error"]').text()).toContain('Wrong captcha');
 	});
 

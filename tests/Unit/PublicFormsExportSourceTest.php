@@ -29,7 +29,7 @@ use FreeFormCertificate\Tests\Support\Identifiers;
  * Split from the former PublicCsvExporter monolith (issue #772).
  *
  * Every collaborator is the real class: RateLimiter (and its IP limiter),
- * RequestInput and ClientIpResolver, SecurityService with the math captcha,
+ * RequestInput and ClientIpResolver, SecurityService with the ALTCHA captcha,
  * PublicCsvDownload and CsvDownloadValidator, Geofence, SubmissionRepository
  * with its reader, PublicCsvRowFormatter, FilenameHelper, DateFormatter and
  * Encryption (with the bootstrap's key constants). Storage is stubbed: post
@@ -121,7 +121,8 @@ class PublicFormsExportSourceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::widget();
 
 		$this->post_backup = $_POST ?? array();
 		$this->get_backup  = $_GET ?? array();
@@ -416,12 +417,10 @@ class PublicFormsExportSourceTest extends TestCase {
 	}
 
 	/**
-	 * A solved math challenge, posted as the form posts it.
+	 * A solved ALTCHA challenge, posted as the form posts it.
 	 */
 	private function post_solved_captcha(): void {
-		$captcha                     = SecurityService::generate_simple_captcha( 'public_csv' );
-		$_POST['ffc_captcha_ans']    = (string) $captcha['answer'];
-		$_POST['ffc_captcha_hash']   = $captcha['hash'];
+		$_POST = array_merge( $_POST, \FreeFormCertificate\Tests\Support\CaptchaProof::solved( 'public_csv' ) );
 		$_POST['ffc_hp_ts'] = \FreeFormCertificate\Tests\Support\HoneypotStamp::value();
 		$this->nonces[ PublicCsvDownload::NONCE_ACTION ] = 'page-nonce';
 		$_POST['_ffc_pcd_nonce']     = 'page-nonce';
@@ -509,7 +508,7 @@ class PublicFormsExportSourceTest extends TestCase {
 
 		$this->assertSame( \FreeFormCertificate\Core\Honeypot::refusal(), $payload['message'] );
 		$this->assertTrue( $payload['refresh_captcha'], 'A fresh challenge rides on the refusal.' );
-		$this->assertNotEmpty( $payload['new_hash'] );
+		$this->assertSame( 'altcha', $payload['provider'] );
 	}
 
 	public function test_authorize_start_rejects_when_form_id_or_hash_empty(): void {
@@ -785,10 +784,8 @@ class PublicFormsExportSourceTest extends TestCase {
 		$this->assertSame( 'nonce-ffc_public_csv_batch_job-1', $extra['nonce_batch'] );
 		// #2341 — a fresh challenge for the next download from the screen,
 		// bound to the download's own context.
-		$this->assertStringContainsString( 'ffc_captcha_hash', $extra['download_security'] );
-		$hash = array();
-		preg_match( '/name="ffc_captcha_hash"[^>]*value="([^"]+)"/', $extra['download_security'], $hash );
-		$this->assertNotEmpty( $hash );
+		$this->assertStringContainsString( 'data-ffc-captcha-context="public_csv"', $extra['download_security'] );
+		$this->assertStringContainsString( 'context=public_csv', $extra['download_security'], 'The widget fetches a challenge for the download.' );
 	}
 
 	public function test_on_complete_fires_completed_action(): void {

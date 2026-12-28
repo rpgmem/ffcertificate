@@ -10,7 +10,6 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
-use FreeFormCertificate\Core\SecurityService;
 use FreeFormCertificate\Frontend\FormProcessor;
 use FreeFormCertificate\Security\GpsReading;
 use FreeFormCertificate\Submissions\SubmissionHandler;
@@ -26,7 +25,7 @@ use FreeFormCertificate\Submissions\SubmissionHandler;
  * is NEVER invoked.
  *
  * The whole pipeline runs for real — RateLimiter and its IP limiter, the
- * math captcha and its challenge store, Geofence and GpsReading — over a
+ * ALTCHA captcha and its challenge store, Geofence and GpsReading — over a
  * `$wpdb` double that records every query and fails on any it does not
  * expect, and a transient store kept in this test. The form's geofence is a
  * GPS area the posted reading lies far outside of.
@@ -65,7 +64,7 @@ class FormProcessorGeofenceBeforeRateLimitTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
 		// Several methods this class reaches are deprecated (#2089) and emit
 		// the notice; stub it so each test chooses the branch rather than
 		// inheriting it from an earlier class.
@@ -155,16 +154,12 @@ class FormProcessorGeofenceBeforeRateLimitTest extends TestCase {
 
 		$this->post_backup = $_POST ?? array();
 
-		$challenge = SecurityService::generate_simple_captcha( 'form:1' );
-
-		$_POST = array(
+		$_POST = \FreeFormCertificate\Tests\Support\CaptchaProof::solved( 'form:1' ) + array(
 			'action'           => 'ffc_submit_form',
 			'nonce'            => 'ok',
 			'form_id'          => 1,
 			'ffc_lgpd_consent' => '1',
 			'email'            => 'user@example.org',
-			'ffc_captcha_ans'  => (string) $challenge['answer'],
-			'ffc_captcha_hash' => $challenge['hash'],
 			'ffc_hp_ts' => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
 			// A precise, fresh reading in Rio de Janeiro: far outside the area.
 			'ffc_geo_lat'      => '-22.9068',

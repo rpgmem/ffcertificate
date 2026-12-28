@@ -18,7 +18,7 @@
  * script registers `datetime` and `geo`. The context
  * carries the wrapper (jQuery), the config, `text(key, fallback)` for the
  * localized strings, `content` for gated content, `browserCheck` (the
- * setting that turns the browser step off), `altchaOnly`, and
+ * setting that turns the browser step off), and
  * `formSelector` where the form is not a certificate form (the public CSV
  * download runs the browser step too), `needsSecure` / `onInsecure` for the
  * secure step, `telemetry` (`{type, id}`) where the wrapper is not a

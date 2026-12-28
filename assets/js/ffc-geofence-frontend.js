@@ -112,13 +112,12 @@
                 content: false,
                 // On unless the setting says otherwise.
                 browserCheck: global.browserCheck !== false,
-                altchaOnly: global.altchaOnly === true,
                 // Browsers give the location only to a secure page, and the
-                // ALTCHA widget refuses to run outside one; the math
-                // challenge works on any page. The queue's `secure` step decides; the message is
-                // the geofence's.
+                // ALTCHA widget, the forms' only challenge since #3304,
+                // refuses to run outside one. The queue's `secure` step
+                // decides; the message is the geofence's.
                 needsSecure: function(ctx) {
-                    return self.needsGps(ctx.config) || (!ctx.content && ctx.altchaOnly === true);
+                    return self.needsGps(ctx.config) || !ctx.content;
                 },
                 onInsecure: function(ctx) {
                     self.debug('Blocked: page is not a secure context');

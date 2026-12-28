@@ -1,8 +1,8 @@
 // The public CSV screen's operator actions take their own challenge
 // (#2341): the info answer carries a security block bound to the actions'
 // context, each dialog mounts a copy, the request sends the dialog's fields
-// instead of the download's, and a refusal's fresh challenge reaches the
-// next dialog.
+// instead of the download's, and the next dialog after a refusal draws an
+// unsolved widget (#3304).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
 
@@ -14,14 +14,18 @@ function postChain(spec) {
 
 function flush() { return Promise.resolve().then(() => Promise.resolve()); }
 
-function securityBlock(context, question, hash) {
+function securityBlock(context) {
 	return '<div class="ffc-security-container" data-ffc-captcha-context="' + context + '">'
 		+ '<input type="text" name="ffc_hp_trap" value="">'
 		+ '<input type="hidden" name="ffc_hp_ts" value="stamp-' + context + '">'
-		+ '<div class="ffc-captcha-row"><label><span class="ffc-captcha-label-text">' + question + '</span></label>'
-		+ '<input type="number" name="ffc_captcha_ans" value="">'
-		+ '<input type="hidden" name="ffc_captcha_hash" value="' + hash + '"></div>'
+		+ '<div class="ffc-security-row ffc-altcha-row">'
+		+ '<altcha-widget name="altcha" challenge="/x?action=ffc_altcha_challenge&amp;context=' + context + '"></altcha-widget></div>'
 		+ '</div>';
+}
+
+/** What a solved widget leaves in its element: the proof, as a hidden input. */
+function solve($block, proof) {
+	$block.find('altcha-widget').append('<input type="hidden" name="altcha" value="' + proof + '">');
 }
 
 function info() {
@@ -40,7 +44,7 @@ function info() {
 			can_open_early: true,
 			start_date_formatted: '2026-12-31 23:00',
 		},
-		action_security: securityBlock('public_csv_action', 'What is 2 + 3?', 'ACT'),
+		action_security: securityBlock('public_csv_action'),
 	};
 }
 
@@ -51,7 +55,7 @@ async function reachInfoScreen() {
 		+ '<input type="text" name="form_id" value="42">'
 		+ '<input type="text" name="hash" value="abc">'
 		+ '<input type="hidden" name="_ffc_pcd_nonce" value="n">'
-		+ securityBlock('public_csv', 'What is 1 + 1?', 'DL')
+		+ securityBlock('public_csv')
 		+ '<button type="submit" class="ffc-submit-btn">Info</button>'
 		+ '</form></div>';
 	window.ffcAjax = { ajax_url: '/x', nonce: '', strings: {} };
@@ -94,7 +98,7 @@ describe('operator actions — their own challenge', () => {
 		const $block = window.$('.ffc-csv-action-security .ffc-security-container');
 		expect($block.length).toBe(1);
 		expect($block.attr('data-ffc-captcha-context')).toBe('public_csv_action');
-		expect($block.find('.ffc-captcha-label-text').text()).toBe('What is 2 + 3?');
+		expect($block.find('altcha-widget').attr('challenge')).toContain('context=public_csv_action');
 	});
 
 	it('sends the dialog\'s fields and not the download\'s', async () => {
@@ -102,37 +106,36 @@ describe('operator actions — their own challenge', () => {
 		vi.spyOn(window, 'alert').mockImplementation(() => {});
 		postSpy.mockImplementation(() => postChain({ done: { success: false, data: { message: 'no' } } }));
 
+		solve(window.$('.ffc-public-csv-download form'), 'DL-PROOF');
 		window.$('.ffc-btn-open-early').trigger('click');
-		window.$('.ffc-csv-action-security input[name="ffc_captcha_ans"]').val('5');
+		solve(window.$('.ffc-csv-action-security'), 'ACT-PROOF');
 		window.$('.ffc-open-early-confirm').trigger('click');
 		await flush();
 
 		const sent = lastPayload(postSpy);
 		expect(sent.get('action')).toBe('ffc_public_open_early');
 		expect(sent.get('form_id')).toBe('42');
-		expect(sent.getAll('ffc_captcha_hash')).toEqual(['ACT']);
-		expect(sent.getAll('ffc_captcha_ans')).toEqual(['5']);
+		expect(sent.getAll('altcha')).toEqual(['ACT-PROOF']);
 		expect(sent.getAll('ffc_hp_ts')).toEqual(['stamp-public_csv_action']);
 	});
 
-	it('shows the fresh challenge of a refusal in the next dialog', async () => {
+	it('draws an unsolved widget in the dialog after a refusal', async () => {
 		const postSpy = await reachInfoScreen();
 		vi.spyOn(window, 'alert').mockImplementation(() => {});
 		postSpy.mockImplementation(() => postChain({ done: { success: false, data: {
-			message: 'The math answer is incorrect.',
+			message: 'The security check failed.',
 			refresh_captcha: true,
-			provider: 'math',
-			new_label: 'What is 4 + 4?',
-			new_hash: 'NEW',
+			provider: 'altcha',
 		} } }));
 
 		window.$('.ffc-btn-open-early').trigger('click');
+		solve(window.$('.ffc-csv-action-security'), 'SPENT');
 		window.$('.ffc-open-early-confirm').trigger('click');
 		await flush();
 
 		window.$('.ffc-btn-open-early').trigger('click');
 		const $block = window.$('.ffc-csv-action-security');
-		expect($block.find('.ffc-captcha-label-text').text()).toBe('What is 4 + 4?');
-		expect($block.find('input[name="ffc_captcha_hash"]').val()).toBe('NEW');
+		expect($block.find('altcha-widget').length).toBe(1);
+		expect($block.find('input[name="altcha"]').length).toBe(0);
 	});
 });

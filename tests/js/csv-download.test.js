@@ -450,7 +450,7 @@ describe('csv-download — download flow', () => {
 					<form>
 						<input type="text" name="form_id" value="42" />
 						<input type="text" name="hash" value="abc" />
-						<div class="ffc-security-container"><input name="ffc_captcha_ans" value="3" /><input name="ffc_captcha_hash" value="SPENT" /></div>
+						<div class="ffc-security-container"><altcha-widget name="altcha"><input type="hidden" name="altcha" value="SPENT" /></altcha-widget></div>
 						<button type="submit" class="ffc-submit-btn">Info</button>
 					</form>
 				</div>
@@ -462,7 +462,7 @@ describe('csv-download — download flow', () => {
 			await flush();
 			expect(document.querySelector('.ffc-csv-download-security')).toBeNull();
 
-			const fresh = '<div class="ffc-security-container"><input name="ffc_captcha_ans" value="" /><input name="ffc_captcha_hash" value="FRESH" /></div>';
+			const fresh = '<div class="ffc-security-container"><altcha-widget name="altcha"></altcha-widget></div>';
 			const responses = [
 				{ success: true, data: { job_id: JOB, nonce_batch: 'nb', total: 3, download_security: fresh } },
 				{ success: true, data: { processed: 3, total: 3, done: true } },
@@ -481,7 +481,8 @@ describe('csv-download — download flow', () => {
 				const block = document.querySelector('.ffc-csv-download-security');
 				expect(block).not.toBeNull();
 				expect(block.nextElementSibling.classList.contains('ffc-info-actions')).toBe(true);
-				block.querySelector('input[name="ffc_captcha_ans"]').value = '9';
+				// The widget solves the fresh challenge and writes its proof.
+				window.$(block).find('altcha-widget').append('<input type="hidden" name="altcha" value="FRESH" />');
 
 				postSpy.mockClear();
 				window.$('.ffc-btn-download-csv').trigger('click');
@@ -489,8 +490,7 @@ describe('csv-download — download flow', () => {
 				const start = postSpy.mock.calls.find((c) => String(c[0].data).indexOf('action=ffc_export_start') !== -1);
 				expect(start).toBeTruthy();
 				const payload = String(start[0].data);
-				expect(payload).toContain('ffc_captcha_hash=FRESH');
-				expect(payload).toContain('ffc_captcha_ans=9');
+				expect(payload).toContain('altcha=FRESH');
 				expect(payload).not.toContain('SPENT');
 				expect(payload).toContain('form_id=42');
 				document.cookie = COOKIE + '=1; path=/';
@@ -510,7 +510,7 @@ describe('csv-download — download flow', () => {
 					<form>
 						<input type="text" name="form_id" value="42" />
 						<input type="text" name="hash" value="abc" />
-						<div class="ffc-security-container"><input name="ffc_captcha_ans" value="3" /><input name="ffc_captcha_hash" value="SPENT" /></div>
+						<div class="ffc-security-container"><altcha-widget name="altcha"><input type="hidden" name="altcha" value="SPENT" /></altcha-widget></div>
 						<button type="submit" class="ffc-submit-btn">Info</button>
 					</form>
 				</div>
@@ -539,53 +539,26 @@ describe('csv-download — download flow', () => {
 
 		const starts = (spy) => spy.mock.calls.filter((c) => String(c[0].data).indexOf('action=ffc_export_start') !== -1);
 
-		it('sends nothing while the fresh math challenge is unanswered, and says so beside it (#2539)', async () => {
+		it('waits for the fresh ALTCHA proof the same way (#2539)', async () => {
 			try {
-				const postSpy = await reachFreshChallenge('<div class="ffc-security-container"><div class="ffc-honeypot-field" aria-hidden="true"><input type="text" name="ffc_hp_x7" value="" tabindex="-1" /></div><input type="hidden" name="ffc_hp_ts" value="t" /><label for="ffc_captcha_ans_x">2 + 2?</label><input id="ffc_captcha_ans_x" type="text" name="ffc_captcha_ans" value="" /><input type="hidden" name="ffc_captcha_hash" value="FRESH" /></div>');
+				const postSpy = await reachFreshChallenge('<div class="ffc-security-container"><altcha-widget name="altcha"><input type="checkbox" /><input type="hidden" name="altcha" value="" /></altcha-widget></div>');
 				const $btn = window.$('.ffc-btn-download-csv');
 				expect($btn.prop('disabled')).toBe(false);
 
 				$btn.trigger('click');
 				await vi.advanceTimersByTimeAsync(10);
-
 				expect(starts(postSpy)).toHaveLength(0);
 				expect(window.$('.ffc-csv-progress-error').length ? window.$('.ffc-csv-progress-error').text() : '').toBe('');
 				const line = document.querySelector('.ffc-csv-download-security .ffc-csv-verify-first');
 				expect(line).not.toBeNull();
 				expect(line.getAttribute('role')).toBe('alert');
 				expect(line.textContent).toContain('verification');
-				const answer = document.querySelector('.ffc-csv-download-security input[name="ffc_captcha_ans"]');
-				expect(document.activeElement).toBe(answer);
+				// The widget's own checkbox takes the focus.
+				expect(document.activeElement).toBe(document.querySelector('.ffc-csv-download-security altcha-widget input[type="checkbox"]'));
 
 				// A second unanswered click keeps one line, not two.
 				$btn.trigger('click');
 				expect(document.querySelectorAll('.ffc-csv-verify-first')).toHaveLength(1);
-
-				// Answering removes the line; the next click starts the export.
-				answer.value = '4';
-				window.$(answer).trigger('input');
-				await vi.advanceTimersByTimeAsync(1);
-				expect(document.querySelector('.ffc-csv-verify-first')).toBeNull();
-				$btn.trigger('click');
-				await vi.advanceTimersByTimeAsync(10);
-				expect(starts(postSpy)).toHaveLength(1);
-				expect(String(starts(postSpy)[0][0].data)).toContain('ffc_captcha_ans=4');
-				document.cookie = COOKIE + '=1; path=/';
-				await vi.advanceTimersByTimeAsync(4000);
-			} finally {
-				vi.useRealTimers();
-			}
-		});
-
-		it('waits for the fresh ALTCHA proof the same way (#2539)', async () => {
-			try {
-				const postSpy = await reachFreshChallenge('<div class="ffc-security-container"><altcha-widget name="altcha"><input type="hidden" name="altcha" value="" /></altcha-widget></div>');
-				const $btn = window.$('.ffc-btn-download-csv');
-
-				$btn.trigger('click');
-				await vi.advanceTimersByTimeAsync(10);
-				expect(starts(postSpy)).toHaveLength(0);
-				expect(document.querySelector('.ffc-csv-verify-first')).not.toBeNull();
 
 				// The widget writes its proof and announces the new state.
 				const block = document.querySelector('.ffc-csv-download-security');

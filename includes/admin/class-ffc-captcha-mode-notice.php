@@ -1,13 +1,12 @@
 <?php
 /**
- * Notice that the math challenge is going away (#3300).
+ * Notice that the public forms are closed for want of HTTPS (#3300, #3304).
  *
- * On a site not served over HTTPS the public forms are guarded by the math
- * question, because the ALTCHA widget refuses to run outside a secure context,
- * and the math question is removed in `MathCaptcha::REMOVAL_VERSION`. From
- * then on such a site's public forms refuse every submission, so the notice is
- * not one that can be put away for good: it closes for the page and comes
- * back on the next, until the site is on HTTPS.
+ * The ALTCHA widget refuses to run outside a secure context, and the math
+ * question that stood in for it was removed, so a site not served over HTTPS
+ * has no challenge to offer and its public forms refuse every submission. The
+ * notice is therefore not one that can be put away for good: it closes for
+ * the page and comes back on the next, until the site is on HTTPS.
  *
  * It shows on the plugin's own screens only, to the people who can change the
  * site's setup, so it is not noise on the rest of the admin.
@@ -24,14 +23,13 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Admin;
 
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
-use FreeFormCertificate\Core\Captcha\MathCaptcha;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Warns the administrators of a site without HTTPS that the math challenge goes.
+ * Warns the administrators of a site without HTTPS that its public forms are closed.
  */
 class CaptchaModeNotice {
 
@@ -58,14 +56,24 @@ class CaptchaModeNotice {
 		}
 
 		\FreeFormCertificate\Core\AdminNotice::render(
-			'warning',
+			'error',
 			'<p><strong>' . esc_html__( 'Free Form Certificate — captcha', 'ffcertificate' ) . '</strong> — '
-				. esc_html( MathCaptcha::removal_notice() ) . '</p>',
+				. esc_html( self::message() ) . '</p>',
 			array(
 				'paragraph_wrap'     => false,
 				'additional_classes' => array( 'ffc-captcha-mode-notice' ),
 			)
 		);
+	}
+
+	/**
+	 * What an administrator of a site without HTTPS is told; the Captcha tab
+	 * shows the same sentence.
+	 *
+	 * @return string Plain text, not escaped.
+	 */
+	public static function message(): string {
+		return __( 'This site is not served over HTTPS, so the security check of its public forms cannot run, and every form refuses submissions. Serve the site over HTTPS to open them again.', 'ffcertificate' );
 	}
 
 	/**

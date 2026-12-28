@@ -2,7 +2,7 @@
 /**
  * SecurityFieldsGuard — pipeline stages 4–5 (#563 Sprint 1).
  *
- * Validates the security fields (math CAPTCHA + honeypot) via
+ * Validates the security fields (captcha + honeypot) via
  * SecurityService. On failure it mints a fresh CAPTCHA so the client can
  * retry inline; since 6.23.0 a redeemed challenge is spent, so every later
  * rejection is given one too — see FormProcessor's catch.
@@ -37,8 +37,7 @@ class SecurityFieldsGuard {
 		\FreeFormCertificate\Core\Debug::log_form(
 			'Captcha submitted',
 			array(
-				'answer_present' => '' !== RequestInput::get_post_string( 'ffc_captcha_ans' ) ? 'yes' : 'no',
-				'token_present'  => '' !== RequestInput::get_post_string( 'ffc_captcha_hash' ) ? 'yes' : 'no',
+				'proof_present' => '' !== RequestInput::get_post_string( \FreeFormCertificate\Core\Captcha\AltchaCaptcha::FIELD ) ? 'yes' : 'no',
 			)
 		);
 

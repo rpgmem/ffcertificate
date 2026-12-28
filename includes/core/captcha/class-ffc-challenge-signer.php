@@ -2,9 +2,8 @@
 /**
  * ChallengeSigner
  *
- * Keyed signing for captcha challenges. Both the math challenge and any
- * future proof-of-work provider derive their signature from here, so the
- * key derivation lives in exactly one place.
+ * Keyed signing for captcha challenges. Every strategy derives its signature
+ * from here, so the key derivation lives in exactly one place.
  *
  * The key is derived from `wp_salt( 'nonce' )` rather than stored in an
  * option: there is nothing to create on activation, nothing to declare in

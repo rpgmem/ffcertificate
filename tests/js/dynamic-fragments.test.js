@@ -2,11 +2,12 @@
 //
 // The script is a pure IIFE that:
 //   1. Bails early if the page has none of the FFC interactive elements
-//      (`.ffc-captcha-row`, `.ffc-verification-form`, etc.).
+//      (`.ffc-security-container`, `.ffc-verification-form`, etc.).
 //   2. Bails if it can't find an ajax URL via `ffcDynamic` / `ffcAjax`
 //      / `ffcCalendar`.
 //   3. Otherwise fires an XHR to `ffc_get_dynamic_fragments` and patches
-//      the DOM with fresh captcha, nonces, user data, and geofence config.
+//      the DOM with a fresh honeypot stamp, nonces, user data and geofence
+//      config. The ALTCHA widget fetches its own challenge (#3304).
 //
 // Sprint F of #170.
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
@@ -62,15 +63,15 @@ describe('ffc-dynamic-fragments — early returns', () => {
 
 	it('does nothing when no ajaxUrl source is configured', () => {
 		installXHRMock();
-		document.body.innerHTML = '<div class="ffc-captcha-row"></div>';
+		document.body.innerHTML = '<div class="ffc-security-container"></div>';
 		// ffcDynamic / ffcAjax / ffcCalendar all undefined.
 		loadScript('assets/js/ffc-dynamic-fragments.js');
 		expect(MockXHR.sendCount).toBe(0);
 	});
 
-	it('fires XHR when there is a captcha row + an ajaxUrl', () => {
+	it('fires XHR when there is a security block + an ajaxUrl', () => {
 		installXHRMock();
-		document.body.innerHTML = '<div class="ffc-captcha-row"></div>';
+		document.body.innerHTML = '<div class="ffc-security-container"></div>';
 		window.ffcDynamic = { ajaxUrl: '/wp-admin/admin-ajax.php' };
 		loadScript('assets/js/ffc-dynamic-fragments.js');
 		expect(MockXHR.sendCount).toBe(1);
@@ -95,10 +96,10 @@ describe('ffc-dynamic-fragments — early returns', () => {
 		installXHRMock();
 		document.body.innerHTML = `
 			<div class="ffc-form-wrapper" id="ffc-form-42">
-				<div class="ffc-security-container" data-ffc-captcha-context="form:42"><div class="ffc-captcha-row"></div></div>
+				<div class="ffc-security-container" data-ffc-captcha-context="form:42"><altcha-widget></altcha-widget></div>
 			</div>
 			<div class="ffc-booking-form">
-				<div class="ffc-security-container" data-ffc-captcha-context="booking"><div class="ffc-captcha-row"></div></div>
+				<div class="ffc-security-container" data-ffc-captcha-context="booking"><altcha-widget></altcha-widget></div>
 			</div>
 		`;
 		window.ffcDynamic = { ajaxUrl: '/x' };
@@ -112,7 +113,7 @@ describe('ffc-dynamic-fragments — early returns', () => {
 		installXHRMock();
 		document.body.innerHTML = `
 			<div class="ffc-form-wrapper" id="ffc-form-42">
-				<div class="ffc-captcha-row"></div>
+				<div class="ffc-security-container"></div>
 			</div>
 			<div class="ffc-form-wrapper" id="ffc-form-99"></div>
 		`;
@@ -135,41 +136,21 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		MockXHR.lastInstance.deliver(response);
 	}
 
-	// The markup below mirrors `templates/captcha/math-fields.php`: the label
-	// and BOTH inputs live inside `.ffc-captcha-row`, itself inside the
-	// provider-independent `.ffc-security-container`. Earlier fixtures put the
-	// inputs outside the row, which no real render site does — and the script
-	// now scopes per security block, so an unfaithful fixture would test a
-	// DOM the plugin never emits.
-	// `answer` must be numeric: the real input is `type="number"`, and a
-	// non-numeric value reads back as '' — which would make every
-	// "blanks the answer" assertion below pass without proving anything.
-	function securityBlock(label, hash, answer) {
-		return `<div class="ffc-security-container">
-			<div class="ffc-captcha-row">
-				<span class="ffc-captcha-label-text">${label}</span>
-				<input type="number" name="ffc_captcha_ans" value="${answer}" />
-				<input type="hidden" name="ffc_captcha_hash" value="${hash}" />
-			</div>
+	// The markup below mirrors what `SecurityService::render_security_fields()`
+	// emits since #3304: the honeypot's stamp and the ALTCHA row inside the
+	// provider-independent `.ffc-security-container`. The widget fetches its
+	// own challenge, so the row carries no value of the server's to patch.
+	function securityBlock(stamp) {
+		return `<div class="ffc-security-container" data-ffc-captcha-context="form:7">
+			<input type="hidden" name="ffc_hp_ts" value="${stamp}" />
+			<div class="ffc-security-row ffc-altcha-row"><altcha-widget name="altcha"></altcha-widget></div>
 		</div>`;
 	}
 
-	it('updates the block from the minted list (label, hash, blanks the answer)', () => {
-		setupAndDeliver(
-			`<div class="ffc-form-wrapper" id="ffc-form-7">
-				${securityBlock('old-label', 'old-hash', '123')}
-			</div>`,
-			{
-				success: true,
-				data: {
-					captchas: [{ provider: 'math', new_label: 'new-label', new_hash: 'new-hash' }],
-				},
-			}
-		);
-		expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('new-label');
-		expect(document.querySelector('input[name="ffc_captcha_hash"]').value).toBe('new-hash');
-		expect(document.querySelector('input[name="ffc_captcha_ans"]').value).toBe('');
-	});
+	/** The block's markup, to compare before and after a delivery. */
+	function blockHtml() {
+		return document.querySelector('.ffc-altcha-row').outerHTML;
+	}
 
 	it('refreshes the honeypot stamp, adding it to a block cached without one', () => {
 		// #2339: a cached page carries the render time of whenever it was
@@ -177,8 +158,8 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		// before the stamp existed gets the field.
 		setupAndDeliver(
 			`<div class="ffc-form-wrapper" id="ffc-form-7">
-				<div class="ffc-security-container"><input type="hidden" name="ffc_hp_ts" value="old" /></div>
-				${securityBlock('l', 'h', '1')}
+				${securityBlock('old')}
+				<div class="ffc-security-container"></div>
 			</div>`,
 			{ success: true, data: { honeypot: '123.abc' } }
 		);
@@ -188,147 +169,35 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		expect(stamps[1].value).toBe('123.abc');
 	});
 
-	it('updates the default captcha when no per-form captchas matched', () => {
+	it('leaves the widget alone: it fetches its own challenge (#3304)', () => {
+		// Nothing in the cached HTML is stale, so there is nothing to patch,
+		// whether the payload comes as the list or as the default.
+		setupAndDeliver(`<div class="ffc-form-container">${securityBlock('old')}</div>`, { success: true, data: {} });
+		const before = blockHtml();
 		setupAndDeliver(
-			`<div class="ffc-form-container">${securityBlock('stale', 'stale-hash', '9')}</div>`,
+			`<div class="ffc-form-container">${securityBlock('old')}</div>`,
 			{
 				success: true,
-				data: {
-					captcha: { provider: 'math', new_label: 'fresh', new_hash: 'fresh-hash' },
-				},
+				data: { captchas: [{ provider: 'altcha' }], captcha: { provider: 'altcha' } },
 			}
 		);
-		expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('fresh');
-		expect(document.querySelector('input[name="ffc_captcha_hash"]').value).toBe('fresh-hash');
-		expect(document.querySelector('input[name="ffc_captcha_ans"]').value).toBe('');
-	});
-
-	it('leaves a legacy security block — no .ffc-security-container — patched', () => {
-		// Cached HTML rendered before the wrapper existed. Cached pages are
-		// this endpoint's whole reason to exist, so the bare row is collected
-		// rather than skipped.
-		setupAndDeliver(
-			`<div class="ffc-form-container">
-				<div class="ffc-captcha-row">
-					<span class="ffc-captcha-label-text">stale</span>
-					<input type="number" name="ffc_captcha_ans" value="7" />
-					<input type="hidden" name="ffc_captcha_hash" value="stale-hash" />
-				</div>
-			</div>`,
-			{
-				success: true,
-				data: { captcha: { provider: 'math', new_label: 'fresh', new_hash: 'fresh-hash' } },
-			}
-		);
-		expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('fresh');
-		expect(document.querySelector('input[name="ffc_captcha_hash"]').value).toBe('fresh-hash');
-		expect(document.querySelector('input[name="ffc_captcha_ans"]').value).toBe('');
-	});
-
-	it('leaves the block alone for a proof-of-work provider', () => {
-		// The widget fetches its own challenge from an endpoint, so nothing in
-		// the cached HTML is stale and there is nothing here to patch. This is
-		// a different answer from "provider I do not recognise", and the
-		// script says so explicitly rather than letting it fall through.
-		setupAndDeliver(
-			`<div class="ffc-form-container">${securityBlock('keep-me', 'keep-hash', '4')}</div>`,
-			{
-				success: true,
-				data: { captcha: { provider: 'altcha' } },
-			}
-		);
-		expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('keep-me');
-		expect(document.querySelector('input[name="ffc_captcha_hash"]').value).toBe('keep-hash');
+		expect(blockHtml()).toBe(before);
 	});
 
 	it('ignores a payload from an unrecognised provider', () => {
 		// A provider the cached script does not know about must be left
 		// alone: half-applying it would blank a challenge the visitor may
 		// already have solved, which is worse than not refreshing at all.
+		setupAndDeliver(`<div class="ffc-form-container">${securityBlock('old')}</div>`, { success: true, data: {} });
+		const before = blockHtml();
 		setupAndDeliver(
-			`<div class="ffc-form-container">${securityBlock('keep-me', 'keep-hash', '4')}</div>`,
+			`<div class="ffc-form-container">${securityBlock('old')}</div>`,
 			{
 				success: true,
-				data: { captcha: { provider: 'some-future-thing', token: 'x' } },
+				data: { captchas: [{ provider: 'some-future-thing', label: 'x', token: 'y' }] },
 			}
 		);
-		expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('keep-me');
-		expect(document.querySelector('input[name="ffc_captcha_hash"]').value).toBe('keep-hash');
-		expect(document.querySelector('input[name="ffc_captcha_ans"]').value).toBe('4');
-	});
-
-	it('gives each security block on the page its own challenge', () => {
-		// The #1056 property, enforced at the fragment-refresh level: two
-		// blocks must never end up sharing a token. Scoping per security
-		// block is what makes this hold — a document-wide query would write
-		// the same values into both.
-		setupAndDeliver(
-			`<div class="ffc-form-wrapper" id="ffc-form-7">${securityBlock('a-old', 'a-old-hash', '1')}</div>
-			 <div class="ffc-form-wrapper" id="ffc-form-8">${securityBlock('b-old', 'b-old-hash', '2')}</div>`,
-			{
-				success: true,
-				data: {
-					captchas: [
-						{ provider: 'math', new_label: 'a-new', new_hash: 'a-new-hash' },
-						{ provider: 'math', new_label: 'b-new', new_hash: 'b-new-hash' },
-					],
-				},
-			}
-		);
-		const labels = document.querySelectorAll('.ffc-captcha-label-text');
-		const hashes = document.querySelectorAll('input[name="ffc_captcha_hash"]');
-		expect(labels[0].textContent).toBe('a-new');
-		expect(labels[1].textContent).toBe('b-new');
-		expect(hashes[0].value).toBe('a-new-hash');
-		expect(hashes[1].value).toBe('b-new-hash');
-	});
-
-	it('gives a block outside a form wrapper its own challenge too', () => {
-		// #1063. A page mixing [ffc_form] with [ffc_self_scheduling] or
-		// [ffc_csv_download] has two security blocks and one form id — the
-		// second block lives in no `.ffc-form-wrapper`. Keying challenges by
-		// form id left it on the shared default payload, and since #1054 the
-		// token is single-use: whoever submitted first spent the other's.
-		setupAndDeliver(
-			`<div class="ffc-form-wrapper" id="ffc-form-7">${securityBlock('a-old', 'a-old-hash', '1')}</div>
-			 <div class="ffc-booking-form">${securityBlock('b-old', 'b-old-hash', '2')}</div>`,
-			{
-				success: true,
-				data: {
-					captcha: { provider: 'math', new_label: 'shared', new_hash: 'shared-hash' },
-					captchas: [
-						{ provider: 'math', new_label: 'a-new', new_hash: 'a-new-hash' },
-						{ provider: 'math', new_label: 'b-new', new_hash: 'b-new-hash' },
-					],
-				},
-			}
-		);
-		const hashes = document.querySelectorAll('input[name="ffc_captcha_hash"]');
-		expect(hashes[0].value).toBe('a-new-hash');
-		expect(hashes[1].value).toBe('b-new-hash');
-		expect(hashes[0].value).not.toBe(hashes[1].value);
-	});
-
-	it('falls back to the default payload for a block past the end of the list', () => {
-		// The list is minted for the count sent at request time. A page that
-		// grew a block in between still gets a challenge in every block —
-		// a repeated one is no worse than the stale markup it replaces, and
-		// leaving a block unpatched would keep a token the cache may have
-		// served to someone else.
-		setupAndDeliver(
-			`<div class="ffc-form-wrapper" id="ffc-form-7">${securityBlock('a-old', 'a-old-hash', '1')}</div>
-			 <div class="ffc-booking-form">${securityBlock('b-old', 'b-old-hash', '2')}</div>`,
-			{
-				success: true,
-				data: {
-					captcha: { provider: 'math', new_label: 'default', new_hash: 'default-hash' },
-					captchas: [{ provider: 'math', new_label: 'a-new', new_hash: 'a-new-hash' }],
-				},
-			}
-		);
-		const hashes = document.querySelectorAll('input[name="ffc_captcha_hash"]');
-		expect(hashes[0].value).toBe('a-new-hash');
-		expect(hashes[1].value).toBe('default-hash');
+		expect(blockHtml()).toBe(before);
 	});
 
 	it('refreshes ffcGeofenceConfig and triggers FFC.Geofence.recheck()', () => {
@@ -338,7 +207,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		window.FFC.Geofence = { recheck: vi.fn() };
 
 		setupAndDeliver(
-			`<div class="ffc-form-wrapper" id="ffc-form-7"><div class="ffc-captcha-row"></div></div>`,
+			`<div class="ffc-form-wrapper" id="ffc-form-7"><div class="ffc-security-container"></div></div>`,
 			{
 				success: true,
 				data: { geofence: { 7: { datetime: { enabled: true, dateStart: '2026-01-01' } } } },
@@ -354,7 +223,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		window.FFC.Geofence = { recheck: vi.fn() };
 
 		setupAndDeliver(
-			`<div class="ffc-form-wrapper" id="ffc-form-7"><div class="ffc-captcha-row"></div></div>`,
+			`<div class="ffc-form-wrapper" id="ffc-form-7"><div class="ffc-security-container"></div></div>`,
 			{ success: true, data: { geofence: { 7: { geo: { enabled: false } } } } }
 		);
 		expect(window.ffcGeofenceConfig[7].pinned).toBe(true);
@@ -363,24 +232,22 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 
 	it('does nothing when response.success is false', () => {
 		setupAndDeliver(
-			`<div class="ffc-form-wrapper" id="ffc-form-9">
-				<div class="ffc-captcha-row"><span class="ffc-captcha-label-text">stale</span></div>
-			</div>`,
-			{ success: false, data: { captchas: { 9: { provider: 'math', new_label: 'x', new_hash: 'y' } } } }
+			`<div class="ffc-form-wrapper" id="ffc-form-9">${securityBlock('stale')}</div>`,
+			{ success: false, data: { honeypot: 'fresh' } }
 		);
-		expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('stale');
+		expect(document.querySelector('input[name="ffc_hp_ts"]').value).toBe('stale');
 	});
 
 	it('does nothing when xhr.status !== 200', () => {
-		document.body.innerHTML = '<div class="ffc-form-wrapper" id="ffc-form-1"><div class="ffc-captcha-row"><span class="ffc-captcha-label-text">stale</span></div></div>';
+		document.body.innerHTML = `<div class="ffc-form-wrapper" id="ffc-form-1">${securityBlock('stale')}</div>`;
 		window.ffcDynamic = { ajaxUrl: '/x' };
 		loadScript('assets/js/ffc-dynamic-fragments.js');
-		MockXHR.lastInstance.deliver({ success: true, data: { captcha: { provider: 'math', new_label: 'fresh', new_hash: 'h' } } }, 500);
-		expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('stale');
+		MockXHR.lastInstance.deliver({ success: true, data: { honeypot: 'fresh' } }, 500);
+		expect(document.querySelector('input[name="ffc_hp_ts"]').value).toBe('stale');
 	});
 
 	it('silently swallows JSON parse errors', () => {
-		document.body.innerHTML = '<div class="ffc-form-container"><div class="ffc-captcha-row"></div></div>';
+		document.body.innerHTML = '<div class="ffc-form-container"><div class="ffc-security-container"></div></div>';
 		window.ffcDynamic = { ajaxUrl: '/x' };
 		loadScript('assets/js/ffc-dynamic-fragments.js');
 		const xhr = MockXHR.lastInstance;
@@ -393,7 +260,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		function boot() {
 			window.FFC = window.FFC || {};
 			window.FFC.Preflight = { ready: vi.fn() };
-			document.body.innerHTML = '<div class="ffc-form-wrapper" id="ffc-form-1"><div class="ffc-captcha-row"><span class="ffc-captcha-label-text">server</span></div></div>';
+			document.body.innerHTML = `<div class="ffc-form-wrapper" id="ffc-form-1">${securityBlock('server')}</div>`;
 			window.ffcDynamic = { ajaxUrl: '/x' };
 			vi.useFakeTimers();
 			installXHRMock();
@@ -419,8 +286,8 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 			vi.advanceTimersByTime(1);
 			expect(MockXHR.sendCount).toBe(2);
 			expect(ready).not.toHaveBeenCalled();
-			MockXHR.lastInstance.deliver({ success: true, data: { captcha: { provider: 'math', new_label: 'fresh', new_hash: 'h' } } });
-			expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('fresh');
+			MockXHR.lastInstance.deliver({ success: true, data: { honeypot: 'fresh' } });
+			expect(document.querySelector('input[name="ffc_hp_ts"]').value).toBe('fresh');
 			expect(ready).toHaveBeenCalledWith('fragments');
 		});
 
@@ -434,7 +301,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 			expect(MockXHR.sendCount).toBe(2);
 			expect(ready).toHaveBeenCalledTimes(1);
 			expect(ready).toHaveBeenCalledWith('fragments');
-			expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('server');
+			expect(document.querySelector('input[name="ffc_hp_ts"]').value).toBe('server');
 		});
 
 		it('counts an unsuccessful answer and a broken body as failures too', () => {
@@ -454,7 +321,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		window.ffcAudience = { nonce: 'rest-stale', searchUsersNonce: 'su-stale' };
 
 		setupAndDeliver(
-			`<div class="ffc-form-container"><div class="ffc-captcha-row"></div></div>
+			`<div class="ffc-form-container"><div class="ffc-security-container"></div></div>
 			 <form id="ffc-self-scheduling-form"><input name="nonce" value="ss-field-stale" /></form>
 			 <div class="ffc-public-csv-download"><input name="_ffc_pcd_nonce" value="pcd-stale" /></div>`,
 			{
@@ -483,7 +350,7 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 
 	it('pre-fills and locks the booking name/email fields', () => {
 		setupAndDeliver(
-			`<div class="ffc-booking-form"><div class="ffc-captcha-row"></div></div>
+			`<div class="ffc-booking-form"><div class="ffc-security-container"></div></div>
 			 <input id="ffc-booking-name" />
 			 <input id="ffc-booking-email" />`,
 			{
@@ -499,24 +366,6 @@ describe('ffc-dynamic-fragments — applyFragments via XHR onload', () => {
 		expect(email.value).toBe('maria@example.com');
 		expect(email.getAttribute('readonly')).toBe('readonly');
 	});
-
-	it('prefers the minted list entry over the default payload', () => {
-		// The default is the fallback, not the first choice: it is the one
-		// payload every block would otherwise share.
-		setupAndDeliver(
-			`<div class="ffc-form-wrapper" id="ffc-form-7">${securityBlock('old', 'old-hash', '5')}</div>`,
-			{
-				success: true,
-				data: {
-					captchas: [{ provider: 'math', new_label: 'minted-label', new_hash: 'minted-hash' }],
-					captcha: { provider: 'math', new_label: 'default-label', new_hash: 'default-hash' },
-				},
-			}
-		);
-		expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('minted-label');
-		expect(document.querySelector('input[name="ffc_captcha_hash"]').value).toBe('minted-hash');
-		expect(document.querySelector('input[name="ffc_captcha_ans"]').value).toBe('');
-	});
 });
 
 describe('ffc-dynamic-fragments — DOMContentLoaded deferral', () => {
@@ -525,7 +374,7 @@ describe('ffc-dynamic-fragments — DOMContentLoaded deferral', () => {
 	});
 
 	it('defers refreshFragments to DOMContentLoaded while the document is still loading', () => {
-		document.body.innerHTML = '<div class="ffc-captcha-row"></div>';
+		document.body.innerHTML = '<div class="ffc-security-container"></div>';
 		window.ffcDynamic = { ajaxUrl: '/x' };
 
 		// Force the "loading" branch: stub document.readyState and capture
