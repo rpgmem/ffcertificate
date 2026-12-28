@@ -8192,10 +8192,6 @@ msgstr "O tempo limite para exportação foi excedido. Tente novamente."
 msgid "Export to Calendar"
 msgstr "Exportar Calendário"
 
-#: includes/frontend/class-ffc-public-csv-exporter.php:291
-msgid "Export too large"
-msgstr "Exportação muito grande"
-
 #: includes/settings/views/documentation/feature-url-shortener.php:52
 msgid "Exporting"
 msgstr "Exportador"
@@ -11142,10 +11138,6 @@ msgstr "Número máximo de pessoas que podem aguardar por horário (0 = ilimitad
 msgid "Maximum quiz attempts reached for this CPF/RF."
 msgstr "Número máximo de tentativas do quiz atingido para este CPF/RF."
 
-#: includes/settings/views/ffc-tab-advanced.php:155
-msgid "Maximum rows allowed for the synchronous (no-JS) public CSV download. Exports above this limit must use the JavaScript batched flow."
-msgstr "Número máximo de linhas permitido para o download público síncrono (sem JavaScript) de CSV. Exportações acima desse limite devem usar o fluxo em lote com JavaScript."
-
 #: includes/admin/class-ffc-admin-conditional-assets.php:202 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:179 includes/audience/class-ffc-audience-shortcode.php:809
 msgid "May"
 msgstr "Maio"
@@ -13480,10 +13472,6 @@ msgstr "O acesso público a este formulário está desativado."
 msgid "Public columns"
 msgstr "Colunas públicas"
 
-#: includes/settings/views/ffc-tab-advanced.php:150
-msgid "Public CSV Sync Export Limit"
-msgstr "Limite de Exportação de CSV Público"
-
 #: includes/admin/class-ffc-form-editor-metabox-renderer.php:334 includes/settings/views/ffc-tab-advanced.php:119 includes/settings/views/ffc-tab-advanced.php:562 includes/settings/views/ffc-tab-documentation.php:126 includes/settings/views/documentation/forms-public-operator-access.php:19 includes/settings/views/documentation/forms-schedule.php:54
 msgid "Public Operator Access"
 msgstr "Acesso Público de Operador"
@@ -14726,18 +14714,6 @@ msgstr "Linha %d: Endereço de e-mail inválido."
 #: includes/settings/views/documentation/developer-hooks-api.php:73
 msgid "Rows are fetched by keyset (id-descending), so a long export is stable across concurrent inserts — the order is by id, not the on-screen sort."
 msgstr "As linhas são recuperadas por *keyset* (ID em ordem decrescente), de modo que uma exportação longa permanece estável mesmo com inserções simultâneas — a ordem baseia-se no ID, e não na ordenação exibida na tela."
-
-#: includes/settings/views/ffc-tab-advanced.php:159
-msgid "rows ≈ 20–50s — risky on slow hosts"
-msgstr "linhas ≈ 20–50s — arriscado em hosts lentos"
-
-#: includes/settings/views/ffc-tab-advanced.php:157
-msgid "rows ≈ 2–5s — very safe, blocks some legitimate cases"
-msgstr "linhas ≈ 2–5 — muito seguro, bloqueia alguns casos legítimos"
-
-#: includes/settings/views/ffc-tab-advanced.php:158
-msgid "rows ≈ 8–15s — recommended default"
-msgstr "linhas ≈ 8–15 — padrão recomendado"
 
 #. %s: migration name
 #: includes/settings/views/ffc-tab-migrations.php:244
@@ -17456,12 +17432,6 @@ msgstr "Este formulário não possui horário de início agendado."
 msgid "This form does not have a scheduled window."
 msgstr "Este formulário não possui um horário agendado."
 
-#. 1: actual row count, 2: configured max rows
-#: includes/frontend/class-ffc-public-csv-exporter.php:294
-#, php-format
-msgid "This form has %1$d submissions, which exceeds the synchronous download limit of %2$d rows. Please enable JavaScript in your browser so the export can run as a batched download, or ask an administrator to raise the limit."
-msgstr "Este formulário recebeu %1$d submissões, o que excede o limite de download síncrono de %2$d linhas. Por favor, ative o JavaScript no seu navegador para que a exportação possa ser executada como um download em lote, ou solicite a um administrador que aumente o limite."
-
 #: includes/admin/class-ffc-form-editor-public-csv-download-metabox.php:500
 msgid "This form has already ended — early-start no longer applies."
 msgstr "Este formulário já foi encerrado — o início antecipado não se aplica mais."
@@ -18090,10 +18060,6 @@ msgstr "digite as áreas manualmente, uma linha por \"latitude, longitude, raio(
 #: includes/audience/class-ffc-audience-admin-audience-renderer.php:696
 msgid "Type to search..."
 msgstr "Digite para pesquisar..."
-
-#: includes/settings/views/ffc-tab-advanced.php:156
-msgid "Typical shared hosting has a 30–60s execution timeout. Estimates:"
-msgstr "A hospedagem compartilhada típica tem um tempo limite de execução de 30 a 60 segundos. Estimativas:"
 
 #: includes/security/class-ffc-geofence.php:382 includes/frontend/class-ffc-frontend.php:666
 msgid "Unable to determine your location."
@@ -22310,9 +22276,6 @@ msgstr "filtre a tabela por nível, ação, usuário (ou Sistema / Anônimo, par
 
 msgid "an activity summary for the last 30 days: the total, the counts by level and the most frequent actions."
 msgstr "um resumo das atividades dos últimos 30 dias: o total, as contagens por nível e as ações mais frequentes."
-
-msgid "The most rows the synchronous (no-JavaScript) public CSV download may return (default 2000). Larger exports must use the JavaScript batched flow, which runs in steps and survives shared-hosting timeouts."
-msgstr "O número máximo de linhas que o download síncrono (sem JavaScript) do CSV público pode retornar (padrão 2000). Exportações maiores precisam usar o fluxo em lotes com JavaScript, que roda em etapas e resiste aos tempos limite de hospedagens compartilhadas."
 
 msgid "Certificate editor"
 msgstr "Editor de certificado"

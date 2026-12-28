@@ -29,9 +29,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<li><strong><?php esc_html_e( 'After the update', 'ffcertificate' ); ?></strong> — <?php esc_html_e( 'the log is switched on, and each former category passes its state to the items it split into: a category that was on, with the log on, leaves its items on.', 'ffcertificate' ); ?></li>
 	</ul>
 
-	<h4><?php esc_html_e( 'Public CSV Sync Export Limit', 'ffcertificate' ); ?></h4>
-	<p><?php esc_html_e( 'The most rows the synchronous (no-JavaScript) public CSV download may return (default 2000). Larger exports must use the JavaScript batched flow, which runs in steps and survives shared-hosting timeouts.', 'ffcertificate' ); ?></p>
-
 	<h4><?php esc_html_e( 'Certificate editor', 'ffcertificate' ); ?></h4>
 	<p class="description"><?php esc_html_e( 'The colour theme of the certificate HTML editor is on the General tab, next to Dark Mode.', 'ffcertificate' ); ?> <a href="#config-general"><?php esc_html_e( 'See General.', 'ffcertificate' ); ?></a></p>
 	<p class="description"><?php esc_html_e( 'The tags and fields a certificate requires are set in Settings → Certificates → Required data.', 'ffcertificate' ); ?> <a href="#feature-certificates"><?php esc_html_e( 'See Certificates & Forms.', 'ffcertificate' ); ?></a></p>

@@ -47,7 +47,7 @@ class CsvDownloadAuditLog {
 	 *     by construction those rows imply captcha already passed,
 	 *     since captcha runs as an earlier gate.
 	 *   - `download_success` — count of CSV files actually delivered
-	 *     by `handle_request()`. Sourced from the long-lived
+	 *     by the batched export. Sourced from the long-lived
 	 *     `_ffc_csv_public_count` counter rather than from the audit
 	 *     ring buffer (which only keeps the most recent
 	 *     DOWNLOAD_LOG_MAX rows). A single counter survives log

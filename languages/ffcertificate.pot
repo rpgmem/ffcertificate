@@ -8191,10 +8191,6 @@ msgstr ""
 msgid "Export to Calendar"
 msgstr ""
 
-#: includes/frontend/class-ffc-public-csv-exporter.php:291
-msgid "Export too large"
-msgstr ""
-
 #: includes/settings/views/documentation/feature-url-shortener.php:52
 msgid "Exporting"
 msgstr ""
@@ -11128,10 +11124,6 @@ msgstr ""
 msgid "Maximum quiz attempts reached for this CPF/RF."
 msgstr ""
 
-#: includes/settings/views/ffc-tab-advanced.php:155
-msgid "Maximum rows allowed for the synchronous (no-JS) public CSV download. Exports above this limit must use the JavaScript batched flow."
-msgstr ""
-
 #: includes/admin/class-ffc-admin-conditional-assets.php:202 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:179 includes/audience/class-ffc-audience-shortcode.php:809
 msgid "May"
 msgstr ""
@@ -13458,10 +13450,6 @@ msgstr ""
 msgid "Public columns"
 msgstr ""
 
-#: includes/settings/views/ffc-tab-advanced.php:150
-msgid "Public CSV Sync Export Limit"
-msgstr ""
-
 #: includes/admin/class-ffc-form-editor-metabox-renderer.php:334 includes/settings/views/ffc-tab-advanced.php:119 includes/settings/views/ffc-tab-advanced.php:562 includes/settings/views/ffc-tab-documentation.php:126 includes/settings/views/documentation/forms-public-operator-access.php:19 includes/settings/views/documentation/forms-schedule.php:54
 msgid "Public Operator Access"
 msgstr ""
@@ -14687,18 +14675,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php:73
 msgid "Rows are fetched by keyset (id-descending), so a long export is stable across concurrent inserts — the order is by id, not the on-screen sort."
-msgstr ""
-
-#: includes/settings/views/ffc-tab-advanced.php:159
-msgid "rows ≈ 20–50s — risky on slow hosts"
-msgstr ""
-
-#: includes/settings/views/ffc-tab-advanced.php:157
-msgid "rows ≈ 2–5s — very safe, blocks some legitimate cases"
-msgstr ""
-
-#: includes/settings/views/ffc-tab-advanced.php:158
-msgid "rows ≈ 8–15s — recommended default"
 msgstr ""
 
 #. %s: migration name
@@ -17408,12 +17384,6 @@ msgstr ""
 msgid "This form does not have a scheduled window."
 msgstr ""
 
-#. 1: actual row count, 2: configured max rows
-#: includes/frontend/class-ffc-public-csv-exporter.php:294
-#, php-format
-msgid "This form has %1$d submissions, which exceeds the synchronous download limit of %2$d rows. Please enable JavaScript in your browser so the export can run as a batched download, or ask an administrator to raise the limit."
-msgstr ""
-
 #: includes/admin/class-ffc-form-editor-public-csv-download-metabox.php:500
 msgid "This form has already ended — early-start no longer applies."
 msgstr ""
@@ -18038,10 +18008,6 @@ msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-audience-renderer.php:696
 msgid "Type to search..."
-msgstr ""
-
-#: includes/settings/views/ffc-tab-advanced.php:156
-msgid "Typical shared hosting has a 30–60s execution timeout. Estimates:"
 msgstr ""
 
 #: includes/security/class-ffc-geofence.php:382 includes/frontend/class-ffc-frontend.php:666
@@ -22231,9 +22197,6 @@ msgid "narrow the table by level, action, user (or System / Anonymous, for what 
 msgstr ""
 
 msgid "an activity summary for the last 30 days: the total, the counts by level and the most frequent actions."
-msgstr ""
-
-msgid "The most rows the synchronous (no-JavaScript) public CSV download may return (default 2000). Larger exports must use the JavaScript batched flow, which runs in steps and survives shared-hosting timeouts."
 msgstr ""
 
 msgid "Certificate editor"

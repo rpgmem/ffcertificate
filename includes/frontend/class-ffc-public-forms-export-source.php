@@ -10,8 +10,9 @@
  * request), the download-quota bump, the column layout (shared with the admin
  * export via {@see Csv\PublicCsvRowFormatter}), the keyset cursor query, and the
  * "delivered" audit row. The job lifecycle lives in the engine. Extracted from
- * the batched half of the former monolithic {@see PublicCsvExporter}; the
- * synchronous (no-JS) fallback stays on that class. (Issue #772.)
+ * the batched half of the former monolithic `PublicCsvExporter` (#772); it is
+ * the only delivery since the synchronous no-JavaScript fallback was retired
+ * (#3335).
  *
  * @package FreeFormCertificate\Frontend
  * @since   6.17.0
@@ -261,7 +262,7 @@ class PublicFormsExportSource implements BatchedExportSourceInterface {
 			$this->build_dynamic_headers( $context['dynamic_keys'] )
 		);
 
-		/** This filter is documented in PublicCsvExporter::stream_form_csv(). */
+		/** This filter is documented in \FreeFormCertificate\Admin\SubmissionsExportSource::header(). */
 		return (array) apply_filters( 'ffc_export_headers', $headers, $include_edit, $filters['form_ids'] );
 	}
 
@@ -279,7 +280,7 @@ class PublicFormsExportSource implements BatchedExportSourceInterface {
 			$form_title_raw ? $form_title_raw : ( 'form-' . $form_id )
 		) . '-' . gmdate( 'Y-m-d-His' ) . '.csv';
 
-		/** This filter is documented in PublicCsvExporter::stream_form_csv(). */
+		/** This filter is documented in \FreeFormCertificate\Admin\SubmissionsExportSource::filename(). */
 		return (string) apply_filters( 'ffc_export_filename', $filename, $filters['form_ids'], (string) $filters['status'] );
 	}
 
@@ -295,7 +296,7 @@ class PublicFormsExportSource implements BatchedExportSourceInterface {
 	public function fetch_page( array $filters, array $context, int $cursor, int $size ): array {
 		$batch = $this->repository->getExportBatch( $filters['form_ids'], (string) $filters['status'], $cursor, $size );
 
-		/** This filter is documented in PublicCsvExporter::stream_form_csv(). */
+		/** This filter is documented in \FreeFormCertificate\Admin\SubmissionsExportSource::fetch_page(). */
 		return (array) apply_filters( 'ffc_export_data', $batch, $filters['form_ids'], (string) $filters['status'] );
 	}
 
@@ -345,7 +346,7 @@ class PublicFormsExportSource implements BatchedExportSourceInterface {
 	 * @return void
 	 */
 	public function on_complete( string $job_id, array $job ): void {
-		/** This action is documented in PublicCsvExporter::stream_form_csv(). */
+		/** This action is documented in \FreeFormCertificate\Admin\SubmissionsExportSource::on_complete(). */
 		do_action(
 			'ffc_export_completed',
 			$job_id,

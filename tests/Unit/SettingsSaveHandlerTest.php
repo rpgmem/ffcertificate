@@ -438,17 +438,14 @@ class SettingsSaveHandlerTest extends TestCase {
 		$stored = array(
 			'activity_log_retention_days' => 90,
 			'public_csv_default_limit'    => 50,
-			'public_csv_sync_max_rows'    => 2000,
 		);
 		$posted = array(
 			'activity_log_retention_days' => '',
 			'public_csv_default_limit'    => ' ',
-			'public_csv_sync_max_rows'    => 'abc',
 		);
 		$result = $this->invoke( 'save_general_settings', array( $stored, $posted ) );
 		$this->assertSame( 90, $result['activity_log_retention_days'] );
 		$this->assertSame( 50, $result['public_csv_default_limit'] );
-		$this->assertSame( 2000, $result['public_csv_sync_max_rows'] );
 
 		$_POST['_ffc_tab'] = 'smtp';
 		$this->assertSame( 465, $this->invoke( 'save_smtp_settings', array( array( 'smtp_port' => 465 ), array( 'smtp_port' => '' ) ) )['smtp_port'] );
@@ -475,22 +472,14 @@ class SettingsSaveHandlerTest extends TestCase {
 		$this->assertSame( 180, $result['activity_log_retention_days'] );
 	}
 
-	public function test_general_advanced_tab_sync_max_rows_clamped_below_minimum(): void {
-		$_POST['_ffc_tab'] = 'advanced';
-		$result = $this->invoke( 'save_general_settings', array( array(), array( 'public_csv_sync_max_rows' => '10' ) ) );
-		$this->assertSame( 100, $result['public_csv_sync_max_rows'] );
-	}
-
-	public function test_general_advanced_tab_sync_max_rows_clamped_above_maximum(): void {
-		$_POST['_ffc_tab'] = 'advanced';
-		$result = $this->invoke( 'save_general_settings', array( array(), array( 'public_csv_sync_max_rows' => '99999' ) ) );
-		$this->assertSame( 10000, $result['public_csv_sync_max_rows'] );
-	}
-
-	public function test_general_advanced_tab_sync_max_rows_accepts_in_range(): void {
+	/**
+	 * #3335 — the retired sync-export cap is no longer written, whatever a
+	 * stale form posts.
+	 */
+	public function test_general_advanced_tab_ignores_the_retired_sync_max_rows(): void {
 		$_POST['_ffc_tab'] = 'advanced';
 		$result = $this->invoke( 'save_general_settings', array( array(), array( 'public_csv_sync_max_rows' => '2500' ) ) );
-		$this->assertSame( 2500, $result['public_csv_sync_max_rows'] );
+		$this->assertArrayNotHasKey( 'public_csv_sync_max_rows', $result );
 	}
 
 	public function test_general_advanced_tab_debug_flags_set_and_unset(): void {
