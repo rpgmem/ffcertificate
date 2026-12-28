@@ -201,7 +201,7 @@ class AltchaCaptcha implements CaptchaProviderInterface {
 
 		\wp_register_script(
 			'ffc-altcha',
-			FFC_PLUGIN_URL . 'libs/js/altcha-' . FFC_ALTCHA_VERSION . '.umd.js',
+			FFC_PLUGIN_URL . 'libs/js/altcha-' . FFC_ALTCHA_VERSION . '.umd.min.js',
 			array(),
 			FFC_ALTCHA_VERSION,
 			true

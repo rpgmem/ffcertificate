@@ -175,4 +175,19 @@ class AutoloaderTest extends TestCase {
 	public function test_register_loads_migration_strategy_interface(): void {
 		$this->assertTrue( interface_exists( 'FreeFormCertificate\\Migrations\\Strategies\\MigrationStrategyInterface' ) );
 	}
+
+	/**
+	 * The prefixed QR encoder under libs/php/ loads through the
+	 * plugin's autoloader, both of its packages (#3327).
+	 */
+	public function test_autoload_resolves_the_vendored_encoder_under_libs(): void {
+		$names = array(
+			'FreeFormCertificate\\Vendor\\chillerlan\\QRCode\\Common\\GenericGFPoly',
+			'FreeFormCertificate\\Vendor\\chillerlan\\Settings\\SettingsContainerInterface',
+		);
+		foreach ( $names as $name ) {
+			$this->autoloader->autoload( $name );
+			$this->assertTrue( class_exists( $name, false ) || interface_exists( $name, false ), $name );
+		}
+	}
 }

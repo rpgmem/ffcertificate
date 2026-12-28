@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Draws a QR matrix as SVG in a given {@see QrDesign} (#1563).
  *
- * The bundled `phpqrcode` stays the encoder; this class only draws. The
+ * `QrEncoder` encodes; this class only draws. The
  * three finder patterns ("eyes") are drawn as shapes of their own instead of
  * as modules, which is what lets a design round them without breaking the
  * pattern a reader locks onto first.
@@ -49,53 +49,15 @@ final class QrSvgRenderer {
 	/**
 	 * Encode text into a boolean module matrix.
 	 *
-	 * Reads phpqrcode's binarised output, never its raw frame: the raw frame
-	 * keeps function-pattern flags in the high bits, so a light module there
-	 * is a non-zero byte, and testing the byte for truth paints every module
-	 * dark — which is what the short URL SVG download did until #1563.
+	 * The encoder is `QrEncoder` (#3327); this stays the entry point every
+	 * caller already uses.
 	 *
 	 * @param string $text Payload.
 	 * @param string $ecc  L, M, Q or H.
 	 * @return array<int, array<int, bool>> Rows of modules; empty on failure.
 	 */
 	public static function matrix( string $text, string $ecc = 'M' ): array {
-		if ( '' === $text ) {
-			return array();
-		}
-
-		if ( ! class_exists( '\\QRcode' ) ) {
-			require_once FFC_PLUGIN_DIR . 'libs/phpqrcode/qrlib.php';
-		}
-
-		$levels = array(
-			'L' => \QR_ECLEVEL_L,
-			'M' => \QR_ECLEVEL_M,
-			'Q' => \QR_ECLEVEL_Q,
-			'H' => \QR_ECLEVEL_H,
-		);
-		$level  = $levels[ strtoupper( $ecc ) ] ?? \QR_ECLEVEL_M;
-
-		try {
-			$rows = \QRcode::text( $text, false, $level );
-		} catch ( \Throwable $e ) {
-			return array();
-		}
-
-		if ( ! is_array( $rows ) ) {
-			return array();
-		}
-
-		$matrix = array();
-		foreach ( $rows as $row ) {
-			$matrix[] = array_map(
-				static function ( string $cell ): bool {
-					return '1' === $cell;
-				},
-				str_split( (string) $row )
-			);
-		}
-
-		return $matrix;
+		return QrEncoder::matrix( $text, $ecc );
 	}
 
 	/**
@@ -188,11 +150,14 @@ final class QrSvgRenderer {
 			return ! empty( $matrix[ $r ][ $c ] );
 		};
 
-		$modules = array();
+		// Alignment, timing and format modules stay square whatever the dots:
+		// a reader looks for their geometry, not for a style (#3330).
+		$structure = QrEncoder::structure( $n );
+		$modules   = array();
 		for ( $r = 0; $r < $n; $r++ ) {
 			for ( $c = 0; $c < $n; $c++ ) {
 				if ( $is_on( $r, $c ) ) {
-					$modules[] = self::module( $design->dots, ( $c + $margin ) * $u, ( $r + $margin ) * $u, $is_on( $r, $c + 1 ), $is_on( $r + 1, $c ) );
+					$modules[] = self::module( isset( $structure[ $r ][ $c ] ) ? 'square' : $design->dots, ( $c + $margin ) * $u, ( $r + $margin ) * $u, $is_on( $r, $c + 1 ), $is_on( $r + 1, $c ) );
 				}
 			}
 		}
@@ -666,7 +631,8 @@ final class QrSvgRenderer {
 					$y
 				);
 			case 'x':
-				return self::polygon( self::saltire( (float) $x, (float) $y, (float) $u, $u * 0.2 ) );
+				// Arms a quarter module wide; a fifth failed with thinner ink (#3330).
+				return self::polygon( self::saltire( (float) $x, (float) $y, (float) $u, $u * 0.25 ) );
 			default:
 				return sprintf( '<rect x="%d" y="%d" width="%d" height="%d"/>', $x, $y, $u, $u );
 		}
@@ -731,7 +697,9 @@ final class QrSvgRenderer {
 			}
 			$frame = sprintf( '<path d="%s" fill="none" stroke="%s" stroke-width="%d" stroke-linejoin="round"/>', $d, $design->eye_frame_color, $u );
 		} elseif ( 'leaf' === $design->eye_frame ) {
-			$r     = $u * 2.4;
+			// Two round corners of 2 modules; at 2.4 the frame failed with
+			// thinner ink (#3330).
+			$r     = $u * 2.0;
 			$frame = sprintf(
 				'<path d="M%1$s %2$sH%3$sV%4$sQ%3$s %5$s %6$s %5$sH%7$sV%8$sQ%7$s %2$s %1$s %2$sZ" fill="none" stroke="%9$s" stroke-width="%10$d"/>',
 				self::n( $a + $r ),
@@ -746,10 +714,14 @@ final class QrSvgRenderer {
 				$u
 			);
 		} else {
+			// A 'circle' frame is a rounded square of radius 2.6 modules: a full
+			// circle (3) leaves a reader too few lines through the finder, and
+			// 2.4, 2.5 and 2.7 each failed the readability margin somewhere
+			// (QrDesignReadabilityTest, #3330).
 			$radius = array(
 				'square'  => 0,
 				'rounded' => $u * 1.8,
-				'circle'  => $u * 3,
+				'circle'  => $u * 2.6,
 			);
 			$frame  = sprintf(
 				'<rect x="%1$s" y="%2$s" width="%3$s" height="%3$s" rx="%4$s" fill="none" stroke="%5$s" stroke-width="%6$d"/>',

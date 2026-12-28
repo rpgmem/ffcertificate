@@ -259,8 +259,10 @@ class QrGeneratorAjaxEndpointTest extends TestCase {
 		$this->assertSame( 1400, $data['usage']['bytes'] );
 		$this->assertSame( 100, $data['usage']['percent'] );
 		$this->assertSame( 0, $data['usage']['remaining'] );
-		$this->assertSame( 1400 - 1268, $data['usage']['over'], 'H holds 1268 plain characters.' );
-		$this->assertSame( 'This content is about 132 bytes too long for error correction H (a plain letter is one byte, an accented one two). Shorten it, or lower the level.', $data['message'] );
+		// 1273 bytes is the version 40-H byte capacity in ISO/IEC 18004; the
+		// retired phpqrcode gave up five bytes short of it (#3327).
+		$this->assertSame( 1400 - 1273, $data['usage']['over'], 'H holds 1273 plain characters.' );
+		$this->assertSame( 'This content is about 127 bytes too long for error correction H (a plain letter is one byte, an accented one two). Shorten it, or lower the level.', $data['message'] );
 	}
 
 	public function test_content_over_capacity_offers_the_lower_level_that_holds_it(): void {

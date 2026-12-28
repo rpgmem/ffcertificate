@@ -36,21 +36,20 @@
  * bytes match upstream. Both need the network and a human. What it guarantees
  * is that the inventory cannot change without somebody saying so.
  *
- * `libs/phpqrcode/` is the other third-party code that ships, and the PHP
- * half of the same blind spot (#2643). It is the QR encoder: 1.1.4 by
- * Dominik Dzienia (LGPL-3.0), last released in 2010, with no maintained
- * successor that keeps its API. It stays, on purpose. What the plugin asks of
- * it is pure computation over a string it already holds (`QRcode::text()`,
- * `QRcode::png()`, `QRspec` / `QRinput` for the capacity check), with its file
- * cache switched off in `qrconfig.php`, so nothing a visitor sends reaches a
- * path, a network call or an eval. The copy is not byte-identical to any
- * upstream: it carries local return-value fixes (`qrinput.php`, `qrmask.php`,
- * `qrsplit.php`, …) and lacks the later fork's `qrvect.php`, so there is no
- * release to diff it against and no newer one to move to. Replacing it would
- * mean a new encoder under three classes and every QR the plugin draws, for
- * no measured defect. So it is frozen like the bundles: a file that appears,
- * leaves or is renamed fails here, and the edit to PHP_LIBRARY is the moment
- * somebody looks at it.
+ * `libs/php/` is the other third-party code that ships, and the PHP
+ * half of the same blind spot. It is the QR encoder (#3327): the encoder
+ * classes of chillerlan/php-qrcode and the options base they extend,
+ * chillerlan/php-settings-container, with every namespace prefixed with
+ * `FreeFormCertificate\Vendor\` so another plugin's copy cannot collide. The
+ * reader, the image outputs and the Composer metadata are left out: the
+ * plugin draws its own SVG and PNG from the matrix. To update it, run
+ * Strauss over the new release (`brianhenryie/strauss`, `namespace_prefix`
+ * `FreeFormCertificate\Vendor\`), copy `src/Common`, `src/Data` and the root
+ * classes again without the `*LuminanceSource*` files, and the two libraries'
+ * licences; then bump the two constants and this register together, and
+ * regenerate `tests/fixtures/qr-encoder-vectors.json` only if the drawn
+ * matrices changed on purpose. The phpqrcode copy it replaced lived at
+ * `libs/phpqrcode/` until #3327.
  *
  * Dependency-free on purpose — no WordPress, no Brain\Monkey — like the module
  * boundary, AJAX wiring and suppression guards. It reads source text only.
@@ -78,21 +77,28 @@ final class VendoredBundleInventoryTest extends TestCase {
 	 * terminal's camera (#3169) and left before any release, when the
 	 * terminal took Site PWA's reader (#3173). The #1208 decision each
 	 * triggered is recorded in CLAUDE.md "Parked architecture decisions".
+	 *
+	 * Every bundle ships minified. Upstream publishes qrcodegen as TypeScript
+	 * only, so its file is v1.8.0 compiled with `tsc --target es2015` and then
+	 * `npx terser qrcodegen.js --compress --mangle` (terser 5.51.4, #3320),
+	 * the same bytes as WaitCast's copy. SHA-256 before the minifier:
+	 * 3aa8abbf00917b15de7577e5474bef316c1d5b0e46f5ccf2bb679fd65a738338;
+	 * after it: 48615cac46c5d97bee0175066a166b8a360eefaeee542c96af643944b0da49ef.
 	 * Read the failure message before editing this list.
 	 *
 	 * @var array<int, string>
 	 */
 	private const REGISTER = array(
-		'altcha-3.9.1.LICENSE.txt',
-		'altcha-3.9.1.umd.js',
-		'html2canvas-pro-2.6.8.LICENSE.txt',
-		'html2canvas-pro-2.6.8.min.js',
+		'altcha-3.9.2.LICENSE.txt',
+		'altcha-3.9.2.umd.min.js',
+		'html2canvas-pro-2.7.0.LICENSE.txt',
+		'html2canvas-pro-2.7.0.min.js',
 		'jspdf-4.2.1.LICENSE.txt',
 		'jspdf-4.2.1.umd.min.js',
 		'qrcodegen-1.8.0.LICENSE.txt',
-		'qrcodegen-1.8.0.js',
-		'thumbmark-1.13.1.LICENSE.txt',
-		'thumbmark-1.13.1.umd.js',
+		'qrcodegen-1.8.0.min.js',
+		'thumbmark-1.14.0.LICENSE.txt',
+		'thumbmark-1.14.0.umd.min.js',
 	);
 
 	/**
@@ -100,27 +106,46 @@ final class VendoredBundleInventoryTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const LIBS = array( 'js', 'phpqrcode' );
+	private const LIBS = array( 'js', 'php' );
 
 	/**
-	 * Everything `libs/phpqrcode/` is allowed to contain, frozen (#2643).
+	 * Every file under `libs/php/`, frozen (#3327).
 	 *
 	 * @var array<int, string>
 	 */
 	private const PHP_LIBRARY = array(
-		'LICENSE',
-		'qrbitstream.php',
-		'qrconfig.php',
-		'qrconst.php',
-		'qrencode.php',
-		'qrimage.php',
-		'qrinput.php',
-		'qrlib.php',
-		'qrmask.php',
-		'qrrscode.php',
-		'qrspec.php',
-		'qrsplit.php',
-		'qrtools.php',
+		'php-qrcode/LICENSE-ASL-2.0',
+		'php-qrcode/LICENSE-MIT',
+		'php-qrcode/NOTICE',
+		'php-qrcode/src/Common/BitBuffer.php',
+		'php-qrcode/src/Common/ECICharset.php',
+		'php-qrcode/src/Common/EccLevel.php',
+		'php-qrcode/src/Common/GF256.php',
+		'php-qrcode/src/Common/GenericGFPoly.php',
+		'php-qrcode/src/Common/MaskPattern.php',
+		'php-qrcode/src/Common/Mode.php',
+		'php-qrcode/src/Common/Version.php',
+		'php-qrcode/src/Data/AlphaNum.php',
+		'php-qrcode/src/Data/Byte.php',
+		'php-qrcode/src/Data/ECI.php',
+		'php-qrcode/src/Data/Hanzi.php',
+		'php-qrcode/src/Data/Kanji.php',
+		'php-qrcode/src/Data/Number.php',
+		'php-qrcode/src/Data/QRCodeDataException.php',
+		'php-qrcode/src/Data/QRData.php',
+		'php-qrcode/src/Data/QRDataModeAbstract.php',
+		'php-qrcode/src/Data/QRDataModeInterface.php',
+		'php-qrcode/src/Data/QRMatrix.php',
+		'php-qrcode/src/Data/ReedSolomonEncoder.php',
+		'php-qrcode/src/QRCode.php',
+		'php-qrcode/src/QRCodeException.php',
+		'php-qrcode/src/QRCodeReaderOptionsTrait.php',
+		'php-qrcode/src/QROptions.php',
+		'php-qrcode/src/QROptionsTrait.php',
+		'php-settings-container/LICENSE',
+		'php-settings-container/src/Attributes/ThrowOnInvalidProperty.php',
+		'php-settings-container/src/SettingsContainerAbstract.php',
+		'php-settings-container/src/SettingsContainerInterface.php',
 	);
 
 	/**
@@ -202,7 +227,7 @@ final class VendoredBundleInventoryTest extends TestCase {
 
 	/**
 	 * The library part of a bundle's file name: everything before the hyphen
-	 * that opens the version (`html2canvas-pro` in `html2canvas-pro-2.6.8.min.js`).
+	 * that opens the version (`html2canvas-pro` in `html2canvas-pro-2.7.0.min.js`).
 	 *
 	 * @param string $entry A file name in `libs/js/`.
 	 */
@@ -306,15 +331,28 @@ final class VendoredBundleInventoryTest extends TestCase {
 			. 'invisible to Dependabot, so it is decided in an issue before it lands (#1208, #2643).'
 		);
 
+		$this->assertSame(
+			array( 'php-qrcode', 'php-settings-container' ),
+			self::entries( 'libs/php' ),
+			'`libs/php/` holds a library nobody registered: add it to PHP_LIBRARY and the main file, in an issue first.'
+		);
+
 		$register = self::PHP_LIBRARY;
 		sort( $register );
 
+		$files    = array();
+		$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( self::root() . '/libs/php', \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $iterator as $file ) {
+			$files[] = substr( $file->getPathname(), strlen( self::root() . '/libs/php/' ) );
+		}
+		sort( $files );
+
 		$this->assertSame(
 			$register,
-			self::entries( 'libs/phpqrcode' ),
-			"`libs/phpqrcode/` no longer matches the frozen register. The encoder is kept on purpose\n"
-			. "and patched locally (see this file's docblock): a changed file list is a change to\n"
-			. 'third-party code that ships, so say why in the PR and update PHP_LIBRARY.'
+			$files,
+			"`libs/php/` no longer matches the frozen register. It is prefixed third-party code\n"
+			. "that ships (see this file's docblock): a changed file list is a change to it, so say why\n"
+			. 'in the PR and update PHP_LIBRARY.'
 		);
 	}
 
@@ -382,11 +420,34 @@ final class VendoredBundleInventoryTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The PHP encoder is registered in the main file like the bundles (#3321).
+	 *
+	 * Its files carry no version and the directories have none in their names,
+	 * so the constants are the one place the releases are written down, read
+	 * by a person auditing what ships rather than by code.
+	 */
+	public function test_the_main_file_declares_the_php_library_versions(): void {
+		$versions = self::library_versions();
+
+		$this->assertSame( '6.0.1', $versions['php-qrcode'] ?? null, 'FFC_PHP_QRCODE_VERSION names the vendored chillerlan/php-qrcode release.' );
+		$this->assertSame( '3.3.0', $versions['php-settings-container'] ?? null, 'FFC_PHP_SETTINGS_CONTAINER_VERSION names the release php-qrcode was prefixed with.' );
+		$this->assertArrayNotHasKey( 'phpqrcode', $versions, 'phpqrcode left in #3327.' );
+		foreach ( array( 'php-qrcode', 'php-settings-container' ) as $library ) {
+			$this->assertDirectoryExists( self::root() . '/libs/php/' . $library . '/src' );
+		}
+	}
+
+
 	public function test_every_library_constant_has_a_bundle(): void {
 		$present = self::present();
 		$orphans = array();
 
 		foreach ( self::library_versions() as $prefix => $version ) {
+			if ( is_dir( self::root() . '/libs/php/' . $prefix ) ) {
+				continue; // A PHP library with its own directory under libs/, not a bundle.
+			}
+
 			$matched = false;
 
 			foreach ( $present as $entry ) {
@@ -430,6 +491,46 @@ final class VendoredBundleInventoryTest extends TestCase {
 			. "screen announced a cache key for a bundle it was not serving (#1203):\n\n  "
 			. implode( "\n  ", $offenders )
 		);
+	}
+
+	/**
+	 * Every `libs/js/` path an enqueue builds names a file that is there (#3321).
+	 *
+	 * The constant half was already held: a bumped version with no renamed file
+	 * fails above. The suffix half was not. Renaming a bundle to `.umd.min.js`
+	 * while one enqueue still built `.umd.js` passed every test, and served a
+	 * 404 for the script. So each path is resolved with the main file's
+	 * constants, and the file it names must exist.
+	 */
+	public function test_every_libs_js_path_resolves_to_a_file(): void {
+		$versions = self::library_versions();
+		$missing  = array();
+		$resolved = array();
+
+		foreach ( self::libs_js_statements() as $reference ) {
+			if ( 1 !== preg_match( "/'libs\\/js\\/([a-z0-9-]+)-'\\s*\\.\\s*\\\\?FFC_([A-Z0-9_]+)_VERSION\\s*\\.\\s*'([^']+)'/", $reference['statement'], $m ) ) {
+				$missing[] = $reference['where'] . ' — the path is not built as `\'libs/js/<library>-\' . FFC_<LIBRARY>_VERSION . \'<suffix>\'`';
+				continue;
+			}
+
+			$library = str_replace( '_', '-', strtolower( $m[2] ) );
+			$file    = $m[1] . '-' . ( $versions[ $library ] ?? '?' ) . $m[3];
+
+			if ( ! is_file( self::root() . '/libs/js/' . $file ) ) {
+				$missing[] = $reference['where'] . ' — libs/js/' . $file . ' does not exist';
+				continue;
+			}
+
+			$resolved[ $file ] = true;
+		}
+
+		$this->assertSame( array(), $missing, "A `libs/js/` enqueue names a file that is not there, so the browser gets a 404:\n\n  " . implode( "\n  ", $missing ) );
+
+		$scripts = array_values( array_filter( self::present(), static fn ( string $entry ): bool => str_ends_with( $entry, '.js' ) ) );
+		sort( $scripts );
+		$found = array_keys( $resolved );
+		sort( $found );
+		$this->assertSame( $scripts, $found, 'Every bundle in libs/js/ is reached by a resolved enqueue path; a scan that resolves fewer has stopped early.' );
 	}
 
 	public function test_the_scan_finds_the_bundles_and_their_enqueues(): void {

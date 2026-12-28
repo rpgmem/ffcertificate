@@ -16,7 +16,7 @@ beforeAll(() => {
 	if (!window.crypto || !window.crypto.subtle) {
 		Object.defineProperty(window, 'crypto', { value: webcrypto, configurable: true });
 	}
-	loadScript('libs/js/qrcodegen-1.8.0.js');
+	loadScript('libs/js/qrcodegen-1.8.0.min.js');
 	loadScript('assets/js/ffc-presence-app.js');
 });
 

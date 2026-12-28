@@ -11,7 +11,7 @@ const J = () => window.FFC.TerminalJoin;
 const subtle = webcrypto.subtle;
 
 beforeAll(() => {
-	loadScript('libs/js/qrcodegen-1.8.0.js');
+	loadScript('libs/js/qrcodegen-1.8.0.min.js');
 	loadScript('assets/js/ffc-terminal-join.js');
 });
 

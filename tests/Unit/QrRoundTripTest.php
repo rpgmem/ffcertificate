@@ -6,6 +6,7 @@ namespace FreeFormCertificate\Tests\Unit;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use FreeFormCertificate\Generators\QrCapacity;
+use FreeFormCertificate\Generators\QrEncoder;
 use FreeFormCertificate\Generators\QrSvgRenderer;
 use PHPUnit\Framework\TestCase;
 
@@ -17,9 +18,12 @@ use PHPUnit\Framework\TestCase;
  * None proves that a reader recovers the text, and a signed payload is
  * fragile in exactly that way, since one wrong byte reads as a forged
  * signature (#2639). So this test encodes with the plugin's own path
- * (phpqrcode, through `QrSvgRenderer::matrix()` for the SVG and `QRcode::png()`
- * for the PNG) and decodes with an independent reader, chillerlan/php-qrcode,
- * a dev-only dependency that never ships.
+ * (`QrSvgRenderer::matrix()` for the SVG, `QrEncoder::png()` for the PNG) and
+ * decodes with two readers: chillerlan/php-qrcode's, from the dev-only
+ * package that never ships, and zbar, which shares no code with the encoder
+ * (#3327). A reader corrects errors, as a phone does, so a read-back proves a
+ * code scans; that the matrix carries no error to correct is
+ * `QrEncoderTest`'s and `qr-encoder-parity.test.js`'s job.
  *
  * @covers \FreeFormCertificate\Generators\QrSvgRenderer::matrix
  * @covers \FreeFormCertificate\Generators\QrCapacity::free_level
@@ -28,21 +32,6 @@ final class QrRoundTripTest extends TestCase {
 
 	/** Pixels per module in the images the reader decodes. */
 	private const SCALE = 4;
-
-	/**
-	 * Load the bundled encoder this class calls directly (`\QRcode::png()`).
-	 *
-	 * The plugin loads it lazily, inside the classes that draw, so a test that
-	 * reaches it only through `\QRcode` must load it itself: otherwise it
-	 * passes only after another test drew a code, which a random order
-	 * breaks (#2811).
-	 */
-	public static function setUpBeforeClass(): void {
-		parent::setUpBeforeClass();
-		if ( ! class_exists( '\QRcode', false ) ) {
-			require_once FFC_PLUGIN_DIR . 'libs/phpqrcode/qrlib.php';
-		}
-	}
 
 	/**
 	 * Every text the plugin encodes, by kind.
@@ -124,10 +113,7 @@ final class QrRoundTripTest extends TestCase {
 	 */
 	public function test_the_png_path_reads_back_exactly( string $text ): void {
 		foreach ( array( 2, 0 ) as $margin ) {
-			$file = (string) tempnam( sys_get_temp_dir(), 'ffc-qr-' );
-			\QRcode::png( $text, $file, \QR_ECLEVEL_M, self::SCALE, $margin );
-			$png = (string) file_get_contents( $file );
-			unlink( $file );
+			$png = QrEncoder::png( QrEncoder::matrix( $text, 'M' ), self::SCALE, $margin );
 
 			// A PNG drawn with no quiet zone is read on a page with room
 			// around it, as the certificate prints it: pad it the same way.
@@ -152,6 +138,59 @@ final class QrRoundTripTest extends TestCase {
 		$this->assertSame( $text, self::read( self::png( QrSvgRenderer::matrix( $text, $level ) ) ), 'Level ' . $level );
 	}
 
+	/**
+	 * zbar reads every text at every level, from the SVG matrix and the PNG.
+	 *
+	 * zbar is a system tool, not a Composer package. The `QR read-back (zbar)`
+	 * CI job installs it and sets `FFC_REQUIRE_ZBAR`, which turns its absence
+	 * into a failure; elsewhere the test is skipped, so a local run without it
+	 * says so instead of passing silently.
+	 */
+	public function test_zbar_reads_every_code_back_exactly(): void {
+		if ( null === self::zbar_path() ) {
+			if ( '1' === getenv( 'FFC_REQUIRE_ZBAR' ) ) {
+				$this->fail( 'FFC_REQUIRE_ZBAR is set and zbarimg is not installed.' );
+			}
+			$this->markTestSkipped( 'zbarimg is not installed (apt-get install zbar-tools).' );
+		}
+
+		$read = 0;
+		foreach ( self::texts() as $name => list( $text ) ) {
+			foreach ( array( 'L', 'M', 'Q', 'H' ) as $level ) {
+				$matrix = QrEncoder::matrix( $text, $level );
+				$this->assertSame( $text, self::zbar( self::png( $matrix ) ), $name . ', SVG matrix at ' . $level );
+				$this->assertSame( $text, self::zbar( QrEncoder::png( $matrix, self::SCALE, 2 ) ), $name . ', PNG at ' . $level );
+				$read += 2;
+			}
+		}
+		$this->assertSame( 8 * count( self::texts() ), $read );
+	}
+
+	/**
+	 * Where zbarimg is, or null.
+	 */
+	private static function zbar_path(): ?string {
+		foreach ( explode( PATH_SEPARATOR, (string) getenv( 'PATH' ) ) as $dir ) {
+			if ( '' !== $dir && is_executable( $dir . '/zbarimg' ) ) {
+				return $dir . '/zbarimg';
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The text zbar reads from an image, as raw bytes.
+	 *
+	 * @param string $png PNG bytes.
+	 */
+	private static function zbar( string $png ): string {
+		$file = (string) tempnam( sys_get_temp_dir(), 'ffc-zbar-' );
+		file_put_contents( $file, $png );
+		$out = (string) shell_exec( escapeshellarg( (string) self::zbar_path() ) . ' --quiet --raw -Sbinary ' . escapeshellarg( $file ) . ' 2>/dev/null' );
+		unlink( $file );
+		return rtrim( $out, "\n" );
+	}
+
 	public function test_a_code_does_not_read_as_another_text(): void {
 		list( $first ) = self::texts()['signed, full'];
 		list( $other ) = self::texts()['signed, compact'];
@@ -167,7 +206,7 @@ final class QrRoundTripTest extends TestCase {
 	private static function padded( string $png ): string {
 		$source = imagecreatefromstring( $png );
 		if ( false === $source ) {
-			throw new \RuntimeException( 'phpqrcode wrote no PNG.' );
+			throw new \RuntimeException( 'The encoder drew no PNG.' );
 		}
 		$room  = 4 * self::SCALE;
 		$width = imagesx( $source ) + 2 * $room;

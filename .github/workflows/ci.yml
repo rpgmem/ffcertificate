@@ -173,6 +173,29 @@ jobs:
       - name: Run PHPUnit in reverse order
         run: vendor/bin/phpunit --order-by=reverse
 
+  # The QR codes read back by zbar, a reader that shares no code with the
+  # encoder (#3327). zbar is a system package, so only this job installs it
+  # and sets FFC_REQUIRE_ZBAR, which turns a missing zbarimg into a failure;
+  # every other run skips that one test. Not a required check until the
+  # maintainer adds it to the develop and main rulesets.
+  qr-zbar:
+    name: QR read-back (zbar)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-composer
+        with:
+          php-version: '8.4'
+      # zbar is the reader; rsvg-convert draws the SVG designs the readability
+      # margin reads (QrDesignReadabilityTest, #3330).
+      - name: Install zbar and rsvg-convert
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends zbar-tools librsvg2-bin
+      - name: Read every QR code and every design back with zbar
+        env:
+          FFC_REQUIRE_ZBAR: '1'
+        run: vendor/bin/phpunit --filter 'QrRoundTripTest|QrDesignReadabilityTest'
+
   # The #563 coverage campaign grew the suite to ~6200 tests, many of them
   # @runTestsInSeparateProcesses (alias-mock containment) — slow under pcov on
   # 2-core runners (the single-process coverage run hit both the 30m timeout and

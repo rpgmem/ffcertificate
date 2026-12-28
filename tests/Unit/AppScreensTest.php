@@ -905,7 +905,7 @@ class AppScreensTest extends TestCase {
 		}
 		$this->assertStringContainsString( 'id="ffc-presence-event"', $html );
 		$this->assertArrayHasKey( 'ffc-presence-app', $styles );
-		$this->assertStringContainsString( 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.js', $scripts['ffc-qrcodegen'][0] );
+		$this->assertStringContainsString( 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.min.js', $scripts['ffc-qrcodegen'][0] );
 		$this->assertSame( array( 'ffc-qrcodegen' ), $scripts['ffc-presence-app'][1] );
 		$this->assertSame( 'ffcPresence', $localized['ffc-presence-app'][0] );
 		$config = $localized['ffc-presence-app'][1];

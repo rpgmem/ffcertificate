@@ -45,7 +45,7 @@ class QRCodeGenerator {
 	 * Default QR parameters.
 	 *
 	 * Declared as a shape so `$params` stays typed all the way to
-	 * `\QRcode::png()` — untyped, every read of `$params['size']` was a
+	 * the PNG encoder — untyped, every read of `$params['size']` was a
 	 * `mixed` the analyser could not check (#1060).
 	 *
 	 * @var array{size: int, margin: int, error_level: string}
@@ -60,11 +60,6 @@ class QRCodeGenerator {
 	 * Constructor
 	 */
 	public function __construct() {
-		// Load phpqrcode library.
-		if ( ! class_exists( '\\QRcode' ) ) {
-			require_once FFC_PLUGIN_DIR . 'libs/phpqrcode/qrlib.php';
-		}
-
 		// Load defaults from settings.
 		$this->load_defaults_from_settings();
 	}
@@ -333,70 +328,36 @@ class QRCodeGenerator {
 		}
 
 		try {
-			// Create temporary file - prefer wp_tempnam for better hosting compatibility.
-			$temp_file = function_exists( 'wp_tempnam' )
-				? wp_tempnam( 'ffc_qr_' )
-				: tempnam( sys_get_temp_dir(), 'ffc_qr_' );
+			// Cast size to int to prevent PHP 8.1+ deprecation warnings.
+			$point_size = max( 1, (int) ( $params['size'] / 10 ) );
+			$margin     = (int) $params['margin'];
 
-			if ( ! $temp_file ) {
+			// Drawn at the highest level that keeps the grid (#2648), in memory:
+			// no temporary file since the encoder changed (#3327).
+			$image_data = QrEncoder::png( QrEncoder::matrix( $url, $level ), $point_size, $margin );
+			if ( '' === $image_data ) {
 				\FreeFormCertificate\Core\Debug::log_qrcode(
-					'QR Code: temp file creation failed',
+					'QR Code: the encoder drew nothing',
 					array(
-						'sys_tmp_dir' => sys_get_temp_dir(),
+						'url_length' => strlen( $url ),
 					)
 				);
 				return '';
 			}
 
-			// Cast size to int to prevent PHP 8.1+ deprecation warnings.
-			$point_size = max( 1, (int) ( $params['size'] / 10 ) );
-			$margin     = (int) $params['margin'];
-
-			// Generate QR Code, at the highest level that keeps the grid (#2648).
-			\QRcode::png(
-				$url,
-				$temp_file,
-				$this->get_error_correction_constant( $level ),
-				$point_size,
-				$margin
-			);
-
-			// Read file and encode.
-			if ( file_exists( $temp_file ) && filesize( $temp_file ) > 0 ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading local temp file written by PHPQRCode lib; no remote URL.
-				$image_data = file_get_contents( $temp_file );
-				// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- benign: encoding PNG bytes for data URI.
-				$base64 = base64_encode( $image_data ? $image_data : '' );
-
-				// Clean up.
-				wp_delete_file( $temp_file );
-
-				\FreeFormCertificate\Core\Debug::log_qrcode(
-					'QR Code generated successfully',
-					array(
-						'url_length'    => strlen( $url ),
-						'base64_length' => strlen( $base64 ),
-						'point_size'    => $point_size,
-					)
-				);
-
-				return $base64;
-			}
-
-			// Clean up the empty/missing temp file.
-			if ( file_exists( $temp_file ) ) {
-				wp_delete_file( $temp_file );
-			}
+			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- benign: encoding PNG bytes for data URI.
+			$base64 = base64_encode( $image_data );
 
 			\FreeFormCertificate\Core\Debug::log_qrcode(
-				'QR Code: temp file empty or missing after generation',
+				'QR Code generated successfully',
 				array(
-					'temp_file' => $temp_file,
-					'exists'    => file_exists( $temp_file ),
+					'url_length'    => strlen( $url ),
+					'base64_length' => strlen( $base64 ),
+					'point_size'    => $point_size,
 				)
 			);
 
-			return '';
+			return $base64;
 
 		} catch ( \Exception $e ) {
 			\FreeFormCertificate\Core\Debug::log_qrcode(
@@ -417,26 +378,6 @@ class QRCodeGenerator {
 				)
 			);
 			return '';
-		}
-	}
-
-	/**
-	 * Get error correction constant for phpqrcode library
-	 *
-	 * @param string $level L, M, Q, or H.
-	 * @return int QR_ECLEVEL constant
-	 */
-	private function get_error_correction_constant( string $level ): int {
-		switch ( strtoupper( $level ) ) {
-			case 'L':
-				return \QR_ECLEVEL_L; // 7%
-			case 'Q':
-				return \QR_ECLEVEL_Q; // 25%
-			case 'H':
-				return \QR_ECLEVEL_H; // 30%
-			case 'M':
-			default:
-				return \QR_ECLEVEL_M; // 15%
 		}
 	}
 

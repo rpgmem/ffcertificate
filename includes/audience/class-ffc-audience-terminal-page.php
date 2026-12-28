@@ -813,7 +813,7 @@ final class AudienceTerminalPage {
 		wp_add_inline_script( 'ffc-presence-verifier', self::BOOT_ERROR_SCRIPT, 'before' );
 		// The on-site sign-up code (#2968): the terminal signs it and draws
 		// its QR offline, so both scripts are in the page.
-		self::enqueue_page_script( 'ffc-terminal-qrcodegen', array(), 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.js' );
+		self::enqueue_page_script( 'ffc-terminal-qrcodegen', array(), 'libs/js/qrcodegen-' . FFC_QRCODEGEN_VERSION . '.min.js' );
 		self::enqueue_page_script( 'ffc-terminal-join', array() );
 		self::enqueue_page_script( 'ffc-terminal-kiosk', array( 'ffc-presence-verifier', 'ffc-terminal-join', 'ffc-terminal-qrcodegen' ) );
 		wp_localize_script(

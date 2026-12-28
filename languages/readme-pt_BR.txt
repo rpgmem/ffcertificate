@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.7.1 =
-Certificados e configurações funcionam no driver SQLite do WordPress, onde toda emissão era recusada como ainda em processamento. O README abre uma demonstração no WordPress Playground.
+= 7.8.0 =
+Os QR codes passam a ser gerados por uma biblioteca mantida, pronta para o PHP 8.5, e todo desenho de QR lê com margem de segurança. As bibliotecas do PDF, do captcha e da identificação de dispositivos foram atualizadas, sem mudar os dispositivos registrados.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
