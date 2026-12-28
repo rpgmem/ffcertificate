@@ -336,9 +336,10 @@ describe('frontend.handleFormSubmission', () => {
 
 	it('on success: refresh_captcha branch hits FFC.Frontend.UI.refreshCaptcha', async () => {
 		const $form = setupForm();
-		// Add the captcha bits the UI helper expects.
-		$form.append('<div class="ffc-captcha-row"><span class="ffc-captcha-label-text">old</span></div>');
-		$form.append('<input type="hidden" name="ffc_captcha_hash" value="old-h" />');
+		// The widget the UI helper resets.
+		$form.append('<div class="ffc-security-row ffc-altcha-row"><altcha-widget name="altcha"></altcha-widget></div>');
+		const widget = document.querySelector('altcha-widget');
+		widget.reset = vi.fn();
 		mockAjax((opts) => {
 			opts.success({
 				success: false,
@@ -347,18 +348,15 @@ describe('frontend.handleFormSubmission', () => {
 					refresh_captcha: true,
 					// `provider` is what the server sends — `with_fresh_challenge()`
 					// merges the strategy's own payload, and the client
-					// dispatches on it rather than assuming math (#1305).
-					provider: 'math',
-					new_label: 'new-label',
-					new_hash: 'new-hash',
+					// dispatches on it (#1305).
+					provider: 'altcha',
 				},
 			});
 			return {};
 		});
 		$form.trigger('submit');
 		await flush();
-		expect(document.querySelector('.ffc-captcha-label-text').textContent).toBe('new-label');
-		expect(document.querySelector('input[name="ffc_captcha_hash"]').value).toBe('new-hash');
+		expect(widget.reset).toHaveBeenCalled();
 	});
 
 	it('on error with rate_limit payload: calls FFC.Frontend.RateLimit.show', async () => {

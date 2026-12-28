@@ -35,7 +35,7 @@ use FreeFormCertificate\Security\RateLimitChecker;
  * the testability win the pipeline split delivers (the legacy monolith could
  * only be driven end-to-end). The collaborators run for real — RateLimiter
  * and its checker, limiters, counters and repository; SecurityService with
- * the math captcha, its signer and its ledger; DataSanitizer; Geofence and
+ * the ALTCHA captcha, its signer and its ledger; DataSanitizer; Geofence and
  * GpsReading; AccessRestrictionChecker; Debug and ActivityLog, both off —
  * over an in-memory transient store, the options the test sets, the post
  * meta it answers, and a `$wpdb` double that answers by SQL text, records
@@ -86,7 +86,7 @@ class SubmissionGuardsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
 
 		// Memoised per request by the real classes.
 		$cache = new \ReflectionProperty( RateLimitChecker::class, 'settings_cache' );
@@ -370,24 +370,18 @@ class SubmissionGuardsTest extends TestCase {
 			$this->fail( 'expected SubmissionRejected' );
 		} catch ( SubmissionRejected $e ) {
 			$payload = $e->get_payload();
-			// The guard rejects carrying a usable challenge, issued by the
-			// configured provider (math, by default).
-			$this->assertSame( 'Error: Please answer the security question.', $payload['message'] );
+			// The guard rejects carrying a refresh, named for the strategy.
+			$this->assertSame( 'Error: Please complete the verification.', $payload['message'] );
 			$this->assertTrue( $payload['refresh_captcha'] );
-			$this->assertSame( 'math', $payload['provider'] );
-			$this->assertNotEmpty( $payload['new_label'] );
-			$this->assertNotEmpty( $payload['new_hash'] );
+			$this->assertSame( 'altcha', $payload['provider'] );
 		}
 	}
 
 	public function test_security_guard_passes_when_valid(): void {
-		$challenge = SecurityService::generate_simple_captcha( 'form:7' );
-		$_POST     = array(
-			'form_id'          => '7',
-			'ffc_captcha_ans'  => (string) $challenge['answer'],
-			'ffc_captcha_hash' => $challenge['hash'],
+		$_POST = array(
+			'form_id'   => '7',
 			'ffc_hp_ts' => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
-		);
+		) + \FreeFormCertificate\Tests\Support\CaptchaProof::solved( 'form:7' );
 
 		$this->assertNull( ( new SecurityFieldsGuard() )->apply( $this->ctx() ) );
 		$spent = array_filter( array_keys( $this->transients ), static fn( $k ) => 0 === strpos( $k, 'ffc_captcha_used_' ) );
@@ -395,19 +389,16 @@ class SubmissionGuardsTest extends TestCase {
 	}
 
 	public function test_security_guard_refuses_a_challenge_issued_for_another_form(): void {
-		$challenge = SecurityService::generate_simple_captcha( 'form:7' );
-		$_POST     = array(
-			'form_id'          => '8',
-			'ffc_captcha_ans'  => (string) $challenge['answer'],
-			'ffc_captcha_hash' => $challenge['hash'],
+		$_POST = array(
+			'form_id'   => '8',
 			'ffc_hp_ts' => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
-		);
+		) + \FreeFormCertificate\Tests\Support\CaptchaProof::solved( 'form:7' );
 
 		try {
 			( new SecurityFieldsGuard() )->apply( $this->ctx() );
 			$this->fail( 'A challenge solved on form 7 must not pass on form 8.' );
 		} catch ( SubmissionRejected $e ) {
-			$this->assertStringContainsString( 'incorrect', $e->get_payload()['message'] );
+			$this->assertSame( 'Error: Verification failed. Please try again.', $e->get_payload()['message'] );
 		}
 	}
 

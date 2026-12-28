@@ -70,7 +70,8 @@ class PublicCsvDownloadTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::widget();
 		$this->superglobals = array(
 			'post'   => $_POST,
 			'get'    => $_GET,
@@ -83,7 +84,13 @@ class PublicCsvDownloadTest extends TestCase {
 		} );
 		Functions\when( 'get_transient' )->justReturn( false );
 		Functions\when( 'set_transient' )->justReturn( true );
-		Functions\when( 'add_query_arg' )->alias( fn( $key, $value, $url ) => $url . '?' . $key . '=' . $value );
+		// Both shapes: a key and a value, or an array of them (the widget's
+		// challenge URL, #3304).
+		Functions\when( 'add_query_arg' )->alias(
+			static fn( $key, $value = null, $url = null ) => is_array( $key )
+				? $value . '?' . http_build_query( $key )
+				: $url . '?' . $key . '=' . $value
+		);
 
 		$this->meta_store   = array();
 		$this->meta_updates = array();
@@ -114,7 +121,7 @@ class PublicCsvDownloadTest extends TestCase {
 			return array_merge( $defaults, is_array( $atts ) ? $atts : array() );
 		} );
 		Functions\when( 'admin_url' )->alias( function ( $path ) { return 'https://example.com/wp-admin/' . ltrim( (string) $path, '/' ); } );
-		Functions\when( 'home_url' )->alias( function ( $path = '/' ) { return 'http://example.com' . $path; } );  // The math challenge runs only without HTTPS (#3300).
+		Functions\when( 'home_url' )->alias( function ( $path = '/' ) { return 'https://example.com' . $path; } );  // The challenge runs only over HTTPS (#3300).
 		Functions\when( 'wp_nonce_field' )->alias( function () { echo '<input type="hidden" name="_ffc_pcd_nonce" value="nonce">'; } );
 		Functions\when( 'wp_verify_nonce' )->justReturn( true );
 		Functions\when( 'wp_rand' )->justReturn( 3 );
@@ -240,15 +247,12 @@ class PublicCsvDownloadTest extends TestCase {
 		Functions\when( 'get_post_type' )->justReturn( $cfg['post_type'] );
 		Functions\when( 'wp_timezone' )->alias( function () { return new \DateTimeZone( 'UTC' ); } );
 
-		// Honeypot must be empty and captcha must match wp_hash() stub
-		// (returning 'captcha_hash' from setUp's Functions\when).
-		$_POST = array(
+		// Honeypot empty, the stamp old enough, and a solved challenge.
+		$_POST = \FreeFormCertificate\Tests\Support\CaptchaProof::solved( 'public_csv' ) + array(
 			'_ffc_pcd_nonce'    => 'nonce-value',
 			'form_id'           => (string) $form_id,
 			'hash'              => $cfg['posted_hash'],
 			'ffc_honeypot_trap' => '',
-			'ffc_captcha_ans'   => '6',
-			'ffc_captcha_hash'  => self::issueCaptchaToken( '6' ),
 			'ffc_hp_ts' => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
 		);
 	}
@@ -573,7 +577,7 @@ class PublicCsvDownloadTest extends TestCase {
 		$this->assertStringContainsString( 'create a schedule exception or download its submissions (CSV)', $html );
 		// Honeypot rendered by SecurityService::render_security_fields()
 		$this->assertStringContainsString( 'ffc_hp_x7', $html );
-		$this->assertStringContainsString( 'ffc_captcha_ans', $html );
+		$this->assertStringContainsString( '<altcha-widget', $html );
 
 		// The submit is a family button (#1880): primary with the check icon,
 		// full width, `ffc-submit-btn` kept as the hook `ffc-csv-download.js` reads.
@@ -830,22 +834,6 @@ class PublicCsvDownloadTest extends TestCase {
 		} );
 
 		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	/**
-	 * Mint a real challenge token.
-	 *
-	 * Since 6.23.0 the token is signed and expiring, so a test cannot spell
-	 * one out; it is minted through the service instead.
-	 *
-	 * @param string $answer Answer the request will post.
-	 * @return string Token for the `ffc_captcha_hash` field.
-	 */
-	private static function issueCaptchaToken( string $answer ): string {
-		$method = new \ReflectionMethod( \FreeFormCertificate\Core\SecurityService::class, 'issue_token' );
-		$method->setAccessible( true );
-
-		return (string) $method->invoke( null, $answer, time() + 600, 'public_csv' );
 	}
 
 	// ==================================================================

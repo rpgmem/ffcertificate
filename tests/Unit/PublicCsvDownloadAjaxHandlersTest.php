@@ -10,7 +10,8 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
-use FreeFormCertificate\Core\Captcha\MathCaptcha;
+use FreeFormCertificate\Core\Captcha\AltchaCaptcha;
+use FreeFormCertificate\Tests\Support\CaptchaProof;
 use FreeFormCertificate\Core\IpAddress;
 use FreeFormCertificate\Core\SecurityService;
 use FreeFormCertificate\Frontend\ExtendEndAction;
@@ -27,8 +28,8 @@ use FreeFormCertificate\Tests\Support\SiteClock;
  * The collaborators run for real: CsvDownloadValidator,
  * CsvDownloadFormInfoBuilder and CsvDownloadFlash (built by the
  * constructor), EarlyOpenAction / ExtendEndAction / ScheduleExceptionAction
- * and ScheduleExceptionSession, Geofence, FormCache, the math captcha
- * (SecurityService, MathCaptcha, ChallengeSigner, ChallengeStore) with
+ * and ScheduleExceptionSession, Geofence, FormCache, the captcha
+ * (SecurityService, AltchaCaptcha, ChallengeSigner, ChallengeStore) with
  * `ffc_settings` stubbed, and RateLimiter / IpLimiter / RateCounter /
  * RateLimitRepository over an in-memory transient store. The form is post
  * meta in an in-memory store the actions read and write; the site timezone
@@ -89,7 +90,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
 		// The page lookup keeps its answers in a transient (#2341): no
 		// answer kept, and the search below decides.
 		Functions\when( 'get_transient' )->justReturn( false );
@@ -101,7 +102,6 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 		$cache->setAccessible( true );
 		$cache->setValue( null, null );
 		CaptchaProvider::reset();
-		MathCaptcha::reset_instances();
 
 		$this->captured   = array();
 		$this->meta       = array();
@@ -124,7 +124,9 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 		Functions\when( 'is_user_logged_in' )->justReturn( false );
 		Functions\when( 'wp_kses_post' )->returnArg();
 		Functions\when( 'esc_url' )->returnArg();
-		// The info answer renders the actions' security block (#2341).
+		// The info answer renders the actions' security block (#2341), the
+		// ALTCHA widget's markup (#3304).
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::widget();
 		Functions\when( 'esc_attr' )->returnArg();
 		Functions\when( 'esc_html' )->returnArg();
 		Functions\when( 'esc_html_e' )->echoArg();
@@ -139,7 +141,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 		Functions\when( 'apply_filters' )->returnArg( 2 );
 		Functions\when( 'do_action' )->justReturn( null );
 		Functions\when( 'is_ssl' )->justReturn( false );
-		Functions\when( 'home_url' )->alias( static fn( $p = '' ) => 'http://example.com' . $p );  // The math challenge runs only without HTTPS (#3300).
+		Functions\when( 'home_url' )->alias( static fn( $p = '' ) => 'https://example.com' . $p );  // The challenge runs only over HTTPS (#3304).
 		Functions\when( 'get_the_title' )->justReturn( 'Form X' );
 		Functions\when( 'get_post_type' )->alias( fn( $id ) => isset( $this->meta[ (int) $id ] ) ? 'ffc_form' : false );
 		// The participant form is embedded in one page.
@@ -311,29 +313,21 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 	}
 
 	/**
-	 * A POST body for the form, carrying a correctly answered math challenge.
+	 * A POST body for the form, carrying a solved ALTCHA challenge.
 	 *
 	 * @param array<string, string> $fields Fields to replace.
-	 * @return array{0: array<string, string>, 1: array{answer: int, hash: string}}
+	 * @return array{0: array<string, string>, 1: array<string, string>} The body, and the proof alone.
 	 */
 	private function answered_post( array $fields = array() ): array {
-		$challenge = SecurityService::generate_simple_captcha( 'public_csv' );
-		$post      = $fields + array(
-			'_ffc_pcd_nonce'   => 'n',
-			'form_id'          => (string) self::FORM_ID,
-			'hash'             => self::HASH,
-			'cpf'              => '',
-			'ffc_captcha_ans'  => (string) $challenge['answer'],
-			'ffc_captcha_hash' => $challenge['hash'],
-			'ffc_hp_ts' => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
-		);
-		return array(
-			$post,
-			array(
-				'answer' => (int) $challenge['answer'],
-				'hash'   => (string) $challenge['hash'],
-			),
-		);
+		$proof = CaptchaProof::solved( 'public_csv' );
+		$post  = $fields + array(
+			'_ffc_pcd_nonce' => 'n',
+			'form_id'        => (string) self::FORM_ID,
+			'hash'           => self::HASH,
+			'cpf'            => '',
+			'ffc_hp_ts'      => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
+		) + $proof;
+		return array( $post, $proof );
 	}
 
 	/**
@@ -341,16 +335,13 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 	 * the actions' own context (#2341).
 	 */
 	private function action_post(): void {
-		$challenge = SecurityService::generate_simple_captcha( \FreeFormCertificate\Core\Captcha\CaptchaContext::PUBLIC_CSV_ACTION );
-		$_POST     = array(
-			'_ffc_pcd_nonce'   => 'n',
-			'form_id'          => (string) self::FORM_ID,
-			'hash'             => self::HASH,
-			'cpf'              => '',
-			'ffc_captcha_ans'  => (string) $challenge['answer'],
-			'ffc_captcha_hash' => $challenge['hash'],
-			'ffc_hp_ts'        => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
-		);
+		$_POST = array(
+			'_ffc_pcd_nonce' => 'n',
+			'form_id'        => (string) self::FORM_ID,
+			'hash'           => self::HASH,
+			'cpf'            => '',
+			'ffc_hp_ts'      => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
+		) + CaptchaProof::solved( \FreeFormCertificate\Core\Captcha\CaptchaContext::PUBLIC_CSV_ACTION );
 	}
 
 	private function valid_post(): void {
@@ -413,7 +404,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 
 	public function test_ajax_info_rejects_failed_captcha_and_logs(): void {
 		list( $post, $challenge ) = $this->answered_post();
-		$post['ffc_captcha_ans']  = (string) ( $challenge['answer'] + 1 );
+		$post = array_merge( $post, CaptchaProof::wrong( 'public_csv' ) );
 		$_POST                    = $post;
 
 		try {
@@ -421,7 +412,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 			$this->fail( 'expected json_error' );
 		} catch ( \RuntimeException $e ) {
 			$this->assertSame( 'json_error', $e->getMessage() );
-			$this->assertSame( 'Error: The math answer is incorrect.', $this->captured['payload']['message'] );
+			$this->assertSame( 'Error: Verification failed. Please try again.', $this->captured['payload']['message'] );
 			$this->assertTrue( $this->captured['payload']['refresh_captcha'] );
 		}
 		$this->assertSame( array( 'fail_captcha' ), $this->audit_results() );
@@ -441,8 +432,8 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 			$this->assertSame( 'json_success', $e->getMessage() );
 		}
 		// The challenge is still unspent, so the download can redeem it once.
-		$this->assertTrue( SecurityService::verify_simple_captcha( (string) $challenge['answer'], $challenge['hash'], 'public_csv' ) );
-		$this->assertFalse( SecurityService::verify_simple_captcha( (string) $challenge['answer'], $challenge['hash'], 'public_csv' ) );
+		$this->assertTrue( ( new AltchaCaptcha() )->verify( $challenge, 'public_csv' ) );
+		$this->assertNotTrue( ( new AltchaCaptcha() )->verify( $challenge, 'public_csv' ) );
 	}
 
 	public function test_ajax_info_rejects_missing_form_id(): void {
@@ -498,7 +489,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 			$this->assertSame( 3, $this->captured['payload']['submission_count'] );
 			// The operator actions' own block, bound to their context (#2341).
 			$this->assertStringContainsString( 'data-ffc-captcha-context="public_csv_action"', $this->captured['payload']['action_security'] );
-			$this->assertStringContainsString( 'name="ffc_captcha_hash"', $this->captured['payload']['action_security'] );
+			$this->assertStringContainsString( '<altcha-widget', $this->captured['payload']['action_security'] );
 		}
 	}
 
@@ -554,7 +545,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 		}
 		list( $post, $challenge ) = $this->answered_post( $fields );
 		if ( 'captcha' === $expected ) {
-			$post['ffc_captcha_ans'] = (string) ( $challenge['answer'] + 1 );
+			$post = array_merge( $post, CaptchaProof::wrong( 'public_csv' ) );
 		}
 		if ( 'nonce' === $expected ) {
 			Functions\when( 'wp_verify_nonce' )->justReturn( false );
@@ -674,7 +665,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 	public function test_ajax_cert_preview_refuses_a_wrong_challenge(): void {
 		// #2695 — the preview runs the panel's gates.
 		list( $post, $challenge ) = $this->answered_post();
-		$post['ffc_captcha_ans']  = (string) ( $challenge['answer'] + 1 );
+		$post = array_merge( $post, CaptchaProof::wrong( 'public_csv' ) );
 		$_POST                    = $post;
 
 		try {
@@ -698,7 +689,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 		} catch ( \RuntimeException $e ) {
 			$this->assertSame( 'json_success', $e->getMessage() );
 		}
-		$this->assertTrue( SecurityService::verify_simple_captcha( (string) $challenge['answer'], $challenge['hash'], 'public_csv' ), 'The download still spends it.' );
+		$this->assertTrue( ( new AltchaCaptcha() )->verify( $challenge, 'public_csv' ), 'The download still spends it.' );
 	}
 
 	public function test_ajax_cert_preview_refuses_a_missing_cpf_when_the_form_asks_for_one(): void {
@@ -790,7 +781,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 			$this->assertSame( 403, $this->captured['code'] );
 			$this->assertNotSame( 'Invalid access hash.', $this->captured['payload']['message'], 'The challenge is checked before the hash.' );
 			$this->assertTrue( $this->captured['payload']['refresh_captcha'] );
-			$this->assertNotEmpty( $this->captured['payload']['new_hash'] );
+			$this->assertSame( 'altcha', $this->captured['payload']['provider'] );
 		}
 		$this->assertSame( '13:00', $this->meta[ self::FORM_ID ]['_ffc_geofence_config']['time_start'] );
 	}
@@ -937,7 +928,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 			$this->assertSame( 409, $this->captured['code'] );
 			// The guard spent the challenge; the refusal hands out a fresh one.
 			$this->assertTrue( $this->captured['payload']['refresh_captcha'] );
-			$this->assertSame( 'math', $this->captured['payload']['provider'] );
+			$this->assertSame( 'altcha', $this->captured['payload']['provider'] );
 		}
 	}
 
@@ -1110,7 +1101,7 @@ class PublicCsvDownloadAjaxHandlersTest extends TestCase {
 			$this->assertSame( 'https://example.com/form', $this->captured['payload']['form_url'] );
 			// The dialog stays open, so the answer carries the next challenge.
 			$this->assertTrue( $this->captured['payload']['refresh_captcha'] );
-			$this->assertNotEmpty( $this->captured['payload']['new_hash'] );
+			$this->assertSame( 'altcha', $this->captured['payload']['provider'] );
 		}
 		// The token is the session the participant form will read.
 		$this->assertSame(

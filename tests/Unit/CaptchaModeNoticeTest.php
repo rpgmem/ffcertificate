@@ -7,13 +7,12 @@ use Brain\Monkey;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Admin\CaptchaModeNotice;
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
-use FreeFormCertificate\Core\Captcha\MathCaptcha;
 use FreeFormCertificate\Tests\Support\CaptchaScheme;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The notice that the math challenge goes (#3300).
+ * The notice that a site without HTTPS has its public forms closed (#3300, #3304).
  *
  * It shows on a site without HTTPS, on the plugin's own screens, to the
  * people who can change the site's setup, and it cannot be put away for good:
@@ -73,12 +72,13 @@ class CaptchaModeNoticeTest extends TestCase {
 		CaptchaModeNotice::init();
 	}
 
-	public function test_a_site_without_https_is_warned_with_the_removal_release(): void {
+	public function test_a_site_without_https_is_told_its_forms_are_closed(): void {
 		$html = $this->rendered();
 
-		$this->assertStringContainsString( 'notice-warning', $html );
+		$this->assertStringContainsString( 'notice-error', $html );
 		$this->assertStringContainsString( 'ffc-captcha-mode-notice', $html );
-		$this->assertStringContainsString( 'removed in version ' . MathCaptcha::REMOVAL_VERSION, $html );
+		$this->assertStringContainsString( CaptchaModeNotice::message(), $html );
+		$this->assertStringContainsString( 'every form refuses submissions', CaptchaModeNotice::message() );
 	}
 
 	public function test_a_site_on_https_is_not_warned(): void {

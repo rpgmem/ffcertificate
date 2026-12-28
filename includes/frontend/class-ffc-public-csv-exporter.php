@@ -23,7 +23,8 @@
  * because (a) it is a direct `admin_post` streaming handler, not an AJAX job, and
  * (b) over the row cap it emits an HTML 413 page (`render_sync_limit_exceeded()`),
  * which does not fit the `rows(): iterable` contract. See CLAUDE.md "CSV export
- * architecture" (the audit-grep note).
+ * architecture" (the audit-grep note). Since #3304 the no-JavaScript request
+ * cannot pass the ALTCHA challenge; whether the path is retired is #3335.
  *
  * @package FreeFormCertificate\Frontend
  * @since 5.1.0

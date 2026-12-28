@@ -174,7 +174,9 @@ describe('storage, captcha, clock, locale, screen and connection rows (#2054)', 
 
 	it('names what the captcha lacks', async () => {
 		const worker = window.Worker;
+		const elements = Object.getOwnPropertyDescriptor(window, 'customElements');
 		window.Worker = function () {};
+		Object.defineProperty(window, 'customElements', { value: { get: (n) => (n === 'altcha-widget' ? function () {} : undefined) }, configurable: true });
 		await run();
 		expect(row('captcha')).toEqual({ state: 'ok', text: 'Supported' });
 
@@ -184,6 +186,7 @@ describe('storage, captcha, clock, locale, screen and connection rows (#2054)', 
 		expect(row('captcha').state).toBe('fail');
 		expect(row('captcha').text).toContain('Web Crypto, Web Workers');
 		window.Worker = worker;
+		Object.defineProperty(window, 'customElements', elements);
 	});
 
 	it.each([
@@ -467,7 +470,7 @@ describe('blockers and the verdict (#2062)', () => {
 		expect(document.querySelector('[data-ffc-check="server"] .ffc-device-check-fix').textContent).toContain('blocker');
 	});
 
-	it('fails the captcha when the site uses ALTCHA and its widget never defined itself', async () => {
+	it('fails the captcha when the ALTCHA widget never defined itself', async () => {
 		const worker = window.Worker;
 		window.Worker = function () {};
 		window.ffcDeviceCheck = { captcha: 'altcha', strings: {} };
@@ -480,11 +483,12 @@ describe('blockers and the verdict (#2062)', () => {
 		await load(['captcha']);
 		expect(row('captcha').state).toBe('ok');
 
-		// The math question needs no bundle.
+		// The math question needed no bundle; since #3304 no mode does
+		// without one, whatever the configuration names.
 		window.ffcDeviceCheck = { captcha: 'math', strings: {} };
 		Object.defineProperty(window, 'customElements', { value: { get: () => undefined }, configurable: true });
 		await load(['captcha']);
-		expect(row('captcha').state).toBe('ok');
+		expect(row('captcha').state).toBe('fail');
 		window.Worker = worker;
 	});
 

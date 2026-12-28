@@ -51,10 +51,10 @@ class FormProcessorNonceRecoveryTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
 
-		// No stored option anywhere: CaptchaProvider::resolve() falls back to
-		// math, and RateLimiter's IP gate runs on its defaults (ON).
+		// No stored option anywhere: the captcha and RateLimiter's IP gate
+		// run on their defaults (the gate ON).
 		Functions\when( 'get_option' )->alias( static fn( $key, $default = false ) => $default );
 		Functions\when( 'wp_parse_args' )->alias(
 			static fn( $args, $defaults = array() ) => array_merge( (array) $defaults, (array) $args )

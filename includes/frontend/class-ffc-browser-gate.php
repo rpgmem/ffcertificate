@@ -32,7 +32,6 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Frontend;
 
 use FreeFormCertificate\Core\Button;
-use FreeFormCertificate\Core\Captcha\CaptchaProvider;
 use FreeFormCertificate\Core\Notice;
 use FreeFormCertificate\Security\Geofence;
 use FreeFormCertificate\Core\SettingsReader;
@@ -135,14 +134,11 @@ class BrowserGate {
 	 * The switches the pre-flight steps read, for the `_global` block of
 	 * the geofence configuration.
 	 *
-	 * @return array{browserCheck: bool, altchaOnly: bool}
+	 * @return array{browserCheck: bool}
 	 */
 	public static function settings(): array {
 		return array(
 			'browserCheck' => SettingsReader::browser_check_enabled(),
-			// The ALTCHA widget refuses to run outside a secure context, which
-			// the site picks it for; the math challenge works anywhere.
-			'altchaOnly'   => 'altcha' === CaptchaProvider::resolve()->id(),
 		);
 	}
 

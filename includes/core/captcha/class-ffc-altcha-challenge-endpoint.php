@@ -3,9 +3,8 @@
  * AltchaChallengeEndpoint
  *
  * Serves ALTCHA challenges to the widget. It exists because a challenge
- * embedded in the page HTML goes stale behind a full-page cache — the same
- * problem the fragment refresh solves for the math strategy, solved here by
- * never putting the challenge in the HTML at all.
+ * embedded in the page HTML goes stale behind a full-page cache, so the
+ * challenge is never put in the HTML at all.
  *
  * Deliberately nonce-free: the widget fetches this before any form
  * interaction, a cached page would carry a stale nonce anyway, and the

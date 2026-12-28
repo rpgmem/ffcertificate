@@ -7,7 +7,7 @@
 //   - applyCpfRf blur validation (valid CPF, invalid CPF, invalid length)
 //   - applyTicket input + initial-value path
 //   - showFormSuccess generic branch (no html provided)
-//   - refreshCaptcha — clears + flash styling
+//   - refreshCaptcha — resets the ALTCHA widget of the form that failed
 //   - RateLimit.show + enable
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { loadScript } from './helpers.js';
@@ -355,22 +355,9 @@ describe('FFC.Frontend.UI.showFormSuccess (generic branch)', () => {
 // ----------------------------------------------------------------------
 
 describe('FFC.Frontend.UI.refreshCaptcha', () => {
-	// The payloads are the real ones: `MathCaptcha::challenge_payload()` returns
-	// {provider, new_label, new_hash} and `AltchaCaptcha::challenge_payload()`
-	// returns {provider} and nothing else — which is exactly why the old
-	// math-shaped signature did nothing under ALTCHA (#1305).
-	const MATH = { provider: 'math', new_label: 'New Question', new_hash: 'new-hash' };
-
-	function mountMath() {
-		document.body.innerHTML = `
-			<form class="ffc-form">
-				<span class="ffc-captcha-label-text">Old Question</span>
-				<input type="text" name="ffc_captcha_ans" value="old" />
-				<input type="hidden" name="ffc_captcha_hash" value="old-hash" />
-			</form>
-		`;
-		return window.$('.ffc-form');
-	}
+	// The payload is the real one: `AltchaCaptcha::challenge_payload()`
+	// returns {provider} and nothing else, which is why a math-shaped
+	// signature once did nothing under ALTCHA (#1305).
 
 	/**
 	 * A form holding an `<altcha-widget>` whose `reset()` is recorded.
@@ -391,36 +378,6 @@ describe('FFC.Frontend.UI.refreshCaptcha', () => {
 		return { $form: window.$('.ffc-form'), widget };
 	}
 
-	it('updates the label text and hash and clears the answer input', () => {
-		const $form = mountMath();
-		window.FFC.Frontend.UI.refreshCaptcha($form, MATH);
-
-		expect($form.find('.ffc-captcha-label-text').text()).toBe('New Question');
-		expect($form.find('input[name="ffc_captcha_hash"]').val()).toBe('new-hash');
-		expect($form.find('input[name="ffc_captcha_ans"]').val()).toBe('');
-	});
-
-	it('leaves label/hash alone when the payload carries empty values', () => {
-		const $form = mountMath();
-		window.FFC.Frontend.UI.refreshCaptcha($form, { provider: 'math', new_label: '', new_hash: '' });
-
-		expect($form.find('.ffc-captcha-label-text').text()).toBe('Old Question');
-		expect($form.find('input[name="ffc_captcha_hash"]').val()).toBe('old-hash');
-	});
-
-	it('leaves no inline style on the captcha input (#1840)', () => {
-		vi.useFakeTimers();
-		const $form = mountMath();
-		window.FFC.Frontend.UI.refreshCaptcha($form, MATH);
-		vi.advanceTimersByTime(1000);
-		const $ans = $form.find('input[name="ffc_captcha_ans"]');
-		// The flash it used to paint never showed (the sheet's `!important`
-		// ground beats an inline declaration), and the white it left behind
-		// would have stayed white in the dark theme.
-		expect($ans.attr('style')).toBeUndefined();
-		vi.useRealTimers();
-	});
-
 	/**
 	 * The defect this replaces (#1305).
 	 *
@@ -438,28 +395,31 @@ describe('FFC.Frontend.UI.refreshCaptcha', () => {
 	});
 
 	it('leaves an unrecognised provider alone rather than half-applying it', () => {
-		const $form = mountMath();
+		const { $form, widget } = mountAltcha();
 
 		window.FFC.Frontend.UI.refreshCaptcha($form, { provider: 'turnstile', new_label: 'X' });
+		// The removed math strategy is one of them (#3304).
+		window.FFC.Frontend.UI.refreshCaptcha($form, { provider: 'math', new_label: 'X', new_hash: 'Y' });
 
-		expect($form.find('.ffc-captcha-label-text').text()).toBe('Old Question');
-		expect($form.find('input[name="ffc_captcha_hash"]').val()).toBe('old-hash');
-		expect($form.find('input[name="ffc_captcha_ans"]').val()).toBe('old');
+		expect(widget.reset).not.toHaveBeenCalled();
 	});
 
-	it('does nothing without a payload', () => {
-		const $form = mountMath();
+	it('does nothing without a payload, a provider or a form', () => {
+		const { $form, widget } = mountAltcha();
 
 		window.FFC.Frontend.UI.refreshCaptcha($form, undefined);
+		window.FFC.Frontend.UI.refreshCaptcha($form, {});
+		window.FFC.Frontend.UI.refreshCaptcha(window.$(), { provider: 'altcha' });
+		window.FFC.Frontend.UI.refreshCaptcha(null, { provider: 'altcha' });
 
-		expect($form.find('.ffc-captcha-label-text').text()).toBe('Old Question');
+		expect(widget.reset).not.toHaveBeenCalled();
 	});
 
 	/**
 	 * Scoped to `$form`, which is the #1056 lesson applied to ALTCHA.
 	 *
 	 * Two forms on one page is a configuration this plugin supports on purpose,
-	 * and the math half was once page-global: it rewrote every question while
+	 * and the math challenge was once page-global: it rewrote every question while
 	 * updating only the first token. Resetting every widget on the page would
 	 * be the same mistake — it would discard a proof of work the visitor
 	 * already paid for in a form they have not submitted.

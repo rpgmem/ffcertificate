@@ -453,7 +453,6 @@ final class DeviceCheck {
 			'summaryVersion'         => __( 'Plugin version: %s', 'ffcertificate' ),
 			/* translators: %s: the captcha mode. */
 			'summaryCaptcha'         => __( 'Captcha mode: %s', 'ffcertificate' ),
-			'captchaModeMath'        => __( 'math question', 'ffcertificate' ),
 			'captchaModeAltcha'      => __( 'ALTCHA', 'ffcertificate' ),
 			/* translators: %s: on or off. */
 			'summaryDeviceLimit'     => __( 'Device limit: %s', 'ffcertificate' ),
@@ -511,12 +510,10 @@ final class DeviceCheck {
 		// the page loads the bundle the forms use, before the script (#2062).
 		// Only the bundle: the test never draws a challenge.
 		$captcha = CaptchaProvider::resolve()->id();
-		if ( AltchaCaptcha::ID === $captcha ) {
-			if ( ! wp_script_is( 'ffc-altcha', 'registered' ) ) {
-				AltchaCaptcha::register_assets();
-			}
-			$deps[] = 'ffc-altcha';
+		if ( ! wp_script_is( 'ffc-altcha', 'registered' ) ) {
+			AltchaCaptcha::register_assets();
 		}
+		$deps[] = 'ffc-altcha';
 		wp_enqueue_script( 'ffc-device-check', FFC_PLUGIN_URL . "assets/js/ffc-device-check{$s}.js", $deps, FFC_VERSION, true );
 		wp_localize_script(
 			'ffc-device-check',

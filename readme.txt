@@ -108,7 +108,7 @@ The full reference (every token, shortcode, capability and setting) ships inside
 * **ID-Based Restriction** - Control certificate issuance by CPF/RF document validation.
 * **Ticket System** - Import single-use access codes for exclusive form access.
 * **Allowlist / Denylist** - Allow or block specific IDs.
-* **Captcha & Honeypot** - A honeypot on every public form, plus a math challenge, an ALTCHA proof-of-work challenge, or both (ALTCHA with a math fallback when JavaScript is off).
+* **Captcha & Honeypot** - A honeypot on every public form, plus an ALTCHA proof-of-work challenge, which needs the site served over HTTPS.
 * **Data Encryption** - E-mail, CPF/RF, IP address and other sensitive fields are encrypted at rest (AES-256), with salted hashes for lookups. On screen it starts masked for every viewer, administrators included, and each Reveal is written to the Activity Log.
 
 = Administration =
@@ -182,7 +182,7 @@ They run on WP-Cron, which only fires when the site gets visits. For reliable ti
 
 Yes. The plugin includes built-in cache compatibility:
 
-* **Forms (captcha & nonces):** A "Dynamic Fragments" system refreshes captcha challenges and security nonces via AJAX after page load, so forms work even when the HTML is served from a full-page cache.
+* **Forms (captcha & nonces):** A "Dynamic Fragments" system refreshes the honeypot stamp and security nonces via AJAX after page load, and the ALTCHA widget fetches its own challenge, so forms work even when the HTML is served from a full-page cache.
 * **Dashboard pages:** The `[ffc_user_dashboard]` shortcode sets the `DONOTCACHEPAGE` constant, sends standard no-cache headers, and triggers LiteSpeed-specific exclusion hooks, so user-specific data is never cached.
 * **AJAX endpoints:** Form submissions and data fetching use `admin-ajax.php`, which major cache plugins exclude by default.
 * **Diagnostics:** Settings → Cache shows a "Page Cache Compatibility" card with the status of each cache-related feature and the cache plugin detected.

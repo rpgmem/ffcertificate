@@ -579,22 +579,14 @@ describe('ffc-calendar-frontend.js — captcha refresh delegates to the shared U
 	it('reaches the shared implementation with the server payload', () => {
 		document.body.innerHTML = `
 			<form class="ffc-booking-form" id="form-a">
-				<div class="ffc-captcha-row">
-					<span class="ffc-captcha-label-text">1 + 1</span>
-					<input type="number" name="ffc_captcha_ans" value="11">
-					<input type="hidden" name="ffc_captcha_hash" value="token-a">
-				</div>
+				<div class="ffc-security-row ffc-altcha-row"><altcha-widget name="altcha"></altcha-widget></div>
 			</form>`;
+		const widget = document.querySelector('#form-a altcha-widget');
+		widget.reset = vi.fn();
 
-		window.FFC.Frontend.UI.refreshCaptcha(window.$('#form-a'), {
-			provider: 'math',
-			new_label: '9 + 9',
-			new_hash: 'token-a2',
-		});
+		window.FFC.Frontend.UI.refreshCaptcha(window.$('#form-a'), { provider: 'altcha' });
 
-		expect(window.$('#form-a').find('.ffc-captcha-label-text').text()).toBe('9 + 9');
-		expect(window.$('#form-a').find('input[name="ffc_captcha_hash"]').val()).toBe('token-a2');
-		expect(window.$('#form-a').find('input[name="ffc_captcha_ans"]').val()).toBe('');
+		expect(widget.reset).toHaveBeenCalledTimes(1);
 	});
 });
 
@@ -1264,7 +1256,7 @@ describe('ffc-calendar-frontend.js — submitBooking and sendBooking outcomes', 
 	it('refreshes the captcha and asks again when the server wants the override confirmed', async () => {
 		const ctl = window.FFC.CalendarFrontend;
 		window.FFC.overrideConfirm = vi.fn().mockResolvedValue(false);
-		const data = { code: 'override_confirmation_required', refresh_captcha: true, new_hash: 'h2', reasons: [{ code: 'closed' }] };
+		const data = { code: 'override_confirmation_required', refresh_captcha: true, provider: 'altcha', reasons: [{ code: 'closed' }] };
 		window.FFC.request.mockRejectedValueOnce(serverError(data));
 
 		ctl.sendBooking($form(), false);

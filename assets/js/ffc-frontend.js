@@ -344,7 +344,7 @@
         // SERIALIZE THE FORM — do not list the fields (#1305).
         //
         // This used to hand-build the payload from four named inputs, two of
-        // them the math captcha's. Under ALTCHA the widget posts a single field
+        // them the removed math captcha's. Under ALTCHA the widget posts a single field
         // named `altcha`, which appeared in no list, so the solved proof was
         // never sent and the server answered "Please complete the
         // verification" — with the widget sitting there green.

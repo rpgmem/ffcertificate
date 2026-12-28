@@ -235,20 +235,6 @@
     margin-bottom: var(--ffc-spacing-xl);
 }
 
-.ffc-shortcode .ffc-captcha-row {
-    background: var(--ffc-gray-100);
-    padding: var(--ffc-spacing-xl);
-    border-radius: var(--ffc-radius-sm);
-}
-
-.ffc-shortcode .ffc-captcha-row label {
-    margin-bottom: var(--ffc-spacing-md);
-}
-
-.ffc-shortcode .ffc-captcha-row input {
-    max-width: 120px;
-}
-
 /* Consent Row */
 .ffc-shortcode .ffc-consent-row {
     background: var(--ffc-info-bg);

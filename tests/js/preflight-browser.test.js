@@ -222,7 +222,7 @@ describe('the queue on every form (#2030)', () => {
 	});
 });
 
-describe('secure step for the ALTCHA-only captcha (#2030)', () => {
+describe('secure step for the ALTCHA captcha (#2030, #3304)', () => {
 	function installLocation(protocol, hostname) {
 		const original = window.location;
 		Object.defineProperty(window, 'location', { configurable: true, writable: true, value: { protocol, hostname, pathname: '/', href: protocol + '//' + hostname + '/' } });
@@ -234,11 +234,11 @@ describe('secure step for the ALTCHA-only captcha (#2030)', () => {
 		return Object.assign(window.FFC.Geofence.preflightContext($w, context($w).config), extra);
 	}
 
-	it('blocks a form on an insecure page when the captcha is ALTCHA only', () => {
+	it('blocks a form on an insecure page: the widget cannot run there', () => {
 		const restore = installLocation('http:', 'example.org');
 		try {
 			const $w = mountForm();
-			window.FFC.Preflight.run(['secure', 'geo'], formContext($w, { altchaOnly: true }));
+			window.FFC.Preflight.run(['secure', 'geo'], formContext($w));
 			expect($w.find('[data-ffc-notice="geofence-blocked"]').text()).toContain('secure connection (HTTPS). Please contact');
 			expect($w.hasClass('ffc-validated')).toBe(false);
 			expect(logged).toEqual(['ffc_log_preflight_bail:secure']);
@@ -247,19 +247,19 @@ describe('secure step for the ALTCHA-only captcha (#2030)', () => {
 		}
 	});
 
-	it('lets the form through on HTTPS, under the math challenge, and on gated content', () => {
+	it('lets the form through on HTTPS, and gated content, which has no challenge, anywhere', () => {
 		const restore = installLocation('http:', 'example.org');
 		try {
-			const $math = mountForm(9);
-			window.FFC.Preflight.run(['secure', 'geo'], formContext($math, { altchaOnly: false }));
-			expect($math.hasClass('ffc-validated')).toBe(true);
+			const $content = mountForm(9);
+			window.FFC.Preflight.run(['secure', 'geo'], formContext($content, { content: true }));
+			expect($content.hasClass('ffc-validated')).toBe(true);
 		} finally {
 			restore();
 		}
 		const restoreHttps = installLocation('https:', 'example.org');
 		try {
 			const $w = mountForm(10);
-			window.FFC.Preflight.run(['secure', 'geo'], formContext($w, { altchaOnly: true }));
+			window.FFC.Preflight.run(['secure', 'geo'], formContext($w));
 			expect($w.hasClass('ffc-validated')).toBe(true);
 			expect(logged).toEqual([]);
 		} finally {

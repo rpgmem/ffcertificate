@@ -14,7 +14,9 @@
  *
  * Fallback (without JavaScript):
  *  The form submits normally via admin-post.php to {@see handle_request()},
- *  which streams the CSV synchronously (legacy path).
+ *  which streams the CSV synchronously (legacy path). Since #3304 it cannot
+ *  complete: the ALTCHA challenge needs JavaScript, so the gate refuses the
+ *  request; whether the path is retired is #3335.
  *
  * S5 split (#141): the validation gate moved to {@see CsvDownloadValidator}
  * and the intermediate-screen payload builder moved to

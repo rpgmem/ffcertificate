@@ -336,10 +336,13 @@ class TranslationSourceCoverageTest extends TestCase {
 			$fully_qualified += preg_match_all( '/\\\\(?:__|_e|_x|esc_html__|esc_attr__|esc_html_e|esc_attr_e)\(/', $source );
 		}
 
+		// 30 were measured in #1282; #3304 deleted the math strategy and its
+		// calls with it, and 19 were measured after, so the floor moved down
+		// with the product code it counted.
 		$this->assertGreaterThan(
-			20,
+			15,
 			$fully_qualified,
-			'Far fewer fully-qualified i18n calls than the 30 measured in #1282 -- if they were genuinely '
+			'Far fewer fully-qualified i18n calls than the 19 measured after #3304 -- if they were genuinely '
 				. 'rewritten, lower this floor; if the regex stopped matching, the canary above is the only '
 				. 'thing left guarding the shape.'
 		);

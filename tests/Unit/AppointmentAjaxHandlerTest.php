@@ -34,7 +34,7 @@ class AppointmentAjaxHandlerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
 
 		// Translation stubs
 		Functions\when( '__' )->returnArg();
@@ -157,8 +157,7 @@ class AppointmentAjaxHandlerTest extends TestCase {
 			$_POST['year'],
 			$_POST['month'],
 			$_POST['ffc_honeypot_trap'],
-			$_POST['ffc_captcha_ans'],
-			$_POST['ffc_captcha_hash'],
+			$_POST['altcha'],
 			$_SERVER['HTTP_USER_AGENT'],
 			$_SERVER['REMOTE_ADDR']
 		);
@@ -184,23 +183,6 @@ class AppointmentAjaxHandlerTest extends TestCase {
 	 * @var array<string, mixed>
 	 */
 	private array $transients = array();
-
-	/**
-	 * Issue a real challenge token for a given answer.
-	 *
-	 * Since 6.23.0 the token is a signed, expiring value the test cannot
-	 * hand-roll, so it is minted through the service and the answer read
-	 * back from it.
-	 *
-	 * @param int $answer Answer the caller intends to post.
-	 * @return string Token for the `ffc_captcha_hash` field.
-	 */
-	private function makeCaptchaHash( int $answer ): string {
-		$reflection = new \ReflectionMethod( \FreeFormCertificate\Core\SecurityService::class, 'issue_token' );
-		$reflection->setAccessible( true );
-
-		return (string) $reflection->invoke( null, (string) $answer, time() + 600, \FreeFormCertificate\Core\Captcha\CaptchaContext::BOOKING );
-	}
 
 	/**
 	 * Call an AJAX method, catching the RuntimeException thrown by JSON response mocks.
@@ -366,9 +348,8 @@ class AppointmentAjaxHandlerTest extends TestCase {
 
 	public function test_book_appointment_missing_fields_sends_error(): void {
 		$_POST['nonce'] = 'valid';
-		// Provide valid captcha so security check passes
-		$_POST['ffc_captcha_ans'] = '7';
-		$_POST['ffc_captcha_hash'] = $this->makeCaptchaHash( 7 );
+		// A solved challenge, so the security check passes.
+		$_POST = array_merge( $_POST, \FreeFormCertificate\Tests\Support\CaptchaProof::solved( \FreeFormCertificate\Core\Captcha\CaptchaContext::BOOKING ) );
 		$_POST['ffc_hp_ts'] = \FreeFormCertificate\Tests\Support\HoneypotStamp::value();
 		// calendar_id, date, time missing
 
@@ -381,8 +362,7 @@ class AppointmentAjaxHandlerTest extends TestCase {
 
 	public function test_book_appointment_over_the_ip_limit_is_refused_before_the_handler(): void {
 		$_POST['nonce']            = 'valid';
-		$_POST['ffc_captcha_ans']  = '7';
-		$_POST['ffc_captcha_hash'] = $this->makeCaptchaHash( 7 );
+		$_POST = array_merge( $_POST, \FreeFormCertificate\Tests\Support\CaptchaProof::solved( \FreeFormCertificate\Core\Captcha\CaptchaContext::BOOKING ) );
 		$_POST['ffc_hp_ts'] = \FreeFormCertificate\Tests\Support\HoneypotStamp::value();
 		$_POST['calendar_id']      = '1';
 		$_POST['date']             = '2026-03-15';
@@ -402,8 +382,7 @@ class AppointmentAjaxHandlerTest extends TestCase {
 		$_POST['nonce'] = 'valid';
 		// Trigger honeypot
 		$_POST['ffc_honeypot_trap'] = 'bot-value';
-		$_POST['ffc_captcha_ans'] = '7';
-		$_POST['ffc_captcha_hash'] = $this->makeCaptchaHash( 7 );
+		$_POST = array_merge( $_POST, \FreeFormCertificate\Tests\Support\CaptchaProof::solved( \FreeFormCertificate\Core\Captcha\CaptchaContext::BOOKING ) );
 		$_POST['ffc_hp_ts'] = \FreeFormCertificate\Tests\Support\HoneypotStamp::value();
 		$_POST['calendar_id'] = '1';
 		$_POST['date'] = '2026-03-15';
@@ -425,8 +404,7 @@ class AppointmentAjaxHandlerTest extends TestCase {
 		$_POST['email'] = 'john@example.com';
 		$_POST['cpf_rf'] = Identifiers::CPF_A;
 		$_POST['consent'] = '1';
-		$_POST['ffc_captcha_ans'] = '7';
-		$_POST['ffc_captcha_hash'] = $this->makeCaptchaHash( 7 );
+		$_POST = array_merge( $_POST, \FreeFormCertificate\Tests\Support\CaptchaProof::solved( \FreeFormCertificate\Core\Captcha\CaptchaContext::BOOKING ) );
 		$_POST['ffc_hp_ts'] = \FreeFormCertificate\Tests\Support\HoneypotStamp::value();
 		$_SERVER['HTTP_USER_AGENT'] = 'TestAgent';
 
@@ -455,8 +433,7 @@ class AppointmentAjaxHandlerTest extends TestCase {
 		$_POST['email']            = 'john@example.com';
 		$_POST['cpf_rf']           = Identifiers::CPF_A;
 		$_POST['consent']          = '1';
-		$_POST['ffc_captcha_ans']  = '7';
-		$_POST['ffc_captcha_hash'] = $this->makeCaptchaHash( 7 );
+		$_POST = array_merge( $_POST, \FreeFormCertificate\Tests\Support\CaptchaProof::solved( \FreeFormCertificate\Core\Captcha\CaptchaContext::BOOKING ) );
 		$_POST['ffc_hp_ts'] = \FreeFormCertificate\Tests\Support\HoneypotStamp::value();
 		$_SERVER['REMOTE_ADDR']    = '127.0.0.1';
 		Functions\when( 'is_user_logged_in' )->justReturn( true );
@@ -498,8 +475,7 @@ class AppointmentAjaxHandlerTest extends TestCase {
 		$_POST['email']            = 'john@example.com';
 		$_POST['cpf_rf']           = Identifiers::CPF_A;
 		$_POST['consent']          = '1';
-		$_POST['ffc_captcha_ans']  = '7';
-		$_POST['ffc_captcha_hash'] = $this->makeCaptchaHash( 7 );
+		$_POST = array_merge( $_POST, \FreeFormCertificate\Tests\Support\CaptchaProof::solved( \FreeFormCertificate\Core\Captcha\CaptchaContext::BOOKING ) );
 		$_POST['ffc_hp_ts'] = \FreeFormCertificate\Tests\Support\HoneypotStamp::value();
 		$_SERVER['REMOTE_ADDR']    = '127.0.0.1';
 
