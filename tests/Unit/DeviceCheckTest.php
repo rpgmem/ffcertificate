@@ -19,7 +19,7 @@ class DeviceCheckTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'esc_html__' )->returnArg();
 		Functions\when( 'esc_html' )->returnArg();
@@ -176,20 +176,22 @@ class DeviceCheckTest extends TestCase {
 
 		Functions\when( 'get_option' )->justReturn( array() );
 		Functions\when( 'admin_url' )->alias( static fn( $path ) => 'https://example.com/wp-admin/' . $path );
-		Functions\when( 'wp_script_is' )->justReturn( false );
+		// The ALTCHA bundle is registered already, as `AssetRegistry` leaves
+		// it on a front-end request; the captcha row reads it (#2062).
+		Functions\when( 'wp_script_is' )->alias( static fn( $handle, $list = 'enqueued' ) => 'ffc-altcha' === $handle && 'registered' === $list );
 		DeviceCheck::enqueue_assets();
 
 		$this->assertSame( array( 'ffc-common' ), $styles['ffc-device-check'] );
-		$this->assertSame( array( 'ffc-core', 'ffc-preflight' ), $scripts['ffc-device-check'] );
+		$this->assertSame( array( 'ffc-core', 'ffc-preflight', 'ffc-altcha' ), $scripts['ffc-device-check'] );
 
 		// Where the device limit loaded the collector, the test reads it, so
 		// it loads after it (#2054).
-		Functions\when( 'wp_script_is' )->alias( static fn( $handle ) => 'ffc-device-signals' === $handle );
+		Functions\when( 'wp_script_is' )->alias( static fn( $handle ) => in_array( $handle, array( 'ffc-device-signals', 'ffc-altcha' ), true ) );
 		DeviceCheck::enqueue_assets();
-		$this->assertSame( array( 'ffc-core', 'ffc-preflight', 'ffc-device-signals' ), $scripts['ffc-device-check'] );
+		$this->assertSame( array( 'ffc-core', 'ffc-preflight', 'ffc-device-signals', 'ffc-altcha' ), $scripts['ffc-device-check'] );
 		$this->assertSame( 'ffcDeviceCheck', $data['ffc-device-check'][0] );
 		$this->assertSame( DeviceCheck::strings(), $data['ffc-device-check'][1]['strings'] );
-		$this->assertSame( 'math', $data['ffc-device-check'][1]['captcha'] );
+		$this->assertSame( 'altcha', $data['ffc-device-check'][1]['captcha'] );
 		// The one server request the test makes (#2064).
 		$this->assertSame(
 			array(

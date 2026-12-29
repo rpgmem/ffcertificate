@@ -32,7 +32,7 @@ class DynamicFragmentsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
 
 		Functions\when( '__' )->returnArg();
 		// The honeypot stamp the response carries is signed (#2339).
@@ -40,7 +40,7 @@ class DynamicFragmentsTest extends TestCase {
 		Functions\when( 'esc_html__' )->returnArg();
 		Functions\when( 'esc_html' )->returnArg();
 		Functions\when( 'add_action' )->justReturn( true );
-		// No provider configured: the resolver picks the math strategy.
+		// No captcha settings stored: the declared defaults.
 		Functions\when( 'get_option' )->justReturn( array() );
 		CaptchaProvider::reset();
 
@@ -81,10 +81,8 @@ class DynamicFragmentsTest extends TestCase {
 	 *
 	 * The endpoint must not know what a challenge looks like — since #1053 PR2
 	 * it forwards whatever the configured strategy issues, so the assertions
-	 * below use a payload no real provider emits. Mocking
-	 * `SecurityService::generate_simple_captcha()` instead would pass just as
-	 * well with the endpoint calling the math challenge directly, which is
-	 * exactly the bypass this replaces.
+	 * below use a payload no real provider emits (`stub`, with a label and a
+	 * token), so an endpoint that reshaped it would fail.
 	 *
 	 * @param array<string, mixed> ...$payloads One per expected call, in order.
 	 */
@@ -102,14 +100,14 @@ class DynamicFragmentsTest extends TestCase {
 	}
 
 	/**
-	 * Put a strategy in the resolver's memo under the configured (math) id.
+	 * Put a strategy in the resolver's memo under the id it resolves.
 	 *
 	 * @param object $strategy The strategy resolve() must return.
 	 */
 	private static function use_strategy( $strategy ): void {
 		$memo = new \ReflectionProperty( CaptchaProvider::class, 'instances' );
 		$memo->setAccessible( true );
-		$memo->setValue( null, array( 'math' => $strategy ) );
+		$memo->setValue( null, array( \FreeFormCertificate\Core\Captcha\AltchaCaptcha::ID => $strategy ) );
 	}
 
 	// ==================================================================
@@ -127,7 +125,7 @@ class DynamicFragmentsTest extends TestCase {
 	// ==================================================================
 
 	public function test_handle_returns_captcha_and_nonces_for_anonymous(): void {
-		$this->mockProvider( array( 'provider' => 'math', 'new_label' => '3 + 4', 'new_hash' => 'abc123' ) );
+		$this->mockProvider( array( 'provider' => 'stub', 'label' => '3 + 4', 'token' => 'abc123' ) );
 
 		Functions\when( 'wp_create_nonce' )->alias( function ( $action ) {
 			return 'nonce_' . $action;
@@ -143,7 +141,7 @@ class DynamicFragmentsTest extends TestCase {
 
 		// Captcha
 		$this->assertSame(
-			array( 'provider' => 'math', 'new_label' => '3 + 4', 'new_hash' => 'abc123' ),
+			array( 'provider' => 'stub', 'label' => '3 + 4', 'token' => 'abc123' ),
 			$data['captcha'],
 			'The provider payload must be forwarded verbatim — the endpoint does not reshape it.'
 		);
@@ -183,7 +181,7 @@ class DynamicFragmentsTest extends TestCase {
 	 * anonymous caller: only a published form's.
 	 */
 	public function test_handle_reads_the_geofence_of_published_forms_only(): void {
-		$this->mockProvider( array( 'provider' => 'math', 'new_label' => 'a', 'new_hash' => 'a-hash' ) );
+		$this->mockProvider( array( 'provider' => 'stub', 'label' => 'a', 'token' => 'a-hash' ) );
 		$this->stubWordPress();
 
 		$posts = array(
@@ -220,9 +218,9 @@ class DynamicFragmentsTest extends TestCase {
 		// the first already spent. Distinct payloads here are what prove
 		// these are separate provider calls rather than one reused value.
 		$this->mockProvider(
-			array( 'provider' => 'math', 'new_label' => 'default', 'new_hash' => 'default-hash' ),
-			array( 'provider' => 'math', 'new_label' => 'a', 'new_hash' => 'a-hash' ),
-			array( 'provider' => 'math', 'new_label' => 'b', 'new_hash' => 'b-hash' )
+			array( 'provider' => 'stub', 'label' => 'default', 'token' => 'default-hash' ),
+			array( 'provider' => 'stub', 'label' => 'a', 'token' => 'a-hash' ),
+			array( 'provider' => 'stub', 'label' => 'b', 'token' => 'b-hash' )
 		);
 		$this->stubWordPress();
 
@@ -240,8 +238,8 @@ class DynamicFragmentsTest extends TestCase {
 		$this->assertCount( 2, $data['captchas'] );
 		$this->assertSame( array( 0, 1 ), array_keys( $data['captchas'] ) );
 		$this->assertNotSame(
-			$data['captchas'][0]['new_hash'],
-			$data['captchas'][1]['new_hash'],
+			$data['captchas'][0]['token'],
+			$data['captchas'][1]['token'],
 			'Each block must get its own token, or one form spends the other\'s.'
 		);
 	}
@@ -254,9 +252,9 @@ class DynamicFragmentsTest extends TestCase {
 	 */
 	public function test_handle_counts_blocks_not_forms(): void {
 		$this->mockProvider(
-			array( 'provider' => 'math', 'new_label' => 'default', 'new_hash' => 'default-hash' ),
-			array( 'provider' => 'math', 'new_label' => 'a', 'new_hash' => 'a-hash' ),
-			array( 'provider' => 'math', 'new_label' => 'b', 'new_hash' => 'b-hash' )
+			array( 'provider' => 'stub', 'label' => 'default', 'token' => 'default-hash' ),
+			array( 'provider' => 'stub', 'label' => 'a', 'token' => 'a-hash' ),
+			array( 'provider' => 'stub', 'label' => 'b', 'token' => 'b-hash' )
 		);
 		$this->stubWordPress();
 
@@ -272,13 +270,13 @@ class DynamicFragmentsTest extends TestCase {
 
 		$this->assertArrayHasKey( 'captchas', $data, 'One form id but two blocks still needs two challenges.' );
 		$this->assertCount( 2, $data['captchas'] );
-		$this->assertNotSame( $data['captchas'][0]['new_hash'], $data['captchas'][1]['new_hash'] );
+		$this->assertNotSame( $data['captchas'][0]['token'], $data['captchas'][1]['token'] );
 	}
 
 	public function test_handle_omits_the_list_for_a_single_block(): void {
 		// One block needs no list — the default challenge already lands on
 		// it, and a list of one would mint a second token for the same block.
-		$this->mockProvider( array( 'provider' => 'math', 'new_label' => 'a', 'new_hash' => 'a-hash' ) );
+		$this->mockProvider( array( 'provider' => 'stub', 'label' => 'a', 'token' => 'a-hash' ) );
 		$this->stubWordPress();
 
 		$_POST['form_ids'] = array( '7' );
@@ -302,7 +300,7 @@ class DynamicFragmentsTest extends TestCase {
 		$provider->shouldReceive( 'challenge_payload' )->andReturnUsing(
 			function ( string $context = '' ) use ( &$seen ) {
 				$seen[] = $context;
-				return array( 'provider' => 'math', 'new_label' => $context, 'new_hash' => 'h' . count( $seen ) );
+				return array( 'provider' => 'stub', 'label' => $context, 'token' => 'h' . count( $seen ) );
 			}
 		);
 		self::use_strategy( $provider );
@@ -329,7 +327,7 @@ class DynamicFragmentsTest extends TestCase {
 		$provider->shouldReceive( 'challenge_payload' )->andReturnUsing(
 			function () use ( &$calls ) {
 				++$calls;
-				return array( 'provider' => 'math', 'new_label' => 'l' . $calls, 'new_hash' => 'h' . $calls );
+				return array( 'provider' => 'stub', 'label' => 'l' . $calls, 'token' => 'h' . $calls );
 			}
 		);
 		self::use_strategy( $provider );
@@ -352,7 +350,7 @@ class DynamicFragmentsTest extends TestCase {
 	 * `get_post_meta()` read in the geofence loop.
 	 */
 	public function test_handle_clamps_the_form_id_count(): void {
-		$this->mockProvider( array( 'provider' => 'math', 'new_label' => 'a', 'new_hash' => 'a-hash' ) );
+		$this->mockProvider( array( 'provider' => 'stub', 'label' => 'a', 'token' => 'a-hash' ) );
 		$this->stubWordPress();
 
 		$reads = 0;
@@ -378,7 +376,7 @@ class DynamicFragmentsTest extends TestCase {
 	// ==================================================================
 
 	public function test_handle_includes_user_data_when_logged_in(): void {
-		$this->mockProvider( array( 'provider' => 'math', 'new_label' => '5 + 2', 'new_hash' => 'def456' ) );
+		$this->mockProvider( array( 'provider' => 'stub', 'label' => '5 + 2', 'token' => 'def456' ) );
 
 		Functions\when( 'wp_create_nonce' )->justReturn( 'fresh_nonce' );
 		Functions\when( 'is_user_logged_in' )->justReturn( true );
@@ -405,7 +403,7 @@ class DynamicFragmentsTest extends TestCase {
 	// ==================================================================
 
 	public function test_handle_always_returns_both_nonce_keys(): void {
-		$this->mockProvider( array( 'provider' => 'math', 'new_label' => '1 + 1', 'new_hash' => 'h' ) );
+		$this->mockProvider( array( 'provider' => 'stub', 'label' => '1 + 1', 'token' => 'h' ) );
 
 		Functions\when( 'wp_create_nonce' )->justReturn( 'n' );
 		Functions\when( 'is_user_logged_in' )->justReturn( false );
@@ -423,7 +421,7 @@ class DynamicFragmentsTest extends TestCase {
 	// ==================================================================
 
 	public function test_handle_includes_public_csv_download_nonce(): void {
-		$this->mockProvider( array( 'provider' => 'math', 'new_label' => 'x', 'new_hash' => 'y' ) );
+		$this->mockProvider( array( 'provider' => 'stub', 'label' => 'x', 'token' => 'y' ) );
 
 		Functions\when( 'wp_create_nonce' )->alias( function ( $action ) {
 			return 'nonce_' . $action;
@@ -443,7 +441,7 @@ class DynamicFragmentsTest extends TestCase {
 	// ==================================================================
 
 	public function test_handle_includes_audience_nonces(): void {
-		$this->mockProvider( array( 'provider' => 'math', 'new_label' => 'x', 'new_hash' => 'y' ) );
+		$this->mockProvider( array( 'provider' => 'stub', 'label' => 'x', 'token' => 'y' ) );
 
 		Functions\when( 'wp_create_nonce' )->alias( function ( $action ) {
 			return 'nonce_' . $action;

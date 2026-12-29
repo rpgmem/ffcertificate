@@ -100,7 +100,7 @@ A referência completa (cada token, shortcode, permissão e configuração) vem 
 * **Restrição por documento** - Controle a emissão de certificados pela validação do CPF/RF.
 * **Sistema de tickets** - Importe códigos de acesso de uso único para dar acesso exclusivo ao formulário.
 * **Lista de permitidos / bloqueados** - Permita ou bloqueie documentos específicos.
-* **Captcha e honeypot** - Um honeypot em todo formulário público, mais um desafio de matemática, um desafio de prova de trabalho ALTCHA, ou os dois (ALTCHA com o de matemática como reserva quando o JavaScript está desligado).
+* **Captcha e honeypot** - Um honeypot em todo formulário público, mais um desafio de prova de trabalho ALTCHA, que exige o site servido por HTTPS.
 * **Criptografia de dados** - E-mail, CPF/RF, endereço IP e outros campos sensíveis são criptografados no banco (AES-256), com hashes com sal para as buscas. Na tela, eles começam mascarados para todos, administradores incluídos, e cada Revelar é gravado no Registro de Atividades.
 
 = Administração =
@@ -174,7 +174,7 @@ Elas rodam no WP-Cron, que só dispara quando o site recebe visitas. Para horár
 
 Sim. O plugin tem compatibilidade com cache embutida:
 
-* **Formulários (captcha e nonces):** Um sistema de "Fragmentos dinâmicos" renova os desafios do captcha e os nonces de segurança por AJAX depois que a página carrega, então os formulários funcionam mesmo quando o HTML vem de um cache de página inteira.
+* **Formulários (captcha e nonces):** Um sistema de "Fragmentos dinâmicos" renova o carimbo do honeypot e os nonces de segurança por AJAX depois que a página carrega, e o widget ALTCHA busca o próprio desafio, então os formulários funcionam mesmo quando o HTML vem de um cache de página inteira.
 * **Páginas do painel:** O shortcode `[ffc_user_dashboard]` define a constante `DONOTCACHEPAGE`, envia os cabeçalhos padrão de não armazenar em cache e aciona os ganchos de exclusão do LiteSpeed, para que dados específicos do usuário nunca fiquem em cache.
 * **Endpoints AJAX:** As submissões de formulário e as buscas de dados usam o `admin-ajax.php`, que os principais plugins de cache já excluem por padrão.
 * **Diagnóstico:** Configurações → Cache mostra um cartão "Compatibilidade do Cache de Página" com o estado de cada recurso ligado ao cache e o plugin de cache detectado.
@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.8.0 =
-Os QR codes passam a ser gerados por uma biblioteca mantida, pronta para o PHP 8.5, e todo desenho de QR lê com margem de segurança. As bibliotecas do PDF, do captcha e da identificação de dispositivos foram atualizadas, sem mudar os dispositivos registrados.
+= 7.9.0 =
+⚠ A pergunta matemática foi removida: os formulários públicos passam a exigir HTTPS, e um site servido por HTTP recusa todo envio. O download do CSV sem JavaScript e o limite de exportação síncrona foram removidos.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 

@@ -24,7 +24,7 @@ Build a form, design the certificate in HTML with placeholders such as `{{name}}
 
 ![Submissions](docs/screenshots/04-submissions.png)
 
-Forms can be restricted by allowlist, denylist, single-use tickets, a date and time window or geofencing. They can also run as a scored quiz and limit how many certificates one device may issue. Every public form has a honeypot plus a math challenge, an ALTCHA proof-of-work challenge, or both.
+Forms can be restricted by allowlist, denylist, single-use tickets, a date and time window or geofencing. They can also run as a scored quiz and limit how many certificates one device may issue. Every public form has a honeypot plus an ALTCHA proof-of-work challenge, which needs the site served over HTTPS.
 
 ## Scheduling
 

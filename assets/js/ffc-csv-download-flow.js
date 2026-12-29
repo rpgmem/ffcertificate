@@ -41,17 +41,10 @@
 			return null;
 		}
 		// No field is named here (CaptchaFieldNameTest): the proof is the
-		// hidden field the widget writes inside itself, and the math answer
-		// is the block's one visible input outside the honeypot.
+		// hidden field the widget writes inside itself.
 		var $widget = $block.find('altcha-widget');
 		if ($widget.length) {
 			return String($widget.find('input[type="hidden"]').val() || '').trim() ? null : $widget.first();
-		}
-		var $answer = $block.find('.ffc-security-container input')
-			.not('[type="hidden"]')
-			.not('.ffc-honeypot-field input');
-		if ($answer.length && !String($answer.first().val() || '').trim()) {
-			return $answer.first();
 		}
 		return null;
 	}
@@ -60,7 +53,7 @@
 	 * Say, beside the challenge, that it comes first; and drop the line once
 	 * it is answered.
 	 *
-	 * @param {jQuery} $control The widget or the answer field.
+	 * @param {jQuery} $control The widget.
 	 */
 	function askToVerifyFirst($control) {
 		var $block = api.$container.find('.ffc-csv-download-security');

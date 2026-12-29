@@ -399,8 +399,8 @@ class Settings {
 			// the later of the campaign's end and the approval (#1887); 0 never
 			// hides. Clamped to 0..365 by `ReregistrationBannerWindow`.
 			'rereg_approved_banner_days'        => 30,
-			// Captcha (#1053). The mode is not a setting since #3300:
-			// `CaptchaProvider::resolve()` picks ALTCHA on HTTPS and math otherwise.
+			// Captcha (#1053). The mode is not a setting since #3300, and ALTCHA
+			// is the only strategy since #3304.
 			// Work factor for the ALTCHA proof of work — the upper bound of
 			// the secret number the solver has to find, so expected work is
 			// about half of it. Bounded by CaptchaSettings, not here.
@@ -447,7 +447,6 @@ class Settings {
 			'logo_gov'                          => '',
 			'logo_org'                          => '',
 			'main_address'                      => '',
-			'public_csv_sync_max_rows'          => 2000,
 			'url_shortener_auto_create'         => 1,
 			'url_shortener_code_length'         => 6,
 			'url_shortener_enabled'             => 1,

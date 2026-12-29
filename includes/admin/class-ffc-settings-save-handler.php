@@ -369,16 +369,6 @@ class SettingsSaveHandler {
 			}
 		}
 
-		$rows = $this->bounded_int(
-			$new,
-			'public_csv_sync_max_rows',
-			\FreeFormCertificate\Frontend\PublicCsvExporter::SYNC_MAX_ROWS_MIN,
-			\FreeFormCertificate\Frontend\PublicCsvExporter::SYNC_MAX_ROWS_MAX
-		);
-		if ( null !== $rows ) {
-			$clean['public_csv_sync_max_rows'] = $rows;
-		}
-
 		// Debug Settings.
 		$debug_flags = array(
 			'debug_pdf_generator',

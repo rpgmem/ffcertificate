@@ -41,7 +41,8 @@ class FrontendTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::widget();
 		// The certificate renderers take the site's Font Library fonts (#2569):
 		// a site with none, read the same way whatever ran before.
 		Functions\when( 'post_type_exists' )->justReturn( false );
@@ -103,13 +104,9 @@ class FrontendTest extends TestCase {
 			return $atts;
 		} );
 
-		// PublicCsvDownload::register_hooks() instantiates PublicCsvExporter,
-		// whose SubmissionRepository constructor reads $wpdb->prefix. No test
-		// here queries the database, so the double answers no method and any
-		// query fails the test.
-		$wpdb            = Mockery::mock( 'wpdb' );
-		$wpdb->prefix    = 'wp_';
-		$GLOBALS['wpdb'] = $wpdb;
+		// No test here queries the database: the double answers no method, so
+		// any query fails the test.
+		$GLOBALS['wpdb'] = Mockery::mock( 'wpdb' );
 	}
 
 	protected function tearDown(): void {
@@ -531,7 +528,7 @@ class FrontendTest extends TestCase {
 		);
 		$global = $localized['ffcGeofenceConfig']['_global'];
 		$this->assertTrue( $global['browserCheck'] );
-		$this->assertFalse( $global['altchaOnly'] );
+		$this->assertArrayNotHasKey( 'altchaOnly', $global, 'ALTCHA is the only captcha since #3304: the switch is gone.' );
 		$this->assertArrayHasKey( 'inAppTitle', $global['strings'] );
 		$this->assertArrayHasKey( 'cookieBlockedTitle', $global['strings'] );
 		// The in-app banner is gone: its script is never enqueued.

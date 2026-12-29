@@ -240,8 +240,8 @@
 
 		// The info answer carries a security block bound to the actions'
 		// own context. It is kept detached as a template: each dialog
-		// mounts a copy, and a refusal's fresh challenge updates the
-		// template, so the next dialog shows the new question.
+		// mounts a copy, so the next dialog after a refusal draws an
+		// unsolved ALTCHA widget that fetches a fresh challenge (#3304).
 		$actionSecurity: null,
 
 		setActionSecurity: function (html) {
@@ -300,8 +300,9 @@
 			return $.param(base.concat($block.find('.ffc-security-container :input').serializeArray()));
 		},
 
-		// After a refused action: the server spent the challenge and sent
-		// a fresh one, which the next dialog must show.
+		// After a refused action: the server spent the challenge and names
+		// its strategy, which resets the template's widgets; a strategy that
+		// sends a fresh challenge patches the template the same way.
 		refreshActionSecurity: function (err) {
 			var data = err && err.data;
 			if (!data || !data.refresh_captcha || !api.$actionSecurity) {

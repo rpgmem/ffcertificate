@@ -525,9 +525,9 @@ class AltchaCaptcha implements CaptchaProviderInterface {
 	 * so neither `=` nor `|` can occur inside a field and there is exactly
 	 * one way to read the result.
 	 *
-	 * The leading `altcha` is domain separation from the math strategy's
-	 * `math|…` payload (`SecurityService::payload()`), so no payload of one
-	 * strategy can ever be read as the other's.
+	 * The leading `altcha` is domain separation: the removed math strategy
+	 * signed `math|…` payloads with the same key (#3304), and a strategy added
+	 * later takes its own prefix, so no payload of one can be read as another's.
 	 *
 	 * The context comes last, after the sorted parameters, under a key no
 	 * parameter uses; {@see CaptchaContext::sanitize()} keeps `|` and `=` out
@@ -555,8 +555,7 @@ class AltchaCaptcha implements CaptchaProviderInterface {
 	 * Nothing to hand back. The widget fetches its own challenge from the
 	 * endpoint whenever it needs one, which is exactly why that endpoint
 	 * exists — a challenge embedded in the HTML would go stale in a page
-	 * cache, which is the problem the fragment refresh solves for the math
-	 * strategy. `provider` is still returned so the client can recognise the
+	 * cache. `provider` is still returned so the client can recognise the
 	 * payload and skip it rather than guess.
 	 *
 	 * @param string $context Unused: the widget fetches its challenge with the

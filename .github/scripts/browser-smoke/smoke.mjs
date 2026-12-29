@@ -18,8 +18,9 @@
  * them included. Errors from WordPress core or the theme are printed and
  * left alone: they are not this plugin's to fix.
  *
- * The captcha follows the site's scheme (#3300): the workflow serves over
- * HTTP, so the math question is the one answered.
+ * The captcha is ALTCHA (#3304). The workflow serves the site at
+ * http://127.0.0.1, which the plugin and the browser both treat as a secure
+ * context, so the real widget runs and is solved.
  *
  * Exit codes: 0 = pass, 1 = a check failed.
  */
@@ -48,45 +49,28 @@ const check = ( ok, label, detail = '' ) => {
 	return ok;
 };
 
-const WORDS = [ 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
-	'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty' ];
-
 /**
- * Answer the math challenge the way a person reads it.
- *
- * @param {string} label "Security: How much is 9 times two?"
- * @returns {number}
- */
-function solveMath( label ) {
-	const parts = label.match( /How much is (\S+) (\S+) (\S+?)\?/ );
-	if ( ! parts ) {
-		throw new Error( `Unreadable challenge: ${ label }` );
-	}
-	const num = ( t ) => ( /^\d+$/.test( t ) ? Number( t ) : WORDS.indexOf( t.toLowerCase() ) );
-	const [ a, op, b ] = [ num( parts[ 1 ] ), parts[ 2 ].toLowerCase(), num( parts[ 3 ] ) ];
-	if ( a < 0 || b < 0 ) {
-		throw new Error( `Unreadable operand: ${ label }` );
-	}
-	if ( [ '+', 'plus' ].includes( op ) ) {
-		return a + b;
-	}
-	if ( [ '-', '−', 'minus' ].includes( op ) ) {
-		return a - b;
-	}
-	if ( [ '×', 'x', '*', 'times' ].includes( op ) ) {
-		return a * b;
-	}
-	throw new Error( `Unknown operator: ${ label }` );
-}
-
-/**
- * Answer the captcha inside a form.
+ * Solve the ALTCHA widget inside a form: tick it and wait for the proof.
  *
  * @param {import('playwright').Locator} form
  */
 async function answerCaptcha( form ) {
-	const label = await form.locator( '.ffc-captcha-label-text' ).first().innerText();
-	await form.locator( 'input[name="ffc_captcha_ans"]' ).first().fill( String( solveMath( label ) ) );
+	// The widget turns the tick into its "verifying" state, not "checked".
+	await form.locator( 'altcha-widget input[type="checkbox"]' ).first().click( { force: true } );
+	await form.locator( 'altcha-widget input[name="altcha"]' ).first().evaluate(
+		( input ) => new Promise( ( resolve, reject ) => {
+			const until = Date.now() + 30000;
+			( function poll() {
+				if ( input.value ) {
+					resolve();
+				} else if ( Date.now() > until ) {
+					reject( new Error( 'The ALTCHA widget produced no proof in 30 s' ) );
+				} else {
+					setTimeout( poll, 100 );
+				}
+			}() );
+		} )
+	);
 }
 
 /**

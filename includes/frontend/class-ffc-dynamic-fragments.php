@@ -71,11 +71,9 @@ class DynamicFragments {
 	 */
 	public function handle(): void {
 		$fragments = array(
-			// Forwarded verbatim from whichever strategy is configured, once
-			// the blocks' contexts are read below. The endpoint deliberately
-			// does not name the fields: a proof-of-work challenge has no label
-			// and no answer hash, so any mapping here would only hold for the
-			// math one. The client dispatches on the payload's own `provider`.
+			// Forwarded verbatim from the strategy, once the blocks' contexts
+			// are read below. The endpoint does not name the fields; the
+			// client dispatches on the payload's own `provider`.
 			'captcha'  => array(),
 			// A cached page carries the render time of whenever it was
 			// cached, which is never too fast; the honeypot stamp is reissued

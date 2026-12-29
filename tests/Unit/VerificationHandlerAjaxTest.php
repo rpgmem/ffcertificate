@@ -10,7 +10,6 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
-use FreeFormCertificate\Core\Captcha\MathCaptcha;
 use FreeFormCertificate\Core\Encryption;
 use FreeFormCertificate\Core\IpAddress;
 use FreeFormCertificate\Core\SecurityService;
@@ -25,7 +24,7 @@ use FreeFormCertificate\Tests\Support\ActivityLogBuffer;
  * Every collaborator runs for real: SubmissionHandler and the submission,
  * appointment and reregistration readers over a `$wpdb` double that answers
  * by table and column, records every write and fails the test on a query it
- * does not know; the math captcha (SecurityService, MathCaptcha,
+ * does not know; the captcha (SecurityService, AltchaCaptcha,
  * ChallengeSigner, ChallengeStore) with `ffc_settings` stubbed; RateLimiter /
  * RateLimitChecker / RateCounter over an in-memory transient store, so a
  * denial comes from a stored count; ActivityLog with its buffer read back;
@@ -85,7 +84,7 @@ class VerificationHandlerAjaxTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
 		// The form background and the receipt background are cleaned on read (#2344).
 		Functions\when( 'esc_url_raw' )->returnArg();
 
@@ -95,13 +94,12 @@ class VerificationHandlerAjaxTest extends TestCase {
 		$cache->setAccessible( true );
 		$cache->setValue( null, null );
 		CaptchaProvider::reset();
-		MathCaptcha::reset_instances();
 		ActivityLogBuffer::reset();
 
 		$this->captured_error   = null;
 		$this->captured_success = null;
 		$this->transients       = array();
-		$this->settings         = ActivityLogBuffer::ENABLED_SETTINGS + array( 'captcha_provider' => 'math' );
+		$this->settings         = ActivityLogBuffer::ENABLED_SETTINGS + array( 'captcha_altcha_complexity' => 10000 );
 		$this->tables           = array();
 		$this->reads            = array();
 		$this->deleted_ids      = array();
@@ -132,7 +130,7 @@ class VerificationHandlerAjaxTest extends TestCase {
 		Functions\when( 'wp_timezone' )->alias( static fn() => new \DateTimeZone( 'UTC' ) );
 		Functions\when( 'get_bloginfo' )->justReturn( 'Test Site' );
 		Functions\when( 'get_home_url' )->justReturn( 'https://example.com' );
-		Functions\when( 'home_url' )->alias( static fn( $path = '' ) => 'http://example.com' . $path );  // The math challenge runs only without HTTPS (#3300).
+		Functions\when( 'home_url' )->alias( static fn( $path = '' ) => 'https://example.com' . $path );  // The challenge runs only over HTTPS (#3304).
 		Functions\when( 'site_url' )->alias( static fn( $p = '' ) => 'https://example.com/' . ltrim( (string) $p, '/' ) );
 		Functions\when( 'untrailingslashit' )->alias( static fn( $u ) => rtrim( (string) $u, '/' ) );
 		Functions\when( 'trailingslashit' )->alias( static fn( $u ) => rtrim( (string) $u, '/' ) . '/' );
@@ -296,19 +294,16 @@ class VerificationHandlerAjaxTest extends TestCase {
 	}
 
 	/**
-	 * A POST body carrying a correctly answered math challenge.
+	 * A POST body carrying a solved ALTCHA challenge.
 	 *
 	 * @param array<string, string> $fields Fields to add.
 	 * @return array<string, mixed>
 	 */
 	private function answered_post( array $fields ): array {
-		$challenge = SecurityService::generate_simple_captcha( 'verify' );
 		return array(
-			'nonce'            => 'ok',
-			'ffc_captcha_ans'  => (string) $challenge['answer'],
-			'ffc_captcha_hash' => $challenge['hash'],
+			'nonce'     => 'ok',
 			'ffc_hp_ts' => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
-		) + $fields;
+		) + \FreeFormCertificate\Tests\Support\CaptchaProof::solved( 'verify' ) + $fields;
 	}
 
 	/**
@@ -376,14 +371,10 @@ class VerificationHandlerAjaxTest extends TestCase {
 
 	public function test_verification_ajax_security_fields_fail_refreshes_captcha(): void {
 		Functions\when( 'wp_verify_nonce' )->justReturn( true );
-		$challenge = SecurityService::generate_simple_captcha( 'verify' );
-
 		$_POST = array(
-			'nonce'            => 'ok',
-			'ffc_captcha_ans'  => (string) ( $challenge['answer'] + 1 ),
-			'ffc_captcha_hash' => $challenge['hash'],
+			'nonce'     => 'ok',
 			'ffc_hp_ts' => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
-		);
+		) + \FreeFormCertificate\Tests\Support\CaptchaProof::wrong( 'verify' );
 
 		try {
 			$this->handler->handle_verification_ajax();
@@ -391,10 +382,9 @@ class VerificationHandlerAjaxTest extends TestCase {
 		} catch ( \RuntimeException $e ) {
 			// The rejection is routed through the refresh helper, which
 			// issues a new challenge alongside the message.
-			$this->assertSame( 'Error: The math answer is incorrect.', $this->captured_error['message'] );
+			$this->assertSame( 'Error: Verification failed. Please try again.', $this->captured_error['message'] );
 			$this->assertTrue( $this->captured_error['refresh_captcha'] );
-			$this->assertNotEmpty( $this->captured_error['new_hash'] );
-			$this->assertNotSame( $challenge['hash'], $this->captured_error['new_hash'] );
+			$this->assertSame( 'altcha', $this->captured_error['provider'] );
 		}
 	}
 

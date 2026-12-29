@@ -1897,10 +1897,6 @@ msgstr ""
 msgid "Answering a data request (WordPress Privacy Tools)"
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:35
-msgid "Answers an arithmetic question."
-msgstr ""
-
 #: includes/settings/views/documentation/reference-tokens.php:106
 msgid "Any custom field name you created"
 msgstr ""
@@ -6213,10 +6209,6 @@ msgstr ""
 msgid "Effective wall-clock schedule range — the per-submission \"Entry/exit exception\" override wins (Geofence: Schedule Exception), then the form-level Class Schedule baseline (Geofence → Time → Class Schedule), then the form's Time Range, then empty."
 msgstr ""
 
-#: includes/core/class-ffc-security-service.php:106
-msgid "eight"
-msgstr ""
-
 #: includes/recruitment/class-ffc-recruitment-admin-assets-manager.php:178
 msgid "elapsed"
 msgstr ""
@@ -6948,16 +6940,8 @@ msgstr ""
 msgid "Error: PDF container not found"
 msgstr ""
 
-#: includes/core/captcha/class-ffc-math-captcha.php:123
-msgid "Error: Please answer the security question."
-msgstr ""
-
 #: includes/core/captcha/class-ffc-altcha-captcha.php:329
 msgid "Error: Please complete the verification."
-msgstr ""
-
-#: includes/core/captcha/class-ffc-math-captcha.php:134
-msgid "Error: The math answer is incorrect."
 msgstr ""
 
 #: includes/core/captcha/class-ffc-altcha-captcha.php:346
@@ -8207,10 +8191,6 @@ msgstr ""
 msgid "Export to Calendar"
 msgstr ""
 
-#: includes/frontend/class-ffc-public-csv-exporter.php:291
-msgid "Export too large"
-msgstr ""
-
 #: includes/settings/views/documentation/feature-url-shortener.php:52
 msgid "Exporting"
 msgstr ""
@@ -8717,10 +8697,6 @@ msgstr ""
 msgid "First page"
 msgstr ""
 
-#: includes/core/class-ffc-security-service.php:103
-msgid "five"
-msgstr ""
-
 #: includes/user-dashboard/class-ffc-capability-catalog.php:182
 msgid "Fix typos on already-issued certificates without holding manage_options."
 msgstr ""
@@ -8925,10 +8901,6 @@ msgstr ""
 
 #: includes/settings/views/ffc-tab-migrations.php:826
 msgid "Forms with access enabled & expired"
-msgstr ""
-
-#: includes/core/class-ffc-security-service.php:102
-msgid "four"
 msgstr ""
 
 #. %s: link to the rate-limit settings tab
@@ -11152,10 +11124,6 @@ msgstr ""
 msgid "Maximum quiz attempts reached for this CPF/RF."
 msgstr ""
 
-#: includes/settings/views/ffc-tab-advanced.php:155
-msgid "Maximum rows allowed for the synchronous (no-JS) public CSV download. Exports above this limit must use the JavaScript batched flow."
-msgstr ""
-
 #: includes/admin/class-ffc-admin-conditional-assets.php:202 includes/self-scheduling/class-ffc-self-scheduling-shortcode.php:179 includes/audience/class-ffc-audience-shortcode.php:809
 msgid "May"
 msgstr ""
@@ -11313,10 +11281,6 @@ msgstr ""
 
 #: includes/self-scheduling/class-ffc-self-scheduling-editor.php:595
 msgid "Minimum time in advance required to book (0 = same day allowed)"
-msgstr ""
-
-#: includes/core/class-ffc-security-service.php:122
-msgid "minus"
 msgstr ""
 
 #: includes/self-scheduling/class-ffc-self-scheduling-editor.php:347 includes/self-scheduling/class-ffc-self-scheduling-editor.php:354
@@ -11664,10 +11628,6 @@ msgstr ""
 
 #: templates/public/recruitment/pagination.php:41
 msgid "Next page"
-msgstr ""
-
-#: includes/core/class-ffc-security-service.php:107
-msgid "nine"
 msgstr ""
 
 #: includes/shortcodes/class-ffc-dashboard-asset-manager.php:209 includes/admin/class-ffc-submissions-export-source.php:423 includes/privacy/class-ffc-privacy-exporters.php:205 includes/self-scheduling/class-ffc-appointment-export-source.php:419 includes/reregistration/class-ffc-reregistration-export-source.php:394 includes/reregistration/class-ffc-record-generator.php:434 includes/recruitment/class-ffc-recruitment-email-dispatcher.php:242 includes/audience/class-ffc-audience-booking-export-source.php:283 includes/settings/views/documentation/feature-recruitment.php:51
@@ -12250,10 +12210,6 @@ msgstr ""
 
 #: includes/settings/tabs/class-ffc-tab-email-texts.php:523
 msgid "On/off only"
-msgstr ""
-
-#: includes/core/class-ffc-security-service.php:99
-msgid "one"
 msgstr ""
 
 #: includes/settings/views/documentation/overview.php:51
@@ -13098,10 +13054,6 @@ msgstr ""
 msgid "Please wait, this may take a few seconds..."
 msgstr ""
 
-#: includes/core/class-ffc-security-service.php:121
-msgid "plus"
-msgstr ""
-
 #: includes/settings/views/documentation/forms-email.php:33
 msgid "plus the validation-URL link DSL — e.g."
 msgstr ""
@@ -13496,10 +13448,6 @@ msgstr ""
 
 #: templates/admin/recruitment/notice-edit/general-section.php:47
 msgid "Public columns"
-msgstr ""
-
-#: includes/settings/views/ffc-tab-advanced.php:150
-msgid "Public CSV Sync Export Limit"
 msgstr ""
 
 #: includes/admin/class-ffc-form-editor-metabox-renderer.php:334 includes/settings/views/ffc-tab-advanced.php:119 includes/settings/views/ffc-tab-advanced.php:562 includes/settings/views/ffc-tab-documentation.php:126 includes/settings/views/documentation/forms-public-operator-access.php:19 includes/settings/views/documentation/forms-schedule.php:54
@@ -14327,10 +14275,6 @@ msgstr ""
 msgid "Required?"
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:28
-msgid "Requires"
-msgstr ""
-
 #: includes/settings/views/documentation/feature-self-scheduling.php:46
 msgid "Requires approval"
 msgstr ""
@@ -14731,18 +14675,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/developer-hooks-api.php:73
 msgid "Rows are fetched by keyset (id-descending), so a long export is stable across concurrent inserts — the order is by id, not the on-screen sort."
-msgstr ""
-
-#: includes/settings/views/ffc-tab-advanced.php:159
-msgid "rows ≈ 20–50s — risky on slow hosts"
-msgstr ""
-
-#: includes/settings/views/ffc-tab-advanced.php:157
-msgid "rows ≈ 2–5s — very safe, blocks some legitimate cases"
-msgstr ""
-
-#: includes/settings/views/ffc-tab-advanced.php:158
-msgid "rows ≈ 8–15s — recommended default"
 msgstr ""
 
 #. %s: migration name
@@ -15163,12 +15095,6 @@ msgstr ""
 
 #: includes/core/class-ffc-ajax-trait.php:46 includes/core/class-ffc-ajax-trait.php:52
 msgid "Security check failed. Please reload the page."
-msgstr ""
-
-#. 1: first operand (digit or word), 2: operator (symbol or word), 3: second operand (digit or word)
-#: includes/core/class-ffc-security-service.php:56
-#, php-format
-msgid "Security: How much is %1$s %2$s %3$s?"
 msgstr ""
 
 #: includes/settings/views/documentation/config-activity-log.php:21
@@ -15612,10 +15538,6 @@ msgstr ""
 msgid "Settings → Advanced → Encryption Key Health"
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:20
-msgid "Settings → Captcha chooses the challenge that guards every public form at once: certificate submissions, certificate verification, appointment booking and the public CSV download. The invisible honeypot field is always on and is not part of this choice."
-msgstr ""
-
 #: includes/settings/views/documentation/document-templates-hub.php:21
 msgid "Settings → Document Templates is the single library of PDF layouts. Every document the plugin renders — a certificate, a reregistration record, an appointment receipt — draws from this shared pool instead of a hardcoded or bundled file, so a layout is built or duplicated once and reused wherever it fits."
 msgstr ""
@@ -15646,10 +15568,6 @@ msgstr ""
 
 #: includes/core/class-ffc-email-disabled-notice.php:52
 msgid "Settings → SMTP"
-msgstr ""
-
-#: includes/core/class-ffc-security-service.php:105
-msgid "seven"
 msgstr ""
 
 #: includes/reregistration/class-ffc-reregistration-standard-fields-seeder.php:126
@@ -15942,10 +15860,6 @@ msgstr ""
 msgid "Situation"
 msgstr ""
 
-#: includes/core/class-ffc-security-service.php:104
-msgid "six"
-msgstr ""
-
 #: includes/settings/views/ffc-tab-rate-limit.php:413
 msgid "Skip device limit when the submitter is logged in as administrator or has the ffc_manage_settings capability"
 msgstr ""
@@ -15992,10 +15906,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/operations-troubleshooting.php:23
 msgid "Solution"
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:47
-msgid "Solves a proof of work in the browser."
 msgstr ""
 
 #. 1: opening <code> tag, 2: closing </code> tag, 3: link to the Migrations settings tab.
@@ -17474,12 +17384,6 @@ msgstr ""
 msgid "This form does not have a scheduled window."
 msgstr ""
 
-#. 1: actual row count, 2: configured max rows
-#: includes/frontend/class-ffc-public-csv-exporter.php:294
-#, php-format
-msgid "This form has %1$d submissions, which exceeds the synchronous download limit of %2$d rows. Please enable JavaScript in your browser so the export can run as a batched download, or ask an administrator to raise the limit."
-msgstr ""
-
 #: includes/admin/class-ffc-form-editor-public-csv-download-metabox.php:500
 msgid "This form has already ended — early-start no longer applies."
 msgstr ""
@@ -17714,10 +17618,6 @@ msgstr ""
 msgid "Those defend the anonymous public form. The operator endpoint is authenticated and capability-gated, so the gate itself is the control; a generous per-operator rate-limit (300/hour, 2000/day) stays on only as a runaway guard. Per-IP limits are deliberately omitted because many field operators legitimately share one office IP."
 msgstr ""
 
-#: includes/core/class-ffc-security-service.php:101
-msgid "three"
-msgstr ""
-
 #: includes/settings/views/documentation/reference-emails.php:31
 msgid "Three email tabs."
 msgstr ""
@@ -17834,10 +17734,6 @@ msgstr ""
 #: includes/settings/views/ffc-tab-general.php:159
 #, php-format
 msgid "Time: plugin uses %1$s, WordPress uses %2$s."
-msgstr ""
-
-#: includes/core/class-ffc-security-service.php:123
-msgid "times"
 msgstr ""
 
 #: includes/settings/views/ffc-tab-rate-limit.php:317
@@ -18085,10 +17981,6 @@ msgstr ""
 msgid "Turning emails off"
 msgstr ""
 
-#: includes/core/class-ffc-security-service.php:100
-msgid "two"
-msgstr ""
-
 #: includes/settings/views/documentation/feature-audiences.php:41
 msgid "Two linked dropdowns (e.g. Division → Sector); the second list depends on the first choice."
 msgstr ""
@@ -18116,10 +18008,6 @@ msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-audience-renderer.php:696
 msgid "Type to search..."
-msgstr ""
-
-#: includes/settings/views/ffc-tab-advanced.php:156
-msgid "Typical shared hosting has a 30–60s execution timeout. Estimates:"
 msgstr ""
 
 #: includes/security/class-ffc-geofence.php:382 includes/frontend/class-ffc-frontend.php:666
@@ -19082,10 +18970,6 @@ msgstr ""
 
 #: includes/settings/views/documentation/config-activity-log.php:24
 msgid "What the viewer offers"
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:27
-msgid "What the visitor does"
 msgstr ""
 
 #: includes/settings/views/ffc-tab-geolocation.php:487
@@ -22315,9 +22199,6 @@ msgstr ""
 msgid "an activity summary for the last 30 days: the total, the counts by level and the most frequent actions."
 msgstr ""
 
-msgid "The most rows the synchronous (no-JavaScript) public CSV download may return (default 2000). Larger exports must use the JavaScript batched flow, which runs in steps and survives shared-hosting timeouts."
-msgstr ""
-
 msgid "Certificate editor"
 msgstr ""
 
@@ -25486,10 +25367,6 @@ msgstr ""
 msgid "Hybrid"
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:46 includes/settings/views/ffc-tab-captcha.php:46
-msgid "Math"
-msgstr ""
-
 #: includes/settings/tabs/class-ffc-tab-ip-diagnostics.php:616
 msgid "On: the real client behind Cloudflare or a configured proxy, which cannot be spoofed (recommended). Off: Legacy, the current behaviour, which trusts forwarded headers and can be spoofed; it stays the default until you switch."
 msgstr ""
@@ -28564,9 +28441,6 @@ msgid "Plugin version: %s"
 msgstr ""
 
 msgid "Captcha mode: %s"
-msgstr ""
-
-msgid "math question"
 msgstr ""
 
 msgid "ALTCHA"
@@ -31806,10 +31680,6 @@ msgstr ""
 
 #: includes/settings/views/ffc-tab-rate-limit.php:237
 msgid "The least time between two submissions with the same e-mail. 0 turns it off."
-msgstr ""
-
-#: includes/core/captcha/class-ffc-math-captcha.php:139
-msgid "The security question expired. Please answer the new one."
 msgstr ""
 
 #: includes/security/class-ffc-rate-limit-checker.php:493
@@ -39446,24 +39316,8 @@ msgstr ""
 msgid "Return value"
 msgstr ""
 
-#: includes/settings/views/ffc-tab-captcha.php:62
-msgid "An arithmetic question the visitor answers. A script that solves arithmetic gets through."
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:27
-msgid "Challenge"
-msgstr ""
-
 #: includes/settings/views/ffc-tab-captcha.php:53
 msgid "Chosen by the site: it is served over HTTPS. A visitor needs JavaScript and a browser from 2022 or later; anyone else is told so on the form."
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:36
-msgid "HTTPS, JavaScript and a browser from 2022 or later. A visitor without them is told so on the form and asked to update the browser or use another device."
-msgstr ""
-
-#: includes/settings/views/ffc-tab-rate-limit.php:84
-msgid "How many ALTCHA challenges one address may request, and over how long. Only applies on a site served over HTTPS, where the widget is in use; the math question never asks the server for one. Past the cap the widget cannot load a challenge and the form is unusable for everyone on that address — which behind institutional NAT is everyone in the building."
 msgstr ""
 
 #: includes/settings/views/ffc-tab-captcha.php:80
@@ -39475,16 +39329,8 @@ msgstr ""
 msgid "Not supported: missing %s. A form whose captcha is ALTCHA cannot be sent."
 msgstr ""
 
-#: includes/settings/views/documentation/config-captcha.php:41
-msgid "Nothing. It is deprecated: a script that does arithmetic gets through, and it is removed in a coming release. A site without HTTPS shows a warning on the plugin's screens until it is served over HTTPS."
-msgstr ""
-
 #: includes/settings/views/documentation/feature-certificates.php:61
 msgid "Secure connection: a form that asks for the location, or any form while the captcha is ALTCHA, needs a page the browser treats as secure (HTTPS, or localhost); on any other page the visitor is asked to contact the site administrator. The browser decides, so a development host such as a .local name or a LAN address over plain HTTP is stopped too."
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:23
-msgid "The challenge is not a choice: the site uses ALTCHA when it is served over HTTPS and the math question when it is not. The tab shows which one is in force."
 msgstr ""
 
 #: includes/settings/views/documentation/feature-certificates.php:68
@@ -39495,24 +39341,46 @@ msgstr ""
 msgid "These options only appear on a site served over HTTPS, where the widget is in use. It follows the site's colours and its light/dark mode on its own."
 msgstr ""
 
-#. translators: %s: the release that removes the math question.
-#: includes/core/captcha/class-ffc-math-captcha.php:60
-#, php-format
-msgid "This site is not served over HTTPS, so its public forms are guarded by the math question, which a script that does arithmetic gets through. The math question is removed in version %s; from then on the public forms need HTTPS and refuse every submission without it. Serve the site over HTTPS to switch to ALTCHA now."
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:22
-msgid "Which challenge the site uses"
-msgstr ""
-
-#: includes/settings/views/documentation/config-captcha.php:45
-msgid "Whichever challenge is in force, the token is signed with a key derived from this site, expires, and is accepted once and only where it was issued: a challenge solved on one form is refused on another, so a captured answer cannot be replayed. A wrong answer to the arithmetic question spends its token, so one question cannot be tried against every answer, and, while the IP limit of the Rate Limit tab is on, each failed attempt counts against the visitor's address there."
-msgstr ""
-
 #: templates/captcha/altcha-fields.php:56
 msgid "Your browser does not support the security check. Update it or use another device."
 msgstr ""
 
 #: includes/settings/views/documentation/config-cache.php:23
 msgid "the captcha/nonce are refreshed by AJAX so a cached page stays valid. The ALTCHA widget fetches its own challenge, so with it there is nothing to refresh."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php
+msgid "Settings → Captcha sets up the challenge that guards every public form at once: certificate submissions, certificate verification, appointment booking and the public CSV download. The invisible honeypot field is always on as well."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php
+msgid "The challenge"
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php
+msgid "Every visitor solves an ALTCHA proof of work in the browser. It needs HTTPS, JavaScript and a browser from 2022 or later; a visitor without JavaScript or with an older browser is told so on the form and asked to update the browser or use another device."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php
+msgid "A site that is not served over HTTPS cannot run the challenge, so its public forms refuse every submission and say so, and the plugin's screens show an error until the site is on HTTPS. A site opened at localhost or 127.0.0.1 counts as secure, as browsers treat it, so a development copy keeps working forms."
+msgstr ""
+
+#: includes/settings/views/documentation/config-captcha.php
+msgid "The challenge is signed with a key derived from this site, expires, and is accepted once and only where it was issued: a challenge solved on one form is refused on another, so a captured solution cannot be replayed. While the IP limit of the Rate Limit tab is on, each failed attempt counts against the visitor's address there."
+msgstr ""
+
+#: includes/settings/views/ffc-tab-rate-limit.php
+msgid "How many ALTCHA challenges one address may request, and over how long. Past the cap the widget cannot load a challenge and the form is unusable for everyone on that address — which behind institutional NAT is everyone in the building."
+msgstr ""
+
+#: includes/core/captcha/class-ffc-captcha-provider.php
+msgid "This form is unavailable because the site is not served over HTTPS. Please contact the site administrator."
+msgstr ""
+
+#: includes/admin/class-ffc-captcha-mode-notice.php
+msgid "This site is not served over HTTPS, so the security check of its public forms cannot run, and every form refuses submissions. Serve the site over HTTPS to open them again."
+msgstr ""
+
+#: includes/settings/views/ffc-tab-captcha.php
+msgid "Unavailable"
 msgstr ""

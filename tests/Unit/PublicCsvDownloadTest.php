@@ -11,6 +11,7 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Frontend\CsvDownloadFormInfoBuilder;
+use FreeFormCertificate\Frontend\CsvDownloadValidator;
 use FreeFormCertificate\Frontend\PublicCsvDownload;
 use FreeFormCertificate\Security\RateLimiter;
 use FreeFormCertificate\Security\RateLimitChecker;
@@ -18,22 +19,15 @@ use FreeFormCertificate\Tests\Support\ButtonMarkup;
 use FreeFormCertificate\Tests\Support\Identifiers;
 
 /**
- * Tests for PublicCsvDownload: shortcode + admin-post handler.
+ * Tests for PublicCsvDownload: the shortcode, its AJAX handlers and the
+ * validation forwarders.
  *
- * Strategy:
- *  - handle_request() ends every failure branch with wp_safe_redirect + exit;
- *    we mock wp_safe_redirect to throw a RuntimeException so the test can
- *    verify which branch was hit without actually terminating the process.
- *  - RateLimiter is a static dependency. Its internal $wpdb / wp_cache_* calls
- *    are stubbed so it returns allowed=true by default (see setUp()).
- *  - The happy-path test stops one step before the CSV stream by throwing in
- *    wp_raise_memory_limit — that runs at the top of PublicCsvExporter::stream_form_csv
- *    AFTER the counter has been incremented, which is the observable behavior
- *    we care about here.
+ * RateLimiter is a static dependency. Its internal $wpdb / wp_cache_* calls
+ * are stubbed so it returns allowed=true by default (see setUp()).
  *
  * @covers \FreeFormCertificate\Frontend\PublicCsvDownload
  * @covers \FreeFormCertificate\Frontend\Csv\CsvDownloadAuditLog
- * @covers \FreeFormCertificate\Frontend\Csv\CsvDownloadFlash
+ * @covers \FreeFormCertificate\Frontend\CsvDownloadValidator
  */
 class PublicCsvDownloadTest extends TestCase {
 
@@ -70,7 +64,8 @@ class PublicCsvDownloadTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::widget();
 		$this->superglobals = array(
 			'post'   => $_POST,
 			'get'    => $_GET,
@@ -83,7 +78,13 @@ class PublicCsvDownloadTest extends TestCase {
 		} );
 		Functions\when( 'get_transient' )->justReturn( false );
 		Functions\when( 'set_transient' )->justReturn( true );
-		Functions\when( 'add_query_arg' )->alias( fn( $key, $value, $url ) => $url . '?' . $key . '=' . $value );
+		// Both shapes: a key and a value, or an array of them (the widget's
+		// challenge URL, #3304).
+		Functions\when( 'add_query_arg' )->alias(
+			static fn( $key, $value = null, $url = null ) => is_array( $key )
+				? $value . '?' . http_build_query( $key )
+				: $url . '?' . $key . '=' . $value
+		);
 
 		$this->meta_store   = array();
 		$this->meta_updates = array();
@@ -114,7 +115,7 @@ class PublicCsvDownloadTest extends TestCase {
 			return array_merge( $defaults, is_array( $atts ) ? $atts : array() );
 		} );
 		Functions\when( 'admin_url' )->alias( function ( $path ) { return 'https://example.com/wp-admin/' . ltrim( (string) $path, '/' ); } );
-		Functions\when( 'home_url' )->alias( function ( $path = '/' ) { return 'http://example.com' . $path; } );  // The math challenge runs only without HTTPS (#3300).
+		Functions\when( 'home_url' )->alias( function ( $path = '/' ) { return 'https://example.com' . $path; } );  // The challenge runs only over HTTPS (#3300).
 		Functions\when( 'wp_nonce_field' )->alias( function () { echo '<input type="hidden" name="_ffc_pcd_nonce" value="nonce">'; } );
 		Functions\when( 'wp_verify_nonce' )->justReturn( true );
 		Functions\when( 'wp_rand' )->justReturn( 3 );
@@ -240,15 +241,12 @@ class PublicCsvDownloadTest extends TestCase {
 		Functions\when( 'get_post_type' )->justReturn( $cfg['post_type'] );
 		Functions\when( 'wp_timezone' )->alias( function () { return new \DateTimeZone( 'UTC' ); } );
 
-		// Honeypot must be empty and captcha must match wp_hash() stub
-		// (returning 'captcha_hash' from setUp's Functions\when).
-		$_POST = array(
+		// Honeypot empty, the stamp old enough, and a solved challenge.
+		$_POST = \FreeFormCertificate\Tests\Support\CaptchaProof::solved( 'public_csv' ) + array(
 			'_ffc_pcd_nonce'    => 'nonce-value',
 			'form_id'           => (string) $form_id,
 			'hash'              => $cfg['posted_hash'],
 			'ffc_honeypot_trap' => '',
-			'ffc_captcha_ans'   => '6',
-			'ffc_captcha_hash'  => self::issueCaptchaToken( '6' ),
 			'ffc_hp_ts' => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
 		);
 	}
@@ -259,7 +257,6 @@ class PublicCsvDownloadTest extends TestCase {
 
 	public function test_constants_have_expected_values(): void {
 		$this->assertSame( 'ffc_csv_download', PublicCsvDownload::SHORTCODE );
-		$this->assertSame( 'ffc_public_csv_download', PublicCsvDownload::ACTION );
 		$this->assertSame( 'ffc_public_csv_download', PublicCsvDownload::NONCE_ACTION );
 		$this->assertSame( '_ffc_csv_public_enabled', PublicCsvDownload::META_ENABLED );
 		$this->assertSame( '_ffc_csv_public_hash', PublicCsvDownload::META_HASH );
@@ -529,8 +526,6 @@ class PublicCsvDownloadTest extends TestCase {
 			$captured[] = array( 'tag' => $tag, 'cb' => $cb );
 			return true;
 		} );
-		Actions\expectAdded( 'admin_post_ffc_public_csv_download' )->once();
-		Actions\expectAdded( 'admin_post_nopriv_ffc_public_csv_download' )->once();
 
 		/*
 		 * The audit-log export asserts its ARITY, not just that it was hooked.
@@ -540,9 +535,8 @@ class PublicCsvDownloadTest extends TestCase {
 		 * `accepted_args` of 1. This handler's parameter is a typed injection
 		 * seam, so that `''` was a TypeError under `strict_types` and the export
 		 * did nothing at all -- the same defect as the recruitment example CSV
-		 * (#1521). The `0` is the fix; the two assertions above are the weaker
-		 * shape that let it live, and they are honest there because neither of
-		 * those handlers takes a parameter.
+		 * (#1521). The `0` is the fix; asserting only that it was hooked is the
+		 * weaker shape that let it live.
 		 */
 		Actions\expectAdded( 'admin_post_' . PublicCsvDownload::EXPORT_LOG_ACTION )
 			->once()
@@ -552,6 +546,9 @@ class PublicCsvDownloadTest extends TestCase {
 
 		$this->assertCount( 1, $captured );
 		$this->assertSame( 'ffc_csv_download', $captured[0]['tag'] );
+		// The synchronous no-JavaScript download was retired (#3335).
+		$this->assertFalse( has_action( 'admin_post_ffc_public_csv_download' ) );
+		$this->assertFalse( has_action( 'admin_post_nopriv_ffc_public_csv_download' ) );
 	}
 
 	// ==================================================================
@@ -564,7 +561,6 @@ class PublicCsvDownloadTest extends TestCase {
 		$html = $this->handler->render_shortcode( array() );
 
 		$this->assertStringContainsString( 'ffc-public-csv-download', $html );
-		$this->assertStringContainsString( 'name="action" value="ffc_public_csv_download"', $html );
 		$this->assertStringContainsString( 'name="form_id"', $html );
 		$this->assertStringContainsString( 'name="hash"', $html );
 		$this->assertStringContainsString( '_ffc_pcd_nonce', $html );
@@ -573,7 +569,7 @@ class PublicCsvDownloadTest extends TestCase {
 		$this->assertStringContainsString( 'create a schedule exception or download its submissions (CSV)', $html );
 		// Honeypot rendered by SecurityService::render_security_fields()
 		$this->assertStringContainsString( 'ffc_hp_x7', $html );
-		$this->assertStringContainsString( 'ffc_captcha_ans', $html );
+		$this->assertStringContainsString( '<altcha-widget', $html );
 
 		// The submit is a family button (#1880): primary with the check icon,
 		// full width, `ffc-submit-btn` kept as the hook `ffc-csv-download.js` reads.
@@ -610,6 +606,21 @@ class PublicCsvDownloadTest extends TestCase {
 		$this->assertStringContainsString( 'postedhash', $html );
 	}
 
+	/**
+	 * #3335 — no request reaches the server without JavaScript: the form
+	 * posts nowhere of its own, and the challenge tells a visitor without
+	 * JavaScript why.
+	 */
+	public function test_render_shortcode_has_no_no_javascript_download(): void {
+		unset( $_GET['form_id'], $_GET['hash'] );
+
+		$html = $this->handler->render_shortcode( array() );
+
+		$this->assertStringNotContainsString( 'admin-post.php', $html );
+		$this->assertStringNotContainsString( 'name="action"', $html );
+		$this->assertMatchesRegularExpression( '/<noscript>.*requires JavaScript.*<\/noscript>/s', $html );
+	}
+
 	public function test_render_shortcode_uses_custom_title(): void {
 		unset( $_GET['form_id'], $_GET['hash'] );
 
@@ -618,238 +629,11 @@ class PublicCsvDownloadTest extends TestCase {
 		$this->assertStringContainsString( 'Get participants list', $html );
 	}
 
-	public function test_render_shortcode_shows_flash_message_when_set(): void {
-		unset( $_GET['form_id'], $_GET['hash'] );
-		$_GET['ffc_pcd_flash'] = str_repeat( 'ab', 16 );
-		Functions\when( 'get_transient' )->justReturn( array(
-			'type'    => 'error',
-			'message' => 'Invalid access hash.',
-		) );
 
-		$html = $this->handler->render_shortcode( array() );
 
-		$this->assertStringContainsString( 'ffc-pcd-message', $html );
-		$this->assertStringContainsString( 'Invalid access hash.', $html );
-		$this->assertStringContainsString( '<div class="ffc-notice ffc-notice-danger" role="alert">', $html, 'An error flash is a danger notice (#1842).' );
-		$this->assertStringContainsString( 'ffc-icon-error', $html );
-	}
-
-	public function test_render_shortcode_shows_a_success_flash_as_a_success_notice(): void {
-		unset( $_GET['form_id'], $_GET['hash'] );
-		$_GET['ffc_pcd_flash'] = str_repeat( 'ab', 16 );
-		Functions\when( 'get_transient' )->justReturn( array(
-			'type'    => 'success',
-			'message' => 'Download ready.',
-		) );
-
-		$html = $this->handler->render_shortcode( array() );
-
-		$this->assertStringContainsString( '<div class="ffc-notice ffc-notice-success" role="status">', $html );
-		$this->assertStringContainsString( 'ffc-icon-success', $html );
-		$this->assertStringContainsString( 'Download ready.', $html );
-	}
-
-	/**
-	 * #2341 — a flash is keyed by the token its redirect carries, never by
-	 * the address: two visitors behind one NAT do not see each other's
-	 * refusals, and a page without the token shows none.
-	 */
-	public function test_flash_reaches_only_the_browser_its_redirect_names(): void {
-		unset( $_GET['form_id'], $_GET['hash'], $_GET['ffc_pcd_flash'] );
-		$store = array();
-		Functions\when( 'set_transient' )->alias( function ( $key, $value ) use ( &$store ) {
-			$store[ $key ] = $value;
-			return true;
-		} );
-		Functions\when( 'get_transient' )->alias( function ( $key ) use ( &$store ) {
-			return $store[ $key ] ?? false;
-		} );
-		Functions\when( 'delete_transient' )->alias( function ( $key ) use ( &$store ) {
-			unset( $store[ $key ] );
-			return true;
-		} );
-		$location = '';
-		Functions\when( 'wp_safe_redirect' )->alias( function ( $url ) use ( &$location ) {
-			$location = $url;
-			throw new \RuntimeException( 'redirected' );
-		} );
-
-		$flash = new \FreeFormCertificate\Frontend\Csv\CsvDownloadFlash();
-		try {
-			$flash->fail_redirect( 'Invalid access hash.' );
-		} catch ( \RuntimeException $e ) {
-			$this->assertSame( 'redirected', $e->getMessage() );
-		}
-		$this->assertMatchesRegularExpression( '/[?&]ffc_pcd_flash=([a-f0-9]{32})$/', $location );
-		preg_match( '/ffc_pcd_flash=([a-f0-9]{32})$/', $location, $m );
-
-		// Another visitor from the same address, without the token: nothing.
-		$html = $this->handler->render_shortcode( array() );
-		$this->assertStringNotContainsString( 'Invalid access hash.', $html );
-		$this->assertCount( 1, $store, 'The other visitor did not spend the message.' );
-
-		// The browser that was redirected sees it once.
-		$_GET['ffc_pcd_flash'] = $m[1];
-		$this->assertStringContainsString( 'Invalid access hash.', $this->handler->render_shortcode( array() ) );
-		$this->assertStringNotContainsString( 'Invalid access hash.', $this->handler->render_shortcode( array() ) );
-		unset( $_GET['ffc_pcd_flash'] );
-	}
 
 	// ==================================================================
-	//  handle_request() — failure branches
-	// ==================================================================
-
-	public function test_handle_request_rejects_invalid_nonce(): void {
-		$this->seed_valid_request();
-		Functions\when( 'wp_verify_nonce' )->justReturn( false );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_missing_form_id(): void {
-		$this->seed_valid_request();
-		unset( $_POST['form_id'] );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_missing_hash_input(): void {
-		$this->seed_valid_request();
-		$_POST['hash'] = '';
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_non_ffc_form_post_type(): void {
-		$this->seed_valid_request();
-		Functions\when( 'get_post_type' )->justReturn( 'post' );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_when_feature_disabled(): void {
-		$this->seed_valid_request( 42, array( 'enabled' => '0' ) );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_wrong_hash(): void {
-		$this->seed_valid_request( 42, array( 'stored_hash' => 'correct', 'posted_hash' => 'incorrect' ) );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_when_hash_never_generated(): void {
-		$this->seed_valid_request( 42, array( 'stored_hash' => '', 'posted_hash' => 'anything' ) );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_when_geofence_has_no_end_date(): void {
-		$this->seed_valid_request( 42, array( 'date_end' => '' ) );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_when_form_still_active(): void {
-		$future = gmdate( 'Y-m-d', time() + 86400 * 7 );
-		$this->seed_valid_request( 42, array( 'date_end' => $future, 'time_end' => '23:59:59' ) );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_when_quota_reached(): void {
-		$this->seed_valid_request( 42, array( 'limit' => 3, 'count' => 3 ) );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_rejects_when_count_exceeds_limit(): void {
-		$this->seed_valid_request( 42, array( 'limit' => 2, 'count' => 5 ) );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	public function test_handle_request_falls_back_to_settings_default_limit_when_form_limit_zero(): void {
-		// Form limit = 0 → fall back to ffc_settings['public_csv_default_limit'] = 2,
-		// count = 2 → blocked.
-		$this->seed_valid_request( 42, array( 'limit' => 0, 'count' => 2 ) );
-		Functions\when( 'get_option' )->alias( function ( $key, $default = array() ) {
-			if ( $key === 'ffc_settings' ) {
-				return array( 'public_csv_default_limit' => 2 );
-			}
-			return $default;
-		} );
-
-		$this->captureRedirect( function () {
-			$this->handler->handle_request();
-		} );
-
-		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates );
-	}
-
-	/**
-	 * Mint a real challenge token.
-	 *
-	 * Since 6.23.0 the token is signed and expiring, so a test cannot spell
-	 * one out; it is minted through the service instead.
-	 *
-	 * @param string $answer Answer the request will post.
-	 * @return string Token for the `ffc_captcha_hash` field.
-	 */
-	private static function issueCaptchaToken( string $answer ): string {
-		$method = new \ReflectionMethod( \FreeFormCertificate\Core\SecurityService::class, 'issue_token' );
-		$method->setAccessible( true );
-
-		return (string) $method->invoke( null, $answer, time() + 600, 'public_csv' );
-	}
-
-	// ==================================================================
-	//  handle_request() — happy path observable effects
+	//  CsvDownloadValidator::claim_download() — the quota
 	// ==================================================================
 
 	/**
@@ -896,83 +680,27 @@ class PublicCsvDownloadTest extends TestCase {
 		\FreeFormCertificate\Tests\Support\ActivityLogBuffer::stub_functions();
 	}
 
-	public function test_handle_request_increments_counter_before_streaming(): void {
+	public function test_claim_download_spends_one_download_in_one_statement(): void {
 		$this->seed_valid_request( 42, array( 'limit' => 5, 'count' => 2 ) );
 		$this->emulate_quota_claim();
 
-		// wp_raise_memory_limit is the first call inside PublicCsvExporter::stream_form_csv().
-		// Throwing here stops execution *after* update_post_meta was called, letting
-		// us verify the counter was incremented before the stream started.
-		Functions\when( 'wp_raise_memory_limit' )->alias( function () {
-			throw new \RuntimeException( 'stream_started' );
-		} );
-
-		try {
-			$this->handler->handle_request();
-			$this->fail( 'Expected handle_request to reach stream_form_csv' );
-		} catch ( \RuntimeException $e ) {
-			$this->assertSame( 'stream_started', $e->getMessage() );
-		}
+		$this->assertTrue( ( new CsvDownloadValidator() )->claim_download( 42 ) );
 
 		$this->assertSame( 3, $this->meta_store['42:_ffc_csv_public_count'] );
 		$this->assertArrayNotHasKey( '42:_ffc_csv_public_count', $this->meta_updates, 'The count moves in one statement, never by read-then-write.' );
-
-		// The delivery carries personal data in clear: a PII-access entry
-		// naming the form (#2341), when the log is on.
-		$actions = array_column( \FreeFormCertificate\Tests\Support\ActivityLogBuffer::entries(), 'action' );
-		\FreeFormCertificate\Tests\Support\ActivityLogBuffer::reset();
-		if ( array() !== $actions ) {
-			$this->assertContains( 'pii_exported', $actions );
-		}
 	}
 
 	/**
 	 * #2341 — two requests racing for the last download: the one whose
-	 * claim matches no row is refused, and nothing is streamed.
+	 * claim matches no row is refused, and the count stays where it was.
 	 */
-	public function test_handle_request_refuses_when_the_last_download_was_taken_concurrently(): void {
+	public function test_claim_download_refuses_when_the_last_download_was_taken_concurrently(): void {
 		$this->seed_valid_request( 42, array( 'limit' => 5, 'count' => 4 ) );
 		$this->emulate_quota_claim( true );
-		Functions\when( 'wp_raise_memory_limit' )->alias(
-			function () {
-				throw new \RuntimeException( 'stream_started' );
-			}
-		);
 
-		$this->captureRedirect(
-			function () {
-				$this->handler->handle_request();
-			}
-		);
+		$this->assertFalse( ( new CsvDownloadValidator() )->claim_download( 42 ) );
 
 		$this->assertSame( 4, $this->meta_store['42:_ffc_csv_public_count'] );
-	}
-
-	/**
-	 * #2341 — a CSV refused for its size spends no download: the row cap is
-	 * checked before the quota.
-	 */
-	public function test_handle_request_over_the_row_cap_spends_nothing(): void {
-		$this->seed_valid_request( 42, array( 'limit' => 5, 'count' => 2 ) );
-		$this->emulate_quota_claim();
-		global $wpdb;
-		$wpdb->shouldReceive( 'get_var' )->andReturnUsing( static fn( $q ) => 'EXPORT_COUNT' === $q ? '999999' : '0' );
-		// The 413 page starts with its status; stopping there keeps the test
-		// clear of header(), which a test process cannot send.
-		Functions\when( 'status_header' )->alias(
-			static function ( $code ) {
-				throw new \RuntimeException( 'status_' . $code );
-			}
-		);
-
-		try {
-			$this->handler->handle_request();
-			$this->fail( 'Expected the 413 page' );
-		} catch ( \RuntimeException $e ) {
-			$this->assertSame( 'status_413', $e->getMessage() );
-		}
-
-		$this->assertSame( 2, $this->meta_store['42:_ffc_csv_public_count'] );
 	}
 
 	// ==================================================================

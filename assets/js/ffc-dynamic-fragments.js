@@ -35,14 +35,11 @@
 	function refreshFragments() {
 		// Only run if the page contains FFC elements that need refreshing.
 		// `.ffc-security-container` is the provider-independent wrapper: it
-		// carries the honeypot, which every provider renders. `.ffc-captcha-row`
-		// is math-specific and disappears under a provider that renders no
-		// arithmetic row — on a page whose only FFC marker was that row (the
-		// [ffc_csv_download] shortcode), nonce refresh would silently stop and
-		// surface later as a random "security check failed" on cached pages.
+		// carries the honeypot, which every provider renders, so a page whose
+		// only FFC marker is that block (the [ffc_csv_download] shortcode)
+		// still has its nonces refreshed.
 		var needsRefresh =
 			document.querySelector('.ffc-security-container') ||
-			document.querySelector('.ffc-captcha-row') ||
 			document.querySelector('.ffc-verification-form') ||
 			document.querySelector('.ffc-form-container') ||
 			document.querySelector('.ffc-booking-form');
@@ -155,91 +152,27 @@
 	 * Every security block on the page, in DOM order.
 	 *
 	 * `.ffc-security-container` is the provider-independent wrapper each
-	 * render site emits. A bare `.ffc-captcha-row` outside one is markup from
-	 * before that wrapper existed — and cached HTML is exactly this
-	 * endpoint's audience, so it is collected too rather than skipped.
+	 * render site emits.
 	 *
 	 * @returns {Element[]} Roots to patch, one per rendered challenge.
 	 */
 	function securityBlocks() {
-		var blocks = [];
-		var i;
-
-		var containers = document.querySelectorAll('.ffc-security-container');
-		for (i = 0; i < containers.length; i++) {
-			blocks.push(containers[i]);
-		}
-
-		var rows = document.querySelectorAll('.ffc-captcha-row');
-		for (i = 0; i < rows.length; i++) {
-			if (!rows[i].closest('.ffc-security-container')) {
-				blocks.push(rows[i]);
-			}
-		}
-
-		return blocks;
+		return Array.prototype.slice.call(document.querySelectorAll('.ffc-security-container'));
 	}
 
 	/**
-	 * Apply a challenge payload inside one security block.
-	 *
-	 * The payload is whatever the configured captcha strategy issued, and it
-	 * names itself in `provider`. Dispatching on that — rather than assuming
-	 * the math shape — is what keeps this honest once a strategy with
-	 * different fields exists: an unrecognised provider is left alone instead
-	 * of being half-applied, which would blank a challenge the visitor may
-	 * already have solved.
-	 *
-	 * @param {Element} root    Security block to patch within.
-	 * @param {Object}  payload Challenge payload from the server.
-	 * @returns {void}
-	 */
-	function applyChallenge(root, payload) {
-		if (!payload) {
-			return;
-		}
-
-		// A proof-of-work widget fetches its own challenge from an endpoint
-		// whenever it needs one, which is why that endpoint exists — there is
-		// nothing in the cached HTML to go stale, so nothing here to patch.
-		// Named rather than left to the fallback below, because "no work to
-		// do" and "provider I do not recognise" are different answers.
-		if (payload.provider === 'altcha') {
-			return;
-		}
-
-		if (payload.provider !== 'math') {
-			return;
-		}
-
-		var label = root.querySelector('.ffc-captcha-label-text');
-		var hash  = root.querySelector('input[name="ffc_captcha_hash"]');
-		var ans   = root.querySelector('input[name="ffc_captcha_ans"]');
-
-		if (label) { label.textContent = payload.new_label; }
-		if (hash)  { hash.value = payload.new_hash; }
-		// Clearing the answer matters as much as the token: a stale answer
-		// beside a fresh challenge submits a pair that cannot verify.
-		if (ans)   { ans.value = ''; }
-	}
-
-	/**
-	 * Patch the DOM with fresh captcha, nonce, and user values.
+	 * Patch the DOM with fresh nonce, honeypot and user values.
 	 */
 	function applyFragments(data) {
 		var i;
 
 		// --- Captchas ---
-		// One challenge per security block, taken from the list the server
-		// minted for the count sent above — position i for block i, in the
-		// order `securityBlocks()` returns, each issued for the context its
-		// block named (#2339), so no two blocks read the same entry: since #1054 the
-		// token is single-use, and a shared one means whoever submits first
-		// spends the other's (#1056, #1063).
+		// Nothing to patch: ALTCHA, the only strategy since #3304, fetches
+		// its own challenge from an endpoint whenever it needs one, so the
+		// cached HTML holds none to go stale. The server still answers with
+		// the strategy's payload per block (`data.captchas`), which names its
+		// `provider`; a strategy that needs patching adds its branch here.
 		//
-		// `data.captcha` remains the fallback — for the single-block page,
-		// where the server sends no list, and for any block past the end of
-		// one, which a page that grew a block after the request would hit.
 		// The honeypot's render-time stamp (#2339): every block takes the
 		// fresh one, and a block cached before the stamp existed gets the
 		// field, so its submission is not refused for lacking it.
@@ -254,14 +187,6 @@
 					stampBlocks[i].appendChild(stamp);
 				}
 				stamp.value = data.honeypot;
-			}
-		}
-
-		if (data.captcha || data.captchas) {
-			var blocks = securityBlocks();
-			var minted = Array.isArray(data.captchas) ? data.captchas : null;
-			for (i = 0; i < blocks.length; i++) {
-				applyChallenge(blocks[i], (minted && minted[i]) || data.captcha);
 			}
 		}
 

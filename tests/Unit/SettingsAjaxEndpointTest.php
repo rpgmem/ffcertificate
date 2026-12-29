@@ -628,7 +628,6 @@ class SettingsAjaxEndpointTest extends TestCase {
 		$list = SettingsAjaxEndpoint::allowlist();
 		$expected = array(
 			'activity_log_retention_days' => array( 'int', 'ffc_settings' ),
-			'public_csv_sync_max_rows'    => array( 'int', 'ffc_settings' ),
 			'public_csv_default_limit'    => array( 'int', 'ffc_settings' ),
 			'code_editor_theme'           => array( 'string', 'ffc_settings' ),
 			'dark_mode'                   => array( 'string', 'ffc_settings' ),

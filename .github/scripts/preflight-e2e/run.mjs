@@ -5,9 +5,9 @@
  *   node .github/scripts/preflight-e2e/run.mjs <wp-dir> <manifest.json> [baseline.json]
  *
  * <wp-dir> is a throwaway install seeded by seed.php and served at the URLs
- * the manifest names. The captcha follows the site's scheme (#3300): an
- * install served over HTTP records the math path, one served over HTTPS the
- * ALTCHA path, and submit() answers whichever the form shows. Each scenario drives Chromium the
+ * the manifest names, over HTTPS or at a loopback address: the captcha is
+ * ALTCHA (#3304), which needs a secure context, and submit() solves the
+ * widget. Each scenario drives Chromium the
  * way a visitor would and records what the visitor ends up seeing, so the
  * Vitest baselines (which mock the browser) are checked against the real
  * plugin once. With FFC_UPDATE_PREFLIGHT_BASELINE=1 the result is written to
@@ -35,37 +35,6 @@ const php = ( ...args ) => execFileSync( 'php', args, { encoding: 'utf8' } ).tri
 const setBrowserCheck = ( on ) => php( join( here, 'seed.php' ), wpLoad, `--browser-check=${ on ? 1 : 0 }` );
 const wp = ( ...args ) => execFileSync( 'wp', [ ...args, `--path=${ wpDir }`, '--allow-root' ], { encoding: 'utf8' } ).trim();
 const submissions = () => Number( wp( 'db', 'query', 'SELECT COUNT(*) FROM wp_ffc_submissions', '--skip-column-names' ) );
-
-const WORDS = [ 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
-	'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty' ];
-
-/**
- * Answer the math challenge the way a person reads it.
- *
- * @param {string} label "Security: How much is 9 times two?"
- * @returns {number}
- */
-function solveMath( label ) {
-	const m2 = label.match( /How much is (\S+) (\S+) (\S+?)\?/ );
-	if ( ! m2 ) {
-		throw new Error( `Unreadable challenge: ${ label }` );
-	}
-	const num = ( t ) => ( /^\d+$/.test( t ) ? Number( t ) : WORDS.indexOf( t.toLowerCase() ) );
-	const [ a, op, b ] = [ num( m2[ 1 ] ), m2[ 2 ].toLowerCase(), num( m2[ 3 ] ) ];
-	if ( a < 0 || b < 0 ) {
-		throw new Error( `Unreadable operand: ${ label }` );
-	}
-	if ( [ '+', 'plus' ].includes( op ) ) {
-		return a + b;
-	}
-	if ( [ '-', '−', 'minus' ].includes( op ) ) {
-		return a - b;
-	}
-	if ( [ '×', 'x', '*', 'times' ].includes( op ) ) {
-		return a * b;
-	}
-	throw new Error( `Unknown operator: ${ label }` );
-}
 
 /**
  * What the visitor sees in the plugin's block: which notices, by hook and
@@ -114,17 +83,12 @@ async function submit( page, who ) {
 	if ( await consent.count() ) {
 		await consent.check( { force: true } );
 	}
-	if ( await page.locator( '.ffc-captcha-label-text' ).count() ) {
-		const label = await page.locator( '.ffc-captcha-label-text' ).innerText();
-		await page.fill( 'input[name="ffc_captcha_ans"]', String( solveMath( label ) ) );
-	} else {
-		// The widget turns the tick into its "verifying" state, not "checked".
-		await page.locator( 'altcha-widget input[type="checkbox"]' ).click( { force: true } );
-		await page.waitForFunction( () => {
-			const input = document.querySelector( 'altcha-widget input[name="altcha"], input[name="altcha"]' );
-			return input && input.value;
-		}, null, { timeout: 30000 } );
-	}
+	// The widget turns the tick into its "verifying" state, not "checked".
+	await page.locator( 'altcha-widget input[type="checkbox"]' ).click( { force: true } );
+	await page.waitForFunction( () => {
+		const input = document.querySelector( 'altcha-widget input[name="altcha"], input[name="altcha"]' );
+		return input && input.value;
+	}, null, { timeout: 30000 } );
 	const download = page.waitForEvent( 'download', { timeout: 15000 } ).then( ( d ) => d.suggestedFilename(), () => null );
 	await page.locator( 'form.ffc-submission-form [type="submit"]' ).click();
 	await page.waitForSelector( '.ffc-success-where-is-file, [data-ffc-notice="error"], .ffc-form-error, .ffc-message-error', { timeout: 20000 } )
@@ -180,8 +144,8 @@ async function visit( options = {}, initScript ) {
 	const sameCode = '' !== first.code && first.code === again.code;
 	delete first.code;
 	delete again.code;
-	record( 'plain-math-issue', { ...first, rowsAdded: submissions() - before } );
-	record( 'plain-math-reprint', { ...again, sameCode, rowsAddedTotal: submissions() - before } );
+	record( 'plain-issue', { ...first, rowsAdded: submissions() - before } );
+	record( 'plain-reprint', { ...again, sameCode, rowsAddedTotal: submissions() - before } );
 	await context.close();
 }
 

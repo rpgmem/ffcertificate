@@ -10,7 +10,6 @@ use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use FreeFormCertificate\Core\Captcha\CaptchaProvider;
-use FreeFormCertificate\Core\SecurityService;
 use FreeFormCertificate\Frontend\FormProcessor;
 use FreeFormCertificate\Submissions\SubmissionHandler;
 use FreeFormCertificate\Tests\Support\Identifiers;
@@ -29,8 +28,8 @@ use FreeFormCertificate\Tests\Support\Identifiers;
  *
  * The gates ahead of the presence check run for real — RateLimiter's IP
  * gate over empty transient counters and a `$wpdb` double that fails on any
- * query other than its day counter, and the math captcha, answered with a
- * challenge this test draws from SecurityService.
+ * query other than its day counter, and the ALTCHA captcha, solved for a
+ * challenge issued for the form (`CaptchaProof`).
  */
 class FormProcessorRequiredPresenceOrderTest extends TestCase {
 
@@ -57,7 +56,7 @@ class FormProcessorRequiredPresenceOrderTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
-		\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
 
 		Functions\when( '__' )->returnArg();
 		Functions\when( 'sanitize_text_field' )->returnArg();
@@ -199,20 +198,16 @@ class FormProcessorRequiredPresenceOrderTest extends TestCase {
 
 	/**
 	 * The request fields every test posts: a valid nonce, the form, and a
-	 * correct answer to a freshly drawn math challenge.
+	 * solved ALTCHA challenge for it.
 	 *
 	 * @param array<string, mixed> $fields The form's own fields.
 	 * @return array<string, mixed>
 	 */
 	private function request( array $fields ): array {
-		$challenge = SecurityService::generate_simple_captcha( 'form:1' );
-
-		return array(
+		return \FreeFormCertificate\Tests\Support\CaptchaProof::solved( 'form:1' ) + array(
 			'action'           => 'ffc_submit_form',
 			'nonce'            => 'ok',
 			'form_id'          => 1,
-			'ffc_captcha_ans'  => (string) $challenge['answer'],
-			'ffc_captcha_hash' => $challenge['hash'],
 			'ffc_hp_ts' => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
 		) + $fields;
 	}

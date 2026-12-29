@@ -632,9 +632,8 @@
 
 	/**
 	 * What the ALTCHA captcha needs (#2054): Web Crypto, which only a secure
-	 * page has, and Web Workers. Where the site uses ALTCHA, also whether its
-	 * widget defined itself, which a blocker that stops the bundle prevents
-	 * (#2062).
+	 * page has, and Web Workers; and whether its widget defined itself, which
+	 * a blocker that stops the bundle prevents (#2062).
 	 */
 	function checkCaptcha() {
 		var missing = [];
@@ -648,8 +647,7 @@
 			set('captcha', 'fail', text('captchaNo', 'Not supported: missing %s. A form whose captcha is ALTCHA cannot be sent.').replace('%s', missing.join(', ')), 'helpCaptcha');
 			return;
 		}
-		var altcha = 'altcha' === cfg.captcha;
-		if (altcha && !(window.customElements && window.customElements.get('altcha-widget'))) {
+		if (!(window.customElements && window.customElements.get('altcha-widget'))) {
 			set('captcha', 'fail', text('captchaNotLoaded', 'Did not load: a content or script blocker may be stopping it. The forms cannot be sent.'), 'helpCaptchaBlocked');
 			return;
 		}
@@ -1047,9 +1045,6 @@
 	 * @returns {string}
 	 */
 	function captchaMode(id) {
-		if ('math' === id) {
-			return text('captchaModeMath', 'math question');
-		}
 		return 'altcha' === id ? text('captchaModeAltcha', 'ALTCHA') : '?';
 	}
 

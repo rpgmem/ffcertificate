@@ -21,7 +21,6 @@ return array(
 	'KeyRotationMigrationStrategyTest.php' => 1,
 	'KeyRotationRemainingMigrationStrategyTest.php' => 1,
 	'MailQueueTest.php' => 1,
-	'PublicCsvExporterTest.php' => 2,
 	'RecruitmentPcdHasherTest.php' => 1,
 	'ReprintDetectorTest.php' => 1,
 	'SubmissionPersisterTest.php' => 1,

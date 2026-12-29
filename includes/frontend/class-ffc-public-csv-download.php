@@ -12,17 +12,17 @@
  *     {@see PublicCsvExporter}: start → batch (×N) → download.
  *     A progress bar shows real processed/total feedback.
  *
- * Fallback (without JavaScript):
- *  The form submits normally via admin-post.php to {@see handle_request()},
- *  which streams the CSV synchronously (legacy path).
+ * There is no path without JavaScript: the ALTCHA challenge needs it, so the
+ * synchronous admin-post fallback, which could no longer pass the gate since
+ * #3304, was retired in #3335; the challenge's own notice tells a visitor
+ * without JavaScript why the form does nothing.
  *
  * S5 split (#141): the validation gate moved to {@see CsvDownloadValidator}
  * and the intermediate-screen payload builder moved to
  * {@see CsvDownloadFormInfoBuilder}. This class is now the thin facade that
- * owns hooks, request orchestration, the audit-log export, and the flash
- * message helpers. The validation public methods remain on the facade as
- * forwarders so existing callers (PublicCsvExporter, unit tests) keep
- * working unchanged.
+ * owns hooks, request orchestration and the audit-log export. The validation
+ * public methods remain on the facade as forwarders so existing callers
+ * (PublicFormsExportSource, unit tests) keep working unchanged.
  *
  * @package FreeFormCertificate
  * @since   5.1.0
@@ -38,7 +38,6 @@ use FreeFormCertificate\Core\Capabilities;
 use FreeFormCertificate\Core\RequestInput;
 
 use FreeFormCertificate\Frontend\Csv\CsvDownloadAuditLog;
-use FreeFormCertificate\Frontend\Csv\CsvDownloadFlash;
 
 use FreeFormCertificate\Security\Geofence;
 use FreeFormCertificate\Security\RateLimiter;
@@ -55,18 +54,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class PublicCsvDownload {
 
-	const SHORTCODE           = 'ffc_csv_download';
-	const ACTION              = 'ffc_public_csv_download';
-	const NONCE_ACTION        = 'ffc_public_csv_download';
-	const META_ENABLED        = '_ffc_csv_public_enabled';
-	const META_HASH           = '_ffc_csv_public_hash';
-	const META_LIMIT          = '_ffc_csv_public_limit';
-	const META_COUNT          = '_ffc_csv_public_count';
-	const META_CPF_MODE       = '_ffc_csv_public_cpf_mode';
-	const META_CPF_WHITELIST  = '_ffc_csv_public_cpf_whitelist';
-	const META_DOWNLOAD_LOG   = '_ffc_csv_public_download_log';
-	const DOWNLOAD_LOG_MAX    = 100;
-	const FLASH_TRANSIENT_TTL = 60; // Seconds.
+	const SHORTCODE          = 'ffc_csv_download';
+	const NONCE_ACTION       = 'ffc_public_csv_download';
+	const META_ENABLED       = '_ffc_csv_public_enabled';
+	const META_HASH          = '_ffc_csv_public_hash';
+	const META_LIMIT         = '_ffc_csv_public_limit';
+	const META_COUNT         = '_ffc_csv_public_count';
+	const META_CPF_MODE      = '_ffc_csv_public_cpf_mode';
+	const META_CPF_WHITELIST = '_ffc_csv_public_cpf_whitelist';
+	const META_DOWNLOAD_LOG  = '_ffc_csv_public_download_log';
+	const DOWNLOAD_LOG_MAX   = 100;
 
 	/**
 	 * Read pool of the screen's form details, preview, download and export
@@ -103,30 +100,18 @@ class PublicCsvDownload {
 	private CsvDownloadFormInfoBuilder $form_info_builder;
 
 	/**
-	 * Flash-message helper (transient keyed by visitor IP).
-	 *
-	 * @var CsvDownloadFlash
-	 */
-	private CsvDownloadFlash $flash;
-
-	/**
 	 * Wire up the small collaborators that hold the extracted logic.
 	 */
 	public function __construct() {
 		$this->validator         = new CsvDownloadValidator();
 		$this->form_info_builder = new CsvDownloadFormInfoBuilder();
-		$this->flash             = new CsvDownloadFlash();
 	}
 
 	/**
-	 * Register shortcode + admin-post + AJAX handlers.
+	 * Register shortcode + AJAX handlers.
 	 */
 	public function register_hooks(): void {
 		add_shortcode( self::SHORTCODE, array( $this, 'render_shortcode' ) );
-
-		// Synchronous fallback (no-JS path).
-		add_action( 'admin_post_' . self::ACTION, array( $this, 'handle_request' ) );
-		add_action( 'admin_post_nopriv_' . self::ACTION, array( $this, 'handle_request' ) );
 
 		// AJAX: form info (intermediate screen).
 		add_action( 'wp_ajax_ffc_public_csv_info', array( $this, 'ajax_info' ) );
@@ -203,7 +188,6 @@ class PublicCsvDownload {
 			self::SHORTCODE
 		);
 
-		$flash         = $this->get_flash_message();
 		$security_html = \FreeFormCertificate\Core\SecurityService::render_security_fields( \FreeFormCertificate\Core\Captcha\CaptchaContext::PUBLIC_CSV );
 
 		// The link may carry the form and the hash in the query or, so the
@@ -238,19 +222,8 @@ class PublicCsvDownload {
 				<p><?php esc_html_e( 'Enter the Form ID and the access hash to see the form\'s status and, where the form allows it, start it early, postpone its close, create a schedule exception or download its submissions (CSV).', 'ffcertificate' ); ?></p>
 			</div>
 
-			<?php if ( $flash ) : ?>
-				<div class="ffc-verify-result ffc-pcd-message">
-					<?php
-					$flash_notice = 'error' === $flash['type']
-						? \FreeFormCertificate\Core\Notice::render( 'danger', 'error', (string) $flash['message'], '', array( 'role' => 'alert' ) )
-						: \FreeFormCertificate\Core\Notice::render( 'success', 'success', (string) $flash['message'] );
-					echo $flash_notice; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every value.
-					?>
-				</div>
-			<?php endif; ?>
 
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="ffc-verification-form">
-				<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>">
+			<form method="post" class="ffc-verification-form">
 				<?php wp_nonce_field( self::NONCE_ACTION, '_ffc_pcd_nonce' ); ?>
 
 				<div class="ffc-form-field">
@@ -347,144 +320,6 @@ class PublicCsvDownload {
 	}
 
 	// ──────────────────────────────────────────────────────────────.
-	// Request handling (admin-post.php)
-	// ──────────────────────────────────────────────────────────────.
-
-	/**
-	 * Process a CSV download request (synchronous fallback for no-JS).
-	 *
-	 * Exits on success (streams the CSV) or on error (redirects back
-	 * with a flash message transient).
-	 */
-	public function handle_request(): void {
-		/*
-		 * 1. Rate limit by IP — run BEFORE anything expensive.
-		 *
-		 * Pre-form_id checks (rate-limit, nonce) are NOT logged into
-		 * the per-form audit ring buffer: those rejections happen
-		 * before we know which form the request was aimed at, and
-		 * overwhelmingly come from scanners / stale tabs anyway. The
-		 * audit dashboard cares about CPF / CAPTCHA / hash / quota
-		 * outcomes, which all run after we've parsed form_id below.
-		 */
-		if ( class_exists( RateLimiter::class ) ) {
-			$ip         = \FreeFormCertificate\Core\RequestInput::get_user_ip();
-			$rate_check = RateLimiter::check_ip_limit( $ip );
-			if ( empty( $rate_check['allowed'] ) ) {
-				$this->fail_redirect( $rate_check['message'] );
-			}
-		}
-		$rate_error = ReadRateGuard::check( self::RATE_ENDPOINT );
-		if ( null !== $rate_error ) {
-			$this->fail_redirect( $rate_error->get_error_message() );
-		}
-
-		// 2. Nonce.
-		if ( ! wp_verify_nonce( RequestInput::get_post_string( '_ffc_pcd_nonce' ), self::NONCE_ACTION ) ) {
-			$this->fail_redirect( __( 'Security check failed. Please refresh the page and try again.', 'ffcertificate' ) );
-		}
-
-		/*
-		 * 3. Parse form_id + hash up front so subsequent failures can
-		 * be attributed to the right form's audit log. This is a
-		 * read-only POST extraction — no DB access, no auth
-		 * implications; captcha still runs as a gate before any heavy
-		 * work below.
-		 */
-		$form_id     = \FreeFormCertificate\Core\RequestInput::get_post_int( 'form_id', 0 );
-		$posted_hash = RequestInput::get_post_string( 'hash' );
-
-		/*
-		 * 4. Honeypot + CAPTCHA — spent here, on purpose.
-		 *
-		 * This is the no-JS path: one request that both validates and
-		 * streams, so the challenge is consumed by the very request it
-		 * authorizes. The AJAX path splits those across two requests and
-		 * therefore only peeks on the first — see `ajax_info()`.
-		 */
-		$security_check = \FreeFormCertificate\Core\SecurityService::validate_security_fields( $_POST, \FreeFormCertificate\Core\Captcha\CaptchaContext::PUBLIC_CSV );
-		if ( true !== $security_check ) {
-			if ( $form_id > 0 ) {
-				$this->validator->record_download_log_entry( $form_id, 'captcha', '', 'fail_captcha' );
-			}
-			$this->fail_redirect( (string) $security_check );
-		}
-
-		// 5. Form-id / hash presence.
-		if ( $form_id <= 0 || '' === $posted_hash ) {
-			$this->fail_redirect( __( 'Please inform both the Form ID and the Access Hash.', 'ffcertificate' ) );
-		}
-
-		// 6–9. Business-logic validation (hash mismatch, form ended, quota).
-		$error = $this->validate_form_access( $form_id, $posted_hash );
-		if ( null !== $error ) {
-			$this->validator->record_download_log_entry( $form_id, 'access', '', 'fail_other' );
-			$this->fail_redirect( $error );
-		}
-
-		// 9b. CPF gate (per-form opt-in, no-op when mode = 'none').
-		$cpf_input = RequestInput::get_post_string( 'cpf' );
-		$cpf_error = $this->validate_cpf_requirement( $form_id, $cpf_input );
-		if ( null !== $cpf_error ) {
-			$this->fail_redirect( $cpf_error );
-		}
-
-		// 10. The row cap first, then the quota (#2341): a CSV that is
-		// refused for its size must not spend a download, and the quota is
-		// claimed in one statement, so two requests racing for the last
-		// download cannot both get it.
-		$exporter = new PublicCsvExporter();
-		$rows     = $exporter->rows_within_sync_limit( $form_id, 'publish' );
-		if ( null === $rows ) {
-			return;
-		}
-		if ( ! $this->validator->claim_download( $form_id ) ) {
-			$this->validator->record_download_log_entry( $form_id, 'access', '', 'fail_other' );
-			$this->fail_redirect(
-				sprintf(
-					/* translators: %d is the configured download limit */
-					__( 'The maximum number of downloads (%d) for this form has been reached.', 'ffcertificate' ),
-					CsvDownloadValidator::download_limit( $form_id )
-				)
-			);
-		}
-
-		// 10b. Record an explicit delivery row in the audit ring buffer
-		// (post-#241). The pre-existing `success` / `audit_pass` /
-		// `voluntary` rows are written by the CPF validator and only
-		// confirm the CPF gate passed — they're emitted BEFORE the
-		// counter increment, and in `none` mode without a volunteered
-		// CPF no row is written at all. This `download_delivered` row
-		// is the canonical "the operator actually received the file"
-		// audit record, and runs in every mode (CPF + anonymous).
-		// Captures the CPF digits when provided so the exported audit
-		// CSV always identifies who pulled the file.
-		$cpf_digits = \FreeFormCertificate\Core\DataSanitizer::normalize_cpf_rf( (string) $cpf_input );
-		$this->validator->record_download_log_entry(
-			$form_id,
-			(string) get_post_meta( $form_id, '_ffc_csv_public_cpf_mode', true ),
-			$cpf_digits,
-			'download_delivered'
-		);
-
-		// 10b'. The file carries CPF, e-mail and RF in clear, behind the
-		// access hash: the public CSV is the one export that does, so every
-		// delivery is a PII-access audit entry (#2341).
-		\FreeFormCertificate\Core\PiiExport::log( self::PII_EXPORT_TYPE, $rows, array( 'form_id' => $form_id ) );
-
-		// 10c. Mirror the delivery into the global Activity Log (the
-		// ring-buffer above is per-form; this gives a site-wide audit trail).
-		\FreeFormCertificate\Core\ActivityLog::log(
-			'csv_downloaded',
-			\FreeFormCertificate\Core\ActivityLog::LEVEL_INFO,
-			array( 'form_id' => $form_id )
-		);
-
-		// 11. Stream the CSV. This exits the request.
-		$exporter->stream_form_csv( $form_id, 'publish' );
-	}
-
-	// ──────────────────────────────────────────────────────────────.
 	// AJAX: Form info (intermediate screen).
 	// ──────────────────────────────────────────────────────────────.
 
@@ -498,8 +333,9 @@ class PublicCsvDownload {
 		/*
 		 * 1. Rate limit.
 		 *
-		 * See `handle_request()` for why pre-form_id rejections
-		 * (rate-limit, nonce) are intentionally not audit-logged.
+		 * Pre-form_id rejections (rate-limit, nonce) are not written to
+		 * the per-form audit ring buffer: they happen before the request
+		 * names a form, and come mostly from scanners and stale tabs.
 		 */
 		if ( class_exists( RateLimiter::class ) ) {
 			$ip         = \FreeFormCertificate\Core\RequestInput::get_user_ip();
@@ -987,8 +823,8 @@ class PublicCsvDownload {
 	 * Validate form access for CSV download (steps 5–9).
 	 *
 	 * Thin forwarder to {@see CsvDownloadValidator::validate_form_access()}.
-	 * Kept on the facade because {@see PublicCsvExporter} and unit tests
-	 * call it through a `new PublicCsvDownload()` handle.
+	 * Kept on the facade because {@see PublicFormsExportSource} and unit
+	 * tests call it through a `new PublicCsvDownload()` handle.
 	 *
 	 * @param int    $form_id     Sanitized form ID.
 	 * @param string $posted_hash Sanitized access hash.
@@ -1061,7 +897,7 @@ class PublicCsvDownload {
 	 *     by construction those rows imply captcha already passed,
 	 *     since captcha runs as an earlier gate.
 	 *   - `download_success` — count of CSV files actually delivered
-	 *     by `handle_request()`. Sourced from the long-lived
+	 *     by the batched export. Sourced from the long-lived
 	 *     `_ffc_csv_public_count` counter rather than from the audit
 	 *     ring buffer (which only keeps the most recent
 	 *     DOWNLOAD_LOG_MAX rows). A single counter survives log
@@ -1088,32 +924,5 @@ class PublicCsvDownload {
 		// PublicCsvDownloadTest); the returned array shape — including the
 		// legacy count/success/fail keys — is unchanged.
 		return CsvDownloadAuditLog::get_summary( $form_id );
-	}
-
-	// ──────────────────────────────────────────────────────────────.
-	// Flash messages (transient keyed by IP hash)
-	// ──────────────────────────────────────────────────────────────.
-
-	/**
-	 * Redirect back to the referring page after saving a flash message.
-	 *
-	 * Thin wrapper around {@see CsvDownloadFlash::fail_redirect()}.
-	 *
-	 * @param string $message User-facing error message.
-	 * @return never
-	 */
-	private function fail_redirect( string $message ): void {
-		$this->flash->fail_redirect( $message );
-	}
-
-	/**
-	 * Pull and clear the current visitor's flash message, if any.
-	 *
-	 * Thin wrapper around {@see CsvDownloadFlash::get_flash_message()}.
-	 *
-	 * @return array{type: string, message: string}|null
-	 */
-	private function get_flash_message(): ?array {
-		return $this->flash->get_flash_message();
 	}
 }

@@ -6,7 +6,7 @@ namespace FreeFormCertificate\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A client may NAME a captcha field only where it refreshes one (#1307).
+ * No client names a captcha field (#1307, #3304).
  *
  * This is the shape #1305 shipped in. The certificate verification handler
  * built its request out of the fields it knew about:
@@ -26,8 +26,9 @@ use PHPUnit\Framework\TestCase;
  *
  * **What has no guard is the enumerating coming back.** `AjaxWiringTest`
  * cross-checks action names, never payload shape. So this states the property
- * the fix established: the only code allowed to know a captcha field by name is
- * the code that REFRESHES one. Anything that submits must send the form.
+ * the fix established: anything that submits must send the form. The code that
+ * REFRESHED a math challenge was the one exception, and it left with the math
+ * challenge (#3304), so the register of exceptions is empty and stays empty.
  *
  * It sees names, never behaviour — a client that submits nothing at all names
  * no captcha field and passes. That case needs resolving which actions are
@@ -41,26 +42,10 @@ use PHPUnit\Framework\TestCase;
 class CaptchaFieldNameTest extends TestCase {
 
 	/**
-	 * The files allowed to name a captcha field, and why.
-	 *
-	 * A ratchet that only shrinks: a file missing from here fails, and a listed
-	 * file that stopped naming one fails too, so the win is locked in rather
-	 * than left as a stale exemption.
-	 *
-	 * Both entries are refreshers — they REPLACE a challenge the server has
-	 * spent, which is the one job that legitimately needs the field by name.
-	 *
-	 * @var array<string, string>
-	 */
-	private const REFRESHERS = array(
-		'ffc-dynamic-fragments.js' => 'The page-load refresh for full-page caches; its math branch patches label, token and answer.',
-		'ffc-frontend-helpers.js'  => 'UI.refreshCaptcha, the error-path refresh; same math branch, and it resets the ALTCHA widget instead.',
-	);
-
-	/**
 	 * Field names that are unambiguous wherever they appear.
 	 *
-	 * The math pair means "the captcha field" and nothing else. `altcha` is
+	 * The pair the removed math challenge posted means "the captcha field" and
+	 * nothing else, so a client reaching for it again is caught. `altcha` is
 	 * deliberately NOT here: the same token is the custom element
 	 * (`altcha-widget`), a CSS class (`ffc-altcha-row`), the widget's i18n store
 	 * (`window.$altcha`) and the provider id in both dispatches
@@ -142,6 +127,31 @@ class CaptchaFieldNameTest extends TestCase {
 	}
 
 	/**
+	 * The captcha field names one comment-stripped source reaches for.
+	 *
+	 * @param string $source Comment-stripped script.
+	 * @return list<string>
+	 */
+	private static function names_in( string $source ): array {
+		$hits = array();
+
+		foreach ( self::UNAMBIGUOUS_FIELDS as $field ) {
+			if ( false !== strpos( $source, $field ) ) {
+				$hits[] = $field;
+			}
+		}
+
+		foreach ( self::FIELD_POSITION_PATTERNS as $pattern ) {
+			if ( 1 === preg_match( $pattern, $source ) ) {
+				$hits[] = 'altcha';
+				break;
+			}
+		}
+
+		return $hits;
+	}
+
+	/**
 	 * Files naming a captcha field, basename => the names found.
 	 *
 	 * @return array<string, list<string>>
@@ -150,21 +160,7 @@ class CaptchaFieldNameTest extends TestCase {
 		$namers = array();
 
 		foreach ( $this->sources() as $file => $source ) {
-			$hits = array();
-
-			foreach ( self::UNAMBIGUOUS_FIELDS as $field ) {
-				if ( false !== strpos( $source, $field ) ) {
-					$hits[] = $field;
-				}
-			}
-
-			foreach ( self::FIELD_POSITION_PATTERNS as $pattern ) {
-				if ( 1 === preg_match( $pattern, $source ) ) {
-					$hits[] = 'altcha';
-					break;
-				}
-			}
-
+			$hits = self::names_in( $source );
 			if ( array() !== $hits ) {
 				$namers[ $file ] = $hits;
 			}
@@ -174,21 +170,32 @@ class CaptchaFieldNameTest extends TestCase {
 	}
 
 	/**
-	 * Self-check: an empty scan must fail rather than read as clean.
+	 * Self-check: the scan reads the scripts, and it finds a name in code.
 	 *
-	 * The #1071 / #1094 rule every guard here carries. A renamed directory or a
-	 * comment-stripper that ate everything would otherwise turn this file green.
+	 * The #1071 / #1094 rule every guard here carries. The register of files
+	 * allowed to name a field reached zero with #3304, so the tree no longer
+	 * proves the matcher works; a synthetic source does, one per way a client
+	 * can reach for a field, and the script count is taken by a second
+	 * traversal (`scandir`) so a scan that loses files fails.
 	 */
 	public function test_the_scan_reads_the_scripts_and_finds_names(): void {
 		$sources = $this->sources();
+		$listed  = array_values(
+			array_filter(
+				(array) scandir( $this->js_dir() ),
+				static fn( $f ) => '.js' === substr( (string) $f, -3 ) && '.min.js' !== substr( (string) $f, -7 )
+			)
+		);
 
 		$this->assertDirectoryExists( $this->js_dir() );
+		$this->assertSame( count( $listed ), count( $sources ), 'The scan read a different set of scripts than the directory holds.' );
 		$this->assertGreaterThan( 20, count( $sources ), 'Far fewer scripts than this repository has.' );
 
-		$this->assertNotEmpty(
-			$this->namers(),
-			'No script names a captcha field at all, which cannot be right while the math refreshers exist — the scan is broken.'
-		);
+		$this->assertSame( array( 'ffc_captcha_ans' ), self::names_in( "data.ffc_captcha_ans = x;" ) );
+		$this->assertSame( array( 'ffc_captcha_hash' ), self::names_in( "\$form.find('input[name=\"ffc_captcha_hash\"]')" ) );
+		$this->assertSame( array( 'altcha' ), self::names_in( "\$form.find('input[name=\"altcha\"]')" ) );
+		$this->assertSame( array( 'altcha' ), self::names_in( "FFC.request('x', { altcha: proof })" ) );
+		$this->assertSame( array(), self::names_in( "if (payload.provider === 'altcha') { reset(); }" ), 'Naming the provider is not naming the field.' );
 	}
 
 	/**
@@ -246,58 +253,33 @@ JS;
 	/**
 	 * Self-check: skipping the minified bundles is a real exclusion.
 	 *
-	 * They carry the same tokens, so scanning them would report every
-	 * refresher twice and any future namer twice — asserted rather than
-	 * assumed, because an exclusion that excludes nothing is a line nobody
-	 * can question later.
+	 * They carry the same tokens, so scanning them would report any future
+	 * namer twice — asserted rather than assumed, because an exclusion that
+	 * excludes nothing is a line nobody can question later.
 	 */
 	public function test_the_minified_bundles_would_have_matched(): void {
-		$minified = (string) file_get_contents( $this->js_dir() . '/ffc-frontend-helpers.min.js' );
+		$minified = (array) glob( $this->js_dir() . '/*.min.js' );
 
-		$this->assertStringContainsString( 'ffc_captcha_ans', $minified );
-		$this->assertArrayNotHasKey( 'ffc-frontend-helpers.min.js', $this->namers() );
+		$this->assertNotEmpty( $minified, 'No minified bundle to exclude: the exclusion is dead.' );
+		$this->assertStringContainsString( 'altcha-widget', (string) file_get_contents( $this->js_dir() . '/ffc-frontend-helpers.min.js' ) );
+		foreach ( array_keys( $this->sources() ) as $file ) {
+			$this->assertStringEndsNotWith( '.min.js', $file );
+		}
 	}
 
 	/**
-	 * The guard itself, in the direction that catches a new defect.
+	 * The guard itself: no script names a captcha field.
 	 */
-	public function test_only_a_refresher_names_a_captcha_field(): void {
-		$unexpected = array();
-
+	public function test_no_script_names_a_captcha_field(): void {
+		$found = array();
 		foreach ( $this->namers() as $file => $fields ) {
-			if ( ! isset( self::REFRESHERS[ $file ] ) ) {
-				$unexpected[] = $file . ' (' . implode( ', ', $fields ) . ')';
-			}
+			$found[] = $file . ' (' . implode( ', ', $fields ) . ')';
 		}
 
 		$this->assertSame(
 			array(),
-			$unexpected,
-			'These scripts name a captcha field. A path that SUBMITS must send the whole form instead — enumerating the fields is how #1305 left ALTCHA unsendable on a public page. If this file genuinely refreshes a challenge, add it to REFRESHERS with the reason.'
-		);
-	}
-
-	/**
-	 * The other direction, which is what makes it a ratchet.
-	 *
-	 * A registered file that stopped naming a field is a win to lock in, not an
-	 * exemption to keep: left in place it would silently re-authorise the next
-	 * client written in that file.
-	 */
-	public function test_every_registered_refresher_still_names_one(): void {
-		$namers = $this->namers();
-		$stale  = array();
-
-		foreach ( array_keys( self::REFRESHERS ) as $file ) {
-			if ( ! isset( $namers[ $file ] ) ) {
-				$stale[] = $file;
-			}
-		}
-
-		$this->assertSame(
-			array(),
-			$stale,
-			'These are registered as allowed to name a captcha field and no longer do. Drop them from REFRESHERS.'
+			$found,
+			'These scripts name a captcha field. A path that SUBMITS must send the whole form instead — enumerating the fields is how #1305 left ALTCHA unsendable on a public page. A path that must refresh a challenge by field name is a new decision, not an exemption to add here.'
 		);
 	}
 }

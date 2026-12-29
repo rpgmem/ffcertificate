@@ -2,10 +2,10 @@
 /**
  * CaptchaProviderInterface
  *
- * The contract every captcha strategy implements. It exists because two
- * strategies genuinely have to coexist: a proof-of-work challenge needs
- * JavaScript and a secure context, and the math challenge does not — so the
- * math one stays as the no-JS path and as the rollback that needs no redeploy.
+ * The contract every captcha strategy implements. ALTCHA is the only one
+ * since the math challenge was removed (#3304); the contract stays because
+ * every render, verify, retry and cached-page refresh site is written
+ * against it, and the verify/peek split is the contract's, not ALTCHA's.
  *
  * Scope is the captcha only. The honeypot is provider-independent and stays
  * in {@see \FreeFormCertificate\Core\SecurityService}, which composes the two.
@@ -60,7 +60,7 @@ interface CaptchaProviderInterface {
 	 * Check the challenge in a request payload without spending it.
 	 *
 	 * Every strategy worth having is single-use — a proof-of-work solution is
-	 * replayable until the server records it, exactly as the math token is —
+	 * replayable until the server records it —
 	 * so a flow that validates on one request and acts on a later one needs
 	 * this everywhere, not just for one provider. The public CSV download is
 	 * that flow: its info screen checks, its download consumes.

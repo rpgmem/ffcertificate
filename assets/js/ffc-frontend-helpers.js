@@ -386,31 +386,10 @@ $inputs.each(function() {
          * all. Whatever this does not do, the visitor is left holding a token
          * the server has already burned.
          *
-         * **It dispatches on `provider`, and that is the whole fix (#1305).**
-         * This used to take `(newLabel, newHash)` — the math shape — so under
-         * ALTCHA it found none of its selectors, received `undefined` for both
-         * arguments, and did nothing while the widget stayed green with a spent
-         * token. The next submission was then refused with "This verification
-         * was already used", and ticking the box again did nothing because
-         * `auto` defaults to `off` and the widget considered itself solved.
-         *
-         * The rule matches `applyChallenge()` in `ffc-dynamic-fragments.js`,
-         * deliberately: an unrecognised provider is left alone rather than
-         * half-applied. That client is the page-load half and correctly SKIPS
-         * ALTCHA — there the widget is fresh and unsolved, and its challenge
-         * lives behind a URL rather than in the cached HTML. Only this error
-         * path has something to undo.
-         *
-         * **Everything is scoped to `$form` and matched by NAME, and that is
-         * load-bearing (#1056).** `ffc-calendar-frontend.js` carried its own
-         * copy of this until #1305 folded it back here, and that copy existed
-         * because an earlier page-global version rewrote the question in every
-         * captcha row on the page while updating only the *first* hidden token
-         * — so with two forms on one page, which this plugin supports on
-         * purpose, the second showed a new question beside the old token and
-         * answering what was on screen failed with "the math answer is
-         * incorrect": true, and useless. A rewrite that widens these selectors
-         * past `$form` brings that back.
+         * It dispatches on `provider` (#1305): under ALTCHA, the only
+         * strategy since #3304, it resets the widget in `$form`, and only in
+         * `$form`, because a page may carry two forms (#1056). An
+         * unrecognised provider is left alone rather than half-applied.
          *
          * @param {jQuery} $form   Form element.
          * @param {Object} payload Challenge payload from the server; names
@@ -421,37 +400,10 @@ $inputs.each(function() {
                 return;
             }
 
+            // ALTCHA is the only strategy since #3304; a provider this
+            // script does not know is left alone rather than half-applied.
             if (payload.provider === 'altcha') {
                 UI.resetAltchaWidget($form);
-                return;
-            }
-
-            if (payload.provider !== 'math') {
-                return;
-            }
-
-            // Find captcha elements
-            var $captchaLabelText = $form.find('.ffc-captcha-label-text').first();
-            var $captchaInput = $form.find('input[name="ffc_captcha_ans"]');
-            var $captchaHash = $form.find('input[name="ffc_captcha_hash"]');
-
-            // Update label text only (required span stays intact)
-            if ($captchaLabelText.length && payload.new_label) {
-                $captchaLabelText.text(payload.new_label);
-            }
-
-            // Update hash
-            if ($captchaHash.length && payload.new_hash) {
-                $captchaHash.val(payload.new_hash);
-            }
-
-            // Clear and focus input
-            if ($captchaInput.length) {
-                // The cleared, focused field is the whole cue. A yellow
-                // flash used to be painted inline here and never showed:
-                // `.ffc-captcha-row .ffc-input` sets its ground with
-                // `!important`, which beats an inline declaration (#1840).
-                $captchaInput.val('').focus();
             }
         },
 

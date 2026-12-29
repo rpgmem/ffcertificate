@@ -74,8 +74,9 @@ class FrontendShortcodesTest extends TestCase {
 		Functions\when( 'is_ssl' )->justReturn( false );
 		Functions\when( 'setcookie' )->justReturn( true );
 		Functions\when( 'headers_sent' )->justReturn( false );
-		Functions\when( 'home_url' )->justReturn( 'http://example.test' );
-		Functions\when( 'wp_parse_url' )->alias( static fn( $url, $part = -1 ) => parse_url( $url, $part ) );
+		// The challenge runs only over HTTPS since #3304.
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
+		\FreeFormCertificate\Tests\Support\CaptchaScheme::widget();
 		// The consumed-exception ledger is read from the options table, not
 		// the options cache (#2341).
 		$this->previous_wpdb = $GLOBALS['wpdb'] ?? null;
@@ -98,7 +99,13 @@ class FrontendShortcodesTest extends TestCase {
 		// The verification page links to its "Test my device" mode (#2040).
 		Functions\when( 'get_permalink' )->justReturn( 'https://example.com/valid/' );
 		Functions\when( 'remove_query_arg' )->alias( static fn( $key, $url ) => $url );
-		Functions\when( 'add_query_arg' )->alias( static fn( $key, $value, $url ) => $url . '?' . $key . '=' . $value );
+		// Both shapes: a key and a value, or an array of them (the widget's
+		// challenge URL, #3304).
+		Functions\when( 'add_query_arg' )->alias(
+			static fn( $key, $value = null, $url = null ) => is_array( $key )
+				? $value . '?' . http_build_query( $key )
+				: $url . '?' . $key . '=' . $value
+		);
 
 		$this->shortcodes = new Shortcodes();
 	}
@@ -182,17 +189,9 @@ class FrontendShortcodesTest extends TestCase {
 
 		$this->assertStringContainsString( 'ffc-honeypot-field', $html );
 		$this->assertStringContainsString( 'ffc_hp_x7', $html );
-		$this->assertStringContainsString( 'ffc_captcha_ans', $html );
-		$this->assertStringContainsString( 'ffc_captcha_hash', $html );
-
-		// The hidden field carries the signed, expiring token (6.23.0). Its id
-		// is per-render since #1056 — several forms can share a page, and fixed
-		// ids duplicated across them — so match the suffix, not a literal. No
-		// script looks the id up; they all match by `name`.
-		$this->assertMatchesRegularExpression(
-			'/name="ffc_captcha_hash" id="ffc_captcha_hash_\d+" value="\d+\.[0-9a-f]{16}\.[0-9a-f]{64}"/',
-			$html
-		);
+		// The widget fetches its challenge for the block's context (#3304).
+		$this->assertStringContainsString( '<altcha-widget', $html );
+		$this->assertStringContainsString( 'context=verify', $html );
 
 		// #951 a11y: the honeypot input must be wrapped by its <label> so it
 		// carries an accessible name. Off-screen (not display:none), the field
@@ -255,13 +254,10 @@ class FrontendShortcodesTest extends TestCase {
 		unset( $_GET['token'] );
 		Functions\when( 'get_transient' )->justReturn( false );
 		Functions\when( 'set_transient' )->justReturn( true );
-		$challenge = \FreeFormCertificate\Core\SecurityService::generate_simple_captcha( \FreeFormCertificate\Core\Captcha\CaptchaContext::VERIFY );
-		$_POST     = array(
-			'ffc_auth_code'    => 'abcd-1234',
-			'ffc_captcha_ans'  => (string) $challenge['answer'],
-			'ffc_captcha_hash' => $challenge['hash'],
-			'ffc_hp_ts'        => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
-		);
+		$_POST = array(
+			'ffc_auth_code' => 'abcd-1234',
+			'ffc_hp_ts'     => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
+		) + \FreeFormCertificate\Tests\Support\CaptchaProof::solved( \FreeFormCertificate\Core\Captcha\CaptchaContext::VERIFY );
 		$verifier = Mockery::mock( \FreeFormCertificate\Frontend\VerificationHandler::class );
 		$verifier->shouldReceive( 'verify_certificate' )->once()->with( 'abcd-1234' )->andReturn(
 			array(
@@ -311,13 +307,10 @@ class FrontendShortcodesTest extends TestCase {
 		unset( $_GET['token'] );
 		Functions\when( 'get_transient' )->justReturn( false );
 		Functions\when( 'set_transient' )->justReturn( true );
-		$challenge = \FreeFormCertificate\Core\SecurityService::generate_simple_captcha( \FreeFormCertificate\Core\Captcha\CaptchaContext::VERIFY );
-		$_POST     = array(
-			'ffc_auth_code'    => 'ABCD-1234',
-			'ffc_captcha_ans'  => (string) $challenge['answer'],
-			'ffc_captcha_hash' => $challenge['hash'],
-			'ffc_hp_ts'        => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
-		);
+		$_POST = array(
+			'ffc_auth_code' => 'ABCD-1234',
+			'ffc_hp_ts'     => \FreeFormCertificate\Tests\Support\HoneypotStamp::value(),
+		) + \FreeFormCertificate\Tests\Support\CaptchaProof::solved( \FreeFormCertificate\Core\Captcha\CaptchaContext::VERIFY );
 		$verifier = Mockery::mock( \FreeFormCertificate\Frontend\VerificationHandler::class );
 		$verifier->shouldReceive( 'verify_certificate' )->once()->andReturn(
 			array(
@@ -1141,14 +1134,7 @@ class FrontendShortcodesTest extends TestCase {
 	 */
 	public function test_the_form_markup_matches_the_preflight_baseline(): void {
 		$variants = array(
-			'plain, math captcha'     => fn() => $this->render_baseline_form( array(), array() ),
-			'ALTCHA only'             => function () {
-				// ALTCHA is chosen by the site's scheme since #3300.
-				\FreeFormCertificate\Tests\Support\CaptchaScheme::secure();
-				$html = $this->render_baseline_form( array(), array() );
-				\FreeFormCertificate\Tests\Support\CaptchaScheme::insecure();
-				return $html;
-			},
+			'plain'                   => fn() => $this->render_baseline_form( array(), array() ),
 			'date window'             => fn() => $this->render_baseline_form( array( 'datetime_enabled' => '1', 'date_start' => '2027-03-01', 'date_end' => '2027-03-31' ), array() ),
 			'GPS'                     => fn() => $this->render_baseline_form( array( 'geo_enabled' => '1', 'geo_gps_enabled' => '1', 'geo_areas' => "-23.55, -46.63, 200" ), array() ),
 			'IP only'                 => fn() => $this->render_baseline_form( array( 'geo_enabled' => '1', 'geo_ip_enabled' => '1', 'geo_areas' => "-23.55, -46.63, 200" ), array() ),
@@ -1205,6 +1191,11 @@ class FrontendShortcodesTest extends TestCase {
 
 		// #3300 removed the composite mode, so its variant left the list.
 		unset( $baseline['ALTCHA with math'] );
+		// #3304 removed the math challenge: every form draws the ALTCHA
+		// widget and its `<noscript>`, so the ALTCHA-only variant is the
+		// plain form and left the list too.
+		$altcha_noscript = (string) end( $baseline['ALTCHA only']['noscript'] );
+		unset( $baseline['ALTCHA only'] );
 
 		foreach ( $baseline as $name => $record ) {
 			$record['form'] = str_replace( '" autocomplete="off"', '" method="post" autocomplete="off"', (string) $record['form'] );
@@ -1219,9 +1210,22 @@ class FrontendShortcodesTest extends TestCase {
 			// Both notices come after the system notices above the title.
 			$record['notices'] = array_merge( $record['notices'], array( 'noscript', 'boot-failed' ) );
 
+			// #3304: the widget, never the math question.
+			$record['noscript'][] = $altcha_noscript;
+			$record['captcha']    = array(
+				'math'   => false,
+				'altcha' => true,
+			);
+
 			$baseline[ $name ] = $record;
 		}
-		return $baseline;
+
+		// #3304: the plain variant no longer names a captcha mode.
+		$renamed = array();
+		foreach ( $baseline as $name => $record ) {
+			$renamed[ 'plain, math captcha' === $name ? 'plain' : $name ] = $record;
+		}
+		return $renamed;
 	}
 
 	/**
