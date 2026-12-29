@@ -3,7 +3,7 @@ Contributors: alexmeusburger
 Tags: certificate, form builder, pdf generation, verification, validation
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 7.8.0
+Stable tag: 7.9.0
 Requires PHP: 8.3
 License: AGPLv3 or later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
@@ -309,8 +309,8 @@ now CHANGELOG.md alone.
 
 == Upgrade Notice ==
 
-= 7.8.0 =
-QR codes are encoded by a maintained library, ready for PHP 8.5, and every QR design reads with a safety margin. The PDF, captcha and device-fingerprint libraries are updated, with no change to registered devices.
+= 7.9.0 =
+⚠ The math question is gone: public forms now need HTTPS, and a site served over HTTP refuses every submission. The no-JavaScript CSV download and its sync limit setting are removed.
 
 This section carries a short summary of the version being offered, and only
 that one — the updater never offers an older release, so an entry for one

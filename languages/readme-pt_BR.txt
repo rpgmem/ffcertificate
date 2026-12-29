@@ -298,8 +298,8 @@ O histórico completo de cada versão fica em [CHANGELOG.md](CHANGELOG.md), em i
 
 == Upgrade Notice ==
 
-= 7.8.0 =
-Os QR codes passam a ser gerados por uma biblioteca mantida, pronta para o PHP 8.5, e todo desenho de QR lê com margem de segurança. As bibliotecas do PDF, do captcha e da identificação de dispositivos foram atualizadas, sem mudar os dispositivos registrados.
+= 7.9.0 =
+⚠ A pergunta matemática foi removida: os formulários públicos passam a exigir HTTPS, e um site servido por HTTP recusa todo envio. O download do CSV sem JavaScript e o limite de exportação síncrona foram removidos.
 
 Esta seção resume só a versão oferecida — o atualizador nunca oferece uma versão anterior. O que mudou em cada versão, e as issues de cada mudança, está em [CHANGELOG.md](CHANGELOG.md).
 
