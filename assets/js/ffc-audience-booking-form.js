@@ -223,6 +223,9 @@
         var $notice = $('#booking-spaces-notice');
         var others = otherSpaceIds().length;
         $notice.empty();
+        // How the event counts attendance is asked only of an event in
+        // several spaces (#3348).
+        $('#booking-attendance-scope-group').prop('hidden', !others);
         if (!others) {
             $notice.prop('hidden', true);
             return;
@@ -232,9 +235,18 @@
             .append(FFC.notice('warning', 'warning', [
                 String(S.spacesNoticeCount || '%d spaces').replace('%d', others + 1),
                 S.spacesNoticeUse || '',
-                S.spacesNoticeAttendance || ''
+                (attendanceScope() === 'event' ? S.spacesNoticeEvent : S.spacesNoticeAttendance) || ''
             ].filter(Boolean), S.spacesNoticeTitle || '', { role: 'status', hook: 'spaces-notice' }))
             .prop('hidden', false);
+    }
+
+    /**
+     * How an event in several spaces counts attendance (#3348).
+     *
+     * @return {string} 'event' for one list for the event, 'space' otherwise.
+     */
+    function attendanceScope() {
+        return $('input[name="attendance_scope"]:checked').val() === 'event' ? 'event' : 'space';
     }
 
     /**
@@ -1406,6 +1418,7 @@
         var others = otherSpaceIds();
         if (others.length) {
             data.environment_ids = others;
+            data.attendance_scope = attendanceScope();
         }
 
         if (type === 'audience') {
@@ -1424,6 +1437,7 @@
     api.openBookingModal   = openBookingModal;
     api.updateOtherSpaces  = updateOtherSpaces;
     api.updateSpacesNotice = updateSpacesNotice;
+    api.attendanceScope = attendanceScope;
     api.otherSpaceIds      = otherSpaceIds;
     api.mergeConflictChecks = mergeConflictChecks;
     api.setRangeOptions    = setRangeOptions;

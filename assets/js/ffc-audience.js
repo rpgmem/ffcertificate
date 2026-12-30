@@ -216,6 +216,10 @@
                 api.updateSpacesNotice();
                 api.invalidateCheck();
             });
+            // The note says how the event's attendance is counted (#3348).
+            $('#booking-attendance-scope-group').on('change', 'input[name="attendance_scope"]', function() {
+                api.updateSpacesNotice();
+            });
 
             // Editing a booking moves it to the date its field names (#2243).
             $('#booking-move-date').on('change', function() {

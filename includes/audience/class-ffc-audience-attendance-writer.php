@@ -83,9 +83,10 @@ class AudienceAttendanceWriter {
 	 * @param int      $now          Unix time of the check-in.
 	 * @param bool     $checkout_due Whether the day counts only once the person checks out (#2974).
 	 * @param string   $reason       Why an operator marked it after the check-in window closed (#3240), or ''.
+	 * @param int|null $entry        The space the person entered through, on an event-wide list (#3348), or null.
 	 * @return string One of the result constants.
 	 */
-	public static function record( int $booking_id, int $user_id, string $date, string $method, ?int $marked_by, int $now, bool $checkout_due = false, string $reason = '' ): string {
+	public static function record( int $booking_id, int $user_id, string $date, string $method, ?int $marked_by, int $now, bool $checkout_due = false, string $reason = '', ?int $entry = null ): string {
 		// An unknown method is refused rather than stored as a QR check-in,
 		// which is what it used to fall back to before a third method existed.
 		if ( $booking_id <= 0 || $user_id <= 0 || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) || ! \FreeFormCertificate\Core\Attendance::is_method( $method ) ) {
@@ -98,7 +99,7 @@ class AudienceAttendanceWriter {
 
 		// A day that waits on its check-out says so (#2974); any other row
 		// keeps the column's default.
-		$columns = 'booking_id, user_id, attendance_date, checked_at, method' . ( null === $marked_by ? '' : ', marked_by' ) . ( $checkout_due ? ', checkout_due' : '' ) . ( '' === $reason ? '' : ', mark_reason' );
+		$columns = 'booking_id, user_id, attendance_date, checked_at, method' . ( null === $marked_by ? '' : ', marked_by' ) . ( $checkout_due ? ', checkout_due' : '' ) . ( '' === $reason ? '' : ', mark_reason' ) . ( null === $entry ? '' : ', entry_environment_id' );
 		$values  = array( $booking_id, $user_id, $date, $now, $method );
 		$formats = '%d, %d, %s, %d, %s';
 		if ( null !== $marked_by ) {
@@ -112,6 +113,10 @@ class AudienceAttendanceWriter {
 		if ( '' !== $reason ) {
 			$values[] = $reason;
 			$formats .= ', %s';
+		}
+		if ( null !== $entry ) {
+			$values[] = $entry;
+			$formats .= ', %d';
 		}
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $columns and $formats are built above from literals only, one placeholder per value.
 		$inserted = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i ({$columns}) VALUES ({$formats})", $table, ...$values ) );

@@ -75,6 +75,10 @@ export function bookingModalHtml(opts = {}) {
 						<label for="booking-environment-id">Env *</label>
 						<select name="environment_id" id="booking-environment-id" required></select>
 						<fieldset id="booking-other-spaces" hidden><div id="booking-other-spaces-list"></div></fieldset>
+						<div id="booking-attendance-scope-group" hidden>
+							<input type="radio" name="attendance_scope" value="space" checked>
+							<input type="radio" name="attendance_scope" value="event">
+						</div>
 						<div id="booking-spaces-notice" hidden></div>
 						<section id="ffc-booking-who">
 						<fieldset id="booking-type" class="ffc-control-segmented">

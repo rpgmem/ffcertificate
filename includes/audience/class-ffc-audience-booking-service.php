@@ -309,7 +309,7 @@ final class AudienceBookingService {
 		}
 
 		$ids = array_column( $created, 'id' );
-		AudienceBookingWriter::assign_group( $ids );
+		AudienceBookingWriter::assign_group( $ids, self::attendance_scope( $params ) );
 
 		foreach ( $created as $booking ) {
 			self::announce_overrides( $booking['overridden'], $booking['id'], $booking['plan']['checked']['override_reason'], $booking['plan']['checked']['reasons'], $booking['plan']['slot'], $user_id );
@@ -330,6 +330,17 @@ final class AudienceBookingService {
 				),
 			)
 		);
+	}
+
+	/**
+	 * How an event in several spaces counts attendance (#3348): one list for
+	 * the whole event when the request asks for it, one per space otherwise.
+	 *
+	 * @param array<string, mixed> $params The request parameters the controller read.
+	 * @return string {@see AudienceEventAttendance::SCOPE_SPACE} or {@see AudienceEventAttendance::SCOPE_EVENT}.
+	 */
+	public static function attendance_scope( array $params ): string {
+		return AudienceEventAttendance::SCOPE_EVENT === ( $params['attendance_scope'] ?? null ) ? AudienceEventAttendance::SCOPE_EVENT : AudienceEventAttendance::SCOPE_SPACE;
 	}
 
 	/**

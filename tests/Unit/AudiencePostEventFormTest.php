@@ -221,6 +221,22 @@ class AudiencePostEventFormTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Another space of an event that keeps one list (#3348) leaves the form
+	 * to the first booking, so a person is invited and certified once.
+	 */
+	public function test_another_space_of_an_event_wide_list_has_no_form_of_its_own(): void {
+		$event = array(
+			'group_id'         => '5',
+			'attendance_scope' => 'event',
+		);
+
+		$this->assertSame( 0, AudiencePostEventForm::settings( $this->booking( array( 'id' => 6 ) + $event ) )['form_id'] );
+		$this->assertFalse( AudiencePostEventForm::settings( $this->booking( array( 'id' => 6 ) + $event ) )['auto_issue'] );
+		$this->assertSame( self::FORM, AudiencePostEventForm::settings( $this->booking( array( 'id' => 5 ) + $event ) )['form_id'], 'The first space keeps the form.' );
+		$this->assertSame( self::FORM, AudiencePostEventForm::settings( $this->booking( array( 'id' => 6, 'group_id' => '5' ) ) )['form_id'], 'Per space, every space keeps it.' );
+	}
+
 	public function test_a_calendar_without_a_saved_window_uses_the_default(): void {
 		$this->assertSame( AudiencePostEventForm::DEFAULT_WINDOW_DAYS, AudiencePostEventForm::of_schedule( (object) array() )['window_days'] );
 		$this->assertSame( 0, AudiencePostEventForm::of_schedule( null )['form_id'] );

@@ -91,7 +91,8 @@ final class AudienceCheckoutPolicy {
 	 * @return array{recorded: int, pending: int}
 	 */
 	public static function check_out_pending( object $booking, string $date, int $at, int $operator ): array {
-		$booking_id = (int) ( $booking->id ?? 0 );
+		// An event that keeps one list closes its check-outs there (#3348).
+		$booking_id = AudienceEventAttendance::list_of( $booking );
 		$recorded   = 0;
 		$pending    = 0;
 		foreach ( AudienceAttendanceReader::for_day( $booking_id, $date ) as $row ) {

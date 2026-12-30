@@ -296,10 +296,16 @@ class AudienceRestControllerTest extends TestCase {
 					// AudienceBookingWriter::assign_group() (#3348).
 					$bound          = $this->bound( (string) $sql );
 					$group_id       = (int) $bound[2];
-					$ids            = array_map( 'intval', array_slice( $bound, 3 ) );
-					$this->writes[] = array( 'group', 'wp_ffc_audience_bookings', array( 'group_id' => $group_id, 'ids' => $ids ) );
+					$ids            = array_map( 'intval', array_slice( $bound, 4 ) );
+					$write          = array( 'group_id' => $group_id, 'ids' => $ids );
+					if ( 'space' !== $bound[3] ) {
+						// The attendance scope (#3348), named when it is not the default.
+						$write['scope'] = $bound[3];
+					}
+					$this->writes[] = array( 'group', 'wp_ffc_audience_bookings', $write );
 					foreach ( $ids as $id ) {
-						$this->bookings[ $id ]->group_id = $group_id;
+						$this->bookings[ $id ]->group_id         = $group_id;
+						$this->bookings[ $id ]->attendance_scope = $bound[3];
 					}
 					return count( $ids );
 				}
@@ -1761,6 +1767,33 @@ class AudienceRestControllerTest extends TestCase {
 		$this->assertSame( array( array( 'group_id' => 50, 'ids' => array( 50, 51 ) ) ), $this->written( 'group', 'wp_ffc_audience_bookings' ) );
 		$this->assertSame( array( 'START TRANSACTION', 'COMMIT' ), array_values( array_intersect( $this->ran, array( 'START TRANSACTION', 'COMMIT', 'ROLLBACK' ) ) ), 'One transaction holds both spaces: the writer\'s own nests inside it.' );
 		$this->assertSame( 2, count( array_keys( $this->fired( $actions ), 'ffc_audience_booking_created', true ) ) );
+	}
+
+	// One attendance list for the event (#3348) is written with the group,
+	// on every space of every date, a weekly event's included.
+	public function test_an_event_wide_attendance_is_written_on_every_space(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20, null, 'Room A' );
+		$this->environment( 11, 20, null, 'Room B' );
+		$this->next_booking_id = 50;
+
+		$result = ( new AudienceRestController() )->create_booking( $this->spaces_request( array( 'attendance_scope' => 'event' ) ) );
+
+		$this->assertSame( 201, $result->get_status() );
+		$this->assertSame( array( array( 'group_id' => 50, 'ids' => array( 50, 51 ), 'scope' => 'event' ) ), $this->written( 'group', 'wp_ffc_audience_bookings' ) );
+		$this->assertSame( 'event', $this->bookings[51]->attendance_scope );
+
+		$this->writes          = array();
+		$this->next_booking_id = 100;
+		$weekly                = ( new AudienceRestController() )->create_booking( $this->spaces_request( array( 'attendance_scope' => 'event', 'repeat_until' => '2026-05-13', 'booking_date' => '2026-05-06' ) ) );
+		$this->assertSame( 201, $weekly->get_status() );
+		$this->assertSame( array( 'event', 'event' ), array_column( $this->written( 'group', 'wp_ffc_audience_bookings' ), 'scope' ) );
+	}
+
+	public function test_an_unknown_attendance_scope_counts_per_space(): void {
+		$this->assertSame( 'space', \FreeFormCertificate\Audience\AudienceBookingService::attendance_scope( array( 'attendance_scope' => 'everything' ) ) );
+		$this->assertSame( 'space', \FreeFormCertificate\Audience\AudienceBookingService::attendance_scope( array() ) );
+		$this->assertSame( 'event', \FreeFormCertificate\Audience\AudienceBookingService::attendance_scope( array( 'attendance_scope' => 'event' ) ) );
 	}
 
 	public function test_a_conflict_in_one_space_books_no_space_and_names_it(): void {

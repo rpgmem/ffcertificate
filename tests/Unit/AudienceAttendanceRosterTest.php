@@ -35,6 +35,9 @@ class AudienceAttendanceRosterTest extends TestCase {
 	/** @var mixed The `$wpdb` global an earlier test left, restored afterwards. */
 	private $wpdb_backup;
 
+	/** @var string|null The space the lines were entered through, on an event-wide list (#3348). */
+	private ?string $entry = null;
+
 	/** @var bool Whether `$wpdb` was set before this test. */
 	private bool $had_wpdb = false;
 
@@ -174,8 +177,9 @@ class AudienceAttendanceRosterTest extends TestCase {
 			'user_id'         => $user_id,
 			'attendance_date' => '2027-03-01',
 			'checked_at'      => $checked_at,
-			'method'          => $method,
-			'marked_by'       => null,
+			'method'               => $method,
+			'marked_by'            => null,
+			'entry_environment_id' => $this->entry,
 		);
 	}
 
@@ -229,5 +233,22 @@ class AudienceAttendanceRosterTest extends TestCase {
 		);
 		$this->assertNotSame( array(), $this->invite_reads, 'The invitations of the booking were read.' );
 		$this->assertSame( array( 5 ), array_values( array_unique( $this->invite_reads ) ), 'Only booking 5 was asked about.' );
+	}
+
+	// Another space of an event that keeps one list reads the first
+	// booking's people and lines, with the space each entered through (#3348).
+	public function test_another_space_of_an_event_wide_list_reads_the_event_s_list(): void {
+		$this->entry                = '8';
+		$booking                    = $this->booking();
+		$booking->id                = 6;
+		$booking->group_id          = '5';
+		$booking->attendance_scope  = 'event';
+
+		$rows = array_column( AudienceAttendanceRoster::for_day( $booking, '2027-03-01' )['rows'], null, 'user_id' );
+
+		$this->assertEqualsCanonicalizing( array( 7, 8, 9 ), array_keys( $rows ) );
+		$this->assertTrue( $rows[8]['enrolled'], 'The first booking\'s people are the list\'s.' );
+		$this->assertSame( 8, $rows[7]['entry'] );
+		$this->assertNull( $rows[8]['entry'], 'Nobody recorded, no space.' );
 	}
 }

@@ -722,10 +722,11 @@ class AudienceBookingWriter {
 	 * the same way {@see self::assign_series()} ties a series' dates.
 	 *
 	 * @param array<int> $booking_ids The event's bookings on one date, first space first.
+	 * @param string     $scope       How the event counts attendance (#3348): {@see AudienceEventAttendance::SCOPE_SPACE} or {@see AudienceEventAttendance::SCOPE_EVENT}.
 	 * @return bool Whether every booking now carries the event's id.
 	 */
-	public static function assign_group( array $booking_ids ): bool {
-		return self::tie( 'group_id', $booking_ids );
+	public static function assign_group( array $booking_ids, string $scope = AudienceEventAttendance::SCOPE_SPACE ): bool {
+		return self::tie( 'group_id', $booking_ids, AudienceEventAttendance::SCOPE_EVENT === $scope ? $scope : AudienceEventAttendance::SCOPE_SPACE );
 	}
 
 	/**
@@ -733,9 +734,10 @@ class AudienceBookingWriter {
 	 *
 	 * @param string     $column      `series_id` or `group_id`.
 	 * @param array<int> $booking_ids The bookings, the first one first.
+	 * @param string     $scope       For `group_id`: the event's attendance scope, written with it.
 	 * @return bool Whether every booking now carries the id.
 	 */
-	private static function tie( string $column, array $booking_ids ): bool {
+	private static function tie( string $column, array $booking_ids, string $scope = AudienceEventAttendance::SCOPE_SPACE ): bool {
 		$ids = array_values( array_filter( array_map( 'intval', $booking_ids ), static fn( int $id ): bool => $id > 0 ) );
 		if ( count( $ids ) < 2 || ! in_array( $column, array( 'series_id', 'group_id' ), true ) ) {
 			return false;
@@ -747,7 +749,7 @@ class AudienceBookingWriter {
 		// statement reads as what it writes.
 		$sql = 'series_id' === $column
 			? $wpdb->prepare( "UPDATE %i SET series_id = %d WHERE id IN ({$placeholders})", ...array_merge( array( self::get_table_name(), $ids[0] ), $ids ) )
-			: $wpdb->prepare( "UPDATE %i SET group_id = %d WHERE id IN ({$placeholders})", ...array_merge( array( self::get_table_name(), $ids[0] ), $ids ) );
+			: $wpdb->prepare( "UPDATE %i SET group_id = %d, attendance_scope = %s WHERE id IN ({$placeholders})", ...array_merge( array( self::get_table_name(), $ids[0], $scope ), $ids ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above; the sniff cannot follow a prepared string across an assignment.
 		$changed = null === $sql ? false : $wpdb->query( $sql );
 

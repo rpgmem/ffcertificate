@@ -48,6 +48,12 @@ class AudienceTerminalReadingTest extends TestCase {
 
 	private const USER = 7;
 
+	/** Another space of the same event (#3348). */
+	private const OTHER_SPACE = 12;
+
+	/** @var list<int> The events the terminal checks in. */
+	private array $targets = array( self::BOOKING );
+
 	/** @var array<string, mixed> */
 	private array $options = array();
 
@@ -143,6 +149,56 @@ class AudienceTerminalReadingTest extends TestCase {
 		$this->assertSame( AudienceTerminalReading::ALREADY, $again['status'] );
 		$this->assertSame( 'Attendance already recorded at 08:00.', $again['message'] );
 		$this->assertCount( 1, $this->db->attendance, 'a second reading records nothing' );
+	}
+
+	// Another space of an event that keeps one list (#3348): its terminal
+	// records on the first booking's list, naming the space, and a reading
+	// at the first space then finds the person already present.
+	public function test_another_space_of_an_event_wide_list_records_on_the_event_s_list(): void {
+		$this->bookings[ self::BOOKING ]->group_id         = self::BOOKING;
+		$this->bookings[ self::BOOKING ]->attendance_scope = 'event';
+		$this->bookings[ self::BOOKING ]->environment_id   = 7;
+		$this->bookings[ self::OTHER_SPACE ]                 = clone $this->bookings[ self::BOOKING ];
+		$this->bookings[ self::OTHER_SPACE ]->id             = self::OTHER_SPACE;
+		$this->bookings[ self::OTHER_SPACE ]->environment_id = 8;
+		$this->db->members[ self::OTHER_SPACE ]              = array( self::USER );
+		$this->targets                                       = array( self::BOOKING, self::OTHER_SPACE );
+
+		$result = $this->read( $this->code( self::OTHER_SPACE ) );
+
+		$this->assertSame( AudienceTerminalReading::RECORDED, $result['status'], $result['message'] );
+		$this->assertSame( self::BOOKING, $this->db->attendance[0]['booking_id'] );
+		$this->assertSame( 8, $this->db->attendance[0]['entry'] );
+		$this->assertSame( AudienceTerminalReading::ALREADY, $this->read( $this->code( self::BOOKING ) )['status'] );
+		$this->assertCount( 1, $this->db->attendance );
+	}
+
+	public function test_another_space_of_an_event_wide_list_signs_up_on_the_first_booking_s_form(): void {
+		$this->taking_sign_up();
+		$this->bookings[ self::BOOKING ]->group_id         = self::BOOKING;
+		$this->bookings[ self::BOOKING ]->attendance_scope = 'event';
+		$other                     = clone $this->bookings[ self::BOOKING ];
+		$other->id                 = self::OTHER_SPACE;
+		$other->post_event_form_id = 0;
+
+		$this->assertSame( 12, \FreeFormCertificate\Audience\AudienceCheckinPolicy::join_form( $other ) );
+		$other->attendance_scope = 'space';
+		$this->assertSame( 0, \FreeFormCertificate\Audience\AudienceCheckinPolicy::join_form( $other ), 'Per space, its own form.' );
+	}
+
+	public function test_a_sign_up_at_another_space_enrols_on_the_event_s_first_booking(): void {
+		$this->taking_sign_up();
+		$this->bookings[ self::BOOKING ]->group_id         = self::BOOKING;
+		$this->bookings[ self::BOOKING ]->attendance_scope = 'event';
+		$this->bookings[ self::OTHER_SPACE ]                 = clone $this->bookings[ self::BOOKING ];
+		$this->bookings[ self::OTHER_SPACE ]->id             = self::OTHER_SPACE;
+		$this->bookings[ self::OTHER_SPACE ]->environment_id = 8;
+
+		$this->assertSame( 'admitted', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::OTHER_SPACE, 42, self::NOW ) );
+		$this->assertContains( 42, $this->db->members[ self::BOOKING ] );
+		$this->assertArrayNotHasKey( self::OTHER_SPACE, $this->db->members );
+		$this->assertSame( self::BOOKING, $this->db->attendance[0]['booking_id'] );
+		$this->assertSame( 8, $this->db->attendance[0]['entry'] );
 	}
 
 	public function test_a_ticket_admits_someone_the_booking_list_does_not_name(): void {
@@ -437,7 +493,7 @@ class AudienceTerminalReadingTest extends TestCase {
 			'token_hash'   => str_repeat( 'a', 64 ),
 			'device_hash'  => str_repeat( 'b', 64 ),
 			'label'        => '',
-			'targets'      => array( self::BOOKING ),
+			'targets'      => $this->targets,
 			'paired_by'    => 5,
 			'paired_at'    => self::NOW - 3600,
 			'expires_at'   => self::NOW + 36000,
@@ -619,6 +675,59 @@ class AudienceTerminalReadingTest extends TestCase {
 		);
 	}
 
+	// An event that keeps one list (#3348): a check-in at the first space is
+	// checked out at another, and the other space's terminal reads the
+	// event's list for who owes it and how many are present.
+	public function test_another_space_of_an_event_wide_list_checks_out_and_counts_the_event_s_list(): void {
+		$target = new \FreeFormCertificate\Audience\AudienceAttendanceTarget();
+		foreach ( array( 'group_id' => self::BOOKING, 'attendance_scope' => 'event', 'checkout_required' => 1, 'checkout_rule' => 'stay', 'checkout_min_stay' => 30 ) as $key => $value ) {
+			$this->bookings[ self::BOOKING ]->$key = $value;
+		}
+		$this->bookings[ self::OTHER_SPACE ]                 = clone $this->bookings[ self::BOOKING ];
+		$this->bookings[ self::OTHER_SPACE ]->id             = self::OTHER_SPACE;
+		$this->bookings[ self::OTHER_SPACE ]->environment_id = 8;
+		$this->db->members[ self::OTHER_SPACE ]              = array( self::USER );
+		$this->targets                                       = array( self::BOOKING, self::OTHER_SPACE );
+		$this->db->window                                    = $this->window( self::NOW - 3600, self::NOW + 4 * 3600 );
+		$in_at = self::NOW - 1800;
+		$win   = array(
+			'date'   => self::TODAY,
+			'opens'  => self::NOW - 3600,
+			'closes' => self::NOW + 4 * 3600,
+		);
+
+		$this->queued( $this->code( self::BOOKING, '', $in_at ), $in_at );
+		$this->assertSame( array( array( 'user_id' => self::USER, 'since' => $in_at ) ), $target->terminal_checkouts( self::OTHER_SPACE, $win )['pending'] );
+		$this->assertSame( 1, $target->terminal_entry( self::OTHER_SPACE, $win, self::NOW )['present'] );
+
+		$out = $this->read( $this->code( self::OTHER_SPACE ) );
+		$this->assertSame( 'ffc_terminal_checked_out', $out['code'], $out['message'] );
+		$this->assertSame( self::NOW, $this->db->attendance[0]['checked_out_at'] );
+	}
+
+	// A sign-up at another space completes a rule of several days with the
+	// days the event's list already holds (#3348).
+	public function test_a_sign_up_at_another_space_reads_the_event_s_days_for_the_rule(): void {
+		$target = new \FreeFormCertificate\Audience\AudienceAttendanceTarget();
+		foreach ( array( 'group_id' => self::BOOKING, 'attendance_scope' => 'event', 'booking_date' => '2027-01-14', 'end_date' => self::TODAY, 'attendance_mode' => 'total', 'attendance_min_percent' => 100 ) as $key => $value ) {
+			$this->bookings[ self::BOOKING ]->$key = $value;
+		}
+		$this->bookings[ self::OTHER_SPACE ]     = clone $this->bookings[ self::BOOKING ];
+		$this->bookings[ self::OTHER_SPACE ]->id = self::OTHER_SPACE;
+		$this->db->attendance[]                  = array(
+			'id'              => 1,
+			'booking_id'      => self::BOOKING,
+			'user_id'         => self::USER,
+			'attendance_date' => '2027-01-14',
+			'checked_at'      => self::NOW - 86400,
+			'method'          => 'terminal',
+			'checkout_due'    => '0',
+			'checked_out_at'  => null,
+		);
+
+		$this->assertTrue( $target->terminal_join_completes_attendance( self::OTHER_SPACE, self::USER, self::NOW ) );
+	}
+
 	public function test_a_check_out_after_its_window_is_refused(): void {
 		$this->bookings[ self::BOOKING ]->checkout_required     = 1;
 		$this->bookings[ self::BOOKING ]->checkout_rule         = 'window';
@@ -708,6 +817,10 @@ class AudienceTerminalReadingTest extends TestCase {
 				if ( false !== strpos( $query, 'SELECT user_id FROM %i WHERE booking_id = %d' ) ) {
 					return array_map( 'strval', $this->members[ (int) $args[1] ] ?? array() );
 				}
+				if ( false !== strpos( $query, 'SELECT attendance_date FROM %i WHERE booking_id = %d AND user_id = %d' ) ) {
+					$rows = array_filter( $this->attendance, static fn( array $row ): bool => (int) $row['booking_id'] === (int) $args[1] && (int) $row['user_id'] === (int) $args[2] );
+					return array_values( array_column( $rows, 'attendance_date' ) );
+				}
 				throw new \LogicException( 'Unknown query: ' . $query );
 			}
 
@@ -760,7 +873,8 @@ class AudienceTerminalReadingTest extends TestCase {
 					return array();
 				}
 				if ( false !== strpos( $query, 'SELECT id, booking_id, user_id, attendance_date, checked_at' ) ) {
-					return $this->attendance;
+					// One booking's list: an event-wide one lives on its first booking (#3348).
+					return array_values( array_filter( $this->attendance, static fn( array $row ): bool => (int) $row['booking_id'] === (int) $args[1] ) );
 				}
 				if ( false !== strpos( $query, 'SELECT key_id, revoked_at FROM %i WHERE revoked_at IS NOT NULL' ) ) {
 					++$this->revocation_reads;
@@ -800,8 +914,10 @@ class AudienceTerminalReadingTest extends TestCase {
 			 */
 			public function query( $handle ) {
 				list( $query, $args ) = $this->prepared[ $handle ];
-				$due = 0 === strpos( $query, 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method, checkout_due)' );
-				if ( $due || 0 === strpos( $query, 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method)' ) ) {
+				$due = 0 === strpos( $query, 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method, checkout_due' );
+				// An event-wide line names the space it came through (#3348).
+				$entry = false !== strpos( $query, ', entry_environment_id)' ) ? (int) end( $args ) : null;
+				if ( $due || 0 === strpos( $query, 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method)' ) || 0 === strpos( $query, 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method, entry_environment_id)' ) ) {
 					foreach ( $this->attendance as $row ) {
 						if ( $row['user_id'] === $args[2] && $row['attendance_date'] === $args[3] ) {
 							return 0;
@@ -819,12 +935,13 @@ class AudienceTerminalReadingTest extends TestCase {
 						'checked_out_at'  => null,
 						'checkout_method' => null,
 						'checkout_by'     => null,
+						'entry'           => $entry,
 					);
 					return 1;
 				}
 				if ( 0 === strpos( $query, 'UPDATE %i SET checked_out_at = %d, checkout_method = %s' ) ) {
 					foreach ( $this->attendance as $i => $row ) {
-						if ( $row['user_id'] === $args[5] && $row['attendance_date'] === $args[6] && '1' === $row['checkout_due'] && null === $row['checked_out_at'] ) {
+						if ( (int) $row['booking_id'] === (int) $args[4] && $row['user_id'] === $args[5] && $row['attendance_date'] === $args[6] && '1' === $row['checkout_due'] && null === $row['checked_out_at'] ) {
 							$this->attendance[ $i ]['checked_out_at']  = $args[1];
 							$this->attendance[ $i ]['checkout_method'] = $args[2];
 							return 1;

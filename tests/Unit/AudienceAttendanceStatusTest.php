@@ -199,6 +199,22 @@ class AudienceAttendanceStatusTest extends TestCase {
 		$this->assertSame( array( 'wp_ffc_audience_attendance', self::USER, 5, 6 ), $this->attendance_queries[0]['args'] );
 	}
 
+	// Every space of an event that keeps one list reads the first booking's
+	// list once (#3348): a person present there is present in each space.
+	public function test_every_space_of_an_event_wide_list_reads_the_event_s_list(): void {
+		$this->attendance = array( $this->line( 5, '2027-01-15', self::NOW - 600 ) );
+		$event            = array(
+			'group_id'         => '5',
+			'attendance_scope' => 'event',
+		);
+
+		$status = AudienceAttendanceStatus::for_bookings( self::USER, array( $this->booking( 5, $event ), $this->booking( 6, $event ), $this->booking( 7 ) ) );
+
+		$this->assertSame( array( 5, 6 ), array_keys( $status ) );
+		$this->assertSame( 'Present', $status[6]['label'] );
+		$this->assertSame( array( 'wp_ffc_audience_attendance', self::USER, 5, 7 ), $this->attendance_queries[0]['args'], 'The event\'s list is asked about once.' );
+	}
+
 	public function test_a_multi_day_event_counts_days_and_follows_its_rule(): void {
 		$booking = (object) $this->booking(
 			5,

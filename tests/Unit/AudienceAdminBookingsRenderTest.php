@@ -115,6 +115,9 @@ class AudienceAdminBookingsRenderTest extends TestCase {
 	 *
 	 * @return \Mockery\MockInterface
 	 */
+	/** @var list<array<string, string>> The present counts the attendance table answers (#3348). */
+	private array $present_rows = array();
+
 	private function wpdb_double() {
 		$wpdb         = Mockery::mock( 'wpdb' );
 		$wpdb->prefix = 'wp_';
@@ -145,7 +148,11 @@ class AudienceAdminBookingsRenderTest extends TestCase {
 				// The audience names of the listed bookings, the audience
 				// filter's choices, the present counts and each booking's
 				// audiences for its reach (#2243): none in these fixtures.
-				if ( str_contains( $sql, 'INNER JOIN `wp_ffc_audience_booking_audiences` ba' ) || str_contains( $sql, 'FROM `wp_ffc_audiences`' ) || str_contains( $sql, 'FROM `wp_ffc_audience_attendance`' ) ) {
+				if ( str_contains( $sql, 'FROM `wp_ffc_audience_attendance`' ) ) {
+					$this->ran[] = 'present';
+					return $this->present_rows;
+				}
+				if ( str_contains( $sql, 'INNER JOIN `wp_ffc_audience_booking_audiences` ba' ) || str_contains( $sql, 'FROM `wp_ffc_audiences`' ) ) {
 					return $this->audience_rows;
 				}
 				if ( str_contains( $sql, 'FROM `wp_ffc_audience_schedules`' ) ) {
@@ -343,6 +350,35 @@ class AudienceAdminBookingsRenderTest extends TestCase {
 	 * Attendance opens the booking's check-in screen (#1947): only for the
 	 * holder of the check-in capability, and only on an active booking.
 	 */
+	// Every space of an event that keeps one list shows the event's count
+	// of people present (#3348), from one query.
+	public function test_every_space_of_an_event_wide_list_shows_the_event_s_count(): void {
+		$first = $this->active_booking();
+		$first->group_id         = '101';
+		$first->attendance_scope = 'event';
+		$other     = clone $first;
+		$other->id = 103;
+		$alone     = clone $this->active_booking();
+		$alone->id = 104;
+		$this->store( array( $first, $other, $alone ), false );
+		$this->present_rows = array(
+			array(
+				'booking_id' => '101',
+				'present'    => '3',
+			),
+		);
+		$this->held_caps    = array( 'ffc_checkin_audiences' );
+		Functions\when( 'get_users' )->justReturn( array() );
+
+		ob_start();
+		( new AudienceAdminBookings( 'ffc-scheduling' ) )->render_page();
+		$output = (string) ob_get_clean();
+
+		$this->assertSame( 2, substr_count( $output, '<td>3 / 2</td>' ) );
+		$this->assertSame( 1, substr_count( $output, '<td>0 / 2</td>' ) );
+		$this->assertSame( 1, count( array_keys( $this->ran, 'present', true ) ) );
+	}
+
 	public function test_attendance_link_renders_for_the_checkin_cap_on_active_rows(): void {
 		$this->store( array( $this->active_booking(), $this->cancelled_booking() ), false );
 		$this->held_caps = array( 'ffc_checkin_audiences' );

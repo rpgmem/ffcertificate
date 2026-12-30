@@ -141,6 +141,51 @@ class AudienceAttendanceRepositoryTest extends TestCase {
 		$this->assertSame( 'Signed the paper list', end( $seen[1] ) );
 	}
 
+	// On an event that keeps one list, the line names the space the person
+	// came through; a list of one space writes the statement it always did (#3348).
+	public function test_an_event_wide_line_names_the_space_it_was_entered_through(): void {
+		$seen = array();
+		$this->wpdb->shouldReceive( 'prepare' )->twice()->andReturnUsing(
+			static function ( $sql, ...$args ) use ( &$seen ) {
+				$seen[] = array( $sql, $args );
+				return 'SQL';
+			}
+		);
+		$this->wpdb->shouldReceive( 'query' )->twice()->andReturn( 1 );
+
+		AudienceAttendanceWriter::record( 123, 42, '2027-01-15', 'terminal', null, self::NOW, false, '', 8 );
+		AudienceAttendanceWriter::record( 123, 42, '2027-01-16', 'terminal', null, self::NOW );
+
+		$this->assertStringContainsString( ', entry_environment_id)', $seen[0][0] );
+		$this->assertSame( 8, end( $seen[0][1] ) );
+		$this->assertStringNotContainsString( 'entry_environment_id', $seen[1][0] );
+	}
+
+	public function test_the_entries_read_back_per_person_and_day(): void {
+		$this->wpdb->shouldReceive( 'prepare' )->once()->andReturnUsing(
+			function ( $sql, ...$args ) {
+				$this->assertStringContainsString( 'entry_environment_id IS NOT NULL', $sql );
+				$this->assertSame( 5, $args[1] );
+				return 'SQL';
+			}
+		);
+		$this->wpdb->shouldReceive( 'get_results' )->once()->andReturn(
+			array(
+				array( 'user_id' => '42', 'attendance_date' => '2027-01-15', 'entry_environment_id' => '8' ),
+				array( 'user_id' => '42', 'attendance_date' => '2027-01-16', 'entry_environment_id' => '7' ),
+				array( 'user_id' => '43', 'attendance_date' => '2027-01-15', 'entry_environment_id' => '7' ),
+			)
+		);
+
+		$this->assertSame(
+			array(
+				42 => array( '2027-01-15' => 8, '2027-01-16' => 7 ),
+				43 => array( '2027-01-15' => 7 ),
+			),
+			AudienceAttendanceReader::entries_by_user( 5 )
+		);
+	}
+
 	// A day that waits on its check-out says so; any other row writes the
 	// statement it always did (#2974).
 	public function test_a_day_that_waits_on_its_check_out_is_written_as_due(): void {

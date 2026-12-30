@@ -275,6 +275,9 @@ class AudienceAdminAttendanceTest extends TestCase {
 				if ( preg_match( '/FROM wp_ffc_audience_bookings b\s.*WHERE b\.id = (\d+)$/s', $q, $m ) ) {
 					return 5 === (int) $m[1] && null !== $this->booking_row ? clone $this->booking_row : null;
 				}
+				if ( 'SELECT * FROM wp_ffc_audience_environments WHERE id = 8' === $q ) {
+					return (object) array( 'id' => '8', 'name' => 'Room 4' );
+				}
 				if ( preg_match( '/^SELECT \* FROM wp_ffc_audience_checkin_windows WHERE booking_id = (\d+) AND window_date = (\S+) ORDER BY id DESC LIMIT 1$/', $q, $m ) ) {
 					$found = null;
 					foreach ( $this->windows as $row ) {
@@ -301,8 +304,25 @@ class AudienceAdminAttendanceTest extends TestCase {
 						$this->attendance
 					);
 				}
-				if ( preg_match( '/^SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by, mark_reason FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND attendance_date = (\S+) ORDER BY/', $q, $m ) ) {
+				if ( preg_match( '/^SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by, mark_reason, entry_environment_id FROM wp_ffc_audience_attendance WHERE booking_id = 5 AND attendance_date = (\S+) ORDER BY/', $q, $m ) ) {
 					return array_values( array_filter( $this->attendance, static fn( $l ) => $l['attendance_date'] === $m[1] ) );
+				}
+				if ( 0 === strpos( $q, 'SELECT user_id, attendance_date, entry_environment_id FROM wp_ffc_audience_attendance WHERE booking_id = 5 ' ) ) {
+					return array_map(
+						static fn( $l ) => array(
+							'user_id'              => (string) $l['user_id'],
+							'attendance_date'      => $l['attendance_date'],
+							'entry_environment_id' => (string) $l['entry'],
+						),
+						array_filter( $this->attendance, static fn( $l ) => isset( $l['entry'] ) )
+					);
+				}
+				if ( false !== strpos( $q, 'WHERE b.group_id = 5 AND' ) ) {
+					// An event in two spaces (#3348).
+					return array(
+						(object) array( 'id' => '5', 'environment_id' => '7', 'booking_date' => self::TODAY, 'environment_name' => 'Room 3' ),
+						(object) array( 'id' => '6', 'environment_id' => '8', 'booking_date' => self::TODAY, 'environment_name' => 'Room 4' ),
+					);
 				}
 				if ( 0 === strpos( $q, 'SELECT * FROM wp_ffc_audience_terminals WHERE revoked_at IS NULL' ) ) {
 					return $this->terminals;
@@ -579,6 +599,74 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertSame( 'warning', AudienceAdminAttendance::messages()['closed_checkout_partial'][1] );
 	}
 
+	// Closing another space of an event that keeps one list records the
+	// check-outs of the event's list (#3348).
+	public function test_closing_another_space_of_an_event_wide_list_checks_out_on_the_event_s_list(): void {
+		$this->windows    = array(
+			array(
+				'id'               => '12',
+				'booking_id'       => '6',
+				'window_date'      => self::TODAY,
+				'rotation_seconds' => '60',
+				'opened_at'        => (string) ( self::NOW - 7200 ),
+				'opened_by'        => '3',
+				'closes_at'        => (string) ( self::NOW + 3600 ),
+				'closed_at'        => null,
+				'closed_by'        => null,
+			),
+		);
+		$at               = self::utc( self::TODAY . ' 11:00' );
+		$this->attendance = array(
+			array( 'user_id' => 7, 'attendance_date' => self::TODAY, 'checked_at' => $at - 7200, 'method' => 'terminal', 'checkout_due' => '1', 'checked_out_at' => null ),
+		);
+		$_POST = array(
+			'checkout_pending' => '1',
+			'checkout_time'    => '11:00',
+		);
+		$follower = $this->requiring_check_out(
+			array(
+				'id'               => 6,
+				'group_id'         => '5',
+				'attendance_scope' => 'event',
+			)
+		);
+
+		$this->assertSame( 'closed_checkout', $this->page()->perform( 'close', $follower, self::TODAY, self::NOW ) );
+
+		$checkouts = array_values( array_filter( $this->writes, static fn( $w ) => 'wp_ffc_audience_attendance' === $w[1] ) );
+		$this->assertCount( 1, $checkouts );
+		$this->assertStringContainsString( 'booking_id = 5', $checkouts[0][2] );
+	}
+
+	// Another space of an event that keeps one list counts the event's
+	// list in its summary and in the check-outs it closes (#3348).
+	public function test_another_space_of_an_event_wide_list_counts_the_event_s_list_on_its_screen(): void {
+		$this->caps       = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		$this->attendance = array(
+			array( 'user_id' => 7, 'attendance_date' => self::TODAY, 'checked_at' => self::NOW, 'method' => 'terminal', 'checkout_due' => '1', 'checked_out_at' => null ),
+		);
+		$follower = $this->requiring_check_out(
+			array(
+				'id'               => 6,
+				'group_id'         => '5',
+				'attendance_scope' => 'event',
+			)
+		);
+		$page     = $this->page();
+
+		$close = new \ReflectionMethod( AudienceAdminAttendance::class, 'render_close_checkout' );
+		$close->setAccessible( true );
+		ob_start();
+		$close->invoke( $page, $follower, self::TODAY, self::NOW );
+		$this->assertStringContainsString( '1 person has the check-out pending.', (string) ob_get_clean() );
+
+		$side = new \ReflectionMethod( AudienceAdminAttendance::class, 'render_checkin_side' );
+		$side->setAccessible( true );
+		ob_start();
+		$side->invoke( $page, $follower, self::TODAY, AudienceAttendanceRoster::for_day( $follower, self::TODAY ), self::NOW );
+		$this->assertMatchesRegularExpression( '/Terminal<\/dt><dd class="ffc-facts__value">1</', (string) ob_get_clean() );
+	}
+
 	public function test_the_list_shows_a_pending_check_out_and_offers_to_record_it(): void {
 		$this->booking_row = $this->requiring_check_out();
 		$this->attendance  = array(
@@ -620,6 +708,49 @@ class AudienceAdminAttendanceTest extends TestCase {
 			$this->writes_to( 'wp_ffc_audience_bookings' )[1][2],
 			'an emptied number keeps the stored one; a wild one is bounded'
 		);
+	}
+
+	// Another space of an event that keeps one list marks on the first
+	// booking's list, among its people, naming this space (#3348).
+	public function test_another_space_of_an_event_wide_list_marks_on_the_event_s_list(): void {
+		$_POST = array( 'mark_user' => '7' );
+
+		$follower = $this->booking(
+			array(
+				'id'               => 6,
+				'group_id'         => '5',
+				'attendance_scope' => 'event',
+				'environment_id'   => '8',
+			)
+		);
+		$this->assertSame( 'marked', $this->page()->perform( 'mark', $follower, self::TODAY, self::NOW ) );
+
+		$this->assertCount( 1, $this->writes );
+		$this->assertStringEndsWith( 'VALUES (5, 7, ' . self::TODAY . ', ' . self::NOW . ', manual, 3, 8)', $this->writes[0][2] );
+	}
+
+	public function test_the_status_names_the_space_a_person_entered_through(): void {
+		$this->assertStringContainsString( 'entered through Room 4', AudienceAdminAttendance::status_html( self::NOW, 'qr', '', 'Room 4' ) );
+		$this->assertStringNotContainsString( 'ffc-attendance-entry', AudienceAdminAttendance::status_html( self::NOW, 'qr' ) );
+	}
+
+	public function test_every_space_of_an_event_wide_list_says_so_and_the_others_link_to_the_first(): void {
+		$notice = new \ReflectionMethod( AudienceAdminAttendance::class, 'event_list_notice' );
+		$notice->setAccessible( true );
+		Functions\when( 'add_query_arg' )->alias( static fn( array $args ): string => '?booking_id=' . $args['booking_id'] . '&date=' . $args['date'] );
+		Functions\when( 'wp_sprintf' )->alias( static fn( string $format, array $items ): string => implode( ' and ', $items ) );
+		$event = array(
+			'group_id'         => '5',
+			'attendance_scope' => 'event',
+		);
+
+		$first = (string) $notice->invoke( null, $this->booking( $event ), self::TODAY );
+		$other = (string) $notice->invoke( null, $this->booking( array( 'id' => 6 ) + $event ), self::TODAY );
+
+		$this->assertStringContainsString( 'Room 3 and Room 4', $first );
+		$this->assertStringNotContainsString( '<a ', $first, 'The first space is where the form lives.' );
+		$this->assertStringContainsString( 'href="?booking_id=5&date=' . self::TODAY . '"', $other );
+		$this->assertSame( '', $notice->invoke( null, $this->booking( array( 'group_id' => '5' ) ), self::TODAY ), 'Per space, no notice.' );
 	}
 
 	public function test_mark_refuses_a_stranger_and_a_future_day(): void {
@@ -953,6 +1084,23 @@ class AudienceAdminAttendanceTest extends TestCase {
 
 		$this->assertSame( 'Attendance rule met', array_slice( $source->header(), -1 )[0] );
 		$this->assertCount( count( $source->header() ), iterator_to_array( $source->rows(), false )[0] );
+	}
+
+	// An event that keeps one list names, each day, the space a person
+	// entered through (#3348); a list of one space keeps "Present".
+	public function test_the_csv_of_an_event_wide_list_names_the_space_entered_through(): void {
+		$this->roster_present_for_7();
+		$this->attendance[0]['entry'] = 8;
+		$event                        = array(
+			'group_id'         => '5',
+			'attendance_scope' => 'event',
+		);
+
+		$rows = iterator_to_array( ( new AudienceAttendanceExportSource( $this->booking( $event ) ) )->rows(), false );
+		$this->assertSame( 'Room 4', $rows[0][1] );
+
+		$rows = iterator_to_array( ( new AudienceAttendanceExportSource( $this->booking() ) )->rows(), false );
+		$this->assertSame( 'Present', $rows[0][1] );
 	}
 
 	public function test_export_needs_the_export_capability_and_an_unknown_action_fails(): void {

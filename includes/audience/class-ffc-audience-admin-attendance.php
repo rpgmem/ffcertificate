@@ -39,6 +39,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * `admin_init` and answered with a redirect, so a reload never repeats it.
  *
  * @since 6.42.0
+ *
+ * @phpstan-import-type Roster from AudienceAttendanceRoster
  */
 class AudienceAdminAttendance {
 
@@ -276,8 +278,11 @@ class AudienceAdminAttendance {
 	 */
 	public function perform( string $action, object $booking, string $date, int $now ): string {
 		$booking_id = (int) ( $booking->id ?? 0 );
-		$today      = AudienceBookingRules::today();
-		$user       = get_current_user_id();
+		// An event that keeps one list is marked there, from any space (#3348).
+		$list  = AudienceEventAttendance::list_of( $booking );
+		$entry = AudienceEventAttendance::entry_of( $booking );
+		$today = AudienceBookingRules::today();
+		$user  = get_current_user_id();
 
 		switch ( $action ) {
 			case 'open':
@@ -336,7 +341,7 @@ class AudienceAdminAttendance {
 				}
 				// Only someone the booking expects can be marked: a forged
 				// user id must not create a line for a stranger.
-				if ( ! in_array( RequestInput::get_post_int( 'mark_user' ), array_map( 'intval', AudienceBookingReader::get_all_affected_users( $booking_id ) ), true ) ) {
+				if ( ! in_array( RequestInput::get_post_int( 'mark_user' ), array_map( 'intval', AudienceBookingReader::get_all_affected_users( $list ) ), true ) ) {
 					return 'failed';
 				}
 				$reason = self::late_change_reason( $booking, $date, $today, $now );
@@ -344,7 +349,7 @@ class AudienceAdminAttendance {
 					return Capabilities::current_user_can_admin_or( self::EDIT_CAP ) ? 'reason_required' : 'edit_denied';
 				}
 				// A check-in by hand waits on its check-out like any other (#2974).
-				$status = AudienceAttendanceWriter::record( $booking_id, RequestInput::get_post_int( 'mark_user' ), $date, AudienceAttendanceWriter::METHOD_MANUAL, $user, $now, AudienceCheckoutPolicy::required( $booking ), $reason );
+				$status = AudienceAttendanceWriter::record( $list, RequestInput::get_post_int( 'mark_user' ), $date, AudienceAttendanceWriter::METHOD_MANUAL, $user, $now, AudienceCheckoutPolicy::required( $booking ), $reason, $entry );
 				return AudienceAttendanceWriter::FAILED === $status ? 'failed' : 'marked';
 
 			case 'checkout':
@@ -357,7 +362,7 @@ class AudienceAdminAttendance {
 				if ( null === $at ) {
 					return 'checkout_time_invalid';
 				}
-				$status = AudienceAttendanceWriter::check_out( $booking_id, RequestInput::get_post_int( 'checkout_user' ), $date, AudienceAttendanceWriter::METHOD_MANUAL, $user, $at );
+				$status = AudienceAttendanceWriter::check_out( $list, RequestInput::get_post_int( 'checkout_user' ), $date, AudienceAttendanceWriter::METHOD_MANUAL, $user, $at );
 				return AudienceAttendanceWriter::RECORDED === $status ? 'checked_out' : 'failed';
 
 			case 'unmark':
@@ -365,7 +370,7 @@ class AudienceAdminAttendance {
 				if ( null === $reason ) {
 					return Capabilities::current_user_can_admin_or( self::EDIT_CAP ) ? 'reason_required' : 'edit_denied';
 				}
-				return AudienceAttendanceWriter::remove( $booking_id, RequestInput::get_post_int( 'unmark_user' ), $date, $reason ) ? 'unmarked' : 'failed';
+				return AudienceAttendanceWriter::remove( $list, RequestInput::get_post_int( 'unmark_user' ), $date, $reason ) ? 'unmarked' : 'failed';
 
 			case 'checkin':
 				if ( ! Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
@@ -539,6 +544,7 @@ class AudienceAdminAttendance {
 		echo AudienceAdminTerminals::site_pwa_notice( $now ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
 
 		echo '<p class="ffc-attendance-event"><strong>' . esc_html( (string) ( $booking->description ?? '' ) ) . '</strong> · ' . esc_html( self::event_line( $booking, $date, (int) $roster['total'] ) ) . '</p>';
+		echo self::event_list_notice( $booking, $date ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
 
 		if ( count( $days ) > 1 ) {
 			$this->render_day_picker( (int) ( $booking->id ?? 0 ), $days, $date );
@@ -669,7 +675,7 @@ class AudienceAdminAttendance {
 	 * @param array<string, mixed>      $roster  Roster.
 	 * @param array<string, mixed>|null $window  The window open now, if any.
 	 * @param int                       $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param Roster $roster
 	 * @return void
 	 */
 	private function render_summary_card( object $booking, string $date, string $today, array $roster, ?array $window, int $now ): void {
@@ -1066,7 +1072,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param array<string, mixed> $roster  Roster.
 	 * @param int                  $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param Roster $roster
 	 * @return void
 	 */
 	private function render_checkin_side( object $booking, string $date, array $roster, int $now ): void {
@@ -1086,7 +1092,7 @@ class AudienceAdminAttendance {
 			echo '</div>';
 		}
 
-		$counts = self::attendance_by_path( (int) ( $booking->id ?? 0 ), $date );
+		$counts = self::attendance_by_path( AudienceEventAttendance::list_of( $booking ), $date );
 		$labels = array(
 			AudienceAttendanceWriter::METHOD_TERMINAL => __( 'Terminal', 'ffcertificate' ),
 			AudienceAttendanceWriter::METHOD_QR       => __( 'Projected QR code', 'ffcertificate' ),
@@ -1336,7 +1342,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param array<string, mixed> $roster  Roster, for the names and the rule.
 	 * @param int                  $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param Roster $roster
 	 * @return void
 	 */
 	private function render_post_event_card( object $booking, string $date, array $roster, int $now ): void {
@@ -1411,7 +1417,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param array<string, mixed> $roster  Roster.
 	 * @param int                  $now     Unix time.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param Roster $roster
 	 * @return void
 	 */
 	private function render_invite_tracking( object $booking, string $date, array $roster, int $now ): void {
@@ -1596,7 +1602,7 @@ class AudienceAdminAttendance {
 	 * @param string               $date    Day shown.
 	 * @param string               $today   Today.
 	 * @param array<string, mixed> $roster  Roster.
-	 * @phpstan-param array{rows: list<array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}>, present: int, pending: int, total: int, required: int, days: list<string>} $roster
+	 * @phpstan-param Roster $roster
 	 * @return void
 	 */
 	private function render_participants_card( object $booking, string $date, string $today, array $roster ): void {
@@ -1661,7 +1667,7 @@ class AudienceAdminAttendance {
 			$present = null !== $row['present_at'];
 			echo '<tr data-user-id="' . esc_attr( (string) $row['user_id'] ) . '">';
 			echo '<td>' . esc_html( $row['name'] ) . ( $row['enrolled'] ? '' : ' <span class="description">' . esc_html__( '(not enrolled)', 'ffcertificate' ) . '</span>' ) . '</td>';
-			echo '<td class="ffc-attendance-cell">' . self::status_html( $row['present_at'], $row['method'], $row['reason'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by status_html().
+			echo '<td class="ffc-attendance-cell">' . self::status_html( $row['present_at'], $row['method'], $row['reason'], self::space_name( $row['entry'] ) ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by status_html().
 			if ( $checkout ) {
 				echo '<td class="ffc-attendance-checkout">' . self::checkout_html( $row ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by checkout_html().
 			}
@@ -1726,7 +1732,7 @@ class AudienceAdminAttendance {
 			return;
 		}
 		$pending = 0;
-		foreach ( AudienceAttendanceReader::for_day( (int) ( $booking->id ?? 0 ), $date ) as $row ) {
+		foreach ( AudienceAttendanceReader::for_day( AudienceEventAttendance::list_of( $booking ), $date ) as $row ) {
 			if ( $row['checkout_due'] && null === $row['checked_out_at'] ) {
 				++$pending;
 			}
@@ -1777,21 +1783,81 @@ class AudienceAdminAttendance {
 	 * @param int|null    $present_at When recorded.
 	 * @param string|null $method     How.
 	 * @param string      $reason     Why it was marked after the window closed (#3240), or ''.
+	 * @param string      $entry      The space the person entered through, on an event-wide list (#3348), or ''.
 	 * @return string
 	 */
-	public static function status_html( ?int $present_at, ?string $method, string $reason = '' ): string {
+	public static function status_html( ?int $present_at, ?string $method, string $reason = '', string $entry = '' ): string {
 		if ( null === $present_at ) {
 			return '<span class="ffc-attendance-absent">—</span>';
 		}
 
 		$how  = \FreeFormCertificate\Core\Attendance::short_label( (string) $method );
 		$html = '<span class="ffc-attendance-badge ffc-attendance-badge-open">' . esc_html( DateFormatter::format_time( $present_at ) ) . '</span> <span class="ffc-attendance-method">' . esc_html( $how ) . '</span>';
+		if ( '' !== $entry ) {
+			/* translators: %s: the space a person entered the event through */
+			$html .= ' <span class="ffc-attendance-entry description">' . esc_html( sprintf( __( 'entered through %s', 'ffcertificate' ), $entry ) ) . '</span>';
+		}
 		if ( '' !== $reason ) {
 			/* translators: %s: why the presence was marked after check-in closed */
 			$html .= ' <span class="ffc-attendance-reason description">' . esc_html( sprintf( __( 'Reason: %s', 'ffcertificate' ), $reason ) ) . '</span>';
 		}
 
 		return $html;
+	}
+
+	/**
+	 * The name of the space a person entered an event through (#3348), or ''.
+	 *
+	 * @param int|null $environment_id The space, or null on a list of one space.
+	 * @return string
+	 */
+	private static function space_name( ?int $environment_id ): string {
+		if ( null === $environment_id ) {
+			return '';
+		}
+		$environment = AudienceEnvironmentRepository::get_by_id( $environment_id );
+		return null === $environment ? '' : (string) $environment->name;
+	}
+
+	/**
+	 * Say that this space's attendance is the event's one list (#3348): on
+	 * every space of an event that keeps one list, naming the spaces and, on
+	 * the others, linking to the first one, where the post-event form lives.
+	 *
+	 * @param object $booking Booking row.
+	 * @param string $date    The day in focus.
+	 * @return string The notice, or '' for a booking with a list of its own.
+	 */
+	private static function event_list_notice( object $booking, string $date ): string {
+		if ( ! AudienceEventAttendance::is_event_wide( $booking ) ) {
+			return '';
+		}
+		$group  = AudienceBookingReader::get_group( (int) ( $booking->group_id ?? 0 ) );
+		$spaces = wp_sprintf( '%l', array_values( array_unique( array_map( static fn( object $member ): string => (string) $member->environment_name, $group ) ) ) );
+		/* translators: %s: the spaces of the event, as a list */
+		$lines = array( sprintf( __( 'This event keeps one attendance list for all its spaces: %s. A check-in at any of them counts here, with the space the person entered through.', 'ffcertificate' ), $spaces ) );
+		$html  = false;
+		if ( AudienceEventAttendance::is_follower( $booking ) ) {
+			$url      = add_query_arg(
+				array(
+					'booking_id' => (int) ( $booking->group_id ?? 0 ),
+					'date'       => $date,
+				)
+			);
+			$lines[]  = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Open the event\'s first space, where its post-event form is set', 'ffcertificate' ) . '</a>';
+			$lines[0] = esc_html( $lines[0] );
+			$html     = true;
+		}
+		return \FreeFormCertificate\Core\Notice::render(
+			'info',
+			'info',
+			$lines,
+			__( 'One list for the event', 'ffcertificate' ),
+			array(
+				'html' => $html,
+				'hook' => 'event-attendance',
+			)
+		);
 	}
 
 	/**

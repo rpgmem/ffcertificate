@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Read operations for attendance records.
  *
- * @phpstan-type AttendanceRow array{id: int, booking_id: int, user_id: int|null, attendance_date: string, checked_at: int, method: string, marked_by: int|null, checkout_due: bool, checked_out_at: int|null, checkout_method: string, checkout_by: int|null, mark_reason: string}
+ * @phpstan-type AttendanceRow array{id: int, booking_id: int, user_id: int|null, attendance_date: string, checked_at: int, method: string, marked_by: int|null, checkout_due: bool, checked_out_at: int|null, checkout_method: string, checkout_by: int|null, mark_reason: string, entry: int|null}
  *
  * @since 6.42.0
  */
@@ -93,6 +93,33 @@ class AudienceAttendanceReader {
 		}
 
 		return $days;
+	}
+
+	/**
+	 * The space each person entered through on each day, on an event that
+	 * keeps one list for all its spaces (#3348).
+	 *
+	 * @param int $booking_id The event's first booking, whose list it is.
+	 * @return array<int, array<string, int>> User ID => day (Y-m-d) => environment ID.
+	 */
+	public static function entries_by_user( int $booking_id ): array {
+		$wpdb = self::db();
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT user_id, attendance_date, entry_environment_id FROM %i WHERE booking_id = %d AND user_id IS NOT NULL AND entry_environment_id IS NOT NULL',
+				self::get_table_name(),
+				$booking_id
+			),
+			ARRAY_A
+		);
+
+		$entries = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$entries[ ArrayValue::int( $row, 'user_id' ) ][ ArrayValue::string( $row, 'attendance_date' ) ] = ArrayValue::int( $row, 'entry_environment_id' );
+		}
+
+		return $entries;
 	}
 
 	/**
@@ -172,7 +199,7 @@ class AudienceAttendanceReader {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by, mark_reason FROM %i WHERE booking_id = %d AND attendance_date = %s ORDER BY checked_at ASC, id ASC',
+				'SELECT id, booking_id, user_id, attendance_date, checked_at, method, marked_by, checkout_due, checked_out_at, checkout_method, checkout_by, mark_reason, entry_environment_id FROM %i WHERE booking_id = %d AND attendance_date = %s ORDER BY checked_at ASC, id ASC',
 				self::get_table_name(),
 				$booking_id,
 				$date
@@ -222,6 +249,8 @@ class AudienceAttendanceReader {
 			'checkout_method' => ArrayValue::string( $row, 'checkout_method' ),
 			'checkout_by'     => null === ( $row['checkout_by'] ?? null ) ? null : ArrayValue::int( $row, 'checkout_by' ),
 			'mark_reason'     => ArrayValue::string( $row, 'mark_reason' ),
+			// The space a person entered through, on an event-wide list (#3348).
+			'entry'           => null === ( $row['entry_environment_id'] ?? null ) ? null : ArrayValue::int( $row, 'entry_environment_id' ),
 		);
 	}
 }

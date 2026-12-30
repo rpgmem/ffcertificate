@@ -10,7 +10,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **`pause` and `play` icons** (#3345). Two outlined bars and a soft-cornered triangle, drawn like the rest of the registry; WaitCast copies them for its content items' Pause / Resume. `play` stays distinct from `skip`, which carries a bar.
-- **An audience booking can take several spaces of its calendar** (#3348). "Also book in" ticks the others, with a note on what that means; each space gets its own booking, tied as one event by a new `group_id`. All spaces are checked and booked together or not at all, a weekly event included, and one e-mail names every space.
+- **An audience booking can take several spaces of its calendar** (#3348). "Also book in" ticks the others, with a note on what that means; each space gets its own booking, tied as one event by a new `group_id`. All spaces are checked and booked together or not at all, a weekly event included, and one e-mail names every space. Its attendance counts per space or for the whole event: one list on the first space, which records the space each person entered through and alone runs the post-event form and certificate.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 
