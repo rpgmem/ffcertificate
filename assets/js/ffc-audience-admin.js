@@ -404,6 +404,7 @@
                     count: $link.attr('data-days'),
                     label: $link.attr('data-date-label'),
                     series: $link.attr('data-series') === '1',
+                    spaces: $link.attr('data-spaces'),
                     strings: typeof ffcAudienceAdmin !== 'undefined' ? ffcAudienceAdmin.cancelConfirm : {},
                     reasonField: { label: strings.cancelReasonLabel || 'Cancel Reason', min: 1 }
                 }).then(function(agreed) {
@@ -412,14 +413,16 @@
                     }
                     // A date of a weekly series may take the later dates with it (#2243).
                     var following = agreed.choice === 'following';
+                    // And an event in several spaces may take every space (#3348).
+                    var allSpaces = !!(agreed.choices && agreed.choices.spaces === 'all');
 
                     // Busy (#1881): the family's state, not a faded inline style (#2486).
                     $link.prop('disabled', true).addClass('ffc-btn-loading');
 
-                    FFC.request('ffc_audience_cancel_booking', { booking_id: bookingId, reason: agreed.reason, scope: following ? 'following' : 'this' }, { nonce: adminNonce })
+                    FFC.request('ffc_audience_cancel_booking', { booking_id: bookingId, reason: agreed.reason, scope: following ? 'following' : 'this', spaces: allSpaces ? 'all' : 'this' }, { nonce: adminNonce })
                         .then(function() {
-                            // The later dates sit on other rows, maybe other pages: reload.
-                            if (following) {
+                            // Later dates or other spaces sit on other rows, maybe other pages: reload.
+                            if (following || allSpaces) {
                                 window.location.reload();
                                 return;
                             }

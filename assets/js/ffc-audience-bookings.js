@@ -103,6 +103,18 @@
             }
             html += '</div>';
 
+            // An event in several spaces says where else it takes place (#3348).
+            var group = booking.group_spaces || [];
+            if (group.length > 1) {
+                var others = group.filter(function(member) {
+                    return parseInt(member.id, 10) !== parseInt(booking.id, 10);
+                }).map(function(member) { return member.environment_name; });
+                html += '<div class="ffc-booking-group ffc-icon-calendar">'
+                    + escapeHtml(String(ffcAudience.strings.eventInSpaces || 'Event in %d spaces').replace('%d', group.length))
+                    + ' · ' + escapeHtml(String(ffcAudience.strings.alsoIn || 'also in %s').replace('%s', others.join(', ')))
+                    + '</div>';
+            }
+
             if (booking.audiences && booking.audiences.length > 0) {
                 var displayAudiences = collapseParentAudiences(booking.audiences);
                 var pMap = buildParentNameMap();
@@ -133,6 +145,7 @@
                         'data-id': booking.id,
                         'data-days': (booking.days || []).length,
                         'data-series': parseInt(booking.series_id, 10) > 0 ? '1' : '',
+                        'data-spaces': group.length > 1 ? group.length : '',
                         'data-date-label': booking.date_label || booking.booking_date
                     }
                 });
@@ -171,6 +184,7 @@
             count: $button.attr('data-days'),
             label: $button.attr('data-date-label'),
             series: $button.attr('data-series') === '1',
+            spaces: $button.attr('data-spaces'),
             strings: ffcAudience.strings.cancelConfirm,
             // The reason is asked in the same dialog (#2534).
             // The server refuses a shorter reason (#2691).
@@ -181,10 +195,12 @@
             }
             // A date of a weekly series may take the later dates with it (#2243).
             var scope = agreed.choice === 'following' ? 'following' : 'this';
+            // And an event in several spaces may take every space (#3348).
+            var spaces = agreed.choices && agreed.choices.spaces === 'all' ? 'all' : 'this';
 
             FFC.rest(ffcAudience.restUrl + 'bookings/' + bookingId, {
                 method: 'DELETE',
-                data: { reason: agreed.reason, scope: scope },
+                data: { reason: agreed.reason, scope: scope, spaces: spaces },
                 nonce: ffcAudience.nonce
             })
                 .then(function(response) {

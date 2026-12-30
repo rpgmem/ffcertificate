@@ -1104,6 +1104,13 @@
     color: var(--ffc-gray-600);
 }
 
+/* An event in several spaces (#3348). */
+.ffc-shortcode .ffc-booking-group {
+    margin-top: var(--ffc-spacing-xs);
+    font-size: var(--ffc-font-size-sm);
+    color: var(--ffc-gray-600);
+}
+
 .ffc-shortcode .ffc-booking-audiences {
     display: flex;
     flex-wrap: wrap;

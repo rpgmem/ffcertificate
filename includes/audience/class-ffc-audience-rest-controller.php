@@ -215,6 +215,12 @@ class AudienceRestController {
 						'enum'    => array( 'this', AudienceBookingSeries::SCOPE_FOLLOWING ),
 						'default' => 'this',
 					),
+					// Only this space, or every space of the event (#3348).
+					'spaces' => array(
+						'type'    => 'string',
+						'enum'    => array( 'this', AudienceBookingGroup::SPACES_ALL ),
+						'default' => 'this',
+					),
 				),
 			)
 		);
@@ -555,6 +561,9 @@ class AudienceRestController {
 			array_map( static fn( $booking ): int => (int) $booking->id, $bookings )
 		);
 
+		// The spaces of each event a booking belongs to (#3348).
+		$groups = AudienceBookingReader::get_groups( array_map( static fn( $booking ): int => (int) ( $booking->group_id ?? 0 ), $bookings ) );
+
 		// Get user info for each booking.
 		$user_id      = get_current_user_id();
 		$is_logged_in = is_user_logged_in();
@@ -573,8 +582,10 @@ class AudienceRestController {
 
 		// Transform bookings for response.
 		$bookings_data = array_map(
-			function ( $booking ) use ( $user_id, $is_logged_in, $has_bypass, $audiences_by_booking ) {
+			function ( $booking ) use ( $user_id, $is_logged_in, $has_bypass, $audiences_by_booking, $groups ) {
 				$audiences = $audiences_by_booking[ (int) $booking->id ] ?? array();
+				$group     = $groups[ (int) ( $booking->group_id ?? 0 ) ] ?? array();
+				$spaces    = count( $group ) > 1 ? $group : array();
 
 				// Non-logged-in users get public data (no personal details like created_by).
 				if ( ! $is_logged_in ) {
@@ -582,6 +593,7 @@ class AudienceRestController {
 						'id'               => $booking->id,
 						'environment_id'   => $booking->environment_id,
 						'environment_name' => $booking->environment_name ?? '',
+						'group_spaces'     => $spaces,
 						'booking_date'     => $booking->booking_date,
 						'end_date'         => $booking->end_date ?? null,
 						'time_mode'        => $booking->time_mode ?? null,
@@ -612,6 +624,7 @@ class AudienceRestController {
 					'id'               => $booking->id,
 					'environment_id'   => $booking->environment_id,
 					'environment_name' => $booking->environment_name ?? '',
+					'group_spaces'     => $spaces,
 					'booking_date'     => $booking->booking_date,
 					'end_date'         => $booking->end_date ?? null,
 					'time_mode'        => $booking->time_mode ?? null,
@@ -721,7 +734,7 @@ class AudienceRestController {
 	 * Read one by one with `get_param()`, so a missing one is null, as each
 	 * endpoint read it before the logic moved to the services (#3031).
 	 */
-	private const PARAMS = array( 'id', 'booking_type', 'audience_ids', 'user_ids', 'repeat_until', 'preview', 'skip_dates', 'confirm_override', 'override_reason', 'environment_id', 'environment_ids', 'attendance_scope', 'booking_date', 'end_date', 'is_all_day', 'start_time', 'end_time', 'time_mode', 'skip_blocked', 'description', 'reason', 'scope' );
+	private const PARAMS = array( 'id', 'booking_type', 'audience_ids', 'user_ids', 'repeat_until', 'preview', 'skip_dates', 'confirm_override', 'override_reason', 'environment_id', 'environment_ids', 'attendance_scope', 'booking_date', 'end_date', 'is_all_day', 'start_time', 'end_time', 'time_mode', 'skip_blocked', 'description', 'reason', 'scope', 'spaces' );
 
 	/**
 	 * Create booking

@@ -444,6 +444,47 @@ class AudienceBookingReader {
 	}
 
 	/**
+	 * The active spaces of several events at once (#3348), for a list that
+	 * says where else each booking's event takes place.
+	 *
+	 * @param array<int> $group_ids Events' first booking ids.
+	 * @return array<int, list<array{id: int, environment_name: string}>> Each event => its bookings, first space first.
+	 */
+	public static function get_groups( array $group_ids ): array {
+		$group_ids = array_values( array_unique( array_filter( array_map( 'intval', $group_ids ) ) ) );
+		if ( array() === $group_ids ) {
+			return array();
+		}
+
+		$wpdb = self::db();
+
+		/**
+		 * Cast wpdb result to typed shape.
+		 *
+		 * @var list<object{id: numeric-string, group_id: numeric-string, environment_name: string}>|null $rows
+		 */
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT b.id, b.group_id, e.name AS environment_name
+                FROM %i b
+                INNER JOIN %i e ON b.environment_id = e.id
+                WHERE b.group_id IN (' . implode( ', ', array_fill( 0, count( $group_ids ), '%d' ) ) . ") AND b.status = 'active'
+                ORDER BY b.id ASC",
+				array_merge( array( self::get_table_name(), AudienceEnvironmentRepository::get_table_name() ), $group_ids )
+			)
+		);
+
+		$groups = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$groups[ (int) $row->group_id ][] = array(
+				'id'               => (int) $row->id,
+				'environment_name' => (string) $row->environment_name,
+			);
+		}
+		return $groups;
+	}
+
+	/**
 	 * Get audiences for a booking
 	 *
 	 * @param int $booking_id Booking ID.

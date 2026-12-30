@@ -83,7 +83,8 @@ final class AudienceAppPush {
 		if ( ! AppPush::listening() ) {
 			return;
 		}
-		$lead = (int) ( $context['series_lead'] ?? 0 );
+		// A series, or every space of an event (#3348), pushes once.
+		$lead = (int) ( $context['group_lead'] ?? $context['series_lead'] ?? 0 );
 		if ( $lead > 0 && $lead !== $booking_id ) {
 			return;
 		}

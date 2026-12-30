@@ -573,6 +573,32 @@ describe('audience-admin — booking actions', () => {
 		const sent = postSpy.mock.calls[0][1];
 		expect(sent.reason).toBe('Weather');
 		expect(sent.scope).toBe('this');
+		expect(sent.spaces).toBe('this');
+		expect(confirmSpy.mock.calls[0][0].spaces).toBeUndefined();
+	});
+
+	// An event in several spaces (#3348): the row tells the dialog how many,
+	// and every space goes when the person chose so.
+	it('cancel: sends every space of an event when chosen, and reloads', async () => {
+		mountBookings();
+		window.$('.ffc-cancel-booking').attr('data-spaces', '2');
+		await reload();
+		const confirmSpy = vi.spyOn(window.FFC, 'confirmRangeCancel').mockResolvedValue({ choice: 'this', choices: { spaces: 'all' }, reason: 'Weather' });
+		const postSpy = vi.spyOn(window.$, 'post').mockImplementation(() => postChain({ done: { success: true } }));
+		const reloadSpy = vi.fn();
+		const original = Object.getOwnPropertyDescriptor(window, 'location');
+		Object.defineProperty(window, 'location', { configurable: true, value: { ...window.location, reload: reloadSpy } });
+
+		try {
+			window.$('.ffc-cancel-booking').trigger('click');
+			await flush();
+		} finally {
+			Object.defineProperty(window, 'location', original);
+		}
+
+		expect(confirmSpy.mock.calls[0][0].spaces).toBe('2');
+		expect(postSpy.mock.calls[0][1].spaces).toBe('all');
+		expect(reloadSpy).toHaveBeenCalled();
 	});
 
 	it('cancel: on success, replaces status pill + removes the cancel link', async () => {

@@ -564,9 +564,34 @@ final class AudienceBookingService {
 			);
 		}
 
+		// Every space of an event goes at once, told in one e-mail (#3348).
+		$following = AudienceBookingSeries::SCOPE_FOLLOWING === ( $params['scope'] ?? null ) && (int) ( $booking->series_id ?? 0 ) > 0;
+		if ( AudienceBookingGroup::wants_all( $booking, $params['spaces'] ?? null ) ) {
+			$cancelled = AudienceBookingGroup::cancel( $booking, $reason, $following );
+			if ( array() === $cancelled ) {
+				return AudienceBookingOutcome::refusal( 400, __( 'Booking is already cancelled.', 'ffcertificate' ) );
+			}
+
+			return new AudienceBookingOutcome(
+				200,
+				array(
+					'success'   => true,
+					'cancelled' => $cancelled,
+					'message'   => sprintf(
+						/* translators: %d: how many bookings of the event were cancelled, across its spaces. */
+						_n( '%d booking of the event cancelled.', '%d bookings of the event cancelled.', count( $cancelled ), 'ffcertificate' ),
+						count( $cancelled )
+					),
+				)
+			);
+		}
+		if ( AudienceBookingGroup::holds_the_list( $booking ) ) {
+			return AudienceBookingOutcome::refusal( 400, AudienceBookingGroup::holds_the_list_message() );
+		}
+
 		// A date of a weekly series may take every later date with it, and
 		// the series is told in one e-mail (#2243).
-		if ( AudienceBookingSeries::SCOPE_FOLLOWING === ( $params['scope'] ?? null ) && (int) ( $booking->series_id ?? 0 ) > 0 ) {
+		if ( $following ) {
 			$cancelled = AudienceBookingSeries::cancel_following( $booking, $reason );
 			if ( array() === $cancelled ) {
 				return new AudienceBookingOutcome(
@@ -623,7 +648,10 @@ final class AudienceBookingService {
 		 * @param string               $reason     The cancellation reason.
 		 * @param array<string, mixed> $context    Empty for one booking; for dates of a weekly
 		 *                                         series cancelled together, `series_lead` (the
-		 *                                         first id), `series_ids` and `series_dates`.
+		 *                                         first id), `series_ids` and `series_dates`; for
+		 *                                         every space of an event (#3348), `group_lead`
+		 *                                         (the booking that announces it), `group_spaces`
+		 *                                         and `series_ids` (that space's dates).
 		 */
 		do_action( 'ffc_audience_booking_cancelled', $booking_id, $reason, array() );
 

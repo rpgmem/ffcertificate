@@ -361,6 +361,34 @@ describe('FFC.overrideConfirm — the warning', () => {
 		await expect(promise).resolves.toBe(false);
 	});
 
+	// Each further question is a tab stop of its own (#3348).
+	it('keeps every question\'s radio group inside the focus trap', async () => {
+		vi.useFakeTimers();
+		const promise = window.FFC.overrideConfirm({
+			reasons: ['R'],
+			strings: { seconds: 0 },
+			choiceField: { name: 'scope', legend: 'Days', value: 'a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }] },
+			choiceFields: [{ name: 'spaces', legend: 'Spaces', value: 'all', options: [{ value: 'this', label: 'This' }, { value: 'all', label: 'All' }] }],
+		});
+		const dialog = document.querySelector('.ffc-override-dialog');
+		const groups = dialog.querySelectorAll('.ffc-override-choice');
+		const tab = (shiftKey) => {
+			const e = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+			document.activeElement.dispatchEvent(e);
+			return e.defaultPrevented;
+		};
+
+		const second = groups[1].querySelector('input[value="all"]');
+		// Inside the trap and not at its edge, so the focus stays put; a
+		// group outside it would send the focus back to the first stop.
+		second.focus();
+		tab(false);
+		expect(document.activeElement).toBe(second);
+
+		dialog.querySelector('[data-ffc-override="cancel"]').click();
+		await expect(promise).resolves.toBe(false);
+	});
+
 	it('cancels at once, with Cancel or Escape, and gives the focus back', async () => {
 		vi.useFakeTimers();
 		const trigger = document.createElement('button');

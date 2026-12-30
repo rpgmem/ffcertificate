@@ -559,6 +559,25 @@ class AudienceRestControllerTest extends TestCase {
 			usort( $rows, static fn( $a, $b ) => strcmp( $a->name, $b->name ) );
 			return $rows;
 		}
+		if ( false !== strpos( $sql, "WHERE b.group_id = %d AND b.status = 'active'" ) || false !== strpos( $sql, 'WHERE b.group_id IN (' ) ) {
+			// AudienceBookingReader::get_group() and get_groups() (#3348): the
+			// active spaces of an event, first booking first.
+			$groups = array_map( 'intval', array_slice( $bound, 3 ) );
+			$rows   = array();
+			foreach ( $this->bookings as $booking ) {
+				if ( 'active' === $booking->status && in_array( (int) ( $booking->group_id ?? 0 ), $groups, true ) ) {
+					$rows[] = (object) array(
+						'id'               => (string) $booking->id,
+						'group_id'         => (string) $booking->group_id,
+						'environment_id'   => (string) $booking->environment_id,
+						'booking_date'     => $booking->booking_date,
+						'environment_name' => $this->environments[ (int) $booking->environment_id ]->name ?? '',
+					);
+				}
+			}
+			usort( $rows, static fn( $a, $b ) => (int) $a->id <=> (int) $b->id );
+			return $rows;
+		}
 		if ( false !== strpos( $sql, "WHERE series_id = %d AND status = 'active'" ) ) {
 			// AudienceBookingReader::get_series() (#2243): first date first.
 			$rows = array_values( array_filter( $this->bookings, static fn( $b ) => (int) ( $b->series_id ?? 0 ) === (int) $bound[2] && 'active' === $b->status ) );
@@ -965,6 +984,25 @@ class AudienceRestControllerTest extends TestCase {
 		$this->assertSame( 1, $data['bookings'][0]['id'] );
 		$this->assertSame( 'Room A', $data['bookings'][0]['environment_name'] );
 		$this->assertSame( 1, $this->ranWith( 'SELECT b.*, e.name as environment_name' ), 'The bookings are read once.' );
+		$this->assertSame( 0, $this->ranWith( 'WHERE b.group_id IN (' ), 'no event, no read of its spaces' );
+	}
+
+	public function test_the_public_day_also_names_the_spaces_of_an_event(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+		$this->schedules[20]->visibility = 'public';
+		$this->event_bookings();
+		$request = $this->make_request(
+			array(
+				'start_date'     => '2026-04-01',
+				'end_date'       => '2026-04-30',
+				'schedule_id'    => null,
+				'environment_id' => null,
+			)
+		);
+
+		$bookings = ( new AudienceRestController() )->get_bookings( $request )->get_data()['bookings'];
+
+		$this->assertSame( array( 'Room A', 'Room B', 'Room C' ), array_column( $bookings[0]['group_spaces'], 'environment_name' ) );
 	}
 
 	public function test_get_bookings_offers_cancel_through_the_bypass_only_where_the_calendar_allows_it(): void {
@@ -2105,6 +2143,238 @@ class AudienceRestControllerTest extends TestCase {
 		$this->assertSame( array( 2, 4 ), $result->get_data()['cancelled'] );
 		$this->assertCount( 2, $fired );
 		$this->assertSame( array( '2026-04-08', '2026-04-22' ), $fired[0][2]['series_dates'] );
+	}
+
+	/**
+	 * Bookings 30, 31 and 32 are one event in rooms A, B and C (#3348).
+	 *
+	 * @param array<string, mixed> $extra Columns every space shares.
+	 */
+	private function event_bookings( array $extra = array() ): void {
+		foreach ( array( 30 => 10, 31 => 11, 32 => 12 ) as $id => $environment_id ) {
+			$this->environment( $environment_id, 20, null, 'Room ' . chr( 55 + $environment_id ) );
+			$this->booking( $id, $environment_id, '2026-04-01', '09:00', '10:00', $extra + array( 'group_id' => 30 ) );
+		}
+	}
+
+	public function test_every_space_of_an_event_is_cancelled_in_one_step_and_announced_once(): void {
+		$this->event_bookings();
+		$fired = $this->cancel_hooks();
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 31, 'reason' => 'The event moved online', 'spaces' => 'all' ) )
+		);
+
+		$this->assertSame( 200, $result->get_status() );
+		$this->assertSame( array( 30, 31, 32 ), $result->get_data()['cancelled'] );
+		$this->assertSame( '3 bookings of the event cancelled.', $result->get_data()['message'] );
+		foreach ( array( 30, 31, 32 ) as $id ) {
+			$this->assertSame( 'cancelled', $this->bookings[ $id ]->status );
+		}
+		// The first space announces the event, naming every space.
+		$context = array(
+			'group_lead'   => 30,
+			'group_spaces' => array( 'Room A', 'Room B', 'Room C' ),
+			'series_ids'   => array( 30 ),
+		);
+		$this->assertSame(
+			array(
+				array( 30, 'The event moved online', $context ),
+				array( 31, 'The event moved online', $context ),
+				array( 32, 'The event moved online', $context ),
+			),
+			$fired->getArrayCopy()
+		);
+	}
+
+	public function test_only_this_space_leaves_the_others_and_announces_itself(): void {
+		$this->event_bookings();
+		$fired = $this->cancel_hooks();
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 31, 'reason' => 'Room B is flooded' ) )
+		);
+
+		$this->assertSame( 200, $result->get_status() );
+		$this->assertSame( 'cancelled', $this->bookings[31]->status );
+		$this->assertSame( 'active', $this->bookings[30]->status );
+		$this->assertSame( 'active', $this->bookings[32]->status );
+		$this->assertSame( array( array( 31, 'Room B is flooded', array() ) ), $fired->getArrayCopy() );
+	}
+
+	public function test_with_the_first_space_gone_the_next_one_announces_the_event(): void {
+		$this->event_bookings();
+		$this->bookings[30]->status = 'cancelled';
+		$fired                      = $this->cancel_hooks();
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 32, 'reason' => 'The event moved online', 'spaces' => 'all' ) )
+		);
+
+		$this->assertSame( array( 31, 32 ), $result->get_data()['cancelled'] );
+		$this->assertSame( 31, $fired[0][2]['group_lead'] );
+		$this->assertSame( array( 'Room B', 'Room C' ), $fired[0][2]['group_spaces'] );
+	}
+
+	/**
+	 * Rooms A and B, two weeks: each room is a series, each date a group.
+	 */
+	private function weekly_event(): void {
+		$this->environment( 10, 20, null, 'Room A' );
+		$this->environment( 11, 20, null, 'Room B' );
+		$this->booking( 40, 10, '2026-04-01', '09:00', '10:00', array( 'group_id' => 40, 'series_id' => 40 ) );
+		$this->booking( 41, 11, '2026-04-01', '09:00', '10:00', array( 'group_id' => 40, 'series_id' => 41 ) );
+		$this->booking( 42, 10, '2026-04-08', '09:00', '10:00', array( 'group_id' => 42, 'series_id' => 40 ) );
+		$this->booking( 43, 11, '2026-04-08', '09:00', '10:00', array( 'group_id' => 42, 'series_id' => 41 ) );
+	}
+
+	public function test_every_space_and_the_following_dates_take_each_space_s_series(): void {
+		$this->weekly_event();
+		$fired = $this->cancel_hooks();
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 41, 'reason' => 'The course ended early', 'scope' => 'following', 'spaces' => 'all' ) )
+		);
+
+		$this->assertSame( array( 40, 42, 41, 43 ), $result->get_data()['cancelled'] );
+		$this->assertCount( 4, $fired );
+		$this->assertSame( array( 'group_lead' => 40, 'group_spaces' => array( 'Room A', 'Room B' ), 'series_ids' => array( 40, 42 ) ), $fired[0][2] );
+	}
+
+	public function test_every_space_on_this_date_leaves_each_space_s_later_dates(): void {
+		$this->weekly_event();
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 41, 'reason' => 'Holiday that week', 'spaces' => 'all' ) )
+		);
+
+		$this->assertSame( array( 40, 41 ), $result->get_data()['cancelled'] );
+		$this->assertSame( 'active', $this->bookings[42]->status );
+		$this->assertSame( 'active', $this->bookings[43]->status );
+	}
+
+	public function test_every_space_and_the_following_dates_cancel_a_space_booked_outside_the_series(): void {
+		// Room C joined the event on its first date alone.
+		$this->weekly_event();
+		$this->environment( 12, 20, null, 'Room C' );
+		$this->booking( 44, 12, '2026-04-01', '09:00', '10:00', array( 'group_id' => 40 ) );
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 41, 'reason' => 'The course ended early', 'scope' => 'following', 'spaces' => 'all' ) )
+		);
+
+		$this->assertSame( array( 40, 42, 41, 43, 44 ), $result->get_data()['cancelled'] );
+	}
+
+	public function test_every_space_refused_by_the_database_is_reported_and_announced_nowhere(): void {
+		$this->event_bookings();
+		$this->refuse_booking_update = true;
+		$fired                       = $this->cancel_hooks();
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 31, 'reason' => 'The event moved online', 'spaces' => 'all' ) )
+		);
+
+		$this->assertSame( 400, $result->get_status() );
+		$this->assertSame( 'Booking is already cancelled.', $result->get_data()['message'] );
+		$this->assertCount( 0, $fired );
+	}
+
+	public function test_one_space_of_an_event_cancelled_reads_in_the_singular(): void {
+		$this->event_bookings();
+		$this->bookings[30]->status = 'cancelled';
+		$this->bookings[31]->status = 'cancelled';
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 32, 'reason' => 'The event moved online', 'spaces' => 'all' ) )
+		);
+
+		$this->assertSame( array( 32 ), $result->get_data()['cancelled'] );
+		$this->assertSame( '1 booking of the event cancelled.', $result->get_data()['message'] );
+	}
+
+	public function test_every_space_of_a_booking_outside_an_event_cancels_it_alone(): void {
+		$this->environment( 10, 20 );
+		$this->booking( 1, 10, '2026-04-01', '09:00', '10:00' );
+		$fired = $this->cancel_hooks();
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 1, 'reason' => 'Cannot attend that day', 'spaces' => 'all' ) )
+		);
+
+		$this->assertSame( 200, $result->get_status() );
+		$this->assertSame( array( array( 1, 'Cannot attend that day', array() ) ), $fired->getArrayCopy() );
+	}
+
+	public function test_the_space_that_keeps_the_event_s_list_is_not_cancelled_alone(): void {
+		$this->event_bookings( array( 'attendance_scope' => 'event' ) );
+		$fired = $this->cancel_hooks();
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 30, 'reason' => 'Room A is flooded' ) )
+		);
+
+		$this->assertSame( 400, $result->get_status() );
+		$this->assertStringContainsString( 'keeps the attendance list of the whole event', $result->get_data()['message'] );
+		$this->assertSame( 'active', $this->bookings[30]->status );
+		$this->assertCount( 0, $fired );
+
+		// Another space may go alone, and the first may once it is the last.
+		$this->assertSame( 200, ( new AudienceRestController() )->cancel_booking( $this->make_request( array( 'id' => 31, 'reason' => 'Room B is flooded' ) ) )->get_status() );
+		$this->assertSame( 200, ( new AudienceRestController() )->cancel_booking( $this->make_request( array( 'id' => 32, 'reason' => 'Room C is flooded' ) ) )->get_status() );
+		$this->assertSame( 200, ( new AudienceRestController() )->cancel_booking( $this->make_request( array( 'id' => 30, 'reason' => 'Room A is flooded' ) ) )->get_status() );
+	}
+
+	public function test_a_space_kept_per_space_may_be_cancelled_alone_even_first(): void {
+		$this->event_bookings();
+
+		$result = ( new AudienceRestController() )->cancel_booking(
+			$this->make_request( array( 'id' => 30, 'reason' => 'Room A is flooded' ) )
+		);
+
+		$this->assertSame( 200, $result->get_status() );
+	}
+
+	public function test_the_day_s_bookings_name_the_spaces_of_their_event(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->event_bookings();
+		$this->bookings[32]->status = 'cancelled';
+		$this->booking( 1, 10, '2026-04-01', '11:00', '12:00' );
+		$this->booking( 2, 11, '2026-04-01', '11:00', '12:00' );
+		$request = $this->make_request(
+			array(
+				'start_date'     => '2026-04-01',
+				'end_date'       => '2026-04-30',
+				'schedule_id'    => null,
+				'environment_id' => null,
+			)
+		);
+
+		$bookings = array_column( ( new AudienceRestController() )->get_bookings( $request )->get_data()['bookings'], null, 'id' );
+
+		$this->assertSame(
+			array(
+				array(
+					'id'               => 30,
+					'environment_name' => 'Room A',
+				),
+				array(
+					'id'               => 31,
+					'environment_name' => 'Room B',
+				),
+			),
+			$bookings[31]['group_spaces'],
+			'the active spaces of the event'
+		);
+		$this->assertSame( array(), $bookings[1]['group_spaces'], 'a booking in one space names none' );
+		$this->assertSame( array(), $bookings[2]['group_spaces'], 'bookings outside any event are no event together' );
+		$this->assertSame( 1, $this->ranWith( 'WHERE b.group_id IN (' ), 'one read for every event' );
+
+		// One space left is no longer an event in several spaces.
+		$this->bookings[31]->status = 'cancelled';
+		$bookings                   = array_column( ( new AudienceRestController() )->get_bookings( $request )->get_data()['bookings'], null, 'id' );
+		$this->assertSame( array(), $bookings[30]['group_spaces'] );
 	}
 
 	public function test_the_default_scope_cancels_only_the_series_date_named(): void {

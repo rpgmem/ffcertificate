@@ -48,6 +48,35 @@ class AudienceBookingSeries {
 	 *                   for a booking outside a series.
 	 */
 	public static function cancel_following( object $booking, string $reason ): array {
+		$cancelled = self::cancel_from( $booking, $reason );
+		if ( array() === $cancelled ) {
+			return array();
+		}
+
+		$context = array(
+			'series_lead'  => (int) array_key_first( $cancelled ),
+			'series_ids'   => array_keys( $cancelled ),
+			'series_dates' => array_values( $cancelled ),
+		);
+		foreach ( array_keys( $cancelled ) as $booking_id ) {
+			/** This action is documented in includes/audience/class-ffc-audience-rest-controller.php */
+			do_action( 'ffc_audience_booking_cancelled', $booking_id, $reason, $context );
+		}
+
+		return array_keys( $cancelled );
+	}
+
+	/**
+	 * Cancel a booking's date and every later active date of its series,
+	 * without announcing them: the caller fires the hook, so an event in
+	 * several spaces can announce every space's dates as one (#3348).
+	 *
+	 * @param object $booking The booking the request named.
+	 * @phpstan-param BookingRow $booking
+	 * @param string $reason  The cancellation reason.
+	 * @return array<int, string> Each id this call cancelled => its date, first date first.
+	 */
+	public static function cancel_from( object $booking, string $reason ): array {
 		$series_id = (int) ( $booking->series_id ?? 0 );
 		if ( $series_id <= 0 ) {
 			return array();
@@ -55,29 +84,13 @@ class AudienceBookingSeries {
 
 		$from      = (string) $booking->booking_date;
 		$cancelled = array();
-		$dates     = array();
 		foreach ( AudienceBookingReader::get_series( $series_id ) as $occurrence ) {
 			if ( (string) $occurrence->booking_date < $from ) {
 				continue;
 			}
 			if ( AudienceBookingWriter::cancel( (int) $occurrence->id, $reason ) ) {
-				$cancelled[] = (int) $occurrence->id;
-				$dates[]     = (string) $occurrence->booking_date;
+				$cancelled[ (int) $occurrence->id ] = (string) $occurrence->booking_date;
 			}
-		}
-
-		if ( array() === $cancelled ) {
-			return array();
-		}
-
-		$context = array(
-			'series_lead'  => $cancelled[0],
-			'series_ids'   => $cancelled,
-			'series_dates' => $dates,
-		);
-		foreach ( $cancelled as $booking_id ) {
-			/** This action is documented in includes/audience/class-ffc-audience-rest-controller.php */
-			do_action( 'ffc_audience_booking_cancelled', $booking_id, $reason, $context );
 		}
 
 		return $cancelled;

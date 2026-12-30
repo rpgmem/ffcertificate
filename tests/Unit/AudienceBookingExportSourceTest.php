@@ -204,12 +204,13 @@ class AudienceBookingExportSourceTest extends BatchedExportSourceContractTestCas
 		$this->assertSame( 'audience_bookings', $this->source->type() );
 	}
 
-	public function test_header_has_eighteen_columns(): void {
+	public function test_header_has_nineteen_columns_the_event_after_the_id(): void {
 		$header = $this->source->header( array(), array() );
-		$this->assertCount( 18, $header );
+		$this->assertCount( 19, $header );
+		$this->assertSame( 'Event', $header[1] );
 		$this->assertSame( 'ID', $header[0] );
-		$this->assertSame( 'Environment', $header[1] );
-		$this->assertSame( 'Cancellation Reason', $header[17] );
+		$this->assertSame( 'Environment', $header[2] );
+		$this->assertSame( 'Cancellation Reason', $header[18] );
 	}
 
 	// ==================================================================
@@ -225,26 +226,27 @@ class AudienceBookingExportSourceTest extends BatchedExportSourceContractTestCas
 		$result = $this->source->format_row( $this->sample_row(), array() );
 
 		$this->assertSame( '7', $result[0] );
-		$this->assertSame( 'Room A', $result[1] );
-		$this->assertSame( '3', $result[2] );
+		$this->assertSame( '', $result[1], 'a booking in one space belongs to no event' );
+		$this->assertSame( 'Room A', $result[2] );
+		$this->assertSame( '3', $result[3] );
 		// Wall-clock date and times in the plugin's format (#2676); an open
 		// end date stays empty.
-		$this->assertSame( '20/05/2026', $result[3] );
-		$this->assertSame( '', $result[4] );
-		$this->assertSame( '09:00', $result[5] );
-		$this->assertSame( '10:00', $result[6] );
-		$this->assertSame( 'No', $result[7] );
-		$this->assertSame( 'Audience', $result[8] );
-		$this->assertSame( 'Team sync', $result[9] );
-		$this->assertSame( 'Active', $result[10] );
-		$this->assertSame( 'Nurses, Doctors', $result[11] );
-		$this->assertSame( '3', $result[12] );
-		$this->assertSame( 'Alice', $result[13] );
+		$this->assertSame( '20/05/2026', $result[4] );
+		$this->assertSame( '', $result[5] );
+		$this->assertSame( '09:00', $result[6] );
+		$this->assertSame( '10:00', $result[7] );
+		$this->assertSame( 'No', $result[8] );
+		$this->assertSame( 'Audience', $result[9] );
+		$this->assertSame( 'Team sync', $result[10] );
+		$this->assertSame( 'Active', $result[11] );
+		$this->assertSame( 'Nurses, Doctors', $result[12] );
+		$this->assertSame( '3', $result[13] );
+		$this->assertSame( 'Alice', $result[14] );
 		// UTC seconds, rendered in the site's zone and format (#2243).
-		$this->assertSame( gmdate( 'd/m/Y H:i', 1777622400 ), $result[14] );
-		$this->assertSame( '', $result[15] );
+		$this->assertSame( gmdate( 'd/m/Y H:i', 1777622400 ), $result[15] );
 		$this->assertSame( '', $result[16] );
 		$this->assertSame( '', $result[17] );
+		$this->assertSame( '', $result[18] );
 
 		// Both lookups are for the row's own booking id.
 		foreach ( $this->ran as list( , $sql ) ) {
@@ -252,6 +254,15 @@ class AudienceBookingExportSourceTest extends BatchedExportSourceContractTestCas
 			$this->assertSame( 7, end( $bound ), 'Each booking lookup binds the row id last.' );
 		}
 		$this->assertCount( 2, $this->ran, 'One audience query and one participant query per row.' );
+	}
+
+	// The spaces of one event share its number (#3348).
+	public function test_format_row_names_the_event_a_space_belongs_to(): void {
+		Functions\when( 'get_userdata' )->justReturn( (object) array( 'display_name' => 'Alice' ) );
+		$row             = $this->sample_row();
+		$row['group_id'] = '5';
+
+		$this->assertSame( '5', $this->source->format_row( $row, array() )[1] );
 	}
 
 	public function test_format_row_all_day_and_unknown_labels(): void {
@@ -266,12 +277,12 @@ class AudienceBookingExportSourceTest extends BatchedExportSourceContractTestCas
 
 		$result = $this->source->format_row( $row, array() );
 
-		$this->assertSame( 'Yes', $result[7] );
-		$this->assertSame( 'weird', $result[8] );
-		$this->assertSame( 'archived', $result[10] );
-		$this->assertSame( '', $result[11] );
-		$this->assertSame( '0', $result[12] );
-		$this->assertSame( '', $result[13] );
+		$this->assertSame( 'Yes', $result[8] );
+		$this->assertSame( 'weird', $result[9] );
+		$this->assertSame( 'archived', $result[11] );
+		$this->assertSame( '', $result[12] );
+		$this->assertSame( '0', $result[13] );
+		$this->assertSame( '', $result[14] );
 	}
 
 	public function test_user_name_deleted_shows_id_and_caches(): void {
