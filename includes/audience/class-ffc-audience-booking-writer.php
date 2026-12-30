@@ -141,12 +141,12 @@ class AudienceBookingWriter {
 		// matched range so the second transaction blocks until the first
 		// commits. The REST layer still calls `get_conflicts()` first for
 		// a friendly error, but this is the authoritative check.
-		$wpdb->query( 'START TRANSACTION' );
+		\FreeFormCertificate\Core\DatabaseTransaction::begin( $wpdb );
 
 		$override_ids = is_array( $data['override_ids'] ) ? self::numeric_ids( $data['override_ids'] ) : array();
 		$claimed      = self::claim_days( ArrayValue::int( $data, 'environment_id' ), $plan['days'], $override_ids, ArrayValue::string( $data, 'override_note' ), 0 );
 		if ( null === $claimed ) {
-			$wpdb->query( 'ROLLBACK' );
+			\FreeFormCertificate\Core\DatabaseTransaction::rollback( $wpdb );
 			return false;
 		}
 		$overrides = $claimed;
@@ -179,7 +179,7 @@ class AudienceBookingWriter {
 		);
 
 		if ( ! $result ) {
-			$wpdb->query( 'ROLLBACK' );
+			\FreeFormCertificate\Core\DatabaseTransaction::rollback( $wpdb );
 			return false;
 		}
 
@@ -193,18 +193,20 @@ class AudienceBookingWriter {
 		$user_ids     = isset( $data['user_ids'] ) && is_array( $data['user_ids'] ) ? self::numeric_ids( $data['user_ids'] ) : array();
 		foreach ( $audience_ids as $audience_id ) {
 			if ( ! self::add_booking_audience( $booking_id, $audience_id ) ) {
-				$wpdb->query( 'ROLLBACK' );
+				\FreeFormCertificate\Core\DatabaseTransaction::rollback( $wpdb );
 				return false;
 			}
 		}
 		foreach ( $user_ids as $user_id ) {
 			if ( ! self::add_booking_user( $booking_id, $user_id ) ) {
-				$wpdb->query( 'ROLLBACK' );
+				\FreeFormCertificate\Core\DatabaseTransaction::rollback( $wpdb );
 				return false;
 			}
 		}
 
-		$wpdb->query( 'COMMIT' );
+		if ( ! \FreeFormCertificate\Core\DatabaseTransaction::commit( $wpdb ) ) {
+			return false;
+		}
 
 		return $booking_id;
 	}
@@ -712,17 +714,40 @@ class AudienceBookingWriter {
 	 * @return bool Whether every occurrence now carries the series id.
 	 */
 	public static function assign_series( array $booking_ids ): bool {
+		return self::tie( 'series_id', $booking_ids );
+	}
+
+	/**
+	 * Tie the bookings of one event across spaces to its first one (#3348),
+	 * the same way {@see self::assign_series()} ties a series' dates.
+	 *
+	 * @param array<int> $booking_ids The event's bookings on one date, first space first.
+	 * @return bool Whether every booking now carries the event's id.
+	 */
+	public static function assign_group( array $booking_ids ): bool {
+		return self::tie( 'group_id', $booking_ids );
+	}
+
+	/**
+	 * Write the first booking's id into a column of every booking listed.
+	 *
+	 * @param string     $column      `series_id` or `group_id`.
+	 * @param array<int> $booking_ids The bookings, the first one first.
+	 * @return bool Whether every booking now carries the id.
+	 */
+	private static function tie( string $column, array $booking_ids ): bool {
 		$ids = array_values( array_filter( array_map( 'intval', $booking_ids ), static fn( int $id ): bool => $id > 0 ) );
-		if ( count( $ids ) < 2 ) {
+		if ( count( $ids ) < 2 || ! in_array( $column, array( 'series_id', 'group_id' ), true ) ) {
 			return false;
 		}
 
 		$wpdb         = self::db();
 		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
-		$sql          = $wpdb->prepare(
-			"UPDATE %i SET series_id = %d WHERE id IN ({$placeholders})",
-			...array_merge( array( self::get_table_name(), $ids[0] ), $ids )
-		);
+		// The column is one of two literals, never a placeholder, so each
+		// statement reads as what it writes.
+		$sql = 'series_id' === $column
+			? $wpdb->prepare( "UPDATE %i SET series_id = %d WHERE id IN ({$placeholders})", ...array_merge( array( self::get_table_name(), $ids[0] ), $ids ) )
+			: $wpdb->prepare( "UPDATE %i SET group_id = %d WHERE id IN ({$placeholders})", ...array_merge( array( self::get_table_name(), $ids[0] ), $ids ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The argument is the string $wpdb->prepare() returned above; the sniff cannot follow a prepared string across an assignment.
 		$changed = null === $sql ? false : $wpdb->query( $sql );
 

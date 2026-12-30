@@ -1556,6 +1556,31 @@
     border-left-color: var(--ffc-optional-holiday);
 }
 
+/* Booking form: the other spaces of the same event (#3348), one tick each,
+   in as many columns as fit. */
+.ffc-shortcode .ffc-booking-other-spaces {
+    border: 0;
+    margin: var(--ffc-spacing-xs) 0 0;
+    padding: 0;
+}
+
+.ffc-shortcode .ffc-booking-other-spaces[hidden],
+.ffc-shortcode .ffc-booking-spaces-notice[hidden] {
+    display: none;
+}
+
+.ffc-shortcode .ffc-booking-other-spaces-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ffc-spacing-2xs) var(--ffc-spacing-sm);
+}
+
+.ffc-shortcode .ffc-booking-other-space {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--ffc-spacing-2xs);
+}
+
 /* Booking form: why a space cannot be booked on the chosen date (#1859).
    The select lists only open spaces to most people; a bypass holder sees
    every space, the restricted ones carrying the reasons in their name and,

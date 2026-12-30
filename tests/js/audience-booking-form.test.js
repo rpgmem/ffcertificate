@@ -165,6 +165,77 @@ describe('ffc-audience-booking-form — openBookingModal', () => {
 	});
 });
 
+describe('ffc-audience-booking-form — an event in several spaces (#3348)', () => {
+	const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+	beforeEach(() => {
+		api.state.config.schedules = [
+			{ id: 1, name: 'Sched A', environmentLabel: 'Room', environments: [
+				{ id: 10, name: 'Env A' }, { id: 20, name: 'Env B' }, { id: 30, name: 'Env C' },
+			] },
+			{ id: 2, name: 'Sched B', environments: [{ id: 40, name: 'Env D' }] },
+		];
+	});
+
+	function tick(id) {
+		window.$('#booking-other-spaces-list input[value="' + id + '"]').prop('checked', true).trigger('change');
+		api.updateSpacesNotice();
+	}
+
+	it('offers the other spaces of the first one\'s calendar, never another calendar\'s', () => {
+		api.openBookingModal('2099-06-10', '10');
+		const offered = window.$('#booking-other-spaces-list input').map((i, el) => el.value).get();
+		expect(offered).toEqual(['20', '30']);
+		expect(window.$('#booking-other-spaces').prop('hidden')).toBe(false);
+		expect(window.$('#booking-spaces-notice').prop('hidden')).toBe(true);
+	});
+
+	it('shows the caution with the count once a second space is ticked, and sends the spaces', () => {
+		api.openBookingModal('2099-06-10', '10');
+		tick(30);
+		const notice = document.querySelector('#booking-spaces-notice [data-ffc-notice="spaces-notice"]');
+		expect(notice).not.toBeNull();
+		expect(window.$('#booking-spaces-notice').prop('hidden')).toBe(false);
+		expect(api.otherSpaceIds()).toEqual([30]);
+	});
+
+	it('keeps one space while editing', () => {
+		api.openBookingModal('2099-06-10', '10');
+		tick(20);
+		api.openEditModal({ id: 5, booking_date: '2099-06-10', environment_id: 10, start_time: '09:00', end_time: '10:00', description: 'A valid description here', is_all_day: 0 });
+		expect(window.$('#booking-other-spaces').prop('hidden')).toBe(true);
+		expect(api.otherSpaceIds()).toEqual([]);
+		expect(window.$('#booking-spaces-notice').prop('hidden')).toBe(true);
+	});
+
+	it('checks every space and names the one that is taken', async () => {
+		api.openBookingModal('2099-06-10', '10');
+		window.$('#booking-start-time').val('09:00');
+		window.$('#booking-end-time').val('10:00');
+		window.$('#booking-description').val('A valid description here');
+		window.$('#booking-audiences input[value="11"]').prop('checked', true);
+		tick(20);
+		const restSpy = vi.spyOn(window.FFC, 'rest').mockImplementation((url, opts) => Promise.resolve(
+			opts.data.environment_id === 20
+				? { success: true, conflicts: { type: 'environment', bookings: [{ start_time: '09:00', end_time: '10:00' }] } }
+				: { success: true, conflicts: {} }
+		));
+		api.checkConflicts();
+		await flush();
+		expect(restSpy.mock.calls.map((c) => c[1].data.environment_id)).toEqual([10, 20]);
+		const notice = document.querySelector('#ffc-conflict-error [data-ffc-notice="conflict-error"]');
+		expect(notice.querySelector('.ffc-notice-text').textContent).toBe('Env B: 09:00–10:00');
+		expect(window.$('#ffc-booking-submit').attr('data-step')).toBe('check');
+	});
+
+	it('offers the override only when every taken space may be overridden', () => {
+		const taken = (override) => ({ success: true, conflicts: { type: 'environment', can_override: override, bookings: [] } });
+		expect(api.mergeConflictChecks([10, 20], [taken(true), taken(false)]).conflicts.can_override).toBe(false);
+		expect(api.mergeConflictChecks([10, 20], [taken(true), { success: true, conflicts: {} }]).conflicts.can_override).toBe(true);
+		expect(api.mergeConflictChecks([10, 20], [{ success: true, conflicts: {} }, { success: false, message: 'No' }]).message).toBe('No');
+	});
+});
+
 describe('ffc-audience-booking-form — updateSelectedUsers', () => {
 	it('renders a chip per selected user and fills the hidden ids field', () => {
 		api.state.selectedUsers = { 5: 'Alice', 7: 'Bob' };

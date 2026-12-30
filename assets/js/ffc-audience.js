@@ -207,6 +207,16 @@
                 }
             });
 
+            // The other spaces offered follow the first one's calendar, and
+            // ticking one shows the caution and asks for a new check (#3348).
+            $('#booking-environment-id').on('change', function() {
+                api.updateOtherSpaces();
+            });
+            $('#booking-other-spaces-list').on('change', 'input[type="checkbox"]', function() {
+                api.updateSpacesNotice();
+                api.invalidateCheck();
+            });
+
             // Editing a booking moves it to the date its field names (#2243).
             $('#booking-move-date').on('change', function() {
                 api.moveToDate();

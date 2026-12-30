@@ -259,6 +259,14 @@ class AudienceNotificationHandler {
 		}
 		$series = $series_id > 0 ? AudienceBookingReader::get_series( $series_id ) : array();
 
+		// An event in several spaces is announced once too, by its first
+		// space's booking, naming every space (#3348).
+		$group_id = (int) ( $booking->group_id ?? 0 );
+		if ( $group_id > 0 && $group_id !== $booking_id ) {
+			return null;
+		}
+		$group = $group_id > 0 ? AudienceBookingReader::get_group( $group_id ) : array();
+
 		$environment = AudienceEnvironmentRepository::get_by_id( (int) $booking->environment_id );
 		if ( ! $environment ) {
 			return null;
@@ -272,6 +280,9 @@ class AudienceNotificationHandler {
 		$booking_data = self::booking_tokens( $booking, $environment, $schedule );
 		if ( count( $series ) > 1 ) {
 			$booking_data['booking_date'] = self::series_date_label( $series );
+		}
+		if ( count( $group ) > 1 ) {
+			$booking_data['environment_name'] = wp_sprintf( '%l', array_values( array_unique( array_map( static fn( object $member ): string => (string) $member->environment_name, $group ) ) ) );
 		}
 
 		// Admin notification — opt-in (default off), independent of the

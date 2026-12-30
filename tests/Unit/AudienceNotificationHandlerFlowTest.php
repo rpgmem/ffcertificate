@@ -190,6 +190,20 @@ class AudienceNotificationHandlerFlowTest extends TestCase {
 				if ( false !== strpos( $q, 'FROM wp_ffc_audiences' ) && false !== strpos( $q, 'parent_id' ) ) {
 					return array(); // No child audiences.
 				}
+				if ( preg_match( "/WHERE b\\.group_id = (\\d+) AND b\\.status = 'active'/", $q, $m ) ) {
+					// The spaces of one event (#3348), first booking first.
+					$rows = array_values( array_filter( $this->bookings, static fn( $b ) => (int) ( $b->group_id ?? 0 ) === (int) $m[1] && 'active' === ( $b->status ?? 'active' ) ) );
+					usort( $rows, static fn( $a, $b ) => (int) $a->id <=> (int) $b->id );
+					return array_map(
+						fn( $b ) => (object) array(
+							'id'               => $b->id,
+							'environment_id'   => $b->environment_id,
+							'booking_date'     => $b->booking_date,
+							'environment_name' => $this->environments[ (int) $b->environment_id ]->name ?? '',
+						),
+						$rows
+					);
+				}
 				if ( preg_match( "/FROM wp_ffc_audience_bookings WHERE series_id = (\\d+) AND status = 'active'/", $q, $m ) ) {
 					// The active occurrences of a weekly series (#2243), first date first.
 					$rows = array_values( array_filter( $this->bookings, static fn( $b ) => (int) ( $b->series_id ?? 0 ) === (int) $m[1] && 'active' === ( $b->status ?? 'active' ) ) );
@@ -476,6 +490,41 @@ class AudienceNotificationHandlerFlowTest extends TestCase {
 
 	public function test_the_other_dates_of_a_series_send_nothing(): void {
 		$this->store_series();
+
+		$this->assertNull( AudienceNotificationHandler::send_booking_created_notification( 2 ) );
+		$this->assertSame( array(), $this->mailed );
+	}
+
+	// ==================================================================
+	// An event in several spaces (#3348)
+	// ==================================================================
+
+	/**
+	 * Booking 1 in Room A and booking 2 in Room B are one event.
+	 */
+	private function store_event(): void {
+		$this->store( $this->schedule(), array( 10 ), array( 'group_id' => 1 ) );
+		$this->environments[8] = (object) array(
+			'id'          => 8,
+			'schedule_id' => 5,
+			'name'        => 'Room B',
+		);
+		$this->bookings[2]     = $this->booking( array( 'id' => 2, 'environment_id' => 8, 'group_id' => 1 ) );
+		Functions\when( 'wp_sprintf' )->alias( static fn( $pattern, $list ) => implode( ' and ', $list ) );
+		Functions\when( 'get_user_by' )->alias( fn( $field, $id ) => $this->wp_user( (int) $id, 'a@example.com', 'Ana' ) );
+	}
+
+	public function test_an_event_in_two_spaces_is_announced_once_naming_both(): void {
+		$this->store_event();
+
+		AudienceNotificationHandler::send_booking_created_notification( 1 );
+
+		$this->assertSame( array( 'a@example.com' ), $this->recipients() );
+		$this->assertStringContainsString( 'Room A and Room B', $this->mailed[0][2] );
+	}
+
+	public function test_the_other_spaces_of_an_event_send_nothing(): void {
+		$this->store_event();
 
 		$this->assertNull( AudienceNotificationHandler::send_booking_created_notification( 2 ) );
 		$this->assertSame( array(), $this->mailed );

@@ -123,6 +123,7 @@
             $envSelect.val(selectedEnv);
         }
         updateEnvironmentStatus();
+        updateOtherSpaces();
         applyBookingShape();
 
         // Show audience select by default
@@ -160,6 +161,80 @@
             .prop('hidden', !editing);
         $('#booking-move-date, input[name="booking_span"], #booking-end-date, #booking-all-day, #booking-start-time, #booking-end-time, input[name="time_mode"], #booking-skip-blocked, #booking-environment-id')
             .prop('disabled', started);
+        // A booking keeps one space when edited (#3348).
+        updateOtherSpaces();
+    }
+
+    /**
+     * List the other spaces of the selected space's calendar, to book the
+     * same event in them too (#3348). A space ticked before stays ticked
+     * while it is listed; a new booking only, never an edit.
+     */
+    function updateOtherSpaces() {
+        var $fieldset = $('#booking-other-spaces');
+        var $list = $('#booking-other-spaces-list');
+        if (!$fieldset.length) {
+            return;
+        }
+        var ticked = otherSpaceIds();
+        var first = selectedEnvironment();
+        $list.empty();
+
+        if (state.editing || !first) {
+            $fieldset.prop('hidden', true);
+            updateSpacesNotice();
+            return;
+        }
+
+        var scheduleId = parseInt(first.schedule && first.schedule.id, 10);
+        $('#booking-environment-id option').each(function() {
+            var id = parseInt(this.value, 10);
+            if (!id || id === parseInt(first.id, 10)) {
+                return;
+            }
+            var env = api.scopeEnvironments(0, id)[0];
+            if (!env || parseInt(env.schedule && env.schedule.id, 10) !== scheduleId) {
+                return;
+            }
+            var $input = $('<input type="checkbox" name="environment_ids[]">').val(id).prop('checked', ticked.indexOf(id) !== -1);
+            $list.append($('<label class="ffc-booking-other-space"></label>').append($input, ' ', $('<span></span>').text(env.name)));
+        });
+
+        $fieldset.prop('hidden', !$list.children().length);
+        updateSpacesNotice();
+    }
+
+    /**
+     * The other spaces ticked for this event (#3348).
+     *
+     * @return {number[]}
+     */
+    function otherSpaceIds() {
+        // Editing empties the list (updateOtherSpaces), so an edit sends none.
+        return $('#booking-other-spaces-list input:checked').map(function() {
+            return parseInt(this.value, 10);
+        }).get();
+    }
+
+    /**
+     * The caution shown while the event takes more than one space (#3348).
+     */
+    function updateSpacesNotice() {
+        var $notice = $('#booking-spaces-notice');
+        var others = otherSpaceIds().length;
+        $notice.empty();
+        if (!others) {
+            $notice.prop('hidden', true);
+            return;
+        }
+        var S = ffcAudience.strings || {};
+        $notice
+            .append(FFC.notice('warning', 'warning', [
+                String(S.spacesNoticeCount || '%d spaces').replace('%d', others + 1),
+                S.spacesNoticeUse || '',
+                S.spacesNoticeAttendance || ''
+            ].filter(Boolean), S.spacesNoticeTitle || '', { role: 'status', hook: 'spaces-notice' }))
+            .prop('hidden', false);
     }
 
     /**
@@ -901,6 +976,10 @@
      * @returns {string[]}
      */
     function softConflictLines(conflicts) {
+        if (conflicts.softLines) {
+            // Already gathered from every space of the event (#3348).
+            return conflicts.softLines;
+        }
         var s = ffcAudience.strings;
         var lines = [];
 
@@ -951,22 +1030,32 @@
         resetConflicts();
         setSubmitBusy(true);
 
-        FFC.rest(ffcAudience.restUrl + 'conflicts', {
-            method: 'POST',
-            timeout: 30000, // 30 second timeout
-            nonce: ffcAudience.nonce,
-            data: {
-                environment_id: data.environment_id,
-                booking_date: data.booking_date,
-                start_time: data.start_time,
-                end_time: data.end_time,
-                end_date: data.end_date,
-                time_mode: data.time_mode,
-                skip_blocked: data.skip_blocked,
-                audience_ids: data.audience_ids,
-                user_ids: data.user_ids
-            }
-        })
+        // Every space of the event is checked; one answer tells them all (#3348).
+        var spaces = [data.environment_id].concat(data.environment_ids || []);
+        function check(environmentId) {
+            return FFC.rest(ffcAudience.restUrl + 'conflicts', {
+                method: 'POST',
+                timeout: 30000, // 30 second timeout
+                nonce: ffcAudience.nonce,
+                data: {
+                    environment_id: environmentId,
+                    booking_date: data.booking_date,
+                    start_time: data.start_time,
+                    end_time: data.end_time,
+                    end_date: data.end_date,
+                    time_mode: data.time_mode,
+                    skip_blocked: data.skip_blocked,
+                    audience_ids: data.audience_ids,
+                    user_ids: data.user_ids
+                }
+            });
+        }
+        var checked = spaces.length === 1
+            ? check(spaces[0])
+            : Promise.all(spaces.map(check)).then(function(responses) {
+                return mergeConflictChecks(spaces, responses);
+            });
+        checked
             .then(function(response) {
                 try {
                     if (response && response.success) {
@@ -979,7 +1068,7 @@
                         if (isHardConflict && conflicts.can_override) {
                             // HARD CONFLICT the person may override (#1859):
                             // offer the booking; the warning lists it again.
-                            var overrideTimes = conflicts.bookings.map(bookingHours).join(', ');
+                            var overrideTimes = conflictTimes(conflicts);
                             $('#ffc-conflict-error')
                                 .empty()
                                 .append(FFC.notice('warning', 'warning', [overrideTimes].concat(softWarnings), ffcAudience.strings.hardConflict || 'This time slot is already booked for this environment.', { role: 'status', hook: 'conflict-error' }))
@@ -988,7 +1077,7 @@
                         } else if (isHardConflict) {
                             // HARD CONFLICT — block booking
                             var errorMsg = ffcAudience.strings.hardConflict || 'This time slot is already booked for this environment.';
-                            var times = conflicts.bookings.map(bookingHours).join(', ');
+                            var times = conflictTimes(conflicts);
 
                             $('#ffc-conflict-error')
                                 .empty()
@@ -1048,6 +1137,53 @@
     }
 
     /**
+     * One answer from the conflict checks of every space of an event
+     * (#3348): a room clash in any space is a clash of the event, named with
+     * its space, and may be overridden only where every clashing space may.
+     *
+     * @param {number[]} spaces    The spaces checked, the first one first.
+     * @param {Object[]} responses Their answers, in the same order.
+     * @return {Object} An answer shaped like one space's.
+     */
+    function mergeConflictChecks(spaces, responses) {
+        var failed = responses.filter(function(response) {
+            return !(response && response.success);
+        });
+        if (failed.length) {
+            return failed[0];
+        }
+        var merged = { type: null, bookings: [], can_override: true };
+        var soft = [];
+        responses.forEach(function(response, index) {
+            var conflicts = response.conflicts || {};
+            var env = api.scopeEnvironments(0, spaces[index])[0];
+            if (conflicts.type === 'environment') {
+                merged.type = 'environment';
+                merged.can_override = merged.can_override && !!conflicts.can_override;
+                merged.lines = (merged.lines || []).concat([(env ? env.name + ': ' : '') + (conflicts.bookings || []).map(bookingHours).join(', ')]);
+            }
+            softConflictLines(conflicts).forEach(function(line) {
+                if (soft.indexOf(line) === -1) {
+                    soft.push(line);
+                }
+            });
+        });
+        merged.softLines = soft;
+        return { success: true, conflicts: merged };
+    }
+
+    /**
+     * The hours a room clash takes, each space on its own line when the
+     * event takes several (#3348).
+     *
+     * @param {Object} conflicts A conflict check's `conflicts`.
+     * @return {string}
+     */
+    function conflictTimes(conflicts) {
+        return conflicts.lines ? conflicts.lines.join(' · ') : conflicts.bookings.map(bookingHours).join(', ');
+    }
+
+    /**
      * Create booking
      *
      * A booking that breaks a rule, or overrides a conflict, comes back as a
@@ -1102,7 +1238,7 @@
                 if (response && response.success) {
                     api.closeModals();
                     api.renderCalendar();
-                    api.announce('#ffc-audience-status', 'success', editing ? (response.message || ffcAudience.strings.bookingChanged) : ffcAudience.strings.bookingCreated);
+                    api.announce('#ffc-audience-status', 'success', editing ? (response.message || ffcAudience.strings.bookingChanged) : ((response.booking_ids && response.booking_ids.length > 1 && response.message) || ffcAudience.strings.bookingCreated));
                 } else {
                     restore();
                     api.announce('#ffc-conflict-error', 'danger', (response && response.message) || ffcAudience.strings.error);
@@ -1267,6 +1403,11 @@
             data.repeat_until = $('#booking-repeat-until').val() || '';
         }
 
+        var others = otherSpaceIds();
+        if (others.length) {
+            data.environment_ids = others;
+        }
+
         if (type === 'audience') {
             data.audience_ids = selectedAudienceIds();
         } else {
@@ -1281,6 +1422,10 @@
     }
 
     api.openBookingModal   = openBookingModal;
+    api.updateOtherSpaces  = updateOtherSpaces;
+    api.updateSpacesNotice = updateSpacesNotice;
+    api.otherSpaceIds      = otherSpaceIds;
+    api.mergeConflictChecks = mergeConflictChecks;
     api.setRangeOptions    = setRangeOptions;
     api.searchUsers        = searchUsers;
     api.updateSelectedUsers = updateSelectedUsers;

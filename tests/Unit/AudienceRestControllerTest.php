@@ -99,6 +99,13 @@ class AudienceRestControllerTest extends TestCase {
 	/** @var bool Whether the database refuses to insert into the bookings table (#3042). */
 	private bool $refuse_booking_insert = false;
 
+	/**
+	 * How many booking inserts succeed before the rest fail; null for no limit (#3348).
+	 *
+	 * @var int|null
+	 */
+	private ?int $refuse_booking_insert_after = null;
+
 	/** @var bool Whether another request cancels the booking just before this one's write. */
 	private bool $cancelled_by_another_request = false;
 
@@ -285,6 +292,17 @@ class AudienceRestControllerTest extends TestCase {
 					}
 					return 1;
 				}
+				if ( false !== strpos( (string) $sql, 'SET group_id = %d' ) ) {
+					// AudienceBookingWriter::assign_group() (#3348).
+					$bound          = $this->bound( (string) $sql );
+					$group_id       = (int) $bound[2];
+					$ids            = array_map( 'intval', array_slice( $bound, 3 ) );
+					$this->writes[] = array( 'group', 'wp_ffc_audience_bookings', array( 'group_id' => $group_id, 'ids' => $ids ) );
+					foreach ( $ids as $id ) {
+						$this->bookings[ $id ]->group_id = $group_id;
+					}
+					return count( $ids );
+				}
 				if ( false !== strpos( (string) $sql, 'SET series_id = %d' ) ) {
 					// AudienceBookingWriter::assign_series() (#2243).
 					$bound          = $this->bound( (string) $sql );
@@ -302,7 +320,7 @@ class AudienceRestControllerTest extends TestCase {
 		$this->wpdb->shouldReceive( 'insert' )->andReturnUsing(
 			function ( $table, $data ) {
 				$this->writes[] = array( 'insert', $table, $data );
-				if ( 'wp_ffc_audience_bookings' === $table && $this->refuse_booking_insert ) {
+				if ( 'wp_ffc_audience_bookings' === $table && ( $this->refuse_booking_insert || ( null !== $this->refuse_booking_insert_after && $this->refuse_booking_insert_after-- <= 0 ) ) ) {
 					return false;
 				}
 				if ( 'wp_ffc_audience_bookings' === $table ) {
@@ -1700,6 +1718,160 @@ class AudienceRestControllerTest extends TestCase {
 		$this->assertSame( 'series_changed', $result->get_data()['code'] );
 		$this->assertSame( 3, $result->get_data()['bookable'] );
 		$this->assertSame( array(), $this->writes );
+	}
+
+	// ------------------------------------------------------------------
+	// An event in several spaces (#3348)
+	// ------------------------------------------------------------------
+
+	/**
+	 * A booking request in rooms 10 and 11 of calendar 20.
+	 *
+	 * @param array<string, mixed> $extra Parameters to add or change.
+	 */
+	private function spaces_request( array $extra = array() ): object {
+		return $this->make_request(
+			$extra + array(
+				'environment_id'  => 10,
+				'environment_ids' => array( 11, 10 ),
+				'booking_date'    => '2026-04-01',
+				'start_time'      => '09:00',
+				'end_time'        => '10:00',
+				'booking_type'    => 'audience',
+				'description'     => 'A sufficiently long description for booking',
+				'is_all_day'      => false,
+				'audience_ids'    => array( 1 ),
+				'user_ids'        => array(),
+			)
+		);
+	}
+
+	public function test_an_event_in_two_spaces_books_each_once_and_ties_them(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$actions = CallLog::record( 'do_action' );
+		$this->environment( 10, 20, null, 'Room A' );
+		$this->environment( 11, 20, null, 'Room B' );
+		$this->next_booking_id = 50;
+
+		$result = ( new AudienceRestController() )->create_booking( $this->spaces_request() );
+
+		$this->assertSame( 201, $result->get_status() );
+		$this->assertSame( array( 50, 51 ), $result->get_data()['booking_ids'] );
+		$this->assertSame( array( 10, 11 ), array( (int) $this->bookings[50]->environment_id, (int) $this->bookings[51]->environment_id ), 'The first space first, the repeated one once.' );
+		$this->assertSame( array( array( 'group_id' => 50, 'ids' => array( 50, 51 ) ) ), $this->written( 'group', 'wp_ffc_audience_bookings' ) );
+		$this->assertSame( array( 'START TRANSACTION', 'COMMIT' ), array_values( array_intersect( $this->ran, array( 'START TRANSACTION', 'COMMIT', 'ROLLBACK' ) ) ), 'One transaction holds both spaces: the writer\'s own nests inside it.' );
+		$this->assertSame( 2, count( array_keys( $this->fired( $actions ), 'ffc_audience_booking_created', true ) ) );
+	}
+
+	public function test_a_conflict_in_one_space_books_no_space_and_names_it(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20, null, 'Room A' );
+		$this->environment( 11, 20, null, 'Room B' );
+		$this->booking( 99, 11, '2026-04-01', '09:30', '11:00' );
+
+		$result = ( new AudienceRestController() )->create_booking( $this->spaces_request() );
+
+		$this->assertSame( 400, $result->get_status() );
+		$this->assertSame( 'conflict', $result->get_data()['code'] );
+		$this->assertStringStartsWith( 'Room B: ', $result->get_data()['message'] );
+		$this->assertSame( array(), $this->written( 'insert', 'wp_ffc_audience_bookings' ), 'Room A is not booked alone.' );
+	}
+
+	public function test_a_space_that_fails_to_write_rolls_the_event_back(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20, null, 'Room A' );
+		$this->environment( 11, 20, null, 'Room B' );
+		$this->next_booking_id = 50;
+		$this->refuse_booking_insert_after = 1;
+		$actions = CallLog::record( 'do_action' );
+
+		$result = ( new AudienceRestController() )->create_booking( $this->spaces_request() );
+
+		$this->assertSame( 500, $result->get_status() );
+		$this->assertStringStartsWith( 'Room B: ', $result->get_data()['message'] );
+		$this->assertSame( 'ROLLBACK', end( $this->ran ), 'The first space\'s row goes back with the second.' );
+		$this->assertNotContains( 'COMMIT', $this->ran );
+		$this->assertSame( array(), $this->written( 'group', 'wp_ffc_audience_bookings' ) );
+		$this->assertNotContains( 'ffc_audience_booking_created', $this->fired( $actions ) );
+	}
+
+	public function test_a_space_of_another_calendar_is_refused(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20 );
+		$this->environment( 11, 21 );
+
+		$result = ( new AudienceRestController() )->create_booking( $this->spaces_request() );
+
+		$this->assertSame( 400, $result->get_status() );
+		$this->assertSame( 'spaces_other_calendar', $result->get_data()['code'] );
+		$this->assertSame( array(), $this->writes );
+	}
+
+	public function test_an_event_takes_at_most_twenty_spaces(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20 );
+
+		$result = ( new AudienceRestController() )->create_booking( $this->spaces_request( array( 'environment_ids' => range( 11, 30 ) ) ) );
+
+		$this->assertSame( 400, $result->get_status() );
+		$this->assertSame( 'too_many_spaces', $result->get_data()['code'] );
+	}
+
+	public function test_a_bypass_holder_confirms_every_space_at_once(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->given_the_bypass_capability_for_user_5();
+		$this->environment( 10, 20, null, 'Room A' );
+		$this->environment( 11, 20, null, 'Room B' );
+		$this->booking( 98, 10, '2026-04-01', '09:30', '11:00' );
+		$this->booking( 99, 11, '2026-04-01', '09:30', '11:00' );
+
+		$result = ( new AudienceRestController() )->create_booking( $this->spaces_request() );
+
+		$this->assertSame( 409, $result->get_status() );
+		$data = $result->get_data();
+		$this->assertSame( 'override_confirmation_required', $data['code'] );
+		$messages = array_column( $data['reasons'], 'message' );
+		$this->assertCount( 2, $messages, 'One reason per space.' );
+		$this->assertStringStartsWith( 'Room A: ', $messages[0] );
+		$this->assertStringStartsWith( 'Room B: ', $messages[1] );
+		$this->assertSame( array( 98, 99 ), array_map( static fn( $c ) => (int) ( is_array( $c ) ? $c['id'] : $c->id ), $data['conflicts'] ) );
+		$this->assertSame( array(), $this->written( 'insert', 'wp_ffc_audience_bookings' ) );
+	}
+
+	public function test_a_weekly_event_in_two_spaces_ties_each_space_as_a_series_and_each_date_as_an_event(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->environment( 10, 20, null, 'Room A' );
+		$this->environment( 11, 20, null, 'Room B' );
+		// Room B is taken on the 15th, so the whole event skips that date.
+		$this->booking( 99, 11, '2026-04-15', '09:30', '11:00' );
+		$this->next_booking_id = 100;
+
+		$preview = ( new AudienceRestController() )->create_booking( $this->spaces_request( array( 'repeat_until' => '2026-04-22', 'preview' => true ) ) );
+		$this->assertSame( 3, $preview->get_data()['bookable'] );
+		$this->assertStringStartsWith( 'Room B: ', $preview->get_data()['occurrences'][2]['problems'][0]['message'] );
+		$this->assertSame( array(), $this->writes );
+
+		$result = ( new AudienceRestController() )->create_booking( $this->spaces_request( array( 'repeat_until' => '2026-04-22', 'skip_dates' => array( '2026-04-15' ) ) ) );
+
+		$this->assertSame( 201, $result->get_status() );
+		$this->assertSame( array( 100, 101, 102, 103, 104, 105 ), $result->get_data()['booking_ids'] );
+		$this->assertSame(
+			array(
+				array( 'series_id' => 100, 'ids' => array( 100, 101, 102 ) ),
+				array( 'series_id' => 103, 'ids' => array( 103, 104, 105 ) ),
+			),
+			$this->written( 'series', 'wp_ffc_audience_bookings' )
+		);
+		$this->assertSame(
+			array(
+				array( 'group_id' => 100, 'ids' => array( 100, 103 ) ),
+				array( 'group_id' => 101, 'ids' => array( 101, 104 ) ),
+				array( 'group_id' => 102, 'ids' => array( 102, 105 ) ),
+			),
+			$this->written( 'group', 'wp_ffc_audience_bookings' )
+		);
+		$this->assertSame( '2026-04-22', $this->bookings[105]->booking_date );
+		$this->assertSame( 1, count( array_keys( $this->ran, 'START TRANSACTION', true ) ), 'Every date of every space is one transaction.' );
 	}
 
 	public function test_a_series_never_takes_a_closed_date_even_for_a_bypass_holder(): void {

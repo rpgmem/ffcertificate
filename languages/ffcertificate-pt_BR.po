@@ -39461,3 +39461,49 @@ msgstr "Este site não é servido por HTTPS, então a verificação de seguranç
 #: includes/settings/views/ffc-tab-captcha.php
 msgid "Unavailable"
 msgstr "Indisponível"
+
+#: includes/audience/class-ffc-audience-booking-series.php
+msgid "%1$d weekly bookings created in %2$d spaces."
+msgstr "%1$d agendamentos semanais criados em %2$d espaços."
+
+#: includes/audience/class-ffc-audience-booking-service.php
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
+#: includes/audience/class-ffc-audience-booking-service.php
+msgid "An event can take at most %d spaces."
+msgstr "Um evento pode ocupar no máximo %d espaços."
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Each space keeps its own attendance list, check-in code and terminal."
+msgstr "Cada espaço mantém sua própria lista de presença, código de check-in e terminal."
+
+#: includes/audience/class-ffc-audience-booking-service.php
+msgid "Every space of one event must belong to the same calendar."
+msgstr "Todos os espaços de um evento devem pertencer ao mesmo calendário."
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "One event in several spaces"
+msgstr "Um evento em vários espaços"
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "This creates one booking in each of the %d spaces, tied together as one event; a weekly event creates one per space and date."
+msgstr "Isso cria um agendamento em cada um dos %d espaços, ligados como um só evento; um evento semanal cria um por espaço e data."
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Use it only when the event happens at the same time in different places."
+msgstr "Use apenas quando o evento acontece ao mesmo tempo em lugares diferentes."
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Also book in"
+msgstr "Agendar também em"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "One event can take several spaces of the same calendar: under the space, \"Also book in\" lists the calendar's other spaces, and a note explains what ticking one means. Each space gets its own booking, with its own attendance list, check-in code and terminal, and the bookings are tied together as one event. Every space passes the rules and the conflict check, and a refusal or a clash names its space; either every space is booked or none is, and someone who may override confirms the reasons of every space at once. A weekly event books each date in every space, and a date that cannot be booked in one of them is left out of all of them. The participants receive one e-mail naming every space. Editing a booking keeps its one space."
+msgstr "Um evento pode ocupar vários espaços do mesmo calendário: abaixo do espaço, \"Agendar também em\" lista os outros espaços do calendário, e uma nota explica o que marcar um deles significa. Cada espaço recebe seu próprio agendamento, com sua própria lista de presença, código de check-in e terminal, e os agendamentos ficam ligados como um só evento. Todo espaço passa pelas regras e pela verificação de conflitos, e uma recusa ou um conflito nomeia o seu espaço; ou todos os espaços são agendados, ou nenhum é, e quem pode sobrepor confirma de uma vez os motivos de todos os espaços. Um evento semanal agenda cada data em todos os espaços, e uma data que não pode ser agendada em um deles fica de fora de todos. Os participantes recebem um único e-mail que nomeia todos os espaços. Editar um agendamento mantém o seu único espaço."
+
+#: includes/audience/class-ffc-audience-booking-service.php
+msgid "Booking created in %d space."
+msgid_plural "Booking created in %d spaces."
+msgstr[0] "Agendamento criado em %d espaço."
+msgstr[1] "Agendamento criado em %d espaços."

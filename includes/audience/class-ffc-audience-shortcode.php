@@ -512,6 +512,12 @@ class AudienceShortcode {
 									<!-- Populated by JavaScript -->
 								</select>
 							</div>
+							<?php // More spaces of the same calendar for the same event (#3348); filled by JavaScript, hidden while editing. ?>
+							<fieldset class="ffc-form-group ffc-booking-other-spaces" id="booking-other-spaces" hidden>
+								<legend><?php esc_html_e( 'Also book in', 'ffcertificate' ); ?></legend>
+								<div class="ffc-booking-other-spaces-list" id="booking-other-spaces-list"></div>
+							</fieldset>
+							<div class="ffc-booking-spaces-notice" id="booking-spaces-notice" hidden></div>
 						</section>
 
 						<section class="ffc-booking-section" id="ffc-booking-who" aria-labelledby="ffc-booking-who-title">
@@ -1083,6 +1089,12 @@ class AudienceShortcode {
 						'noBookings'             => __( 'No bookings for this day.', 'ffcertificate' ),
 						'noActiveBookings'       => __( 'No active bookings for this day.', 'ffcertificate' ),
 						'bookingCreated'         => __( 'Booking created successfully!', 'ffcertificate' ),
+						// An event in several spaces (#3348).
+						'spacesNoticeTitle'      => __( 'One event in several spaces', 'ffcertificate' ),
+						/* translators: %d: how many spaces the event takes. */
+						'spacesNoticeCount'      => __( 'This creates one booking in each of the %d spaces, tied together as one event; a weekly event creates one per space and date.', 'ffcertificate' ),
+						'spacesNoticeUse'        => __( 'Use it only when the event happens at the same time in different places.', 'ffcertificate' ),
+						'spacesNoticeAttendance' => __( 'Each space keeps its own attendance list, check-in code and terminal.', 'ffcertificate' ),
 						'bookingCancelled'       => __( 'Booking cancelled successfully.', 'ffcertificate' ),
 						'confirmCancel'          => __( 'Are you sure you want to cancel this booking?', 'ffcertificate' ),
 						'cancelConfirm'          => AudienceBookingRules::cancel_strings(),

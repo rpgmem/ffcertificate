@@ -111,41 +111,12 @@ class AudienceBookingSeries {
 	public static function create( array $params, object $schedule, object $environment, array $booking_data, string $repeat_until ): AudienceBookingOutcome {
 		$first_date = (string) $booking_data['booking_date'];
 
-		if ( ! \FreeFormCertificate\Core\DateFormatter::is_valid_date( $repeat_until ) || $repeat_until <= $first_date ) {
-			return AudienceBookingOutcome::refusal( 400, __( 'Repeat until must be a valid date after the first one.', 'ffcertificate' ) );
-		}
-		if ( AudienceBookingRules::weekly_count( $first_date, $repeat_until ) > AudienceBookingRules::SERIES_MAX_WEEKS ) {
-			/* translators: %d: the most weeks a series may repeat. */
-			return AudienceBookingOutcome::refusal( 400, sprintf( __( 'A weekly series can repeat for at most %d weeks.', 'ffcertificate' ), AudienceBookingRules::SERIES_MAX_WEEKS ), 'series_too_long' );
+		$refused = self::refuse_span( $first_date, $repeat_until );
+		if ( null !== $refused ) {
+			return $refused;
 		}
 
-		$environment_id = (int) $environment->id;
-		$is_all_day     = ! empty( $booking_data['is_all_day'] );
-		$skip_dates     = array_values( array_filter( array_map( 'strval', (array) ( $params['skip_dates'] ?? null ) ), array( \FreeFormCertificate\Core\DateFormatter::class, 'is_valid_date' ) ) );
-
-		$occurrences = array();
-		foreach ( AudienceBookingRules::weekly_dates( $first_date, $repeat_until ) as $date ) {
-			$start_time = (string) $booking_data['start_time'];
-			$end_time   = (string) $booking_data['end_time'];
-			if ( $is_all_day ) {
-				$window     = AudienceBookingRules::all_day_window( $environment_id, $date );
-				$start_time = $window['start'];
-				$end_time   = $window['end'];
-			}
-
-			$problems = AudienceBookingRules::violations( $schedule, $environment, $date, $start_time, $end_time );
-			if ( ! empty( AudienceBookingReader::get_conflicts( $environment_id, $date, $start_time, $end_time ) ) ) {
-				$problems[] = AudienceBookingRules::reason( AudienceBookingRules::CONFLICT );
-			}
-
-			$occurrences[] = array(
-				'date'       => $date,
-				'start_time' => $start_time,
-				'end_time'   => $end_time,
-				'problems'   => $problems,
-				'skipped'    => in_array( $date, $skip_dates, true ),
-			);
-		}
+		$occurrences = self::occurrences( $params, $schedule, $environment, $booking_data, $repeat_until );
 
 		$listed   = array_map(
 			static function ( array $occurrence ): array {
@@ -253,6 +224,229 @@ class AudienceBookingSeries {
 				'booking_ids'  => $created,
 				'failed_dates' => $failed,
 				'message'      => $message,
+			)
+		);
+	}
+
+	/**
+	 * Why a series cannot run from its first date to its last, if it cannot.
+	 *
+	 * @param string $first_date   The first date (Y-m-d).
+	 * @param string $repeat_until The last day the series may reach (Y-m-d).
+	 * @return AudienceBookingOutcome|null
+	 */
+	private static function refuse_span( string $first_date, string $repeat_until ): ?AudienceBookingOutcome {
+		if ( ! \FreeFormCertificate\Core\DateFormatter::is_valid_date( $repeat_until ) || $repeat_until <= $first_date ) {
+			return AudienceBookingOutcome::refusal( 400, __( 'Repeat until must be a valid date after the first one.', 'ffcertificate' ) );
+		}
+		if ( AudienceBookingRules::weekly_count( $first_date, $repeat_until ) > AudienceBookingRules::SERIES_MAX_WEEKS ) {
+			/* translators: %d: the most weeks a series may repeat. */
+			return AudienceBookingOutcome::refusal( 400, sprintf( __( 'A weekly series can repeat for at most %d weeks.', 'ffcertificate' ), AudienceBookingRules::SERIES_MAX_WEEKS ), 'series_too_long' );
+		}
+		return null;
+	}
+
+	/**
+	 * Every date of a series in one space, with what stands in its way.
+	 *
+	 * @param array<string, mixed> $params       The request parameters the controller read.
+	 * @param object               $schedule     The calendar.
+	 * @param object               $environment  The space.
+	 * @param array<string, mixed> $booking_data The first booking's fields.
+	 * @param string               $repeat_until The last day the series may reach.
+	 * @phpstan-param ScheduleRow $schedule
+	 * @phpstan-param EnvironmentRow $environment
+	 * @return list<array{date: string, start_time: string, end_time: string, problems: list<array{code: string, message: string}>, skipped: bool}>
+	 */
+	private static function occurrences( array $params, object $schedule, object $environment, array $booking_data, string $repeat_until ): array {
+		$environment_id = (int) $environment->id;
+		$is_all_day     = ! empty( $booking_data['is_all_day'] );
+		$skip_dates     = array_values( array_filter( array_map( 'strval', (array) ( $params['skip_dates'] ?? null ) ), array( \FreeFormCertificate\Core\DateFormatter::class, 'is_valid_date' ) ) );
+
+		$occurrences = array();
+		foreach ( AudienceBookingRules::weekly_dates( (string) $booking_data['booking_date'], $repeat_until ) as $date ) {
+			$start_time = (string) $booking_data['start_time'];
+			$end_time   = (string) $booking_data['end_time'];
+			if ( $is_all_day ) {
+				$window     = AudienceBookingRules::all_day_window( $environment_id, $date );
+				$start_time = $window['start'];
+				$end_time   = $window['end'];
+			}
+
+			$problems = AudienceBookingRules::violations( $schedule, $environment, $date, $start_time, $end_time );
+			if ( ! empty( AudienceBookingReader::get_conflicts( $environment_id, $date, $start_time, $end_time ) ) ) {
+				$problems[] = AudienceBookingRules::reason( AudienceBookingRules::CONFLICT );
+			}
+
+			$occurrences[] = array(
+				'date'       => $date,
+				'start_time' => $start_time,
+				'end_time'   => $end_time,
+				'problems'   => $problems,
+				'skipped'    => in_array( $date, $skip_dates, true ),
+			);
+		}
+		return $occurrences;
+	}
+
+	/**
+	 * Create a weekly series in several spaces of one calendar (#3348).
+	 *
+	 * A date is booked in every space or in none: what stands in its way in
+	 * any space is listed with the space's name and leaves the date out of
+	 * the whole event. The bookings are written in one transaction; each
+	 * space's dates are tied as a series, and each date's spaces as an event.
+	 *
+	 * @param array<string, mixed> $params       The request parameters the controller read.
+	 * @param object               $schedule     The calendar.
+	 * @param array<object>        $environments The spaces, the first one first.
+	 * @param array<string, mixed> $booking_data The first booking's fields.
+	 * @param string               $repeat_until The last day the series may reach.
+	 * @phpstan-param ScheduleRow $schedule
+	 * @phpstan-param list<EnvironmentRow> $environments
+	 * @return AudienceBookingOutcome
+	 */
+	public static function create_in_spaces( array $params, object $schedule, array $environments, array $booking_data, string $repeat_until ): AudienceBookingOutcome {
+		$first_date = (string) $booking_data['booking_date'];
+		$refused    = self::refuse_span( $first_date, $repeat_until );
+		if ( null !== $refused ) {
+			return $refused;
+		}
+
+		// Each space's dates, and each date's problems in every space.
+		$per_space = array();
+		$dates     = array();
+		foreach ( $environments as $environment ) {
+			$occurrences = self::occurrences( $params, $schedule, $environment, $booking_data, $repeat_until );
+			$per_space[] = array(
+				'environment' => $environment,
+				'occurrences' => $occurrences,
+			);
+			foreach ( $occurrences as $occurrence ) {
+				$date = $occurrence['date'];
+				if ( ! isset( $dates[ $date ] ) ) {
+					$dates[ $date ] = array(
+						'problems' => array(),
+						'skipped'  => $occurrence['skipped'],
+					);
+				}
+				foreach ( $occurrence['problems'] as $problem ) {
+					$problem['message']           = AudienceBookingService::space_message( (string) $environment->name, $problem['message'] );
+					$dates[ $date ]['problems'][] = $problem;
+				}
+			}
+		}
+
+		$listed   = array();
+		$bookable = 0;
+		foreach ( $dates as $date => $day ) {
+			$listed[] = array(
+				'date'     => (string) $date,
+				'label'    => \FreeFormCertificate\Core\DateFormatter::format_wallclock_date( (string) $date ),
+				'problems' => $day['problems'],
+			);
+			if ( empty( $day['problems'] ) ) {
+				++$bookable;
+			}
+		}
+
+		if ( ! empty( $params['preview'] ) ) {
+			return new AudienceBookingOutcome(
+				200,
+				array(
+					'success'     => true,
+					'preview'     => true,
+					'occurrences' => $listed,
+					'bookable'    => $bookable,
+				)
+			);
+		}
+
+		// A date with a problem the booker did not agree to leave out:
+		// something changed since the preview.
+		foreach ( $dates as $day ) {
+			if ( ! empty( $day['problems'] ) && ! $day['skipped'] ) {
+				return new AudienceBookingOutcome(
+					409,
+					array(
+						'success'     => false,
+						'code'        => 'series_changed',
+						'message'     => __( 'Some dates changed since the check. Review the list and confirm again.', 'ffcertificate' ),
+						'occurrences' => $listed,
+						'bookable'    => $bookable,
+					)
+				);
+			}
+		}
+
+		$to_book = array_keys( array_filter( $dates, static fn( array $day ): bool => empty( $day['problems'] ) && ! $day['skipped'] ) );
+		if ( empty( $to_book ) ) {
+			return AudienceBookingOutcome::refusal( 400, __( 'No date of the series can be booked.', 'ffcertificate' ), 'series_empty' );
+		}
+
+		\FreeFormCertificate\Core\DatabaseTransaction::begin();
+		$by_space = array();
+		$by_date  = array();
+		foreach ( $per_space as $space ) {
+			$environment = $space['environment'];
+			foreach ( $space['occurrences'] as $occurrence ) {
+				if ( ! in_array( $occurrence['date'], $to_book, true ) ) {
+					continue;
+				}
+				$data = array_merge(
+					$booking_data,
+					array(
+						'environment_id' => (int) $environment->id,
+						'booking_date'   => $occurrence['date'],
+						'start_time'     => $occurrence['start_time'],
+						'end_time'       => $occurrence['end_time'],
+						'end_date'       => $occurrence['date'],
+						'time_mode'      => 'daily',
+						'skip_blocked'   => false,
+					)
+				);
+
+				/** This action is documented in AudienceBookingService::create(). */
+				do_action( 'ffc_before_audience_booking_create', $data );
+
+				$booking_id = AudienceBookingWriter::create( $data );
+				if ( ! $booking_id ) {
+					\FreeFormCertificate\Core\DatabaseTransaction::rollback();
+					return AudienceBookingService::in_space( AudienceBookingOutcome::refusal( 500, __( 'Failed to create booking.', 'ffcertificate' ) ), (string) $environment->name );
+				}
+				$by_space[ (int) $environment->id ][] = (int) $booking_id;
+				$by_date[ $occurrence['date'] ][]     = (int) $booking_id;
+			}
+		}
+		if ( ! \FreeFormCertificate\Core\DatabaseTransaction::commit() ) {
+			return AudienceBookingOutcome::refusal( 500, __( 'Failed to create booking.', 'ffcertificate' ) );
+		}
+
+		foreach ( $by_space as $ids ) {
+			AudienceBookingWriter::assign_series( $ids );
+		}
+		foreach ( $by_date as $ids ) {
+			AudienceBookingWriter::assign_group( $ids );
+		}
+
+		$created = array_merge( ...array_values( $by_space ) );
+		foreach ( $created as $booking_id ) {
+			/** This action is documented in AudienceBookingService::create(). */
+			do_action( 'ffc_audience_booking_created', $booking_id );
+		}
+
+		return new AudienceBookingOutcome(
+			201,
+			array(
+				'success'     => true,
+				'booking_id'  => $created[0],
+				'booking_ids' => $created,
+				'message'     => sprintf(
+					/* translators: 1: how many weekly bookings were created, 2: in how many spaces. */
+					__( '%1$d weekly bookings created in %2$d spaces.', 'ffcertificate' ),
+					count( $created ),
+					count( $by_space )
+				),
 			)
 		);
 	}
