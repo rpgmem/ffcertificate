@@ -78,6 +78,8 @@ final class Icons {
 		'search'         => '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/>',
 		'sync'           => '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
 		'skip'           => '<path d="M5 5l9 7-9 7zM18 5v14"/>',
+		'pause'          => '<rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/>',
+		'play'           => '<path d="M8.5 5.6a1 1 0 0 1 1.5-.85l8.6 5.4a1 1 0 0 1 0 1.7L10 17.25a1 1 0 0 1-1.5-.85z"/>',
 		'logout'         => '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>',
 		'eye'            => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 		'eye-off'        => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>',

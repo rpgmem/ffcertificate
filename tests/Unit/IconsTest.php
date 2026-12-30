@@ -119,6 +119,14 @@ class IconsTest extends TestCase {
 		$this->assertStringContainsString( ".ffc-icon-badge.ffc-icon-badge-danger {\n        border: 1px solid CanvasText;", $block, 'a badge loses its ground and needs a contour' );
 	}
 
+	public function test_pause_and_play_are_drawn_and_play_is_not_skip(): void {
+		// WaitCast copies these two for its content items' Pause / Resume (#3345).
+		$this->assertTrue( Icons::has( 'pause' ) );
+		$this->assertTrue( Icons::has( 'play' ) );
+		$this->assertNotSame( Icons::paths( 'skip' ), Icons::paths( 'play' ), 'Play is a plain triangle; skip carries the bar.' );
+		$this->assertStringNotContainsString( 'M18 5v14', Icons::paths( 'play' ) );
+	}
+
 	public function test_size_and_unknown_names(): void {
 		$this->assertStringContainsString( 'width="18" height="18"', Icons::svg( 'url', 18 ) );
 		$this->assertStringContainsString( 'width="1" height="1"', Icons::svg( 'url', -5 ) );
