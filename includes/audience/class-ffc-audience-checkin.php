@@ -125,8 +125,9 @@ class AudienceCheckin {
 			return self::error( self::ERROR_NOT_ON_BOOKING );
 		}
 
+		// An event that keeps one list checks it, whatever space's code was read (#3348).
 		$present_at = null;
-		foreach ( AudienceAttendanceReader::for_day( $claim['booking_id'], $claim['date'] ) as $row ) {
+		foreach ( AudienceAttendanceReader::for_day( AudienceEventAttendance::list_of( $booking ), $claim['date'] ) as $row ) {
 			if ( $row['user_id'] === $user_id ) {
 				$present_at = $row['checked_at'];
 				break;
@@ -170,14 +171,16 @@ class AudienceCheckin {
 		}
 
 		$status = AudienceAttendanceWriter::record(
-			$context['window']['booking_id'],
+			AudienceEventAttendance::list_of( $context['booking'] ),
 			$user_id,
 			$context['date'],
 			AudienceAttendanceWriter::METHOD_QR,
 			null,
 			$now,
 			// The day then waits on its check-out at a terminal (#2974).
-			AudienceCheckoutPolicy::required( $context['booking'] )
+			AudienceCheckoutPolicy::required( $context['booking'] ),
+			'',
+			AudienceEventAttendance::entry_of( $context['booking'] )
 		);
 		if ( AudienceAttendanceWriter::FAILED === $status ) {
 			return self::error( self::ERROR_FAILED );

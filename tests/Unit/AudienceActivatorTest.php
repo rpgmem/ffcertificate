@@ -403,6 +403,8 @@ class AudienceActivatorTest extends TestCase {
 		// An event's spaces are found by its first booking (#3348).
 		$this->assertSame( array( 'idx_env_status_date', 'idx_end_booking_date', 'idx_series', 'idx_group', 'idx_date_method', 'idx_next_token', 'idx_previous_token' ), $indexes );
 		$this->assertStringContainsString( "ADD COLUMN 'group_id' bigint(20) unsigned DEFAULT NULL AFTER 'checkout_closes_after'", $alters );
+		$this->assertStringContainsString( "ADD COLUMN 'attendance_scope' varchar(10) NOT NULL DEFAULT 'space' AFTER 'group_id'", $alters );
+		$this->assertStringContainsString( "ADD COLUMN 'entry_environment_id' bigint(20) unsigned DEFAULT NULL AFTER 'mark_reason'", $alters );
 		$this->assertStringContainsString( "ADD COLUMN 'series_id'", $alters );
 		$this->assertStringContainsString( "ADD INDEX 'idx_series' (series_id)", $alters, 'the series index carries its parentheses' );
 		$this->assertLessThan(

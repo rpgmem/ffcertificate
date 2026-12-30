@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * not hidden, marked as not enrolled. Such a person meets no attendance rule,
  * the same answer the post-event form gives them.
  *
- * @phpstan-type RosterRow array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}
+ * @phpstan-type RosterRow array{user_id: int, name: string, present_at: int|null, method: string|null, reason: string, entry: int|null, checkout: bool, out_at: int|null, days: list<string>, met: bool, enrolled: bool}
  * @phpstan-type Roster array{rows: list<RosterRow>, present: int, pending: int, total: int, required: int, days: list<string>}
  *
  * @since 6.42.0
@@ -43,7 +43,8 @@ final class AudienceAttendanceRoster {
 	 * @phpstan-return Roster
 	 */
 	public static function for_day( object $booking, string $date ): array {
-		$booking_id = (int) ( $booking->id ?? 0 );
+		// An event that keeps one list reads its first booking's (#3348).
+		$booking_id = AudienceEventAttendance::list_of( $booking );
 		$days       = AudienceAttendanceRule::counted_days( $booking );
 		$by_user    = AudienceAttendanceReader::days_by_user( $booking_id );
 
@@ -73,6 +74,8 @@ final class AudienceAttendanceRoster {
 				'method'     => null === $line ? null : $line['method'],
 				// Why it was marked after the window closed (#3240), or ''.
 				'reason'     => null === $line ? '' : $line['mark_reason'],
+				// The space they entered through, on an event-wide list (#3348).
+				'entry'      => null === $line ? null : $line['entry'],
 				// The day's check-out (#2974): due, and when it was recorded.
 				'checkout'   => null !== $line && $line['checkout_due'],
 				'out_at'     => null === $line ? null : $line['checked_out_at'],

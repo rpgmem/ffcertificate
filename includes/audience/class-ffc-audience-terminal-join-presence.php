@@ -87,16 +87,19 @@ final class AudienceTerminalJoinPresence {
 		// Signing up at the event is enrolling in it: the person is then on
 		// the booking like everyone else, and the attendance rules and the
 		// post-event invitation count them.
+		// An event that keeps one list enrols on its first booking, whose
+		// list and form count the person (#3348).
 		$admitted = false;
-		if ( ! in_array( $user_id, array_map( 'intval', AudienceBookingReader::get_all_affected_users( $booking_id ) ), true ) ) {
-			if ( ! AudienceBookingWriter::add_booking_user( $booking_id, $user_id ) ) {
+		$enrol_on = AudienceEventAttendance::list_of( $booking );
+		if ( ! in_array( $user_id, array_map( 'intval', AudienceBookingReader::get_all_affected_users( $enrol_on ) ), true ) ) {
+			if ( ! AudienceBookingWriter::add_booking_user( $enrol_on, $user_id ) ) {
 				return 'failed';
 			}
 			$admitted = true;
 		}
 
 		// A sign-up is a check-in: the day then waits on its check-out (#2974).
-		$status = AudienceAttendanceWriter::record( $booking_id, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $now, AudienceCheckoutPolicy::required( $booking ) );
+		$status = AudienceAttendanceWriter::record( $enrol_on, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $now, AudienceCheckoutPolicy::required( $booking ), '', AudienceEventAttendance::entry_of( $booking ) );
 		if ( AudienceAttendanceWriter::FAILED === $status ) {
 			return 'failed';
 		}

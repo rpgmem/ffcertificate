@@ -73,9 +73,13 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 	 * @return string
 	 */
 	public function record( int $target_id, int $user_id, int $checked_at, string $method, ?int $marked_by ): string {
-		$day = wp_date( 'Y-m-d', $checked_at );
+		$day     = wp_date( 'Y-m-d', $checked_at );
+		$booking = AudienceBookingReader::get_by_id( $target_id );
+		// An event that keeps one list records every space there (#3348).
+		$list  = null === $booking ? $target_id : AudienceEventAttendance::list_of( $booking );
+		$entry = null === $booking ? null : AudienceEventAttendance::entry_of( $booking );
 
-		return AudienceAttendanceWriter::record( $target_id, $user_id, false === $day ? '' : $day, $method, $marked_by, $checked_at );
+		return AudienceAttendanceWriter::record( $list, $user_id, false === $day ? '' : $day, $method, $marked_by, $checked_at, false, '', $entry );
 	}
 
 	/**
@@ -182,7 +186,7 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 		if ( null === $booking ) {
 			return false;
 		}
-		$days   = $user_id > 0 ? AudienceAttendanceReader::days_present( $target_id, $user_id ) : array();
+		$days   = $user_id > 0 ? AudienceAttendanceReader::days_present( AudienceEventAttendance::list_of( $booking ), $user_id ) : array();
 		$days[] = (string) wp_date( 'Y-m-d', $now );
 		return AudienceAttendanceRule::satisfied_by( $booking, $days );
 	}
@@ -237,7 +241,7 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 			return $out;
 		}
 		$out['required'] = true;
-		foreach ( AudienceAttendanceReader::for_day( $target_id, $window['date'] ) as $row ) {
+		foreach ( AudienceAttendanceReader::for_day( AudienceEventAttendance::list_of( $booking ), $window['date'] ) as $row ) {
 			if ( null === $row['user_id'] || ! $row['checkout_due'] ) {
 				continue;
 			}
@@ -305,7 +309,7 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 			'hours'    => null === $booking ? '' : self::hours( $booking, $window['date'] ),
 			'open'     => null !== $open,
 			'closes'   => $closes,
-			'present'  => $today ? count( array_unique( array_column( AudienceAttendanceReader::for_day( $target_id, $window['date'] ), 'user_id' ) ) ) : 0,
+			'present'  => $today ? count( array_unique( array_column( AudienceAttendanceReader::for_day( null === $booking ? $target_id : AudienceEventAttendance::list_of( $booking ), $window['date'] ), 'user_id' ) ) ) : 0,
 			'enrolled' => $today ? count( AudiencePostEventForm::participants( $target_id ) ) : 0,
 		);
 	}
@@ -351,8 +355,12 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 			return TerminalVerdict::refused( 'ffc_terminal_not_enrolled', __( 'This person is not enrolled in this event. Speak to the organiser.', 'ffcertificate' ) );
 		}
 
+		// An event that keeps one list reads and writes it, whatever space's
+		// terminal took the reading, naming the space (#3348).
+		$list     = AudienceEventAttendance::list_of( $booking );
+		$entry    = AudienceEventAttendance::entry_of( $booking );
 		$checkout = AudienceCheckoutPolicy::required( $booking );
-		foreach ( AudienceAttendanceReader::for_day( $target_id, $day ) as $row ) {
+		foreach ( AudienceAttendanceReader::for_day( $list, $day ) as $row ) {
 			if ( $row['user_id'] !== $user_id ) {
 				continue;
 			}
@@ -374,7 +382,7 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 		}
 
 		if ( $checkout ) {
-			$status = AudienceAttendanceWriter::record( $target_id, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $at, true );
+			$status = AudienceAttendanceWriter::record( $list, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $at, true, '', $entry );
 			if ( AudienceAttendanceWriter::FAILED === $status ) {
 				return TerminalVerdict::refused( 'ffc_terminal_failed', __( 'The attendance could not be saved. Show the code again.', 'ffcertificate' ) );
 			}
@@ -389,7 +397,7 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 			);
 		}
 
-		$status = AudienceAttendanceWriter::record( $target_id, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $at );
+		$status = AudienceAttendanceWriter::record( $list, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $at, false, '', $entry );
 		if ( AudienceAttendanceWriter::FAILED === $status ) {
 			return TerminalVerdict::refused( 'ffc_terminal_failed', __( 'The attendance could not be saved. Show the code again.', 'ffcertificate' ) );
 		}
@@ -437,7 +445,7 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 			return TerminalVerdict::refused( 'ffc_terminal_checkout_closed', __( 'The check-out for today has closed. Speak to the organiser.', 'ffcertificate' ) );
 		}
 
-		$status = AudienceAttendanceWriter::check_out( (int) ( $booking->id ?? 0 ), $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $at );
+		$status = AudienceAttendanceWriter::check_out( AudienceEventAttendance::list_of( $booking ), $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $at );
 		if ( AudienceAttendanceWriter::FAILED === $status ) {
 			return TerminalVerdict::refused( 'ffc_terminal_failed', __( 'The attendance could not be saved. Show the code again.', 'ffcertificate' ) );
 		}

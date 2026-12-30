@@ -115,6 +115,12 @@ class AudienceRestController {
 						'items'   => array( 'type' => 'integer' ),
 						'default' => array(),
 					),
+					// How such an event counts attendance (#3348).
+					'attendance_scope' => array(
+						'type'    => 'string',
+						'enum'    => array( 'space', 'event' ),
+						'default' => 'space',
+					),
 					'booking_date'     => array(
 						'type'              => 'string',
 						'required'          => true,
@@ -715,7 +721,7 @@ class AudienceRestController {
 	 * Read one by one with `get_param()`, so a missing one is null, as each
 	 * endpoint read it before the logic moved to the services (#3031).
 	 */
-	private const PARAMS = array( 'id', 'booking_type', 'audience_ids', 'user_ids', 'repeat_until', 'preview', 'skip_dates', 'confirm_override', 'override_reason', 'environment_id', 'environment_ids', 'booking_date', 'end_date', 'is_all_day', 'start_time', 'end_time', 'time_mode', 'skip_blocked', 'description', 'reason', 'scope' );
+	private const PARAMS = array( 'id', 'booking_type', 'audience_ids', 'user_ids', 'repeat_until', 'preview', 'skip_dates', 'confirm_override', 'override_reason', 'environment_id', 'environment_ids', 'attendance_scope', 'booking_date', 'end_date', 'is_all_day', 'start_time', 'end_time', 'time_mode', 'skip_blocked', 'description', 'reason', 'scope' );
 
 	/**
 	 * Create booking

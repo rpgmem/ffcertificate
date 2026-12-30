@@ -109,10 +109,21 @@ class AudienceAttendanceExportSource implements SyncSourceInterface {
 		$invited    = $post_event ? AudienceFormInviteReader::for_booking( $booking_id ) : array();
 		$answers    = $post_event ? AudienceFormInviteReader::answers( $booking_id ) : array();
 
+		// An event that keeps one list names the space each day was entered
+		// through, in place of a bare "Present" (#3348).
+		$entries = AudienceEventAttendance::is_event_wide( $this->booking ) ? AudienceAttendanceReader::entries_by_user( AudienceEventAttendance::list_of( $this->booking ) ) : array();
+		$spaces  = array();
+
 		foreach ( $roster['rows'] as $row ) {
 			$cells = array( $row['name'] );
 			foreach ( $days as $day ) {
-				$cells[] = in_array( $day, $row['days'], true ) ? __( 'Present', 'ffcertificate' ) : '';
+				$entry   = $entries[ $row['user_id'] ][ $day ] ?? 0;
+				$present = in_array( $day, $row['days'], true );
+				if ( $present && $entry > 0 && ! isset( $spaces[ $entry ] ) ) {
+					$environment      = AudienceEnvironmentRepository::get_by_id( $entry );
+					$spaces[ $entry ] = null === $environment ? '' : (string) $environment->name;
+				}
+				$cells[] = ! $present ? '' : ( '' !== ( $spaces[ $entry ] ?? '' ) ? $spaces[ $entry ] : __( 'Present', 'ffcertificate' ) );
 			}
 			$cells[] = (string) count( $row['days'] );
 			$cells[] = $row['met'] ? __( 'Yes', 'ffcertificate' ) : __( 'No', 'ffcertificate' );

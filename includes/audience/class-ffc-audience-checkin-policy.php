@@ -141,6 +141,12 @@ final class AudienceCheckinPolicy {
 	 * @return int
 	 */
 	public static function join_form( object $booking ): int {
+		// Another space of an event that keeps one list signs people up on
+		// the form of the event's first booking (#3348).
+		if ( AudienceEventAttendance::is_follower( $booking ) ) {
+			$first = AudienceBookingReader::get_by_id( (int) ( $booking->group_id ?? 0 ) );
+			return null === $first ? 0 : AudiencePostEventForm::settings( $first )['form_id'];
+		}
 		return AudiencePostEventForm::settings( $booking )['form_id'];
 	}
 

@@ -517,6 +517,28 @@ class AudienceShortcode {
 								<legend><?php esc_html_e( 'Also book in', 'ffcertificate' ); ?></legend>
 								<div class="ffc-booking-other-spaces-list" id="booking-other-spaces-list"></div>
 							</fieldset>
+							<div class="ffc-form-group ffc-booking-attendance-scope" id="booking-attendance-scope-group" hidden>
+								<?php
+								// How an event in several spaces counts attendance (#3348): shown once a second space is ticked.
+								\FreeFormCertificate\Core\AdminUI::render_segmented(
+									array(
+										'name'         => 'attendance_scope',
+										'id'           => 'booking-attendance-scope',
+										'legend'       => __( 'Attendance', 'ffcertificate' ),
+										'options'      => array(
+											'space' => __( 'Per space', 'ffcertificate' ),
+											'event' => __( 'For the whole event', 'ffcertificate' ),
+										),
+										'descriptions' => array(
+											'space' => __( 'Each space keeps its own list, and a person present in two spaces counts in both.', 'ffcertificate' ),
+											'event' => __( 'One list for the event: a check-in at any space counts once, and the post-event form and certificate come from the first space.', 'ffcertificate' ),
+										),
+										'value'        => 'space',
+										'fluid'        => true,
+									)
+								);
+								?>
+							</div>
 							<div class="ffc-booking-spaces-notice" id="booking-spaces-notice" hidden></div>
 						</section>
 
@@ -1095,6 +1117,7 @@ class AudienceShortcode {
 						'spacesNoticeCount'      => __( 'This creates one booking in each of the %d spaces, tied together as one event; a weekly event creates one per space and date.', 'ffcertificate' ),
 						'spacesNoticeUse'        => __( 'Use it only when the event happens at the same time in different places.', 'ffcertificate' ),
 						'spacesNoticeAttendance' => __( 'Each space keeps its own attendance list, check-in code and terminal.', 'ffcertificate' ),
+						'spacesNoticeEvent'      => __( 'Every space keeps its own check-in code and terminal, and all of them count in one attendance list for the event.', 'ffcertificate' ),
 						'bookingCancelled'       => __( 'Booking cancelled successfully.', 'ffcertificate' ),
 						'confirmCancel'          => __( 'Are you sure you want to cancel this booking?', 'ffcertificate' ),
 						'cancelConfirm'          => AudienceBookingRules::cancel_strings(),

@@ -66,14 +66,15 @@ final class AudiencePresenceEvents {
 		// The attendance each event already has (#2749), from one query: the
 		// label, and the days recorded, so the app hides the code of a day
 		// already done (#2842).
+		// An event that keeps one list reads it for every space (#3348).
 		$ids = array();
 		foreach ( $bookings as $booking ) {
 			$id = (int) ( $booking['id'] ?? 0 );
 			if ( $id > 0 ) {
-				$ids[ $id ] = true;
+				$ids[ $id ] = AudienceEventAttendance::list_of( (object) $booking );
 			}
 		}
-		$rows   = array() === $ids ? array() : AudienceAttendanceReader::for_user( $user_id, array_keys( $ids ) );
+		$rows   = array() === $ids ? array() : AudienceEventAttendance::per_booking( $ids, AudienceAttendanceReader::for_user( $user_id, array_values( array_unique( $ids ) ) ) );
 		$events = array();
 		$seen   = array();
 		foreach ( $bookings as $booking ) {

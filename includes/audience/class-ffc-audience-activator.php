@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '34';
+	public const SCHEMA_REVISION = '35';
 
 	/**
 	 * Option holding the revision last applied.
@@ -397,6 +397,7 @@ class AudienceActivator {
             checkout_opens_before smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes before each day ends the check-out opens',
             checkout_closes_after smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes after each day ends the check-out closes',
             group_id bigint(20) unsigned DEFAULT NULL COMMENT 'First booking of its event across spaces',
+            attendance_scope varchar(10) NOT NULL DEFAULT 'space' COMMENT 'space keeps a list per space, event keeps one list',
             PRIMARY KEY (id),
             KEY idx_date (booking_date),
             KEY idx_status (status),
@@ -443,6 +444,7 @@ class AudienceActivator {
             checkout_method enum('qr','manual','terminal') DEFAULT NULL,
             checkout_by bigint(20) unsigned DEFAULT NULL,
             mark_reason text DEFAULT NULL,
+            entry_environment_id bigint(20) unsigned DEFAULT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY uq_booking_user_date (booking_id,user_id,attendance_date),
             KEY idx_user (user_id),
@@ -1155,6 +1157,7 @@ class AudienceActivator {
 		$healed = self::migrate_booking_checkin_window_columns() && $healed;
 		$healed = self::migrate_booking_checkout_columns() && $healed;
 		$healed = self::migrate_booking_group_column() && $healed;
+		$healed = self::migrate_booking_attendance_scope_column() && $healed;
 		$healed = self::migrate_post_event_form_columns() && $healed;
 		$healed = self::migrate_holiday_kind_column() && $healed;
 		$healed = self::migrate_schedule_appearance_names_column() && $healed;
@@ -1176,6 +1179,7 @@ class AudienceActivator {
 		$healed = self::migrate_attendance_method_terminal() && $healed;
 		$healed = self::migrate_attendance_checkout_columns() && $healed;
 		$healed = self::migrate_attendance_reason_column() && $healed;
+		$healed = self::migrate_attendance_entry_column() && $healed;
 		$healed = self::migrate_attendance_indexes() && $healed;
 		$healed = self::migrate_presence_admin_columns() && $healed;
 		$healed = self::migrate_terminal_removed_column() && $healed;
@@ -1520,6 +1524,44 @@ class AudienceActivator {
 		self::add_index_if_missing( $table_name, 'idx_group', '(group_id)' );
 
 		return self::has_columns( $table_name, array( 'group_id' ) ) && self::index_exists( $table_name, 'idx_group' );
+	}
+
+	/**
+	 * Add how an event in several spaces counts attendance (#3348): one list
+	 * per space, or one list for the whole event, kept on its first booking.
+	 *
+	 * @return bool Whether the column exists, or the table does not exist yet.
+	 */
+	private static function migrate_booking_attendance_scope_column(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_bookings';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'attendance_scope', "varchar(10) NOT NULL DEFAULT 'space'", 'group_id' );
+
+		return self::has_columns( $table_name, array( 'attendance_scope' ) );
+	}
+
+	/**
+	 * Add the space a person entered through to an attendance row (#3348),
+	 * for an event that keeps one list for all its spaces.
+	 *
+	 * @return bool Whether the column exists, or the table does not exist yet.
+	 */
+	private static function migrate_attendance_entry_column(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_attendance';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'entry_environment_id', 'bigint(20) unsigned DEFAULT NULL', 'mark_reason' );
+
+		return self::has_columns( $table_name, array( 'entry_environment_id' ) );
 	}
 
 	/**

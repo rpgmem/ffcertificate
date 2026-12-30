@@ -426,7 +426,7 @@ class AudienceBookingSeries {
 			AudienceBookingWriter::assign_series( $ids );
 		}
 		foreach ( $by_date as $ids ) {
-			AudienceBookingWriter::assign_group( $ids );
+			AudienceBookingWriter::assign_group( $ids, AudienceBookingService::attendance_scope( $params ) );
 		}
 
 		$created = array_merge( ...array_values( $by_space ) );

@@ -54,7 +54,7 @@ final class AudienceAttendanceStatus {
 				$by_id[ $id ] = $booking;
 			}
 		}
-		$rows   = AudienceAttendanceReader::for_user( $user_id, array_keys( $by_id ) );
+		$rows   = self::read( $user_id, $by_id );
 		$status = array();
 		foreach ( $rows as $booking_id => $lines ) {
 			if ( ! isset( $by_id[ $booking_id ] ) ) {
@@ -130,7 +130,7 @@ final class AudienceAttendanceStatus {
 		}
 		$since = $now - self::CONFIRMATION_DAYS * DAY_IN_SECONDS;
 		$items = array();
-		foreach ( AudienceAttendanceReader::for_user( $user_id, array_keys( $by_id ) ) as $booking_id => $lines ) {
+		foreach ( self::read( $user_id, $by_id ) as $booking_id => $lines ) {
 			if ( ! isset( $by_id[ $booking_id ] ) ) {
 				continue;
 			}
@@ -184,5 +184,18 @@ final class AudienceAttendanceStatus {
 	private static function detail( string $method, int $checked_at ): string {
 		$when = DateFormatter::format_datetime( $checked_at );
 		return '' === $when ? Attendance::label( $method ) : Attendance::label( $method ) . ' · ' . $when;
+	}
+
+	/**
+	 * A person's attendance lines for the bookings given, each booking reading
+	 * its event's one list when the event keeps one (#3348).
+	 *
+	 * @param int                              $user_id User.
+	 * @param array<int, array<string, mixed>> $by_id   Booking ID => booking row.
+	 * @return array<int, list<array{date: string, checked_at: int, method: string, complete: bool}>> Booking ID => lines, oldest first.
+	 */
+	private static function read( int $user_id, array $by_id ): array {
+		$lists = AudienceEventAttendance::lists_of( array_map( static fn( array $booking ): object => (object) $booking, $by_id ) );
+		return AudienceEventAttendance::per_booking( $lists, AudienceAttendanceReader::for_user( $user_id, array_values( array_unique( $lists ) ) ) );
 	}
 }

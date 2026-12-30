@@ -67,6 +67,9 @@ class AudienceCheckinTest extends TestCase {
 	/** @var bool Whether `$wpdb` was set before this test. */
 	private bool $had_wpdb = false;
 
+	/** The booking whose attendance list the check-in reads (#3348). */
+	private int $list_id = 0;
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
@@ -93,6 +96,7 @@ class AudienceCheckinTest extends TestCase {
 
 		$this->window_row    = $this->row( $this->window() );
 		$this->booking_row   = $this->booking();
+		$this->list_id       = self::BOOKING;
 		$this->attendance    = array();
 		$this->insert_result = 1;
 		$this->ran           = array();
@@ -130,7 +134,7 @@ class AudienceCheckinTest extends TestCase {
 					return array();
 				}
 				if ( false !== strpos( $q['sql'], 'attendance_date = %s ORDER BY checked_at' ) ) {
-					return self::BOOKING === $q['args'][1] && self::DAY === $q['args'][2] ? $this->attendance : array();
+					return $this->list_id === $q['args'][1] && self::DAY === $q['args'][2] ? $this->attendance : array();
 				}
 				$this->fail( 'Unexpected get_results(): ' . $q['sql'] );
 			}
@@ -147,7 +151,7 @@ class AudienceCheckinTest extends TestCase {
 		$wpdb->shouldReceive( 'query' )->andReturnUsing(
 			function ( $q ) {
 				$this->ran[] = $q['sql'];
-				if ( 0 === strpos( $q['sql'], 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method)' ) ) {
+				if ( 0 === strpos( $q['sql'], 'INSERT IGNORE INTO %i (booking_id, user_id, attendance_date, checked_at, method' ) ) {
 					$this->inserts[] = $q['args'];
 					return $this->insert_result;
 				}
@@ -451,6 +455,41 @@ class AudienceCheckinTest extends TestCase {
 		$this->assertSame( AudienceAttendanceWriter::ALREADY, $result['status'] );
 		$this->assertSame( self::T0 - 300, $result['checked_at'] );
 		$this->assertSame( array(), $this->inserts, 'A second check-in the same day writes nothing.' );
+	}
+
+	// Another space of an event that keeps one list (#3348): its code
+	// records on the first booking's list, naming the space, and finds a
+	// check-in made at any other space of the event.
+	public function test_another_space_of_an_event_wide_list_checks_in_on_the_event_s_list(): void {
+		$this->window_is_open( $this->window() );
+		$this->booking_row = $this->booking(
+			array(
+				'group_id'         => '99',
+				'attendance_scope' => 'event',
+				'environment_id'   => '8',
+			)
+		);
+		$this->list_id     = 99;
+
+		$result = AudienceCheckin::confirm( $this->receipt(), self::USER, null, self::T0 + 30 );
+
+		$this->assertSame( AudienceAttendanceWriter::RECORDED, $result['status'] );
+		$this->assertSame( array( array( 'wp_ffc_audience_attendance', 99, self::USER, self::DAY, self::T0 + 30, AudienceAttendanceWriter::METHOD_QR, 8 ) ), $this->inserts );
+
+		$this->inserts    = array();
+		$this->attendance = array(
+			array(
+				'id'              => 1,
+				'booking_id'      => 99,
+				'user_id'         => self::USER,
+				'attendance_date' => self::DAY,
+				'checked_at'      => self::T0 - 300,
+				'method'          => 'terminal',
+				'marked_by'       => null,
+			),
+		);
+		$this->assertSame( AudienceAttendanceWriter::ALREADY, AudienceCheckin::confirm( $this->receipt(), self::USER, null, self::T0 + 60 )['status'] );
+		$this->assertSame( array(), $this->inserts );
 	}
 
 	public function test_a_failed_write_is_an_error_not_a_success(): void {

@@ -140,7 +140,9 @@ class AudienceAdminBookings {
 
 		$booking_ids = array_map( static fn( $b ): int => (int) $b->id, $bookings );
 		$audiences   = AudienceBookingReader::get_audiences_for_bookings( $booking_ids );
-		$present     = AudienceAttendanceReader::present_counts( $booking_ids );
+		// An event that keeps one list counts it on every space's row (#3348).
+		$lists   = AudienceEventAttendance::lists_of( $bookings );
+		$present = AudienceEventAttendance::per_booking( $lists, AudienceAttendanceReader::present_counts( array_values( array_unique( $lists ) ) ) );
 
 		// Batch load creator names to avoid N+1 get_userdata() calls.
 		$creators_map = array();

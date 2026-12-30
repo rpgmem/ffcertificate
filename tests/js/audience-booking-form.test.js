@@ -228,6 +228,43 @@ describe('ffc-audience-booking-form — an event in several spaces (#3348)', () 
 		expect(window.$('#ffc-booking-submit').attr('data-step')).toBe('check');
 	});
 
+	it('asks how attendance counts only once a second space is ticked', () => {
+		api.openBookingModal('2099-06-10', '10');
+		expect(window.$('#booking-attendance-scope-group').prop('hidden')).toBe(true);
+		tick(20);
+		expect(window.$('#booking-attendance-scope-group').prop('hidden')).toBe(false);
+		expect(api.attendanceScope()).toBe('space');
+	});
+
+	it('says how the event counts attendance, and follows the choice', () => {
+		window.ffcAudience.strings.spacesNoticeAttendance = 'Per space note';
+		window.ffcAudience.strings.spacesNoticeEvent = 'One list note';
+		api.openBookingModal('2099-06-10', '10');
+		tick(20);
+		const lines = () => window.$('#booking-spaces-notice .ffc-notice-text').map((i, el) => el.textContent).get();
+		expect(lines()).toContain('Per space note');
+		window.$('input[name="attendance_scope"][value="event"]').prop('checked', true);
+		api.updateSpacesNotice();
+		expect(api.attendanceScope()).toBe('event');
+		expect(lines()).toContain('One list note');
+		expect(lines()).not.toContain('Per space note');
+	});
+
+	it('sends the attendance choice with the spaces', () => {
+		api.openBookingModal('2099-06-10', '10');
+		window.$('#booking-start-time').val('09:00');
+		window.$('#booking-end-time').val('10:00');
+		window.$('#booking-description').val('A valid description here');
+		window.$('#booking-audiences input[value="11"]').prop('checked', true);
+		tick(20);
+		window.$('input[name="attendance_scope"][value="event"]').prop('checked', true);
+		const restSpy = vi.spyOn(window.FFC, 'rest').mockImplementation(() => new Promise(() => {}));
+		api.createBooking();
+		const sent = restSpy.mock.calls.map((c) => c[1].data).find((d) => d && d.environment_ids);
+		expect(sent.environment_ids).toEqual([20]);
+		expect(sent.attendance_scope).toBe('event');
+	});
+
 	it('offers the override only when every taken space may be overridden', () => {
 		const taken = (override) => ({ success: true, conflicts: { type: 'environment', can_override: override, bookings: [] } });
 		expect(api.mergeConflictChecks([10, 20], [taken(true), taken(false)]).conflicts.can_override).toBe(false);

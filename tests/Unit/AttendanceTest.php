@@ -191,6 +191,12 @@ class AttendanceTest extends TestCase {
 			static fn( string $format, int $ts ): string => ( new \DateTimeImmutable( '@' . $ts ) )->setTimezone( new \DateTimeZone( 'America/Sao_Paulo' ) )->format( $format )
 		);
 		AttendanceTargetRegistry::register( AudienceAttendanceTarget::TYPE, static fn() => new AudienceAttendanceTarget() );
+		Functions\when( 'wp_cache_get' )->justReturn(
+			(object) array(
+				'id'             => 123,
+				'environment_id' => 7,
+			)
+		);
 
 		// 01:30 UTC on the 16th is still the 15th in São Paulo.
 		$reading = ( new \DateTimeImmutable( '2027-01-16 01:30:00', new \DateTimeZone( 'UTC' ) ) )->getTimestamp();
@@ -198,6 +204,45 @@ class AttendanceTest extends TestCase {
 
 		$this->assertSame( Attendance::RECORDED, $result );
 		$this->assertSame( array( 'wp_ffc_audience_attendance', 123, 42, '2027-01-15', $reading, 'terminal' ), $args );
+	}
+
+	/**
+	 * Another space of an event that keeps one list (#3348) records on the
+	 * event's first booking, naming the space the person came through.
+	 */
+	public function test_the_booking_target_records_another_space_on_the_event_s_list(): void {
+		global $wpdb;
+		$wpdb         = Mockery::mock( 'wpdb' );
+		$wpdb->prefix = 'wp_';
+		$sql          = '';
+		$args         = array();
+		$wpdb->shouldReceive( 'prepare' )->once()->andReturnUsing(
+			static function ( $query, ...$values ) use ( &$sql, &$args ) {
+				$sql  = $query;
+				$args = $values;
+				return 'SQL';
+			}
+		);
+		$wpdb->shouldReceive( 'query' )->once()->with( 'SQL' )->andReturn( 1 );
+		Functions\when( 'wp_date' )->alias(
+			static fn( string $format, int $ts ): string => ( new \DateTimeImmutable( '@' . $ts ) )->setTimezone( new \DateTimeZone( 'America/Sao_Paulo' ) )->format( $format )
+		);
+		AttendanceTargetRegistry::register( AudienceAttendanceTarget::TYPE, static fn() => new AudienceAttendanceTarget() );
+		Functions\when( 'wp_cache_get' )->justReturn(
+			(object) array(
+				'id'               => 124,
+				'environment_id'   => 8,
+				'group_id'         => 123,
+				'attendance_scope' => 'event',
+			)
+		);
+
+		$reading = ( new \DateTimeImmutable( '2027-01-15 13:00:00', new \DateTimeZone( 'UTC' ) ) )->getTimestamp();
+		$result  = Attendance::record( 'audience_booking', 124, 42, $reading, Attendance::METHOD_TERMINAL );
+
+		$this->assertSame( Attendance::RECORDED, $result );
+		$this->assertStringContainsString( 'entry_environment_id', $sql );
+		$this->assertSame( array( 'wp_ffc_audience_attendance', 123, 42, '2027-01-15', $reading, 'terminal', 8 ), $args );
 	}
 
 	/**
@@ -229,6 +274,7 @@ class AttendanceTest extends TestCase {
 		);
 		Functions\when( 'wp_date' )->justReturn( '2027-01-15' );
 		AttendanceTargetRegistry::register( AudienceAttendanceTarget::TYPE, static fn() => new AudienceAttendanceTarget() );
+		Functions\when( 'wp_cache_get' )->justReturn( (object) array( 'id' => 123 ) );
 
 		$write = static function ( string $method ): string {
 			$by = Attendance::METHOD_MANUAL === $method ? 9 : null;

@@ -387,6 +387,60 @@ class AudiencePresenceCodeTest extends TestCase {
 		$this->assertSame( 'Present: 1 of 2 days', $events[0]['attendance'] );
 	}
 
+	// Another space of an event that keeps one list shows the days the
+	// event's list recorded, wherever the person entered (#3348).
+	public function test_another_space_of_an_event_wide_list_shows_the_event_s_recorded_days(): void {
+		$row  = array(
+			'id'               => '43',
+			'group_id'         => '42',
+			'attendance_scope' => 'event',
+			'booking_date'     => '2027-01-15',
+			'end_date'         => null,
+			'is_all_day'       => '1',
+			'description'      => 'Workshop',
+			'schedule_name'    => '',
+			'environment_name' => 'Hall B',
+		);
+		$asked = array();
+		$wpdb  = \Mockery::mock( 'wpdb' );
+		$wpdb->prefix = 'wp_';
+		$wpdb->shouldReceive( 'prepare' )->andReturnUsing(
+			static function ( $sql, ...$args ) use ( &$asked ) {
+				if ( false !== strpos( $sql, 'SELECT booking_id, attendance_date' ) ) {
+					$flat  = 1 === count( $args ) && is_array( $args[0] ) ? $args[0] : $args;
+					$asked = array_slice( $flat, 2 );
+				}
+				return $sql;
+			}
+		);
+		$wpdb->shouldReceive( 'get_results' )->andReturnUsing(
+			static function ( string $sql ) use ( $row ): array {
+				if ( false !== strpos( $sql, 'SELECT booking_id, attendance_date' ) ) {
+					return array(
+						array( 'booking_id' => '42', 'attendance_date' => '2027-01-15', 'checked_at' => (string) self::NOW, 'method' => 'terminal' ),
+					);
+				}
+				if ( false !== strpos( $sql, 'bu.user_id = %d OR am.user_id = %d' ) ) {
+					return array( $row );
+				}
+				return array();
+			}
+		);
+		$backup          = $GLOBALS['wpdb'] ?? null;
+		$GLOBALS['wpdb'] = $wpdb;
+		Functions\when( 'get_posts' )->justReturn( array() );
+
+		try {
+			$events = AudiencePresenceEvents::for_user( 7, self::NOW );
+		} finally {
+			$GLOBALS['wpdb'] = $backup;
+		}
+
+		$this->assertSame( array( 42 ), $asked, 'The event\'s list is read.' );
+		$this->assertSame( 43, $events[0]['target_id'], 'The code stays the space\'s own.' );
+		$this->assertSame( array( array( 'date' => '2027-01-15', 'time' => gmdate( 'H:i', self::NOW ) ) ), $events[0]['recorded'] );
+	}
+
 	// ---- Helpers ----------------------------------------------------------
 
 	/**

@@ -107,6 +107,11 @@ class AudiencePostEventForm {
 	 * @return array{form_id: int, window_days: int, attendees_only: bool, auto_issue: bool}
 	 */
 	public static function settings( object $booking, ?object $schedule = null ): array {
+		// The other spaces of an event that keeps one list leave the form to
+		// its first booking, so a person is invited and certified once (#3348).
+		if ( AudienceEventAttendance::is_follower( $booking ) ) {
+			return self::shape( 0, self::DEFAULT_WINDOW_DAYS, false, false );
+		}
 		if ( self::is_custom( $booking ) ) {
 			return self::shape(
 				(int) ( $booking->post_event_form_id ?? 0 ),
