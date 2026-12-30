@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '33';
+	public const SCHEMA_REVISION = '34';
 
 	/**
 	 * Option holding the revision last applied.
@@ -396,13 +396,15 @@ class AudienceActivator {
             checkout_min_stay smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes of stay before the check-out',
             checkout_opens_before smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes before each day ends the check-out opens',
             checkout_closes_after smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes after each day ends the check-out closes',
+            group_id bigint(20) unsigned DEFAULT NULL COMMENT 'First booking of its event across spaces',
             PRIMARY KEY (id),
             KEY idx_date (booking_date),
             KEY idx_status (status),
             KEY idx_created_by (created_by),
             KEY idx_env_status_date (environment_id, status, booking_date),
             KEY idx_end_booking_date (end_date, booking_date),
-            KEY idx_series (series_id)
+            KEY idx_series (series_id),
+            KEY idx_group (group_id)
         ) {$charset_collate};";
 
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -1152,6 +1154,7 @@ class AudienceActivator {
 		$healed = self::migrate_booking_checkin_columns() && $healed;
 		$healed = self::migrate_booking_checkin_window_columns() && $healed;
 		$healed = self::migrate_booking_checkout_columns() && $healed;
+		$healed = self::migrate_booking_group_column() && $healed;
 		$healed = self::migrate_post_event_form_columns() && $healed;
 		$healed = self::migrate_holiday_kind_column() && $healed;
 		$healed = self::migrate_schedule_appearance_names_column() && $healed;
@@ -1494,6 +1497,29 @@ class AudienceActivator {
 		self::add_index_if_missing( $table_name, 'idx_series', '(series_id)' );
 
 		return self::has_columns( $table_name, array( 'series_id' ) ) && self::index_exists( $table_name, 'idx_series' );
+	}
+
+	/**
+	 * Add the column that ties the spaces of one event (#3348).
+	 *
+	 * An event in several spaces is one booking per space; `group_id` names
+	 * the booking of its first space on that date, so the event can be told
+	 * once and its spaces found from any of them.
+	 *
+	 * @return bool Whether the column and its index exist, or the table does not exist yet.
+	 */
+	private static function migrate_booking_group_column(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_bookings';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'group_id', 'bigint(20) unsigned DEFAULT NULL', 'checkout_closes_after' );
+		self::add_index_if_missing( $table_name, 'idx_group', '(group_id)' );
+
+		return self::has_columns( $table_name, array( 'group_id' ) ) && self::index_exists( $table_name, 'idx_group' );
 	}
 
 	/**

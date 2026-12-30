@@ -108,6 +108,13 @@ class AudienceRestController {
 						'required'          => true,
 						'sanitize_callback' => 'absint',
 					),
+					// More spaces of the same calendar for the same event (#3348):
+					// one booking each, tied together; `environment_id` is the first.
+					'environment_ids'  => array(
+						'type'    => 'array',
+						'items'   => array( 'type' => 'integer' ),
+						'default' => array(),
+					),
 					'booking_date'     => array(
 						'type'              => 'string',
 						'required'          => true,
@@ -708,7 +715,7 @@ class AudienceRestController {
 	 * Read one by one with `get_param()`, so a missing one is null, as each
 	 * endpoint read it before the logic moved to the services (#3031).
 	 */
-	private const PARAMS = array( 'id', 'booking_type', 'audience_ids', 'user_ids', 'repeat_until', 'preview', 'skip_dates', 'confirm_override', 'override_reason', 'environment_id', 'booking_date', 'end_date', 'is_all_day', 'start_time', 'end_time', 'time_mode', 'skip_blocked', 'description', 'reason', 'scope' );
+	private const PARAMS = array( 'id', 'booking_type', 'audience_ids', 'user_ids', 'repeat_until', 'preview', 'skip_dates', 'confirm_override', 'override_reason', 'environment_id', 'environment_ids', 'booking_date', 'end_date', 'is_all_day', 'start_time', 'end_time', 'time_mode', 'skip_blocked', 'description', 'reason', 'scope' );
 
 	/**
 	 * Create booking

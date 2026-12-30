@@ -41,6 +41,13 @@ final class AudienceBookingService {
 	public const MAX_PARTICIPANT_IDS = 500;
 
 	/**
+	 * The most spaces one event may take at once (#3348).
+	 *
+	 * @var int
+	 */
+	public const MAX_SPACES = 20;
+
+	/**
 	 * Create a booking, or a weekly series (#2243).
 	 *
 	 * Every caller is held to the same rules (#1859): the calendar and the
@@ -102,29 +109,46 @@ final class AudienceBookingService {
 			return $refused;
 		}
 
+		// The other spaces of the same event (#3348): one booking each.
+		$spaces = self::space_ids( $environment_id, $params['environment_ids'] ?? null );
+		if ( count( $spaces ) > self::MAX_SPACES ) {
+			/* translators: %d: the most spaces one event may take. */
+			return AudienceBookingOutcome::refusal( 400, sprintf( __( 'An event can take at most %d spaces.', 'ffcertificate' ), self::MAX_SPACES ), 'too_many_spaces' );
+		}
+		$environments = array( $environment );
+		foreach ( array_slice( $spaces, 1 ) as $space_id ) {
+			$other = AudienceEnvironmentRepository::get_by_id( $space_id );
+			if ( ! $other || (int) $other->schedule_id !== (int) $schedule_id ) {
+				return AudienceBookingOutcome::refusal( 400, __( 'Every space of one event must belong to the same calendar.', 'ffcertificate' ), 'spaces_other_calendar' );
+			}
+			$environments[] = $other;
+		}
+
 		// A weekly series repeats this one day (#2243).
 		$repeat_until = (string) ( $params['repeat_until'] ?? null );
 		if ( '' !== $repeat_until ) {
 			if ( $is_range ) {
 				return AudienceBookingOutcome::refusal( 400, __( 'A weekly series repeats one day. Choose one day, not several.', 'ffcertificate' ) );
 			}
-			return AudienceBookingSeries::create(
-				$params,
-				$schedule,
-				$environment,
-				array(
-					'environment_id' => $environment_id,
-					'booking_date'   => $booking_date,
-					'start_time'     => $start_time,
-					'end_time'       => $end_time,
-					'is_all_day'     => $is_all_day ? 1 : 0,
-					'booking_type'   => $booking_type,
-					'description'    => $description,
-					'audience_ids'   => $audience_ids,
-					'user_ids'       => $user_ids,
-				),
-				$repeat_until
+			$series_data = array(
+				'environment_id' => $environment_id,
+				'booking_date'   => $booking_date,
+				'start_time'     => $start_time,
+				'end_time'       => $end_time,
+				'is_all_day'     => $is_all_day ? 1 : 0,
+				'booking_type'   => $booking_type,
+				'description'    => $description,
+				'audience_ids'   => $audience_ids,
+				'user_ids'       => $user_ids,
 			);
+			if ( count( $environments ) > 1 ) {
+				return AudienceBookingSeries::create_in_spaces( $params, $schedule, $environments, $series_data, $repeat_until );
+			}
+			return AudienceBookingSeries::create( $params, $schedule, $environment, $series_data, $repeat_until );
+		}
+
+		if ( count( $spaces ) > 1 ) {
+			return self::create_in_spaces( $spaces, $params, $user_id, (string) $booking_type, $audience_ids, $user_ids );
 		}
 
 		$checked = self::check_rules_and_conflicts( $slot, $params, $user_id, 0 );
@@ -132,32 +156,8 @@ final class AudienceBookingService {
 			return $checked;
 		}
 		$reasons         = $checked['reasons'];
-		$conflicts       = $checked['conflicts'];
 		$override_reason = $checked['override_reason'];
-
-		$booking_data = array(
-			'environment_id' => $environment_id,
-			'booking_date'   => $booking_date,
-			'start_time'     => $start_time,
-			'end_time'       => $end_time,
-			'is_all_day'     => $is_all_day ? 1 : 0,
-			'booking_type'   => $booking_type,
-			'description'    => $description,
-			'audience_ids'   => $audience_ids,
-			'user_ids'       => $user_ids,
-			'end_date'       => $end_date,
-			'time_mode'      => $time_mode,
-			'skip_blocked'   => $skip_blocked,
-		);
-
-		// The bookings this one overrides give way to it on the days that
-		// clash. The writer takes those days in the transaction that inserts
-		// this one: doing it after the insert left the insert to find them
-		// still active and refuse.
-		if ( ! empty( $conflicts ) ) {
-			$booking_data['override_ids']  = array_map( static fn( $conflict ): int => (int) $conflict->id, $conflicts );
-			$booking_data['override_note'] = $override_reason;
-		}
+		$booking_data    = self::booking_data( $slot, $checked, (string) $booking_type, $audience_ids, $user_ids );
 
 		/**
 		 * Fires before an audience booking is created.
@@ -188,6 +188,209 @@ final class AudienceBookingService {
 				'message'    => __( 'Booking created successfully.', 'ffcertificate' ),
 			)
 		);
+	}
+
+	/**
+	 * The spaces a new booking names (#3348): the one the form sent first,
+	 * then the others it ticked, each once.
+	 *
+	 * @param int   $environment_id The first space.
+	 * @param mixed $others         The `environment_ids` the request sent.
+	 * @return list<int>
+	 */
+	private static function space_ids( int $environment_id, $others ): array {
+		return array_values( array_unique( array_merge( array( $environment_id ), self::positive_ids( is_array( $others ) ? $others : array() ) ) ) );
+	}
+
+	/**
+	 * What the writer stores for one space's booking, the days it overrides
+	 * included.
+	 *
+	 * @param array<string, mixed> $slot         What {@see self::slot()} returned.
+	 * @param array<string, mixed> $checked      What {@see self::check_rules_and_conflicts()} returned.
+	 * @param string               $booking_type `audience` or `individual`.
+	 * @param array<int>           $audience_ids The audiences.
+	 * @param array<int>           $user_ids     The people.
+	 * @return array<string, mixed>
+	 */
+	private static function booking_data( array $slot, array $checked, string $booking_type, array $audience_ids, array $user_ids ): array {
+		$booking_data = array(
+			'environment_id' => $slot['environment_id'],
+			'booking_date'   => $slot['booking_date'],
+			'start_time'     => $slot['start_time'],
+			'end_time'       => $slot['end_time'],
+			'is_all_day'     => $slot['is_all_day'] ? 1 : 0,
+			'booking_type'   => $booking_type,
+			'description'    => $slot['description'],
+			'audience_ids'   => $audience_ids,
+			'user_ids'       => $user_ids,
+			'end_date'       => $slot['end_date'],
+			'time_mode'      => $slot['time_mode'],
+			'skip_blocked'   => $slot['skip_blocked'],
+		);
+
+		// The bookings this one overrides give way to it on the days that
+		// clash. The writer takes those days in the transaction that inserts
+		// this one: doing it after the insert left the insert to find them
+		// still active and refuse.
+		if ( ! empty( $checked['conflicts'] ) ) {
+			$booking_data['override_ids']  = array_map( static fn( $conflict ): int => (int) $conflict->id, $checked['conflicts'] );
+			$booking_data['override_note'] = $checked['override_reason'];
+		}
+
+		return $booking_data;
+	}
+
+	/**
+	 * Book one event in several spaces of a calendar (#3348): one booking
+	 * per space, all or none, tied by the first one's id.
+	 *
+	 * Every space passes the checks a single booking passes. A refusal names
+	 * its space; the confirmations a bypass holder is asked for are gathered
+	 * from every space into one answer, so one "book anyway" covers them all.
+	 *
+	 * @param array<int>           $space_ids    The spaces, the first one first.
+	 * @param array<string, mixed> $params       The request parameters the controller read.
+	 * @param int                  $user_id      The caller.
+	 * @param string               $booking_type `audience` or `individual`.
+	 * @param array<int>           $audience_ids The audiences.
+	 * @param array<int>           $user_ids     The people.
+	 * @return AudienceBookingOutcome
+	 */
+	private static function create_in_spaces( array $space_ids, array $params, int $user_id, string $booking_type, array $audience_ids, array $user_ids ): AudienceBookingOutcome {
+		$plans   = array();
+		$pending = null;
+		foreach ( $space_ids as $space_id ) {
+			$space_params = array_merge( $params, array( 'environment_id' => $space_id ) );
+			$slot         = self::slot( $space_params, $user_id );
+			if ( $slot instanceof AudienceBookingOutcome ) {
+				return $slot;
+			}
+			$name    = (string) $slot['environment']->name;
+			$checked = self::check_rules_and_conflicts( $slot, $space_params, $user_id, 0 );
+			if ( $checked instanceof AudienceBookingOutcome ) {
+				if ( 409 === $checked->status ) {
+					$pending = self::gather_confirmation( $pending, $checked, $name );
+					continue;
+				}
+				return self::in_space( $checked, $name );
+			}
+			$plans[] = array(
+				'slot'    => $slot,
+				'checked' => $checked,
+			);
+		}
+		if ( null !== $pending ) {
+			return $pending;
+		}
+
+		\FreeFormCertificate\Core\DatabaseTransaction::begin();
+		$created = array();
+		foreach ( $plans as $plan ) {
+			$booking_data = self::booking_data( $plan['slot'], $plan['checked'], $booking_type, $audience_ids, $user_ids );
+
+			/** This action is documented in AudienceBookingService::create(). */
+			do_action( 'ffc_before_audience_booking_create', $booking_data );
+
+			$overridden = array();
+			$booking_id = AudienceBookingWriter::create( $booking_data, $overridden );
+			if ( ! $booking_id ) {
+				\FreeFormCertificate\Core\DatabaseTransaction::rollback();
+				return self::in_space( AudienceBookingOutcome::refusal( 500, __( 'Failed to create booking.', 'ffcertificate' ) ), (string) $plan['slot']['environment']->name );
+			}
+			$created[] = array(
+				'id'         => (int) $booking_id,
+				'plan'       => $plan,
+				'overridden' => $overridden,
+			);
+		}
+		if ( ! \FreeFormCertificate\Core\DatabaseTransaction::commit() ) {
+			return AudienceBookingOutcome::refusal( 500, __( 'Failed to create booking.', 'ffcertificate' ) );
+		}
+
+		$ids = array_column( $created, 'id' );
+		AudienceBookingWriter::assign_group( $ids );
+
+		foreach ( $created as $booking ) {
+			self::announce_overrides( $booking['overridden'], $booking['id'], $booking['plan']['checked']['override_reason'], $booking['plan']['checked']['reasons'], $booking['plan']['slot'], $user_id );
+			/** This action is documented in AudienceBookingService::create(). */
+			do_action( 'ffc_audience_booking_created', $booking['id'] );
+		}
+
+		return new AudienceBookingOutcome(
+			201,
+			array(
+				'success'     => true,
+				'booking_id'  => $ids[0],
+				'booking_ids' => $ids,
+				'message'     => sprintf(
+					/* translators: %d: how many spaces the event was booked in. */
+					_n( 'Booking created in %d space.', 'Booking created in %d spaces.', count( $ids ), 'ffcertificate' ),
+					count( $ids )
+				),
+			)
+		);
+	}
+
+	/**
+	 * A refusal about one space of an event, its message led by the space's
+	 * name (#3348).
+	 *
+	 * @param AudienceBookingOutcome $outcome The space's refusal.
+	 * @param string                 $name    The space.
+	 * @return AudienceBookingOutcome
+	 */
+	public static function in_space( AudienceBookingOutcome $outcome, string $name ): AudienceBookingOutcome {
+		$body = $outcome->body;
+		if ( isset( $body['message'] ) && is_string( $body['message'] ) ) {
+			$body['message'] = self::space_message( $name, $body['message'] );
+		}
+		return new AudienceBookingOutcome( $outcome->status, $body );
+	}
+
+	/**
+	 * A message about one space of an event, led by the space's name (#3348).
+	 *
+	 * @param string $name    The space.
+	 * @param string $message What went wrong there.
+	 * @return string
+	 */
+	public static function space_message( string $name, string $message ): string {
+		/* translators: 1: a space's name, 2: what went wrong there. */
+		return sprintf( __( '%1$s: %2$s', 'ffcertificate' ), $name, $message );
+	}
+
+	/**
+	 * Add one space's request for confirmation to the ones gathered so far
+	 * (#3348): every reason named with its space, the conflicts and the dates
+	 * that collide added up.
+	 *
+	 * @param AudienceBookingOutcome|null $gathered The confirmation so far.
+	 * @param AudienceBookingOutcome      $outcome  This space's.
+	 * @param string                      $name     This space.
+	 * @return AudienceBookingOutcome
+	 */
+	private static function gather_confirmation( ?AudienceBookingOutcome $gathered, AudienceBookingOutcome $outcome, string $name ): AudienceBookingOutcome {
+		$body            = $outcome->body;
+		$body['reasons'] = array_map(
+			static function ( $reason ) use ( $name ): array {
+				$reason            = (array) $reason;
+				$reason['message'] = self::space_message( $name, (string) ( $reason['message'] ?? '' ) );
+				return $reason;
+			},
+			is_array( $body['reasons'] ?? null ) ? $body['reasons'] : array()
+		);
+		if ( null === $gathered ) {
+			return new AudienceBookingOutcome( $outcome->status, $body );
+		}
+
+		$merged = $gathered->body;
+		foreach ( array( 'reasons', 'conflicts' ) as $key ) {
+			$merged[ $key ] = array_merge( is_array( $merged[ $key ] ?? null ) ? $merged[ $key ] : array(), is_array( $body[ $key ] ?? null ) ? $body[ $key ] : array() );
+		}
+		$merged['colliding_dates'] = array_values( array_unique( array_merge( (array) ( $merged['colliding_dates'] ?? array() ), (array) ( $body['colliding_dates'] ?? array() ) ) ) );
+		$merged['reason_required'] = $merged['reason_required'] ?? $body['reason_required'] ?? null;
+		return new AudienceBookingOutcome( $gathered->status, $merged );
 	}
 
 	/**
