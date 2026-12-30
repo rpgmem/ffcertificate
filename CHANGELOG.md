@@ -7,7 +7,11 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [7.9.0] (2026-12-29)
+### Added
+
+- **`pause` and `play` icons** (#3345). Two outlined bars and a soft-cornered triangle, drawn like the rest of the registry; WaitCast copies them for its content items' Pause / Resume. `play` stays distinct from `skip`, which carries a bar.
+
+## [7.9.0] (2026-12-29) — `b70e47a6`
 
 ### Removed
 
