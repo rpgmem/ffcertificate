@@ -39756,3 +39756,53 @@ msgstr ""
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "One certificate for the series"
 msgstr ""
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "When the site has terms of use, written on Settings → Reregistration, the same screen shows them with a box to tick, and asks again whenever their version is raised. The acceptance is kept on the account with the version and the time, appears in the person's data export, and lets a certificate issued from the profile take it as the consent the form asks for."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A person who accepted the site's terms of use at their current version has given the consent: the certificate is issued with the form's consent ticked. Someone who came without an account ticks the form's own consent."
+msgstr ""
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "A person accepts these terms on the screen that completes their details, in the app and on the dashboard, before going on. The acceptance is kept on their account with the version and the time, and a certificate issued from the profile takes it as the consent the form asks for. Leave the text empty to ask for no terms."
+msgstr ""
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "Terms of use"
+msgstr ""
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "Text:"
+msgstr ""
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "Version:"
+msgstr ""
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "Raise it after a change that everyone should accept again."
+msgstr ""
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "Accept the terms of use to continue."
+msgstr ""
+
+#: templates/user-dashboard/profile-completion.php
+msgid "I have read and accept the terms of use."
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Terms of Use Accepted"
+msgstr ""
+
+#: includes/privacy/class-ffc-privacy-exporters.php
+msgid "Terms of use accepted"
+msgstr ""
+
+#. translators: 1: the terms' version number, 2: when they were accepted
+#: includes/privacy/class-ffc-privacy-exporters.php
+#, php-format
+msgid "Version %1$d, %2$s"
+msgstr ""

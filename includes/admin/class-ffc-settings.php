@@ -399,6 +399,10 @@ class Settings {
 			// the later of the campaign's end and the approval (#1887); 0 never
 			// hides. Clamped to 0..365 by `ReregistrationBannerWindow`.
 			'rereg_approved_banner_days'        => 30,
+			// The terms of use a person accepts when completing their details
+			// (#3360): none by default, and the version that asks again.
+			'terms_text'                        => '',
+			'terms_version'                     => 1,
 			// Captcha (#1053). The mode is not a setting since #3300, and ALTCHA
 			// is the only strategy since #3304.
 			// Work factor for the ALTCHA proof of work — the upper bound of

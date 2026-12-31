@@ -9,6 +9,7 @@
  * @var list<string>       $shown   The fields to fill in, as HTML built by the reregistration renderer.
  * @var list<string>|false $errors  Messages of a refused save, or false.
  * @var list<array{id: int, name: string, path: list<string>}> $groups The groups the person may pick, when a group is missing.
+ * @var string             $terms   The terms of use to accept, or '' when they are not asked.
  */
 
 use FreeFormCertificate\Reregistration\ProfileCompletion;
@@ -60,6 +61,16 @@ $ffc_email = ProfileCompletion::masked_email( $user );
 							<span><?php echo esc_html( $ffc_group['name'] ); ?></span>
 						</label>
 					<?php endforeach; ?>
+				</fieldset>
+			<?php endif; ?>
+			<?php if ( '' !== $terms ) : ?>
+				<fieldset class="ffc-profile-completion-terms">
+					<legend><?php esc_html_e( 'Terms of use', 'ffcertificate' ); ?></legend>
+					<div class="ffc-profile-completion-terms-text"><?php echo wp_kses_post( wpautop( $terms ) ); ?></div>
+					<label class="ffc-profile-completion-terms-accept">
+						<input type="checkbox" name="<?php echo esc_attr( ProfileCompletion::TERMS_INPUT ); ?>" value="1" required>
+						<span><?php esc_html_e( 'I have read and accept the terms of use.', 'ffcertificate' ); ?></span>
+					</label>
 				</fieldset>
 			<?php endif; ?>
 			<?php if ( in_array( ProfileCompletion::MISSING_IDENTITY, $missing, true ) ) : ?>

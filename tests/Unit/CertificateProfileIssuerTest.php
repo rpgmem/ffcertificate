@@ -167,6 +167,53 @@ class CertificateProfileIssuerTest extends TestCase {
 		$this->assertArrayNotHasKey( 'news', $this->saved[0][2] );
 	}
 
+	/**
+	 * The site's terms, at version 2, and what user 7 accepted.
+	 *
+	 * @param int|null $version The version accepted, or null for none.
+	 */
+	private function terms( ?int $version ): void {
+		Functions\when( 'get_option' )->alias(
+			static fn( $key, $default = false ) => 'ffc_settings' === $key ? ActivityLogBuffer::ENABLED_SETTINGS + array(
+				'terms_text'    => 'Be kind.',
+				'terms_version' => 2,
+			) : $default
+		);
+		if ( null !== $version ) {
+			$this->user_meta[ self::USER ][ \FreeFormCertificate\Core\TermsAcceptance::META ] = array(
+				'version' => $version,
+				'at'      => 1700000000,
+			);
+		}
+		$this->meta[ self::FORM ]['_ffc_form_fields'][] = array(
+			'name'           => 'lgpd',
+			'type'           => 'checkbox',
+			'required'       => '1',
+			'options'        => 'I agree',
+			'profile_source' => CertificateProfileSource::CONSENT,
+		);
+	}
+
+	public function test_the_terms_the_person_accepted_are_the_consent_the_form_asks_for(): void {
+		$this->terms( 2 );
+
+		$this->assertSame( CertificateProfileIssuer::ISSUED, $this->issuer( 501 )->issue( self::FORM, self::USER, self::BOOKING, static fn() => true ) );
+		$this->assertSame( array( 'I agree' ), $this->saved[0][2]['lgpd'], '#3360' );
+	}
+
+	public function test_terms_accepted_at_an_older_version_are_no_consent(): void {
+		$this->terms( 1 );
+
+		$this->assertSame( CertificateProfileIssuer::MISSING, $this->issuer( 501 )->issue( self::FORM, self::USER, self::BOOKING, static fn() => true ) );
+		$this->assertSame( array(), $this->saved );
+	}
+
+	public function test_terms_never_accepted_are_no_consent(): void {
+		$this->terms( null );
+
+		$this->assertSame( CertificateProfileIssuer::MISSING, $this->issuer( 501 )->issue( self::FORM, self::USER, self::BOOKING, static fn() => true ) );
+	}
+
 	public function test_a_quiz_is_answered_by_the_person(): void {
 		$this->meta[ self::FORM ]['_ffc_form_config']['quiz_enabled'] = '1';
 

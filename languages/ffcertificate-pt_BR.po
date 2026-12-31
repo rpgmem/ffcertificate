@@ -39833,3 +39833,53 @@ msgstr "Abrir a primeira data da série, onde ficam o formulário pós-evento e 
 #: includes/audience/class-ffc-audience-admin-attendance.php
 msgid "One certificate for the series"
 msgstr "Um certificado para a série"
+
+#: includes/settings/views/documentation/feature-user-dashboard.php
+msgid "When the site has terms of use, written on Settings → Reregistration, the same screen shows them with a box to tick, and asks again whenever their version is raised. The acceptance is kept on the account with the version and the time, appears in the person's data export, and lets a certificate issued from the profile take it as the consent the form asks for."
+msgstr "Quando o site tem termos de uso, escritos em Configurações → Recadastramento, a mesma tela os mostra com uma caixa para marcar, e pede de novo sempre que a versão é aumentada. O aceite fica guardado na conta com a versão e o horário, aparece na exportação de dados da pessoa e permite que um certificado emitido pelo perfil o use como o consentimento que o formulário pede."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A person who accepted the site's terms of use at their current version has given the consent: the certificate is issued with the form's consent ticked. Someone who came without an account ticks the form's own consent."
+msgstr "Quem aceitou os termos de uso do site na versão atual já deu o consentimento: o certificado é emitido com o consentimento do formulário marcado. Quem chegou sem conta marca o consentimento do próprio formulário."
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "A person accepts these terms on the screen that completes their details, in the app and on the dashboard, before going on. The acceptance is kept on their account with the version and the time, and a certificate issued from the profile takes it as the consent the form asks for. Leave the text empty to ask for no terms."
+msgstr "A pessoa aceita estes termos na tela que completa os dados dela, no aplicativo e no painel, antes de seguir. O aceite fica guardado na conta com a versão e o horário, e um certificado emitido pelo perfil o usa como o consentimento que o formulário pede. Deixe o texto vazio para não pedir termos."
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "Terms of use"
+msgstr "Termos de uso"
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "Text:"
+msgstr "Texto:"
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "Version:"
+msgstr "Versão:"
+
+#: includes/settings/tabs/class-ffc-tab-reregistration.php
+msgid "Raise it after a change that everyone should accept again."
+msgstr "Aumente depois de uma mudança que todos devem aceitar de novo."
+
+#: includes/reregistration/class-ffc-profile-completion.php
+msgid "Accept the terms of use to continue."
+msgstr "Aceite os termos de uso para continuar."
+
+#: templates/user-dashboard/profile-completion.php
+msgid "I have read and accept the terms of use."
+msgstr "Li e aceito os termos de uso."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Terms of Use Accepted"
+msgstr "Termos de Uso Aceitos"
+
+#: includes/privacy/class-ffc-privacy-exporters.php
+msgid "Terms of use accepted"
+msgstr "Termos de uso aceitos"
+
+#. translators: 1: the terms' version number, 2: when they were accepted
+#: includes/privacy/class-ffc-privacy-exporters.php
+#, php-format
+msgid "Version %1$d, %2$s"
+msgstr "Versão %1$d, %2$s"
