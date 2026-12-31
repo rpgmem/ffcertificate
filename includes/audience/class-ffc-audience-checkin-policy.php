@@ -47,6 +47,14 @@ final class AudienceCheckinPolicy {
 	public const CLOSES_AFTER = 30;
 
 	/**
+	 * Minutes a new calendar's windows open before each day starts (#3358).
+	 * An existing calendar keeps {@see self::OPENS_BEFORE} until it sets its own.
+	 *
+	 * @var int
+	 */
+	public const NEW_CALENDAR_OPENS_BEFORE = 30;
+
+	/**
 	 * The furthest either end of a window may sit from the day's hours, in
 	 * minutes: twelve hours before the start or after the end.
 	 *
@@ -55,27 +63,97 @@ final class AudienceCheckinPolicy {
 	public const OFFSET_MAX = 720;
 
 	/**
-	 * Minutes the event's check-in window opens before each day starts. A
+	 * Minutes the event's check-in window opens before each day starts: the
+	 * booking's distance, else its calendar's, else the default (#3358). A
 	 * negative value opens it after the start.
 	 *
 	 * @param object $booking Booking row.
 	 * @return int
 	 */
 	public static function opens_before( object $booking ): int {
-		$value = $booking->checkin_opens_before ?? null;
-		return null === $value || '' === $value ? self::OPENS_BEFORE : self::clamp_offset( (int) $value );
+		return self::offset( $booking->checkin_opens_before ?? null, self::calendar_opens_before( self::calendar_of( $booking ) ) );
 	}
 
 	/**
-	 * Minutes the event's check-in window closes after each day ends. A
+	 * Minutes a calendar's windows open before each day starts: its own
+	 * distance, else the default (#3358).
+	 *
+	 * @param object|null $calendar Calendar row.
+	 * @return int
+	 */
+	public static function calendar_opens_before( ?object $calendar ): int {
+		return self::offset( null === $calendar ? null : ( $calendar->checkin_opens_before ?? null ), self::OPENS_BEFORE );
+	}
+
+	/**
+	 * Minutes a calendar's windows close after each day ends: its own
+	 * distance, else the default (#3358).
+	 *
+	 * @param object|null $calendar Calendar row.
+	 * @return int
+	 */
+	public static function calendar_closes_after( ?object $calendar ): int {
+		return self::offset( null === $calendar ? null : ( $calendar->checkin_closes_after ?? null ), self::CLOSES_AFTER );
+	}
+
+	/**
+	 * Whether a calendar's check-in windows open on their own (#3358).
+	 *
+	 * @param object|null $calendar Calendar row.
+	 * @return bool
+	 */
+	public static function calendar_opens_itself( ?object $calendar ): bool {
+		return null !== $calendar && 1 === (int) ( $calendar->checkin_auto ?? 0 );
+	}
+
+	/**
+	 * Whether the event's check-in window opens on its own each day at its
+	 * opening time (#3358): the booking's switch, else its calendar's. An
+	 * event with no path to check in by has nothing to open.
+	 *
+	 * @param object $booking Booking row.
+	 * @return bool
+	 */
+	public static function opens_itself( object $booking ): bool {
+		if ( ! self::qr_allowed( $booking ) && ! self::terminal_allowed( $booking ) ) {
+			return false;
+		}
+		$own = $booking->checkin_auto ?? null;
+		return null === $own || '' === $own ? self::calendar_opens_itself( self::calendar_of( $booking ) ) : 1 === (int) $own;
+	}
+
+	/**
+	 * The calendar a booking belongs to, when the row names it.
+	 *
+	 * @param object $booking Booking row.
+	 * @return object|null
+	 */
+	public static function calendar_of( object $booking ): ?object {
+		$id = (int) ( $booking->schedule_id ?? 0 );
+		return $id > 0 ? AudienceScheduleRepository::get_by_id( $id ) : null;
+	}
+
+	/**
+	 * A stored distance, bounded, or the fallback when none is stored.
+	 *
+	 * @param mixed $value    Stored value.
+	 * @param int   $fallback Distance when none is stored.
+	 * @return int
+	 */
+	private static function offset( $value, int $fallback ): int {
+		return null === $value || '' === $value || ! is_numeric( $value ) ? $fallback : self::clamp_offset( (int) $value );
+	}
+
+	/**
+	 * Minutes the event's check-in window closes after each day ends: the
+	 * booking's distance, else its calendar's, else the default (#3358). A
 	 * negative value closes it before the end.
 	 *
 	 * @param object $booking Booking row.
 	 * @return int
 	 */
 	public static function closes_after( object $booking ): int {
-		$value = $booking->checkin_closes_after ?? null;
-		return null === $value || '' === $value ? self::CLOSES_AFTER : self::clamp_offset( (int) $value );
+		return self::offset( $booking->checkin_closes_after ?? null, self::calendar_closes_after( self::calendar_of( $booking ) ) );
 	}
 
 	/**

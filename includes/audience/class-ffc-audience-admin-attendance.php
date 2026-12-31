@@ -387,6 +387,7 @@ class AudienceAdminAttendance {
 						'checkin_qr'       => isset( $_POST['checkin_qr'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 						'checkin_terminal' => isset( $_POST['checkin_terminal'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 						'checkin_join'     => isset( $_POST['checkin_join'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
+						'checkin_auto'     => isset( $_POST['checkin_auto'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 					),
 					$offsets['opens_before'],
 					$offsets['closes_after']
@@ -774,6 +775,10 @@ class AudienceAdminAttendance {
 			/* translators: %s: time check-in closed on its own */
 			return sprintf( __( 'Closed at %s', 'ffcertificate' ), DateFormatter::format_time( $closes ) );
 		}
+		if ( AudienceCheckinPolicy::opens_itself( $booking ) && null === AudienceCheckinWindowReader::latest_for( (int) ( $booking->id ?? 0 ), $date ) ) {
+			/* translators: %s: time check-in opens on its own */
+			return sprintf( __( 'Opens on its own at %s', 'ffcertificate' ), DateFormatter::format_time( AudienceCheckinWindowWriter::planned_open_at( $booking, $date ) ) );
+		}
 		return __( 'Not open yet', 'ffcertificate' );
 	}
 
@@ -886,6 +891,19 @@ class AudienceAdminAttendance {
 	 * @return void
 	 */
 	private function render_checkin_rules( object $booking, bool $can_edit ): void {
+		echo '<div class="ffc-checkin-path">';
+		AdminUI::render_toggle(
+			array(
+				'name'        => 'checkin_auto',
+				'id'          => 'ffc-checkin-auto',
+				'checked'     => AudienceCheckinPolicy::opens_itself( $booking ),
+				'disabled'    => ! $can_edit,
+				'label'       => __( 'Opens on its own', 'ffcertificate' ),
+				'description' => __( 'Each day, check-in opens at the window\'s opening time and closes at its closing time with nobody pressing Open. Closing it by hand keeps it closed for that day; Open still works before the time.', 'ffcertificate' ),
+			)
+		);
+		echo '</div>';
+
 		AdminUI::render_segmented(
 			array(
 				'name'         => 'checkin_open',

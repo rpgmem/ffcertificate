@@ -39759,3 +39759,41 @@ msgstr "Modelo %s"
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "The same screen chooses the certificate template, from those Settings → Document Templates offers to forms. A booking that keeps the calendar's template stores none and follows later changes to the form; one that chooses another prints it on every certificate and reprint of that booking, with the form's values in the fields both templates declare and the template's defaults in the rest."
 msgstr "A mesma tela escolhe o modelo do certificado, entre os que Configurações → Modelos de documento oferece aos formulários. Um agendamento que mantém o modelo do calendário não guarda nenhum e acompanha as mudanças posteriores no formulário; um que escolhe outro o imprime em todo certificado e reimpressão desse agendamento, com os valores do formulário nos campos que os dois modelos declaram e os padrões do modelo nos demais."
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "An event can change it on its Check-in tab. Closing check-in by hand keeps it closed for that day."
+msgstr "Um evento pode mudar isso na própria aba Check-in. Fechar o check-in manualmente o mantém fechado naquele dia."
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Closes after the end"
+msgstr "Fecha depois do término"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Each day, check-in opens at the window's opening time and closes at its closing time with nobody pressing Open. Closing it by hand keeps it closed for that day; Open still works before the time."
+msgstr "A cada dia, o check-in abre no horário de abertura da janela e fecha no horário de fechamento, sem ninguém precisar clicar em Abrir. Fechá-lo manualmente o mantém fechado naquele dia; Abrir continua funcionando antes do horário."
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Measured from each day's own hours, so every day of an event keeps the same distance. A negative number opens after the start or closes before the end. An event can set its own times on its Check-in tab."
+msgstr "Contado a partir do horário de cada dia, então todos os dias de um evento mantêm a mesma distância. Um número negativo abre depois do início ou fecha antes do término. Um evento pode definir seus próprios horários na aba Check-in."
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Open the check-in of every event at its opening time, with nobody pressing Open"
+msgstr "Abrir o check-in de cada evento no horário de abertura, sem ninguém precisar clicar em Abrir"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Opens before the start"
+msgstr "Abre antes do início"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Opens on its own"
+msgstr "Abre sozinho"
+
+#. translators: %s: time check-in opens on its own
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "Opens on its own at %s"
+msgstr "Abre sozinho às %s"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A calendar sets the window its events start from, on its Check-in tab: whether check-in opens on its own, and how many minutes before each day starts and after it ends. A new calendar opens on its own, from 30 minutes before to 30 minutes after; a calendar that already existed keeps opening by hand. An event follows its calendar until its own Check-in tab changes the times or the Opens on its own switch. A window that opens on its own opens at its opening time with nobody pressing Open: the first look at the day, by the projected code, a terminal or this screen, opens it from that time, inside the location of the event's space when the space has one, so a terminal reading made offline since then still counts. Closing check-in by hand keeps it closed for the rest of that day, and Open still works before the time."
+msgstr "Um calendário define a janela de onde seus eventos partem, na aba Check-in: se o check-in abre sozinho e quantos minutos antes do início e depois do término de cada dia. Um calendário novo abre sozinho, de 30 minutos antes a 30 minutos depois; um calendário que já existia continua abrindo manualmente. Um evento segue o calendário até que sua própria aba Check-in mude os horários ou a chave Abre sozinho. Uma janela que abre sozinha abre no horário de abertura sem ninguém clicar em Abrir: a primeira consulta ao dia, pelo código projetado, por um terminal ou por esta tela, a abre a partir desse horário, dentro da localização do espaço do evento quando o espaço tem uma, então uma leitura feita offline por um terminal desde então ainda conta. Fechar o check-in manualmente o mantém fechado pelo resto daquele dia, e Abrir continua funcionando antes do horário."

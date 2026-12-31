@@ -1134,6 +1134,7 @@ class AudienceBookingRepositoryTest extends TestCase {
 			)
 			->andReturn(1);
 
+		$this->wpdb->shouldReceive('get_row')->andReturn(null);
 		$this->assertTrue(AudienceBookingWriter::set_checkin_settings(4, array('checkin_open' => true, 'checkin_terminal' => true, 'status' => true), 0, 5000));
 	}
 

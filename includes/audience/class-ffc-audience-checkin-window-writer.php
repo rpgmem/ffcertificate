@@ -148,6 +148,104 @@ class AudienceCheckinWindowWriter {
 	}
 
 	/**
+	 * Open the day's window of an event that opens it on its own (#3358),
+	 * when its opening time has come and nobody opened or closed one that
+	 * day: a window an operator touched decides the day.
+	 *
+	 * The window opens at its planned time, not at the moment somebody
+	 * first asked, so a terminal reading made offline since then falls
+	 * inside it. Its areas are the location of the booking's space, so a
+	 * space without one checks no position. Nothing runs on a schedule: the
+	 * first read of the day opens it, and a day nobody read stays without
+	 * one for a day after it closes, which is as far back as a reading is
+	 * sent.
+	 *
+	 * Two requests can both find the day empty. Each inserts, then keeps
+	 * the day's lowest id: the later insert reads the earlier one and
+	 * removes its own, so every request ends on the same window.
+	 *
+	 * @param object $booking Booking row.
+	 * @param string $date    Day (Y-m-d).
+	 * @param int    $now     Unix time.
+	 * @return int The window's ID, or 0 when the day opens none on its own.
+	 */
+	public static function open_planned( object $booking, string $date, int $now ): int {
+		$booking_id = (int) ( $booking->id ?? 0 );
+		if ( $booking_id <= 0 || 'active' !== ( $booking->status ?? '' ) || ! AudienceCheckinPolicy::opens_itself( $booking ) ) {
+			return 0;
+		}
+		$opens  = self::planned_open_at( $booking, $date );
+		$closes = self::auto_close_at( $booking, $date );
+		if ( $now < $opens || $now >= $closes + DAY_IN_SECONDS || $closes <= $opens ) {
+			return 0;
+		}
+		if ( ! in_array( $date, AudienceAttendanceRule::counted_days( $booking ), true ) || AudienceCheckinWindowReader::has_any( $booking_id, $date ) ) {
+			return 0;
+		}
+
+		$wpdb   = self::db();
+		$table  = AudienceCheckinWindowReader::get_table_name();
+		$data   = array(
+			'booking_id'       => $booking_id,
+			'window_date'      => $date,
+			'rotation_seconds' => AudienceCheckinCode::DEFAULT_ROTATION,
+			'opened_at'        => $opens,
+			'closes_at'        => $closes,
+		);
+		$format = array( '%d', '%s', '%d', '%d', '%d' );
+		$area   = self::space_location( $booking );
+		if ( '' !== $area ) {
+			$data['geofence_locations'] = $area;
+			$format[]                   = '%s';
+		}
+		if ( false === $wpdb->insert( $table, $data, $format ) ) {
+			return 0;
+		}
+		$id    = (int) $wpdb->insert_id;
+		$first = AudienceCheckinWindowReader::first_id( $booking_id, $date );
+		if ( $first > 0 && $first !== $id ) {
+			$wpdb->delete( $table, array( 'id' => $id ), array( '%d' ) );
+			return $first;
+		}
+
+		\FreeFormCertificate\Core\ActivityLog::log(
+			'checkin_window_opened',
+			\FreeFormCertificate\Core\ActivityLog::LEVEL_INFO,
+			array(
+				'window_id'  => $id,
+				'booking_id' => $booking_id,
+				'date'       => $date,
+				'closes_at'  => $closes,
+				'automatic'  => 1,
+			),
+			0
+		);
+
+		return $id;
+	}
+
+	/**
+	 * The saved location of the booking's space, when it has one the
+	 * geofence registry still knows.
+	 *
+	 * @param object $booking Booking row.
+	 * @return string Location id, or '' for none.
+	 */
+	private static function space_location( object $booking ): string {
+		$environment = AudienceEnvironmentRepository::get_by_id( (int) ( $booking->environment_id ?? 0 ) );
+		$location    = null === $environment ? '' : trim( (string) ( $environment->location_id ?? '' ) );
+		if ( '' === $location ) {
+			return '';
+		}
+		foreach ( \FreeFormCertificate\Security\GeofenceLocationRegistry::get_all() as $known ) {
+			if ( (string) ( $known['id'] ?? '' ) === $location ) {
+				return $location;
+			}
+		}
+		return '';
+	}
+
+	/**
 	 * The geofence location ids a stored list names: trimmed, without empty
 	 * or duplicate entries, and only the characters a registry id is made of.
 	 *

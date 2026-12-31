@@ -696,7 +696,7 @@ class AudienceAdminCalendarTest extends TestCase {
 		$this->assertMatchesRegularExpression( '#<h1 class="wp-heading-inline">[^<]*</h1>\s*<a [^>]*class="ffc-btn[^"]*ffc-icon-chevron-left[^"]*"[^>]*>[^<]*Back to Calendars#', $output );
 		$this->assertStringNotContainsString( '&larr; Back to Calendars', $output );
 		preg_match_all( '/<section id="ffc-tabpanel-([a-z-]+)"/', $output, $panels );
-		$this->assertSame( array( 'general', 'notifications', 'event-list', 'post-event', 'environments', 'user-access', 'closed-dates' ), $panels[1] );
+		$this->assertSame( array( 'general', 'notifications', 'event-list', 'post-event', 'checkin', 'environments', 'user-access', 'closed-dates' ), $panels[1] );
 		preg_match_all( '/<a href="#ffc-tab-([a-z-]+)" id="ffc-tabnav-\1"/', $output, $nav );
 		$this->assertSame( $panels[1], $nav[1], 'one tab per panel, in order' );
 		foreach ( array( 'calendar" aria-hidden="true"></span>General', 'email" aria-hidden="true"></span>Notifications', 'list" aria-hidden="true"></span>Event list & badges', 'building" aria-hidden="true"></span>Rooms', 'users" aria-hidden="true"></span>User access', 'lock" aria-hidden="true"></span>Closed dates' ) as $title ) {
@@ -848,6 +848,9 @@ class AudienceAdminCalendarTest extends TestCase {
 			'schedule_notify_booking'   => '1',
 			'schedule_is_isolated'      => '1',
 			'schedule_status'           => 'active',
+			'schedule_checkin_auto'     => '1',
+			'schedule_checkin_opens_before' => '-15',
+			'schedule_checkin_closes_after' => '',
 			'schedule_names'            => array(
 				'legend'            => array( 'closed' => 'Sem expediente' ),
 				'show_closed_label' => 'hide',
@@ -876,6 +879,11 @@ class AudienceAdminCalendarTest extends TestCase {
 		$this->assertArrayHasKey( 'booking_label_plural', $row );
 		// The calendar's own names are stored as JSON (#2223).
 		$this->assertSame( '{"legend":{"closed":"Sem expediente"},"cell":[],"show_closed_label":"hide"}', $row['appearance_names'] );
+		// The check-in window (#3358): a negative distance is a value, an
+		// emptied one keeps what a new calendar starts with.
+		$this->assertSame( 1, $row['checkin_auto'] );
+		$this->assertSame( -15, $row['checkin_opens_before'] );
+		$this->assertSame( 30, $row['checkin_closes_after'] );
 	}
 
 	public function test_handle_actions_updates_calendar(): void {
@@ -890,6 +898,7 @@ class AudienceAdminCalendarTest extends TestCase {
 			'schedule_name'      => 'Edited Cal',
 			// omit optional toggles -> defaults exercised.
 		);
+		$this->schedule( array( 'id' => 5 ) );
 
 		$page = new AudienceAdminCalendar( 'ffc-scheduling' );
 		$page->handle_actions();
@@ -903,7 +912,9 @@ class AudienceAdminCalendarTest extends TestCase {
 		$this->assertSame( 'side', $row['event_list_position'] );
 		$this->assertSame( 'name', $row['audience_badge_format'] );
 		$this->assertArrayHasKey( 'booking_label_singular', $row );
-		$this->assertNull( $row['booking_label_singular'] );		$this->assertNull( $row['appearance_names'], 'No names posted, no override stored.' );
+		$this->assertNull( $row['booking_label_singular'] );
+		$this->assertNull( $row['appearance_names'], 'No names posted, no override stored.' );
+		$this->assertSame( array( 0, 0, 30 ), array( $row['checkin_auto'], $row['checkin_opens_before'], $row['checkin_closes_after'] ), 'an existing calendar keeps opening by hand, at its distances' );
 	}
 
 	public function test_saving_a_calendar_merges_the_signers_posted_into_what_it_holds(): void {
@@ -1669,7 +1680,7 @@ class AudienceAdminCalendarTest extends TestCase {
 		$this->assertSame( array(), $this->reads, 'the new-calendar form reads nothing from the database' );
 
 		preg_match_all( '/<section id="ffc-tabpanel-([a-z-]+)"/', $output, $panels );
-		$this->assertSame( array( 'general', 'notifications', 'event-list', 'post-event' ), $panels[1], 'the sections that need a saved calendar wait for one' );
+		$this->assertSame( array( 'general', 'notifications', 'event-list', 'post-event', 'checkin' ), $panels[1], 'the sections that need a saved calendar wait for one' );
 		$this->assertStringContainsString( 'id="ffc-schedule-form"', $output );
 		$this->assertStringContainsString( '<button type="submit" class="ffc-btn ffc-btn-primary ffc-icon-plus" name="submit" value="Create Calendar" form="ffc-schedule-form">Create Calendar</button>', $output, 'the side button posts the calendar form' );
 		$this->assertStringNotContainsString( 'ffc-icon-code', $output, 'no shortcode before the calendar exists' );

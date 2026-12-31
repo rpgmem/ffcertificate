@@ -15,6 +15,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **An audience event names who signs its certificate** (#3357). The Post-event form tab of a calendar and of a booking chooses up to three signers; the certificate prints the booking's, else the calendar's, else the form's, and each change is in the activity log. `{{event_title}}` prints the booking's description.
 - **An audience calendar makes its own certificate form** (#3357). Scheduling → Settings → Audience Calendars names a template; a new calendar gets a form made from it, on a page of its own, as its post-event form. Existing calendars keep theirs and can make one on the Post-event form tab.
 - **The booking dialog has a Certificate line** (#3357). On a calendar with a post-event form it says who signs and how the certificate is issued; Change picks the template, up to three signers and Require evaluation with its days. The person booking is offered as a signer, and a booking stores only what differs from its calendar.
+- **An audience event's check-in can open on its own** (#3358). A calendar's new Check-in tab sets whether it does and the minutes before and after each day (a new calendar opens on its own, 30/30; an existing one stays manual); an event follows it unless its own Check-in tab changes it. Closing by hand keeps the day closed.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 

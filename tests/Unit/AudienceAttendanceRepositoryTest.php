@@ -46,6 +46,13 @@ class AudienceAttendanceRepositoryTest extends TestCase {
 		$wpdb         = Mockery::mock( 'wpdb' );
 		$wpdb->prefix = 'wp_';
 		$this->wpdb   = $wpdb;
+		// A window read first asks whether the booking opens one on its own
+		// (#3358); these bookings do not, so the reads below are the window's.
+		Functions\when( 'wp_cache_get' )->alias(
+			static fn( $key, $group = '' ) => 'ffc_audience_bookings' === $group && str_starts_with( (string) $key, 'id_' )
+				? (object) array( 'id' => substr( (string) $key, 3 ), 'checkin_auto' => '0' )
+				: false
+		);
 	}
 
 	protected function tearDown(): void {

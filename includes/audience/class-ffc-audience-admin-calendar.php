@@ -461,6 +461,11 @@ class AudienceAdminCalendar {
 				'label' => __( 'Post-event form', 'ffcertificate' ),
 				'icon'  => 'ffc-icon-award',
 			),
+			array(
+				'key'   => 'checkin',
+				'label' => __( 'Check-in', 'ffcertificate' ),
+				'icon'  => 'ffc-icon-clock',
+			),
 		);
 		if ( $id > 0 ) {
 			$tabs[] = array(
@@ -505,7 +510,7 @@ class AudienceAdminCalendar {
 		<div class="ffc-editor">
 		<div class="ffc-editor__main">
 		<?php AudienceEditorTabs::open( $tabs, $active ); ?>
-		<?php // One form across the first four tabs: the tabs only show and hide its panels, so one Save posts every field. ?>
+		<?php // One form across the first five tabs: the tabs only show and hide its panels, so one Save posts every field. ?>
 		<form method="post" action="" class="ffc-form" id="ffc-schedule-form">
 			<?php wp_nonce_field( 'save_schedule', 'ffc_schedule_nonce' ); ?>
 			<input type="hidden" name="schedule_id" value="<?php echo esc_attr( (string) $id ); ?>">
@@ -836,17 +841,20 @@ class AudienceAdminCalendar {
 			<?php AudienceEditorTabs::panel_open( $tabs[3], $active ); ?>
 			<?php self::render_post_event_fields( $schedule, $id ); ?>
 			<?php AudienceEditorTabs::panel_close(); ?>
+			<?php AudienceEditorTabs::panel_open( $tabs[4], $active ); ?>
+			<?php self::render_checkin_fields( $schedule ); ?>
+			<?php AudienceEditorTabs::panel_close(); ?>
 			<?php if ( ! $can_manage ) : ?>
 				</fieldset>
 			<?php endif; ?>
 		</form>
 
 		<?php if ( $id > 0 ) : ?>
-			<?php AudienceEditorTabs::panel_open( $tabs[4], $active ); ?>
+			<?php AudienceEditorTabs::panel_open( $tabs[5], $active ); ?>
 			<?php ( new AudienceAdminEnvironment( $this->menu_slug ) )->render_calendar_tab( $id ); ?>
 			<?php AudienceEditorTabs::panel_close(); ?>
 
-			<?php AudienceEditorTabs::panel_open( $tabs[5], $active ); ?>
+			<?php AudienceEditorTabs::panel_open( $tabs[6], $active ); ?>
 			<p class="description">
 				<?php esc_html_e( 'Manage which users have access to this calendar and what they can do. For private calendars, only listed users can see and book. For public calendars, these permissions control who can book and cancel.', 'ffcertificate' ); ?>
 			</p>
@@ -916,7 +924,7 @@ class AudienceAdminCalendar {
 			<?php // Calendar permissions logic in ffc-audience-admin.js. ?>
 			<?php AudienceEditorTabs::panel_close(); ?>
 
-			<?php AudienceEditorTabs::panel_open( $tabs[6], $active ); ?>
+			<?php AudienceEditorTabs::panel_open( $tabs[7], $active ); ?>
 			<p class="description"><?php esc_html_e( 'Add specific dates when the calendar will be closed (holidays, maintenance, etc.).', 'ffcertificate' ); ?></p>
 			<?php AudienceClosedDay::render_pending(); ?>
 
@@ -1220,6 +1228,7 @@ class AudienceAdminCalendar {
 				'post_event_auto_issue'        => isset( $_POST['schedule_post_event_auto_issue'] ) ? 1 : 0,
 				'allow_multi_day'              => isset( $_POST['schedule_allow_multi_day'] ) ? 1 : 0,
 				'allow_time_selection'         => isset( $_POST['schedule_allow_time_selection'] ) ? 1 : 0,
+				'checkin_auto'                 => isset( $_POST['schedule_checkin_auto'] ) ? 1 : 0,
 				'appearance_names'             => \FreeFormCertificate\Scheduling\CalendarAppearance::encode_override( RequestInput::get_post_raw_array( 'schedule_names' ) ),
 				'status'                       => RequestInput::get_post_string( 'schedule_status', 'active' ),
 			);
@@ -1229,6 +1238,18 @@ class AudienceAdminCalendar {
 			$existing                             = $id > 0 ? AudienceScheduleRepository::get_by_id( $id ) : null;
 			$data[ AudienceEventSigners::COLUMN ] = AudienceEventSigners::merged( $existing, AudienceEventSigners::posted( 'schedule_' ) );
 			$signers_before                       = $existing->certificate_signers ?? null;
+
+			// The window's distances (#3358). A field left empty or not a number
+			// keeps what the calendar holds; a negative one is a real value.
+			foreach (
+				array(
+					'checkin_opens_before' => null === $existing ? AudienceCheckinPolicy::NEW_CALENDAR_OPENS_BEFORE : AudienceCheckinPolicy::calendar_opens_before( $existing ),
+					'checkin_closes_after' => AudienceCheckinPolicy::calendar_closes_after( $existing ),
+				) as $column => $current
+			) {
+				$raw             = RequestInput::get_post_string( 'schedule_' . $column );
+				$data[ $column ] = is_numeric( $raw ) ? AudienceCheckinPolicy::clamp_offset( (int) $raw ) : $current;
+			}
 
 			// The certificate form (#3357): made from the template chosen beside
 			// Create certificate form, or from the default one for a new calendar.
@@ -1474,6 +1495,62 @@ class AudienceAdminCalendar {
 					?>
 					<p class="description">
 						<?php esc_html_e( 'Checked once an hour while the form is open. Whoever is issued is not invited; someone whose profile lacks a value the form asks for is invited instead, and completes it on their phone.', 'ffcertificate' ); ?>
+					</p>
+				</td>
+			</tr>
+		</tbody></table>
+		<?php
+	}
+
+	/**
+	 * When the calendar's check-in windows open and close (#3358). A new
+	 * calendar starts with them opening on their own, half an hour before
+	 * each day starts until half an hour after it ends.
+	 *
+	 * @param object|null $schedule Calendar row, null for a new one.
+	 * @return void
+	 */
+	private static function render_checkin_fields( ?object $schedule ): void {
+		$auto   = null === $schedule || AudienceCheckinPolicy::calendar_opens_itself( $schedule );
+		$opens  = null === $schedule ? AudienceCheckinPolicy::NEW_CALENDAR_OPENS_BEFORE : AudienceCheckinPolicy::calendar_opens_before( $schedule );
+		$closes = AudienceCheckinPolicy::calendar_closes_after( $schedule );
+		?>
+		<table class="form-table" role="presentation"><tbody>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Opens on its own', 'ffcertificate' ); ?></th>
+				<td>
+					<?php
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
+						array(
+							'name'        => 'schedule_checkin_auto',
+							'checked'     => $auto,
+							'label'       => __( 'Open the check-in of every event at its opening time, with nobody pressing Open', 'ffcertificate' ),
+							'description' => __( 'An event can change it on its Check-in tab. Closing check-in by hand keeps it closed for that day.', 'ffcertificate' ),
+						)
+					);
+					?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row">
+					<label for="schedule_checkin_opens_before"><?php esc_html_e( 'Opens before the start', 'ffcertificate' ); ?></label>
+				</th>
+				<td>
+					<input type="number" name="schedule_checkin_opens_before" id="schedule_checkin_opens_before" class="small-text"
+							value="<?php echo esc_attr( (string) $opens ); ?>" min="<?php echo esc_attr( (string) -AudienceCheckinPolicy::OFFSET_MAX ); ?>" max="<?php echo esc_attr( (string) AudienceCheckinPolicy::OFFSET_MAX ); ?>" step="1" required>
+					<?php esc_html_e( 'minutes', 'ffcertificate' ); ?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row">
+					<label for="schedule_checkin_closes_after"><?php esc_html_e( 'Closes after the end', 'ffcertificate' ); ?></label>
+				</th>
+				<td>
+					<input type="number" name="schedule_checkin_closes_after" id="schedule_checkin_closes_after" class="small-text"
+							value="<?php echo esc_attr( (string) $closes ); ?>" min="<?php echo esc_attr( (string) -AudienceCheckinPolicy::OFFSET_MAX ); ?>" max="<?php echo esc_attr( (string) AudienceCheckinPolicy::OFFSET_MAX ); ?>" step="1" required>
+					<?php esc_html_e( 'minutes', 'ffcertificate' ); ?>
+					<p class="description">
+						<?php esc_html_e( 'Measured from each day\'s own hours, so every day of an event keeps the same distance. A negative number opens after the start or closes before the end. An event can set its own times on its Check-in tab.', 'ffcertificate' ); ?>
 					</p>
 				</td>
 			</tr>
