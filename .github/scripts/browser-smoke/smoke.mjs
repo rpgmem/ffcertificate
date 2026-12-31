@@ -168,8 +168,16 @@ const browser = await chromium.launch();
 	await page.goto( m.pages.calendar );
 	await page.waitForLoadState( 'networkidle' );
 	// The first open day after today, so the run never races the clock past
-	// today's last slot.
-	const day = page.locator( '.ffc-day:not(.ffc-disabled):not(.ffc-past):not(.ffc-other-month)' ).nth( 1 );
+	// today's last slot. On the last open day of a month there is none on
+	// screen, so the run turns to the next month and takes its first (#3354).
+	const open = '.ffc-day:not(.ffc-disabled):not(.ffc-past):not(.ffc-other-month)';
+	await page.locator( open ).first().waitFor( { timeout: 15000 } ).catch( () => {} );
+	let day = page.locator( open ).nth( 1 );
+	if ( 0 === await day.count() ) {
+		await page.locator( '.ffc-next-month' ).first().click();
+		await page.waitForLoadState( 'networkidle' );
+		day = page.locator( open ).first();
+	}
 	const opened = await day.waitFor( { timeout: 15000 } ).then( () => true, () => false );
 	if ( check( opened, 'the calendar shows an open day' ) ) {
 		await day.click();
