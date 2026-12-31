@@ -39522,3 +39522,15 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "In the day's list and on Audience Bookings, each space's booking says \"Event in N spaces\", and the day's list names the other spaces. Cancelling one of them asks whether to cancel only this space or every space of the event, beside the series' question about the later dates; every space goes in one step, and the participants receive one cancellation e-mail naming every space. When attendance is counted for the whole event, its first space is cancelled with every space or after the others, since it keeps the list. The bookings CSV has an Event column: the same number on every space of an event, its first booking's ID."
 msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Filter by audience"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "All audiences"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "With two or more audiences, the calendar also filters by audience, beside the space filter: an audience shows its own bookings and those of every audience under it, and bookings for named people leave the view while one is chosen. audience_id chooses it when the page opens."
+msgstr ""

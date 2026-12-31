@@ -11,6 +11,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 - **`pause` and `play` icons** (#3345). Two outlined bars and a soft-cornered triangle, drawn like the rest of the registry; WaitCast copies them for its content items' Pause / Resume. `play` stays distinct from `skip`, which carries a bar.
 - **An audience booking can take several spaces of its calendar** (#3348). "Also book in" ticks the others, with a note on what that means; each space gets its own booking, tied as one event by a new `group_id`. All spaces are checked and booked together or not at all, a weekly event included, and one e-mail names every space. Its attendance counts per space or for the whole event: one list on the first space, which records the space each person entered through and alone runs the post-event form and certificate. Cancelling asks whether every space goes, with one e-mail naming them; the day's list and Audience Bookings say "Event in N spaces", and the bookings CSV gains an Event column.
+- **The audience calendar filters by audience** (#3350), beside the space filter: an audience shows its bookings and those of its sub-audiences, bookings for named people leave the view, and `[ffc_audience audience_id="…"]` presets it. The month read takes `audience_id`.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 

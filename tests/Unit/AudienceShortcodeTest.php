@@ -466,9 +466,15 @@ class AudienceShortcodeTest extends TestCase {
 			return $default;
 		});
 
-		$result = AudienceShortcode::render(array('schedule_id' => 2));
+		Functions\when('esc_attr')->alias(static fn($text) => htmlspecialchars((string) $text, ENT_QUOTES));
+
+		$result = AudienceShortcode::render(array('schedule_id' => 2, 'audience_id' => '4'));
 
 		$this->assertStringContainsString('ffc-audience-calendar', $result);
+		// The audience filter (#3350): drawn hidden, filled by the script,
+		// preset by the shortcode.
+		$this->assertStringContainsString('<select class="ffc-audience-select" id="ffc-audience-select" aria-label="Filter by audience" hidden>', $result);
+		$this->assertSame(4, $this->configOf($result)['audienceId']);
 		$this->assertStringContainsString('ffc-calendar-grid', $result);
 		// Read-only: no booking modal
 		$this->assertStringNotContainsString('ffc-booking-modal', $result);
@@ -600,9 +606,10 @@ class AudienceShortcodeTest extends TestCase {
 			3 => array(50),
 		);
 
-		$result = AudienceShortcode::render(array());
+		$result = AudienceShortcode::render(array('audience_id' => '3'));
 
 		$this->assertStringContainsString('data-ffc-notice="admin-bypass"', $result);
+		$this->assertStringContainsString('id="ffc-audience-select"', $result);
 		// The event list sits below, so the notice takes the calendar's
 		// width, not the wrapper's (#2200).
 		$this->assertStringContainsString('<div class="ffc-notice ffc-notice-info ffc-calendar-notice" role="note" data-ffc-notice="admin-bypass">', $result);
@@ -637,6 +644,7 @@ class AudienceShortcodeTest extends TestCase {
 		$this->assertTrue($config['canBook']);
 		$this->assertSame( '2026-03-01', $config['today'], 'A booking on or before today has started (#2243).' );
 		$this->assertSame('parent_name', $config['audienceBadgeFormat']);
+		$this->assertSame(3, $config['audienceId'], 'The shortcode presets the audience filter (#3350).');
 		$this->assertSame('below', $config['eventListPosition']);
 		$this->assertSame(30, $config['schedules'][0]['futureDaysLimit']);
 		$this->assertNull($config['schedules'][1]['futureDaysLimit']);

@@ -276,10 +276,11 @@ class AudienceBookingReader {
 	 * The filters the bookings list, its CSV export and its count share
 	 * (#2243), so the three can never disagree about which rows match.
 	 *
-	 * `audience_id` keeps the bookings made for that audience; `search`
-	 * matches the description, and a number matches the booking id too.
+	 * `audience_id` keeps the bookings made for that audience, and
+	 * `audience_ids` those made for any of them (#3350); `search` matches the
+	 * description, and a number matches the booking id too.
 	 *
-	 * @param array<string, mixed> $args environment_id / schedule_id / status / start_date / end_date / audience_id / search.
+	 * @param array<string, mixed> $args environment_id / schedule_id / status / start_date / end_date / audience_id / audience_ids / search.
 	 * @return array{0: list<literal-string>, 1: list<int|string>} The WHERE fragments (literals with placeholders) and their values, in order.
 	 */
 	private static function list_filters( array $args ): array {
@@ -310,6 +311,15 @@ class AudienceBookingReader {
 			$where[]  = 'EXISTS (SELECT 1 FROM %i ba WHERE ba.booking_id = b.id AND ba.audience_id = %d)';
 			$values[] = self::get_booking_audiences_table_name();
 			$values[] = \FreeFormCertificate\Core\ArrayValue::int( $args, 'audience_id' );
+		}
+		if ( isset( $args['audience_ids'] ) && is_array( $args['audience_ids'] ) ) {
+			$audience_ids = array_values( array_filter( array_map( 'intval', $args['audience_ids'] ) ) );
+			// An empty list matches nothing, never everything.
+			if ( array() === $audience_ids ) {
+				$audience_ids = array( 0 );
+			}
+			$where[] = 'EXISTS (SELECT 1 FROM %i ba WHERE ba.booking_id = b.id AND ba.audience_id IN (' . implode( ', ', array_fill( 0, count( $audience_ids ), '%d' ) ) . '))';
+			$values  = array_merge( $values, array( self::get_booking_audiences_table_name() ), $audience_ids );
 		}
 		$search = trim( \FreeFormCertificate\Core\ArrayValue::string( $args, 'search' ) );
 		if ( '' !== $search ) {

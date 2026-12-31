@@ -44,6 +44,7 @@ function fullCalendarFixture() {
 			data-config='${JSON.stringify({
 				scheduleId: 0,
 				environmentId: 0,
+				audienceId: '11',
 				schedules: [
 					{ id: 1, name: 'Main', environments: [{ id: 10, name: 'Env A' }] },
 				],
@@ -62,6 +63,7 @@ function fullCalendarFixture() {
 			<option value="1">Main</option>
 		</select>
 		<select id="ffc-environment-select"></select>
+		<select id="ffc-audience-select" hidden><option value="">All audiences</option></select>
 		<div id="ffc-calendar-days"></div>
 		<div id="ffc-event-list-panel">
 			<div class="ffc-event-list-header"><h3></h3></div>
@@ -261,6 +263,22 @@ describe('ffc-audience — filter selects', () => {
 		expect(() => {
 			window.$('#ffc-environment-select').val('10').trigger('change');
 		}).not.toThrow();
+	});
+
+	// The audience filter (#3350): preset by the shortcode, and a change
+	// reads the month again for the audience chosen.
+	it('presets the shortcode\'s audience and reads the month again on a change', async () => {
+		await mountAndLoad();
+		const ajaxSpy = window.$.ajax;
+		expect(window.$('#ffc-audience-select').val()).toBe('11');
+		expect(ajaxSpy.mock.calls.at(-1)[0].data.audience_id).toBe(11);
+
+		window.$('#ffc-audience-select').val('1').trigger('change');
+		expect(window.FFC.Audience.state.selectedAudience).toBe(1);
+		expect(ajaxSpy.mock.calls.at(-1)[0].data.audience_id).toBe(1);
+
+		window.$('#ffc-audience-select').val('').trigger('change');
+		expect(ajaxSpy.mock.calls.at(-1)[0].data).not.toHaveProperty('audience_id');
 	});
 
 	it('show-cancelled checkbox is wired (toggle does not throw)', async () => {

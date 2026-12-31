@@ -182,6 +182,36 @@ class AudienceBookingRepositoryTest extends TestCase {
 		$this->assertStringContainsString('b.environment_id = %d', $captured_sql);
 	}
 
+	// One audience and its sub-audiences (#3350): a list bound as numbers,
+	// after the booking-audience table, where the filter stands.
+	public function test_get_all_filters_by_a_list_of_audiences(): void {
+		$captured = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function() use (&$captured) {
+			$captured = func_get_args();
+			return $captured[0];
+		});
+		$this->wpdb->shouldReceive('get_results')->once()->andReturn([]);
+
+		AudienceBookingReader::get_all(['environment_id' => 5, 'audience_ids' => ['4', 7, 0, 'x']]);
+
+		$this->assertStringContainsString('EXISTS (SELECT 1 FROM %i ba WHERE ba.booking_id = b.id AND ba.audience_id IN (%d, %d))', $captured[0]);
+		$this->assertSame(array('wp_ffc_audience_bookings', 'wp_ffc_audience_environments', 5, 'wp_ffc_audience_booking_audiences', 4, 7), $captured[1]);
+	}
+
+	public function test_get_all_with_an_empty_audience_list_matches_nothing(): void {
+		$captured = array();
+		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function() use (&$captured) {
+			$captured = func_get_args();
+			return $captured[0];
+		});
+		$this->wpdb->shouldReceive('get_results')->once()->andReturn([]);
+
+		AudienceBookingReader::get_all(['audience_ids' => []]);
+
+		$this->assertStringContainsString('ba.audience_id IN (%d))', $captured[0]);
+		$this->assertSame(array('wp_ffc_audience_bookings', 'wp_ffc_audience_environments', 'wp_ffc_audience_booking_audiences', 0), $captured[1]);
+	}
+
 	public function test_get_all_filters_by_schedule_id(): void {
 		$captured_sql = '';
 		$this->wpdb->shouldReceive('prepare')->once()->andReturnUsing(function() use (&$captured_sql) {

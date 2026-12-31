@@ -249,6 +249,7 @@ describe('FFC.Audience bindEvents — handler bodies', () => {
 		api.renderCalendar = vi.fn();
 		api.updateEnvironmentSelect = vi.fn();
 		api.populateAudienceSelect = vi.fn();
+		api.updateAudienceFilter = vi.fn();
 		api.openDayModal = vi.fn();
 		api.openBookingModal = vi.fn();
 		api.loadDayBookings = vi.fn();

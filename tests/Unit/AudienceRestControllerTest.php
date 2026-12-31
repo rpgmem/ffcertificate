@@ -69,6 +69,9 @@ class AudienceRestControllerTest extends TestCase {
 	/** @var array<int, object> Audience rows by id. */
 	private array $audiences = array();
 
+	/** @var array<int, list<int>> The audiences each booking is for, by booking id. */
+	private array $booking_audience_ids = array();
+
 	/** @var array<int, list<int>> The audiences each user belongs to, by user id. */
 	private array $members = array();
 
@@ -585,15 +588,29 @@ class AudienceRestControllerTest extends TestCase {
 			return array_map( static fn( $b ) => clone $b, $rows );
 		}
 		if ( false !== strpos( $sql, 'SELECT b.*, e.name as environment_name' ) ) {
-			// AudienceBookingReader::get_all().
+			// AudienceBookingReader::get_all(). The audience filter (#3350)
+			// binds its table, then its ids, where it stands in the query.
+			$for = null;
+			if ( preg_match( '/ AND EXISTS \(SELECT 1 FROM %i ba WHERE ba\.booking_id = b\.id AND ba\.audience_id IN \(((?:%d(?:, )?)+)\)\)/', (string) $bound[0], $match, PREG_OFFSET_CAPTURE ) ) {
+				$count    = substr_count( $match[1][0], '%d' );
+				$at       = 1 + preg_match_all( '/%[sdi]/', substr( (string) $bound[0], 0, $match[0][1] ) );
+				$for      = array_map( 'intval', array_slice( $bound, $at + 1, $count ) );
+				$bound[0] = str_replace( $match[0][0], '', (string) $bound[0] );
+				array_splice( $bound, $at, $count + 1 );
+			}
 			$rows = array();
 			foreach ( $this->bookings as $booking ) {
 				$row = $this->joined( $booking );
-				if ( null !== $row && $this->row_matches( $row, $this->conditions( $bound ) ) ) {
+				if ( null !== $row && $this->row_matches( $row, $this->conditions( $bound ) )
+					&& ( null === $for || array() !== array_intersect( $this->booking_audience_ids[ (int) $booking->id ] ?? array(), $for ) ) ) {
 					$rows[] = $row;
 				}
 			}
 			return $rows;
+		}
+		if ( false !== strpos( $sql, 'SELECT * FROM %i WHERE parent_id = %d' ) ) {
+			// AudienceReader::get_children().
+			return array_values( array_filter( $this->audiences, static fn( $a ) => (int) ( $a->parent_id ?? 0 ) === (int) $bound[2] ) );
 		}
 		if ( false !== strpos( $sql, 'WHERE m.user_id = %d' ) ) {
 			// AudienceReader::get_user_audiences(): the user's own audiences.
@@ -1003,6 +1020,37 @@ class AudienceRestControllerTest extends TestCase {
 		$bookings = ( new AudienceRestController() )->get_bookings( $request )->get_data()['bookings'];
 
 		$this->assertSame( array( 'Room A', 'Room B', 'Room C' ), array_column( $bookings[0]['group_spaces'], 'environment_name' ) );
+	}
+
+	// The audience filter (#3350): an audience and every one under it; a
+	// booking for named people is for no audience.
+	public function test_get_bookings_keeps_an_audience_and_its_sub_audiences(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+		$this->schedules[20]->visibility = 'public';
+		$this->environment( 10, 20 );
+		foreach ( array( 1 => null, 2 => 1, 3 => 2, 4 => null ) as $id => $parent ) {
+			$this->audiences[ $id ] = (object) array( 'id' => (string) $id, 'name' => 'A' . $id, 'color' => '#000000', 'parent_id' => $parent, 'status' => 'active' );
+		}
+		foreach ( array( 11 => array( 1 ), 12 => array( 3 ), 13 => array( 4 ), 14 => array() ) as $booking_id => $audience_ids ) {
+			$this->booking( $booking_id, 10, '2026-04-01', '09:00', '10:00', array( 'booking_type' => array() === $audience_ids ? 'individual' : 'audience' ) );
+			$this->booking_audience_ids[ $booking_id ] = $audience_ids;
+		}
+		$read = function ( array $params ): array {
+			$request = $this->make_request(
+				$params + array(
+					'start_date'     => '2026-04-01',
+					'end_date'       => '2026-04-30',
+					'schedule_id'    => null,
+					'environment_id' => null,
+				)
+			);
+			return array_column( ( new AudienceRestController() )->get_bookings( $request )->get_data()['bookings'], 'id' );
+		};
+
+		$this->assertSame( array( 11, 12 ), $read( array( 'audience_id' => 1 ) ), 'the audience and its grandchild, not another audience nor named people' );
+		$this->assertSame( array( 12 ), $read( array( 'audience_id' => 2 ) ), 'a sub-audience keeps its own sub-audiences, not its parent' );
+		$this->assertSame( array( 11, 12, 13, 14 ), $read( array( 'audience_id' => 0 ) ), 'no audience, every booking' );
+		$this->assertSame( array( 11, 12, 13, 14 ), $read( array() ) );
 	}
 
 	public function test_get_bookings_offers_cancel_through_the_bypass_only_where_the_calendar_allows_it(): void {
