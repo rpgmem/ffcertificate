@@ -17,6 +17,7 @@ use FreeFormCertificate\Core\DataSanitizer;
 use FreeFormCertificate\Core\DocumentFormatter;
 use FreeFormCertificate\Core\RequestInput;
 use FreeFormCertificate\Core\SensitiveFieldRegistry;
+use FreeFormCertificate\Core\TermsAcceptance;
 use FreeFormCertificate\UserDashboard\UserCreator;
 use FreeFormCertificate\UserDashboard\UserManager;
 use WP_User;
@@ -46,6 +47,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * lowest level they can reach and they hold none there (#3214, the rules are
  * {@see AudienceProfileGroup}'s). The web dashboard shows this screen in its
  * place while anything is missing.
+ *
+ * And a person accepts the site's terms of use, when it has some, until
+ * they accept the current version (#3360, {@see TermsAcceptance}).
  *
  * @phpstan-import-type CustomFieldRow from CustomFieldReader
  */
@@ -88,6 +92,13 @@ final class ProfileCompletion {
 	public const MISSING_UNIT = 'unit';
 
 	public const MISSING_GROUP = 'group';
+
+	public const MISSING_TERMS = 'terms';
+
+	/**
+	 * The checkbox that accepts the terms.
+	 */
+	public const TERMS_INPUT = 'ffc_terms_accept';
 
 	/**
 	 * The form input that carries the chosen group's id.
@@ -182,6 +193,9 @@ final class ProfileCompletion {
 		if ( AudienceProfileGroup::required( $user->ID ) ) {
 			$missing[] = self::MISSING_GROUP;
 		}
+		if ( TermsAcceptance::pending( $user->ID ) ) {
+			$missing[] = self::MISSING_TERMS;
+		}
 		return $missing;
 	}
 
@@ -239,6 +253,7 @@ final class ProfileCompletion {
 		}
 
 		$groups = in_array( self::MISSING_GROUP, $missing, true ) ? AudienceProfileGroup::state( $user->ID )['choices'] : array();
+		$terms  = in_array( self::MISSING_TERMS, $missing, true ) ? TermsAcceptance::text() : '';
 
 		$shown = array();
 		foreach ( array(
@@ -283,7 +298,8 @@ final class ProfileCompletion {
 
 		$posted = isset( $_POST['fields'] ) && is_array( $_POST['fields'] ) ? wp_unslash( $_POST['fields'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is sanitized by save() for its own field.
 		$group  = RequestInput::get_post_int( self::GROUP_INPUT );
-		$errors = self::save( $user, $posted, $group );
+		$terms  = '1' === RequestInput::get_post_string( self::TERMS_INPUT );
+		$errors = self::save( $user, $posted, $group, $terms );
 		if ( array() !== $errors ) {
 			set_transient( self::ERRORS_TRANSIENT . $user->ID, $errors, 5 * MINUTE_IN_SECONDS );
 		}
@@ -297,9 +313,10 @@ final class ProfileCompletion {
 	 * @param WP_User              $user   The person.
 	 * @param array<string, mixed> $posted Field key => raw (unslashed) value.
 	 * @param int                  $group  The group picked, or 0.
+	 * @param bool                 $terms  Whether the terms box was ticked.
 	 * @return list<string> Messages; empty when everything was written.
 	 */
-	public static function save( WP_User $user, array $posted, int $group = 0 ): array {
+	public static function save( WP_User $user, array $posted, int $group = 0, bool $terms = false ): array {
 		if ( ! self::required( $user ) ) {
 			return array();
 		}
@@ -309,6 +326,10 @@ final class ProfileCompletion {
 		if ( $asks && $group <= 0 ) {
 			$plan['errors'][] = __( 'Choose your group.', 'ffcertificate' );
 		}
+		$accepts = in_array( self::MISSING_TERMS, $missing, true );
+		if ( $accepts && ! $terms ) {
+			$plan['errors'][] = __( 'Accept the terms of use to continue.', 'ffcertificate' );
+		}
 		if ( array() !== $plan['errors'] ) {
 			return $plan['errors'];
 		}
@@ -317,6 +338,9 @@ final class ProfileCompletion {
 		}
 		if ( array() !== $plan['answers'] ) {
 			CustomFieldWriter::save_user_data( $user->ID, $plan['answers'] );
+		}
+		if ( $accepts ) {
+			TermsAcceptance::accept( $user->ID, time() );
 		}
 		return $asks ? self::group_error( AudienceProfileGroup::join( $user->ID, $group ) ) : array();
 	}

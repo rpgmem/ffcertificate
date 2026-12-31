@@ -18,6 +18,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **An audience event's check-in can open on its own** (#3358). A calendar's new Check-in tab sets whether it does and the minutes before and after each day (a new calendar opens on its own, 30/30; an existing one stays manual); an event follows it unless its own Check-in tab changes it. Closing by hand keeps the day closed.
 - **The projected check-in code takes sign-up at the event** (#3358). On an event that accepts on-site sign-up, a visitor who is not logged in, or someone signed in who is not on the list, is offered the linked form after the scan; it creates the account, records the presence as a QR check-in and enrols the person.
 - **A weekly series issues one certificate, after its last date** (#3359). Its first date carries the post-event form, invitations and automatic issue; the attendance rule counts every date, a cancelled date leaves the count, and the new `{{schedule:list}}` prints the days attended with their hours. ⚠ A series that issued per date now issues once, from its first date.
+- **Terms of use, accepted once, are the consent of a certificate issued from the profile** (#3360). Written on Settings → Reregistration with a version; the screen that completes a person's details, in the app and on the dashboard, asks for them until the current version is accepted, and the account keeps the version and the time.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 

@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Frontend;
 
 use FreeFormCertificate\Core\ActivityLog;
+use FreeFormCertificate\Core\TermsAcceptance;
 use FreeFormCertificate\Frontend\Submission\SubmissionContext;
 use FreeFormCertificate\Frontend\Submission\SubmissionIdentityLock;
 use FreeFormCertificate\Frontend\Submission\SubmissionRejected;
@@ -27,6 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The caller decides who is due; this class decides only whether the profile
  * is enough. A field the profile cannot fill, a consent nobody gave and a
  * quiz nobody answered each leave the person to fill the form themselves.
+ * The site's terms of use, accepted by the person on the current version,
+ * are the consent they gave (#3360).
  */
 class CertificateProfileIssuer {
 
@@ -103,13 +106,14 @@ class CertificateProfileIssuer {
 			return self::MISSING;
 		}
 
-		$built   = CertificateFormTarget::submission_data( $fields, $person, CertificateProfileSource::values( $user_id, $fields ) );
-		$data    = $built['data'];
-		$missing = $built['missing'];
+		$built    = CertificateFormTarget::submission_data( $fields, $person, CertificateProfileSource::values( $user_id, $fields ) );
+		$data     = $built['data'];
+		$missing  = $built['missing'];
+		$accepted = TermsAcceptance::accepted( $user_id );
 		foreach ( $fields as $field ) {
-			// A consent is accepted by an act of the person, which nothing
-			// here is: a required one waits for them to tick it.
-			if ( CertificateProfileSource::CONSENT !== CertificateProfileSource::of( $field ) ) {
+			// A consent is accepted by an act of the person: the terms they
+			// accepted, or else a required one waits for them to tick it.
+			if ( $accepted || CertificateProfileSource::CONSENT !== CertificateProfileSource::of( $field ) ) {
 				continue;
 			}
 			$name = isset( $field['name'] ) && is_string( $field['name'] ) ? $field['name'] : '';

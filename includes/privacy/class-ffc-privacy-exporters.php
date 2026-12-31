@@ -135,6 +135,17 @@ class PrivacyExporters {
 			);
 		}
 
+		// The terms of use the person accepted, with the version and when
+		// (#3360): the consent a certificate issued from the profile took.
+		$terms = \FreeFormCertificate\Core\TermsAcceptance::record( (int) $user->ID );
+		if ( null !== $terms ) {
+			$data[] = array(
+				'name'  => __( 'Terms of use accepted', 'ffcertificate' ),
+				/* translators: 1: the terms' version number, 2: when they were accepted */
+				'value' => sprintf( __( 'Version %1$d, %2$s', 'ffcertificate' ), $terms['version'], \FreeFormCertificate\Core\DateFormatter::format_datetime( $terms['at'] ) ),
+			);
+		}
+
 		$export_items = array(
 			array(
 				'group_id'    => 'ffc-profile',

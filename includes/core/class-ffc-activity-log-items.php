@@ -271,6 +271,7 @@ final class ActivityLogItems {
 		'profile_updated'                         => 'users_accounts',
 		'user_email_changed'                      => 'users_accounts',
 		'user_profile_read_full'                  => 'users_accounts',
+		'terms_accepted'                          => 'users_accounts',
 
 		'privacy_request_created'                 => 'users_privacy',
 		'privacy_data_erased'                     => 'users_privacy',

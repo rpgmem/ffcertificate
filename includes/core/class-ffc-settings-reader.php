@@ -592,6 +592,21 @@ final class SettingsReader {
 	}
 
 	/**
+	 * The site's terms of use, as written on the Reregistration tab (#3360);
+	 * empty when the site asks for none. Read through `Core\TermsAcceptance`.
+	 */
+	public static function terms_text(): string {
+		return (string) self::get( 'terms_text', '' );
+	}
+
+	/**
+	 * The terms' version (#3360); raising it asks everyone to accept again.
+	 */
+	public static function terms_version(): int {
+		return self::get_int( 'terms_version', 1 );
+	}
+
+	/**
 	 * Number of days after which an obsolete shortcode reference
 	 * surfaces a warning in the admin notices stream.
 	 */

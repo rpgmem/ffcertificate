@@ -425,6 +425,24 @@ class PrivacyHandlerTest extends TestCase {
 		$this->assertSame('15/01/2024 00:00', $values[$idx]);
 	}
 
+	public function test_export_profile_includes_the_terms_the_person_accepted(): void {
+		$user = $this->make_user(42, 'user@example.com', 'Jane Doe');
+		Functions\when('get_user_by')->justReturn($user);
+		Functions\when('get_user_meta')->alias(
+			static fn($uid, $key) => \FreeFormCertificate\Core\TermsAcceptance::META === $key ? array('version' => 3, 'at' => 1705276800) : ''
+		);
+		$this->mock_profile_dependencies($user);
+
+		$item   = PrivacyExporters::export_profile('user@example.com')['data'][0];
+		$names  = array_column($item['data'], 'name');
+		$values = array_column($item['data'], 'value');
+
+		$idx = array_search('Terms of use accepted', $names, true);
+		$this->assertNotFalse($idx, '#3360');
+		$this->assertStringStartsWith('Version 3, ', $values[$idx]);
+		$this->assertStringContainsString('2024', $values[$idx]);
+	}
+
 	/**
 	 * The birth date is stored encrypted, so the export decrypts it rather
 	 * than handing the subject ciphertext (#1538). The ciphertext is made by

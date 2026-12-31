@@ -4004,6 +4004,41 @@ select.ffc-cep-locked {
 	color: var(--ffc-text);
 }
 
+/* The terms of use a person accepts (#3360): the text in a box that scrolls,
+   so a long text keeps the checkbox and the button in reach. */
+.ffc-profile-completion-terms {
+	display: grid;
+	gap: var(--ffc-spacing-md);
+	margin: 0 0 var(--ffc-spacing-xl);
+	padding: 0;
+	border: 0;
+}
+
+.ffc-profile-completion-terms legend {
+	margin-bottom: var(--ffc-spacing-2xs);
+	color: var(--ffc-text);
+	font-size: var(--ffc-font-size-sm);
+	font-weight: 600;
+}
+
+.ffc-profile-completion-terms-text {
+	max-height: 16rem;
+	overflow-y: auto;
+	padding: var(--ffc-spacing-md);
+	border: 1px solid var(--ffc-border);
+	border-radius: var(--ffc-radius-sm);
+	background: var(--ffc-bg-alt);
+	color: var(--ffc-text);
+	font-size: var(--ffc-font-size-sm);
+}
+
+.ffc-profile-completion-terms-accept {
+	display: flex;
+	gap: var(--ffc-spacing-md);
+	align-items: center;
+	color: var(--ffc-text);
+}
+
 .ffc-profile-completion-email span:last-child,
 .ffc-profile-completion-hint {
 	color: var(--ffc-text-muted);

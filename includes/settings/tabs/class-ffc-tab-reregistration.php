@@ -23,6 +23,7 @@ use FreeFormCertificate\Admin\CertTemplateRecordResolver;
 use FreeFormCertificate\Core\RequestInput;
 use FreeFormCertificate\Core\PasswordInvite;
 use FreeFormCertificate\Core\ReregistrationBannerWindow;
+use FreeFormCertificate\Core\TermsAcceptance;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -229,6 +230,23 @@ class TabReregistration extends SettingsTab {
 					<?php esc_html_e( 'Counted from the later of the campaign\'s end and the approval. 0 keeps it visible.', 'ffcertificate' ); ?>
 				</span>
 			</p>
+			<h3 class="ffc-icon-scroll"><?php esc_html_e( 'Terms of use', 'ffcertificate' ); ?></h3>
+			<p class="description">
+				<?php esc_html_e( 'A person accepts these terms on the screen that completes their details, in the app and on the dashboard, before going on. The acceptance is kept on their account with the version and the time, and a certificate issued from the profile takes it as the consent the form asks for. Leave the text empty to ask for no terms.', 'ffcertificate' ); ?>
+			</p>
+			<p>
+				<label for="ffc_terms_text"><strong><?php esc_html_e( 'Text:', 'ffcertificate' ); ?></strong></label><br>
+				<textarea name="ffc_terms_text" id="ffc_terms_text" class="large-text" rows="8"><?php echo esc_textarea( TermsAcceptance::text() ); ?></textarea>
+			</p>
+			<p>
+				<label for="ffc_terms_version"><strong><?php esc_html_e( 'Version:', 'ffcertificate' ); ?></strong></label>
+				<input type="number" name="ffc_terms_version" id="ffc_terms_version"
+					class="small-text" min="1" step="1" required
+					value="<?php echo esc_attr( (string) TermsAcceptance::version() ); ?>">
+				<span class="description">
+					<?php esc_html_e( 'Raise it after a change that everyone should accept again.', 'ffcertificate' ); ?>
+				</span>
+			</p>
 			<?php AdminUI::render_save_button(); ?>
 		</form>
 		</div>
@@ -270,6 +288,16 @@ class TabReregistration extends SettingsTab {
 		$raw = RequestInput::get_post_string( 'ffc_rereg_approved_banner_days', '' );
 		if ( '' !== $raw && is_numeric( $raw ) ) {
 			$updates['rereg_approved_banner_days'] = ReregistrationBannerWindow::clamp_days( (int) $raw );
+		}
+
+		// The terms are written whenever the form posts them, empty included:
+		// an empty text is how the site asks for none (#3360).
+		if ( isset( $_POST['ffc_terms_text'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- check_admin_referer() above.
+			$updates['terms_text'] = wp_kses_post( wp_unslash( (string) $_POST['ffc_terms_text'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- check_admin_referer() above; sanitized by wp_kses_post().
+		}
+		$raw = RequestInput::get_post_string( 'ffc_terms_version', '' );
+		if ( '' !== $raw && is_numeric( $raw ) ) {
+			$updates['terms_version'] = max( 1, (int) $raw );
 		}
 
 		if ( ! empty( $updates ) ) {
