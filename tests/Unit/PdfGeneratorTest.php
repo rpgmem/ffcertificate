@@ -758,6 +758,60 @@ class PdfGeneratorTest extends TestCase {
 		$this->assertStringContainsString( '[][Event Signer]', $result['html'], 'the filter replaces the form\'s signers, position by position (#3357)' );
 	}
 
+	public function test_the_layout_printed_is_the_template_the_template_filter_returns(): void {
+		$this->stub_generate_pdf_data_funcs();
+		Functions\when( 'get_post_meta' )->alias(
+			static function ( $id, $key ) {
+				if ( '_ffc_form_config' === $key ) {
+					return array( 'pdf_layout' => '<p>[own copy]</p>' );
+				}
+				if ( 60 === (int) $id && '_ffc_template_html' === $key ) {
+					return '<p>[event template]</p>';
+				}
+				return '';
+			}
+		);
+		Functions\when( 'get_post' )->alias(
+			static function ( $id ) {
+				if ( 60 !== (int) $id ) {
+					return null;
+				}
+				$post              = new \WP_Post( (object) array( 'ID' => 60 ) );
+				$post->post_type   = 'ffc_cert_template';
+				$post->post_status = 'publish';
+				return $post;
+			}
+		);
+		$given = null;
+		Functions\when( 'apply_filters' )->alias(
+			static function ( $tag, $value = null, ...$args ) use ( &$given ) {
+				if ( 'ffc_certificate_template_id' !== $tag ) {
+					return $value;
+				}
+				$given = array( $value, $args[0], $args[1]['form_id'] ?? null );
+				return '60';
+			}
+		);
+
+		$row    = (object) array(
+			'id'                      => '55',
+			'email'                   => 'user@example.com',
+			'auth_code'               => 'AUTH-77',
+			'submission_date'         => (string) 1_700_000_000,
+			'magic_token'             => '',
+			'schedule_start_override' => '',
+			'schedule_end_override'   => '',
+			'data'                    => json_encode( array( 'name' => 'Marina' ) ),
+			'form_id'                 => '10',
+		);
+		$result = $this->generator->generate_pdf_data( 55, $this->make_submission_handler( $row ) );
+
+		$this->assertIsArray( $result );
+		$this->assertSame( array( 0, 10, '10' ), $given, 'the filter receives the form\'s template, the form and the submission' );
+		$this->assertStringContainsString( '[event template]', $result['html'], 'a certificate prints the template the filter names (#3357)' );
+		$this->assertStringNotContainsString( '[own copy]', $result['html'] );
+	}
+
 	public function test_a_field_named_like_a_signer_token_cannot_replace_the_signer(): void {
 		$this->stub_generate_pdf_data_funcs();
 		Functions\when( 'get_post_meta' )->alias(

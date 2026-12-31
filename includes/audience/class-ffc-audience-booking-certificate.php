@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Audience;
 
 use FreeFormCertificate\Core\CertificateSigners;
+use FreeFormCertificate\Core\CertificateTemplateLink;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -51,12 +52,49 @@ final class AudienceBookingCertificate {
 	public const PARAM_DAYS = 'evaluation_days';
 
 	/**
+	 * Request parameter: the certificate template.
+	 */
+	public const PARAM_TEMPLATE = 'certificate_template';
+
+	/**
+	 * Booking column: the certificate template, NULL for the form's.
+	 */
+	public const TEMPLATE_COLUMN = 'certificate_template_id';
+
+	/**
+	 * Hook the booking's template into the certificate.
+	 *
+	 * @return void
+	 */
+	public static function init(): void {
+		add_filter( 'ffc_certificate_template_id', array( self::class, 'filter_template' ), 10, 3 );
+	}
+
+	/**
+	 * The template a certificate drawn from a booking prints with: the
+	 * booking's when it names a usable one, else what was given.
+	 *
+	 * @param mixed $template_id The template the form references.
+	 * @param mixed $form_id     Form id (unused).
+	 * @param mixed $submission  Raw submission row.
+	 * @return mixed
+	 */
+	public static function filter_template( $template_id, $form_id = 0, $submission = array() ) {
+		unset( $form_id );
+		$booking_id = is_array( $submission ) && isset( $submission['audience_booking_id'] ) ? (int) $submission['audience_booking_id'] : 0;
+		$booking    = $booking_id > 0 ? AudienceBookingReader::get_by_id( $booking_id ) : null;
+		$column     = self::TEMPLATE_COLUMN;
+		$own        = null !== $booking && isset( $booking->$column ) ? (int) $booking->$column : 0;
+		return CertificateTemplateLink::is_usable_template( $own ) ? $own : $template_id;
+	}
+
+	/**
 	 * What the dialog starts from on a calendar, null when the calendar
 	 * issues no certificate.
 	 *
 	 * @param object $schedule Calendar row.
 	 * @param int    $user_id  The person booking.
-	 * @return array{signers: array<int, int>, requireEvaluation: bool, windowDays: int, maxWindowDays: int}|null
+	 * @return array{signers: array<int, int>, template: int, requireEvaluation: bool, windowDays: int, maxWindowDays: int}|null
 	 */
 	public static function config( object $schedule, int $user_id ): ?array {
 		$settings = AudiencePostEventForm::of_schedule( $schedule );
@@ -66,6 +104,7 @@ final class AudienceBookingCertificate {
 		$signers = AudienceEventSigners::resolve( null, $schedule ) ?? CertificateSigners::ids_for_form( $settings['form_id'] );
 		return array(
 			'signers'           => self::with_booker( $signers, $user_id ),
+			'template'          => CertificateTemplateLink::template_id( $settings['form_id'] ),
 			'requireEvaluation' => ! $settings['auto_issue'],
 			'windowDays'        => $settings['window_days'],
 			'maxWindowDays'     => AudiencePostEventForm::MAX_WINDOW_DAYS,
@@ -137,6 +176,12 @@ final class AudienceBookingCertificate {
 			if ( null !== $value && $value !== $stored ) {
 				$columns[ $column ] = $value;
 			}
+		}
+
+		// Another template than the form's, when it is one a form may use.
+		$template = isset( $params[ self::PARAM_TEMPLATE ] ) && is_numeric( $params[ self::PARAM_TEMPLATE ] ) ? (int) $params[ self::PARAM_TEMPLATE ] : 0;
+		if ( CertificateTemplateLink::is_usable_template( $template ) && CertificateTemplateLink::template_id( $settings['form_id'] ) !== $template ) {
+			$columns[ self::TEMPLATE_COLUMN ] = $template;
 		}
 
 		if ( null !== ( $params[ self::PARAM_EVALUATION ] ?? null ) ) {

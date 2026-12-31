@@ -61,6 +61,8 @@ class AudienceShortcodeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		// The certificate line lists the templates a booking may print (#3357).
+		Functions\when( 'get_posts' )->justReturn( array() );
 		// Shared scripts are enqueued through AssetRegistry, which registers
 		// them first; false is WordPress's answer for a handle already
 		// registered, so nothing is localized twice (#1931).
@@ -685,12 +687,13 @@ class AudienceShortcodeTest extends TestCase {
 			static function ($id) {
 				$post              = new \WP_Post();
 				$post->ID          = (int) $id;
-				$post->post_type   = 'ffc_form';
+				$post->post_type   = in_array((int) $id, array(60, 61), true) ? 'ffc_cert_template' : (62 === (int) $id ? 'page' : 'ffc_form');
 				$post->post_status = 'publish';
 				return $post;
 			}
 		);
-		Functions\when('get_post_meta')->justReturn('');
+		Functions\when('get_post_meta')->alias(static fn($id, $key) => 40 === (int) $id && '_ffc_layout_template_id' === $key ? '60' : '');
+		Functions\when('get_posts')->justReturn(array((object) array('ID' => 61, 'post_title' => 'Modern'), (object) array('ID' => 62, 'post_title' => 'Gone')));
 		$this->schedule( 5, 'Courses', 'public', array( 'post_event_form_id' => '40', 'post_event_auto_issue' => '0', 'post_event_window_days' => '5' ) );
 		$this->schedule( 6, 'Rooms', 'public' );
 		$this->row( self::ENVIRONMENTS, array( 'id' => '11', 'schedule_id' => '5', 'name' => 'Hall', 'color' => null, 'status' => 'active' ) );
@@ -700,7 +703,7 @@ class AudienceShortcodeTest extends TestCase {
 
 		$config = $this->configOf($result);
 		$this->assertSame(
-			array( 'signers' => array( 1 => 0, 2 => 0, 3 => 0 ), 'requireEvaluation' => true, 'windowDays' => 5, 'maxWindowDays' => 90 ),
+			array( 'signers' => array( 1 => 0, 2 => 0, 3 => 0 ), 'template' => 60, 'requireEvaluation' => true, 'windowDays' => 5, 'maxWindowDays' => 90 ),
 			$config['schedules'][0]['certificate']
 		);
 		$this->assertNull($config['schedules'][1]['certificate'], 'a calendar without a form issues none');
@@ -710,6 +713,10 @@ class AudienceShortcodeTest extends TestCase {
 		foreach (array(1, 2, 3) as $position) {
 			$this->assertStringContainsString('<select name="certificate_signers[' . $position . ']" id="booking-certificate-signer-' . $position . '" class="ffc-signer-select" data-position="' . $position . '">', $result);
 		}
+		$this->assertStringContainsString('<select name="certificate_template" id="booking-certificate-template">', $result);
+		$this->assertStringContainsString('<option value="61">Modern</option>', $result, 'the templates a form may use');
+		$this->assertStringNotContainsString('Gone', $result, 'a post that is no template is left out');
+		$this->assertSame('Template %s', $localized['strings']['certificateTemplate']);
 		$this->assertStringContainsString('name="require_evaluation"', $result);
 		$this->assertMatchesRegularExpression('/<input type="number" name="evaluation_days" id="booking-evaluation-days" min="1" max="90" value="7" required>/', $result);
 		$this->assertSame('Signed by %s', $localized['strings']['certificateSignedBy']);

@@ -40,12 +40,13 @@ class AudienceBookingWriter {
 	 * what {@see AudienceBookingCertificate::columns()} returns (#3357).
 	 */
 	private const CERTIFICATE_COLUMNS = array(
-		AudienceEventSigners::COLUMN => '%s',
-		'post_event_custom'          => '%d',
-		'post_event_form_id'         => '%d',
-		'post_event_window_days'     => '%d',
-		'post_event_attendees_only'  => '%d',
-		'post_event_auto_issue'      => '%d',
+		AudienceEventSigners::COLUMN                => '%s',
+		AudienceBookingCertificate::TEMPLATE_COLUMN => '%d',
+		'post_event_custom'                         => '%d',
+		'post_event_form_id'                        => '%d',
+		'post_event_window_days'                    => '%d',
+		'post_event_attendees_only'                 => '%d',
+		'post_event_auto_issue'                     => '%d',
 	);
 
 	/**

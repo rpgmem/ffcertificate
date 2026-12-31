@@ -71,6 +71,17 @@ final class CertificateTemplateLink {
 	}
 
 	/**
+	 * The template a certificate of a form prints with: the one asked for
+	 * when it is usable, else the form's own (#3357).
+	 *
+	 * @param int      $form_id   Form post id.
+	 * @param int|null $requested Template asked for, null for the form's.
+	 */
+	public static function effective_template_id( int $form_id, ?int $requested = null ): int {
+		return null !== $requested && self::is_usable_template( $requested ) ? $requested : self::template_id( $form_id );
+	}
+
+	/**
 	 * The template id a form stores, usable or not. The editor reads it to say
 	 * that a referenced template went away.
 	 *
@@ -115,8 +126,8 @@ final class CertificateTemplateLink {
 				'numberposts' => -1,
 				'orderby'     => 'title',
 				'order'       => 'ASC',
-				'meta_key'    => self::TEMPLATE_META_VISIBLE, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- the pool holds a few dozen posts, read on settings screens only.
-				'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- the same small pool, on settings screens only.
+				'meta_key'    => self::TEMPLATE_META_VISIBLE, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- the pool holds a few dozen posts.
+				'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- the same small pool of a few dozen posts.
 			)
 		);
 		$out   = array();
@@ -188,14 +199,15 @@ final class CertificateTemplateLink {
 	 * The form config the certificate prints from: the stored one, with the
 	 * layout and the background of the referenced template when there is one.
 	 *
-	 * @param int $form_id Form post id.
+	 * @param int      $form_id     Form post id.
+	 * @param int|null $template_id Template to print with instead of the form's, when usable (#3357).
 	 * @return array<string, mixed>
 	 */
-	public static function form_config( int $form_id ): array {
+	public static function form_config( int $form_id, ?int $template_id = null ): array {
 		$config = get_post_meta( $form_id, '_ffc_form_config', true );
 		$config = is_array( $config ) ? $config : array();
 
-		$template_id = self::template_id( $form_id );
+		$template_id = self::effective_template_id( $form_id, $template_id );
 		if ( 0 === $template_id ) {
 			return $config;
 		}

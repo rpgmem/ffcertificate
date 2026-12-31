@@ -539,13 +539,14 @@ class AudienceBookingRepositoryTest extends TestCase {
 			'end_time'              => '10:00',
 			'description'           => 'Morning meeting',
 			'certificate_signers'   => '4,1,0',
+			'certificate_template_id' => 60,
 			'post_event_custom'     => 1,
 			'post_event_auto_issue' => 0,
 			'override_note'         => 'not a column',
 		]);
 
-		$this->assertSame( array( 'certificate_signers' => '4,1,0', 'post_event_custom' => 1, 'post_event_auto_issue' => 0 ), array_slice( $row, 16 ) );
-		$this->assertSame( array( '%s', '%d', '%d' ), array_slice( $formats, 16 ) );
+		$this->assertSame( array( 'certificate_signers' => '4,1,0', 'certificate_template_id' => 60, 'post_event_custom' => 1, 'post_event_auto_issue' => 0 ), array_slice( $row, 16 ) );
+		$this->assertSame( array( '%s', '%d', '%d', '%d' ), array_slice( $formats, 16 ) );
 		$this->assertCount( count( $row ), $formats );
 	}
 

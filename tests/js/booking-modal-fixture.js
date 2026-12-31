@@ -118,6 +118,7 @@ export function bookingModalHtml(opts = {}) {
 							</div>
 							<div class="ffc-booking-certificate-panel" id="booking-certificate-panel" hidden>
 								<button type="button" class="ffc-btn ffc-btn-primary ffc-icon-checkmark ffc-booking-certificate-done">Done</button>
+								<select name="certificate_template" id="booking-certificate-template"><option value="0">The calendar's template</option><option value="11">Classic</option><option value="12">Modern</option></select>
 								${[1, 2, 3].map((p) => `<select name="certificate_signers[${p}]" id="booking-certificate-signer-${p}" data-position="${p}"><option value="0">— No signer —</option><option value="4">Ana Souza — Director</option><option value="7">Bruno Lima</option></select>`).join('')}
 								<label class="ffc-control-toggle" for="booking-require-evaluation"><input type="checkbox" id="booking-require-evaluation" name="require_evaluation" value="1"></label>
 								<div id="booking-evaluation-days-group" hidden>

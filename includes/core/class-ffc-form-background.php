@@ -52,12 +52,13 @@ final class FormBackground {
 	/**
 	 * Page colour for a form: the editor's value, or the default.
 	 *
-	 * @param int $form_id Form post ID.
+	 * @param int      $form_id     Form post ID.
+	 * @param int|null $template_id Template to print with instead of the form's, when usable (#3357).
 	 * @return string A `#rrggbb` value.
 	 */
-	public static function color( int $form_id ): string {
+	public static function color( int $form_id, ?int $template_id = null ): string {
 		// A form that references a template prints on the template's page (#2581).
-		$template_id = CertificateTemplateLink::template_id( $form_id );
+		$template_id = CertificateTemplateLink::effective_template_id( $form_id, $template_id );
 		if ( $template_id > 0 ) {
 			return CertificateTemplateLink::bg_color( $template_id );
 		}
@@ -71,11 +72,12 @@ final class FormBackground {
 	/**
 	 * Background URL for a form: the editor's value first, then the legacy meta.
 	 *
-	 * @param int $form_id Form post ID.
+	 * @param int      $form_id     Form post ID.
+	 * @param int|null $template_id Template to print with instead of the form's, when usable (#3357).
 	 * @return string Image URL, or an empty string when the form has none.
 	 */
-	public static function url( int $form_id ): string {
-		$template_id = CertificateTemplateLink::template_id( $form_id );
+	public static function url( int $form_id, ?int $template_id = null ): string {
+		$template_id = CertificateTemplateLink::effective_template_id( $form_id, $template_id );
 		if ( $template_id > 0 ) {
 			return CertificateTemplateLink::bg_image( $template_id );
 		}

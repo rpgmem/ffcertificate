@@ -123,6 +123,35 @@ class CertificateTemplateLinkTest extends TestCase {
 		);
 	}
 
+	public function test_a_template_asked_for_prints_instead_of_the_form_s(): void {
+		$this->template( 50 );
+		$this->template( 60 );
+		$this->meta[60][ CertificateTemplateLink::TEMPLATE_META_HTML ]     = '<p>other {{model:local}}</p>';
+		$this->meta[60][ CertificateTemplateLink::TEMPLATE_META_BG_IMAGE ] = 'https://example.test/other.png';
+		$this->meta[60][ CertificateTemplateLink::TEMPLATE_META_BG_COLOR ] = '#445566';
+		$this->form( 7, 50, array( 'local' => 'Sala 2' ) );
+
+		$this->assertSame( 60, CertificateTemplateLink::effective_template_id( 7, 60 ) );
+		$this->assertSame( '<p>other Sala 2</p>', CertificateTemplateLink::form_config( 7, 60 )['pdf_layout'], 'a field both templates declare keeps the form\'s value' );
+		$this->assertSame( 'https://example.test/other.png', FormBackground::url( 7, 60 ) );
+		$this->assertSame( '#445566', FormBackground::color( 7, 60 ) );
+
+		$this->form( 8, 0 );
+		$this->assertSame( '<p>other Sede</p>', CertificateTemplateLink::form_config( 8, 60 )['pdf_layout'], 'a form printing its own copy takes it too' );
+	}
+
+	public function test_an_unusable_template_asked_for_keeps_the_form_s(): void {
+		$this->template( 50 );
+		$this->template( 60, 'trash' );
+		$this->form( 7, 50 );
+
+		$this->assertSame( 50, CertificateTemplateLink::effective_template_id( 7, 60 ) );
+		$this->assertSame( 50, CertificateTemplateLink::effective_template_id( 7, 0 ) );
+		$this->assertSame( 50, CertificateTemplateLink::effective_template_id( 7 ) );
+		$this->assertSame( '<p>Sede, {{name}}</p>', CertificateTemplateLink::form_config( 7, 60 )['pdf_layout'] );
+		$this->assertSame( 'https://example.test/model.png', FormBackground::url( 7, 60 ) );
+	}
+
 	public function test_a_post_of_another_type_is_not_a_template(): void {
 		$this->template( 50 );
 		$this->posts[50]->post_type = 'ffc_form';

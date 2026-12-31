@@ -92,6 +92,7 @@ class AudienceLoader {
 		// in the REST API.
 		AudienceBookingTokens::init();
 		AudienceEventSigners::init();
+		AudienceBookingCertificate::init();
 
 		// A form a calendar or a booking uses as its post-event form takes
 		// invitations only while it is bound (#3241), on every request.
