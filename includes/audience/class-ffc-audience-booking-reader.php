@@ -313,7 +313,7 @@ class AudienceBookingReader {
 			$values[] = \FreeFormCertificate\Core\ArrayValue::int( $args, 'audience_id' );
 		}
 		if ( isset( $args['audience_ids'] ) && is_array( $args['audience_ids'] ) ) {
-			$audience_ids = array_values( array_filter( array_map( 'intval', $args['audience_ids'] ) ) );
+			$audience_ids = array_values( array_filter( array_map( static fn( $id ): int => is_numeric( $id ) ? (int) $id : 0, $args['audience_ids'] ) ) );
 			// An empty list matches nothing, never everything.
 			if ( array() === $audience_ids ) {
 				$audience_ids = array( 0 );
