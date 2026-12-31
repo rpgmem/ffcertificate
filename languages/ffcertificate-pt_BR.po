@@ -39946,9 +39946,6 @@ msgstr "Não foi possível salvar o acesso."
 msgid "The access ended. Open the link from the e-mail and type the code again."
 msgstr "O acesso terminou. Abra o link do e-mail e digite o código de novo."
 
-#: templates/emails/audience-operator-access.php
-msgid "The access is open until {{operator_link_expires}}. Do not forward this e-mail: the link and the code together open the list of participants."
-msgstr "O acesso fica aberto até {{operator_link_expires}}. Não encaminhe este e-mail: o link e o código, juntos, abrem a lista de participantes."
 
 #: includes/audience/class-ffc-audience-operator-page.php
 msgid "The code is not the one sent with this link."
@@ -40014,8 +40011,20 @@ msgstr "O acesso de operador do seu evento"
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Operator access lets whoever booked an event follow it without a WordPress role. When an event with a certificate form is booked, its owner receives an e-mail with a link and a six-digit code; the link opens the page set as CSV Download Page URL in Settings → General, which then asks for the code and a security check. It shows each person on the event, every space and date of it, with the days present, whether the attendance rule was met and the certificate code, and downloads the same list as CSV; each download is written to the activity log as an export of personal data. Five wrong codes make the page wait 15 minutes. The access lasts until 30 days after the certificate form closes, or after the event's last day when it has none. The Post-event form tab of the event sends a new access, which replaces the earlier link, and revokes it."
-msgstr "O acesso de operador permite que quem agendou um evento o acompanhe sem uma função no WordPress. Quando um evento com formulário de certificado é agendado, quem o agendou recebe um e-mail com um link e um código de seis dígitos; o link abre a página definida como URL da página de download do arquivo CSV em Configurações → Geral, que então pede o código e uma verificação de segurança. Ela mostra cada pessoa do evento, em todos os seus espaços e datas, com os dias de presença, se a regra de presença foi cumprida e o código do certificado, e baixa a mesma lista em CSV; cada download é registrado no log de atividades como exportação de dados pessoais. Cinco códigos errados fazem a página aguardar 15 minutos. O acesso vale até 30 dias depois do fechamento do formulário de certificado, ou depois do último dia do evento quando não há formulário. A aba Formulário pós-evento do evento envia um novo acesso, que substitui o link anterior, e o revoga."
+msgstr "O acesso de operador permite que quem agendou um evento o acompanhe sem uma função no WordPress. Quando um evento com formulário de certificado é agendado, quem o agendou recebe um e-mail com um link e um código de seis dígitos; o link abre a página definida como URL da página de download do arquivo CSV em Configurações → Geral, que então pede o código e uma verificação de segurança. Ela mostra cada pessoa do evento, em todos os seus espaços e datas, com os dias de presença, se a regra de presença foi cumprida e o código do certificado, e baixa a mesma lista em CSV; cada download entra no registro de atividades como exportação de dados pessoais. Cinco códigos errados fazem a página aguardar 15 minutos. O acesso vale até 30 dias depois do fechamento do formulário de certificado, ou depois do último dia do evento quando não há formulário. A aba Formulário pós-evento do evento envia um novo acesso, que substitui o link anterior, e o revoga."
 
 #: includes/settings/views/documentation/config-general.php
 msgid "The operator access of an audience event opens on the same page."
 msgstr "O acesso de operador de um evento de público abre na mesma página."
+
+#: templates/emails/audience-operator-access.php
+msgid "Days and hours:"
+msgstr "Dias e horários:"
+
+#: templates/emails/audience-operator-access.php
+msgid "The access is open until {{operator_link_expires}}. The list can be checked and downloaded as often as needed until then, and each download is recorded."
+msgstr "O acesso fica aberto até {{operator_link_expires}}. Até lá, a lista pode ser consultada e baixada quantas vezes for preciso, e cada download fica registrado."
+
+#: templates/emails/audience-operator-access.php
+msgid "The list holds personal data protected by the LGPD: do not forward this e-mail, since the link and the code together open it."
+msgstr "A lista contém dados pessoais protegidos pela LGPD: não encaminhe este e-mail, pois o link e o código, juntos, a abrem."

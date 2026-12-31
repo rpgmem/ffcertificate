@@ -175,7 +175,7 @@ final class AudienceOperatorAccess {
 	public static function code_matches( string $key, string $code ): bool {
 		$code = preg_replace( '/\D/', '', $code ) ?? '';
 
-		return 6 === strlen( $code ) && hash_equals( self::code( $key ), $code );
+		return hash_equals( self::code( $key ), $code );
 	}
 
 	/**
@@ -236,6 +236,29 @@ final class AudienceOperatorAccess {
 		}
 
 		return array() === $spaces ? array( $lead ) : $spaces;
+	}
+
+	/**
+	 * The event's days and hours, as the certificate's `{{schedule:list}}`
+	 * writes them: "16/11/2026, 17h–21h", a series' dates grouped by hours.
+	 *
+	 * @param object $lead Lead booking.
+	 * @return string
+	 */
+	public static function schedule( object $lead ): string {
+		$booked   = array();
+		$attended = array();
+		foreach ( AudienceSeriesCertificate::occurrences( $lead ) as $occurrence ) {
+			foreach ( AudienceAttendanceRule::counted_days( $occurrence ) as $day ) {
+				$booked[]   = $day;
+				$attended[] = array(
+					'booking' => $occurrence,
+					'day'     => $day,
+				);
+			}
+		}
+
+		return AudienceBookingTokens::schedule_values( $lead, $booked, $attended )[ AudienceBookingTokens::DAY_LIST ];
 	}
 
 	/**

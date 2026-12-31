@@ -261,7 +261,7 @@ class TabEmailTexts extends SettingsTab {
 			),
 			'audience-operator-access'      => array(
 				'label'  => __( 'Audience event operator access', 'ffcertificate' ),
-				'tokens' => array( 'user_name', 'event_title', 'operator_link', 'operator_code', 'operator_link_expires', 'site_name' ),
+				'tokens' => array( 'user_name', 'event_title', 'event_schedule', 'operator_link', 'operator_code', 'operator_link_expires', 'site_name' ),
 			),
 			'presence-device-replaced'      => array(
 				'label'  => __( 'Presence device replaced', 'ffcertificate' ),

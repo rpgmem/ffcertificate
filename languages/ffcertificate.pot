@@ -39869,9 +39869,6 @@ msgstr ""
 msgid "The access ended. Open the link from the e-mail and type the code again."
 msgstr ""
 
-#: templates/emails/audience-operator-access.php
-msgid "The access is open until {{operator_link_expires}}. Do not forward this e-mail: the link and the code together open the list of participants."
-msgstr ""
 
 #: includes/audience/class-ffc-audience-operator-page.php
 msgid "The code is not the one sent with this link."
@@ -39941,4 +39938,16 @@ msgstr ""
 
 #: includes/settings/views/documentation/config-general.php
 msgid "The operator access of an audience event opens on the same page."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "Days and hours:"
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "The access is open until {{operator_link_expires}}. The list can be checked and downloaded as often as needed until then, and each download is recorded."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "The list holds personal data protected by the LGPD: do not forward this e-mail, since the link and the code together open it."
 msgstr ""

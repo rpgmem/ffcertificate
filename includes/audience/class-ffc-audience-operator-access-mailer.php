@@ -121,6 +121,7 @@ final class AudienceOperatorAccessMailer {
 		$plain                      = array(
 			'{{user_name}}'             => (string) $owner->display_name,
 			'{{event_title}}'           => (string) ( $lead->description ?? '' ),
+			'{{event_schedule}}'        => AudienceOperatorAccess::schedule( $lead ),
 			'{{operator_code}}'         => AudienceOperatorAccess::code( $key ),
 			'{{operator_link_expires}}' => DateFormatter::format_datetime( $expires ),
 			'{{site_name}}'             => (string) get_bloginfo( 'name' ),
