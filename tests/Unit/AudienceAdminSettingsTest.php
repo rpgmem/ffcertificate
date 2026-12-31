@@ -21,6 +21,8 @@ class AudienceAdminSettingsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		// The certificate templates the Audience tab lists (#3357); a test lists some.
+		Functions\when( 'get_posts' )->justReturn( array() );
 
 		// The holiday and visibility handlers branch on $_POST / $_GET, so
 		// each test starts from empty superglobals rather than whatever an
@@ -1015,6 +1017,62 @@ class AudienceAdminSettingsTest extends TestCase {
 			$html
 		);
 		$this->assertLessThan( (int) strpos( $html, '</form>' ), (int) strpos( $html, 'name="ffc_aud_max_range_days"' ), 'the Save button posts the limit too' );
+	}
+
+	public function test_audience_visibility_saves_the_template_for_new_calendars_only_when_it_is_a_certificate_template(): void {
+		Functions\when( 'get_post' )->alias(
+			static function ( $id ) {
+				if ( 30 !== (int) $id ) {
+					return null;
+				}
+				$post              = new \WP_Post();
+				$post->post_type   = 'ffc_cert_template';
+				$post->post_status = 'publish';
+				return $post;
+			}
+		);
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+		$written = $this->record_writes();
+		$this->record_notices();
+		$_POST = array(
+			'ffc_action'                   => 'save_aud_visibility_settings',
+			'ffc_aud_visibility_nonce'     => 'n',
+			'ffc_aud_certificate_template' => '30',
+		);
+		$this->page()->handle_visibility_settings();
+		$this->assertSame( 30, $written['ffc_aud_certificate_template'] );
+
+		$_POST['ffc_aud_certificate_template'] = '12';
+		$this->page()->handle_visibility_settings();
+		$_POST = array();
+		$this->assertSame( 0, $written['ffc_aud_certificate_template'], 'an id that is no certificate template clears it (#3357)' );
+	}
+
+	public function test_audience_tab_lists_the_certificate_templates_inside_the_form(): void {
+		Functions\when( 'get_option' )->alias( static fn( $key, $default = false ) => 'ffc_aud_certificate_template' === $key ? 30 : ( false !== $default ? $default : '' ) );
+		Functions\when( 'get_post' )->alias(
+			static function ( $id ) {
+				$post              = new \WP_Post();
+				$post->ID          = (int) $id;
+				$post->post_type   = 'ffc_cert_template';
+				$post->post_status = 'publish';
+				$post->post_title  = 'Classic';
+				return $post;
+			}
+		);
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+		Functions\when( 'get_posts' )->alias( static fn( $args ) => 'ffc_cert_template' === ( $args['post_type'] ?? '' ) ? array( get_post( 30 ) ) : array() );
+		Functions\when( 'selected' )->alias(
+			static function ( $a, $b ) {
+				echo (string) $a === (string) $b ? ' selected="selected"' : '';
+			}
+		);
+		$_GET['tab'] = 'audience';
+
+		$html = $this->render( $this->page() );
+
+		$this->assertMatchesRegularExpression( '/<select name="ffc_aud_certificate_template" id="ffc_aud_certificate_template">\s*<option value="0">[^<]*<\/option>\s*<option value="30"\s*selected="selected">Classic<\/option>/', $html );
+		$this->assertLessThan( (int) strpos( $html, '</form>' ), (int) strpos( $html, 'name="ffc_aud_certificate_template"' ), 'the Save button posts it' );
 	}
 
 	public function test_self_join_limit_without_the_capability_is_not_saved(): void {

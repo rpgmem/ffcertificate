@@ -61,7 +61,7 @@ class CertTemplateCpt {
 	 * Meta flag (`'1'`) controlling whether the template appears in the form
 	 * editor's "Load" list. Defaults to visible; toggled in the management UI.
 	 */
-	public const META_VISIBLE = '_ffc_template_visible';
+	public const META_VISIBLE = \FreeFormCertificate\Core\CertificateTemplateLink::TEMPLATE_META_VISIBLE;
 
 	/**
 	 * Meta key holding the template's background-image URL (mirrors how a form

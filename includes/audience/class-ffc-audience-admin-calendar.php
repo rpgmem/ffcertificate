@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace FreeFormCertificate\Audience;
 
 use FreeFormCertificate\Core\Utils;
+use FreeFormCertificate\Core\CertificateTemplateLink;
 use FreeFormCertificate\Core\RequestInput;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -1152,10 +1153,11 @@ class AudienceAdminCalendar {
 		if ( isset( $_GET['message'] ) ) {
 			$msg      = RequestInput::get_get_string( 'message' );
 			$messages = array(
-				'created'         => __( 'Calendar created successfully.', 'ffcertificate' ),
-				'deleted'         => __( 'Calendar deleted successfully.', 'ffcertificate' ),
-				'holiday_deleted' => __( 'Holiday deleted successfully.', 'ffcertificate' ),
-				'holiday_updated' => __( 'Holiday updated successfully.', 'ffcertificate' ),
+				'created'           => __( 'Calendar created successfully.', 'ffcertificate' ),
+				'created_with_form' => __( 'Calendar created successfully, with its certificate form.', 'ffcertificate' ),
+				'deleted'           => __( 'Calendar deleted successfully.', 'ffcertificate' ),
+				'holiday_deleted'   => __( 'Holiday deleted successfully.', 'ffcertificate' ),
+				'holiday_updated'   => __( 'Holiday updated successfully.', 'ffcertificate' ),
 			);
 			if ( isset( $messages[ $msg ] ) ) {
 				add_settings_error( 'ffc_audience', 'ffc_message', $messages[ $msg ], 'success' );
@@ -1171,6 +1173,8 @@ class AudienceAdminCalendar {
 					),
 					'error'
 				);
+			} elseif ( 'created_no_form' === $msg ) {
+				add_settings_error( 'ffc_audience', 'ffc_message', __( 'Calendar created, but its certificate form could not be made. Create it on the Post-event form tab.', 'ffcertificate' ), 'warning' );
 			} elseif ( 'holiday_not_updated' === $msg ) {
 				add_settings_error( 'ffc_audience', 'ffc_message', __( 'The holiday was not changed: the date is invalid or another holiday already uses it.', 'ffcertificate' ), 'error' );
 			}
@@ -1226,15 +1230,31 @@ class AudienceAdminCalendar {
 			$data[ AudienceEventSigners::COLUMN ] = AudienceEventSigners::merged( $existing, AudienceEventSigners::posted( 'schedule_' ) );
 			$signers_before                       = $existing->certificate_signers ?? null;
 
+			// The certificate form (#3357): made from the template chosen beside
+			// Create certificate form, or from the default one for a new calendar.
+			$template = AudienceCertificateForm::requested_template(
+				0 === $id,
+				$data['post_event_form_id'],
+				RequestInput::get_post_string( 'schedule_certificate_form' ),
+				RequestInput::get_post_int( 'schedule_certificate_template' )
+			);
+
 			if ( $id > 0 ) {
 				if ( AudienceScheduleRepository::update( $id, $data ) && $signers_before !== $data[ AudienceEventSigners::COLUMN ] ) {
 					AudienceEventSigners::log( 'schedule', $id, $data[ AudienceEventSigners::COLUMN ] );
 				}
 				add_settings_error( 'ffc_audience', 'ffc_message', __( 'Calendar updated successfully.', 'ffcertificate' ), 'success' );
+				if ( $template > 0 ) {
+					self::report_certificate_form( AudienceCertificateForm::create( $id, $template ) );
+				}
 			} else {
 				$new_id = AudienceScheduleRepository::create( $data );
 				if ( $new_id ) {
-					wp_safe_redirect( admin_url( 'admin.php?page=' . $this->menu_slug . '-calendars&action=edit&id=' . $new_id . '&message=created' ) );
+					$message = 'created';
+					if ( $template > 0 ) {
+						$message = is_wp_error( AudienceCertificateForm::create( (int) $new_id, $template ) ) ? 'created_no_form' : 'created_with_form';
+					}
+					wp_safe_redirect( admin_url( 'admin.php?page=' . $this->menu_slug . '-calendars&action=edit&id=' . $new_id . '&message=' . $message ) );
 					exit;
 				}
 			}
@@ -1312,6 +1332,74 @@ class AudienceAdminCalendar {
 	}
 
 	/**
+	 * Say whether the certificate form was made.
+	 *
+	 * @param int|\WP_Error $result The form id, or why it was not made.
+	 */
+	private static function report_certificate_form( $result ): void {
+		if ( is_wp_error( $result ) ) {
+			add_settings_error( 'ffc_audience', 'ffc_certificate_form', $result->get_error_message(), 'error' );
+			return;
+		}
+		add_settings_error( 'ffc_audience', 'ffc_certificate_form', __( 'Certificate form created and set as this calendar\'s post-event form.', 'ffcertificate' ), 'success' );
+	}
+
+	/**
+	 * Under the form select: a link to edit the calendar's form, or, when it
+	 * has none, Create certificate form with the template to make it from
+	 * (#3357). The button submits the calendar form, so the calendar is saved
+	 * as it shows and the form made after.
+	 *
+	 * @param int $form_id The calendar's post-event form, 0 for none.
+	 */
+	private static function render_certificate_form_actions( int $form_id ): void {
+		if ( $form_id > 0 ) {
+			$link = current_user_can( 'edit_post', $form_id ) ? get_edit_post_link( $form_id, 'raw' ) : null;
+			if ( is_string( $link ) && '' !== $link ) {
+				echo '<p>';
+				\FreeFormCertificate\Core\Button::render(
+					array(
+						'label'    => __( 'Edit certificate form', 'ffcertificate' ),
+						'href'     => $link,
+						'category' => 'neutral',
+						'icon'     => 'edit',
+					)
+				);
+				echo '</p>';
+			}
+			return;
+		}
+		$templates = CertificateTemplateLink::choosable();
+		if ( array() === $templates ) {
+			return;
+		}
+		$chosen = AudienceCertificateForm::default_template();
+		?>
+		<p class="ffc-aud-flex-end">
+			<label for="schedule_certificate_template" class="screen-reader-text"><?php esc_html_e( 'Certificate template', 'ffcertificate' ); ?></label>
+			<select name="schedule_certificate_template" id="schedule_certificate_template">
+				<?php foreach ( $templates as $template_id => $title ) : ?>
+					<option value="<?php echo esc_attr( (string) $template_id ); ?>" <?php selected( $chosen, $template_id ); ?>><?php echo esc_html( $title ); ?></option>
+				<?php endforeach; ?>
+			</select>
+			<?php
+			\FreeFormCertificate\Core\Button::render(
+				array(
+					'label'    => __( 'Create certificate form', 'ffcertificate' ),
+					'type'     => 'submit',
+					'category' => 'create',
+					'icon'     => 'plus',
+					'name'     => 'schedule_certificate_form',
+					'value'    => AudienceCertificateForm::CREATE,
+				)
+			);
+			?>
+		</p>
+		<p class="description"><?php esc_html_e( 'Makes a form from the template, with the fields every certificate form requires, and sets it as this calendar\'s post-event form. The calendar is saved first.', 'ffcertificate' ); ?></p>
+		<?php
+	}
+
+	/**
 	 * Print the fields of the Post-event form tab (#1948).
 	 *
 	 * @param object|null $schedule Calendar row, null for a new calendar.
@@ -1332,6 +1420,7 @@ class AudienceAdminCalendar {
 						<?php esc_html_e( 'When the last day of a booking ends, its participants are invited to this form, with their name and e-mail filled in; the CPF/RF they type is checked against their account. A booking can choose another form, or none, on its Attendance screen.', 'ffcertificate' ); ?>
 					</p>
 					<?php echo AudienceFormInviteMailer::missing_page_notice( $settings['form_id'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by missing_page_notice(). ?>
+					<?php self::render_certificate_form_actions( (int) $settings['form_id'] ); ?>
 				</td>
 			</tr>
 			<tr>

@@ -308,6 +308,7 @@ final class ActivityLogItems {
 
 		'audience_booking_override'               => 'sched_bookings',
 		'audience_signers_changed'                => 'sched_bookings',
+		'audience_certificate_form_created'       => 'sched_bookings',
 
 		'recruitment_csv_imported'                => 'recruit_imports',
 		'recruitment_csv_import_failed'           => 'recruit_imports',
