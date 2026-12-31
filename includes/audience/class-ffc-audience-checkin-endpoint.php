@@ -123,7 +123,12 @@ class AudienceCheckinEndpoint {
 	 */
 	public static function handle_receipt( string $receipt, int $now ): array {
 		if ( ! is_user_logged_in() ) {
-			return array( 'redirect' => wp_login_url( self::receipt_url( $receipt ) ) );
+			// An event that takes sign-up at the event asks first (#3358):
+			// someone with no account has nothing to log in with.
+			$sign_up = AudienceCheckin::sign_up_url( $receipt, $now );
+			return '' === $sign_up
+				? array( 'redirect' => wp_login_url( self::receipt_url( $receipt ) ) )
+				: self::choice_page( wp_login_url( self::receipt_url( $receipt ) ), $sign_up );
 		}
 
 		$user_id = get_current_user_id();
@@ -133,7 +138,10 @@ class AudienceCheckinEndpoint {
 		if ( ! $is_post ) {
 			$context = AudienceCheckin::context( $receipt, $user_id, $now );
 			if ( is_wp_error( $context ) ) {
-				return self::error_page( $context, 403 );
+				// Someone not on the list of an event that takes sign-up at
+				// the event is offered it (#3358). Every other refusal is about
+				// the receipt or the event, which offer no sign-up either.
+				return self::error_page( $context, 403, AudienceCheckin::sign_up_url( $receipt, $now ) );
 			}
 			if ( null !== $context['present_at'] ) {
 				return self::done_page( $context['booking'], $context['present_at'], true );
@@ -224,18 +232,65 @@ class AudienceCheckinEndpoint {
 	/**
 	 * A page saying why a check-in cannot go on.
 	 *
-	 * @param \WP_Error $error  Error.
-	 * @param int       $status HTTP status.
+	 * @param \WP_Error $error   Error.
+	 * @param int       $status  HTTP status.
+	 * @param string    $sign_up Sign-up URL to offer, or ''.
 	 * @return array{page: string, status: int}
 	 */
-	private static function error_page( \WP_Error $error, int $status ): array {
+	private static function error_page( \WP_Error $error, int $status, string $sign_up = '' ): array {
+		$inner = '<p class="ffc-checkin-message ffc-checkin-error" role="alert">' . esc_html( $error->get_error_message() ) . '</p>';
+		if ( '' !== $sign_up ) {
+			$inner .= '<p class="ffc-checkin-hint">' . esc_html__( 'This event takes sign-up at the event: fill in the form to join it and record your attendance.', 'ffcertificate' ) . '</p>'
+				. self::sign_up_button( $sign_up );
+		}
 		return array(
-			'page'   => self::card(
-				__( 'Check-in not recorded', 'ffcertificate' ),
-				'<p class="ffc-checkin-message ffc-checkin-error" role="alert">' . esc_html( $error->get_error_message() ) . '</p>',
-				'warning'
-			),
+			'page'   => self::card( __( 'Check-in not recorded', 'ffcertificate' ), $inner, 'warning' ),
 			'status' => $status,
+		);
+	}
+
+	/**
+	 * What a signed-out visitor sees after scanning the code of an event
+	 * that takes sign-up at the event (#3358): log in, or sign up.
+	 *
+	 * @param string $login   Login URL, back to the receipt.
+	 * @param string $sign_up Sign-up URL.
+	 * @return array{page: string, status: int}
+	 */
+	private static function choice_page( string $login, string $sign_up ): array {
+		$inner  = '<p class="ffc-checkin-message">' . esc_html__( 'Log in to confirm your attendance. No account yet, or not on the participant list? Sign up here: the form creates your account and records your attendance.', 'ffcertificate' ) . '</p>';
+		$inner .= Button::html(
+			array(
+				'label'    => __( 'Log in', 'ffcertificate' ),
+				'category' => 'primary',
+				'icon'     => 'login',
+				'href'     => $login,
+				'class'    => 'ffc-btn-block',
+			)
+		);
+		$inner .= self::sign_up_button( $sign_up );
+
+		return array(
+			'page'   => self::card( __( 'Check in', 'ffcertificate' ), $inner, 'qr' ),
+			'status' => 200,
+		);
+	}
+
+	/**
+	 * The button that opens the sign-up form.
+	 *
+	 * @param string $url Sign-up URL.
+	 * @return string
+	 */
+	private static function sign_up_button( string $url ): string {
+		return Button::html(
+			array(
+				'label'    => __( 'Sign up', 'ffcertificate' ),
+				'category' => 'create',
+				'icon'     => 'user-plus',
+				'href'     => $url,
+				'class'    => 'ffc-btn-block ffc-checkin-sign-up',
+			)
 		);
 	}
 

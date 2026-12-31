@@ -218,7 +218,8 @@ class SubmissionContext {
 
 	/**
 	 * The terminal whose sign-up pass the submission carried (#2968); 0
-	 * when it carried none.
+	 * when it carried none or the pass came from a booking's projected
+	 * code (#3358). Whether there was a pass is {@see self::$join_target}.
 	 *
 	 * @var int
 	 */

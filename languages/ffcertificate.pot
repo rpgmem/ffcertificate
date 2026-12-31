@@ -37871,11 +37871,11 @@ msgid "The linked certificate form needs a CPF/RF field and an e-mail field: the
 msgstr ""
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
-msgid "The terminal also shows a code for people without the app: their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled."
+msgid "A person who is not enrolled, or has no account, can sign up from the event's code: the terminal shows one for people without the app, and the projected code offers it after the scan. Their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled."
 msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "Accepts on-site sign-up, under the terminal path and off by default, lets a person without the app sign up from the terminal's code: their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking. The switch stays locked, with the reason, until that form exists and asks for a CPF/RF and an e-mail; a form on no page opens on the Event Sign-up page the plugin manages; the terminal's operator menu also says when an event has no linked form."
+msgid "Accepts on-site sign-up, off by default, lets a person who is not enrolled, or has no account, sign up from the event's code: the terminal shows one for people without the app, and the projected code, when the event takes it, offers it after the scan, to a visitor who is not logged in and to someone signed in who is not on the participant list. Their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking; a sign-up from the projected code counts as a QR check-in. The switch stays locked, with the reason, until that form exists and asks for a CPF/RF and an e-mail; a form on no page opens on the Event Sign-up page the plugin manages; the terminal's operator menu also says when an event has no linked form."
 msgstr ""
 
 #: includes/admin/class-ffc-submissions-list.php
@@ -39719,4 +39719,20 @@ msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "A calendar sets the window its events start from, on its Check-in tab: whether check-in opens on its own, and how many minutes before each day starts and after it ends. A new calendar opens on its own, from 30 minutes before to 30 minutes after; a calendar that already existed keeps opening by hand. An event follows its calendar until its own Check-in tab changes the times or the Opens on its own switch. A window that opens on its own opens at its opening time with nobody pressing Open: the first look at the day, by the projected code, a terminal or this screen, opens it from that time, inside the location of the event's space when the space has one, so a terminal reading made offline since then still counts. Closing check-in by hand keeps it closed for the rest of that day, and Open still works before the time."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-checkin-endpoint.php
+msgid "This event takes sign-up at the event: fill in the form to join it and record your attendance."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-checkin-endpoint.php
+msgid "Log in to confirm your attendance. No account yet, or not on the participant list? Sign up here: the form creates your account and records your attendance."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-checkin-endpoint.php
+msgid "Log in"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-checkin-endpoint.php
+msgid "Sign up"
 msgstr ""

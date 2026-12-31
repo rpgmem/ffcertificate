@@ -44,6 +44,22 @@ class TerminalJoinPassTest extends TestCase {
 		$this->assertNull( TerminalJoinPass::read( $pass, 12, self::NOW + TerminalJoinPass::TTL ), 'expired' );
 	}
 
+	public function test_a_projected_code_s_pass_names_no_terminal(): void {
+		$pass = TerminalJoinPass::issue( 0, 'audience_booking', 30, 12, self::NOW );
+
+		$this->assertStringStartsWith( '0.audience_booking.30.12.', $pass );
+		$this->assertSame(
+			array(
+				'terminal_id' => 0,
+				'target_type' => 'audience_booking',
+				'target_id'   => 30,
+			),
+			TerminalJoinPass::read( $pass, 12, self::NOW ),
+			'#3358'
+		);
+		$this->assertNull( TerminalJoinPass::read( '0' . $pass, 12, self::NOW ), 'a leading zero is not a terminal' );
+	}
+
 	public function test_a_pass_opens_no_other_form(): void {
 		$pass = TerminalJoinPass::issue( 7, 'certificate_form', 12, 12, self::NOW );
 

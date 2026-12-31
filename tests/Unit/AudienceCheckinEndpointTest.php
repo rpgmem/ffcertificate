@@ -10,6 +10,7 @@ use FreeFormCertificate\Audience\AudienceCheckin;
 use FreeFormCertificate\Audience\AudienceCheckinCode;
 use FreeFormCertificate\Audience\AudienceCheckinEndpoint;
 use FreeFormCertificate\Audience\AudienceCheckinReceipt;
+use FreeFormCertificate\Core\TerminalJoinPass;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +63,9 @@ class AudienceCheckinEndpointTest extends TestCase {
 
 	/** @var bool Whether `$wpdb` was set before this test. */
 	private bool $had_wpdb = false;
+
+	/** @var array<string, mixed> Columns the stored booking carries beyond the basics. */
+	private array $booking_extra = array();
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -213,14 +217,50 @@ class AudienceCheckinEndpointTest extends TestCase {
 	 * The stored booking: active, one day, today.
 	 */
 	private function booking_row(): object {
-		return (object) array(
+		return (object) ( $this->booking_extra + array(
 			'id'               => self::BOOKING,
 			'status'           => 'active',
 			'booking_date'     => self::DAY,
 			'end_date'         => null,
 			'description'      => 'Workshop',
 			'environment_name' => 'Room 3',
+		) );
+	}
+
+	/**
+	 * An event that takes sign-up at the event (#3358): its switch on and
+	 * form 9 linked, which asks for a CPF/RF and an e-mail and is embedded
+	 * on page 77.
+	 *
+	 * @param array<string, mixed> $override Booking columns to change.
+	 */
+	private function takes_sign_up( array $override = array() ): void {
+		$this->booking_extra = $override + array(
+			'checkin_join'       => '1',
+			'post_event_custom'  => '1',
+			'post_event_form_id' => '9',
 		);
+		Functions\when( 'get_post_meta' )->alias(
+			static fn( $id, $key = '', $single = false ) => 9 === (int) $id && '_ffc_form_fields' === $key
+				? array( array( 'name' => 'cpf_rf', 'type' => 'text' ), array( 'name' => 'email', 'type' => 'email' ) )
+				: ''
+		);
+		Functions\when( 'get_transient' )->alias( static fn( $key ) => 'ffc_shortcode_pages' === $key ? array( 'ffc_form:9' => 77 ) : false );
+		Functions\when( 'get_post_status' )->alias( static fn( $id ) => 77 === (int) $id ? 'publish' : false );
+		Functions\when( 'get_post_field' )->alias( static fn( $field, $id ) => 77 === (int) $id ? '[ffc_form id="9"]' : '' );
+		Functions\when( 'get_permalink' )->alias( static fn( $id ) => 'https://example.org/sign-up/' );
+	}
+
+	/**
+	 * The pass a sign-up link carries, read back.
+	 *
+	 * @param string $url Sign-up URL.
+	 * @return array{terminal_id: int, target_type: string, target_id: int}|null
+	 */
+	private static function pass_of( string $url ): ?array {
+		$query = (string) parse_url( $url, PHP_URL_QUERY );
+		parse_str( $query, $args );
+		return TerminalJoinPass::read( (string) ( $args[ TerminalJoinPass::QUERY_VAR ] ?? '' ), 9, self::NOW );
 	}
 
 	/**
@@ -288,6 +328,95 @@ class AudienceCheckinEndpointTest extends TestCase {
 			$response['redirect']
 		);
 		$this->assertSame( array(), $this->ran, 'A logged-out visitor reaches no store: neither the context nor the confirmation runs.' );
+	}
+
+	public function test_a_logged_out_visitor_of_an_event_that_takes_sign_up_chooses(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+		$this->takes_sign_up();
+
+		$response = AudienceCheckinEndpoint::handle_receipt( $this->receipt(), self::NOW );
+
+		$this->assertSame( 200, $response['status'] );
+		$this->assertStringContainsString( 'href="https://example.org/wp-login.php?redirect_to=', $response['page'], 'log in, then back to the receipt' );
+		preg_match( '/href="(https:\/\/example\.org\/sign-up\/[^"]+)"/', $response['page'], $m );
+		$this->assertNotEmpty( $m, 'and a way to sign up (#3358)' );
+		$this->assertSame(
+			array( 'terminal_id' => 0, 'target_type' => 'audience_booking', 'target_id' => self::BOOKING ),
+			self::pass_of( $m[1] ),
+			'a pass for the booking\'s form, issued by no terminal'
+		);
+		$this->assertSame( 0, $this->writes() );
+	}
+
+	/**
+	 * @dataProvider events_without_sign_up
+	 *
+	 * @param array<string, mixed> $override Booking columns.
+	 */
+	public function test_an_event_without_sign_up_from_its_code_sends_to_log_in( array $override ): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+		$this->takes_sign_up( $override );
+
+		$this->assertArrayHasKey( 'redirect', AudienceCheckinEndpoint::handle_receipt( $this->receipt(), self::NOW ) );
+		$this->assertSame( '', AudienceCheckin::sign_up_url( $this->receipt(), self::NOW ) );
+	}
+
+	/**
+	 * @return array<string, array{array<string, mixed>}>
+	 */
+	public function events_without_sign_up(): array {
+		return array(
+			'switch off'                => array( array( 'checkin_join' => '0' ) ),
+			'projected path off'        => array( array( 'checkin_qr' => '0' ) ),
+			'no form'                   => array( array( 'post_event_form_id' => '0' ) ),
+			'a form that makes no account' => array( array( 'post_event_form_id' => '8' ) ),
+			'cancelled'                 => array( array( 'status' => 'cancelled' ) ),
+		);
+	}
+
+	public function test_a_terminal_only_event_still_offers_its_terminal_sign_up_only(): void {
+		$this->takes_sign_up( array( 'checkin_qr' => '0' ) );
+		$this->assertTrue( \FreeFormCertificate\Audience\AudienceCheckinPolicy::join_allowed( $this->booking_row() ) );
+		$this->assertFalse( \FreeFormCertificate\Audience\AudienceCheckinPolicy::code_join_allowed( $this->booking_row() ) );
+
+		$this->takes_sign_up( array( 'checkin_terminal' => '0' ) );
+		$this->assertFalse( \FreeFormCertificate\Audience\AudienceCheckinPolicy::join_allowed( $this->booking_row() ) );
+		$this->assertTrue( \FreeFormCertificate\Audience\AudienceCheckinPolicy::code_join_allowed( $this->booking_row() ) );
+		$this->assertTrue( \FreeFormCertificate\Audience\AudienceCheckinPolicy::join_on( $this->booking_row() ) );
+	}
+
+	public function test_an_expired_receipt_offers_no_sign_up(): void {
+		$this->takes_sign_up();
+		$this->assertSame( '', AudienceCheckin::sign_up_url( $this->receipt(), self::NOW + 3600 ) );
+		$this->window_row = null;
+		$this->assertSame( '', AudienceCheckin::sign_up_url( $this->receipt(), self::NOW ), 'nor a closed window' );
+	}
+
+	public function test_someone_not_on_the_list_is_offered_the_sign_up(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'get_current_user_id' )->justReturn( 99 );
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$this->takes_sign_up();
+
+		$response = AudienceCheckinEndpoint::handle_receipt( $this->receipt(), self::NOW );
+
+		$this->assertSame( 403, $response['status'] );
+		$this->assertStringContainsString( AudienceCheckin::message( AudienceCheckin::ERROR_NOT_ON_BOOKING ), $response['page'] );
+		$this->assertStringContainsString( 'ffc-checkin-sign-up', $response['page'] );
+
+		$this->booking_extra['checkin_join'] = '0';
+		$this->assertStringNotContainsString( 'ffc-checkin-sign-up', AudienceCheckinEndpoint::handle_receipt( $this->receipt(), self::NOW )['page'] );
+	}
+
+	public function test_another_refusal_offers_no_sign_up(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$this->takes_sign_up();
+		$this->window_row = null;
+
+		$page = AudienceCheckinEndpoint::handle_receipt( $this->receipt(), self::NOW )['page'];
+		$this->assertStringContainsString( AudienceCheckin::message( AudienceCheckin::ERROR_CLOSED ), $page );
+		$this->assertStringNotContainsString( 'ffc-checkin-sign-up', $page );
 	}
 
 	public function test_a_get_shows_the_confirmation_and_never_writes(): void {

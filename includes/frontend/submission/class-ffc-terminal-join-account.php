@@ -107,8 +107,11 @@ class TerminalJoinAccount {
 
 		// The terminal issued this certificate (#2968): its reading row is
 		// what marks the submission "Terminal" in the list and its filter.
+		// A sign-up from a projected code (#3358) had no terminal.
 		$now = time();
-		\FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::record( $ctx->form_id, $user_id, $ctx->join_terminal, $now, \FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::ISSUED, self::JOIN_REASON, array(), $ctx->submission_id, $now );
+		if ( $ctx->join_terminal > 0 ) {
+			\FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::record( $ctx->form_id, $user_id, $ctx->join_terminal, $now, \FreeFormCertificate\Frontend\CertificateTerminalReadingRepository::ISSUED, self::JOIN_REASON, array(), $ctx->submission_id, $now );
+		}
 		\FreeFormCertificate\Core\ActivityLog::log(
 			'terminal_join_signup',
 			\FreeFormCertificate\Core\ActivityLog::LEVEL_INFO,
@@ -134,7 +137,7 @@ class TerminalJoinAccount {
 	 */
 	private function account( SubmissionContext $ctx ): int {
 		if ( null === $ctx->join_account ) {
-			return 0 !== $ctx->join_terminal && is_user_logged_in() ? get_current_user_id() : 0;
+			return null !== $ctx->join_target && is_user_logged_in() ? get_current_user_id() : 0;
 		}
 		$user_id = $ctx->join_account['user_id'];
 

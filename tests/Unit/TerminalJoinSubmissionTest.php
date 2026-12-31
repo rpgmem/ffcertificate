@@ -334,6 +334,58 @@ class TerminalJoinSubmissionTest extends TestCase {
 		);
 	}
 
+	// A booking's projected code (#3358) hands out a pass with no terminal:
+	// the certificate still names the booking and the booking is told, but
+	// no terminal reading marks it "Terminal".
+	public function test_a_projected_code_s_sign_up_links_the_booking_with_no_terminal_reading(): void {
+		$this->terminal['join'] = '';
+		$ctx                    = $this->ctx(
+			array(
+				TerminalJoinPass::QUERY_VAR => TerminalJoinPass::issue( 0, 'audience_booking', 77, self::FORM, self::NOW ),
+				'ffc_join_password'         => self::PASSWORD,
+				'ffc_join_password_confirm' => self::PASSWORD,
+			)
+		);
+		$this->assertSame( '', $this->refusal( $ctx ) );
+		$this->assertSame( 0, $ctx->join_terminal );
+		$this->assertSame( array( 'target_type' => 'audience_booking', 'target_id' => 77 ), $ctx->join_target );
+
+		Functions\when( 'wp_set_current_user' )->justReturn( null );
+		Functions\when( 'wp_set_auth_cookie' )->justReturn( null );
+		$ctx->submission_id = 9;
+		$ctx->join_account  = array(
+			'user_id' => 42,
+			'created' => true,
+		);
+		$repository = Mockery::mock( \FreeFormCertificate\Repositories\SubmissionRepository::class );
+		$repository->shouldReceive( 'update' )->once()->with( 9, array( 'audience_booking_id' => 77 ) )->andReturn( true );
+		Actions\expectDone( TerminalJoinAccount::SUBMITTED_ACTION )->once()->with( 'audience_booking', 77, 42, 0, 9 );
+		$db = $this->readings();
+
+		( new TerminalJoinAccount( $repository ) )->apply( $ctx );
+
+		$this->assertSame( array(), $db->rows, 'no terminal read it' );
+	}
+
+	public function test_a_form_s_own_pass_needs_a_terminal(): void {
+		$pass = TerminalJoinPass::issue( 0, CertificateFormTarget::TYPE, self::FORM, self::FORM, self::NOW );
+		$this->assertNull( CertificateFormTarget::join_pass( self::FORM, $pass, self::NOW ), 'no projected code issues a form\'s own pass (#3358)' );
+		$this->assertNotNull( CertificateFormTarget::join_pass( self::FORM, $this->pass(), self::NOW ) );
+	}
+
+	public function test_a_signed_in_person_with_a_projected_code_s_pass_signs_up_as_themselves(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'get_current_user_id' )->justReturn( 42 );
+		$this->terminal['join'] = '';
+		$ctx                    = $this->ctx( array( TerminalJoinPass::QUERY_VAR => TerminalJoinPass::issue( 0, 'audience_booking', 77, self::FORM, self::NOW ) ) );
+		$this->assertSame( '', $this->refusal( $ctx ) );
+
+		Actions\expectDone( TerminalJoinAccount::SUBMITTED_ACTION )->once()->with( 'audience_booking', 77, 42, 0, 0 );
+		$this->readings();
+		$ctx->join_checkin = true;
+		( new TerminalJoinAccount() )->apply( $ctx );
+	}
+
 	// A sign-up for a target that requires a check-out (#2974) saved no
 	// certificate: the stage writes no reading of its own and links
 	// nothing, tells the target with no submission, and logs a check-in.

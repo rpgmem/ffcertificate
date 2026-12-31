@@ -382,9 +382,10 @@ class Shortcodes {
 		// A phone sent here by a terminal's sign-up code carries a pass for
 		// this form (#2968); a form that opens only from the terminal shows
 		// nothing else to whoever arrives without one.
-		$join_pass     = \FreeFormCertificate\Core\RequestInput::get_get_string( \FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR );
-		$join_terminal = '' !== $join_pass ? CertificateFormTarget::join_terminal( $form_id, $join_pass, time() ) : 0;
-		if ( 0 === $join_terminal && null === $invite && CertificateFormTarget::opens_only_from_terminal( $form_id ) ) {
+		$join_pass = \FreeFormCertificate\Core\RequestInput::get_get_string( \FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR );
+		// A booking's projected code issues one too (#3358), with no terminal.
+		$joined = '' !== $join_pass && null !== CertificateFormTarget::join_pass( $form_id, $join_pass, time() );
+		if ( ! $joined && null === $invite && CertificateFormTarget::opens_only_from_terminal( $form_id ) ) {
 			return '<div class="ffc-shortcode ffc-form-wrapper" id="ffc-form-' . esc_attr( (string) $form_id ) . '">'
 				. \FreeFormCertificate\Core\Notice::render( 'info', 'qr', self::terminal_only_message( '' !== $join_pass ), '', array( 'hook' => 'terminal-join' ) )
 				. '</div>';
@@ -398,11 +399,11 @@ class Shortcodes {
 				return $members_refusal;
 			}
 		}
-		$join_signup = $join_terminal > 0 && ! is_user_logged_in();
+		$join_signup = $joined && ! is_user_logged_in();
 
 		// A signed-in person starts from what their account holds (#3212);
 		// an invitation or a terminal's pass carries an identity of its own.
-		$account_id = null === $invite && 0 === $join_terminal && is_user_logged_in() ? get_current_user_id() : 0;
+		$account_id = null === $invite && ! $joined && is_user_logged_in() ? get_current_user_id() : 0;
 		if ( $account_id > 0 ) {
 			$fields = FormPrefill::fill_fields( $fields, $account_id );
 		}
@@ -498,7 +499,7 @@ class Shortcodes {
 				<?php if ( null !== $invite ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( FormInvite::QUERY_VAR ); ?>" value="<?php echo esc_attr( $invite_code ); ?>">
 				<?php endif; ?>
-				<?php if ( $join_terminal > 0 ) : ?>
+				<?php if ( $joined ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( \FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR ); ?>" value="<?php echo esc_attr( $join_pass ); ?>">
 				<?php endif; ?>
 				<?php if ( null !== $quiz_leave ) : ?>

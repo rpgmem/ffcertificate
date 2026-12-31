@@ -36,7 +36,7 @@ class SignedInIdentity {
 	 * @return void
 	 */
 	public function apply( SubmissionContext $ctx ): void {
-		if ( null !== $ctx->invite || $ctx->join_terminal > 0 || ! is_user_logged_in() ) {
+		if ( null !== $ctx->invite || null !== $ctx->join_target || ! is_user_logged_in() ) {
 			return;
 		}
 		$user_id = get_current_user_id();

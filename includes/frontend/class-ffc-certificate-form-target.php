@@ -595,7 +595,8 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 
 	/**
 	 * The terminal a sign-up pass names for a form (#2968); 0 when the pass
-	 * is not one for this form.
+	 * is not one for this form, or came from a projected code (#3358):
+	 * {@see self::join_pass()} tells those apart.
 	 *
 	 * @param int    $form_id Form id.
 	 * @param string $pass    The pass the page or the submission carried.
@@ -627,7 +628,9 @@ final class CertificateFormTarget implements TerminalTargetInterface {
 		}
 		if ( self::TYPE === $read['target_type'] ) {
 			$settings = self::settings( $form_id );
-			if ( $read['target_id'] !== $form_id || ! $settings['enabled'] || ! $settings['join'] ) {
+			// A form's own sign-up is read only from a terminal: no projected
+			// code issues one (#3358).
+			if ( $read['target_id'] !== $form_id || $read['terminal_id'] <= 0 || ! $settings['enabled'] || ! $settings['join'] ) {
 				return null;
 			}
 		}
