@@ -1118,6 +1118,10 @@ class AudienceShortcode {
 						'spacesNoticeUse'        => __( 'Use it only when the event happens at the same time in different places.', 'ffcertificate' ),
 						'spacesNoticeAttendance' => __( 'Each space keeps its own attendance list, check-in code and terminal.', 'ffcertificate' ),
 						'spacesNoticeEvent'      => __( 'Every space keeps its own check-in code and terminal, and all of them count in one attendance list for the event.', 'ffcertificate' ),
+						/* translators: %d: how many spaces the event takes. */
+						'eventInSpaces'          => __( 'Event in %d spaces', 'ffcertificate' ),
+						/* translators: %s: the event's other spaces, comma-separated. */
+						'alsoIn'                 => __( 'also in %s', 'ffcertificate' ),
 						'bookingCancelled'       => __( 'Booking cancelled successfully.', 'ffcertificate' ),
 						'confirmCancel'          => __( 'Are you sure you want to cancel this booking?', 'ffcertificate' ),
 						'cancelConfirm'          => AudienceBookingRules::cancel_strings(),

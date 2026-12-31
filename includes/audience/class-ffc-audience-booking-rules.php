@@ -497,6 +497,12 @@ final class AudienceBookingRules {
 			'seriesLegend'    => __( 'Cancel', 'ffcertificate' ),
 			'seriesThis'      => __( 'This date', 'ffcertificate' ),
 			'seriesFollowing' => __( 'This and following', 'ffcertificate' ),
+			/* translators: %d: how many spaces the event takes. */
+			'spacesNote'      => __( 'This event takes %d spaces. Choose whether every space is cancelled, or only this one.', 'ffcertificate' ),
+			'spacesLegend'    => __( 'Spaces', 'ffcertificate' ),
+			'spacesThis'      => __( 'Only this space', 'ffcertificate' ),
+			/* translators: %d: how many spaces the event takes. */
+			'spacesAll'       => __( 'Every space (%d)', 'ffcertificate' ),
 		);
 	}
 

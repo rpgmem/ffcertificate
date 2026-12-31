@@ -201,6 +201,8 @@ class AudienceBookingExportSource implements BatchedExportSourceInterface {
 		unset( $filters, $context );
 		return array(
 			__( 'ID', 'ffcertificate' ),
+			// The event a booking belongs to, across spaces (#3348).
+			__( 'Event', 'ffcertificate' ),
 			__( 'Environment', 'ffcertificate' ),
 			__( 'Schedule ID', 'ffcertificate' ),
 			__( 'Booking Date', 'ffcertificate' ),
@@ -293,8 +295,12 @@ class AudienceBookingExportSource implements BatchedExportSourceInterface {
 		$status       = (string) ( $row['status'] ?? '' );
 		$all_day      = empty( $row['is_all_day'] ) ? __( 'No', 'ffcertificate' ) : __( 'Yes', 'ffcertificate' );
 
+		$group_id = (int) ( $row['group_id'] ?? 0 );
+
 		return array(
 			(string) $booking_id,
+			// Every space of an event shares its first booking's id.
+			$group_id > 0 ? (string) $group_id : '',
 			(string) ( $row['environment_name'] ?? '' ),
 			(string) ( $row['schedule_id'] ?? '' ),
 			// Wall-clock values, in the plugin's format (#2676).

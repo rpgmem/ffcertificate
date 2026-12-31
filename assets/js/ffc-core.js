@@ -1091,6 +1091,9 @@
          * @param {Object}   options.strings  `AudienceBookingRules::cancel_strings()`.
          * @param {boolean}  [options.series] The booking is a date of a weekly series: the
          *                   dialog asks whether the later dates go too.
+         * @param {number}   [options.spaces] How many spaces the booking's event takes (#3348):
+         *                   above one, the dialog asks whether every space goes, and the
+         *                   answer is `choices.spaces` (`this` or `all`).
          * @param {Object}   [options.reasonField] Ask why inside the same dialog (#2534):
          *                   `{label, hint, min, max}`, as `overrideConfirm()` takes it.
          * @return {Promise<boolean|Object>} True when the person agreed; `{choice}` for a series.
@@ -1116,6 +1119,7 @@
             if (opts.series) {
                 confirm.reasons.push(String(s.seriesNote || ''));
                 confirm.choiceField = {
+                    name: 'scope',
                     legend: s.seriesLegend || '',
                     value: 'this',
                     options: [
@@ -1123,6 +1127,22 @@
                         { value: 'following', label: s.seriesFollowing || 'This and following' }
                     ]
                 };
+            }
+
+            // An event in several spaces (#3348): cancel this space alone, or
+            // every space, next to the series' question.
+            var spaces = parseInt(opts.spaces, 10) || 0;
+            if (spaces > 1) {
+                confirm.reasons.push(String(s.spacesNote || '').replace('%d', spaces));
+                confirm.choiceFields = [{
+                    name: 'spaces',
+                    legend: s.spacesLegend || '',
+                    value: 'this',
+                    options: [
+                        { value: 'this', label: s.spacesThis || 'This space' },
+                        { value: 'all', label: String(s.spacesAll || 'Every space (%d)').replace('%d', spaces) }
+                    ]
+                }];
             }
 
             if (!opts.reasonField) {
@@ -1332,6 +1352,8 @@
          * @param {Object}   [options.choiceField] A choice to make before confirming (#2243):
          *                   `{legend, value, options: [{value, label}]}`, drawn as the segmented
          *                   control. The promise then resolves with `{choice, reason}`.
+         * @param {Object[]} [options.choiceFields] More choices after it (#3348), each with a
+         *                   `name`; the answer then adds `choices`, every name to its answer.
          * @return {Promise<boolean|string|Object>} True (or the reason, or the choice) when the person agreed.
          */
         overrideConfirm: function(options) {
@@ -1461,35 +1483,41 @@
                 body.appendChild(matchGroup);
             }
 
-            var choices = [];
-            if (opts.choiceField && opts.choiceField.options) {
+            // One group of radios per question (#3348): `choiceField` is
+            // the first, `choiceFields` adds more, each keyed by its `name`.
+            var fields = (opts.choiceField ? [opts.choiceField] : []).concat(opts.choiceFields || []).filter(function(f) {
+                return f && f.options && f.options.length;
+            });
+            var groups = fields.map(function(choiceField, g) {
+                var radios = [];
                 var choiceSet = document.createElement('fieldset');
                 choiceSet.className = 'ffc-control-segmented ffc-control-segmented-fluid ffc-override-choice';
                 var legend = document.createElement('legend');
-                legend.textContent = String(opts.choiceField.legend || '');
+                legend.textContent = String(choiceField.legend || '');
                 choiceSet.appendChild(legend);
                 var track = document.createElement('span');
                 track.className = 'ffc-control-segmented-track';
-                opts.choiceField.options.forEach(function(option, i) {
+                choiceField.options.forEach(function(option, i) {
                     var optionLabel = document.createElement('label');
                     optionLabel.className = 'ffc-control-segmented-option';
                     var radio = document.createElement('input');
                     radio.type = 'radio';
-                    radio.name = uid + '-choice';
-                    radio.id = uid + '-choice-' + (i + 1);
+                    radio.name = uid + '-choice' + (g ? '-' + g : '');
+                    radio.id = uid + '-choice-' + (g ? g + '-' : '') + (i + 1);
                     radio.value = String(option.value);
-                    radio.checked = String(option.value) === String(opts.choiceField.value);
+                    radio.checked = String(option.value) === String(choiceField.value);
                     var optionText = document.createElement('span');
                     optionText.className = 'ffc-control-segmented-label';
                     optionText.textContent = String(option.label || option.value);
                     optionLabel.appendChild(radio);
                     optionLabel.appendChild(optionText);
                     track.appendChild(optionLabel);
-                    choices.push(radio);
+                    radios.push(radio);
                 });
                 choiceSet.appendChild(track);
                 body.appendChild(choiceSet);
-            }
+                return { name: String(choiceField.name || 'choice'), radios: radios };
+            });
 
             var live = document.createElement('p');
             live.className = 'ffc-override-countdown';
@@ -1578,8 +1606,10 @@
                     // A radio group is one tab stop, the checked radio (the
                     // first when none is): listing every radio made the trap
                     // miss a checked second one and let the focus out.
-                    var stop = choices.filter(function(radio) { return radio.checked; })[0] || choices[0];
-                    var focusable = [stop, field, match, cancel, agree].filter(function(el) { return el && !el.disabled; });
+                    var stops = groups.map(function(group) {
+                        return group.radios.filter(function(radio) { return radio.checked; })[0] || group.radios[0];
+                    });
+                    var focusable = stops.concat([field, match, cancel, agree]).filter(function(el) { return el && !el.disabled; });
                     var first = focusable[0];
                     var last = focusable[focusable.length - 1];
                     if (focusable.indexOf(document.activeElement) === -1) {
@@ -1596,17 +1626,23 @@
 
                 cancel.addEventListener('click', function() { finish(false); });
                 backdrop.addEventListener('click', function() { finish(false); });
-                function chosen() {
-                    var picked = choices.filter(function(radio) { return radio.checked; })[0];
-                    return picked ? picked.value : '';
+                function picked(radios) {
+                    var radio = radios.filter(function(r) { return r.checked; })[0];
+                    return radio ? radio.value : '';
                 }
 
                 agree.addEventListener('click', function() {
                     if (agree.disabled) {
                         return;
                     }
-                    if (choices.length) {
-                        finish({ choice: chosen(), reason: reasonText() });
+                    if (groups.length) {
+                        var answers = {};
+                        groups.forEach(function(group) { answers[group.name] = picked(group.radios); });
+                        var answer = { choice: picked(groups[0].radios), reason: reasonText() };
+                        if (opts.choiceFields) {
+                            answer.choices = answers;
+                        }
+                        finish(answer);
                         return;
                     }
                     finish(field ? reasonText() : true);

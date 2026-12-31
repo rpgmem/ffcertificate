@@ -610,6 +610,83 @@ class AudienceNotificationHandlerFlowTest extends TestCase {
 		);
 	}
 
+	// Every space of an event cancelled together (#3348): one job, by the
+	// event's announcing booking, naming every space.
+	public function test_every_space_of_an_event_cancelled_together_is_queued_once(): void {
+		$this->capture_batches();
+		$context = array(
+			'group_lead'   => 1,
+			'group_spaces' => array( 'Room A', 'Room B' ),
+			'series_ids'   => array( 1 ),
+		);
+
+		AudienceNotificationHandler::queue_booking_cancelled( 2, 'The event moved online', $context );
+		AudienceNotificationHandler::queue_booking_cancelled( 1, 'The event moved online', $context );
+
+		$this->assertSame(
+			array(
+				array(
+					'kind'       => 'cancelled',
+					'booking_id' => 1,
+					'reason'     => 'The event moved online',
+					'spaces'     => array( 'Room A', 'Room B' ),
+					'after'      => 0,
+				),
+			),
+			$this->scheduled
+		);
+	}
+
+	public function test_every_space_of_a_weekly_event_is_queued_once_with_its_dates(): void {
+		$this->capture_batches();
+		$context = array(
+			'group_lead'   => 2,
+			'group_spaces' => array( 'Room A', 'Room B' ),
+			'series_ids'   => array( 2, 3 ),
+		);
+
+		AudienceNotificationHandler::queue_booking_cancelled( 2, 'The course ended early', $context );
+
+		$this->assertSame( 'series_cancelled', $this->scheduled[0]['kind'] );
+		$this->assertSame( array( 2, 3 ), $this->scheduled[0]['series_ids'] );
+		$this->assertSame( array( 'Room A', 'Room B' ), $this->scheduled[0]['spaces'] );
+	}
+
+	public function test_an_event_s_cancellation_e_mail_names_every_space(): void {
+		$this->store_event();
+		$this->schedules[5]->notify_on_cancellation = 1;
+
+		AudienceNotificationHandler::run_batch(
+			array(
+				'kind'       => 'cancelled',
+				'booking_id' => 1,
+				'reason'     => 'The event moved online',
+				'spaces'     => array( 'Room A', 'Room B' ),
+			)
+		);
+
+		$this->assertSame( array( 'a@example.com' ), $this->recipients() );
+		$this->assertStringContainsString( 'Room A and Room B', $this->mailed[0][2] );
+	}
+
+	public function test_a_weekly_event_s_cancellation_e_mail_names_every_space(): void {
+		$this->store_series();
+		$this->schedules[5]->notify_on_cancellation = 1;
+		Functions\when( 'wp_sprintf' )->alias( static fn( $pattern, $list ) => implode( ' and ', $list ) );
+
+		AudienceNotificationHandler::run_batch(
+			array(
+				'kind'       => 'series_cancelled',
+				'booking_id' => 2,
+				'reason'     => 'The course ended early',
+				'series_ids' => array( 2, 3 ),
+				'spaces'     => array( 'Room A', 'Room B' ),
+			)
+		);
+
+		$this->assertStringContainsString( 'Room A and Room B', $this->mailed[0][2] );
+	}
+
 	public function test_a_series_cancellation_is_one_e_mail_listing_the_dates_with_one_cancel_event_each(): void {
 		$this->store_series();
 		$this->schedules[5]->notify_on_cancellation = 1;

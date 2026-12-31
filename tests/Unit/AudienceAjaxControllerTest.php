@@ -75,6 +75,13 @@ class AudienceAjaxControllerTest extends TestCase {
 	/** @var array<string, bool> Tables whose writes the double answers with false. */
 	private array $failing_tables = array();
 
+	/**
+	 * Booking ids another request cancels between the read and the write.
+	 *
+	 * @var list<int>
+	 */
+	private array $cancelled_meanwhile = array();
+
 	/** @var list<array{op: string, table: string, data: array<string, mixed>, where: array<string, mixed>}> */
 	private array $writes = array();
 
@@ -150,6 +157,7 @@ class AudienceAjaxControllerTest extends TestCase {
 		$this->fields            = array();
 		$this->answered_keys     = array();
 		$this->failing_tables    = array();
+		$this->cancelled_meanwhile = array();
 		$this->writes            = array();
 		$this->unexpected        = array();
 
@@ -268,7 +276,7 @@ class AudienceAjaxControllerTest extends TestCase {
 					if ( isset( $this->failing_tables[ $table ] ) ) {
 						return false;
 					}
-					if ( 'active' !== ( $this->bookings[ $id ]['status'] ?? null ) ) {
+					if ( 'active' !== ( $this->bookings[ $id ]['status'] ?? null ) || in_array( (int) $id, $this->cancelled_meanwhile, true ) ) {
 						return 0;
 					}
 					$this->bookings[ $id ]['status'] = 'cancelled';
@@ -339,6 +347,10 @@ class AudienceAjaxControllerTest extends TestCase {
 			// AudienceBookingReader::get_series() (#2243), first date first.
 			$rows = array_values( array_filter( $this->bookings, static fn( $b ) => (int) ( $b['series_id'] ?? 0 ) === (int) $args[1] && 'active' === $b['status'] ) );
 			usort( $rows, static fn( $a, $b ) => strcmp( $a['booking_date'], $b['booking_date'] ) );
+		} elseif ( 'wp_ffc_audience_bookings' === $table && false !== strpos( $sql, "WHERE b.group_id = %d AND b.status = 'active'" ) ) {
+			// AudienceBookingReader::get_group() (#3348), first booking first.
+			$rows = array_values( array_filter( $this->bookings, static fn( $b ) => (int) ( $b['group_id'] ?? 0 ) === (int) $args[2] && 'active' === $b['status'] ) );
+			usort( $rows, static fn( $a, $b ) => (int) $a['id'] <=> (int) $b['id'] );
 		}
 		if ( null === $rows ) {
 			$this->unexpected[] = 'get_results: ' . $sql;
@@ -569,6 +581,96 @@ class AudienceAjaxControllerTest extends TestCase {
 		$this->assertTrue( $this->responses[0]['ok'] );
 		$this->assertSame( array( 10, 11 ), $this->responses[0]['data']['cancelled'] );
 		$this->assertSame( array( array( 'id' => 10 ), array( 'id' => 11 ) ), array_column( $this->writes, 'where' ), 'The earlier date stays, and the single-booking path writes nothing more.' );
+	}
+
+	// An event in several spaces (#3348): every space goes when asked, and
+	// the space that keeps the event's list does not go alone.
+	public function test_cancel_booking_can_take_every_space_of_an_event(): void {
+		$_POST          = array( 'nonce' => 'n', 'booking_id' => '10', 'reason' => 'The event moved online', 'spaces' => 'all' );
+		$this->bookings = array(
+			9  => $this->booking( array( 'group_id' => 9 ) ),
+			10 => $this->booking( array( 'id' => 10, 'environment_id' => 4, 'environment_name' => 'Room B', 'group_id' => 9 ) ),
+			11 => $this->booking( array( 'id' => 11 ) ),
+		);
+		Functions\when( '_n' )->alias( static fn( $s, $p, $n ) => 1 === $n ? $s : $p );
+
+		$this->dispatch( fn() => ( new AudienceAjaxController() )->ajax_cancel_booking() );
+
+		$this->assertTrue( $this->responses[0]['ok'] );
+		$this->assertSame( array( 9, 10 ), $this->responses[0]['data']['cancelled'] );
+		$this->assertSame( '2 bookings of the event cancelled.', $this->responses[0]['data']['message'] );
+		$this->assertSame( array( array( 'id' => 9 ), array( 'id' => 10 ) ), array_column( $this->writes, 'where' ) );
+	}
+
+	public function test_every_space_and_the_following_dates_take_each_space_s_series(): void {
+		$_POST          = array( 'nonce' => 'n', 'booking_id' => '9', 'reason' => 'The course ended early', 'scope' => 'following', 'spaces' => 'all' );
+		$this->bookings = array(
+			9  => $this->booking( array( 'group_id' => 9, 'series_id' => 9 ) ),
+			10 => $this->booking( array( 'id' => 10, 'group_id' => 9, 'series_id' => 10 ) ),
+			11 => $this->booking( array( 'id' => 11, 'booking_date' => '2026-05-27', 'group_id' => 11, 'series_id' => 9 ) ),
+			12 => $this->booking( array( 'id' => 12, 'booking_date' => '2026-05-27', 'group_id' => 11, 'series_id' => 10 ) ),
+		);
+		Functions\when( '_n' )->alias( static fn( $s, $p, $n ) => 1 === $n ? $s : $p );
+
+		$this->dispatch( fn() => ( new AudienceAjaxController() )->ajax_cancel_booking() );
+
+		$this->assertSame( array( 9, 11, 10, 12 ), $this->responses[0]['data']['cancelled'] );
+	}
+
+	public function test_every_space_skips_one_another_request_cancelled_and_the_next_announces(): void {
+		$_POST                     = array( 'nonce' => 'n', 'booking_id' => '10', 'reason' => 'The event moved online', 'spaces' => 'all' );
+		$this->bookings            = array(
+			9  => $this->booking( array( 'group_id' => 9 ) ),
+			10 => $this->booking( array( 'id' => 10, 'environment_name' => 'Room B', 'group_id' => 9 ) ),
+			11 => $this->booking( array( 'id' => 11, 'environment_name' => 'Room C', 'group_id' => 9 ) ),
+		);
+		$this->cancelled_meanwhile = array( 9 );
+		Functions\when( '_n' )->alias( static fn( $s, $p, $n ) => 1 === $n ? $s : $p );
+		$actions = CallLog::record( 'do_action' );
+
+		$this->dispatch( fn() => ( new AudienceAjaxController() )->ajax_cancel_booking() );
+
+		$this->assertSame( array( 10, 11 ), $this->responses[0]['data']['cancelled'] );
+		$fired = array_values( array_filter( $actions->calls(), static fn( $c ) => 'ffc_audience_booking_cancelled' === $c[0] ) );
+		$this->assertCount( 2, $fired );
+		$this->assertSame(
+			array(
+				'group_lead'   => 10,
+				'group_spaces' => array( 'Room B', 'Room C' ),
+				'series_ids'   => array( 10 ),
+			),
+			$fired[0][3]
+		);
+	}
+
+	public function test_every_space_another_request_cancelled_is_reported_as_already_cancelled(): void {
+		$_POST                     = array( 'nonce' => 'n', 'booking_id' => '10', 'reason' => 'The event moved online', 'spaces' => 'all' );
+		$this->bookings            = array(
+			9  => $this->booking( array( 'group_id' => 9 ) ),
+			10 => $this->booking( array( 'id' => 10, 'group_id' => 9 ) ),
+		);
+		$this->cancelled_meanwhile = array( 9, 10 );
+		$actions                   = CallLog::record( 'do_action' );
+
+		$this->dispatch( fn() => ( new AudienceAjaxController() )->ajax_cancel_booking() );
+
+		$this->assertFalse( $this->responses[0]['ok'] );
+		$this->assertStringContainsString( 'already cancelled', $this->responses[0]['data']['message'] );
+		$this->assertSame( array(), array_filter( $actions->calls(), static fn( $c ) => 'ffc_audience_booking_cancelled' === $c[0] ) );
+	}
+
+	public function test_cancel_booking_refuses_the_space_that_keeps_the_event_s_list_alone(): void {
+		$_POST          = array( 'nonce' => 'n', 'booking_id' => '9', 'reason' => 'Room A is flooded' );
+		$this->bookings = array(
+			9  => $this->booking( array( 'group_id' => 9, 'attendance_scope' => 'event' ) ),
+			10 => $this->booking( array( 'id' => 10, 'group_id' => 9, 'attendance_scope' => 'event' ) ),
+		);
+
+		$this->dispatch( fn() => ( new AudienceAjaxController() )->ajax_cancel_booking() );
+
+		$this->assertFalse( $this->responses[0]['ok'] );
+		$this->assertStringContainsString( 'keeps the attendance list of the whole event', $this->responses[0]['data']['message'] );
+		$this->assertSame( array(), $this->writes );
 	}
 
 	// ── cancel_bookings (bulk, #2243) ──────────────────────────────────

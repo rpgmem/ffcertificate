@@ -84,10 +84,32 @@ class AudienceNotificationHandler {
 	 *
 	 * @param int                  $booking_id Booking ID.
 	 * @param string               $reason     Cancellation reason.
-	 * @param array<string, mixed> $context    `series_lead` and `series_ids` when a series was cancelled together.
+	 * @param array<string, mixed> $context    `series_lead` and `series_ids` when a series was cancelled together;
+	 *                                         `group_lead`, `group_spaces` and `series_ids` for every space of an event.
 	 * @return void
 	 */
 	public static function queue_booking_cancelled( int $booking_id, string $reason, array $context = array() ): void {
+		// Every space of an event cancelled together is told in one e-mail,
+		// by the booking that announced the event, naming every space and,
+		// for a series, its dates (#3348).
+		$group_lead = (int) ( $context['group_lead'] ?? 0 );
+		if ( $group_lead > 0 ) {
+			if ( $group_lead === $booking_id ) {
+				$ids = isset( $context['series_ids'] ) && is_array( $context['series_ids'] ) ? array_values( array_map( 'intval', $context['series_ids'] ) ) : array( $booking_id );
+				$job = array(
+					'kind'       => count( $ids ) > 1 ? 'series_cancelled' : 'cancelled',
+					'booking_id' => $booking_id,
+					'reason'     => $reason,
+					'spaces'     => isset( $context['group_spaces'] ) && is_array( $context['group_spaces'] ) ? array_values( array_map( 'strval', $context['group_spaces'] ) ) : array(),
+				);
+				if ( count( $ids ) > 1 ) {
+					$job['series_ids'] = $ids;
+				}
+				self::schedule_batch( $job );
+			}
+			return;
+		}
+
 		$lead = (int) ( $context['series_lead'] ?? 0 );
 		if ( $lead > 0 ) {
 			if ( $lead === $booking_id ) {
@@ -174,17 +196,18 @@ class AudienceNotificationHandler {
 		$reason     = (string) ( $job['reason'] ?? '' );
 		$lost_days  = isset( $job['lost_days'] ) && is_array( $job['lost_days'] ) ? array_values( array_map( 'strval', $job['lost_days'] ) ) : array();
 		$actor      = (int) ( $job['actor'] ?? 0 );
+		$spaces     = isset( $job['spaces'] ) && is_array( $job['spaces'] ) ? array_values( array_map( 'strval', $job['spaces'] ) ) : array();
 
 		switch ( $job['kind'] ?? '' ) {
 			case 'created':
 				$next = self::send_booking_created_notification( $booking_id, $after );
 				break;
 			case 'cancelled':
-				$next = self::send_booking_cancelled_notification( $booking_id, $reason, array(), array(), $after );
+				$next = self::send_booking_cancelled_notification( $booking_id, $reason, array(), array(), $after, 0, $spaces );
 				break;
 			case 'series_cancelled':
 				$series_ids = isset( $job['series_ids'] ) && is_array( $job['series_ids'] ) ? array_values( array_map( 'intval', $job['series_ids'] ) ) : array( $booking_id );
-				$next       = self::send_series_cancelled_notification( $booking_id, $reason, $series_ids, $after );
+				$next       = self::send_series_cancelled_notification( $booking_id, $reason, $series_ids, $after, $spaces );
 				break;
 			case 'changed':
 				$before = isset( $job['before'] ) && is_array( $job['before'] ) ? $job['before'] : array();
@@ -206,7 +229,7 @@ class AudienceNotificationHandler {
 	/**
 	 * Schedule a batch to run on the next WP-Cron tick.
 	 *
-	 * @param array<string, mixed> $job Job: `kind`, `booking_id`, and per kind `reason`, `new_booking_id`, `lost_days`, `actor`, `series_ids`, `before`, `after`.
+	 * @param array<string, mixed> $job Job: `kind`, `booking_id`, and per kind `reason`, `new_booking_id`, `lost_days`, `actor`, `series_ids`, `spaces`, `before`, `after`.
 	 * @return void
 	 */
 	private static function schedule_batch( array $job ): void {
@@ -460,15 +483,16 @@ class AudienceNotificationHandler {
 	 * @param string[]   $lost_days        Only these days were cancelled (#2243); empty for the whole booking.
 	 * @param int        $after            The last participant id an earlier batch reached.
 	 * @param int        $actor            Who took the days, when only some were cancelled.
+	 * @param string[]   $spaces           Every space of an event cancelled together (#3348).
 	 * @return int|null The cursor of the next batch, or NULL when done.
 	 */
-	public static function send_booking_cancelled_notification( int $booking_id, string $reason, array $exclude_user_ids = array(), array $lost_days = array(), int $after = 0, int $actor = 0 ): ?int {
+	public static function send_booking_cancelled_notification( int $booking_id, string $reason, array $exclude_user_ids = array(), array $lost_days = array(), int $after = 0, int $actor = 0, array $spaces = array() ): ?int {
 		$context = self::cancelled_booking_context( $booking_id, $reason, $lost_days, $actor );
 		if ( null === $context ) {
 			return null;
 		}
 		$schedule     = $context['schedule'];
-		$booking_data = $context['data'];
+		$booking_data = self::in_spaces( $context['data'], $spaces );
 
 		// Admin notification — opt-in (default off), independent of the
 		// per-schedule user toggle and of whether any users are affected.
@@ -530,15 +554,16 @@ class AudienceNotificationHandler {
 	 * @param string     $reason     Cancellation reason.
 	 * @param array<int> $series_ids Every date cancelled together.
 	 * @param int        $after      The last participant id an earlier batch reached.
+	 * @param string[]   $spaces     Every space of an event cancelled together (#3348).
 	 * @return int|null The cursor of the next batch, or NULL when done.
 	 */
-	public static function send_series_cancelled_notification( int $booking_id, string $reason, array $series_ids, int $after = 0 ): ?int {
+	public static function send_series_cancelled_notification( int $booking_id, string $reason, array $series_ids, int $after = 0, array $spaces = array() ): ?int {
 		$context = self::cancelled_booking_context( $booking_id, $reason );
 		if ( null === $context ) {
 			return null;
 		}
 		$schedule     = $context['schedule'];
-		$booking_data = $context['data'];
+		$booking_data = self::in_spaces( $context['data'], $spaces );
 
 		$occurrences = array();
 		foreach ( $series_ids as $series_booking_id ) {
@@ -628,6 +653,20 @@ class AudienceNotificationHandler {
 		}
 
 		return self::send_booking_cancelled_notification( $booking_id, $reason, $owner_id > 0 ? array( $owner_id ) : array(), $lost_days, $after, $actor );
+	}
+
+	/**
+	 * Name every space of an event in an e-mail's space token (#3348).
+	 *
+	 * @param array<string, mixed> $booking_data The e-mail's tokens.
+	 * @param array<int, string>   $spaces       The event's spaces; one or none leaves the token alone.
+	 * @return array<string, mixed>
+	 */
+	private static function in_spaces( array $booking_data, array $spaces ): array {
+		if ( count( $spaces ) > 1 ) {
+			$booking_data['environment_name'] = wp_sprintf( '%l', $spaces );
+		}
+		return $booking_data;
 	}
 
 	/**

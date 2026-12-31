@@ -83,7 +83,32 @@ final class AudienceAjaxController {
 			// told in one e-mail (#2243).
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified via verify_ajax_nonce() above.
 			$scope = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : '';
-			if ( AudienceBookingSeries::SCOPE_FOLLOWING === $scope && (int) ( $booking->series_id ?? 0 ) > 0 ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified via verify_ajax_nonce() above.
+			$spaces    = isset( $_POST['spaces'] ) ? sanitize_key( wp_unslash( $_POST['spaces'] ) ) : '';
+			$following = AudienceBookingSeries::SCOPE_FOLLOWING === $scope && (int) ( $booking->series_id ?? 0 ) > 0;
+
+			// Every space of an event goes at once, told in one e-mail (#3348).
+			if ( AudienceBookingGroup::wants_all( $booking, $spaces ) ) {
+				$cancelled = AudienceBookingGroup::cancel( $booking, $reason, $following );
+				if ( array() === $cancelled ) {
+					wp_send_json_error( array( 'message' => __( 'Booking is already cancelled.', 'ffcertificate' ) ) );
+				}
+				wp_send_json_success(
+					array(
+						'cancelled' => $cancelled,
+						'message'   => sprintf(
+							/* translators: %d: how many bookings of the event were cancelled, across its spaces. */
+							_n( '%d booking of the event cancelled.', '%d bookings of the event cancelled.', count( $cancelled ), 'ffcertificate' ),
+							count( $cancelled )
+						),
+					)
+				);
+			}
+			if ( AudienceBookingGroup::holds_the_list( $booking ) ) {
+				wp_send_json_error( array( 'message' => AudienceBookingGroup::holds_the_list_message() ) );
+			}
+
+			if ( $following ) {
 				$cancelled = AudienceBookingSeries::cancel_following( $booking, $reason );
 				if ( array() === $cancelled ) {
 					wp_send_json_error( array( 'message' => __( 'Booking is already cancelled.', 'ffcertificate' ) ) );

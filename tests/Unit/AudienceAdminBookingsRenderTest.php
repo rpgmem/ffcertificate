@@ -142,6 +142,21 @@ class AudienceAdminBookingsRenderTest extends TestCase {
 		$wpdb->shouldReceive( 'get_results' )->andReturnUsing(
 			function ( string $sql ): array {
 				$this->ran[] = $sql;
+				if ( str_contains( $sql, 'WHERE b.group_id IN (' ) ) {
+					// AudienceBookingReader::get_groups() (#3348): the active
+					// rows of each event listed.
+					$rows = array();
+					foreach ( $this->bookings as $booking ) {
+						if ( (int) ( $booking->group_id ?? 0 ) > 0 && 'active' === $booking->status && str_contains( $sql, '(' . (int) $booking->group_id ) ) {
+							$rows[] = (object) array(
+								'id'               => (string) $booking->id,
+								'group_id'         => (string) $booking->group_id,
+								'environment_name' => $booking->environment_name,
+							);
+						}
+					}
+					return $rows;
+				}
 				if ( str_contains( $sql, 'FROM `wp_ffc_audience_bookings` b' ) ) {
 					return $this->bookings;
 				}
@@ -377,6 +392,29 @@ class AudienceAdminBookingsRenderTest extends TestCase {
 		$this->assertSame( 2, substr_count( $output, '<td>3 / 2</td>' ) );
 		$this->assertSame( 1, substr_count( $output, '<td>0 / 2</td>' ) );
 		$this->assertSame( 1, count( array_keys( $this->ran, 'present', true ) ) );
+	}
+
+	// An event in several spaces says so on each space's row, and its Cancel
+	// tells the dialog how many spaces (#3348).
+	public function test_each_space_of_an_event_says_so_and_its_cancel_knows_how_many(): void {
+		$first                   = $this->active_booking();
+		$first->group_id         = '101';
+		$other                   = clone $first;
+		$other->id               = 103;
+		$other->environment_name = 'Room C';
+		$alone                   = clone $this->active_booking();
+		$alone->id               = 104;
+		$this->store( array( $first, $other, $alone ), false );
+		$this->grant_all( true );
+		Functions\when( 'get_users' )->justReturn( array() );
+
+		ob_start();
+		( new AudienceAdminBookings( 'ffc-scheduling' ) )->render_page();
+		$output = (string) ob_get_clean();
+
+		$this->assertSame( 2, substr_count( $output, '<span class="description">Event in 2 spaces</span>' ) );
+		$this->assertSame( 2, substr_count( $output, 'data-spaces="2"' ) );
+		$this->assertMatchesRegularExpression( '/data-booking-id="104"[^>]*data-spaces=""/', $output, 'a booking in one space asks nothing about spaces' );
 	}
 
 	public function test_attendance_link_renders_for_the_checkin_cap_on_active_rows(): void {

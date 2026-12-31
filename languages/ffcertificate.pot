@@ -39472,3 +39472,53 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Attendance in such an event is counted per space, each space keeping its own list, or for the whole event: then a check-in at any space, by its code, its terminal or by hand, counts once in one list kept on the event's first space, which shows the space each person entered through, as the attendance CSV does. The post-event form, its invitations and the certificate run from that first space only, so a person is invited and certified once; the screens of the other spaces say so and link to it."
 msgstr ""
+
+#: includes/audience/class-ffc-audience-booking-group.php
+msgid "This space keeps the attendance list of the whole event. Cancel every space, or the other spaces first."
+msgstr ""
+
+#. translators: %d: how many bookings of the event were cancelled, across its spaces.
+#: includes/audience/class-ffc-audience-ajax-controller.php
+#: includes/audience/class-ffc-audience-booking-service.php
+#, php-format
+msgid "%d booking of the event cancelled."
+msgid_plural "%d bookings of the event cancelled."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: how many spaces the event takes.
+#: includes/audience/class-ffc-audience-booking-rules.php
+#, php-format
+msgid "This event takes %d spaces. Choose whether every space is cancelled, or only this one."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-booking-rules.php
+msgid "Spaces"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-booking-rules.php
+msgid "Only this space"
+msgstr ""
+
+#. translators: %d: how many spaces the event takes.
+#: includes/audience/class-ffc-audience-booking-rules.php
+#, php-format
+msgid "Every space (%d)"
+msgstr ""
+
+#. translators: %d: how many spaces the event takes.
+#: includes/audience/class-ffc-audience-shortcode.php
+#: templates/admin/audience/bookings-list.php
+#, php-format
+msgid "Event in %d spaces"
+msgstr ""
+
+#. translators: %s: the event's other spaces, comma-separated.
+#: includes/audience/class-ffc-audience-shortcode.php
+#, php-format
+msgid "also in %s"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "In the day's list and on Audience Bookings, each space's booking says \"Event in N spaces\", and the day's list names the other spaces. Cancelling one of them asks whether to cancel only this space or every space of the event, beside the series' question about the later dates; every space goes in one step, and the participants receive one cancellation e-mail naming every space. When attendance is counted for the whole event, its first space is cancelled with every space or after the others, since it keeps the list. The bookings CSV has an Event column: the same number on every space of an event, its first booking's ID."
+msgstr ""

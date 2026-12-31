@@ -131,6 +131,23 @@ describe('ffc-audience-bookings — loadDayBookings render', () => {
 	});
 });
 
+describe('ffc-audience-bookings — an event in several spaces (#3348)', () => {
+	it('says how many spaces the event takes and names the others', () => {
+		api.state.bookings[DATE][0].group_spaces = [{ id: 1, environment_name: 'Env A' }, { id: 7, environment_name: 'Env <B>' }, { id: 8, environment_name: 'Env C' }];
+		api.loadDayBookings(DATE);
+		const $line = window.$('#ffc-day-bookings .ffc-cancel-booking[data-id="1"]').closest('.ffc-booking-item').find('.ffc-booking-group');
+		expect($line.text()).toBe('Event in 3 spaces · also in Env <B>, Env C');
+		expect($line.html()).toContain('Env &lt;B&gt;');
+		expect(window.$('#ffc-day-bookings .ffc-booking-group').length).toBe(1);
+	});
+
+	it('says nothing for a booking whose event has one space left', () => {
+		api.state.bookings[DATE][0].group_spaces = [{ id: 1, environment_name: 'Env A' }];
+		api.loadDayBookings(DATE);
+		expect(window.$('#ffc-day-bookings .ffc-booking-group').length).toBe(0);
+	});
+});
+
 describe('ffc-audience-bookings — openDayModal', () => {
 	it('sets the title, shows the modal, stores the date and loads bookings', () => {
 		api.openDayModal(DATE);
@@ -176,7 +193,7 @@ describe('ffc-audience-bookings — cancelBooking', () => {
 		const [url, opts] = restSpy.mock.calls[0];
 		expect(url).toContain('/bookings/1');
 		expect(opts.method).toBe('DELETE');
-		expect(opts.data).toEqual({ reason: 'Double booked', scope: 'this' });
+		expect(opts.data).toEqual({ reason: 'Double booked', scope: 'this', spaces: 'this' });
 		expect(alertSpy).not.toHaveBeenCalled();
 		expect(status().hasClass('ffc-notice-success')).toBe(true);
 		expect(status().attr('role')).toBe('status');
@@ -192,8 +209,31 @@ describe('ffc-audience-bookings — cancelBooking', () => {
 		window.$('#ffc-day-bookings .ffc-cancel-booking[data-id="1"]').trigger('click');
 		await tick();
 
-		expect(restSpy.mock.calls[0][1].data).toEqual({ reason: 'Course ended', scope: 'following' });
+		expect(restSpy.mock.calls[0][1].data).toEqual({ reason: 'Course ended', scope: 'following', spaces: 'this' });
 		expect(status().text()).toContain('2 dates of the series cancelled.');
+	});
+
+	// An event in several spaces (#3348): the dialog learns how many, and
+	// every space goes when the person chose so.
+	it('asks about the event\'s spaces and sends every space when chosen', async () => {
+		api.state.bookings[DATE][0].group_spaces = [{ id: 1, environment_name: 'Env A' }, { id: 7, environment_name: 'Env B' }];
+		const confirmSpy = vi.spyOn(window.FFC, 'confirmRangeCancel').mockResolvedValue({ choice: 'this', choices: { spaces: 'all' }, reason: 'Moved online' });
+		const restSpy = vi.spyOn(window.FFC, 'rest').mockResolvedValue({ success: true, cancelled: [1, 7], message: '2 bookings of the event cancelled.' });
+
+		api.loadDayBookings(DATE);
+		window.$('#ffc-day-bookings .ffc-cancel-booking[data-id="1"]').trigger('click');
+		await tick();
+
+		expect(confirmSpy.mock.calls[0][0].spaces).toBe('2');
+		expect(restSpy.mock.calls[0][1].data).toEqual({ reason: 'Moved online', scope: 'this', spaces: 'all' });
+		expect(status().text()).toContain('2 bookings of the event cancelled.');
+	});
+
+	it('asks nothing about spaces for a booking in one space', () => {
+		const confirmSpy = vi.spyOn(window.FFC, 'confirmRangeCancel').mockResolvedValue(false);
+		api.loadDayBookings(DATE);
+		window.$('#ffc-day-bookings .ffc-cancel-booking[data-id="1"]').trigger('click');
+		expect(confirmSpy.mock.calls[0][0].spaces || 0).toBe(0);
 	});
 
 	it('shows the server message as an alert notice when the cancel reports failure', async () => {

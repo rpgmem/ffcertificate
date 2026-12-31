@@ -143,6 +143,8 @@ class AudienceAdminBookings {
 		// An event that keeps one list counts it on every space's row (#3348).
 		$lists   = AudienceEventAttendance::lists_of( $bookings );
 		$present = AudienceEventAttendance::per_booking( $lists, AudienceAttendanceReader::present_counts( array_values( array_unique( $lists ) ) ) );
+		// Each event in several spaces, for its rows' note and their cancel (#3348).
+		$groups = AudienceBookingReader::get_groups( array_map( static fn( $b ): int => (int) ( $b->group_id ?? 0 ), $bookings ) );
 
 		// Batch load creator names to avoid N+1 get_userdata() calls.
 		$creators_map = array();

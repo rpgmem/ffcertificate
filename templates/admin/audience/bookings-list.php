@@ -5,7 +5,7 @@
  * In-scope (from AudienceAdminBookings::render_page()): $this->menu_slug,
  * $schedule_id, $environment_id, $audience_id, $status_filter, $date_from,
  * $date_to, $search, $total, $pagination, $bookings, $schedules,
- * $schedule_names, $environments, $audience_choices, $audiences, $present,
+ * $schedule_names, $environments, $audience_choices, $audiences, $present, $groups,
  * $creators_map, $can_manage, $can_checkin, $attendance, $orderby, $order,
  * $filtered_url.
  *
@@ -234,7 +234,17 @@ $ffc_env_label   = $schedule_id > 0
 						<td><?php echo esc_html( $ffc_date_label ); ?></td>
 						<td><?php echo esc_html( AudienceBookingRules::time_label( (string) $booking->start_time, (string) $booking->end_time, AudienceBookingRules::is_span( $booking ), static fn( string $time ): string => DateFormatter::format_wallclock_time( $time ) ) ); ?></td>
 						<td><?php echo esc_html( $schedule_names[ (int) ( $booking->schedule_id ?? 0 ) ] ?? '' ); ?></td>
-						<td><?php echo esc_html( (string) $booking->environment_name ); ?></td>
+						<td>
+							<?php
+							echo esc_html( (string) $booking->environment_name );
+							// An event in several spaces says so under its space (#3348).
+							$ffc_group = $groups[ (int) ( $booking->group_id ?? 0 ) ] ?? array();
+							if ( count( $ffc_group ) > 1 ) {
+								/* translators: %d: how many spaces the event takes. */
+								echo '<br><span class="description">' . esc_html( sprintf( __( 'Event in %d spaces', 'ffcertificate' ), count( $ffc_group ) ) ) . '</span>';
+							}
+							?>
+						</td>
 						<td><?php echo esc_html( wp_trim_words( (string) $booking->description, 10 ) ); ?></td>
 						<td><?php echo esc_html( '' !== $ffc_for ? $ffc_for : ( $ffc_type_labels[ $booking->booking_type ] ?? (string) $booking->booking_type ) ); ?></td>
 						<td><?php echo esc_html( sprintf( '%d / %d', (int) ( $present[ $ffc_id ] ?? 0 ), AudienceAdminBookings::reach( $ffc_id ) ) ); ?></td>
@@ -279,6 +289,7 @@ $ffc_env_label   = $schedule_id > 0
 											'data-booking-id' => (string) $ffc_id,
 											'data-days'   => (string) $ffc_days,
 											'data-series' => (int) ( $booking->series_id ?? 0 ) > 0 ? '1' : '',
+											'data-spaces' => count( $ffc_group ) > 1 ? (string) count( $ffc_group ) : '',
 											'data-date-label' => $ffc_date_label,
 										),
 									)

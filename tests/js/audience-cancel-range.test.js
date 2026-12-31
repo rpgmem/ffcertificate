@@ -122,6 +122,56 @@ describe('FFC.confirmRangeCancel — a date of a weekly series', () => {
 	});
 });
 
+// An event in several spaces (#3348): the dialog also asks whether every
+// space goes, as a second group beside the series' one.
+describe('FFC.confirmRangeCancel — an event in several spaces', () => {
+	const spaceStrings = Object.assign({}, strings, {
+		seriesLegend: 'Cancel',
+		seriesThis: 'This date',
+		seriesFollowing: 'This and following',
+		spacesNote: 'This event takes %d spaces.',
+		spacesLegend: 'Spaces',
+		spacesThis: 'Only this space',
+		spacesAll: 'Every space (%d)',
+	});
+	const groups = () => Array.from(dialog().querySelectorAll('.ffc-override-choice'));
+
+	it('asks about the spaces, this space chosen, beside the series question', () => {
+		window.FFC.confirmRangeCancel({ count: 1, label: '08/04', series: true, spaces: '3', strings: spaceStrings });
+		expect(groups().map((g) => g.querySelector('legend').textContent)).toEqual(['Cancel', 'Spaces']);
+		const radios = Array.from(groups()[1].querySelectorAll('input[type="radio"]'));
+		expect(radios.map((r) => r.value)).toEqual(['this', 'all']);
+		expect(radios[0].checked).toBe(true);
+		expect(groups()[1].textContent).toContain('Every space (3)');
+		expect(dialog().textContent).toContain('This event takes 3 spaces.');
+		expect(radios[0].name).not.toBe(groups()[0].querySelector('input').name);
+	});
+
+	it('resolves with both answers', async () => {
+		const promise = window.FFC.confirmRangeCancel({ count: 1, label: '08/04', series: true, spaces: 2, strings: spaceStrings });
+		groups()[0].querySelector('input[value="following"]').click();
+		groups()[1].querySelector('input[value="all"]').click();
+		vi.advanceTimersByTime(5000);
+		dialog().querySelector('[data-ffc-override="agree"]').click();
+		await expect(promise).resolves.toEqual({ choice: 'following', choices: { scope: 'following', spaces: 'all' }, reason: '' });
+	});
+
+	it('asks about the spaces alone outside a series', async () => {
+		const promise = window.FFC.confirmRangeCancel({ count: 1, label: '08/04', spaces: 2, strings: spaceStrings });
+		expect(groups()).toHaveLength(1);
+		groups()[0].querySelector('input[value="all"]').click();
+		vi.advanceTimersByTime(5000);
+		dialog().querySelector('[data-ffc-override="agree"]').click();
+		const answer = await promise;
+		expect(answer.choices).toEqual({ spaces: 'all' });
+	});
+
+	it('asks nothing about spaces for one space', () => {
+		window.FFC.confirmRangeCancel({ count: 1, label: '08/04', spaces: 1, strings: spaceStrings });
+		expect(groups()).toHaveLength(0);
+	});
+});
+
 // The reason is typed in the same dialog (#2534), where a prompt() used to
 // follow it: one answer, `{choice, reason}`, single date or series.
 describe('FFC.confirmRangeCancel — the reason asked in the dialog', () => {

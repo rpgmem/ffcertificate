@@ -131,4 +131,13 @@ class AudienceAppPushTest extends TestCase {
 		AudienceAppPush::cancelled( 12, 'reason', array( 'series_lead' => 10 ) );
 		AudienceAppPush::cancelled( 10, 'reason', array( 'series_lead' => 10 ) );
 	}
+
+	// Every space of an event cancelled together pushes once (#3348).
+	public function test_every_space_of_an_event_cancelled_together_is_told_once(): void {
+		Functions\when( 'has_action' )->justReturn( 10 );
+		Actions\expectDone( 'site_pwa_push' )->once();
+
+		AudienceAppPush::cancelled( 21, 'reason', array( 'group_lead' => 20, 'series_ids' => array( 20 ) ) );
+		AudienceAppPush::cancelled( 20, 'reason', array( 'group_lead' => 20, 'series_ids' => array( 20 ) ) );
+	}
 }
