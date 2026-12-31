@@ -188,6 +188,8 @@
 			qr.innerHTML = state.qr;
 			remaining = Number(state.seconds_remaining) || 1;
 			if (timer) {
+				// A fixed code (#3372) has no countdown to show.
+				timer.hidden = !!state.fixed;
 				timer.max = Number(state.rotation) || remaining;
 				timer.value = remaining;
 			}

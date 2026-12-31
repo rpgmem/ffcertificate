@@ -77,6 +77,9 @@ class AudienceAdminAttendanceTest extends TestCase {
 	/** @var list<array<string, mixed>> Saved geofence locations. */
 	private array $locations = array();
 
+	/** @var string The location space 8 names (#3372). */
+	private string $space_location = '';
+
 	/** @var list<string> What successive page lookups find: a URL, or '' for no page. */
 	private array $pages = array( '' );
 
@@ -123,6 +126,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->terminals    = array();
 		$this->answers      = array();
 		$this->locations    = array();
+		$this->space_location = '';
 		$this->pages        = array( '' );
 		$this->writes       = array();
 		$this->mailed       = array();
@@ -154,6 +158,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 			}
 		);
 		Functions\when( 'selected' )->justReturn( '' );
+		Functions\when( 'checked' )->alias( static fn( $a, $b = true, $echo = true ) => (string) $a === (string) $b ? ' checked' : '' );
 		Functions\when( 'disabled' )->justReturn( '' );
 		Functions\when( 'wp_nonce_field' )->justReturn( '<input type="hidden" name="_wpnonce" value="n">' );
 		Functions\when( 'wp_timezone' )->justReturn( new \DateTimeZone( 'UTC' ) );
@@ -276,7 +281,11 @@ class AudienceAdminAttendanceTest extends TestCase {
 					return 5 === (int) $m[1] && null !== $this->booking_row ? clone $this->booking_row : null;
 				}
 				if ( 'SELECT * FROM wp_ffc_audience_environments WHERE id = 8' === $q ) {
-					return (object) array( 'id' => '8', 'name' => 'Room 4' );
+					return (object) array(
+						'id'          => '8',
+						'name'        => 'Room 4',
+						'location_id' => $this->space_location,
+					);
 				}
 				if ( preg_match( '/^SELECT \* FROM wp_ffc_audience_checkin_windows WHERE booking_id = (\d+) AND window_date = (\S+) ORDER BY id DESC LIMIT 1$/', $q, $m ) ) {
 					$found = null;
@@ -1341,8 +1350,19 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertStringStartsWith( '<svg', $open['qr'] );
 		$this->assertSame( 45, $open['seconds_remaining'] );
 		$this->assertSame( 60, $open['rotation'] );
+		$this->assertFalse( $open['fixed'] );
 		$this->assertFalse( $closed['open'] );
 		$this->assertArrayNotHasKey( 'qr', $closed );
+
+		// A fixed code (#3372): the space's code, asked for again only every ten minutes.
+		$this->windows[0]['closed_at'] = null;
+		$fixed                         = AudienceAttendanceAjax::state( $this->booking( array( 'checkin_qr_fixed' => '1', 'checkin_qr_key' => str_repeat( 'e', 32 ) ) ), self::TODAY, true, self::NOW + 15 );
+		$this->assertTrue( $fixed['fixed'] );
+		$this->assertSame( 600, $fixed['seconds_remaining'] );
+		$this->assertSame( 600, $fixed['rotation'] );
+		$this->assertNotSame( $open['qr'], $fixed['qr'], 'not the rotating code' );
+		$later = AudienceAttendanceAjax::state( $this->booking( array( 'checkin_qr_fixed' => '1', 'checkin_qr_key' => str_repeat( 'e', 32 ) ) ), self::TODAY, true, self::NOW + 900 );
+		$this->assertSame( $fixed['qr'], $later['qr'], 'the same code a quarter of an hour later' );
 	}
 
 	/**
@@ -1638,6 +1658,84 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertSame( 'error', AudienceAdminAttendance::messages()['no_path'][1] );
 	}
 
+	public function test_a_fixed_code_shows_no_rotation_and_warns_without_a_location(): void {
+		$this->caps        = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		$this->booking_row = $this->booking(
+			array(
+				'environment_id'   => '8',
+				'checkin_qr_fixed' => '1',
+			)
+		);
+
+		$html = $this->checkin_tab();
+		$this->assertMatchesRegularExpression( '/<input\b[^>]*name="checkin_qr_rotating"/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/<input\b[^>]*name="checkin_qr_rotating"[^>]*checked/', $html, 'a fixed code: the rotating switch is off' );
+		$this->assertStringContainsString( 'This space has no location, so the fixed code asks for none', $html );
+
+		$this->locations      = array(
+			array(
+				'id'   => 'loc_a',
+				'name' => 'Hall',
+			),
+			array(
+				'id'   => 'loc_b',
+				'name' => 'Yard',
+			),
+		);
+		$this->space_location = 'loc_a';
+		$html                 = $this->checkin_tab();
+		$this->assertStringNotContainsString( 'This space has no location', $html, 'a space with a location asks for it' );
+
+		$_GET = array( 'booking_id' => '5' );
+		ob_start();
+		$this->page()->render_page();
+		$open = (string) ob_get_clean();
+		$this->assertStringNotContainsString( 'name="rotation_seconds"', $open, 'a fixed code has no rotation to pick' );
+		$this->assertStringContainsString( 'The code stays the same while check-in is open.', $open );
+		$this->assertMatchesRegularExpression( '/value="loc_a" checked/', $open, 'the space\'s location starts ticked' );
+		$this->assertDoesNotMatchRegularExpression( '/value="loc_b" checked/', $open );
+
+		$this->booking_row->checkin_qr_fixed = '0';
+		$html                                = $this->checkin_tab();
+		$this->assertMatchesRegularExpression( '/<input\b[^>]*name="checkin_qr_rotating"[^>]*checked/', $html, 'a booking made before rotates' );
+	}
+
+	public function test_the_projection_hides_the_countdown_of_a_fixed_code(): void {
+		foreach ( array( 'nocache_headers', 'wp_print_styles', 'wp_print_footer_scripts', 'wp_enqueue_style', 'wp_enqueue_script', 'wp_register_script', 'wp_register_style', 'wp_localize_script', 'wp_add_inline_script', 'wp_script_add_data', 'wp_create_nonce' ) as $fn ) {
+			Functions\when( $fn )->justReturn( null );
+		}
+		Functions\when( 'get_language_attributes' )->justReturn( 'lang="en"' );
+		Functions\when( 'wp_kses' )->returnArg();
+		$this->windows = array(
+			array(
+				'id'                 => '11',
+				'booking_id'         => '5',
+				'window_date'        => self::TODAY,
+				'rotation_seconds'   => '60',
+				'opened_at'          => (string) ( time() - 60 ),
+				'opened_by'          => '3',
+				'closes_at'          => (string) ( time() + 3600 ),
+				'closed_at'          => null,
+				'closed_by'          => null,
+				'geofence_locations' => '',
+			),
+		);
+		$project = function ( object $booking ): string {
+			$method = new \ReflectionMethod( AudienceAdminAttendance::class, 'render_projection' );
+			$method->setAccessible( true );
+			ob_start();
+			$method->invoke( $this->page(), $booking );
+			return (string) ob_get_clean();
+		};
+
+		$this->assertMatchesRegularExpression( '/<progress class="ffc-attendance-timer" aria-hidden="true" max=/', $project( $this->booking() ), 'a rotating code shows its countdown' );
+		$this->assertMatchesRegularExpression(
+			'/<progress class="ffc-attendance-timer" aria-hidden="true" hidden max=/',
+			$project( $this->booking( array( 'checkin_qr_fixed' => '1', 'checkin_qr_key' => str_repeat( 'e', 32 ) ) ) ),
+			'a fixed code has nothing to count down'
+		);
+	}
+
 	public function test_save_stores_who_the_paths_and_the_window_as_distances_from_the_hours(): void {
 		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
 		$_POST      = array(
@@ -1660,11 +1758,18 @@ class AudienceAdminAttendanceTest extends TestCase {
 				// 30 minutes before the 09:00 start, an hour after the 12:00 end.
 				'checkin_opens_before' => 30,
 				'checkin_closes_after' => 60,
+				// The rotating switch was not posted: the code stays the same (#3372).
+				'checkin_qr_fixed'     => 1,
 				// Off, as a booking whose calendar opens nothing on its own (#3358).
 				'checkin_auto'         => null,
 			),
 			$update[0][2]
 		);
+
+		$_POST['checkin_qr_rotating'] = '1';
+		$this->writes                 = array();
+		$this->page()->perform( 'checkin', $this->booking(), self::TODAY, self::NOW );
+		$this->assertSame( 0, $this->writes_to( 'wp_ffc_audience_bookings' )[0][2]['checkin_qr_fixed'], 'the switch on rotates the code' );
 		$this->assertSame(
 			array(
 				'checkout_required'     => 0,

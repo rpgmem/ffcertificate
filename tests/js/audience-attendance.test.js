@@ -61,12 +61,33 @@ describe('ffc-audience-attendance.js', () => {
 		expect(document.getElementById('second')).not.toBeNull();
 		expect(document.querySelector('.ffc-attendance-present').textContent).toBe('2');
 		expect(document.querySelector('.ffc-attendance-timer').value).toBe(60);
+		expect(document.querySelector('.ffc-attendance-timer').hidden).toBe(false);
 
 		vi.advanceTimersByTime(60000);
 		await flush();
 
 		expect(document.querySelector('.ffc-attendance-qr').textContent).toBe('Closed.');
 		expect(document.querySelector('.ffc-attendance-timer').hidden).toBe(true);
+	});
+
+	it('hides the countdown of a fixed code and shows it again when the code rotates (#3372)', async () => {
+		document.body.innerHTML =
+			'<main class="ffc-attendance-stage"><div class="ffc-attendance-qr"><svg></svg></div>' +
+			'<strong class="ffc-attendance-present">0</strong><progress class="ffc-attendance-timer" max="60" value="1"></progress></main>';
+		window.ffcAttendance = { ajaxUrl: '/ajax', action: 'a', nonce: 'n', bookingId: 5, date: '2027-03-01', projection: true, strings: {} };
+		window.fetch = vi
+			.fn()
+			.mockImplementationOnce(() => respond({ present: 0, total: 9, open: true, qr: '<svg></svg>', seconds_remaining: 600, rotation: 600, fixed: true }))
+			.mockImplementation(() => respond({ present: 0, total: 9, open: true, qr: '<svg></svg>', seconds_remaining: 60, rotation: 60, fixed: false }));
+		loadScript('assets/js/ffc-audience-attendance.js');
+
+		vi.advanceTimersByTime(1000);
+		await flush();
+		expect(document.querySelector('.ffc-attendance-timer').hidden).toBe(true);
+
+		vi.advanceTimersByTime(600000);
+		await flush();
+		expect(document.querySelector('.ffc-attendance-timer').hidden).toBe(false);
 	});
 
 	describe('screen awake and full screen on the projection, through Site PWA (#3171, #3173)', () => {

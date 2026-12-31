@@ -197,4 +197,81 @@ class AudienceCheckinCodeTest extends TestCase {
 		$this->assertNull( AudienceCheckinReceipt::verify( $code, self::T0 ) );
 		$this->assertFalse( AudienceCheckinCode::verify( AudienceCheckinReceipt::issue( 123, '2027-01-15', 7, self::T0 ), $this->window(), self::T0 ) );
 	}
+
+	/**
+	 * A space's first booking with a fixed code (#3372).
+	 *
+	 * @param array<string, mixed> $override Fields to change.
+	 */
+	private function head( array $override = array() ): object {
+		return (object) array_merge(
+			array(
+				'id'               => '123',
+				'checkin_qr_fixed' => '1',
+				'checkin_qr_key'   => str_repeat( 'a', 32 ),
+			),
+			$override
+		);
+	}
+
+	public function test_a_fixed_code_names_its_space_and_stays_the_same(): void {
+		$head = $this->head();
+		$code = AudienceCheckinCode::fixed_code( $head );
+
+		$this->assertMatchesRegularExpression( '/^123\.f\.[A-Za-z0-9_-]{16}$/', $code );
+		$this->assertSame( 'https://example.org/?ffc_checkin=' . $code, AudienceCheckinCode::fixed_url( $head ) );
+		$this->assertSame(
+			array(
+				'booking_id' => 123,
+				'slot'       => 0,
+				'fixed'      => true,
+				'signature'  => substr( $code, 6 ),
+			),
+			AudienceCheckinCode::parse( $code )
+		);
+		$this->assertFalse( AudienceCheckinCode::parse( AudienceCheckinCode::for_window( $this->window(), self::T0 ) )['fixed'] );
+		$this->assertNull( AudienceCheckinCode::parse( '123.g.' . substr( $code, 6 ) ), 'only the fixed mark stands for a slot' );
+
+		$window = $this->window();
+		$this->assertTrue( AudienceCheckinCode::verify_fixed( $code, $head, $head, $window, self::T0 ) );
+		$this->assertTrue( AudienceCheckinCode::verify_fixed( $code, $head, $head, $window, $window['closes_at'] - 1 ), 'the same code until the window closes' );
+		$this->assertFalse( AudienceCheckinCode::verify( $code, $window, self::T0 ), 'a fixed code is not a rotating one' );
+	}
+
+	public function test_a_fixed_code_needs_an_open_window_on_a_fixed_date_of_its_space(): void {
+		$head   = $this->head();
+		$code   = AudienceCheckinCode::fixed_code( $head );
+		$window = $this->window();
+
+		$this->assertFalse( AudienceCheckinCode::verify_fixed( $code, $head, $head, $window, $window['closes_at'] + 1 ), 'the window closed' );
+		$this->assertFalse( AudienceCheckinCode::verify_fixed( $code, $head, $head, $this->window( array( 'booking_id' => 124 ) ), self::T0 ), 'a window of another booking' );
+		$this->assertFalse( AudienceCheckinCode::verify_fixed( $code, $head, $this->head( array( 'checkin_qr_fixed' => '0' ) ), $window, self::T0 ), 'a date whose code rotates' );
+		$this->assertFalse( AudienceCheckinCode::verify_fixed( $code, $this->head( array( 'checkin_qr_key' => str_repeat( 'b', 32 ) ) ), $head, $window, self::T0 ), 'a new secret voids the code' );
+		$this->assertFalse( AudienceCheckinCode::verify_fixed( $code, $this->head( array( 'id' => '124' ) ), $head, $window, self::T0 ), 'another space' );
+		$this->assertFalse(
+			AudienceCheckinCode::verify_fixed( $code, $head, $this->head( array( 'id' => '124' ) ), $this->window( array( 'booking_id' => 124 ) ), self::T0 ),
+			'a window open in another space of the event'
+		);
+		$this->assertFalse( AudienceCheckinCode::verify_fixed( AudienceCheckinCode::for_window( $window, self::T0 ), $head, $head, $window, self::T0 ), 'a rotating code' );
+
+		$tampered = substr( $code, 0, -1 ) . ( 'A' === substr( $code, -1 ) ? 'B' : 'A' );
+		$this->assertFalse( AudienceCheckinCode::verify_fixed( $tampered, $head, $head, $window, self::T0 ) );
+	}
+
+	public function test_a_later_date_of_a_series_takes_its_first_date_code(): void {
+		$head  = $this->head( array( 'series_id' => '123' ) );
+		$later = $this->head(
+			array(
+				'id'        => '130',
+				'series_id' => '123',
+			)
+		);
+		Functions\when( 'wp_cache_get' )->alias( static fn( $key ) => 'id_123' === $key ? $head : false );
+
+		$this->assertSame( $head, AudienceCheckinCode::space_head( $later ) );
+		$this->assertSame( $head, AudienceCheckinCode::space_head( $head ), 'the first date heads itself' );
+		$this->assertTrue(
+			AudienceCheckinCode::verify_fixed( AudienceCheckinCode::fixed_code( $head ), $head, $later, $this->window( array( 'booking_id' => 130 ) ), self::T0 )
+		);
+	}
 }

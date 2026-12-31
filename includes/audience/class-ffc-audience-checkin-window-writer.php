@@ -231,7 +231,7 @@ class AudienceCheckinWindowWriter {
 	 * @param object $booking Booking row.
 	 * @return string Location id, or '' for none.
 	 */
-	private static function space_location( object $booking ): string {
+	public static function space_location( object $booking ): string {
 		$environment = AudienceEnvironmentRepository::get_by_id( (int) ( $booking->environment_id ?? 0 ) );
 		$location    = null === $environment ? '' : trim( (string) ( $environment->location_id ?? '' ) );
 		if ( '' === $location ) {

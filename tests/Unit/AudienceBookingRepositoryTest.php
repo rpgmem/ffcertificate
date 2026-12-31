@@ -545,8 +545,8 @@ class AudienceBookingRepositoryTest extends TestCase {
 			'override_note'         => 'not a column',
 		]);
 
-		$this->assertSame( array( 'certificate_signers' => '4,1,0', 'certificate_template_id' => 60, 'post_event_custom' => 1, 'post_event_auto_issue' => 0 ), array_slice( $row, 16 ) );
-		$this->assertSame( array( '%s', '%d', '%d', '%d' ), array_slice( $formats, 16 ) );
+		$this->assertSame( array( 'certificate_signers' => '4,1,0', 'certificate_template_id' => 60, 'post_event_custom' => 1, 'post_event_auto_issue' => 0 ), array_slice( $row, 18 ) );
+		$this->assertSame( array( '%s', '%d', '%d', '%d' ), array_slice( $formats, 18 ) );
 		$this->assertCount( count( $row ), $formats );
 	}
 
@@ -568,8 +568,11 @@ class AudienceBookingRepositoryTest extends TestCase {
 			'description'    => 'Morning meeting',
 		]);
 
-		$this->assertCount( 16, $row );
+		$this->assertCount( 18, $row );
 		$this->assertArrayNotHasKey( 'post_event_custom', $row );
+		// A new event projects a fixed code with a secret of its own (#3372).
+		$this->assertSame( 1, $row['checkin_qr_fixed'] );
+		$this->assertMatchesRegularExpression( '/^[0-9a-f]{32}$/', $row['checkin_qr_key'] );
 	}
 
 	public function test_create_returns_false_when_missing_required_fields(): void {

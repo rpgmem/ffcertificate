@@ -130,14 +130,22 @@ final class AudienceOperatorAccessMailer {
 		$html['{{operator_link}}']  = esc_url( $link );
 		$plain['{{operator_link}}'] = $link;
 
+		// A new access also replaces the fixed check-in codes (#3372), so an
+		// image that leaked stops working with the link that went with it.
+		$spaces                  = AudienceFixedCheckinQr::replace( $lead );
+		$html['{{checkin_qr}}']  = AudienceFixedCheckinQr::email_html( $lead, $spaces );
+		$plain['{{checkin_qr}}'] = '';
+		$files                   = AudienceFixedCheckinQr::files( $spaces );
+
 		$sent = SchedulingMailer::send(
 			(string) $owner->user_email,
 			TokenResolver::resolve( EmailTemplates::effective_body( 'audience-operator-access', 'subject' ), $plain ),
 			TokenResolver::resolve( EmailTemplates::effective_body( 'audience-operator-access' ), $html ),
-			array(),
+			$files,
 			true,
 			EmailSource::AUDIENCE
 		);
+		AudienceFixedCheckinQr::delete( $files );
 		if ( ! $sent ) {
 			return new \WP_Error( 'send_failed', __( 'The e-mail could not be sent.', 'ffcertificate' ) );
 		}

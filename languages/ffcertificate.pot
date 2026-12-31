@@ -39951,3 +39951,59 @@ msgstr ""
 #: templates/emails/audience-operator-access.php
 msgid "The list holds personal data protected by the LGPD: do not forward this e-mail, since the link and the code together open it."
 msgstr ""
+
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+msgid "It is accepted only while check-in is open, which an organiser opens on the event screen."
+msgstr ""
+
+#. translators: %s: each date with the hours check-in is open
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+#, php-format
+msgid "It is accepted only while check-in is open: %s."
+msgstr ""
+
+#. translators: %s: names of the spaces that have no location
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+#, php-format
+msgid "No location is set for %s, so the code asks for none there: anyone holding its image can check in from anywhere while check-in is open."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "On an older iPhone, if the page does not open from Safari, open the link in Google Chrome."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "Participants check in with their own phone, signed in to the site; the certificate PDF downloads on its own once it is issued."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Rotating code"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+msgid "The check-in QR code is attached. It stays the same on every date and can go on a slide; participants scan it with their own phone."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+msgid "The check-in QR code of each space is attached. It stays the same on every date and can go on a slide; participants scan it with their own phone."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The code changes every few minutes, so it only works while a screen shows it. Off, each space keeps one code for every date, which can go on a slide and is sent to whoever booked the event; it is accepted only while check-in is open, and sending a new operator access replaces it."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The code stays the same while check-in is open."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This space has no location, so the fixed code asks for none: anyone holding its image can check in from anywhere while check-in is open."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "Where a location is required, participants need location services and mobile data turned on."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A new event projects a fixed code: Rotating code, on the Check-in tab, is off, and each space of the event keeps one code for every date of its series, which can go on a slide. It is accepted only while check-in is open on a date of that space, and the location the window asks for, the space's own when it has one, still applies; a space with no location asks for none, and the tab and the e-mail say so. Whoever booked the event receives each space's code as an image with the operator access, and sending a new operator access replaces the codes, so an image that leaked stops working. An event that already existed keeps rotating its code; switching Rotating code on brings back the rotating one. The terminal's own codes keep rotating either way."
+msgstr ""

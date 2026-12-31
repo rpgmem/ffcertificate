@@ -186,8 +186,12 @@ class AudienceBookingWriter {
 			// The check-in paths a new event starts with (#2748).
 			'checkin_qr'       => AudienceCheckinSettings::default_path_qr() ? 1 : 0,
 			'checkin_terminal' => AudienceCheckinSettings::default_path_terminal() ? 1 : 0,
+			// A new event's projected code stays the same (#3372), so it can go
+			// on a slide and in the owner's e-mail; the secret signs it.
+			'checkin_qr_fixed' => 1,
+			'checkin_qr_key'   => bin2hex( random_bytes( 16 ) ),
 		);
-		$formats = array( '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d' );
+		$formats = array( '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%s' );
 		// What the booking dialog changed about the certificate (#3357).
 		foreach ( self::CERTIFICATE_COLUMNS as $column => $format ) {
 			if ( isset( $data[ $column ] ) ) {
@@ -456,6 +460,8 @@ class AudienceBookingWriter {
 				'cancellation_reason' => '%s',
 				// The event's operator access (#3361); null revokes it.
 				'operator_key'        => '%s',
+				// The secret of a space's fixed check-in code (#3372); a new one voids the old code.
+				'checkin_qr_key'      => '%s',
 			);
 
 			foreach ( $data as $key => $value ) {
@@ -536,7 +542,7 @@ class AudienceBookingWriter {
 	 * follows later changes to the calendar (#3358).
 	 *
 	 * @param int                $id           Booking ID.
-	 * @param array<string,bool> $flags        Each of {@see AudienceCheckinPolicy::FIELDS}, and `checkin_auto` when the form sends it.
+	 * @param array<string,bool> $flags        Each of {@see AudienceCheckinPolicy::FIELDS}, and `checkin_auto` and `checkin_qr_fixed` when the form sends them.
 	 * @param int                $opens_before Minutes the window opens before each day starts.
 	 * @param int                $closes_after Minutes the window closes after each day ends.
 	 * @return bool Whether the row was written.
@@ -557,6 +563,10 @@ class AudienceBookingWriter {
 		$row['checkin_closes_after'] = AudienceCheckinPolicy::calendar_closes_after( $calendar ) === $closes_after ? null : $closes_after;
 		$formats[]                   = '%d';
 		$formats[]                   = '%d';
+		if ( array_key_exists( 'checkin_qr_fixed', $flags ) ) {
+			$row['checkin_qr_fixed'] = $flags['checkin_qr_fixed'] ? 1 : 0;
+			$formats[]               = '%d';
+		}
 		if ( array_key_exists( 'checkin_auto', $flags ) ) {
 			$row['checkin_auto'] = AudienceCheckinPolicy::calendar_opens_itself( $calendar ) === (bool) $flags['checkin_auto'] ? null : (int) (bool) $flags['checkin_auto'];
 			$formats[]           = '%d';

@@ -189,6 +189,17 @@ final class AudienceCheckinPolicy {
 	}
 
 	/**
+	 * Whether the event's projected code stays the same (#3372), rather than
+	 * rotating. A booking made before it rotates, as the stored 0 says.
+	 *
+	 * @param object $booking Booking row.
+	 * @return bool
+	 */
+	public static function qr_fixed( object $booking ): bool {
+		return 1 === (int) ( $booking->checkin_qr_fixed ?? 0 );
+	}
+
+	/**
 	 * Whether the event takes check-in by a terminal.
 	 *
 	 * @param object $booking Booking row.

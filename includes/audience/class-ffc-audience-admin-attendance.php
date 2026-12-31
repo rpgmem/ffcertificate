@@ -392,6 +392,8 @@ class AudienceAdminAttendance {
 						'checkin_terminal' => isset( $_POST['checkin_terminal'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 						'checkin_join'     => isset( $_POST['checkin_join'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 						'checkin_auto'     => isset( $_POST['checkin_auto'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
+						// The switch asks for rotation; the column stores the other way round (#3372).
+						'checkin_qr_fixed' => ! isset( $_POST['checkin_qr_rotating'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
 					),
 					$offsets['opens_before'],
 					$offsets['closes_after']
@@ -989,6 +991,18 @@ class AudienceAdminAttendance {
 				'description' => __( 'An organiser projects a code in the room and participants scan it with their own phone.', 'ffcertificate' ),
 			)
 		);
+		AdminUI::render_toggle(
+			array(
+				'name'        => 'checkin_qr_rotating',
+				'checked'     => ! AudienceCheckinPolicy::qr_fixed( $booking ),
+				'disabled'    => ! $can_edit,
+				'label'       => __( 'Rotating code', 'ffcertificate' ),
+				'description' => __( 'The code changes every few minutes, so it only works while a screen shows it. Off, each space keeps one code for every date, which can go on a slide and is sent to whoever booked the event; it is accepted only while check-in is open, and sending a new operator access replaces it.', 'ffcertificate' ),
+			)
+		);
+		if ( AudienceCheckinPolicy::qr_fixed( $booking ) && '' === AudienceCheckinWindowWriter::space_location( $booking ) ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'This space has no location, so the fixed code asks for none: anyone holding its image can check in from anywhere while check-in is open.', 'ffcertificate' ) . '</p></div>';
+		}
 		echo '</div>';
 
 		echo '<div class="ffc-checkin-path">';
@@ -1321,22 +1335,30 @@ class AudienceAdminAttendance {
 
 		echo '<form method="post" class="ffc-attendance-open-form">' . $this->form_fields( $booking_id, 'open', $date ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by form_fields().
 		if ( $qr ) {
-			echo '<p><label for="ffc-attendance-rotation">' . esc_html__( 'The code changes every', 'ffcertificate' ) . '</label> <select id="ffc-attendance-rotation" name="rotation_seconds">';
-			foreach ( AudienceCheckinCode::ROTATIONS as $seconds ) {
-				$label = 60 === $seconds
-					? __( '1 minute', 'ffcertificate' )
-					/* translators: %d: number of minutes */
-					: sprintf( __( '%d minutes', 'ffcertificate' ), intdiv( $seconds, 60 ) );
-				echo '<option value="' . esc_attr( (string) $seconds ) . '"' . selected( 60, $seconds, false ) . '>' . esc_html( $label ) . '</option>';
+			$fixed = AudienceCheckinPolicy::qr_fixed( $booking );
+			if ( $fixed ) {
+				echo '<p>' . esc_html__( 'The code stays the same while check-in is open.', 'ffcertificate' ) . '</p>';
+			} else {
+				echo '<p><label for="ffc-attendance-rotation">' . esc_html__( 'The code changes every', 'ffcertificate' ) . '</label> <select id="ffc-attendance-rotation" name="rotation_seconds">';
+				foreach ( AudienceCheckinCode::ROTATIONS as $seconds ) {
+					$label = 60 === $seconds
+						? __( '1 minute', 'ffcertificate' )
+						/* translators: %d: number of minutes */
+						: sprintf( __( '%d minutes', 'ffcertificate' ), intdiv( $seconds, 60 ) );
+					echo '<option value="' . esc_attr( (string) $seconds ) . '"' . selected( 60, $seconds, false ) . '>' . esc_html( $label ) . '</option>';
+				}
+				echo '</select></p>';
 			}
-			echo '</select></p>';
 
 			$locations = \FreeFormCertificate\Security\GeofenceLocationRegistry::get_all();
 			if ( array() !== $locations ) {
+				// A fixed code can be photographed, so the space's own
+				// location starts ticked (#3372), as an automatic window takes it.
+				$space = $fixed ? AudienceCheckinWindowWriter::space_location( $booking ) : '';
 				echo '<fieldset class="ffc-attendance-geofence"><legend>' . esc_html__( 'Require the participant to be inside (optional)', 'ffcertificate' ) . '</legend>';
 				foreach ( $locations as $location ) {
 					$id = (string) ( $location['id'] ?? '' );
-					echo '<label><input type="checkbox" name="geofence_locations[]" value="' . esc_attr( $id ) . '"> ' . esc_html( (string) ( $location['name'] ?? $id ) ) . '</label>';
+					echo '<label><input type="checkbox" name="geofence_locations[]" value="' . esc_attr( $id ) . '"' . checked( $space, $id, false ) . '> ' . esc_html( (string) ( $location['name'] ?? $id ) ) . '</label>';
 				}
 				echo '<p class="description">' . esc_html__( 'The position comes from the participant\'s browser and can be faked: an area makes checking in from elsewhere harder, it does not prove presence.', 'ffcertificate' ) . '</p></fieldset>';
 			}
@@ -2074,7 +2096,7 @@ class AudienceAdminAttendance {
 		echo '<p class="ffc-attendance-stage-hint">' . esc_html__( 'Scan with your phone camera to check in.', 'ffcertificate' ) . '</p>';
 		/* translators: 1: people present, 2: people expected */
 		echo '<p class="ffc-attendance-stage-count">' . wp_kses_post( sprintf( __( '%1$s of %2$s present', 'ffcertificate' ), '<strong class="ffc-attendance-present">' . (int) $state['present'] . '</strong>', '<strong>' . (int) $state['total'] . '</strong>' ) ) . '</p>';
-		echo '<progress class="ffc-attendance-timer" aria-hidden="true" max="' . esc_attr( (string) ( $state['rotation'] ?? 60 ) ) . '" value="' . esc_attr( (string) ( $state['seconds_remaining'] ?? 0 ) ) . '"></progress>';
+		echo '<progress class="ffc-attendance-timer" aria-hidden="true"' . ( empty( $state['fixed'] ) ? '' : ' hidden' ) . ' max="' . esc_attr( (string) ( $state['rotation'] ?? 60 ) ) . '" value="' . esc_attr( (string) ( $state['seconds_remaining'] ?? 0 ) ) . '"></progress>';
 		// Hidden until the script finds Site PWA's full screen (#3171, #3173).
 		Button::render(
 			array(

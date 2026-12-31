@@ -48,6 +48,13 @@ class AudienceAttendanceAjax {
 	public const NONCE = 'ffc_audience_attendance_state';
 
 	/**
+	 * Seconds between requests for a fixed code (#3372), which never changes.
+	 *
+	 * @var int
+	 */
+	private const FIXED_REFRESH = 600;
+
+	/**
 	 * Register the action. Logged-in only: there is no `nopriv` half.
 	 *
 	 * @return void
@@ -117,14 +124,18 @@ class AudienceAttendanceAjax {
 		}
 
 		if ( $with_qr && null !== $window && AudienceCheckinPolicy::qr_allowed( $booking ) ) {
-			$state['qr']                = \FreeFormCertificate\Generators\QrSvgRenderer::render(
-				AudienceCheckinCode::url( $window, $now ),
+			$fixed       = AudienceCheckinPolicy::qr_fixed( $booking );
+			$state['qr'] = \FreeFormCertificate\Generators\QrSvgRenderer::render(
+				$fixed ? AudienceCheckinCode::fixed_url( AudienceCheckinCode::space_head( $booking ) ) : AudienceCheckinCode::url( $window, $now ),
 				\FreeFormCertificate\Generators\QrDesign::plain(),
 				'M',
 				4
 			);
-			$state['seconds_remaining'] = AudienceCheckinCode::seconds_remaining( $window['rotation_seconds'], $now );
-			$state['rotation']          = $window['rotation_seconds'];
+			// A fixed code (#3372) is asked for again only to notice the
+			// window closing, which the count's own poll already does.
+			$state['fixed']             = $fixed;
+			$state['seconds_remaining'] = $fixed ? self::FIXED_REFRESH : AudienceCheckinCode::seconds_remaining( $window['rotation_seconds'], $now );
+			$state['rotation']          = $fixed ? self::FIXED_REFRESH : $window['rotation_seconds'];
 		}
 
 		return $state;

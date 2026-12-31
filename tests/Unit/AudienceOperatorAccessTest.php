@@ -64,7 +64,7 @@ class AudienceOperatorAccessTest extends TestCase {
 
 		Functions\when( '__' )->returnArg();
 		Functions\when( '_n' )->alias( static fn( $single, $plural, $n ) => 1 === (int) $n ? $single : $plural );
-		Functions\when( 'wp_date' )->alias( static fn( $format, $ts = null ) => gmdate( $format, (int) $ts ) );
+		Functions\when( 'wp_date' )->alias( static fn( $format, $ts = null, $tz = null ) => ( new \DateTimeImmutable( '@' . (int) $ts ) )->setTimezone( $tz ?? new \DateTimeZone( 'UTC' ) )->format( $format ) );
 		Functions\when( 'wp_salt' )->justReturn( FakeCredentials::WP_SALT );
 		Functions\when( 'wp_cache_get' )->alias( fn( $key ) => $this->cache[ $key ] ?? false );
 		Functions\when( 'wp_cache_set' )->justReturn( true );
@@ -401,7 +401,7 @@ class AudienceOperatorAccessTest extends TestCase {
 			static fn( $key, $default = false ) => 'ffc_settings' === $key ? array( 'csv_download_page_url' => $page ) : $default
 		);
 		Functions\when( 'is_email' )->alias( static fn( $email ) => false !== filter_var( (string) $email, FILTER_VALIDATE_EMAIL ) );
-		Functions\when( 'add_query_arg' )->alias( static fn( $args, $url ) => $url . '?' . http_build_query( $args ) );
+		Functions\when( 'add_query_arg' )->alias( static fn( $args, $url, $third = null ) => is_array( $args ) ? $url . '?' . http_build_query( $args ) : $third . '?' . $args . '=' . $url );
 		Functions\when( 'esc_html' )->returnArg();
 		Functions\when( 'esc_url' )->returnArg();
 		Functions\when( 'get_bloginfo' )->justReturn( 'Site' );
@@ -467,6 +467,79 @@ class AudienceOperatorAccessTest extends TestCase {
 		$this->assertStringContainsString( AudienceOperatorAccess::code( $match[1] ), $this->mails[0][2], 'the code of that very key' );
 		$this->assertSame( $this->cache['id_20'], AudienceOperatorAccess::find( 20, $match[1], $this->sp( '2027-03-01 10:00' ) ) );
 		$this->assertStringContainsString( 'Music training', $this->mails[0][1] );
+	}
+
+	public function test_a_fixed_code_is_replaced_and_attached_with_its_hours(): void {
+		$this->mail_stubs();
+		Functions\when( 'trailingslashit' )->alias( static fn( $p ) => rtrim( $p, '/' ) . '/' );
+		Functions\when( 'sanitize_file_name' )->returnArg();
+		Functions\when( 'wp_delete_file' )->alias( static fn( $f ) => unlink( $f ) );
+		Functions\when( 'wp_sprintf' )->alias( static fn( $f, $l ) => implode( ', ', $l ) );
+		$attached = array();
+		Functions\when( 'wp_mail' )->alias(
+			function ( ...$args ) use ( &$attached ) {
+				$this->mails[] = $args;
+				foreach ( (array) ( $args[4] ?? array() ) as $file ) {
+					$attached[ basename( $file ) ] = is_file( $file ) ? (string) file_get_contents( $file ) : '';
+				}
+				return true;
+			}
+		);
+		$lead                   = $this->cache['id_20'];
+		$lead->checkin_qr_fixed = '1';
+		$lead->checkin_qr_key   = str_repeat( 'a', 32 );
+		$lead->checkin_auto     = '0';
+		$lead->environment_name = 'Hall';
+		$before                 = \FreeFormCertificate\Audience\AudienceCheckinCode::fixed_code( $lead );
+
+		$this->assertTrue( AudienceOperatorAccessMailer::send( clone $lead, $this->sp( '2027-03-01 10:00' ) ) );
+
+		$this->assertNotSame( str_repeat( 'a', 32 ), $this->cache['id_20']->checkin_qr_key, 'a new access replaces the secret' );
+		$this->assertMatchesRegularExpression( '/^[0-9a-f]{32}$/', (string) $this->cache['id_20']->checkin_qr_key );
+		$this->assertNotSame( $before, \FreeFormCertificate\Audience\AudienceCheckinCode::fixed_code( $this->cache['id_20'] ) );
+		$this->assertSame( array( 'check-in-Hall.png' ), array_keys( $attached ), 'one image, named after its space' );
+		$this->assertStringStartsWith( "\x89PNG", $attached['check-in-Hall.png'] );
+		$this->assertSame( \FreeFormCertificate\Audience\AudienceFixedCheckinQr::png( $this->cache['id_20'] ), $attached['check-in-Hall.png'], 'the image of the new code, not the one it replaced' );
+		$this->assertStringContainsString( 'The check-in QR code is attached.', $this->mails[0][2] );
+		$this->assertStringContainsString( 'which an organiser opens on the event screen', $this->mails[0][2] );
+		$this->assertStringContainsString( 'No location is set for Hall', $this->mails[0][2] );
+		foreach ( $this->mails[0][4] as $file ) {
+			$this->assertFileDoesNotExist( $file, 'the image is deleted once sent' );
+			$this->assertDirectoryDoesNotExist( dirname( $file ) );
+		}
+
+		$this->mails             = array();
+		$attached                = array();
+		$lead->checkin_qr_fixed  = '0';
+		$this->cache['id_20']    = $lead;
+		$key                     = $lead->checkin_qr_key;
+		AudienceOperatorAccessMailer::send( $lead, $this->sp( '2027-03-01 10:00' ) );
+		$this->assertSame( array(), $attached, 'a rotating code attaches nothing' );
+		$this->assertSame( $key, $this->cache['id_20']->checkin_qr_key );
+		$this->assertStringNotContainsString( 'check-in QR', $this->mails[0][2] );
+
+		$this->mails            = array();
+		$lead->checkin_qr_fixed = '1';
+		$lead->checkin_qr       = '0';
+		AudienceOperatorAccessMailer::send( $lead, $this->sp( '2027-03-01 10:00' ) );
+		$this->assertSame( array(), $attached, 'no projected code, nothing to attach' );
+	}
+
+	public function test_an_event_that_opens_itself_names_each_date_s_check_in_hours(): void {
+		$this->mail_stubs();
+		$lead                       = $this->cache['id_20'];
+		$lead->checkin_auto         = '1';
+		$lead->checkin_opens_before = '30';
+		$lead->checkin_closes_after = '15';
+
+		$this->assertSame(
+			'It is accepted only while check-in is open: 01/03/2027, 13:30–16:15.',
+			\FreeFormCertificate\Audience\AudienceFixedCheckinQr::hours( $lead )
+		);
+
+		$lead->checkin_qr       = '0';
+		$lead->checkin_terminal = '0';
+		$this->assertStringContainsString( 'which an organiser opens', \FreeFormCertificate\Audience\AudienceFixedCheckinQr::hours( $lead ), 'no path, nothing opens itself' );
 	}
 
 	public function test_a_new_booking_sends_from_its_lead_and_only_with_a_form(): void {
