@@ -250,7 +250,7 @@
         $('#ffc-booking-modal .ffc-booking-dialog').addClass('is-editing-certificate');
         $('#booking-certificate-panel').prop('hidden', false);
         $('#booking-certificate-change').attr('aria-expanded', 'true');
-        $('#booking-certificate-signer-1').trigger('focus');
+        $('#ffc-booking-certificate select[data-position]').first().trigger('focus');
     }
 
     /**
