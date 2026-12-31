@@ -215,6 +215,9 @@ class AudienceShortcode {
 						// enforces it on every booking.
 						'allowMultiDay'          => 1 === (int) ( $s->allow_multi_day ?? 1 ),
 						'allowTimeSelection'     => 1 === (int) ( $s->allow_time_selection ?? 1 ),
+						// The certificate line of the booking dialog (#3357), null
+						// when the calendar issues no certificate.
+						'certificate'            => AudienceBookingCertificate::config( $s, $user_id ),
 					);
 				},
 				$schedules
@@ -229,6 +232,89 @@ class AudienceShortcode {
 		);
 
 		return $bypass_notice . self::render_calendar_html( $schedules, $config, $atts, true );
+	}
+
+	/**
+	 * The certificate line of the booking dialog and the screen it opens
+	 * (#3357). The script shows it on a calendar that issues a certificate,
+	 * for a new booking only, and fills it from the calendar's settings.
+	 *
+	 * @return void
+	 */
+	private static function render_certificate_section(): void {
+		?>
+		<section class="ffc-booking-section ffc-booking-certificate" id="ffc-booking-certificate" aria-labelledby="ffc-booking-certificate-title" hidden>
+			<h4 class="ffc-booking-section-title" id="ffc-booking-certificate-title"><?php esc_html_e( 'Certificate', 'ffcertificate' ); ?></h4>
+			<div class="ffc-booking-certificate-line">
+				<p class="ffc-booking-certificate-summary" id="booking-certificate-summary" aria-live="polite"></p>
+				<?php
+				\FreeFormCertificate\Core\Button::render(
+					array(
+						'label'    => __( 'Change', 'ffcertificate' ),
+						'category' => 'neutral',
+						'icon'     => 'edit',
+						'class'    => 'ffc-booking-certificate-change',
+						'id'       => 'booking-certificate-change',
+						'attrs'    => array(
+							'aria-controls' => 'booking-certificate-panel',
+							'aria-expanded' => 'false',
+						),
+					)
+				);
+				?>
+			</div>
+			<div class="ffc-booking-certificate-panel" id="booking-certificate-panel" hidden>
+				<div class="ffc-booking-certificate-bar">
+					<span class="ffc-booking-certificate-bar-title"><?php esc_html_e( 'Certificate', 'ffcertificate' ); ?></span>
+					<?php
+					\FreeFormCertificate\Core\Button::render(
+						array(
+							'label'    => __( 'Done', 'ffcertificate' ),
+							'category' => 'primary',
+							'icon'     => 'checkmark',
+							'class'    => 'ffc-booking-certificate-done',
+						)
+					);
+					?>
+				</div>
+				<fieldset class="ffc-booking-certificate-signers">
+					<legend><?php esc_html_e( 'Who signs', 'ffcertificate' ); ?></legend>
+					<?php
+					for ( $position = 1; $position <= \FreeFormCertificate\Core\CertificateSigners::MAX_PER_FORM; $position++ ) {
+						$field = 'booking-certificate-signer-' . $position;
+						/* translators: %d: signer position, 1 to 3 */
+						echo '<p><label for="' . esc_attr( $field ) . '">' . esc_html( sprintf( __( 'Signer %d', 'ffcertificate' ), $position ) ) . '</label><br>';
+						\FreeFormCertificate\Core\CertificateSignerSelect::render(
+							array(
+								'name'   => AudienceBookingCertificate::PARAM_SIGNERS . '[' . $position . ']',
+								'id'     => $field,
+								'chosen' => 0,
+								'data'   => array( 'position' => (string) $position ),
+							)
+						);
+						echo '</p>';
+					}
+					?>
+				</fieldset>
+				<div class="ffc-booking-field">
+					<?php
+					\FreeFormCertificate\Core\AdminUI::render_toggle(
+						array(
+							'name'        => AudienceBookingCertificate::PARAM_EVALUATION,
+							'id'          => 'booking-require-evaluation',
+							'label'       => __( 'Require evaluation', 'ffcertificate' ),
+							'description' => __( 'On, participants answer the event\'s form and are issued when they do. Off, those who attended are issued from their profile.', 'ffcertificate' ),
+						)
+					);
+					?>
+				</div>
+				<div class="ffc-booking-field" id="booking-evaluation-days-group" hidden>
+					<label for="booking-evaluation-days"><?php esc_html_e( 'Days to answer after the event', 'ffcertificate' ); ?> <span class="ffc-required" aria-hidden="true">*</span></label>
+					<input type="number" name="<?php echo esc_attr( AudienceBookingCertificate::PARAM_DAYS ); ?>" id="booking-evaluation-days" min="1" max="<?php echo esc_attr( (string) AudiencePostEventForm::MAX_WINDOW_DAYS ); ?>" value="<?php echo esc_attr( (string) AudiencePostEventForm::DEFAULT_WINDOW_DAYS ); ?>" required>
+				</div>
+			</div>
+		</section>
+		<?php
 	}
 
 	/**
@@ -623,6 +709,8 @@ class AudienceShortcode {
 								<span class="ffc-field-counter" aria-hidden="true" data-ffc-counter-for="booking-description"><span id="desc-char-count">0</span>/300</span>
 							</div>
 						</div>
+
+						<?php self::render_certificate_section(); ?>
 
 						<!-- Soft conflict warning: ffc-audience-booking-form.js builds the
 							notice (#1842) and moves the acknowledgement into it. -->
@@ -1233,6 +1321,13 @@ class AudienceShortcode {
 						'bookingChanged'         => __( 'Booking changed. Its participants will be told.', 'ffcertificate' ),
 						'editMoveNote'           => __( 'Change the date, hours, space or description. Who the booking is for stays as booked; the participants receive one e-mail with the change.', 'ffcertificate' ),
 						'editStartedNote'        => __( 'This booking has started: only its description can change.', 'ffcertificate' ),
+						// The certificate line (#3357).
+						/* translators: %s: signer names */
+						'certificateSignedBy'    => __( 'Signed by %s', 'ffcertificate' ),
+						'certificateNoSigner'    => __( 'The calendar\'s signers', 'ffcertificate' ),
+						/* translators: %d: days */
+						'certificateEvaluation'  => __( 'Evaluation required, %d days to answer', 'ffcertificate' ),
+						'certificateFromProfile' => __( 'Issued from the profile of those who attended', 'ffcertificate' ),
 					)
 				),
 			)

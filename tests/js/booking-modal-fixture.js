@@ -111,6 +111,20 @@ export function bookingModalHtml(opts = {}) {
 							<textarea name="description" id="booking-description">A valid description here</textarea>
 							<span id="desc-char-count">0</span>
 						</div>
+						<section class="ffc-booking-section ffc-booking-certificate" id="ffc-booking-certificate" hidden>
+							<div class="ffc-booking-certificate-line">
+								<p id="booking-certificate-summary"></p>
+								<button type="button" class="ffc-btn ffc-btn-neutral ffc-icon-edit" id="booking-certificate-change" aria-controls="booking-certificate-panel" aria-expanded="false">Change</button>
+							</div>
+							<div class="ffc-booking-certificate-panel" id="booking-certificate-panel" hidden>
+								<button type="button" class="ffc-btn ffc-btn-primary ffc-icon-checkmark ffc-booking-certificate-done">Done</button>
+								${[1, 2, 3].map((p) => `<select name="certificate_signers[${p}]" id="booking-certificate-signer-${p}" data-position="${p}"><option value="0">— No signer —</option><option value="4">Ana Souza — Director</option><option value="7">Bruno Lima</option></select>`).join('')}
+								<label class="ffc-control-toggle" for="booking-require-evaluation"><input type="checkbox" id="booking-require-evaluation" name="require_evaluation" value="1"></label>
+								<div id="booking-evaluation-days-group" hidden>
+									<input type="number" name="evaluation_days" id="booking-evaluation-days" min="1" max="90" value="7" required>
+								</div>
+							</div>
+						</section>
 						<div id="ffc-conflict-warning" hidden>
 							<label class="ffc-conflict-acknowledge"><input type="checkbox" id="ffc-conflict-acknowledge"> I am aware</label>
 						</div>

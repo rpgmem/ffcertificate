@@ -1534,6 +1534,88 @@ class AudienceRestControllerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Calendar 20 issues certificates from form 40 (#3357).
+	 */
+	private function certificate_calendar(): void {
+		$this->schedules[20]->post_event_form_id     = 40;
+		$this->schedules[20]->post_event_auto_issue  = 1;
+		$this->schedules[20]->post_event_window_days = 7;
+		Functions\when( 'get_post' )->alias(
+			static function ( $id ) {
+				$post              = new \WP_Post();
+				$post->ID          = (int) $id;
+				$post->post_type   = 40 === (int) $id ? 'ffc_form' : 'page';
+				$post->post_status = 'publish';
+				return $post;
+			}
+		);
+		Functions\when( 'get_option' )->alias(
+			static function ( $key, $default = false ) {
+				return 'ffc_certificate_signers' === $key ? array( array( 'id' => 4, 'user_id' => 9, 'active' => true ) ) : $default;
+			}
+		);
+	}
+
+	/**
+	 * What the booking dialog sends when the certificate was changed (#3357).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function changed_certificate(): array {
+		return array(
+			'certificate_signers' => array( 1 => 4 ),
+			'require_evaluation'  => 1,
+			'evaluation_days'     => 10,
+		);
+	}
+
+	public function test_a_new_booking_stores_the_certificate_the_dialog_changed(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		Functions\when( 'current_time' )->justReturn( '2026-03-01' );
+		$this->certificate_calendar();
+		$this->environment( 10, 20 );
+		$this->next_booking_id = 42;
+
+		$result = ( new AudienceRestController() )->create_booking( $this->series_request( self::changed_certificate() + array( 'repeat_until' => '' ) ) );
+
+		$this->assertSame( 201, $result->get_status() );
+		$this->assertSame( '4,0,0', $this->bookings[42]->certificate_signers );
+		$this->assertSame( 1, $this->bookings[42]->post_event_custom );
+		$this->assertSame( 0, $this->bookings[42]->post_event_auto_issue, 'an evaluation is no auto-issue' );
+		$this->assertSame( 10, $this->bookings[42]->post_event_window_days );
+	}
+
+	public function test_every_booking_of_a_series_and_of_an_event_in_two_spaces_stores_it(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		$this->certificate_calendar();
+		$this->environment( 10, 20, null, 'Room A' );
+		$this->environment( 11, 20, null, 'Room B' );
+		$this->next_booking_id = 100;
+
+		( new AudienceRestController() )->create_booking( $this->series_request( self::changed_certificate() ) );
+		$this->next_booking_id = 200;
+		( new AudienceRestController() )->create_booking( $this->spaces_request( self::changed_certificate() + array( 'booking_date' => '2026-05-06' ) ) );
+
+		foreach ( array( 100, 101, 102, 103, 200, 201 ) as $id ) {
+			$this->assertSame( '4,0,0', $this->bookings[ $id ]->certificate_signers ?? null, "booking {$id}" );
+			$this->assertSame( 10, $this->bookings[ $id ]->post_event_window_days ?? null, "booking {$id}" );
+		}
+	}
+
+	public function test_a_calendar_that_issues_no_certificate_stores_none(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 5 );
+		Functions\when( 'current_time' )->justReturn( '2026-03-01' );
+		Functions\when( 'get_post' )->justReturn( null );
+		$this->environment( 10, 20 );
+		$this->next_booking_id = 42;
+
+		( new AudienceRestController() )->create_booking( $this->series_request( self::changed_certificate() + array( 'repeat_until' => '' ) ) );
+
+		$this->assertObjectNotHasProperty( 'certificate_signers', $this->bookings[42] );
+		$this->assertObjectNotHasProperty( 'post_event_custom', $this->bookings[42] );
+	}
+
 	// ------------------------------------------------------------------
 	// update_booking() — it had no test before the booking logic moved
 	// to AudienceBookingService (#3031)

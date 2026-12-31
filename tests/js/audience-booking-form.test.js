@@ -1102,3 +1102,127 @@ describe('ffc-audience-booking-form — the booking shape of a calendar (#2404)'
 		expect(api.isRange()).toBe(true);
 	});
 });
+
+// The certificate line (#3357): shown for a new booking on a calendar that
+// issues a certificate, filled from that calendar, summarised in one line,
+// and sent with the booking.
+describe('ffc-audience-booking-form — the certificate line', () => {
+	const certificate = { signers: { 1: 4, 2: 0, 3: 0 }, requireEvaluation: false, windowDays: 7, maxWindowDays: 90 };
+
+	beforeEach(() => {
+		window.ffcAudience.strings.certificateSignedBy = 'Signed by %s';
+		window.ffcAudience.strings.certificateNoSigner = 'The calendar signers';
+		window.ffcAudience.strings.certificateEvaluation = 'Evaluation required, %d days to answer';
+		window.ffcAudience.strings.certificateFromProfile = 'Issued from the profile';
+		api.state.config.schedules = [
+			{ id: 1, name: 'Courses', environments: [{ id: 10, name: 'Hall' }], certificate },
+			{ id: 2, name: 'Rooms', environments: [{ id: 20, name: 'Lab' }], certificate: null },
+		];
+	});
+
+	it('shows the calendar settings for a new booking', () => {
+		api.openBookingModal('2099-06-10', '10');
+		expect(window.$('#ffc-booking-certificate').prop('hidden')).toBe(false);
+		expect(window.$('#booking-certificate-signer-1').val()).toBe('4');
+		expect(window.$('#booking-certificate-signer-2').val()).toBe('0');
+		expect(window.$('#booking-require-evaluation').prop('checked')).toBe(false);
+		expect(window.$('#booking-evaluation-days-group').prop('hidden')).toBe(true);
+		expect(window.$('#booking-evaluation-days').prop('required')).toBe(false);
+		expect(window.$('#booking-certificate-summary').text()).toBe('Signed by Ana Souza · Issued from the profile');
+	});
+
+	it('hides the line on a calendar without a certificate and while editing', () => {
+		api.openBookingModal('2099-06-10', '20');
+		expect(window.$('#ffc-booking-certificate').prop('hidden')).toBe(true);
+		expect(api.certificateData()).toEqual({});
+
+		api.openBookingModal('2099-06-10', '10');
+		api.state.editing = { id: 5, started: false };
+		api.updateCertificate();
+		expect(window.$('#ffc-booking-certificate').prop('hidden')).toBe(true);
+		expect(api.certificateData()).toEqual({});
+		api.state.editing = null;
+	});
+
+	it('keeps a change while the calendar stays, and starts again on another', () => {
+		api.openBookingModal('2099-06-10', '10');
+		window.$('#booking-certificate-signer-2').val('7');
+		api.updateCertificate();
+		expect(window.$('#booking-certificate-signer-2').val()).toBe('7');
+
+		api.state.config.schedules[1].certificate = { signers: { 1: 0, 2: 0, 3: 99 }, requireEvaluation: true, windowDays: 3 };
+		window.$('#booking-environment-id').val('20');
+		api.updateCertificate();
+		expect(window.$('#booking-certificate-signer-2').val()).toBe('0');
+		expect(window.$('#booking-certificate-signer-3').val()).toBe('0', 'a signer the list lacks reads as none');
+		expect(window.$('#booking-evaluation-days').val()).toBe('3');
+		expect(window.$('#booking-certificate-summary').text()).toBe('The calendar signers · Evaluation required, 3 days to answer');
+	});
+
+	it('asks for the days only while an evaluation is required', () => {
+		api.openBookingModal('2099-06-10', '10');
+		window.$('#booking-require-evaluation').prop('checked', true);
+		api.updateEvaluationDays();
+		expect(window.$('#booking-evaluation-days-group').prop('hidden')).toBe(false);
+		expect(window.$('#booking-evaluation-days').prop('required')).toBe(true);
+	});
+
+	it('starts from the calendar again on every opening', () => {
+		api.openBookingModal('2099-06-10', '10');
+		window.$('#booking-certificate-signer-1').val('7');
+		api.openBookingModal('2099-06-10', '10');
+		expect(window.$('#booking-certificate-signer-1').val()).toBe('4');
+	});
+
+	it('never requires the days of a line that is hidden', () => {
+		api.openBookingModal('2099-06-10', '10');
+		window.$('#booking-require-evaluation').prop('checked', true);
+		api.updateEvaluationDays();
+		window.$('#booking-environment-id').val('20');
+		api.updateCertificate();
+		expect(window.$('#booking-evaluation-days').prop('required')).toBe(false);
+	});
+
+	it('opens the certificate screen and closes it back to Change', () => {
+		api.openBookingModal('2099-06-10', '10');
+		api.openCertificatePanel();
+		expect(window.$('.ffc-booking-dialog').hasClass('is-editing-certificate')).toBe(true);
+		expect(window.$('#booking-certificate-panel').prop('hidden')).toBe(false);
+		expect(window.$('#booking-certificate-change').attr('aria-expanded')).toBe('true');
+
+		window.$('#booking-certificate-signer-2').val('7');
+		expect(api.closeCertificatePanel(true)).toBe(true);
+		expect(window.$('.ffc-booking-dialog').hasClass('is-editing-certificate')).toBe(false);
+		expect(window.$('#booking-certificate-panel').prop('hidden')).toBe(true);
+		expect(window.$('#booking-certificate-change').attr('aria-expanded')).toBe('false');
+		expect(document.activeElement.id).toBe('booking-certificate-change');
+		expect(window.$('#booking-certificate-summary').text()).toBe('Signed by Ana Souza, Bruno Lima · Issued from the profile');
+	});
+
+	it('stays open while the days required are empty', () => {
+		api.openBookingModal('2099-06-10', '10');
+		window.$('#booking-require-evaluation').prop('checked', true);
+		api.updateEvaluationDays();
+		api.openCertificatePanel();
+		window.$('#booking-evaluation-days').val('');
+		expect(api.closeCertificatePanel(true)).toBe(false);
+		expect(window.$('#booking-certificate-panel').prop('hidden')).toBe(false);
+	});
+
+	it('sends the signers and the evaluation with a new booking', async () => {
+		api.openBookingModal('2099-06-10', '10');
+		setValidAudienceForm();
+		window.$('#booking-certificate-signer-3').val('7');
+		const restSpy = vi.spyOn(window.FFC, 'rest').mockResolvedValue({ success: true });
+		api.createBooking();
+		await Promise.resolve().then(() => Promise.resolve());
+		const data = restSpy.mock.calls[0][1].data;
+		expect(data.certificate_signers).toEqual({ 1: 4, 2: 0, 3: 7 });
+		expect(data.require_evaluation).toBe(0);
+		expect(data).not.toHaveProperty('evaluation_days');
+
+		window.$('#booking-require-evaluation').prop('checked', true);
+		window.$('#booking-evaluation-days').val('12');
+		expect(api.certificateData()).toMatchObject({ require_evaluation: 1, evaluation_days: 12 });
+	});
+});
