@@ -556,6 +556,36 @@ class AudienceTerminalReadingTest extends TestCase {
 		$this->assertSame( 'already', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 42, self::NOW + 60 ) );
 	}
 
+	// A sign-up from the projected code (#3358) is held to that path and
+	// recorded as a QR check-in, with no terminal behind it.
+	public function test_a_sign_up_from_the_projected_code_follows_its_path(): void {
+		$this->taking_sign_up();
+		$this->bookings[ self::BOOKING ]->checkin_terminal = 0;
+
+		$this->assertSame( 'refused', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 42, self::NOW ), 'the terminal path is off' );
+		$this->assertSame( 'admitted', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 42, self::NOW, false ) );
+		$this->assertSame( 'qr', $this->db->attendance[0]['method'] ?? null );
+		$this->assertContains( 42, $this->db->members[ self::BOOKING ] );
+
+		$this->bookings[ self::BOOKING ]->checkin_terminal = 1;
+		$this->bookings[ self::BOOKING ]->checkin_qr       = 0;
+		$this->assertSame( 'refused', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 43, self::NOW, false ), 'the projected path is off' );
+	}
+
+	// The submission's action says which path: terminal 0 is the projected code.
+	public function test_the_submission_s_action_tells_the_projected_code_apart(): void {
+		$this->taking_sign_up();
+		$now = time();
+		$this->bookings[ self::BOOKING ]->booking_date     = gmdate( 'Y-m-d', $now );
+		$this->bookings[ self::BOOKING ]->checkin_terminal = 0;
+		$this->db->window = $this->window( $now - 600, $now + 3600 );
+		$this->db->window['window_date'] = gmdate( 'Y-m-d', $now );
+
+		\FreeFormCertificate\Audience\AudienceTerminalJoinPresence::on_submitted( 'audience_booking', self::BOOKING, 42, 0, 9 );
+
+		$this->assertSame( 'qr', $this->db->attendance[0]['method'] ?? null );
+	}
+
 	public function test_a_sign_up_records_nothing_the_booking_does_not_take(): void {
 		$this->assertSame( 'refused', \FreeFormCertificate\Audience\AudienceTerminalJoinPresence::record( self::BOOKING, 42, self::NOW ), 'the switch is off' );
 

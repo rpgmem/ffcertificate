@@ -207,7 +207,29 @@ final class AudienceCheckinPolicy {
 	 * @return bool
 	 */
 	public static function join_allowed( object $booking ): bool {
-		return 1 === (int) ( $booking->checkin_join ?? 0 ) && self::terminal_allowed( $booking ) && self::join_form( $booking ) > 0;
+		return self::join_on( $booking ) && self::terminal_allowed( $booking );
+	}
+
+	/**
+	 * Whether the event takes on-site sign-up from its projected code
+	 * (#3358): the same switch, with the projected path on.
+	 *
+	 * @param object $booking Booking row.
+	 * @return bool
+	 */
+	public static function code_join_allowed( object $booking ): bool {
+		return self::join_on( $booking ) && self::qr_allowed( $booking );
+	}
+
+	/**
+	 * Whether the event's on-site sign-up switch is on and a certificate
+	 * form is linked to take it, whatever path reads the code.
+	 *
+	 * @param object $booking Booking row.
+	 * @return bool
+	 */
+	public static function join_on( object $booking ): bool {
+		return 1 === (int) ( $booking->checkin_join ?? 0 ) && self::join_form( $booking ) > 0;
 	}
 
 	/**

@@ -95,6 +95,73 @@ class AudienceCheckin {
 	 * @phpstan-return array{booking: object, window: WindowRow, date: string, present_at: int|null}|\WP_Error
 	 */
 	public static function context( string $receipt, int $user_id, int $now ) {
+		$event = self::event( $receipt, $now );
+		if ( is_wp_error( $event ) ) {
+			return $event;
+		}
+		$booking = $event['booking'];
+
+		if ( ! AudienceCheckinPolicy::may_check_in( $booking, $user_id ) ) {
+			return self::error( self::ERROR_NOT_ON_BOOKING );
+		}
+
+		// An event that keeps one list checks it, whatever space's code was read (#3348).
+		$present_at = null;
+		foreach ( AudienceAttendanceReader::for_day( AudienceEventAttendance::list_of( $booking ), $event['date'] ) as $row ) {
+			if ( $row['user_id'] === $user_id ) {
+				$present_at = $row['checked_at'];
+				break;
+			}
+		}
+
+		return $event + array( 'present_at' => $present_at );
+	}
+
+	/**
+	 * Where a receipt's holder signs up at the event (#3358): the Event
+	 * Sign-up page with a pass for the booking's linked form, issued with no
+	 * terminal. Empty when the receipt is no longer good, or the event takes
+	 * no sign-up from its projected code.
+	 *
+	 * The receipt proves the phone read the code in the room a moment ago,
+	 * which is all a terminal's code proves; the form's own rules, the open
+	 * window and the event's switch still decide the sign-up.
+	 *
+	 * @param string $receipt Receipt.
+	 * @param int    $now     Unix time.
+	 * @return string
+	 */
+	public static function sign_up_url( string $receipt, int $now ): string {
+		$event = self::event( $receipt, $now );
+		if ( is_wp_error( $event ) || ! AudienceCheckinPolicy::code_join_allowed( $event['booking'] ) ) {
+			return '';
+		}
+		$booking_id = (int) ( $event['booking']->id ?? 0 );
+		$form_id    = AudienceCheckinPolicy::join_form( $event['booking'] );
+		if ( ! \FreeFormCertificate\Frontend\CertificateFormTarget::makes_account( $form_id ) ) {
+			return '';
+		}
+		$url = \FreeFormCertificate\Frontend\EventSignUpPage::url_for( $form_id );
+		if ( '' === $url ) {
+			return '';
+		}
+		return add_query_arg(
+			\FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR,
+			rawurlencode( \FreeFormCertificate\Core\TerminalJoinPass::issue( 0, AudienceAttendanceTarget::TYPE, $booking_id, $form_id, $now ) ),
+			$url
+		);
+	}
+
+	/**
+	 * The event a receipt stands for, whoever holds it: its booking, the
+	 * window still open on it and the day, or why there is none.
+	 *
+	 * @param string $receipt Receipt.
+	 * @param int    $now     Unix time.
+	 * @return array{booking: object, window: array<string, mixed>, date: string}|\WP_Error
+	 * @phpstan-return array{booking: object, window: WindowRow, date: string}|\WP_Error
+	 */
+	private static function event( string $receipt, int $now ) {
 		$claim = AudienceCheckinReceipt::verify( $receipt, $now );
 		if ( null === $claim ) {
 			return self::error( self::ERROR_EXPIRED_RECEIPT );
@@ -121,24 +188,10 @@ class AudienceCheckin {
 			return self::error( self::ERROR_UNAVAILABLE );
 		}
 
-		if ( ! AudienceCheckinPolicy::may_check_in( $booking, $user_id ) ) {
-			return self::error( self::ERROR_NOT_ON_BOOKING );
-		}
-
-		// An event that keeps one list checks it, whatever space's code was read (#3348).
-		$present_at = null;
-		foreach ( AudienceAttendanceReader::for_day( AudienceEventAttendance::list_of( $booking ), $claim['date'] ) as $row ) {
-			if ( $row['user_id'] === $user_id ) {
-				$present_at = $row['checked_at'];
-				break;
-			}
-		}
-
 		return array(
-			'booking'    => $booking,
-			'window'     => $window,
-			'date'       => $claim['date'],
-			'present_at' => $present_at,
+			'booking' => $booking,
+			'window'  => $window,
+			'date'    => $claim['date'],
 		);
 	}
 

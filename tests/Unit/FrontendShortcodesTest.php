@@ -789,6 +789,16 @@ class FrontendShortcodesTest extends TestCase {
 		$this->assertStringContainsString( '<form', $forged, 'an open form still shows' );
 	}
 
+	public function test_a_projected_code_s_pass_opens_the_sign_up_too(): void {
+		// A booking's projected code (#3358) issues a pass with no terminal.
+		$_GET['ffc_join_pass'] = \FreeFormCertificate\Core\TerminalJoinPass::issue( 0, 'audience_booking', 30, 5, time() );
+		$html                  = $this->render_join_form( array( 'enabled' => '1', 'join' => '1', 'only' => '1' ) );
+
+		$this->assertStringContainsString( '<form', $html, 'it opens a form that opens only from the event' );
+		$this->assertStringContainsString( 'name="ffc_join_pass" value="' . $_GET['ffc_join_pass'] . '"', $html );
+		$this->assertStringContainsString( 'name="ffc_join_password"', $html );
+	}
+
 	public function test_a_signed_in_form_starts_from_the_account(): void {
 		Functions\when( 'get_current_user_id' )->justReturn( 77 );
 		Functions\when( 'wp_salt' )->justReturn( \FreeFormCertificate\Tests\Support\FakeCredentials::WP_SALT );

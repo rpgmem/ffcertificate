@@ -57,11 +57,11 @@ final class AudienceTerminalJoinPresence {
 	 * @return void
 	 */
 	public static function on_submitted( $target_type, $target_id, $user_id, $terminal_id, $submission_id ): void {
-		unset( $terminal_id, $submission_id );
+		unset( $submission_id );
 		if ( self::TYPE !== $target_type ) {
 			return;
 		}
-		if ( 'refused' === self::record( (int) $target_id, (int) $user_id, time() ) ) {
+		if ( 'refused' === self::record( (int) $target_id, (int) $user_id, time(), (int) $terminal_id > 0 ) ) {
 			\FreeFormCertificate\Core\TerminalJoinRefusals::record( 'booking_refused', array( 'booking_id' => (int) $target_id ) );
 		}
 	}
@@ -69,16 +69,20 @@ final class AudienceTerminalJoinPresence {
 	/**
 	 * Record a sign-up's presence on a booking.
 	 *
-	 * @param int $booking_id Booking.
-	 * @param int $user_id    The person.
-	 * @param int $now        Unix time.
+	 * A sign-up from the projected code (#3358) carries no terminal: it is
+	 * held to the projected path and recorded as a QR check-in.
+	 *
+	 * @param int  $booking_id    Booking.
+	 * @param int  $user_id       The person.
+	 * @param int  $now           Unix time.
+	 * @param bool $from_terminal Whether a terminal's code opened the form; false for the projected code.
 	 * @return string `recorded`, `already`, `admitted` (recorded after enrolling the person) or why nothing was: `refused`, `failed`.
 	 */
-	public static function record( int $booking_id, int $user_id, int $now ): string {
+	public static function record( int $booking_id, int $user_id, int $now, bool $from_terminal = true ): string {
 		$booking = AudienceBookingReader::get_by_id( $booking_id );
 		$day     = (string) wp_date( 'Y-m-d', $now );
 		if ( $user_id <= 0 || null === $booking || 'active' !== ( $booking->status ?? '' )
-			|| ! AudienceCheckinPolicy::join_allowed( $booking )
+			|| ! ( $from_terminal ? AudienceCheckinPolicy::join_allowed( $booking ) : AudienceCheckinPolicy::code_join_allowed( $booking ) )
 			|| ! in_array( $day, AudienceAttendanceRule::counted_days( $booking ), true )
 			|| null === AudienceCheckinWindowReader::covering( $booking_id, $day, $now ) ) {
 			return 'refused';
@@ -99,7 +103,7 @@ final class AudienceTerminalJoinPresence {
 		}
 
 		// A sign-up is a check-in: the day then waits on its check-out (#2974).
-		$status = AudienceAttendanceWriter::record( $enrol_on, $user_id, $day, AudienceAttendanceWriter::METHOD_TERMINAL, null, $now, AudienceCheckoutPolicy::required( $booking ), '', AudienceEventAttendance::entry_of( $booking ) );
+		$status = AudienceAttendanceWriter::record( $enrol_on, $user_id, $day, $from_terminal ? AudienceAttendanceWriter::METHOD_TERMINAL : AudienceAttendanceWriter::METHOD_QR, null, $now, AudienceCheckoutPolicy::required( $booking ), '', AudienceEventAttendance::entry_of( $booking ) );
 		if ( AudienceAttendanceWriter::FAILED === $status ) {
 			return 'failed';
 		}

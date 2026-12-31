@@ -947,6 +947,10 @@ class AudienceAdminAttendance {
 		if ( AudienceCheckinPolicy::terminal_allowed( $booking ) ) {
 			$this->render_terminals( $booking, time() );
 		}
+		echo '</div>';
+
+		// Sign-up at the event serves both paths (#3358), so it sits after them.
+		echo '<div class="ffc-checkin-path">';
 		$this->render_join_switch( $booking, $can_edit );
 		echo '</div>';
 
@@ -1028,12 +1032,12 @@ class AudienceAdminAttendance {
 			array(
 				'name'        => 'checkin_join',
 				'id'          => 'ffc-checkin-join',
-				'checked'     => '' === $reason && AudienceCheckinPolicy::join_allowed( $booking ),
+				'checked'     => '' === $reason && AudienceCheckinPolicy::join_on( $booking ),
 				'disabled'    => ! $can_edit || '' !== $reason,
 				'label'       => __( 'Accepts on-site sign-up', 'ffcertificate' ),
 				'description' => '' !== $reason
 					? $reason
-					: __( 'The terminal also shows a code for people without the app: their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled.', 'ffcertificate' ),
+					: __( 'A person who is not enrolled, or has no account, can sign up from the event\'s code: the terminal shows one for people without the app, and the projected code offers it after the scan. Their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled.', 'ffcertificate' ),
 			)
 		);
 	}

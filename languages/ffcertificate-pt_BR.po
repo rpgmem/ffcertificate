@@ -37948,12 +37948,12 @@ msgid "The linked certificate form needs a CPF/RF field and an e-mail field: the
 msgstr "O formulário de certificado vinculado precisa de um campo de CPF/RF e de um campo de e-mail: é deles que a conta é criada."
 
 #: includes/audience/class-ffc-audience-admin-attendance.php
-msgid "The terminal also shows a code for people without the app: their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled."
-msgstr "O terminal também mostra um código para quem não tem o aplicativo: o celular abre o formulário de certificado vinculado, e o envio cria a conta, registra a presença e inscreve a pessoa no evento se ela não estava inscrita."
+msgid "A person who is not enrolled, or has no account, can sign up from the event's code: the terminal shows one for people without the app, and the projected code offers it after the scan. Their phone opens the linked certificate form, and submitting it creates their account, records their presence and admits them to the event if they were not enrolled."
+msgstr "Quem não está inscrito, ou não tem conta, pode se cadastrar pelo código do evento: o terminal mostra um para quem não tem o aplicativo, e o código projetado oferece o cadastro depois da leitura. O celular abre o formulário de certificado vinculado, e o envio cria a conta, registra a presença e admite a pessoa no evento, se ela não estava inscrita."
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "Accepts on-site sign-up, under the terminal path and off by default, lets a person without the app sign up from the terminal's code: their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking. The switch stays locked, with the reason, until that form exists and asks for a CPF/RF and an e-mail; a form on no page opens on the Event Sign-up page the plugin manages; the terminal's operator menu also says when an event has no linked form."
-msgstr "Aceita cadastro no local, sob o caminho do terminal e desligado por padrão, permite que quem não tem o aplicativo se cadastre pelo código do terminal: o celular abre o formulário de certificado vinculado na aba Formulário pós-evento, e o envio cria a conta, registra a presença e inscreve a pessoa se ela não estava no agendamento. A chave fica travada, com o motivo, até que esse formulário exista e peça CPF/RF e e-mail; um formulário que não está em nenhuma página abre na página Cadastro no evento, gerenciada pelo plugin; o menu do operador do terminal também avisa quando um evento não tem formulário vinculado."
+msgid "Accepts on-site sign-up, off by default, lets a person who is not enrolled, or has no account, sign up from the event's code: the terminal shows one for people without the app, and the projected code, when the event takes it, offers it after the scan, to a visitor who is not logged in and to someone signed in who is not on the participant list. Their phone opens the certificate form linked on the Post-event form tab, and submitting it creates their account, records their presence and enrols them if they were not on the booking; a sign-up from the projected code counts as a QR check-in. The switch stays locked, with the reason, until that form exists and asks for a CPF/RF and an e-mail; a form on no page opens on the Event Sign-up page the plugin manages; the terminal's operator menu also says when an event has no linked form."
+msgstr "Aceita cadastro no local, desligado por padrão, permite que quem não está inscrito, ou não tem conta, se cadastre pelo código do evento: o terminal mostra um para quem não tem o aplicativo, e o código projetado, quando o evento o aceita, oferece o cadastro depois da leitura, a um visitante que não entrou na conta e a quem entrou mas não está na lista de participantes. O celular abre o formulário de certificado vinculado na aba Formulário pós-evento, e o envio cria a conta, registra a presença e inscreve a pessoa, se ela não estava no agendamento; um cadastro pelo código projetado conta como check-in por QR. A chave fica bloqueada, com o motivo, até esse formulário existir e pedir CPF/RF e e-mail; um formulário que não está em nenhuma página abre na página Cadastro no evento que o plugin gerencia; o menu do operador do terminal também avisa quando um evento não tem formulário vinculado."
 
 #: includes/admin/class-ffc-submissions-list.php
 msgid "Any"
@@ -39797,3 +39797,19 @@ msgstr "Abre sozinho às %s"
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "A calendar sets the window its events start from, on its Check-in tab: whether check-in opens on its own, and how many minutes before each day starts and after it ends. A new calendar opens on its own, from 30 minutes before to 30 minutes after; a calendar that already existed keeps opening by hand. An event follows its calendar until its own Check-in tab changes the times or the Opens on its own switch. A window that opens on its own opens at its opening time with nobody pressing Open: the first look at the day, by the projected code, a terminal or this screen, opens it from that time, inside the location of the event's space when the space has one, so a terminal reading made offline since then still counts. Closing check-in by hand keeps it closed for the rest of that day, and Open still works before the time."
 msgstr "Um calendário define a janela de onde seus eventos partem, na aba Check-in: se o check-in abre sozinho e quantos minutos antes do início e depois do término de cada dia. Um calendário novo abre sozinho, de 30 minutos antes a 30 minutos depois; um calendário que já existia continua abrindo manualmente. Um evento segue o calendário até que sua própria aba Check-in mude os horários ou a chave Abre sozinho. Uma janela que abre sozinha abre no horário de abertura sem ninguém clicar em Abrir: a primeira consulta ao dia, pelo código projetado, por um terminal ou por esta tela, a abre a partir desse horário, dentro da localização do espaço do evento quando o espaço tem uma, então uma leitura feita offline por um terminal desde então ainda conta. Fechar o check-in manualmente o mantém fechado pelo resto daquele dia, e Abrir continua funcionando antes do horário."
+
+#: includes/audience/class-ffc-audience-checkin-endpoint.php
+msgid "This event takes sign-up at the event: fill in the form to join it and record your attendance."
+msgstr "Este evento aceita cadastro no local: preencha o formulário para participar e registrar sua presença."
+
+#: includes/audience/class-ffc-audience-checkin-endpoint.php
+msgid "Log in to confirm your attendance. No account yet, or not on the participant list? Sign up here: the form creates your account and records your attendance."
+msgstr "Entre para confirmar sua presença. Ainda não tem conta, ou não está na lista de participantes? Cadastre-se aqui: o formulário cria sua conta e registra sua presença."
+
+#: includes/audience/class-ffc-audience-checkin-endpoint.php
+msgid "Log in"
+msgstr "Entrar"
+
+#: includes/audience/class-ffc-audience-checkin-endpoint.php
+msgid "Sign up"
+msgstr "Cadastrar-se"

@@ -1566,6 +1566,20 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertCount( 1, $this->writes_to( 'wp_ffc_audience_checkin_windows' ), 'The window opens for the terminals.' );
 	}
 
+	public function test_sign_up_at_the_event_stays_on_with_only_the_projected_code(): void {
+		Functions\when( 'get_post_meta' )->alias(
+			static fn( $id, $key = '', $single = false ) => '_ffc_form_fields' === $key
+				? array( array( 'name' => 'cpf_rf', 'type' => 'text' ), array( 'name' => 'email', 'type' => 'email' ) )
+				: ''
+		);
+		$this->booking_row = $this->booking_with_form( array( 'checkin_join' => '1', 'checkin_terminal' => '0' ) );
+
+		$html = $this->checkin_tab();
+
+		$this->assertMatchesRegularExpression( '/<input[^>]*id="ffc-checkin-join"[^>]*checked/', $html, 'the switch serves both paths (#3358)' );
+		$this->assertStringContainsString( 'the projected code offers it after the scan', $html );
+	}
+
 	public function test_an_event_that_opens_on_its_own_says_so_and_when(): void {
 		Functions\when( 'wp_timezone' )->justReturn( new \DateTimeZone( 'UTC' ) );
 		$this->booking_row = $this->booking( array( 'checkin_auto' => '1', 'checkin_opens_before' => '30' ) );

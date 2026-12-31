@@ -29,6 +29,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * grants nothing on its own: the form's own rules still decide the
  * submission.
  *
+ * A pass with terminal 0 was issued from an audience booking's projected
+ * code (#3358), which no terminal draws; the reader of the pass holds it to
+ * the booking's projected path.
+ *
  * Format: `<terminal>.<target type>.<target id>.<form id>.<expires>.<signature>`,
  * the signature a hex HMAC-SHA256 over the first five fields, keyed from
  * `wp_salt( 'nonce' )` and {@see self::CONTEXT}, so nothing is stored.
@@ -53,7 +57,7 @@ final class TerminalJoinPass {
 	/**
 	 * A pass for a terminal, a target and the form the sign-up is made on.
 	 *
-	 * @param int    $terminal_id Terminal id.
+	 * @param int    $terminal_id Terminal id; 0 for an audience booking's projected code.
 	 * @param string $target_type Target type, such as `certificate_form`.
 	 * @param int    $target_id   Target id.
 	 * @param int    $form_id     The certificate form that takes the sign-up.
@@ -107,7 +111,7 @@ final class TerminalJoinPass {
 	 * @return array<int, string>|null
 	 */
 	private static function parts( string $pass, int $now ): ?array {
-		if ( 1 !== preg_match( '/^([1-9]\d{0,9})\.([a-z_]{1,40})\.([1-9]\d{0,9})\.([1-9]\d{0,9})\.(\d{1,12})\.([0-9a-f]{64})$/', $pass, $parts ) ) {
+		if ( 1 !== preg_match( '/^(0|[1-9]\d{0,9})\.([a-z_]{1,40})\.([1-9]\d{0,9})\.([1-9]\d{0,9})\.(\d{1,12})\.([0-9a-f]{64})$/', $pass, $parts ) ) {
 			return null;
 		}
 		$body = $parts[1] . '.' . $parts[2] . '.' . $parts[3] . '.' . $parts[4] . '.' . $parts[5];

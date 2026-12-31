@@ -132,13 +132,19 @@ class FormPrefillTest extends TestCase {
 
 		$joined                = $this->context( array( 'cpf_rf' => Identifiers::CPF_B ) );
 		$joined->join_terminal = 3;
+		$joined->join_target   = array( 'target_type' => 'certificate_form', 'target_id' => 5 );
 		( new SignedInIdentity() )->apply( $joined );
+
+		// A booking's projected code (#3358) hands out a pass with no terminal.
+		$projected              = $this->context( array( 'cpf_rf' => Identifiers::CPF_B ) );
+		$projected->join_target = array( 'target_type' => 'audience_booking', 'target_id' => 30 );
+		( new SignedInIdentity() )->apply( $projected );
 
 		Functions\when( 'is_user_logged_in' )->justReturn( false );
 		$visitor = $this->context( array( 'cpf_rf' => Identifiers::CPF_B ) );
 		( new SignedInIdentity() )->apply( $visitor );
 
-		foreach ( array( $invited, $joined, $visitor ) as $ctx ) {
+		foreach ( array( $invited, $joined, $projected, $visitor ) as $ctx ) {
 			$this->assertSame( 0, $ctx->account_user_id );
 			$this->assertSame( Identifiers::CPF_B, $ctx->submission_data['cpf_rf'] );
 		}
