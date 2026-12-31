@@ -753,6 +753,30 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertSame( '', $notice->invoke( null, $this->booking( array( 'group_id' => '5' ) ), self::TODAY ), 'Per space, no notice.' );
 	}
 
+	public function test_every_date_of_a_series_says_it_issues_once_and_the_others_link_to_the_first(): void {
+		$notice = new \ReflectionMethod( AudienceAdminAttendance::class, 'series_notice' );
+		$notice->setAccessible( true );
+		Functions\when( 'add_query_arg' )->alias( static fn( array $args ): string => '?booking_id=' . $args['booking_id'] . '&date=' . $args['date'] );
+
+		$first = (string) $notice->invoke( null, $this->booking( array( 'series_id' => '5' ) ), self::TODAY );
+		$other = (string) $notice->invoke( null, $this->booking( array( 'id' => 6, 'series_id' => '5' ) ), self::TODAY );
+
+		$this->assertStringContainsString( 'One certificate for the series', $first );
+		$this->assertStringNotContainsString( '<a ', $first, 'The first date is where the form lives.' );
+		$this->assertStringContainsString( 'href="?booking_id=5&date=' . self::TODAY . '"', $other, '#3359' );
+		$this->assertSame( '', $notice->invoke( null, $this->booking(), self::TODAY ), 'Outside a series, no notice.' );
+	}
+
+	public function test_the_screen_of_a_series_date_shows_the_series_notice(): void {
+		$this->booking_row = $this->booking( array( 'series_id' => '5' ) );
+		$_GET              = array( 'booking_id' => '5' );
+
+		ob_start();
+		$this->page()->render_page();
+
+		$this->assertStringContainsString( 'One certificate for the series', (string) ob_get_clean() );
+	}
+
 	public function test_mark_refuses_a_stranger_and_a_future_day(): void {
 		$_POST = array( 'mark_user' => '99' );
 

@@ -245,6 +245,15 @@ final class AudienceCheckinPolicy {
 		// the form of the event's first booking (#3348).
 		if ( AudienceEventAttendance::is_follower( $booking ) ) {
 			$first = AudienceBookingReader::get_by_id( (int) ( $booking->group_id ?? 0 ) );
+			if ( null === $first ) {
+				return 0;
+			}
+			$booking = $first;
+		}
+		// A later date of a weekly series signs people up on the form of the
+		// series' first date, which holds it (#3359).
+		if ( AudienceSeriesCertificate::is_member( $booking ) ) {
+			$first = AudienceBookingReader::get_by_id( AudienceSeriesCertificate::owner_id( $booking ) );
 			return null === $first ? 0 : AudiencePostEventForm::settings( $first )['form_id'];
 		}
 		return AudiencePostEventForm::settings( $booking )['form_id'];

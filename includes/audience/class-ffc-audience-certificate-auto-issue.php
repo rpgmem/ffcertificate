@@ -55,13 +55,10 @@ class AudienceCertificateAutoIssue {
 		$issuer = $issuer ?? new CertificateProfileIssuer();
 		$tried  = 0;
 		$issued = 0;
-		foreach ( AudienceBookingReader::ended_between( $from, $today ) as $booking_id ) {
+		// A date of a weekly series stands for its first, which holds the form (#3359).
+		foreach ( AudienceSeriesCertificate::owners( AudienceBookingReader::ended_between( $from, $today ) ) as $booking ) {
 			if ( $tried >= self::PER_RUN ) {
 				break;
-			}
-			$booking = AudienceBookingReader::get_by_id( (int) $booking_id );
-			if ( null === $booking ) {
-				continue;
 			}
 			$result  = self::issue_booking( $booking, $now, self::PER_RUN - $tried, $issuer );
 			$tried  += $result['tried'];
@@ -93,7 +90,7 @@ class AudienceCertificateAutoIssue {
 		$booking_id = (int) ( $booking->id ?? 0 );
 		$answers    = AudienceFormInviteReader::answers( $booking_id );
 		$invited    = AudienceFormInviteReader::for_booking( $booking_id );
-		foreach ( AudiencePostEventForm::participants( $booking_id ) as $user_id ) {
+		foreach ( AudiencePostEventForm::people( $booking ) as $user_id ) {
 			if ( $out['tried'] >= $limit ) {
 				break;
 			}
@@ -123,7 +120,7 @@ class AudienceCertificateAutoIssue {
 		$booking_id = (int) ( $booking->id ?? 0 );
 		$answers    = AudienceFormInviteReader::answers( $booking_id );
 		$pending    = 0;
-		foreach ( AudiencePostEventForm::participants( $booking_id ) as $user_id ) {
+		foreach ( AudiencePostEventForm::people( $booking ) as $user_id ) {
 			if ( 'publish' !== ( $answers[ $user_id ] ?? '' ) && self::met( $booking, $user_id ) ) {
 				++$pending;
 			}
@@ -132,13 +129,14 @@ class AudienceCertificateAutoIssue {
 	}
 
 	/**
-	 * Whether a person's attendance meets the booking's rule.
+	 * Whether a person's attendance meets the booking's rule, over every
+	 * date of a weekly series (#3359).
 	 *
 	 * @param object $booking Booking row.
 	 * @param int    $user_id User ID.
 	 * @return bool
 	 */
 	private static function met( object $booking, int $user_id ): bool {
-		return AudienceAttendanceRule::satisfied_by( $booking, AudienceAttendanceReader::days_present( (int) ( $booking->id ?? 0 ), $user_id ) );
+		return AudienceSeriesCertificate::met( $booking, $user_id );
 	}
 }

@@ -29809,8 +29809,8 @@ msgstr "Escolha até quando a reserva se repete."
 msgid "Repeat until must be at least a week after the first date."
 msgstr "Repetir até deve ser ao menos uma semana depois da primeira data."
 
-msgid "Weekly repeats one day: the same day of the week, space, hours and people every week until the \"Repeat until\" date, for up to 52 weeks. The check runs the rules and the room's conflicts on each date and lists the dates that cannot be booked, with why; those dates are left out, and the rest are booked. A date in a weekly series is never booked over a conflict or a closed day, even by someone who may override: that stays a decision about one booking. Each date is an ordinary booking, with its own attendance, post-event form and cancellation, and the participants receive one e-mail that lists every date, with a calendar file holding them all."
-msgstr "Semanal repete um dia: o mesmo dia da semana, espaço, horário e pessoas toda semana até a data de \"Repetir até\", por até 52 semanas. A verificação aplica as regras e os conflitos da sala em cada data e lista as datas que não podem ser reservadas, com o motivo; essas datas ficam de fora, e as demais são reservadas. Uma data de uma série semanal nunca é reservada por cima de um conflito ou de um dia fechado, nem por quem pode sobrepor: isso continua sendo uma decisão sobre uma única reserva. Cada data é uma reserva comum, com sua própria presença, formulário pós-evento e cancelamento, e os participantes recebem um único e-mail que lista todas as datas, com um arquivo de calendário que reúne todas elas."
+msgid "Weekly repeats one day: the same day of the week, space, hours and people every week until the \"Repeat until\" date, for up to 52 weeks. The check runs the rules and the room's conflicts on each date and lists the dates that cannot be booked, with why; those dates are left out, and the rest are booked. A date in a weekly series is never booked over a conflict or a closed day, even by someone who may override: that stays a decision about one booking. Each date is an ordinary booking, with its own attendance and cancellation, and the participants receive one e-mail that lists every date, with a calendar file holding them all."
+msgstr "Semanal repete um dia: o mesmo dia da semana, espaço, horário e pessoas toda semana até a data de \"Repetir até\", por até 52 semanas. A verificação aplica as regras e os conflitos da sala em cada data e lista as datas que não podem ser reservadas, com o motivo; essas datas ficam de fora, e as demais são reservadas. Uma data de uma série semanal nunca é reservada por cima de um conflito ou de um dia fechado, nem por quem pode sobrepor: isso continua sendo uma decisão sobre uma única reserva. Cada data é uma reserva comum, com sua própria presença e cancelamento, e os participantes recebem um único e-mail que lista todas as datas, com um arquivo de calendário que reúne todas elas."
 
 msgid "This date is part of a weekly series. Choose whether the later dates are cancelled too; earlier dates stay."
 msgstr "Esta data faz parte de uma série semanal. Escolha se as datas seguintes também serão canceladas; as datas anteriores continuam."
@@ -39813,3 +39813,23 @@ msgstr "Entrar"
 #: includes/audience/class-ffc-audience-checkin-endpoint.php
 msgid "Sign up"
 msgstr "Cadastrar-se"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A weekly series issues one certificate, from its first date: its post-event form, invitations and automatic issue run there and open when the last date that stands ends, its attendance rule counts the days of every date, and a cancelled date leaves the count. The other dates say so and link to the first. A sign-up at any date's check-in code is a check-in, and the certificate comes after the last date."
+msgstr "Uma série semanal emite um único certificado, pela sua primeira data: o formulário pós-evento, os convites e a emissão automática acontecem nela e abrem quando termina a última data que ficou de pé, a regra de presença conta os dias de todas as datas, e uma data cancelada sai da contagem. As outras datas avisam isso e levam à primeira. Um cadastro pelo código de check-in de qualquer data é um check-in, e o certificado vem depois da última data."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The days the participant attended, with their hours, the days that share hours grouped. A weekly series lists the days of every date. Empty outside a certificate from a booking."
+msgstr "Os dias em que o participante esteve presente, com o horário, agrupando os dias de mesmo horário. Uma série semanal lista os dias de todas as datas. Vazio fora de um certificado de agendamento."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This booking is one date of a weekly series, which issues one certificate: its post-event form opens when the last date that stands ends, and its attendance rule counts the days of every date. A cancelled date leaves the count."
+msgstr "Este agendamento é uma data de uma série semanal, que emite um único certificado: o formulário pós-evento abre quando termina a última data que ficou de pé, e a regra de presença conta os dias de todas as datas. Uma data cancelada sai da contagem."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Open the series' first date, where its post-event form and attendance rule are set"
+msgstr "Abrir a primeira data da série, onde ficam o formulário pós-evento e a regra de presença"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "One certificate for the series"
+msgstr "Um certificado para a série"

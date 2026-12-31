@@ -183,7 +183,9 @@ final class AudienceAttendanceTarget implements TerminalTargetInterface {
 	 */
 	public function terminal_join_completes_attendance( int $target_id, int $user_id, int $now ): bool {
 		$booking = AudienceBookingReader::get_by_id( $target_id );
-		if ( null === $booking ) {
+		// A weekly series issues one certificate, after its last date (#3359):
+		// a sign-up at any of its dates is a check-in.
+		if ( null === $booking || (int) ( $booking->series_id ?? 0 ) > 0 ) {
 			return false;
 		}
 		$days   = $user_id > 0 ? AudienceAttendanceReader::days_present( AudienceEventAttendance::list_of( $booking ), $user_id ) : array();

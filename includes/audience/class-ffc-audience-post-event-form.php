@@ -109,7 +109,9 @@ class AudiencePostEventForm {
 	public static function settings( object $booking, ?object $schedule = null ): array {
 		// The other spaces of an event that keeps one list leave the form to
 		// its first booking, so a person is invited and certified once (#3348).
-		if ( AudienceEventAttendance::is_follower( $booking ) ) {
+		// The later dates of a weekly series leave it to the series' first
+		// date, which issues one certificate for the series (#3359).
+		if ( AudienceEventAttendance::is_follower( $booking ) || AudienceSeriesCertificate::is_member( $booking ) ) {
 			return self::shape( 0, self::DEFAULT_WINDOW_DAYS, false, false );
 		}
 		if ( self::is_custom( $booking ) ) {
@@ -131,13 +133,15 @@ class AudiencePostEventForm {
 
 	/**
 	 * When a booking's form opens: the end of its last counted day, in the
-	 * site's timezone. An all-day booking ends at 23:59.
+	 * site's timezone. An all-day booking ends at 23:59. A weekly series'
+	 * form opens when its last date that stands ends (#3359).
 	 *
 	 * @param object $booking Booking row.
 	 * @return int Unix time; 0 when the booking has no day.
 	 */
 	public static function opens_at( object $booking ): int {
-		$days = AudienceAttendanceRule::counted_days( $booking );
+		$booking = AudienceSeriesCertificate::last( $booking );
+		$days    = AudienceAttendanceRule::counted_days( $booking );
 		if ( array() === $days ) {
 			return 0;
 		}
@@ -174,7 +178,7 @@ class AudiencePostEventForm {
 	 * and under *attendees only* the booking's attendance rule must be met.
 	 *
 	 * A caller that judges every person on a booking passes the list it read
-	 * once from {@see self::participants()}; otherwise each call reads it again,
+	 * once from {@see self::people()}; otherwise each call reads it again,
 	 * and a loop over the booking's people grows with the square of their
 	 * number (#2691).
 	 *
@@ -190,12 +194,11 @@ class AudiencePostEventForm {
 			return self::error( 'no_form' );
 		}
 
-		if ( 'cancelled' === ( $booking->status ?? '' ) ) {
+		if ( AudienceSeriesCertificate::cancelled( $booking ) ) {
 			return self::error( 'cancelled' );
 		}
 
-		$booking_id = (int) ( $booking->id ?? 0 );
-		if ( $user_id <= 0 || ! in_array( $user_id, $participants ?? self::participants( $booking_id ), true ) ) {
+		if ( $user_id <= 0 || ! in_array( $user_id, $participants ?? self::people( $booking ), true ) ) {
 			return self::error( 'not_participant' );
 		}
 
@@ -208,7 +211,7 @@ class AudiencePostEventForm {
 			return self::error( 'closed' );
 		}
 
-		if ( $settings['attendees_only'] && ! AudienceAttendanceRule::satisfied_by( $booking, AudienceAttendanceReader::days_present( $booking_id, $user_id ) ) ) {
+		if ( $settings['attendees_only'] && ! AudienceSeriesCertificate::met( $booking, $user_id ) ) {
 			return self::error( 'absent' );
 		}
 
@@ -228,7 +231,7 @@ class AudiencePostEventForm {
 	 */
 	public static function is_open( object $booking, int $now ): bool {
 		$settings = self::settings( $booking );
-		if ( ! self::is_form( $settings['form_id'] ) || 'cancelled' === ( $booking->status ?? '' ) ) {
+		if ( ! self::is_form( $settings['form_id'] ) || AudienceSeriesCertificate::cancelled( $booking ) ) {
 			return false;
 		}
 
@@ -245,6 +248,17 @@ class AudiencePostEventForm {
 	 */
 	public static function participants( int $booking_id ): array {
 		return array_values( array_unique( array_map( 'intval', AudienceBookingReader::get_all_affected_users( $booking_id ) ) ) );
+	}
+
+	/**
+	 * The people a booking's post-event form is for: those on the booking,
+	 * or, for a weekly series, on any of its dates (#3359).
+	 *
+	 * @param object $booking Booking row.
+	 * @return list<int>
+	 */
+	public static function people( object $booking ): array {
+		return AudienceSeriesCertificate::people( $booking );
 	}
 
 	/**

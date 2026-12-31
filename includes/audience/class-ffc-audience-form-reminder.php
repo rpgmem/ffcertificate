@@ -72,13 +72,10 @@ final class AudienceFormReminder {
 		$stored   = self::still_open( $raw, $now );
 		$reminded = $stored;
 		$sent     = 0;
-		foreach ( AudienceBookingReader::ended_between( $from, $today ) as $booking_id ) {
-			$booking_id = (int) $booking_id;
+		// A date of a weekly series stands for its first, which holds the form (#3359).
+		foreach ( AudienceSeriesCertificate::owners( AudienceBookingReader::ended_between( $from, $today ) ) as $booking ) {
+			$booking_id = (int) ( $booking->id ?? 0 );
 			if ( isset( $reminded[ $booking_id ] ) ) {
-				continue;
-			}
-			$booking = AudienceBookingReader::get_by_id( $booking_id );
-			if ( null === $booking ) {
 				continue;
 			}
 			$closes = self::due( $booking, $now );
@@ -109,7 +106,7 @@ final class AudienceFormReminder {
 	 * @return int
 	 */
 	public static function due( object $booking, int $now ): int {
-		if ( 'cancelled' === ( $booking->status ?? '' ) ) {
+		if ( AudienceSeriesCertificate::cancelled( $booking ) ) {
 			return 0;
 		}
 		$settings = AudiencePostEventForm::settings( $booking );
@@ -139,7 +136,7 @@ final class AudienceFormReminder {
 	public static function recipients( object $booking, int $now ): array {
 		$booking_id   = (int) ( $booking->id ?? 0 );
 		$settings     = AudiencePostEventForm::settings( $booking );
-		$participants = AudiencePostEventForm::participants( $booking_id );
+		$participants = AudiencePostEventForm::people( $booking );
 		$answers      = AudienceFormInviteReader::answers( $booking_id );
 
 		$out = array();

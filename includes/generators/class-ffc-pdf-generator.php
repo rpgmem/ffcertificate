@@ -145,6 +145,9 @@ class PdfGenerator {
 		list( $sched_start, $sched_end ) = $this->resolve_effective_schedule( $form_id, $sub_array );
 		$data['schedule']                = \FreeFormCertificate\Core\DateFormatter::format_schedule( $sched_start, $sched_end );
 		$data['schedule_total']          = \FreeFormCertificate\Core\DateFormatter::format_schedule_total( $sched_start, $sched_end );
+		// {{schedule:list}} (#3359) names the days a participant attended, which
+		// only a certificate from a booking knows; without one it prints blank.
+		$data['schedule:list'] = '';
 		// The event's date (#2579), read by the renderer for {{schedule:date}}
 		// and {{schedule:dates}}. Never the opening window.
 		list( $event_start, $event_end )                         = \FreeFormCertificate\Core\EventDate::range( $form_id );

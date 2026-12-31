@@ -43,6 +43,20 @@ final class AudienceBookingTokensTest extends TestCase {
 	 */
 	private array $present = array();
 
+	/**
+	 * Another date's attendance lines and days present, by booking (#3359).
+	 *
+	 * @var array<int, array{lines: list<array{user_id: string, attendance_date: string}>, present: list<string>}>
+	 */
+	private array $by_booking = array();
+
+	/**
+	 * The active dates of series 5, as `get_series()` reads them.
+	 *
+	 * @var list<object>
+	 */
+	private array $series = array();
+
 	/** @var mixed The `$wpdb` global an earlier test left, restored afterwards. */
 	private $wpdb_backup;
 
@@ -55,7 +69,19 @@ final class AudienceBookingTokensTest extends TestCase {
 		$this->cache      = array();
 		$this->attendance = array();
 		$this->present    = array();
+		$this->by_booking = array();
+		$this->series     = array();
 		Functions\when( '__' )->returnArg();
+		// What DateFormatter reads for the dates of {{schedule:list}}.
+		Functions\when( 'get_option' )->alias( static fn( $key, $default = false ) => 'ffc_settings' === $key ? array( 'date_format_pdf' => 'd/m/Y' ) : $default );
+		Functions\when( 'wp_timezone' )->alias( static fn() => new \DateTimeZone( 'UTC' ) );
+		Functions\when( 'wp_date' )->alias( static fn( $format, $ts = null, $tz = null ) => ( new \DateTimeImmutable( '@' . (int) $ts ) )->setTimezone( $tz ?? new \DateTimeZone( 'UTC' ) )->format( $format ) );
+		Functions\when( 'wp_sprintf' )->alias(
+			static function ( $pattern, $items ) {
+				$last = array_pop( $items );
+				return array() === $items ? (string) $last : implode( ', ', $items ) . ' and ' . $last;
+			}
+		);
 		Functions\when( '_n' )->alias( static fn( $single, $plural, $n ) => 1 === $n ? $single : $plural );
 		Functions\when( 'wp_cache_get' )->alias( fn( $key ) => $this->cache[ $key ] ?? false );
 		Functions\when( 'wp_cache_set' )->justReturn( true );
@@ -63,10 +89,22 @@ final class AudienceBookingTokensTest extends TestCase {
 		// A booking not in the cache is gone: the reader's query finds nothing.
 		$wpdb         = Mockery::mock( 'wpdb' );
 		$wpdb->prefix = 'wp_';
-		$wpdb->shouldReceive( 'prepare' )->andReturnUsing( static fn( $sql ) => $sql );
+		$wpdb->shouldReceive( 'prepare' )->andReturnUsing(
+			static fn( $sql, ...$args ) => array(
+				'sql'  => $sql,
+				'args' => $args,
+			)
+		);
 		$wpdb->shouldReceive( 'get_row' )->andReturn( null );
-		$wpdb->shouldReceive( 'get_results' )->andReturnUsing( fn() => $this->attendance );
-		$wpdb->shouldReceive( 'get_col' )->andReturnUsing( fn() => $this->present );
+		$wpdb->shouldReceive( 'get_results' )->andReturnUsing(
+			function ( $q ) {
+				if ( false !== strpos( $q['sql'], 'series_id = %d' ) ) {
+					return $this->series;
+				}
+				return $this->by_booking[ (int) $q['args'][1] ]['lines'] ?? $this->attendance;
+			}
+		);
+		$wpdb->shouldReceive( 'get_col' )->andReturnUsing( fn( $q ) => $this->by_booking[ (int) $q['args'][1] ]['present'] ?? $this->present );
 
 		$this->had_wpdb    = array_key_exists( 'wpdb', $GLOBALS );
 		$this->wpdb_backup = $GLOBALS['wpdb'] ?? null;
@@ -321,6 +359,92 @@ final class AudienceBookingTokensTest extends TestCase {
 		$this->present( array( '2027-03-01', '2027-03-02' ) );
 
 		$this->assertSame( '7 hours', $this->certificate()['schedule_total'] );
+	}
+
+	public function test_the_day_list_groups_the_attended_days_by_their_hours(): void {
+		$this->booking(
+			array(
+				'end_date'  => '2027-03-04',
+				'time_mode' => 'span',
+				'day_times' => '{"2027-03-01":["08:00","12:00"],"2027-03-02":["14:00","16:00"],"2027-03-03":["08:00","12:00"],"2027-03-04":["08:00","12:00"]}',
+			)
+		);
+		$this->present( array( '2027-03-01', '2027-03-02', '2027-03-04' ) );
+
+		$this->assertSame( '01/03/2027 and 04/03/2027, 8h to 12h; 02/03/2027, 14h to 16h', $this->certificate()['schedule:list'] );
+	}
+
+	public function test_an_all_day_booking_lists_its_days_alone(): void {
+		$this->booking(
+			array(
+				'end_date'   => '2027-03-02',
+				'time_mode'  => 'daily',
+				'is_all_day' => '1',
+			)
+		);
+		$this->present( array( '2027-03-02' ) );
+
+		$this->assertSame( '02/03/2027', $this->certificate()['schedule:list'] );
+	}
+
+	/**
+	 * Booking 5 as the first date of a weekly series, with dates 6 and 7 a
+	 * week apart; a cancelled date is not among those `get_series()` reads.
+	 */
+	private function series(): void {
+		$this->booking( array( 'series_id' => '5' ) );
+		foreach ( array( 6 => '2027-03-08', 7 => '2027-03-15' ) as $id => $day ) {
+			$this->cache[ 'id_' . $id ] = (object) array(
+				'id'           => (string) $id,
+				'series_id'    => '5',
+				'booking_date' => $day,
+				'start_time'   => '14:00:00',
+				'end_time'     => '16:00:00',
+			);
+		}
+		$this->series = array( (object) array( 'id' => '5' ), (object) array( 'id' => '6' ), (object) array( 'id' => '7' ) );
+	}
+
+	public function test_a_series_certificate_counts_every_date_that_stands(): void {
+		$this->series();
+		$this->present( array( '2027-03-01' ) );
+		$this->by_booking[7] = array(
+			'lines'   => array(
+				array(
+					'user_id'         => '3',
+					'attendance_date' => '2027-03-15',
+				),
+			),
+			'present' => array( '2027-03-15' ),
+		);
+		$this->by_booking[6] = array(
+			'lines'   => array(),
+			'present' => array(),
+		);
+
+		$data = $this->certificate();
+
+		$this->assertSame( '01/03/2027, 8h to 12h; 15/03/2027, 14h to 16h', $data['schedule:list'], '#3359' );
+		$this->assertSame( '6 hours', $data['schedule_total'] );
+		$this->assertSame( '2027-03-01', $data['_event_date_start'] );
+		$this->assertSame( '2027-03-15', $data['_event_date_end'], 'the series runs to its last date' );
+
+		// The last date cancelled: the series ends a week earlier.
+		array_pop( $this->series );
+		$data = $this->certificate();
+		$this->assertSame( '2027-03-08', $data['_event_date_end'] );
+		$this->assertSame( '01/03/2027, 8h to 12h', $data['schedule:list'] );
+	}
+
+	public function test_a_series_nobody_was_recorded_at_counts_every_date(): void {
+		$this->series();
+		$this->by_booking[6] = array(
+			'lines'   => array(),
+			'present' => array(),
+		);
+		$this->by_booking[7] = $this->by_booking[6];
+
+		$this->assertSame( '8 hours', $this->certificate()['schedule_total'] );
 	}
 
 	public function test_a_submission_with_no_booking_keeps_the_form_schedule(): void {
