@@ -102,6 +102,12 @@ class AudienceLoader {
 		// every request: a consumer asks it while building its own screens.
 		AudienceContract::init();
 
+		// An event's operator access (#3361), on every request: the owner's
+		// e-mail goes out wherever a booking is made, and the page and its
+		// CSV answer visitors who are not logged in.
+		AudienceOperatorAccessMailer::init();
+		AudienceOperatorPage::init();
+
 		// Register hooks.
 		$this->register_hooks();
 

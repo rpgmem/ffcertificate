@@ -259,6 +259,10 @@ class TabEmailTexts extends SettingsTab {
 				'label'  => __( 'Audience post-event form invitation', 'ffcertificate' ),
 				'tokens' => array( 'user_name', 'event', 'schedule_name', 'form_title', 'form_link', 'closes_at', 'site_name' ),
 			),
+			'audience-operator-access'      => array(
+				'label'  => __( 'Audience event operator access', 'ffcertificate' ),
+				'tokens' => array( 'user_name', 'event_title', 'operator_link', 'operator_code', 'operator_link_expires', 'site_name' ),
+			),
 			'presence-device-replaced'      => array(
 				'label'  => __( 'Presence device replaced', 'ffcertificate' ),
 				'tokens' => array( 'user_name', 'activated_at', 'site_name' ),
@@ -373,7 +377,7 @@ class TabEmailTexts extends SettingsTab {
 				'reregistration-rejected',
 				'reregistration-returned',
 			),
-			__( 'Audience Calendars', 'ffcertificate' ) => array( 'audience-booking', 'audience-cancellation', 'audience-admin-cancellation', 'audience-change', 'audience-post-event-invite', 'presence-device-replaced', 'audience-groups-review' ),
+			__( 'Audience Calendars', 'ffcertificate' ) => array( 'audience-booking', 'audience-cancellation', 'audience-admin-cancellation', 'audience-change', 'audience-post-event-invite', 'audience-operator-access', 'presence-device-replaced', 'audience-groups-review' ),
 			__( 'Account access', 'ffcertificate' )     => array( 'access-granted' ),
 			__( 'Date Messages', 'ffcertificate' )      => array( 'date-message-birthday', 'date-message-announcement' ),
 		);

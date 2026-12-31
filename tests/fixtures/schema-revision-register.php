@@ -10,8 +10,8 @@
 return array(
 	'includes/audience/class-ffc-audience-activator.php' => array(
 		'class'       => 'FreeFormCertificate\\Audience\\AudienceActivator',
-		'revision'    => '38',
-		'fingerprint' => '4741c147b1c324b49d693f90add4967a135c6f54',
+		'revision'    => '39',
+		'fingerprint' => 'da8b93b2789885e59c6dd14fc49456d316767d16',
 	),
 	'includes/class-ffc-activator.php' => array(
 		'class'       => 'FreeFormCertificate\\Activator',

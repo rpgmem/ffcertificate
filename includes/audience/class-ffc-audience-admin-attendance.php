@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace FreeFormCertificate\Audience;
 
+use FreeFormCertificate\Core\ActivityLog;
 use FreeFormCertificate\Core\AdminUI;
 use FreeFormCertificate\Core\AppDevice;
 use FreeFormCertificate\Core\AssetHelper;
@@ -203,6 +204,9 @@ class AudienceAdminAttendance {
 		}
 		if ( 'invite' === $action && RequestInput::has_post( 'invite_all' ) ) {
 			$action = 'invite_all';
+		}
+		if ( 'operator' === $action && RequestInput::has_post( 'operator_revoke' ) ) {
+			$action = 'operator_revoke';
 		}
 
 		$days = AudienceAttendanceRule::counted_days( $booking );
@@ -458,6 +462,13 @@ class AudienceAdminAttendance {
 				AudienceFormInviteScanner::queue_invite_all( $booking_id );
 				return 'invite_queued';
 
+			case 'operator':
+			case 'operator_revoke':
+				if ( ! Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
+					return 'denied';
+				}
+				return self::operator_action( 'operator' === $action, AudienceOperatorAccess::lead( $booking ), $now );
+
 			case 'export':
 				if ( ! Capabilities::current_user_can_admin_or( 'ffc_export_audiences' ) ) {
 					return 'denied';
@@ -467,6 +478,43 @@ class AudienceAdminAttendance {
 		}
 
 		return 'failed';
+	}
+
+	/**
+	 * Send or revoke an event's operator access (#3361).
+	 *
+	 * @param bool   $send True to send a new access, false to revoke it.
+	 * @param object $lead Lead booking.
+	 * @param int    $now  Unix time.
+	 * @return string Message key.
+	 */
+	public static function operator_action( bool $send, object $lead, int $now ): string {
+		if ( ! $send ) {
+			if ( ! AudienceOperatorAccess::revoke( $lead ) ) {
+				return 'failed';
+			}
+			ActivityLog::log(
+				'event_operator_access',
+				ActivityLog::LEVEL_INFO,
+				array(
+					'booking_id' => (int) ( $lead->id ?? 0 ),
+					'step'       => 'revoked',
+				),
+				get_current_user_id()
+			);
+			return 'operator_revoked';
+		}
+
+		$result = AudienceOperatorAccessMailer::send( $lead, $now );
+		if ( true === $result ) {
+			return 'operator_sent';
+		}
+
+		return array(
+			'no_page'  => 'operator_no_page',
+			'no_email' => 'operator_no_email',
+			'expired'  => 'operator_expired',
+		)[ $result->get_error_code() ] ?? 'operator_failed';
 	}
 
 	/**
@@ -497,6 +545,12 @@ class AudienceAdminAttendance {
 			'invite_not_eligible'     => array( __( 'This person cannot be invited now: the form is not open, or they are not eligible.', 'ffcertificate' ), 'warning' ),
 			'invite_no_page'          => array( __( 'No published page embeds the post-event form. Add the form to a page, then send again.', 'ffcertificate' ), 'error' ),
 			'invite_failed'           => array( __( 'The invitation could not be sent.', 'ffcertificate' ), 'error' ),
+			'operator_sent'           => array( __( 'The operator access was sent to whoever booked the event.', 'ffcertificate' ), 'success' ),
+			'operator_revoked'        => array( __( 'The operator access was revoked.', 'ffcertificate' ), 'success' ),
+			'operator_no_page'        => array( __( 'No operator page is set: put its address in Settings → General, then send again.', 'ffcertificate' ), 'error' ),
+			'operator_no_email'       => array( __( 'Whoever booked the event has no valid e-mail address.', 'ffcertificate' ), 'error' ),
+			'operator_expired'        => array( __( 'The event\'s operator access has already ended.', 'ffcertificate' ), 'warning' ),
+			'operator_failed'         => array( __( 'The operator access could not be sent.', 'ffcertificate' ), 'error' ),
 			'ended'                   => array( __( 'Check-in can no longer be opened today: the booking has ended. Mark attendance by hand below.', 'ffcertificate' ), 'warning' ),
 			'not_today'               => array( __( 'Check-in opens only on the day itself, for an active booking.', 'ffcertificate' ), 'warning' ),
 			'not_open'                => array( __( 'Check-in was not open.', 'ffcertificate' ), 'warning' ),
@@ -658,13 +712,15 @@ class AudienceAdminAttendance {
 	 */
 	public static function tab_for( string $action ): string {
 		$map = array(
-			'open'       => self::TAB_CHECKIN,
-			'checkin'    => self::TAB_CHECKIN,
-			'close'      => self::TAB_CHECKIN,
-			'rule'       => self::TAB_RULE,
-			'post_event' => self::TAB_POST_EVENT,
-			'invite'     => self::TAB_POST_EVENT,
-			'invite_all' => self::TAB_POST_EVENT,
+			'open'            => self::TAB_CHECKIN,
+			'checkin'         => self::TAB_CHECKIN,
+			'close'           => self::TAB_CHECKIN,
+			'rule'            => self::TAB_RULE,
+			'post_event'      => self::TAB_POST_EVENT,
+			'invite'          => self::TAB_POST_EVENT,
+			'invite_all'      => self::TAB_POST_EVENT,
+			'operator'        => self::TAB_POST_EVENT,
+			'operator_revoke' => self::TAB_POST_EVENT,
 		);
 		return $map[ $action ] ?? self::TAB_PARTICIPANTS;
 	}
@@ -1440,6 +1496,61 @@ class AudienceAdminAttendance {
 		if ( AudiencePostEventForm::is_form( $applied['form_id'] ) && array() !== $roster['rows'] ) {
 			$this->render_invite_tracking( $booking, $date, $roster, $now );
 		}
+
+		$this->render_operator_access( $booking, $date, $now );
+	}
+
+	/**
+	 * The event's operator access (#3361): whether it is open, and the
+	 * buttons that send a new one or end it.
+	 *
+	 * @param object $booking Booking row.
+	 * @param string $date    Day shown.
+	 * @param int    $now     Unix time.
+	 * @return void
+	 */
+	private function render_operator_access( object $booking, string $date, int $now ): void {
+		$lead   = AudienceOperatorAccess::lead( $booking );
+		$active = AudienceOperatorAccess::active( $lead, $now );
+
+		echo '<h4>' . esc_html__( 'Operator access', 'ffcertificate' ) . '</h4>';
+		echo '<p class="description">' . esc_html__( 'A link and a code, e-mailed to whoever booked the event, that show its attendance and certificates and download them as CSV, without logging in. Sending again replaces the earlier link.', 'ffcertificate' ) . '</p>';
+		echo '<p class="ffc-attendance-operator-status">' . esc_html(
+			$active
+				? sprintf(
+					/* translators: %s: date and time the access ends */
+					__( 'Open until %s.', 'ffcertificate' ),
+					DateFormatter::format_datetime( AudienceOperatorAccess::expires_at( $lead ) )
+				)
+				: __( 'No access is open.', 'ffcertificate' )
+		) . '</p>';
+
+		if ( ! Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
+			return;
+		}
+
+		echo '<form method="post">' . $this->form_fields( (int) ( $booking->id ?? 0 ), 'operator', $date ) . '<p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by form_fields().
+		AdminUI::render_button(
+			array(
+				'label' => $active ? __( 'Send a new access', 'ffcertificate' ) : __( 'Send the access', 'ffcertificate' ),
+				'icon'  => 'send',
+				'type'  => 'submit',
+			)
+		);
+		if ( $active ) {
+			echo ' ';
+			AdminUI::render_button(
+				array(
+					'label'    => __( 'Revoke', 'ffcertificate' ),
+					'category' => 'danger',
+					'icon'     => 'cross',
+					'type'     => 'submit',
+					'name'     => 'operator_revoke',
+					'value'    => '1',
+				)
+			);
+		}
+		echo '</p></form>';
 	}
 
 	/**

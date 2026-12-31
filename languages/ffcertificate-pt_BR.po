@@ -39883,3 +39883,139 @@ msgstr "Termos de uso aceitos"
 #, php-format
 msgid "Version %1$d, %2$s"
 msgstr "Versão %1$d, %2$s"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "A link and a code, e-mailed to whoever booked the event, that show its attendance and certificates and download them as CSV, without logging in. Sending again replaces the earlier link."
+msgstr "Um link e um código, enviados por e-mail a quem agendou o evento, que mostram a presença e os certificados e permitem baixá-los em CSV, sem fazer login. Enviar de novo substitui o link anterior."
+
+#: includes/settings/tabs/class-ffc-tab-email-texts.php
+msgid "Audience event operator access"
+msgstr "Acesso de operador do evento de público"
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Event Operator Access"
+msgstr "Acesso de Operador do Evento"
+
+#: templates/emails/audience-operator-access.php
+msgid "Follow the attendance of {{event_title}}"
+msgstr "Acompanhe a presença de {{event_title}}"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "No access is open."
+msgstr "Nenhum acesso está aberto."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "No operator page is set: put its address in Settings → General, then send again."
+msgstr "Nenhuma página de operador está definida: informe o endereço dela em Configurações → Geral e envie de novo."
+
+#: includes/audience/class-ffc-audience-operator-access-mailer.php
+msgid "No operator page is set: put its address in Settings → General."
+msgstr "Nenhuma página de operador está definida: informe o endereço dela em Configurações → Geral."
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "Nobody is on this event yet."
+msgstr "Ainda não há ninguém neste evento."
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "Open the list"
+msgstr "Abrir a lista"
+
+#: templates/emails/audience-operator-access.php
+msgid "Open the operator access"
+msgstr "Abrir o acesso de operador"
+
+#. translators: %s: date and time the access ends
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "Open until %s."
+msgstr "Aberto até %s."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Send a new access"
+msgstr "Enviar um novo acesso"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Send the access"
+msgstr "Enviar o acesso"
+
+#: includes/audience/class-ffc-audience-operator-access-mailer.php
+msgid "The access could not be saved."
+msgstr "Não foi possível salvar o acesso."
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "The access ended. Open the link from the e-mail and type the code again."
+msgstr "O acesso terminou. Abra o link do e-mail e digite o código de novo."
+
+#: templates/emails/audience-operator-access.php
+msgid "The access is open until {{operator_link_expires}}. Do not forward this e-mail: the link and the code together open the list of participants."
+msgstr "O acesso fica aberto até {{operator_link_expires}}. Não encaminhe este e-mail: o link e o código, juntos, abrem a lista de participantes."
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "The code is not the one sent with this link."
+msgstr "O código não é o que foi enviado com este link."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The event's operator access has already ended."
+msgstr "O acesso de operador do evento já terminou."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The operator access could not be sent."
+msgstr "Não foi possível enviar o acesso de operador."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The operator access was revoked."
+msgstr "O acesso de operador foi revogado."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The operator access was sent to whoever booked the event."
+msgstr "O acesso de operador foi enviado a quem agendou o evento."
+
+#: templates/emails/audience-operator-access.php
+msgid "The page asks for this code:"
+msgstr "A página pede este código:"
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "The page expired. Type the code again."
+msgstr "A página expirou. Digite o código de novo."
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "The security check failed. Try again."
+msgstr "A verificação de segurança falhou. Tente de novo."
+
+#. translators: %s: date and time the access ends
+#: includes/audience/class-ffc-audience-operator-page.php
+#, php-format
+msgid "This access is open until %s."
+msgstr "Este acesso fica aberto até %s."
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "This access link is not valid: it has expired, was revoked or was replaced by a newer one. Ask whoever manages the calendar to send it again."
+msgstr "Este link de acesso não é válido: expirou, foi revogado ou foi substituído por um mais novo. Peça a quem administra o calendário que o envie de novo."
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "Too many wrong codes. Wait 15 minutes and try again."
+msgstr "Códigos errados demais. Aguarde 15 minutos e tente de novo."
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "Type the six-digit code sent with this link to see who attended the event and who received a certificate."
+msgstr "Digite o código de seis dígitos enviado com este link para ver quem participou do evento e quem recebeu certificado."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Whoever booked the event has no valid e-mail address."
+msgstr "Quem agendou o evento não tem um endereço de e-mail válido."
+
+#: templates/emails/audience-operator-access.php
+msgid "You can follow who attended {{event_title}} and who received a certificate, and download the list, without logging in."
+msgstr "Você pode acompanhar quem participou de {{event_title}} e quem recebeu certificado, e baixar a lista, sem fazer login."
+
+#: templates/emails/audience-operator-access.php
+msgid "Your event's operator access"
+msgstr "O acesso de operador do seu evento"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Operator access lets whoever booked an event follow it without a WordPress role. When an event with a certificate form is booked, its owner receives an e-mail with a link and a six-digit code; the link opens the page set as CSV Download Page URL in Settings → General, which then asks for the code and a security check. It shows each person on the event, every space and date of it, with the days present, whether the attendance rule was met and the certificate code, and downloads the same list as CSV; each download is written to the activity log as an export of personal data. Five wrong codes make the page wait 15 minutes. The access lasts until 30 days after the certificate form closes, or after the event's last day when it has none. The Post-event form tab of the event sends a new access, which replaces the earlier link, and revokes it."
+msgstr "O acesso de operador permite que quem agendou um evento o acompanhe sem uma função no WordPress. Quando um evento com formulário de certificado é agendado, quem o agendou recebe um e-mail com um link e um código de seis dígitos; o link abre a página definida como URL da página de download do arquivo CSV em Configurações → Geral, que então pede o código e uma verificação de segurança. Ela mostra cada pessoa do evento, em todos os seus espaços e datas, com os dias de presença, se a regra de presença foi cumprida e o código do certificado, e baixa a mesma lista em CSV; cada download é registrado no log de atividades como exportação de dados pessoais. Cinco códigos errados fazem a página aguardar 15 minutos. O acesso vale até 30 dias depois do fechamento do formulário de certificado, ou depois do último dia do evento quando não há formulário. A aba Formulário pós-evento do evento envia um novo acesso, que substitui o link anterior, e o revoga."
+
+#: includes/settings/views/documentation/config-general.php
+msgid "The operator access of an audience event opens on the same page."
+msgstr "O acesso de operador de um evento de público abre na mesma página."

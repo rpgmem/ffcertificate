@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '38';
+	public const SCHEMA_REVISION = '39';
 
 	/**
 	 * Option holding the revision last applied.
@@ -405,6 +405,7 @@ class AudienceActivator {
             checkout_closes_after smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes after each day ends the check-out closes',
             group_id bigint(20) unsigned DEFAULT NULL COMMENT 'First booking of its event across spaces',
             attendance_scope varchar(10) NOT NULL DEFAULT 'space' COMMENT 'space keeps a list per space, event keeps one list',
+            operator_key char(64) DEFAULT NULL COMMENT 'Keyed hash of the event operator access key, NULL when none',
             PRIMARY KEY (id),
             KEY idx_date (booking_date),
             KEY idx_status (status),
@@ -1165,6 +1166,7 @@ class AudienceActivator {
 		$healed = self::migrate_booking_checkout_columns() && $healed;
 		$healed = self::migrate_booking_group_column() && $healed;
 		$healed = self::migrate_booking_attendance_scope_column() && $healed;
+		$healed = self::migrate_booking_operator_key_column() && $healed;
 		$healed = self::migrate_post_event_form_columns() && $healed;
 		$healed = self::migrate_certificate_signers_columns() && $healed;
 		$healed = self::migrate_booking_certificate_template_column() && $healed;
@@ -1553,6 +1555,25 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'attendance_scope', "varchar(10) NOT NULL DEFAULT 'space'", 'group_id' );
 
 		return self::has_columns( $table_name, array( 'attendance_scope' ) );
+	}
+
+	/**
+	 * Add the event operator access (#3361): the keyed hash of the key its
+	 * link carries, NULL when the event has none.
+	 *
+	 * @return bool Whether the column exists, or the table does not exist yet.
+	 */
+	private static function migrate_booking_operator_key_column(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_bookings';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'operator_key', "char(64) DEFAULT NULL COMMENT 'Keyed hash of the event operator access key, NULL when none'", 'attendance_scope' );
+
+		return self::has_columns( $table_name, array( 'operator_key' ) );
 	}
 
 	/**

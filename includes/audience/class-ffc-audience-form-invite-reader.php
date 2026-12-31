@@ -94,4 +94,35 @@ class AudienceFormInviteReader {
 
 		return $answers;
 	}
+
+	/**
+	 * The certificates issued for an event's bookings (#3361): each person's
+	 * authentication code, the latest when they hold several.
+	 *
+	 * @param array<int, int> $booking_ids The event's booking IDs.
+	 * @return array<int, string> User ID => authentication code.
+	 */
+	public static function issued_codes( array $booking_ids ): array {
+		$booking_ids = array_values( array_filter( array_map( 'intval', $booking_ids ), static fn( int $id ): bool => $id > 0 ) );
+		if ( array() === $booking_ids ) {
+			return array();
+		}
+
+		$wpdb = self::db();
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT user_id, auth_code FROM %i WHERE audience_booking_id IN (' . implode( ', ', array_fill( 0, count( $booking_ids ), '%d' ) ) . ") AND user_id IS NOT NULL AND status = 'publish' ORDER BY id ASC",
+				array_merge( array( $wpdb->prefix . 'ffc_submissions' ), $booking_ids )
+			),
+			ARRAY_A
+		);
+
+		$codes = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$codes[ ArrayValue::int( $row, 'user_id' ) ] = ArrayValue::string( $row, 'auth_code' );
+		}
+
+		return $codes;
+	}
 }

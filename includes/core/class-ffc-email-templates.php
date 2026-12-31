@@ -48,6 +48,7 @@ final class EmailTemplates {
 		'audience-admin-cancellation',
 		'audience-change',
 		'audience-post-event-invite',
+		'audience-operator-access',
 		'presence-device-replaced',
 		'audience-groups-review',
 		'certificate-user',
