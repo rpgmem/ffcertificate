@@ -113,12 +113,8 @@ class AudienceFormInviteScanner {
 		}
 
 		$sent = 0;
-		foreach ( AudienceBookingReader::ended_between( $from, $today ) as $booking_id ) {
-			$booking = AudienceBookingReader::get_by_id( $booking_id );
-			if ( null === $booking ) {
-				continue;
-			}
-
+		// A date of a weekly series stands for its first, which holds the form (#3359).
+		foreach ( AudienceSeriesCertificate::owners( AudienceBookingReader::ended_between( $from, $today ) ) as $booking ) {
 			$sent += self::invite_booking( $booking, $now, self::PER_RUN - $sent );
 			if ( $sent >= self::PER_RUN ) {
 				break;
@@ -139,7 +135,7 @@ class AudienceFormInviteScanner {
 	public static function invite_booking( object $booking, int $now, int $limit ): int {
 		$booking_id   = (int) ( $booking->id ?? 0 );
 		$invited      = AudienceFormInviteReader::for_booking( $booking_id );
-		$participants = AudiencePostEventForm::participants( $booking_id );
+		$participants = AudiencePostEventForm::people( $booking );
 		// A certificate the booking already issued (#3242) needs no invitation.
 		$answers = AudiencePostEventForm::settings( $booking )['auto_issue'] ? AudienceFormInviteReader::answers( $booking_id ) : array();
 
@@ -219,7 +215,7 @@ class AudienceFormInviteScanner {
 			return 0;
 		}
 
-		$participants = AudiencePostEventForm::participants( $booking_id );
+		$participants = AudiencePostEventForm::people( $booking );
 		sort( $participants );
 		$answers = AudienceFormInviteReader::answers( $booking_id );
 

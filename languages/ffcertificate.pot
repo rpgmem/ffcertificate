@@ -29731,7 +29731,7 @@ msgstr ""
 msgid "Repeat until must be at least a week after the first date."
 msgstr ""
 
-msgid "Weekly repeats one day: the same day of the week, space, hours and people every week until the \"Repeat until\" date, for up to 52 weeks. The check runs the rules and the room's conflicts on each date and lists the dates that cannot be booked, with why; those dates are left out, and the rest are booked. A date in a weekly series is never booked over a conflict or a closed day, even by someone who may override: that stays a decision about one booking. Each date is an ordinary booking, with its own attendance, post-event form and cancellation, and the participants receive one e-mail that lists every date, with a calendar file holding them all."
+msgid "Weekly repeats one day: the same day of the week, space, hours and people every week until the \"Repeat until\" date, for up to 52 weeks. The check runs the rules and the room's conflicts on each date and lists the dates that cannot be booked, with why; those dates are left out, and the rest are booked. A date in a weekly series is never booked over a conflict or a closed day, even by someone who may override: that stays a decision about one booking. Each date is an ordinary booking, with its own attendance and cancellation, and the participants receive one e-mail that lists every date, with a calendar file holding them all."
 msgstr ""
 
 msgid "This date is part of a weekly series. Choose whether the later dates are cancelled too; earlier dates stay."
@@ -39735,4 +39735,24 @@ msgstr ""
 
 #: includes/audience/class-ffc-audience-checkin-endpoint.php
 msgid "Sign up"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A weekly series issues one certificate, from its first date: its post-event form, invitations and automatic issue run there and open when the last date that stands ends, its attendance rule counts the days of every date, and a cancelled date leaves the count. The other dates say so and link to the first. A sign-up at any date's check-in code is a check-in, and the certificate comes after the last date."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The days the participant attended, with their hours, the days that share hours grouped. A weekly series lists the days of every date. Empty outside a certificate from a booking."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This booking is one date of a weekly series, which issues one certificate: its post-event form opens when the last date that stands ends, and its attendance rule counts the days of every date. A cancelled date leaves the count."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Open the series' first date, where its post-event form and attendance rule are set"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "One certificate for the series"
 msgstr ""

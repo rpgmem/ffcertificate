@@ -550,6 +550,7 @@ class AudienceAdminAttendance {
 
 		echo '<p class="ffc-attendance-event"><strong>' . esc_html( (string) ( $booking->description ?? '' ) ) . '</strong> · ' . esc_html( self::event_line( $booking, $date, (int) $roster['total'] ) ) . '</p>';
 		echo self::event_list_notice( $booking, $date ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
+		echo self::series_notice( $booking, $date ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Notice::render() escapes every part.
 
 		if ( count( $days ) > 1 ) {
 			$this->render_day_picker( (int) ( $booking->id ?? 0 ), $days, $date );
@@ -1456,7 +1457,7 @@ class AudienceAdminAttendance {
 		$invited    = AudienceFormInviteReader::for_booking( $booking_id );
 		$answers    = AudienceFormInviteReader::answers( $booking_id );
 		$open       = AudiencePostEventForm::is_open( $booking, $now );
-		$people     = $open ? AudiencePostEventForm::participants( $booking_id ) : array();
+		$people     = $open ? AudiencePostEventForm::people( $booking ) : array();
 
 		echo '<h3>' . esc_html__( 'Invitations', 'ffcertificate' ) . '</h3>';
 		if ( $open && AudiencePostEventForm::settings( $booking )['auto_issue'] ) {
@@ -1887,6 +1888,40 @@ class AudienceAdminAttendance {
 			array(
 				'html' => $html,
 				'hook' => 'event-attendance',
+			)
+		);
+	}
+
+	/**
+	 * Say that a weekly series issues one certificate (#3359): on its first
+	 * date, which holds the post-event form, and on the others, linking to it.
+	 *
+	 * @param object $booking Booking row.
+	 * @param string $date    The day in focus.
+	 * @return string The notice, or '' for a booking outside a series.
+	 */
+	private static function series_notice( object $booking, string $date ): string {
+		if ( (int) ( $booking->series_id ?? 0 ) <= 0 ) {
+			return '';
+		}
+		$lines = array( esc_html__( 'This booking is one date of a weekly series, which issues one certificate: its post-event form opens when the last date that stands ends, and its attendance rule counts the days of every date. A cancelled date leaves the count.', 'ffcertificate' ) );
+		if ( AudienceSeriesCertificate::is_member( $booking ) ) {
+			$url     = add_query_arg(
+				array(
+					'booking_id' => AudienceSeriesCertificate::owner_id( $booking ),
+					'date'       => $date,
+				)
+			);
+			$lines[] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Open the series\' first date, where its post-event form and attendance rule are set', 'ffcertificate' ) . '</a>';
+		}
+		return \FreeFormCertificate\Core\Notice::render(
+			'info',
+			'info',
+			$lines,
+			__( 'One certificate for the series', 'ffcertificate' ),
+			array(
+				'html' => true,
+				'hook' => 'series-certificate',
 			)
 		);
 	}
