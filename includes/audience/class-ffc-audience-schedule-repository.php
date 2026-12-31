@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Database repository for audience schedule records.
  *
- * @phpstan-type ScheduleRow \stdClass&object{id: numeric-string, name: string, description: string|null, environment_label: string|null, visibility: string, future_days_limit: numeric-string|null, notify_on_booking: numeric-string, notify_on_cancellation: numeric-string, notify_admin_on_booking: numeric-string, notify_admin_on_cancellation: numeric-string, admin_notification_emails: string|null, email_template_booking: string|null, email_template_cancellation: string|null, include_ics: numeric-string, is_isolated?: numeric-string, admin_bypass?: numeric-string|null, post_event_form_id?: numeric-string|null, post_event_window_days?: numeric-string|null, post_event_attendees_only?: numeric-string|null, post_event_auto_issue?: numeric-string|null, appearance_names?: string|null, allow_multi_day?: numeric-string|null, allow_time_selection?: numeric-string|null, certificate_signers?: string|null, status: string, created_by: numeric-string, created_at: string, updated_at: string}
+ * @phpstan-type ScheduleRow \stdClass&object{id: numeric-string, name: string, description: string|null, environment_label: string|null, visibility: string, future_days_limit: numeric-string|null, notify_on_booking: numeric-string, notify_on_cancellation: numeric-string, notify_admin_on_booking: numeric-string, notify_admin_on_cancellation: numeric-string, admin_notification_emails: string|null, email_template_booking: string|null, email_template_cancellation: string|null, include_ics: numeric-string, is_isolated?: numeric-string, admin_bypass?: numeric-string|null, post_event_form_id?: numeric-string|null, post_event_window_days?: numeric-string|null, post_event_attendees_only?: numeric-string|null, post_event_auto_issue?: numeric-string|null, appearance_names?: string|null, allow_multi_day?: numeric-string|null, allow_time_selection?: numeric-string|null, certificate_signers?: string|null, checkin_auto?: numeric-string, checkin_opens_before?: numeric-string|null, checkin_closes_after?: numeric-string|null, status: string, created_by: numeric-string, created_at: string, updated_at: string}
  * @phpstan-type SchedulePermissionRow \stdClass&object{id: numeric-string, schedule_id: numeric-string, user_id: numeric-string, can_book: numeric-string, can_cancel_others: numeric-string, can_override_conflicts: numeric-string, created_at: string}
  */
 class AudienceScheduleRepository {
@@ -235,6 +235,10 @@ class AudienceScheduleRepository {
 			'allow_multi_day'              => 1,
 			'allow_time_selection'         => 1,
 			'certificate_signers'          => null,
+			// A new calendar opens its check-in windows on its own (#3358).
+			'checkin_auto'                 => 1,
+			'checkin_opens_before'         => AudienceCheckinPolicy::NEW_CALENDAR_OPENS_BEFORE,
+			'checkin_closes_after'         => AudienceCheckinPolicy::CLOSES_AFTER,
 			'status'                       => 'active',
 			'created_by'                   => get_current_user_id(),
 		);
@@ -271,10 +275,13 @@ class AudienceScheduleRepository {
 				'allow_multi_day'              => $data['allow_multi_day'],
 				'allow_time_selection'         => $data['allow_time_selection'],
 				'certificate_signers'          => $data['certificate_signers'],
+				'checkin_auto'                 => $data['checkin_auto'],
+				'checkin_opens_before'         => $data['checkin_opens_before'],
+				'checkin_closes_after'         => $data['checkin_closes_after'],
 				'status'                       => $data['status'],
 				'created_by'                   => $data['created_by'],
 			),
-			array( '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%d', '%d', '%s', '%s', '%d' )
+			array( '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%d', '%d', '%s', '%d', '%d', '%d', '%s', '%d' )
 		);
 
 		return $result ? $wpdb->insert_id : false;
@@ -331,6 +338,9 @@ class AudienceScheduleRepository {
 			'allow_multi_day'              => '%d',
 			'allow_time_selection'         => '%d',
 			'certificate_signers'          => '%s',
+			'checkin_auto'                 => '%d',
+			'checkin_opens_before'         => '%d',
+			'checkin_closes_after'         => '%d',
 			'status'                       => '%s',
 		);
 

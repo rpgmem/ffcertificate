@@ -39682,3 +39682,41 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "The same screen chooses the certificate template, from those Settings → Document Templates offers to forms. A booking that keeps the calendar's template stores none and follows later changes to the form; one that chooses another prints it on every certificate and reprint of that booking, with the form's values in the fields both templates declare and the template's defaults in the rest."
 msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "An event can change it on its Check-in tab. Closing check-in by hand keeps it closed for that day."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Closes after the end"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Each day, check-in opens at the window's opening time and closes at its closing time with nobody pressing Open. Closing it by hand keeps it closed for that day; Open still works before the time."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Measured from each day's own hours, so every day of an event keeps the same distance. A negative number opens after the start or closes before the end. An event can set its own times on its Check-in tab."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Open the check-in of every event at its opening time, with nobody pressing Open"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Opens before the start"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Opens on its own"
+msgstr ""
+
+#. translators: %s: time check-in opens on its own
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "Opens on its own at %s"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A calendar sets the window its events start from, on its Check-in tab: whether check-in opens on its own, and how many minutes before each day starts and after it ends. A new calendar opens on its own, from 30 minutes before to 30 minutes after; a calendar that already existed keeps opening by hand. An event follows its calendar until its own Check-in tab changes the times or the Opens on its own switch. A window that opens on its own opens at its opening time with nobody pressing Open: the first look at the day, by the projected code, a terminal or this screen, opens it from that time, inside the location of the event's space when the space has one, so a terminal reading made offline since then still counts. Closing check-in by hand keeps it closed for the rest of that day, and Open still works before the time."
+msgstr ""

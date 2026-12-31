@@ -77,6 +77,7 @@ class AudienceCheckinWindowReader {
 	 * @return WindowRow|null
 	 */
 	public static function latest_for( int $booking_id, string $date ): ?array {
+		self::settle( $booking_id, $date );
 		$wpdb = self::db();
 
 		$row = $wpdb->get_row(
@@ -121,6 +122,7 @@ class AudienceCheckinWindowReader {
 	 * @return WindowRow|null
 	 */
 	public static function covering( int $booking_id, string $date, int $at ): ?array {
+		self::settle( $booking_id, $date );
 		$wpdb = self::db();
 
 		$rows = $wpdb->get_results(
@@ -155,6 +157,7 @@ class AudienceCheckinWindowReader {
 	 * @return bool
 	 */
 	public static function opened_by( int $booking_id, string $date, int $at ): bool {
+		self::settle( $booking_id, $date );
 		$wpdb = self::db();
 
 		return (int) $wpdb->get_var(
@@ -166,6 +169,55 @@ class AudienceCheckinWindowReader {
 				$at
 			)
 		) > 0;
+	}
+
+	/**
+	 * Whether a day of a booking holds any window, open or not, opened by
+	 * hand or on its own. Reads the table only, so it never opens one.
+	 *
+	 * @param int    $booking_id Booking ID.
+	 * @param string $date       Day (Y-m-d).
+	 * @return bool
+	 */
+	public static function has_any( int $booking_id, string $date ): bool {
+		return self::first_id( $booking_id, $date ) > 0;
+	}
+
+	/**
+	 * The lowest window id of a day of a booking, 0 when it holds none.
+	 *
+	 * @param int    $booking_id Booking ID.
+	 * @param string $date       Day (Y-m-d).
+	 * @return int
+	 */
+	public static function first_id( int $booking_id, string $date ): int {
+		$wpdb = self::db();
+
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT MIN(id) FROM %i WHERE booking_id = %d AND window_date = %s',
+				self::get_table_name(),
+				$booking_id,
+				$date
+			)
+		);
+	}
+
+	/**
+	 * Open the day's window first when the event opens it on its own and its
+	 * time has come (#3358), so every read of a day sees it: the projected
+	 * code, the terminal, the operator's screen. Asked of the clock, never
+	 * of the moment a reading names, which may be in the past.
+	 *
+	 * @param int    $booking_id Booking ID.
+	 * @param string $date       Day (Y-m-d).
+	 * @return void
+	 */
+	private static function settle( int $booking_id, string $date ): void {
+		$booking = $booking_id > 0 ? AudienceBookingReader::get_by_id( $booking_id ) : null;
+		if ( null !== $booking && AudienceCheckinPolicy::opens_itself( $booking ) ) {
+			AudienceCheckinWindowWriter::open_planned( $booking, $date, time() );
+		}
 	}
 
 	/**

@@ -529,11 +529,12 @@ class AudienceBookingWriter {
 	 * Store everything the Check-in tab saves at once (#2782): who may check
 	 * in, the two paths and the window's distance from each day's hours.
 	 *
-	 * An offset equal to the default is stored as NULL, so an event left at
-	 * the default follows it.
+	 * An offset, or whether the window opens on its own, equal to the
+	 * calendar's is stored as NULL, so an event left as its calendar sets it
+	 * follows later changes to the calendar (#3358).
 	 *
 	 * @param int                $id           Booking ID.
-	 * @param array<string,bool> $flags        Each of {@see AudienceCheckinPolicy::FIELDS}.
+	 * @param array<string,bool> $flags        Each of {@see AudienceCheckinPolicy::FIELDS}, and `checkin_auto` when the form sends it.
 	 * @param int                $opens_before Minutes the window opens before each day starts.
 	 * @param int                $closes_after Minutes the window closes after each day ends.
 	 * @return bool Whether the row was written.
@@ -547,11 +548,17 @@ class AudienceBookingWriter {
 		}
 		$opens_before = AudienceCheckinPolicy::clamp_offset( $opens_before );
 		$closes_after = AudienceCheckinPolicy::clamp_offset( $closes_after );
+		$booking      = AudienceBookingReader::get_by_id( $id );
+		$calendar     = null === $booking ? null : AudienceCheckinPolicy::calendar_of( $booking );
 
-		$row['checkin_opens_before'] = AudienceCheckinPolicy::OPENS_BEFORE === $opens_before ? null : $opens_before;
-		$row['checkin_closes_after'] = AudienceCheckinPolicy::CLOSES_AFTER === $closes_after ? null : $closes_after;
+		$row['checkin_opens_before'] = AudienceCheckinPolicy::calendar_opens_before( $calendar ) === $opens_before ? null : $opens_before;
+		$row['checkin_closes_after'] = AudienceCheckinPolicy::calendar_closes_after( $calendar ) === $closes_after ? null : $closes_after;
 		$formats[]                   = '%d';
 		$formats[]                   = '%d';
+		if ( array_key_exists( 'checkin_auto', $flags ) ) {
+			$row['checkin_auto'] = AudienceCheckinPolicy::calendar_opens_itself( $calendar ) === (bool) $flags['checkin_auto'] ? null : (int) (bool) $flags['checkin_auto'];
+			$formats[]           = '%d';
+		}
 
 		$written = self::db()->update( self::get_table_name(), $row, array( 'id' => $id ), $formats, array( '%d' ) );
 

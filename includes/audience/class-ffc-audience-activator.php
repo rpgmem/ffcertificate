@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '37';
+	public const SCHEMA_REVISION = '38';
 
 	/**
 	 * Option holding the revision last applied.
@@ -165,6 +165,9 @@ class AudienceActivator {
             allow_multi_day tinyint(1) DEFAULT 1,
             allow_time_selection tinyint(1) DEFAULT 1,
             certificate_signers varchar(32) DEFAULT NULL COMMENT 'Signer ids by position, comma-separated',
+            checkin_auto tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Check-in windows open on their own',
+            checkin_opens_before smallint(6) DEFAULT NULL COMMENT 'Minutes a window opens before each day starts, NULL for the default',
+            checkin_closes_after smallint(6) DEFAULT NULL COMMENT 'Minutes a window closes after each day ends, NULL for the default',
             PRIMARY KEY (id),
             KEY idx_status (status),
             KEY idx_created_by (created_by)
@@ -394,6 +397,7 @@ class AudienceActivator {
             checkin_join tinyint(1) NOT NULL DEFAULT 0,
             checkin_opens_before smallint(6) DEFAULT NULL COMMENT 'Minutes the check-in window opens before each day starts',
             checkin_closes_after smallint(6) DEFAULT NULL COMMENT 'Minutes the check-in window closes after each day ends',
+            checkin_auto tinyint(1) DEFAULT NULL COMMENT 'Window opens on its own, NULL follows the calendar',
             checkout_required tinyint(1) NOT NULL DEFAULT 0,
             checkout_rule enum('stay','window') DEFAULT NULL,
             checkout_min_stay smallint(5) unsigned DEFAULT NULL COMMENT 'Minutes of stay before the check-out',
@@ -1164,6 +1168,7 @@ class AudienceActivator {
 		$healed = self::migrate_post_event_form_columns() && $healed;
 		$healed = self::migrate_certificate_signers_columns() && $healed;
 		$healed = self::migrate_booking_certificate_template_column() && $healed;
+		$healed = self::migrate_checkin_auto_columns() && $healed;
 		$healed = self::migrate_holiday_kind_column() && $healed;
 		$healed = self::migrate_schedule_appearance_names_column() && $healed;
 		$healed = self::migrate_schedule_booking_shape_columns() && $healed;
@@ -1823,6 +1828,34 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'kind', "varchar(20) NOT NULL DEFAULT 'holiday'", 'description' );
 
 		return self::has_columns( $table_name, array( 'kind' ) );
+	}
+
+	/**
+	 * Add the automatic check-in window (#3358): a switch and two distances
+	 * on calendars, a switch on bookings. An existing calendar keeps opening
+	 * windows by hand, and a booking with NULL follows its calendar.
+	 *
+	 * @return bool Whether both tables now have the columns, or do not exist yet.
+	 */
+	private static function migrate_checkin_auto_columns(): bool {
+		global $wpdb;
+		$schedules = $wpdb->prefix . 'ffc_audience_schedules';
+		$bookings  = $wpdb->prefix . 'ffc_audience_bookings';
+		$healed    = true;
+
+		if ( self::table_exists( $schedules ) ) {
+			self::add_column_if_missing( $schedules, 'checkin_auto', "tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Check-in windows open on their own'", 'certificate_signers' );
+			self::add_column_if_missing( $schedules, 'checkin_opens_before', "smallint(6) DEFAULT NULL COMMENT 'Minutes a window opens before each day starts, NULL for the default'", 'checkin_auto' );
+			self::add_column_if_missing( $schedules, 'checkin_closes_after', "smallint(6) DEFAULT NULL COMMENT 'Minutes a window closes after each day ends, NULL for the default'", 'checkin_opens_before' );
+			$healed = self::has_columns( $schedules, array( 'checkin_auto', 'checkin_opens_before', 'checkin_closes_after' ) );
+		}
+
+		if ( self::table_exists( $bookings ) ) {
+			self::add_column_if_missing( $bookings, 'checkin_auto', "tinyint(1) DEFAULT NULL COMMENT 'Window opens on its own, NULL follows the calendar'", 'checkin_closes_after' );
+			$healed = self::has_columns( $bookings, array( 'checkin_auto' ) ) && $healed;
+		}
+
+		return $healed;
 	}
 
 	/**

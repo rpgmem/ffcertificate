@@ -621,6 +621,18 @@ class AudienceEditorTabsInventoryTest extends TestCase {
 	}
 
 	/**
+	 * Drop the calendar's check-in window fields (#3358): a feature added
+	 * after the tabs, asserted apart by the caller like the post-event
+	 * controls.
+	 *
+	 * @param list<string> $items Inventory.
+	 * @return list<string>
+	 */
+	private static function without_checkin_window( array $items ): array {
+		return array_values( array_filter( $items, static fn( string $item ): bool => ! str_contains( $item, 'schedule_checkin_' ) ) );
+	}
+
+	/**
 	 * Drop the masked account-email cell (#1824). The fixture predates it, and
 	 * it is markup rather than a control, so the callers assert it is present
 	 * and compare the rest against the fixture.
@@ -684,11 +696,14 @@ class AudienceEditorTabsInventoryTest extends TestCase {
 			$this->assertContains( 'field:select:select:schedule_certificate_signer_' . $position . '@save_schedule', $after, 'the event signers post with the calendar (#3357)' );
 		}
 		$this->assertContains( 'field:input:text:schedule_names[cell][closed]@save_schedule', $after, 'the calendar names post with the calendar' );
+		$this->assertContains( 'field:input:checkbox:schedule_checkin_auto@save_schedule', $after, 'the check-in window posts with the calendar (#3358)' );
+		$this->assertContains( 'field:input:number:schedule_checkin_opens_before@save_schedule', $after );
+		$this->assertContains( 'field:input:number:schedule_checkin_closes_after@save_schedule', $after );
 		foreach ( array( 'allow_multi_day', 'allow_time_selection' ) as $switch ) {
 			$this->assertContains( 'field:input:checkbox:schedule_' . $switch . '@save_schedule', $after, 'the booking-shape switches post with the calendar (#2404)' );
 			$this->assertContains( 'data:data-ffc-autosave-record-key=' . $switch, $after, 'and save on their own' );
 		}
-		$this->assertSame( self::union( $fixture[ 'calendar-edit-' . $tier ], $list ), self::without_booking_shape( self::without_calendar_names( self::without_post_event( self::without_masked_email( self::without_tab_markup( $after ) ) ) ) ) );
+		$this->assertSame( self::union( $fixture[ 'calendar-edit-' . $tier ], $list ), self::without_checkin_window( self::without_booking_shape( self::without_calendar_names( self::without_post_event( self::without_masked_email( self::without_tab_markup( $after ) ) ) ) ) ) );
 		if ( 'manage' === $tier ) {
 			$this->assertContains( $view . '&action=new&schedule_id=5', $after, 'the tab\'s Add New carries the calendar' );
 		}
@@ -698,7 +713,7 @@ class AudienceEditorTabsInventoryTest extends TestCase {
 		$this->assertSame( array(), preg_grep( '/page=ffc-scheduling-environments/', $after ), 'no link is left on the previous slug' );
 
 		$after_new = self::inventory( $this->render( 'ffc-scheduling-calendars', array( 'action' => 'new' ) ) );
-		$this->assertSame( $fixture[ 'calendar-new-' . $tier ], self::without_booking_shape( self::without_calendar_names( self::without_post_event( self::without_tab_markup( $after_new ) ) ) ) );
+		$this->assertSame( $fixture[ 'calendar-new-' . $tier ], self::without_checkin_window( self::without_booking_shape( self::without_calendar_names( self::without_post_event( self::without_tab_markup( $after_new ) ) ) ) ) );
 	}
 
 	/**

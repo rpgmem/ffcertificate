@@ -1566,6 +1566,22 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertCount( 1, $this->writes_to( 'wp_ffc_audience_checkin_windows' ), 'The window opens for the terminals.' );
 	}
 
+	public function test_an_event_that_opens_on_its_own_says_so_and_when(): void {
+		Functions\when( 'wp_timezone' )->justReturn( new \DateTimeZone( 'UTC' ) );
+		$this->booking_row = $this->booking( array( 'checkin_auto' => '1', 'checkin_opens_before' => '30' ) );
+
+		$this->assertMatchesRegularExpression( '/<input[^>]*id="ffc-checkin-auto"[^>]*checked/', $this->checkin_tab(), 'the switch shows it on (#3358)' );
+		$this->assertSame( 'Opens on its own at 08:30', AudienceAdminAttendance::checkin_state( $this->booking_row, self::TODAY, self::TODAY, null, self::utc( '2027-03-01 08:00' ) ) );
+
+		$this->windows[] = array( 'id' => '9', 'booking_id' => '5', 'window_date' => self::TODAY, 'rotation_seconds' => '60', 'opened_at' => (string) self::utc( '2027-03-01 08:30' ), 'opened_by' => '1', 'closes_at' => (string) self::utc( '2027-03-01 09:00' ), 'closed_at' => (string) self::utc( '2027-03-01 08:40' ), 'closed_by' => '1', 'geofence_locations' => null );
+		$this->assertSame( 'Not open yet', AudienceAdminAttendance::checkin_state( $this->booking_row, self::TODAY, self::TODAY, null, self::utc( '2027-03-01 08:00' ) ), 'closed by hand: it stays closed that day' );
+
+		$this->booking_row->checkin_auto = '0';
+		$this->windows                   = array();
+		$this->assertDoesNotMatchRegularExpression( '/<input[^>]*id="ffc-checkin-auto"[^>]*checked/', $this->checkin_tab() );
+		$this->assertSame( 'Not open yet', AudienceAdminAttendance::checkin_state( $this->booking_row, self::TODAY, self::TODAY, null, self::utc( '2027-03-01 08:00' ) ) );
+	}
+
 	public function test_with_both_paths_off_nothing_opens(): void {
 		$this->booking_row = $this->booking(
 			array(
@@ -1606,6 +1622,8 @@ class AudienceAdminAttendanceTest extends TestCase {
 				// 30 minutes before the 09:00 start, an hour after the 12:00 end.
 				'checkin_opens_before' => 30,
 				'checkin_closes_after' => 60,
+				// Off, as a booking whose calendar opens nothing on its own (#3358).
+				'checkin_auto'         => null,
 			),
 			$update[0][2]
 		);
