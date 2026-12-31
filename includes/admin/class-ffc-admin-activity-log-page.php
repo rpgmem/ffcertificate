@@ -401,6 +401,7 @@ class AdminActivityLogPage {
 			'terminal_certificate_issued'                  => __( 'Certificate Issued at the Terminal', 'ffcertificate' ),
 			'certificate_auto_issued'                      => __( 'Certificate Issued Automatically', 'ffcertificate' ),
 			'audience_signers_changed'                     => __( 'Event Signers Changed', 'ffcertificate' ),
+			'audience_certificate_form_created'            => __( 'Calendar Certificate Form Created', 'ffcertificate' ),
 			'terminal_join_signup'                         => __( 'Sign-up at the Event', 'ffcertificate' ),
 			'terminal_join_refused'                        => __( 'Sign-up at the Event Refused', 'ffcertificate' ),
 			'terminal_certificate_awaiting_data'           => __( 'Terminal Certificate Awaiting Data', 'ffcertificate' ),

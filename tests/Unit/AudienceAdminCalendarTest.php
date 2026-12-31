@@ -751,6 +751,61 @@ class AudienceAdminCalendarTest extends TestCase {
 		unset( $_GET['action'], $_GET['id'] );
 	}
 
+	/**
+	 * The edit screen of calendar 5, with one visible certificate template.
+	 *
+	 * @param array<string, mixed> $row Calendar columns.
+	 */
+	private function render_certificate_tab( array $row ): string {
+		$_GET['action'] = 'edit';
+		$_GET['id']     = '5';
+		Functions\when( 'wp_nonce_field' )->justReturn( '' );
+		Functions\when( 'esc_attr__' )->returnArg();
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+		Functions\when( 'get_post' )->alias(
+			static function ( $id ) {
+				$post              = new \WP_Post();
+				$post->ID          = (int) $id;
+				$post->post_type   = 30 === (int) $id ? 'ffc_cert_template' : 'ffc_form';
+				$post->post_status = 'publish';
+				$post->post_title  = 30 === (int) $id ? 'Classic' : 'Form ' . $id;
+				return $post;
+			}
+		);
+		Functions\when( 'get_posts' )->alias(
+			static fn( $args ) => 'ffc_cert_template' === ( $args['post_type'] ?? '' ) ? array( get_post( 30 ) ) : array()
+		);
+		Functions\when( 'get_edit_post_link' )->alias( static fn( $id ) => 'https://example.com/wp-admin/post.php?post=' . $id . '&action=edit' );
+		Functions\when( 'get_permalink' )->justReturn( 'https://example.com/form/' );
+		// The form's page, as ShortcodePage keeps it.
+		Functions\when( 'get_transient' )->justReturn( array( 'ffc_form:41' => 90 ) );
+		Functions\when( 'get_post_status' )->justReturn( 'publish' );
+		Functions\when( 'get_post_field' )->justReturn( '[ffc_form id="41"]' );
+		$this->schedule( array( 'id' => 5 ) + $row );
+
+		ob_start();
+		( new AudienceAdminCalendar( 'ffc-scheduling' ) )->render_page();
+		$output = (string) ob_get_clean();
+		unset( $_GET['action'], $_GET['id'] );
+		return $output;
+	}
+
+	public function test_a_calendar_without_a_form_offers_to_make_one_from_a_template(): void {
+		$output = $this->render_certificate_tab( array( 'post_event_form_id' => null ) );
+
+		$this->assertMatchesRegularExpression( '/<select name="schedule_certificate_template" id="schedule_certificate_template">\s*<option value="30"[^>]*>Classic<\/option>/', $output );
+		$this->assertMatchesRegularExpression( '/<button[^>]*type="submit"[^>]*name="schedule_certificate_form" value="create"/', $output, 'the button posts with the calendar (#3357)' );
+		$this->assertStringNotContainsString( 'Edit certificate form', $output );
+	}
+
+	public function test_a_calendar_with_a_form_links_to_it_instead(): void {
+		$output = $this->render_certificate_tab( array( 'post_event_form_id' => '41' ) );
+
+		$this->assertStringContainsString( 'href="https://example.com/wp-admin/post.php?post=41&action=edit"', $output );
+		$this->assertStringContainsString( 'Edit certificate form', $output );
+		$this->assertStringNotContainsString( 'name="schedule_certificate_form"', $output );
+	}
+
 	public function test_render_form_missing_calendar_dies(): void {
 		$_GET['action'] = 'edit';
 		$_GET['id']     = '99';
@@ -899,6 +954,127 @@ class AudienceAdminCalendarTest extends TestCase {
 		$this->redirect_of( new AudienceAdminCalendar( 'ffc-scheduling' ) );
 
 		$this->assertNull( $this->writes_of( 'insert' )[0][2]['certificate_signers'] );
+	}
+
+	/**
+	 * Post 30 as a certificate template, and a form made as post 88.
+	 *
+	 * @param list<array<string, mixed>> $inserted The posts made, filled in.
+	 */
+	private function certificate_world( array &$inserted ): void {
+		Functions\when( 'get_post' )->alias(
+			static function ( $id ) {
+				if ( 30 !== (int) $id ) {
+					return null;
+				}
+				$post              = new \WP_Post();
+				$post->ID          = 30;
+				$post->post_type   = 'ffc_cert_template';
+				$post->post_status = 'publish';
+				return $post;
+			}
+		);
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+		Functions\when( 'update_post_meta' )->justReturn( true );
+		Functions\when( 'is_wp_error' )->alias( static fn( $v ) => $v instanceof \WP_Error );
+		Functions\when( 'wp_insert_post' )->alias(
+			static function ( $args ) use ( &$inserted ) {
+				$inserted[] = $args;
+				return 88;
+			}
+		);
+	}
+
+	public function test_create_certificate_form_saves_the_calendar_then_makes_its_form(): void {
+		$inserted = array();
+		$this->certificate_world( $inserted );
+		Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+		Functions\when( 'sanitize_textarea_field' )->returnArg();
+		$notices = array();
+		Functions\when( 'add_settings_error' )->alias(
+			static function ( $setting, $code, $message, $type ) use ( &$notices ) {
+				$notices[ $code ] = $type;
+			}
+		);
+		$this->schedule( array( 'id' => 5 ) );
+		$_POST = array(
+			'ffc_action'                   => 'save_schedule',
+			'ffc_schedule_nonce'           => 'n',
+			'schedule_id'                  => '5',
+			'schedule_name'                => 'Training',
+			'schedule_certificate_form'    => 'create',
+			'schedule_certificate_template' => '30',
+		);
+
+		( new AudienceAdminCalendar( 'ffc-scheduling' ) )->handle_actions();
+
+		$updates = $this->writes_of( 'update' );
+		$this->assertCount( 2, $updates, 'the calendar, then its post-event form' );
+		$this->assertSame( array( 'post_event_form_id' => 88 ), $updates[1][2] );
+		$this->assertSame( 'ffc_form', $inserted[0]['post_type'] );
+		$this->assertSame( 'success', $notices['ffc_certificate_form'] ?? null, 'the result is reported (#3357)' );
+	}
+
+	public function test_saving_without_the_button_makes_no_form(): void {
+		$inserted = array();
+		$this->certificate_world( $inserted );
+		Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+		Functions\when( 'sanitize_textarea_field' )->returnArg();
+		Functions\when( 'add_settings_error' )->justReturn( true );
+		Functions\when( 'get_option' )->alias( static fn( $key, $default = false ) => 'ffc_aud_certificate_template' === $key ? 30 : ( 'ffc_settings' === $key ? array() : $default ) );
+		$this->schedule( array( 'id' => 5 ) );
+		$_POST = array(
+			'ffc_action'                    => 'save_schedule',
+			'ffc_schedule_nonce'            => 'n',
+			'schedule_id'                   => '5',
+			'schedule_name'                 => 'Training',
+			'schedule_certificate_template' => '30',
+		);
+
+		( new AudienceAdminCalendar( 'ffc-scheduling' ) )->handle_actions();
+
+		$this->assertSame( array(), $inserted, 'an existing calendar is not given a form by the default (#3357)' );
+		$this->assertCount( 1, $this->writes_of( 'update' ) );
+	}
+
+	public function test_a_new_calendar_gets_its_form_from_the_default_template(): void {
+		$inserted = array();
+		$this->certificate_world( $inserted );
+		Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+		Functions\when( 'sanitize_textarea_field' )->returnArg();
+		Functions\when( 'admin_url' )->returnArg();
+		Functions\when( 'get_option' )->alias( static fn( $key, $default = false ) => 'ffc_aud_certificate_template' === $key ? 30 : ( 'ffc_settings' === $key ? array() : $default ) );
+		// The new calendar, as the repository reads it back.
+		$this->schedule( array( 'id' => 60 ) );
+		$_POST = array(
+			'ffc_action'         => 'save_schedule',
+			'ffc_schedule_nonce' => 'n',
+			'schedule_id'        => '0',
+			'schedule_name'      => 'New Cal',
+		);
+
+		$this->assertStringEndsWith( '&id=60&message=created_with_form', $this->redirect_of( new AudienceAdminCalendar( 'ffc-scheduling' ) ) );
+		$this->assertSame( array( 'ffc_form', 'page' ), array_column( $inserted, 'post_type' ), 'the form and the page it is invited to' );
+		$this->assertSame( array( 'post_event_form_id' => 88 ), $this->writes_of( 'update' )[0][2] );
+	}
+
+	public function test_a_new_calendar_whose_form_failed_says_so(): void {
+		$inserted = array();
+		$this->certificate_world( $inserted );
+		Functions\when( 'wp_insert_post' )->justReturn( new \WP_Error( 'db_insert_error', 'no' ) );
+		Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+		Functions\when( 'sanitize_textarea_field' )->returnArg();
+		Functions\when( 'admin_url' )->returnArg();
+		Functions\when( 'get_option' )->alias( static fn( $key, $default = false ) => 'ffc_aud_certificate_template' === $key ? 30 : ( 'ffc_settings' === $key ? array() : $default ) );
+		$this->schedule( array( 'id' => 60 ) );
+		$_POST = array(
+			'ffc_action'         => 'save_schedule',
+			'ffc_schedule_nonce' => 'n',
+			'schedule_id'        => '0',
+			'schedule_name'      => 'New Cal',
+		);
+
+		$this->assertStringEndsWith( '&message=created_no_form', $this->redirect_of( new AudienceAdminCalendar( 'ffc-scheduling' ) ) );
 	}
 
 	public function test_handle_actions_save_aborts_on_bad_nonce(): void {

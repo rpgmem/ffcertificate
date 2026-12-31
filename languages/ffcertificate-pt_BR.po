@@ -39639,3 +39639,69 @@ msgstr "Quem assina o certificado é escolhido na mesma aba: até três signatá
 #: includes/settings/views/documentation/developer-hooks-api.php
 msgid "The signer ids a certificate prints, position (1 to 3) to id, 0 for none; the audience module answers a booking's or its calendar's signers — args ( ids, form_id, submission ). Runs after ffc_certificate_data."
 msgstr "Os ids dos signatários que um certificado imprime, da posição (1 a 3) ao id, 0 para nenhum; o módulo de público-alvo responde com os signatários do agendamento ou do seu calendário — args ( ids, form_id, submission ). Roda depois de ffc_certificate_data."
+
+#: includes/audience/class-ffc-audience-certificate-form.php
+msgid "Choose a certificate template."
+msgstr "Escolha um modelo de certificado."
+
+#. translators: %s: calendar name
+#: includes/audience/class-ffc-audience-certificate-form.php
+#, php-format
+msgid "Attendance certificate — %s"
+msgstr "Certificado de presença — %s"
+
+#: includes/audience/class-ffc-audience-certificate-form.php
+msgid "The certificate form could not be set on the calendar."
+msgstr "Não foi possível definir o formulário de certificado no calendário."
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Calendar created successfully, with its certificate form."
+msgstr "Calendário criado com sucesso, com o seu formulário de certificado."
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Calendar created, but its certificate form could not be made. Create it on the Post-event form tab."
+msgstr "Calendário criado, mas não foi possível criar o seu formulário de certificado. Crie-o na aba Formulário pós-evento."
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Certificate form created and set as this calendar's post-event form."
+msgstr "Formulário de certificado criado e definido como o formulário pós-evento deste calendário."
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Edit certificate form"
+msgstr "Editar formulário de certificado"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Certificate template"
+msgstr "Modelo de certificado"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Create certificate form"
+msgstr "Criar formulário de certificado"
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Makes a form from the template, with the fields every certificate form requires, and sets it as this calendar's post-event form. The calendar is saved first."
+msgstr "Cria um formulário a partir do modelo, com os campos que todo formulário de certificado exige, e o define como o formulário pós-evento deste calendário. O calendário é salvo antes."
+
+#: templates/admin/audience/audience-tab.php
+msgid "Attendance certificate"
+msgstr "Certificado de presença"
+
+#: templates/admin/audience/audience-tab.php
+msgid "Template for new calendars"
+msgstr "Modelo para novos calendários"
+
+#: templates/admin/audience/audience-tab.php
+msgid "— None —"
+msgstr "— Nenhum —"
+
+#: templates/admin/audience/audience-tab.php
+msgid "A calendar created from now on gets a certificate form made from this template, set as its post-event form. Calendars that already exist keep theirs; each can make one on its Post-event form tab, and a calendar's template is changed on its form's Layout tab. Saved with the Save Settings button below."
+msgstr "Um calendário criado a partir de agora recebe um formulário de certificado feito com este modelo, definido como o seu formulário pós-evento. Os calendários que já existem mantêm o que têm; cada um pode criar o seu na aba Formulário pós-evento, e o modelo de um calendário é trocado na aba Layout do seu formulário. Salvo com o botão Salvar Configurações abaixo."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Calendar Certificate Form Created"
+msgstr "Formulário de certificado do calendário criado"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A calendar can have a certificate form of its own, made from a template of Document Templates. Scheduling → Settings → Audience Calendars names the template a new calendar gets its form from, and a calendar created after that has the form at once, set as its post-event form. A calendar that already existed keeps what it had; Create certificate form on its Post-event form tab makes one from the template chosen beside the button. The form is an ordinary published form, with the fields every certificate form requires, named after the calendar; Edit certificate form opens it, and its Layout tab changes the calendar's template. Each form made is written to the activity log as Calendar Certificate Form Created."
+msgstr "Um calendário pode ter um formulário de certificado próprio, feito a partir de um modelo de Modelos de documento. Agendamento → Configurações → Calendários de Público-alvo indica o modelo do qual um calendário novo recebe o seu formulário, e um calendário criado depois disso já vem com o formulário, definido como o seu formulário pós-evento. Um calendário que já existia mantém o que tinha; Criar formulário de certificado, na sua aba Formulário pós-evento, cria um a partir do modelo escolhido ao lado do botão. O formulário é um formulário publicado comum, com os campos que todo formulário de certificado exige, com o nome do calendário; Editar formulário de certificado o abre, e a sua aba Layout troca o modelo do calendário. Cada formulário criado fica no histórico de atividades como Formulário de certificado do calendário criado."

@@ -293,6 +293,8 @@ class AudienceAdminSettings {
 		$max_self_join_groups     = AudienceSelfJoinLimit::get();
 		$self_join_note           = get_option( 'ffc_aud_self_join_note', '' );
 		$max_range_days           = AudienceBookingRules::max_range_days();
+		$certificate_templates    = \FreeFormCertificate\Core\CertificateTemplateLink::choosable();
+		$certificate_template     = AudienceCertificateForm::default_template();
 
 		include FFC_PLUGIN_DIR . 'templates/admin/audience/audience-tab.php';
 	}
@@ -455,6 +457,10 @@ class AudienceAdminSettings {
 			if ( '' !== $max_groups && is_numeric( $max_groups ) ) {
 				update_option( AudienceSelfJoinLimit::OPTION, AudienceSelfJoinLimit::clamp( $max_groups ) );
 			}
+			if ( RequestInput::has_post( AudienceCertificateForm::OPTION ) ) {
+				AudienceCertificateForm::save_default_template( RequestInput::get_post_int( AudienceCertificateForm::OPTION ) );
+			}
+
 			$max_range = RequestInput::get_post_string( AudienceBookingRules::MAX_RANGE_OPTION, '' );
 			if ( '' !== $max_range && is_numeric( $max_range ) ) {
 				update_option( AudienceBookingRules::MAX_RANGE_OPTION, AudienceBookingRules::clamp_max_range( $max_range ) );

@@ -39562,3 +39562,69 @@ msgstr ""
 #: includes/settings/views/documentation/developer-hooks-api.php
 msgid "The signer ids a certificate prints, position (1 to 3) to id, 0 for none; the audience module answers a booking's or its calendar's signers — args ( ids, form_id, submission ). Runs after ffc_certificate_data."
 msgstr ""
+
+#: includes/audience/class-ffc-audience-certificate-form.php
+msgid "Choose a certificate template."
+msgstr ""
+
+#. translators: %s: calendar name
+#: includes/audience/class-ffc-audience-certificate-form.php
+#, php-format
+msgid "Attendance certificate — %s"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-certificate-form.php
+msgid "The certificate form could not be set on the calendar."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Calendar created successfully, with its certificate form."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Calendar created, but its certificate form could not be made. Create it on the Post-event form tab."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Certificate form created and set as this calendar's post-event form."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Edit certificate form"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Certificate template"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Create certificate form"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Makes a form from the template, with the fields every certificate form requires, and sets it as this calendar's post-event form. The calendar is saved first."
+msgstr ""
+
+#: templates/admin/audience/audience-tab.php
+msgid "Attendance certificate"
+msgstr ""
+
+#: templates/admin/audience/audience-tab.php
+msgid "Template for new calendars"
+msgstr ""
+
+#: templates/admin/audience/audience-tab.php
+msgid "— None —"
+msgstr ""
+
+#: templates/admin/audience/audience-tab.php
+msgid "A calendar created from now on gets a certificate form made from this template, set as its post-event form. Calendars that already exist keep theirs; each can make one on its Post-event form tab, and a calendar's template is changed on its form's Layout tab. Saved with the Save Settings button below."
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Calendar Certificate Form Created"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A calendar can have a certificate form of its own, made from a template of Document Templates. Scheduling → Settings → Audience Calendars names the template a new calendar gets its form from, and a calendar created after that has the form at once, set as its post-event form. A calendar that already existed keeps what it had; Create certificate form on its Post-event form tab makes one from the template chosen beside the button. The form is an ordinary published form, with the fields every certificate form requires, named after the calendar; Edit certificate form opens it, and its Layout tab changes the calendar's template. Each form made is written to the activity log as Calendar Certificate Form Created."
+msgstr ""

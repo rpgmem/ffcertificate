@@ -3,6 +3,7 @@
  * Template: Audience admin settings — Audience tab (manage links + visibility settings + badge color).
  * In-scope: $display_mode, $visibility_message, $scheduling_message,
  * $multiple_audiences_color, $max_self_join_groups, $self_join_note, $max_range_days,
+ * $certificate_templates, $certificate_template,
  * $this->menu_slug.
  *
  * Extracted verbatim from the matching AudienceAdminSettings method
@@ -130,6 +131,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 										)
 									);
 									?>
+								</p>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="card">
+				<h2 class="ffc-icon-scroll"><?php esc_html_e( 'Attendance certificate', 'ffcertificate' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tbody>
+						<tr>
+							<th scope="row">
+								<label for="ffc_aud_certificate_template"><?php esc_html_e( 'Template for new calendars', 'ffcertificate' ); ?></label>
+							</th>
+							<td>
+								<select name="ffc_aud_certificate_template" id="ffc_aud_certificate_template">
+									<option value="0"><?php esc_html_e( '— None —', 'ffcertificate' ); ?></option>
+									<?php foreach ( $certificate_templates as $ffc_template_id => $ffc_template_title ) : ?>
+										<option value="<?php echo esc_attr( (string) $ffc_template_id ); ?>" <?php selected( $certificate_template, $ffc_template_id ); ?>><?php echo esc_html( $ffc_template_title ); ?></option>
+									<?php endforeach; ?>
+								</select>
+								<p class="description">
+									<?php esc_html_e( 'A calendar created from now on gets a certificate form made from this template, set as its post-event form. Calendars that already exist keep theirs; each can make one on its Post-event form tab, and a calendar\'s template is changed on its form\'s Layout tab. Saved with the Save Settings button below.', 'ffcertificate' ); ?>
 								</p>
 							</td>
 						</tr>

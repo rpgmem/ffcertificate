@@ -56,6 +56,9 @@ final class CertificateTemplateLink {
 	public const TEMPLATE_META_BG_COLOR = '_ffc_template_bg_color';
 	public const TEMPLATE_META_KIND     = '_ffc_template_kind';
 
+	/** The pool's own visibility flag: `1` lists a template where forms choose one. */
+	public const TEMPLATE_META_VISIBLE = '_ffc_template_visible';
+
 	/**
 	 * The certificate template a form references, or 0 when it prints its own
 	 * copy or the template it names is gone, binned or not a certificate.
@@ -96,6 +99,33 @@ final class CertificateTemplateLink {
 		}
 		$kind = (string) get_post_meta( $id, self::TEMPLATE_META_KIND, true );
 		return '' === $kind || 'certificate' === $kind;
+	}
+
+	/**
+	 * The certificate templates a form can be given (#3357): the visible ones
+	 * a form may reference, by title.
+	 *
+	 * @return array<int, string> Template id → title.
+	 */
+	public static function choosable(): array {
+		$posts = get_posts(
+			array(
+				'post_type'   => self::TEMPLATE_POST_TYPE,
+				'post_status' => 'publish',
+				'numberposts' => -1,
+				'orderby'     => 'title',
+				'order'       => 'ASC',
+				'meta_key'    => self::TEMPLATE_META_VISIBLE, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- the pool holds a few dozen posts, read on settings screens only.
+				'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- the same small pool, on settings screens only.
+			)
+		);
+		$out   = array();
+		foreach ( $posts as $post ) {
+			if ( self::is_usable_template( (int) $post->ID ) ) {
+				$out[ (int) $post->ID ] = $post->post_title;
+			}
+		}
+		return $out;
 	}
 
 	/**
