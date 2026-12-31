@@ -87,9 +87,11 @@ class AudienceLoader {
 		// the Site PWA plugin listens to its push action.
 		AudienceAppPush::init();
 
-		// The booking tokens of a certificate (#3240), on every request: a
-		// certificate is drawn on the front end, in AJAX and in the REST API.
+		// The booking tokens and signers of a certificate (#3240, #3357), on
+		// every request: a certificate is drawn on the front end, in AJAX and
+		// in the REST API.
 		AudienceBookingTokens::init();
+		AudienceEventSigners::init();
 
 		// A form a calendar or a booking uses as its post-event form takes
 		// invitations only while it is bound (#3241), on every request.

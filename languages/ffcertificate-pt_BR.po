@@ -39611,3 +39611,31 @@ msgstr "Todos os públicos-alvo"
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "With two or more audiences, the calendar also filters by audience, beside the space filter: an audience shows its own bookings and those of every audience under it, and bookings for named people leave the view while one is chosen. audience_id chooses it when the page opens."
 msgstr "Com dois ou mais públicos-alvo, o calendário também filtra por público-alvo, ao lado do filtro de espaços: um público-alvo mostra as próprias reservas e as de todos os públicos-alvo abaixo dele, e as reservas para pessoas nomeadas saem da visão enquanto um estiver escolhido. audience_id o escolhe quando a página abre."
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Event Signers Changed"
+msgstr "Signatários do evento alterados"
+
+#: includes/audience/class-ffc-audience-record-autosave.php
+msgid "The signers could not be saved."
+msgstr "Não foi possível salvar os signatários."
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The title of the booking the certificate came from (its description); empty on a certificate with no booking."
+msgstr "O título do agendamento de onde veio o certificado (a descrição dele); vazio em um certificado sem agendamento."
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Who signs the certificates of this calendar's events. A booking can choose its own on its Attendance screen. With no signer chosen in any position, the certificate form's signers apply."
+msgstr "Quem assina os certificados dos eventos deste calendário. Um agendamento pode escolher os seus na tela de Presença. Sem nenhum signatário escolhido aqui, valem os signatários do formulário de certificado."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Who signs this event's certificates. With no signer chosen in any position, the calendar's signers apply, and then the certificate form's."
+msgstr "Quem assina os certificados deste evento. Sem nenhum signatário escolhido aqui, valem os do calendário e, na falta deles, os do formulário de certificado."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Who signs the certificate is chosen on the same tab, up to three signers from Certificates → Signers. A booking's signers come first, then its calendar's, then the certificate form's: a booking or a calendar with no signer chosen in any position follows the next one, and the one that names any signer prints all three of its positions. Only an active signer can be chosen; one deactivated later stays where it was. Every change is written to the activity log as Event Signers Changed, naming the booking or the calendar. {{event_title}} prints the booking's description."
+msgstr "Quem assina o certificado é escolhido na mesma aba: até três signatários de Certificados → Signatários. Valem primeiro os signatários do agendamento, depois os do calendário e, por fim, os do formulário de certificado. Um agendamento ou calendário sem nenhum signatário escolhido segue o nível seguinte, e o que escolhe algum signatário imprime as suas três posições. Só um signatário ativo pode ser escolhido; um desativado depois continua onde estava. Cada mudança fica no histórico de atividades como Signatários do evento alterados, com o agendamento ou o calendário. {{event_title}} imprime a descrição do agendamento."
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The signer ids a certificate prints, position (1 to 3) to id, 0 for none; the audience module answers a booking's or its calendar's signers — args ( ids, form_id, submission ). Runs after ffc_certificate_data."
+msgstr "Os ids dos signatários que um certificado imprime, da posição (1 a 3) ao id, 0 para nenhum; o módulo de público-alvo responde com os signatários do agendamento ou do seu calendário — args ( ids, form_id, submission ). Roda depois de ffc_certificate_data."

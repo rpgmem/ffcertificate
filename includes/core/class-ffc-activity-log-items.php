@@ -307,6 +307,7 @@ final class ActivityLogItems {
 		'operator_certificate_issued'             => 'cert_bulk_issue',
 
 		'audience_booking_override'               => 'sched_bookings',
+		'audience_signers_changed'                => 'sched_bookings',
 
 		'recruitment_csv_imported'                => 'recruit_imports',
 		'recruitment_csv_import_failed'           => 'recruit_imports',

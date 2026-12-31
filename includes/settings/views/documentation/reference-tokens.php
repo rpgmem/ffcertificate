@@ -157,6 +157,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<td><em>Grade 5 › Morning</em></td>
 			</tr>
 			<tr>
+				<td><code>{{event_title}}</code></td>
+				<td><?php esc_html_e( 'The title of the booking the certificate came from (its description); empty on a certificate with no booking.', 'ffcertificate' ); ?></td>
+				<td><em>Formação em leitura e escrita</em></td>
+			</tr>
+			<tr>
 				<td><code>{{event_environment}}</code></td>
 				<td><?php esc_html_e( 'The environment of the booking the certificate came from: a post-event form opened from the booking\'s invitation, or a sign-up at the booking\'s terminal. Read from the booking when the certificate is drawn; empty on a certificate with no booking.', 'ffcertificate' ); ?></td>
 				<td><em>Auditório</em></td>

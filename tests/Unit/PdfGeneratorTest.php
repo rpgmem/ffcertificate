@@ -708,6 +708,88 @@ class PdfGeneratorTest extends TestCase {
 		$this->assertSame( 'user@example.com', $hooked['submission']['email'] );
 	}
 
+	public function test_the_signers_printed_are_the_ones_the_signer_filter_returns(): void {
+		$this->stub_generate_pdf_data_funcs();
+		Functions\when( 'get_post_meta' )->alias(
+			static function ( $id, $key ) {
+				if ( '_ffc_form_config' === $key ) {
+					return array( 'pdf_layout' => '<p>[{{signer:name}}][{{signer2:name}}]</p>' );
+				}
+				return '_ffc_signer_id' === $key ? '4' : '';
+			}
+		);
+		Functions\when( 'get_option' )->alias(
+			static fn( $key, $default = false ) => 'ffc_certificate_signers' === $key
+				? array(
+					array( 'id' => 4, 'kept_name' => 'Form Signer', 'active' => true ),
+					array( 'id' => 5, 'kept_name' => 'Event Signer', 'active' => true ),
+				)
+				: $default
+		);
+		$given = null;
+		Functions\when( 'apply_filters' )->alias(
+			static function ( $tag, $value = null, ...$args ) use ( &$given ) {
+				if ( 'ffc_certificate_signer_ids' !== $tag ) {
+					return $value;
+				}
+				$given = array( $value, $args[0] );
+				return array(
+					2 => '5',
+					3 => 'x',
+				);
+			}
+		);
+
+		$row    = (object) array(
+			'id'        => '55',
+			'email'     => 'user@example.com',
+			'auth_code'               => 'AUTH-77',
+			'submission_date'         => (string) 1_700_000_000,
+			'magic_token'             => '',
+			'schedule_start_override' => '',
+			'schedule_end_override'   => '',
+			'data'      => json_encode( array( 'name' => 'Marina' ) ),
+			'form_id'   => '10',
+		);
+		$result = $this->generator->generate_pdf_data( 55, $this->make_submission_handler( $row ) );
+
+		$this->assertIsArray( $result );
+		$this->assertSame( array( array( 1 => 4, 2 => 0, 3 => 0 ), 10 ), $given, 'the filter receives the form\'s signer ids and the form' );
+		$this->assertStringContainsString( '[][Event Signer]', $result['html'], 'the filter replaces the form\'s signers, position by position (#3357)' );
+	}
+
+	public function test_a_field_named_like_a_signer_token_cannot_replace_the_signer(): void {
+		$this->stub_generate_pdf_data_funcs();
+		Functions\when( 'get_post_meta' )->alias(
+			static function ( $id, $key ) {
+				if ( '_ffc_form_config' === $key ) {
+					return array( 'pdf_layout' => '<p>[{{signer:name}}]</p>' );
+				}
+				return '_ffc_signer_id' === $key ? '4' : '';
+			}
+		);
+		Functions\when( 'get_option' )->alias(
+			static fn( $key, $default = false ) => 'ffc_certificate_signers' === $key
+				? array( array( 'id' => 4, 'kept_name' => 'Form Signer', 'active' => true ) )
+				: $default
+		);
+
+		$row    = (object) array(
+			'id'        => '55',
+			'email'     => 'user@example.com',
+			'auth_code'               => 'AUTH-77',
+			'submission_date'         => (string) 1_700_000_000,
+			'magic_token'             => '',
+			'schedule_start_override' => '',
+			'schedule_end_override'   => '',
+			'data'      => json_encode( array( 'signer:name' => 'Forged' ) ),
+			'form_id'   => '10',
+		);
+		$result = $this->generator->generate_pdf_data( 55, $this->make_submission_handler( $row ) );
+
+		$this->assertStringContainsString( '[Form Signer]', $result['html'] );
+	}
+
 	public function test_a_field_the_submission_lacks_prints_blank_and_an_unknown_tag_stays(): void {
 		$this->stub_generate_pdf_data_funcs();
 		Functions\when( 'esc_html' )->alias( static fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES ) );

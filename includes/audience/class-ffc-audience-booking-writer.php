@@ -611,6 +611,28 @@ class AudienceBookingWriter {
 	}
 
 	/**
+	 * Set a booking's own certificate signers (#3357), NULL to follow its
+	 * calendar.
+	 *
+	 * @param int         $id    Booking ID.
+	 * @param string|null $value Signer ids by position, comma-separated, as {@see AudienceEventSigners::encode()} writes them.
+	 * @return bool Whether the row was written.
+	 */
+	public static function set_certificate_signers( int $id, ?string $value ): bool {
+		$written = self::db()->update(
+			self::get_table_name(),
+			array( AudienceEventSigners::COLUMN => $value ),
+			array( 'id' => $id ),
+			array( '%s' ),
+			array( '%d' )
+		);
+
+		static::cache_delete( "id_{$id}" );
+
+		return false !== $written;
+	}
+
+	/**
 	 * Take the clashing days from a booking an override wins over (#2243).
 	 *
 	 * The days are added to the row's skipped days, so every reader that

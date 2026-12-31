@@ -442,12 +442,14 @@ class AudienceScheduleRepositoryTest extends TestCase {
 	public function test_create_passes_correct_format_array(): void {
 		$this->wpdb->shouldReceive('insert')->once()->andReturnUsing(function($table, $data, $format) {
 			\PHPUnit\Framework\TestCase::assertSame(
-				array('%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%d', '%d', '%s', '%d'),
+				array('%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%s', '%d', '%d', '%s', '%s', '%d'),
 				$format
 			);
 			// Both booking-shape switches default to on (#2404).
 			\PHPUnit\Framework\TestCase::assertSame(1, $data['allow_multi_day']);
 			\PHPUnit\Framework\TestCase::assertSame(1, $data['allow_time_selection']);
+			// A new calendar names no signer: the form's apply (#3357).
+			\PHPUnit\Framework\TestCase::assertNull($data['certificate_signers']);
 			\PHPUnit\Framework\TestCase::assertCount(count($data), $format, 'One format per column written.');
 			return 1;
 		});

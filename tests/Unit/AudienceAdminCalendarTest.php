@@ -745,6 +745,9 @@ class AudienceAdminCalendarTest extends TestCase {
 
 		$this->assertStringContainsString( 'No users have been granted access yet', $output );
 		$this->assertStringContainsString( 'No holidays defined yet', $output );
+		for ( $position = 1; $position <= 3; $position++ ) {
+			$this->assertMatchesRegularExpression( '/<select name="schedule_certificate_signer_' . $position . '"[^>]*data-ffc-autosave-record-key="certificate_signer_' . $position . '" data-ffc-autosave-record="audience_schedule:5"/', $output, 'The calendar names its signers on the Post-event tab (#3357).' );
+		}
 		unset( $_GET['action'], $_GET['id'] );
 	}
 
@@ -846,6 +849,56 @@ class AudienceAdminCalendarTest extends TestCase {
 		$this->assertSame( 'name', $row['audience_badge_format'] );
 		$this->assertArrayHasKey( 'booking_label_singular', $row );
 		$this->assertNull( $row['booking_label_singular'] );		$this->assertNull( $row['appearance_names'], 'No names posted, no override stored.' );
+	}
+
+	public function test_saving_a_calendar_merges_the_signers_posted_into_what_it_holds(): void {
+		Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+		Functions\when( 'sanitize_textarea_field' )->returnArg();
+		Functions\when( 'add_settings_error' )->justReturn( true );
+		Functions\when( 'get_option' )->alias(
+			static fn( $key, $default = false ) => 'ffc_certificate_signers' === $key
+				? array(
+					array( 'id' => 2, 'user_id' => 8, 'active' => false ),
+					array( 'id' => 4, 'user_id' => 9, 'active' => true ),
+				)
+				: ( 'ffc_settings' === $key ? array() : $default )
+		);
+		$this->schedule(
+			array(
+				'id'                  => 5,
+				'certificate_signers' => '2,0,0',
+			)
+		);
+		$_POST = array(
+			'ffc_action'                      => 'save_schedule',
+			'ffc_schedule_nonce'              => 'n',
+			'schedule_id'                     => '5',
+			'schedule_name'                   => 'Edited Cal',
+			'schedule_certificate_signer_1'   => '2',
+			'schedule_certificate_signer_2'   => '4',
+		);
+
+		( new AudienceAdminCalendar( 'ffc-scheduling' ) )->handle_actions();
+
+		$this->assertSame( '2,4,0', $this->writes_of( 'update' )[0][2]['certificate_signers'], 'the inactive signer keeps its place and the new one is added (#3357)' );
+	}
+
+	public function test_a_new_calendar_without_signers_follows_the_form(): void {
+		Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+		Functions\when( 'sanitize_textarea_field' )->returnArg();
+		Functions\when( 'admin_url' )->returnArg();
+		Functions\when( 'wp_json_encode' )->alias( static fn( $value ) => json_encode( $value ) );
+		$_POST = array(
+			'ffc_action'                    => 'save_schedule',
+			'ffc_schedule_nonce'            => 'n',
+			'schedule_id'                   => '0',
+			'schedule_name'                 => 'New Cal',
+			'schedule_certificate_signer_1' => '0',
+		);
+
+		$this->redirect_of( new AudienceAdminCalendar( 'ffc-scheduling' ) );
+
+		$this->assertNull( $this->writes_of( 'insert' )[0][2]['certificate_signers'] );
 	}
 
 	public function test_handle_actions_save_aborts_on_bad_nonce(): void {

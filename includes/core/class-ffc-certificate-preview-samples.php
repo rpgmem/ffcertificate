@@ -164,9 +164,10 @@ class CertificatePreviewSamples {
 			EventDate::DATA_START      => $event_start,
 			EventDate::DATA_END        => $event_end,
 
-			// The booking a certificate came from (#3240), filled by the
+			// The booking a certificate came from (#3240, #3357), filled by the
 			// Audience module from the stored booking; literal keys, so Core
 			// does not reach into Audience.
+			'event_title'              => 'Formação em leitura e escrita',
 			'event_environment'        => 'Auditório',
 			'event_calendar'           => 'Formações',
 			'event_audiences'          => '5º ano A, 5º ano B',

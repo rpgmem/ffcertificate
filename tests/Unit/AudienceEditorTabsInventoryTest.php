@@ -592,7 +592,8 @@ class AudienceEditorTabsInventoryTest extends TestCase {
 	 * @return list<string>
 	 */
 	private static function without_post_event( array $items ): array {
-		return array_values( array_filter( $items, static fn( string $item ): bool => ! str_contains( $item, 'post_event' ) ) );
+		// The event signers (#3357) sit on the same tab and are asserted apart too.
+		return array_values( array_filter( $items, static fn( string $item ): bool => ! str_contains( $item, 'post_event' ) && ! str_contains( $item, 'certificate_signer_' ) && ! str_contains( $item, 'signers_help' ) ) );
 	}
 
 	/**
@@ -679,6 +680,9 @@ class AudienceEditorTabsInventoryTest extends TestCase {
 		$after = self::inventory( $this->render( 'ffc-scheduling-calendars', array( 'action' => 'edit', 'id' => '5' ) ) );
 		$this->assertContains( self::MASKED_EMAIL, $after, 'the User access table masks the account email' );
 		$this->assertContains( 'field:select:select:schedule_post_event_form@save_schedule', $after, 'the Post-event form tab posts with the calendar' );
+		foreach ( array( 1, 2, 3 ) as $position ) {
+			$this->assertContains( 'field:select:select:schedule_certificate_signer_' . $position . '@save_schedule', $after, 'the event signers post with the calendar (#3357)' );
+		}
 		$this->assertContains( 'field:input:text:schedule_names[cell][closed]@save_schedule', $after, 'the calendar names post with the calendar' );
 		foreach ( array( 'allow_multi_day', 'allow_time_selection' ) as $switch ) {
 			$this->assertContains( 'field:input:checkbox:schedule_' . $switch . '@save_schedule', $after, 'the booking-shape switches post with the calendar (#2404)' );

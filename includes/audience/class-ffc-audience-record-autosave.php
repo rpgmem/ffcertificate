@@ -67,6 +67,16 @@ class AudienceRecordAutosave {
 			),
 		);
 
+		// The signers of a calendar and of a booking (#3357), one key per position.
+		$signer_fields = array();
+		for ( $position = 1; $position <= \FreeFormCertificate\Core\CertificateSigners::MAX_PER_FORM; $position++ ) {
+			$signer_fields[ AudienceEventSigners::FIELD_PREFIX . $position ] = array(
+				'type' => 'int',
+				'min'  => 0,
+			);
+		}
+		$schedule_fields += $signer_fields;
+
 		RecordAutosave::register(
 			'audience_schedule',
 			array(
@@ -149,7 +159,7 @@ class AudienceRecordAutosave {
 					'post_event_attendees_only' => array( 'type' => 'bool' ),
 					'post_event_auto_issue'     => array( 'type' => 'bool' ),
 					// The Check-in tab (#2748).
-				),
+				) + $signer_fields,
 				'exists'    => static fn( int $id ): bool => null !== AudienceBookingReader::get_by_id( $id ),
 				'save'      => array( self::class, 'save_booking' ),
 				'fragments' => array( self::class, 'booking_fragments' ),
@@ -166,8 +176,27 @@ class AudienceRecordAutosave {
 	 * @return true|\WP_Error
 	 */
 	public static function save_schedule( int $id, string $key, $value ) {
+		if ( AudienceEventSigners::position_of_field( $key ) > 0 ) {
+			return self::save_signer( 'schedule', $id, $key, $value );
+		}
 		if ( ! AudienceScheduleRepository::update( $id, array( $key => $value ) ) ) {
 			return new \WP_Error( 'ffc_record_not_saved', __( 'The calendar could not be saved.', 'ffcertificate' ) );
+		}
+		return true;
+	}
+
+	/**
+	 * Save one signer position of a calendar or a booking (#3357).
+	 *
+	 * @param string $kind  `schedule` or `booking`.
+	 * @param int    $id    Row id.
+	 * @param string $key   `certificate_signer_N`.
+	 * @param mixed  $value Signer id, 0 for none.
+	 * @return true|\WP_Error
+	 */
+	private static function save_signer( string $kind, int $id, string $key, $value ) {
+		if ( ! AudienceEventSigners::set( $kind, $id, AudienceEventSigners::position_of_field( $key ), (int) $value ) ) {
+			return new \WP_Error( 'ffc_record_not_saved', __( 'The signers could not be saved.', 'ffcertificate' ) );
 		}
 		return true;
 	}
@@ -272,6 +301,10 @@ class AudienceRecordAutosave {
 		$booking = AudienceBookingReader::get_by_id( $id );
 		if ( null === $booking ) {
 			return new \WP_Error( 'ffc_record_not_saved', __( 'The booking could not be saved.', 'ffcertificate' ) );
+		}
+
+		if ( AudienceEventSigners::position_of_field( $key ) > 0 ) {
+			return self::save_signer( 'booking', $id, $key, $value );
 		}
 
 		if ( 'attendance_mode' === $key || 'attendance_min_percent' === $key ) {

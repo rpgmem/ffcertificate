@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '35';
+	public const SCHEMA_REVISION = '36';
 
 	/**
 	 * Option holding the revision last applied.
@@ -164,6 +164,7 @@ class AudienceActivator {
             appearance_names longtext DEFAULT NULL,
             allow_multi_day tinyint(1) DEFAULT 1,
             allow_time_selection tinyint(1) DEFAULT 1,
+            certificate_signers varchar(32) DEFAULT NULL COMMENT 'Signer ids by position, comma-separated',
             PRIMARY KEY (id),
             KEY idx_status (status),
             KEY idx_created_by (created_by)
@@ -384,6 +385,7 @@ class AudienceActivator {
             post_event_window_days smallint(5) unsigned DEFAULT NULL,
             post_event_attendees_only tinyint(1) DEFAULT NULL,
             post_event_auto_issue tinyint(1) DEFAULT NULL,
+            certificate_signers varchar(32) DEFAULT NULL COMMENT 'Signer ids by position, comma-separated, NULL follows the calendar',
             series_id bigint(20) unsigned DEFAULT NULL COMMENT 'First booking of its weekly series',
             checkin_open tinyint(1) NOT NULL DEFAULT 0,
             checkin_qr tinyint(1) NOT NULL DEFAULT 1,
@@ -1159,6 +1161,7 @@ class AudienceActivator {
 		$healed = self::migrate_booking_group_column() && $healed;
 		$healed = self::migrate_booking_attendance_scope_column() && $healed;
 		$healed = self::migrate_post_event_form_columns() && $healed;
+		$healed = self::migrate_certificate_signers_columns() && $healed;
 		$healed = self::migrate_holiday_kind_column() && $healed;
 		$healed = self::migrate_schedule_appearance_names_column() && $healed;
 		$healed = self::migrate_schedule_booking_shape_columns() && $healed;
@@ -1818,6 +1821,34 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'kind', "varchar(20) NOT NULL DEFAULT 'holiday'", 'description' );
 
 		return self::has_columns( $table_name, array( 'kind' ) );
+	}
+
+	/**
+	 * Add the certificate signers to calendars and bookings (#3357).
+	 *
+	 * Signer ids by position, comma-separated. NULL on a booking follows its
+	 * calendar, and NULL on a calendar follows the certificate form, so an
+	 * existing install prints the signers it printed before.
+	 *
+	 * @return bool Whether both tables now have the column, or do not exist yet.
+	 */
+	private static function migrate_certificate_signers_columns(): bool {
+		global $wpdb;
+		$schedules = $wpdb->prefix . 'ffc_audience_schedules';
+		$bookings  = $wpdb->prefix . 'ffc_audience_bookings';
+		$healed    = true;
+
+		if ( self::table_exists( $schedules ) ) {
+			self::add_column_if_missing( $schedules, 'certificate_signers', "varchar(32) DEFAULT NULL COMMENT 'Signer ids by position, comma-separated'", 'allow_time_selection' );
+			$healed = self::has_columns( $schedules, array( 'certificate_signers' ) );
+		}
+
+		if ( self::table_exists( $bookings ) ) {
+			self::add_column_if_missing( $bookings, 'certificate_signers', "varchar(32) DEFAULT NULL COMMENT 'Signer ids by position, comma-separated, NULL follows the calendar'", 'post_event_auto_issue' );
+			$healed = self::has_columns( $bookings, array( 'certificate_signers' ) ) && $healed;
+		}
+
+		return $healed;
 	}
 
 	/**
