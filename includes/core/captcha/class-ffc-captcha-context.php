@@ -64,6 +64,13 @@ final class CaptchaContext {
 	public const BOOKING = 'booking';
 
 	/**
+	 * The code an event's operator access asks for (#3361).
+	 *
+	 * @var string
+	 */
+	public const EVENT_ACCESS = 'event_access';
+
+	/**
 	 * The context of one certificate form.
 	 *
 	 * @param int $form_id Form post id.
@@ -90,7 +97,7 @@ final class CaptchaContext {
 		}
 
 		$raw = trim( $raw );
-		if ( in_array( $raw, array( self::VERIFY, self::PUBLIC_CSV, self::PUBLIC_CSV_ACTION, self::BOOKING ), true ) ) {
+		if ( in_array( $raw, array( self::VERIFY, self::PUBLIC_CSV, self::PUBLIC_CSV_ACTION, self::BOOKING, self::EVENT_ACCESS ), true ) ) {
 			return $raw;
 		}
 

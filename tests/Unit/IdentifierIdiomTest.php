@@ -90,6 +90,7 @@ class IdentifierIdiomTest extends TestCase {
 		'includes/core/class-ffc-data-sanitizer.php' => 'Declares the canonical form. Every other site asks it.',
 		'includes/generators/class-ffc-qr-payload.php' => 'Builds a dialable `tel:` / `SMSTO:` / `wa.me` number for a QR code (#1563); never stored, hashed or looked up.',
 		'includes/core/class-ffc-document-formatter.php' => 'Shapes a CEP for print (#2227); a postal code is not an identifier and is never stored, hashed or looked up.',
+		'includes/audience/class-ffc-audience-operator-access.php' => 'Reads the six-digit code of an event operator access as typed (#3361); a derived code compared in constant time, never stored, hashed or looked up.',
 	);
 
 	/**

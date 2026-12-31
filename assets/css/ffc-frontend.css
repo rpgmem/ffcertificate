@@ -1922,3 +1922,24 @@ details.ffc-consent-description > p {
     color: var(--ffc-danger);
     font-size: var(--ffc-font-size-sm);
 }
+
+/* ============================================
+   EVENT OPERATOR ACCESS (#3361)
+   The event mode of the [ffc_csv_download] page.
+   ============================================ */
+.ffc-event-operator .ffc-event-operator-error {
+    color: var(--ffc-danger-text);
+}
+
+.ffc-event-operator .ffc-event-operator-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--ffc-spacing-lg) 0;
+}
+
+.ffc-event-operator .ffc-event-operator-table th,
+.ffc-event-operator .ffc-event-operator-table td {
+    padding: var(--ffc-spacing-sm) var(--ffc-spacing-md);
+    border-bottom: 1px solid var(--ffc-border);
+    text-align: left;
+}

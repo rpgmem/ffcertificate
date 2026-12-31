@@ -454,6 +454,8 @@ class AudienceBookingWriter {
 				'cancelled_by'        => '%d',
 				'cancelled_at'        => '%d',
 				'cancellation_reason' => '%s',
+				// The event's operator access (#3361); null revokes it.
+				'operator_key'        => '%s',
 			);
 
 			foreach ( $data as $key => $value ) {

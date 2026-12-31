@@ -39806,3 +39806,148 @@ msgstr ""
 #, php-format
 msgid "Version %1$d, %2$s"
 msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "A link and a code, e-mailed to whoever booked the event, that show its attendance and certificates and download them as CSV, without logging in. Sending again replaces the earlier link."
+msgstr ""
+
+#: includes/settings/tabs/class-ffc-tab-email-texts.php
+msgid "Audience event operator access"
+msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Event Operator Access"
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "Follow the attendance of {{event_title}}"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "No access is open."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "No operator page is set: put its address in Settings → General, then send again."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-access-mailer.php
+msgid "No operator page is set: put its address in Settings → General."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "Nobody is on this event yet."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "Open the list"
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "Open the operator access"
+msgstr ""
+
+#. translators: %s: date and time the access ends
+#: includes/audience/class-ffc-audience-admin-attendance.php
+#, php-format
+msgid "Open until %s."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Send a new access"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Send the access"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-access-mailer.php
+msgid "The access could not be saved."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "The access ended. Open the link from the e-mail and type the code again."
+msgstr ""
+
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "The code is not the one sent with this link."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The event's operator access has already ended."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The operator access could not be sent."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The operator access was revoked."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The operator access was sent to whoever booked the event."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "The page asks for this code:"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "The page expired. Type the code again."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "The security check failed. Try again."
+msgstr ""
+
+#. translators: %s: date and time the access ends
+#: includes/audience/class-ffc-audience-operator-page.php
+#, php-format
+msgid "This access is open until %s."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "This access link is not valid: it has expired, was revoked or was replaced by a newer one. Ask whoever manages the calendar to send it again."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "Too many wrong codes. Wait 15 minutes and try again."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-operator-page.php
+msgid "Type the six-digit code sent with this link to see who attended the event and who received a certificate."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Whoever booked the event has no valid e-mail address."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "You can follow who attended {{event_title}} and who received a certificate, and download the list, without logging in."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "Your event's operator access"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Operator access lets whoever booked an event follow it without a WordPress role. When an event with a certificate form is booked, its owner receives an e-mail with a link and a six-digit code; the link opens the page set as CSV Download Page URL in Settings → General, which then asks for the code and a security check. It shows each person on the event, every space and date of it, with the days present, whether the attendance rule was met and the certificate code, and downloads the same list as CSV; each download is written to the activity log as an export of personal data. Five wrong codes make the page wait 15 minutes. The access lasts until 30 days after the certificate form closes, or after the event's last day when it has none. The Post-event form tab of the event sends a new access, which replaces the earlier link, and revokes it."
+msgstr ""
+
+#: includes/settings/views/documentation/config-general.php
+msgid "The operator access of an audience event opens on the same page."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "Days and hours:"
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "The access is open until {{operator_link_expires}}. The list can be checked and downloaded as often as needed until then, and each download is recorded."
+msgstr ""
+
+#: templates/emails/audience-operator-access.php
+msgid "The list holds personal data protected by the LGPD: do not forward this e-mail, since the link and the code together open it."
+msgstr ""
