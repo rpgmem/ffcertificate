@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '39';
+	public const SCHEMA_REVISION = '40';
 
 	/**
 	 * Option holding the revision last applied.
@@ -406,6 +406,8 @@ class AudienceActivator {
             group_id bigint(20) unsigned DEFAULT NULL COMMENT 'First booking of its event across spaces',
             attendance_scope varchar(10) NOT NULL DEFAULT 'space' COMMENT 'space keeps a list per space, event keeps one list',
             operator_key char(64) DEFAULT NULL COMMENT 'Keyed hash of the event operator access key, NULL when none',
+            checkin_qr_fixed tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Projected check-in code stays the same, 0 rotates it',
+            checkin_qr_key char(32) DEFAULT NULL COMMENT 'Secret of the space fixed check-in code, replaced to void it',
             PRIMARY KEY (id),
             KEY idx_date (booking_date),
             KEY idx_status (status),
@@ -1167,6 +1169,7 @@ class AudienceActivator {
 		$healed = self::migrate_booking_group_column() && $healed;
 		$healed = self::migrate_booking_attendance_scope_column() && $healed;
 		$healed = self::migrate_booking_operator_key_column() && $healed;
+		$healed = self::migrate_booking_fixed_qr_columns() && $healed;
 		$healed = self::migrate_post_event_form_columns() && $healed;
 		$healed = self::migrate_certificate_signers_columns() && $healed;
 		$healed = self::migrate_booking_certificate_template_column() && $healed;
@@ -1574,6 +1577,27 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'operator_key', "char(64) DEFAULT NULL COMMENT 'Keyed hash of the event operator access key, NULL when none'", 'attendance_scope' );
 
 		return self::has_columns( $table_name, array( 'operator_key' ) );
+	}
+
+	/**
+	 * Add the fixed projected check-in code of a booking (#3372): whether it
+	 * stays the same, and the secret it is signed with. A booking made before
+	 * keeps its rotating code, which is what the default 0 says.
+	 *
+	 * @return bool Whether both columns exist.
+	 */
+	private static function migrate_booking_fixed_qr_columns(): bool {
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'ffc_audience_bookings';
+
+		if ( ! self::table_exists( $table_name ) ) {
+			return true;
+		}
+
+		self::add_column_if_missing( $table_name, 'checkin_qr_fixed', "tinyint(1) NOT NULL DEFAULT 0 COMMENT 'Projected check-in code stays the same, 0 rotates it'", 'operator_key' );
+		self::add_column_if_missing( $table_name, 'checkin_qr_key', "char(32) DEFAULT NULL COMMENT 'Secret of the space fixed check-in code, replaced to void it'", 'checkin_qr_fixed' );
+
+		return self::has_columns( $table_name, array( 'checkin_qr_fixed', 'checkin_qr_key' ) );
 	}
 
 	/**

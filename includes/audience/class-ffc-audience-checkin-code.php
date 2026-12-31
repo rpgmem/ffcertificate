@@ -30,6 +30,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * it, and the day is what keeps a code from one day of a range valid on the
  * next.
  *
+ * A fixed code (#3372) is `<space>.f.<signature>`: one per space of an
+ * event, the same on every date of it, so it can go on a slide and in the
+ * owner's e-mail. `<space>` is the space's first booking, which heads its
+ * weekly series, and the signature is an HMAC over it and the secret that
+ * booking stores, so replacing the secret voids the code. It is accepted only
+ * while a window is open on a date of that space whose code is fixed.
+ *
  * The key is derived from `wp_salt( 'nonce' )` under its own context, the
  * shape of `Core\Captcha\ChallengeSigner`; rotating the site's salts voids the
  * codes in flight.
@@ -67,6 +74,13 @@ class AudienceCheckinCode {
 	 * @var int
 	 */
 	public const SIGNATURE_LENGTH = 16;
+
+	/**
+	 * What stands for the slot in a fixed code (#3372).
+	 *
+	 * @var string
+	 */
+	public const FIXED_MARK = 'f';
 
 	/**
 	 * HMAC context, so the key differs from every other signer in the plugin.
@@ -139,18 +153,85 @@ class AudienceCheckinCode {
 	 * Split a code into its parts, without checking the signature.
 	 *
 	 * @param string $code Code from the URL.
-	 * @return array{booking_id: int, slot: int, signature: string}|null Null when malformed.
+	 * @return array{booking_id: int, slot: int, fixed: bool, signature: string}|null Null when malformed. A fixed code has slot 0.
 	 */
 	public static function parse( string $code ): ?array {
-		if ( ! preg_match( '/^([1-9]\d{0,19})\.(\d{1,12})\.([A-Za-z0-9_-]{' . self::SIGNATURE_LENGTH . '})$/', $code, $m ) ) {
+		if ( ! preg_match( '/^([1-9]\d{0,19})\.(\d{1,12}|' . self::FIXED_MARK . ')\.([A-Za-z0-9_-]{' . self::SIGNATURE_LENGTH . '})$/', $code, $m ) ) {
 			return null;
 		}
+		$fixed = self::FIXED_MARK === $m[2];
 
 		return array(
 			'booking_id' => (int) $m[1],
-			'slot'       => (int) $m[2],
+			'slot'       => $fixed ? 0 : (int) $m[2],
+			'fixed'      => $fixed,
 			'signature'  => $m[3],
 		);
+	}
+
+	/**
+	 * The booking that heads a booking's space: the first date of its weekly
+	 * series, or the booking itself.
+	 *
+	 * @param object $booking Booking row.
+	 * @return object
+	 */
+	public static function space_head( object $booking ): object {
+		$series = (int) ( $booking->series_id ?? 0 );
+		if ( $series <= 0 || (int) ( $booking->id ?? 0 ) === $series ) {
+			return $booking;
+		}
+
+		return AudienceBookingReader::get_by_id( $series ) ?? $booking;
+	}
+
+	/**
+	 * The fixed code of a space (#3372).
+	 *
+	 * @param object $head The space's first booking ({@see self::space_head()}).
+	 * @return string
+	 */
+	public static function fixed_code( object $head ): string {
+		$id = (int) ( $head->id ?? 0 );
+
+		return $id . '.' . self::FIXED_MARK . '.' . self::fixed_signature( $id, (string) ( $head->checkin_qr_key ?? '' ) );
+	}
+
+	/**
+	 * The URL a space's fixed code encodes.
+	 *
+	 * @param object $head The space's first booking.
+	 * @return string
+	 */
+	public static function fixed_url( object $head ): string {
+		return add_query_arg( self::QUERY_VAR, self::fixed_code( $head ), home_url( '/' ) );
+	}
+
+	/**
+	 * Whether a fixed code is its space's current one, for a window open on a
+	 * date of that space whose code is fixed.
+	 *
+	 * @param string               $code    Code from the URL.
+	 * @param object               $head    The space's first booking, as the code names it.
+	 * @param object               $booking The date the window is for.
+	 * @param array<string, mixed> $window  The window open on that date.
+	 * @phpstan-param WindowRow $window
+	 * @param int                  $now     Unix time.
+	 * @return bool
+	 */
+	public static function verify_fixed( string $code, object $head, object $booking, array $window, int $now ): bool {
+		$parts = self::parse( $code );
+		if ( null === $parts || ! $parts['fixed'] || (int) ( $head->id ?? 0 ) !== $parts['booking_id'] ) {
+			return false;
+		}
+		if ( (int) ( $booking->id ?? 0 ) !== $window['booking_id'] || (int) ( self::space_head( $booking )->id ?? 0 ) !== $parts['booking_id'] ) {
+			return false;
+		}
+		if ( ! AudienceCheckinPolicy::qr_fixed( $booking ) || ! AudienceCheckinWindowReader::is_open( $window, $now ) ) {
+			return false;
+		}
+
+		return hash_equals( self::fixed_signature( $parts['booking_id'], (string) ( $head->checkin_qr_key ?? '' ) ), $parts['signature'] );
 	}
 
 	/**
@@ -169,7 +250,7 @@ class AudienceCheckinCode {
 	 */
 	public static function verify( string $code, array $window, int $now ): bool {
 		$parts = self::parse( $code );
-		if ( null === $parts || $parts['booking_id'] !== $window['booking_id'] ) {
+		if ( null === $parts || $parts['fixed'] || $parts['booking_id'] !== $window['booking_id'] ) {
 			return false;
 		}
 
@@ -199,6 +280,19 @@ class AudienceCheckinCode {
 	 */
 	private static function signature( int $booking_id, string $date, int $slot, int $window_id ): string {
 		$raw = hash_hmac( 'sha256', $booking_id . '|' . $date . '|' . $slot . '|' . $window_id, self::key(), true );
+
+		return substr( rtrim( strtr( base64_encode( $raw ), '+/', '-_' ), '=' ), 0, self::SIGNATURE_LENGTH ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- base64url of an HMAC digest, not obfuscation.
+	}
+
+	/**
+	 * The truncated signature of a space's fixed code.
+	 *
+	 * @param int    $head_id The space's first booking.
+	 * @param string $secret  The secret it stores.
+	 * @return string
+	 */
+	private static function fixed_signature( int $head_id, string $secret ): string {
+		$raw = hash_hmac( 'sha256', 'fixed|' . $head_id . '|' . $secret, self::key(), true );
 
 		return substr( rtrim( strtr( base64_encode( $raw ), '+/', '-_' ), '=' ), 0, self::SIGNATURE_LENGTH ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- base64url of an HMAC digest, not obfuscation.
 	}

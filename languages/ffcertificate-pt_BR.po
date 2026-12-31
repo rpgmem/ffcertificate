@@ -40028,3 +40028,59 @@ msgstr "O acesso fica aberto até {{operator_link_expires}}. Até lá, a lista p
 #: templates/emails/audience-operator-access.php
 msgid "The list holds personal data protected by the LGPD: do not forward this e-mail, since the link and the code together open it."
 msgstr "A lista contém dados pessoais protegidos pela LGPD: não encaminhe este e-mail, pois o link e o código, juntos, a abrem."
+
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+msgid "It is accepted only while check-in is open, which an organiser opens on the event screen."
+msgstr "Ele só é aceito enquanto o check-in estiver aberto, o que um organizador faz na tela do evento."
+
+#. translators: %s: each date with the hours check-in is open
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+#, php-format
+msgid "It is accepted only while check-in is open: %s."
+msgstr "Ele só é aceito enquanto o check-in estiver aberto: %s."
+
+#. translators: %s: names of the spaces that have no location
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+#, php-format
+msgid "No location is set for %s, so the code asks for none there: anyone holding its image can check in from anywhere while check-in is open."
+msgstr "Nenhuma localização está definida para %s, então o código não pede nenhuma ali: quem tiver a imagem pode fazer check-in de qualquer lugar enquanto o check-in estiver aberto."
+
+#: templates/emails/audience-operator-access.php
+msgid "On an older iPhone, if the page does not open from Safari, open the link in Google Chrome."
+msgstr "Em iPhones mais antigos, se a página não abrir pelo Safari, abra o link no Google Chrome."
+
+#: templates/emails/audience-operator-access.php
+msgid "Participants check in with their own phone, signed in to the site; the certificate PDF downloads on its own once it is issued."
+msgstr "Os participantes fazem o check-in no próprio celular, conectados ao site; o PDF do certificado é baixado automaticamente assim que for emitido."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Rotating code"
+msgstr "Código rotativo"
+
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+msgid "The check-in QR code is attached. It stays the same on every date and can go on a slide; participants scan it with their own phone."
+msgstr "O QR code de check-in está em anexo. Ele é o mesmo em todas as datas e pode ir num slide; os participantes o leem com o próprio celular."
+
+#: includes/audience/class-ffc-audience-fixed-checkin-qr.php
+msgid "The check-in QR code of each space is attached. It stays the same on every date and can go on a slide; participants scan it with their own phone."
+msgstr "O QR code de check-in de cada espaço está em anexo. Ele é o mesmo em todas as datas e pode ir num slide; os participantes o leem com o próprio celular."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The code changes every few minutes, so it only works while a screen shows it. Off, each space keeps one code for every date, which can go on a slide and is sent to whoever booked the event; it is accepted only while check-in is open, and sending a new operator access replaces it."
+msgstr "O código muda a cada poucos minutos, então só funciona enquanto uma tela o exibe. Desligado, cada espaço mantém um código para todas as datas, que pode ir num slide e é enviado a quem agendou o evento; ele só é aceito enquanto o check-in estiver aberto, e enviar um novo acesso de operador o substitui."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The code stays the same while check-in is open."
+msgstr "O código permanece o mesmo enquanto o check-in estiver aberto."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This space has no location, so the fixed code asks for none: anyone holding its image can check in from anywhere while check-in is open."
+msgstr "Este espaço não tem localização, então o código fixo não pede nenhuma: quem tiver a imagem pode fazer check-in de qualquer lugar enquanto o check-in estiver aberto."
+
+#: templates/emails/audience-operator-access.php
+msgid "Where a location is required, participants need location services and mobile data turned on."
+msgstr "Onde a localização for exigida, os participantes precisam estar com a localização e os dados móveis ligados."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "A new event projects a fixed code: Rotating code, on the Check-in tab, is off, and each space of the event keeps one code for every date of its series, which can go on a slide. It is accepted only while check-in is open on a date of that space, and the location the window asks for, the space's own when it has one, still applies; a space with no location asks for none, and the tab and the e-mail say so. Whoever booked the event receives each space's code as an image with the operator access, and sending a new operator access replaces the codes, so an image that leaked stops working. An event that already existed keeps rotating its code; switching Rotating code on brings back the rotating one. The terminal's own codes keep rotating either way."
+msgstr "Um evento novo projeta um código fixo: Código rotativo, na aba Check-in, fica desligado, e cada espaço do evento mantém um código para todas as datas da sua série, que pode ir num slide. Ele só é aceito enquanto o check-in estiver aberto numa data daquele espaço, e a localização que a janela pede, a do próprio espaço quando ele tem uma, continua valendo; um espaço sem localização não pede nenhuma, e a aba e o e-mail avisam. Quem agendou o evento recebe o código de cada espaço como imagem junto com o acesso de operador, e enviar um novo acesso de operador substitui os códigos, então uma imagem que vazou deixa de funcionar. Um evento que já existia continua com o código rotativo; ligar Código rotativo traz de volta o código rotativo. Os códigos do próprio terminal continuam rotativos em qualquer caso."

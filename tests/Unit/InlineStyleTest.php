@@ -241,6 +241,9 @@ final class InlineStyleTest extends TestCase {
 		'includes/audience/class-ffc-audience-admin-environment.php' => array(
 			'style=: style="--ffc-color: <?php echo esc_attr( $env->color ??' => array( 1, self::OPERATOR_COLOUR ),
 		),
+		'includes/audience/class-ffc-audience-fixed-checkin-qr.php' => array(
+			'style=: style="margin: 0 0 15px 0;' => array( 3, self::EMAIL_BODY ),
+		),
 		'includes/audience/class-ffc-audience-notification-handler.php' => array(
 			'style=: style="background:#f0f6fc;padding:15px;border-radius:4px;margin:20px 0;' => array( 1, self::EMAIL_BODY ),
 			'style=: style="margin:8px 0;'                                                    => array( 1, self::EMAIL_BODY ),

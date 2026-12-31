@@ -63,7 +63,11 @@ class AudienceCheckin {
 			return self::error( self::ERROR_INVALID_CODE );
 		}
 
-		$today  = AudienceBookingRules::today();
+		$today = AudienceBookingRules::today();
+		if ( $parts['fixed'] ) {
+			return self::scan_fixed( $code, $parts['booking_id'], $today, $now );
+		}
+
 		$window = AudienceCheckinWindowReader::open_for( $parts['booking_id'], $today, $now )
 			?? AudienceCheckinWindowReader::open_for( $parts['booking_id'], self::day_before( $today ), $now );
 		if ( null === $window || ! AudienceCheckinCode::verify( $code, $window, $now ) ) {
@@ -71,6 +75,38 @@ class AudienceCheckin {
 		}
 
 		return AudienceCheckinReceipt::issue( $window['booking_id'], $window['window_date'], $window['id'], $now );
+	}
+
+	/**
+	 * Exchange a space's fixed code (#3372) for a receipt: the window open
+	 * today, or still open from yesterday, on a date of that space.
+	 *
+	 * Only the dates whose counted days hold today or yesterday are looked
+	 * up, so a long series costs a query or two, not one per date.
+	 *
+	 * @param string $code    Code from the QR.
+	 * @param int    $head_id The space's first booking, as the code names it.
+	 * @param string $today   Today (Y-m-d).
+	 * @param int    $now     Unix time.
+	 * @return string|\WP_Error The receipt.
+	 */
+	private static function scan_fixed( string $code, int $head_id, string $today, int $now ) {
+		$head = AudienceBookingReader::get_by_id( $head_id );
+		if ( null === $head ) {
+			return self::error( self::ERROR_INVALID_CODE );
+		}
+
+		$days = array( $today, self::day_before( $today ) );
+		foreach ( AudienceSeriesCertificate::occurrences( $head ) as $booking ) {
+			foreach ( array_intersect( $days, AudienceAttendanceRule::counted_days( $booking ) ) as $day ) {
+				$window = AudienceCheckinWindowReader::open_for( (int) ( $booking->id ?? 0 ), $day, $now );
+				if ( null !== $window && AudienceCheckinCode::verify_fixed( $code, $head, $booking, $window, $now ) ) {
+					return AudienceCheckinReceipt::issue( $window['booking_id'], $window['window_date'], $window['id'], $now );
+				}
+			}
+		}
+
+		return self::error( self::ERROR_INVALID_CODE );
 	}
 
 	/**

@@ -20,6 +20,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **A weekly series issues one certificate, after its last date** (#3359). Its first date carries the post-event form, invitations and automatic issue; the attendance rule counts every date, a cancelled date leaves the count, and the new `{{schedule:list}}` prints the days attended with their hours. ⚠ A series that issued per date now issues once, from its first date.
 - **Terms of use, accepted once, are the consent of a certificate issued from the profile** (#3360). Written on Settings → Reregistration with a version; the screen that completes a person's details, in the app and on the dashboard, asks for them until the current version is accepted, and the account keeps the version and the time.
 - **An audience event's owner gets an operator access to follow it** (#3361). Booking an event with a post-event form e-mails its owner a link and a code that open who attended and who has a certificate, with a CSV, until 30 days after the form closes; the Post-event form tab resends or revokes it.
+- **A new audience event projects a fixed check-in QR code, one per space** (#3372). It is accepted only while check-in is open, under the space's location when it has one, and goes to the owner as an image with the operator access, which replaces it when resent. Rotating stays a per-event switch; existing events keep it.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 

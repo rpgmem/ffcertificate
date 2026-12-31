@@ -70,6 +70,12 @@ class AudienceCheckinTest extends TestCase {
 	/** The booking whose attendance list the check-in reads (#3348). */
 	private int $list_id = 0;
 
+	/** @var array<int, object> Later dates of a series, by id (#3372). */
+	private array $series_rows = array();
+
+	/** The booking whose window the window store answers. */
+	private int $window_booking = self::BOOKING;
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
@@ -102,6 +108,8 @@ class AudienceCheckinTest extends TestCase {
 		$this->ran           = array();
 		$this->inserts       = array();
 		$this->locations     = array();
+		$this->series_rows    = array();
+		$this->window_booking = self::BOOKING;
 
 		$wpdb         = Mockery::mock( 'wpdb' );
 		$wpdb->prefix = 'wp_';
@@ -118,9 +126,12 @@ class AudienceCheckinTest extends TestCase {
 			function ( $q ) {
 				$this->ran[] = $q['sql'];
 				if ( false !== strpos( $q['sql'], 'window_date = %s ORDER BY id DESC' ) ) {
-					return self::BOOKING === $q['args'][1] && self::DAY === $q['args'][2] ? $this->window_row : null;
+					return $this->window_booking === $q['args'][1] && self::DAY === $q['args'][2] ? $this->window_row : null;
 				}
 				if ( false !== strpos( $q['sql'], 'INNER JOIN %i e ON b.environment_id' ) ) {
+					if ( isset( $this->series_rows[ $q['args'][2] ] ) ) {
+						return clone $this->series_rows[ $q['args'][2] ];
+					}
 					return self::BOOKING === $q['args'][2] && null !== $this->booking_row ? clone $this->booking_row : null;
 				}
 				$this->fail( 'Unexpected get_row(): ' . $q['sql'] );
@@ -129,6 +140,9 @@ class AudienceCheckinTest extends TestCase {
 		$wpdb->shouldReceive( 'get_results' )->andReturnUsing(
 			function ( $q ) {
 				$this->ran[] = $q['sql'];
+				if ( false !== strpos( $q['sql'], 'WHERE series_id = %d AND status' ) ) {
+					return array_values( array_merge( array( $this->booking_row ), $this->series_rows ) );
+				}
 				if ( false !== strpos( $q['sql'], 'WHERE ba.booking_id = %d' ) ) {
 					// No audience on the booking: its participants are added directly.
 					return array();
@@ -275,6 +289,76 @@ class AudienceCheckinTest extends TestCase {
 			),
 			array_intersect_key( (array) AudienceCheckinReceipt::verify( $receipt, self::T0 + 10 ), array_flip( array( 'booking_id', 'date', 'window_id' ) ) )
 		);
+	}
+
+	public function test_a_fixed_code_is_exchanged_for_a_receipt_while_its_space_is_open(): void {
+		$this->booking_row = $this->booking(
+			array(
+				'checkin_qr_fixed' => '1',
+				'checkin_qr_key'   => str_repeat( 'c', 32 ),
+			)
+		);
+		$window            = $this->window();
+		$this->window_is_open( $window );
+		$code = AudienceCheckinCode::fixed_code( $this->booking_row );
+
+		$receipt = AudienceCheckin::scan( $code, self::T0 + 600 );
+
+		$this->assertIsString( $receipt, 'the same code ten minutes later' );
+		$this->assertSame( 7, AudienceCheckinReceipt::verify( $receipt, self::T0 + 600 )['window_id'] );
+
+		Functions\when( 'current_time' )->justReturn( '2027-01-16' );
+		$this->assertIsString( AudienceCheckin::scan( $code, self::T0 + 600 ), 'after midnight, the window of the day before' );
+		Functions\when( 'current_time' )->justReturn( self::DAY );
+
+		$this->booking_row->checkin_qr_key = str_repeat( 'd', 32 );
+		$this->assertSame( AudienceCheckin::ERROR_INVALID_CODE, AudienceCheckin::scan( $code, self::T0 + 600 )->get_error_code(), 'a new secret voids it' );
+
+		$this->booking_row = $this->booking( array( 'checkin_qr_key' => str_repeat( 'c', 32 ) ) );
+		$this->assertSame( AudienceCheckin::ERROR_INVALID_CODE, AudienceCheckin::scan( $code, self::T0 + 600 )->get_error_code(), 'a booking whose code rotates' );
+
+		$this->booking_row = null;
+		$this->assertSame( AudienceCheckin::ERROR_INVALID_CODE, AudienceCheckin::scan( $code, self::T0 + 600 )->get_error_code(), 'a booking that is gone' );
+	}
+
+	public function test_a_fixed_code_reaches_a_later_date_of_its_series(): void {
+		$this->booking_row         = $this->booking(
+			array(
+				'booking_date'     => '2027-01-08',
+				'series_id'        => (string) self::BOOKING,
+				'checkin_qr_fixed' => '1',
+				'checkin_qr_key'   => str_repeat( 'c', 32 ),
+			)
+		);
+		$this->series_rows[130]    = $this->booking(
+			array(
+				'id'               => 130,
+				'series_id'        => (string) self::BOOKING,
+				'checkin_qr_fixed' => '1',
+			)
+		);
+		$this->window_booking      = 130;
+		$this->list_id             = 130;
+		$this->window_is_open( $this->window( array( 'booking_id' => 130 ) ) );
+
+		$receipt = AudienceCheckin::scan( AudienceCheckinCode::fixed_code( $this->booking_row ), self::T0 );
+
+		$this->assertIsString( $receipt, 'the first date\'s code, on the series\' date of today' );
+		$this->assertSame( 130, AudienceCheckinReceipt::verify( $receipt, self::T0 )['booking_id'] );
+	}
+
+	public function test_a_fixed_code_is_refused_when_no_window_is_open(): void {
+		$this->booking_row = $this->booking(
+			array(
+				'checkin_qr_fixed' => '1',
+				'checkin_qr_key'   => str_repeat( 'c', 32 ),
+			)
+		);
+		$this->window_row  = null;
+
+		$result = AudienceCheckin::scan( AudienceCheckinCode::fixed_code( $this->booking_row ), self::T0 );
+
+		$this->assertSame( AudienceCheckin::ERROR_INVALID_CODE, $result->get_error_code() );
 	}
 
 	public function test_a_tampered_code_is_refused(): void {
