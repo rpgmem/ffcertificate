@@ -6,6 +6,7 @@ namespace FreeFormCertificate\Tests\Unit;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Audience\AudienceBookingCertificate;
+use Mockery;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,6 +18,20 @@ use PHPUnit\Framework\TestCase;
 final class AudienceBookingCertificateTest extends TestCase {
 
 	private const FORM = 40;
+
+	private const TEMPLATE = 11;
+
+	private const OTHER = 12;
+
+	private const BINNED = 13;
+
+	/** @var object|null The booking the cache serves as id 5. */
+	private ?object $booking = null;
+
+	/** @var mixed The global $wpdb before the test. */
+	private $wpdb_backup;
+
+	private bool $had_wpdb = false;
 
 	/** @var array<int, array<string, string>> Form id → meta. */
 	private array $meta = array();
@@ -39,20 +54,40 @@ final class AudienceBookingCertificateTest extends TestCase {
 		);
 		Functions\when( 'get_post' )->alias(
 			static function ( $id ) {
-				if ( self::FORM !== (int) $id ) {
+				$types = array(
+					self::FORM       => array( 'ffc_form', 'publish' ),
+					self::TEMPLATE   => array( 'ffc_cert_template', 'publish' ),
+					self::OTHER      => array( 'ffc_cert_template', 'publish' ),
+					self::BINNED     => array( 'ffc_cert_template', 'trash' ),
+				);
+				if ( ! isset( $types[ (int) $id ] ) ) {
 					return null;
 				}
 				$post              = new \WP_Post();
-				$post->ID          = self::FORM;
-				$post->post_type   = 'ffc_form';
-				$post->post_status = 'publish';
+				$post->ID          = (int) $id;
+				$post->post_type   = $types[ (int) $id ][0];
+				$post->post_status = $types[ (int) $id ][1];
 				return $post;
 			}
 		);
+		$this->booking = null;
+		$wpdb         = Mockery::mock( 'wpdb' );
+		$wpdb->prefix = 'wp_';
+		$wpdb->shouldReceive( 'prepare' )->andReturnUsing( static fn( $sql ) => $sql );
+		$wpdb->shouldReceive( 'get_row' )->andReturn( null );
+		$this->had_wpdb    = array_key_exists( 'wpdb', $GLOBALS );
+		$this->wpdb_backup = $GLOBALS['wpdb'] ?? null;
+		$GLOBALS['wpdb']   = $wpdb;
+		Functions\when( 'wp_cache_get' )->alias( fn( $key ) => 'id_5' === $key && null !== $this->booking ? $this->booking : false );
 		Functions\when( 'get_post_meta' )->alias( fn( $id, $key ) => $this->meta[ (int) $id ][ $key ] ?? '' );
 	}
 
 	protected function tearDown(): void {
+		if ( $this->had_wpdb ) {
+			$GLOBALS['wpdb'] = $this->wpdb_backup;
+		} else {
+			unset( $GLOBALS['wpdb'] );
+		}
 		Monkey\tearDown();
 		parent::tearDown();
 	}
@@ -79,6 +114,7 @@ final class AudienceBookingCertificateTest extends TestCase {
 	}
 
 	public function test_the_line_starts_from_the_calendar_settings(): void {
+		$this->meta[ self::FORM ]['_ffc_layout_template_id'] = (string) self::TEMPLATE;
 		$config = AudienceBookingCertificate::config(
 			$this->calendar(
 				array(
@@ -93,6 +129,7 @@ final class AudienceBookingCertificateTest extends TestCase {
 		$this->assertSame(
 			array(
 				'signers'           => array( 1 => 4, 2 => 0, 3 => 0 ),
+				'template'          => self::TEMPLATE,
 				'requireEvaluation' => true,
 				'windowDays'        => 10,
 				'maxWindowDays'     => 90,
@@ -183,5 +220,38 @@ final class AudienceBookingCertificateTest extends TestCase {
 
 		$this->assertSame( '1,0,0', $columns['certificate_signers'] );
 		$this->assertSame( 3, $columns['post_event_window_days'] );
+	}
+
+	public function test_another_usable_template_is_stored_and_the_form_s_is_not(): void {
+		$this->meta[ self::FORM ]['_ffc_layout_template_id'] = (string) self::TEMPLATE;
+
+		$this->assertSame( array( 'certificate_template_id' => self::OTHER ), AudienceBookingCertificate::columns( array( 'certificate_template' => (string) self::OTHER ), $this->calendar() ) );
+		$this->assertSame( array(), AudienceBookingCertificate::columns( array( 'certificate_template' => (string) self::TEMPLATE ), $this->calendar() ), 'the form\'s own template' );
+		$this->assertSame( array(), AudienceBookingCertificate::columns( array( 'certificate_template' => '0' ), $this->calendar() ), 'the calendar\'s' );
+		$this->assertSame( array(), AudienceBookingCertificate::columns( array( 'certificate_template' => (string) self::BINNED ), $this->calendar() ), 'a binned one' );
+		$this->assertSame( array(), AudienceBookingCertificate::columns( array( 'certificate_template' => (string) self::FORM ), $this->calendar() ), 'a post that is no template' );
+		$this->assertSame( array(), AudienceBookingCertificate::columns( array( 'certificate_template' => 'x' ), $this->calendar() ) );
+	}
+
+	public function test_a_certificate_from_a_booking_prints_the_booking_s_template(): void {
+		$this->booking = (object) array( 'id' => '5', 'certificate_template_id' => (string) self::OTHER );
+		$this->assertSame( self::OTHER, AudienceBookingCertificate::filter_template( self::TEMPLATE, self::FORM, array( 'audience_booking_id' => '5' ) ) );
+	}
+
+	public function test_a_certificate_keeps_its_form_s_template_otherwise(): void {
+		$this->assertSame( self::TEMPLATE, AudienceBookingCertificate::filter_template( self::TEMPLATE, self::FORM, array() ), 'no booking' );
+		$this->assertSame( self::TEMPLATE, AudienceBookingCertificate::filter_template( self::TEMPLATE, self::FORM, array( 'audience_booking_id' => '5' ) ), 'a booking gone' );
+
+		$this->booking = (object) array( 'id' => '5', 'certificate_template_id' => null );
+		$this->assertSame( self::TEMPLATE, AudienceBookingCertificate::filter_template( self::TEMPLATE, self::FORM, array( 'audience_booking_id' => '5' ) ), 'a booking naming none' );
+
+		$this->booking = (object) array( 'id' => '5', 'certificate_template_id' => (string) self::BINNED );
+		$this->assertSame( self::TEMPLATE, AudienceBookingCertificate::filter_template( self::TEMPLATE, self::FORM, array( 'audience_booking_id' => '5' ) ), 'a template binned since' );
+	}
+
+	public function test_init_hooks_the_booking_s_template_into_the_certificate(): void {
+		\Brain\Monkey\Filters\expectAdded( 'ffc_certificate_template_id' )->once()->with( array( AudienceBookingCertificate::class, 'filter_template' ), 10, 3 );
+		AudienceBookingCertificate::init();
+		$this->addToAssertionCount( \Mockery::getContainer()->mockery_getExpectationCount() );
 	}
 }

@@ -1545,11 +1545,16 @@ class AudienceRestControllerTest extends TestCase {
 			static function ( $id ) {
 				$post              = new \WP_Post();
 				$post->ID          = (int) $id;
-				$post->post_type   = 40 === (int) $id ? 'ffc_form' : 'page';
+				$types             = array(
+					40 => 'ffc_form',
+					60 => 'ffc_cert_template',
+				);
+				$post->post_type   = $types[ (int) $id ] ?? 'page';
 				$post->post_status = 'publish';
 				return $post;
 			}
 		);
+		Functions\when( 'get_post_meta' )->justReturn( '' );
 		Functions\when( 'get_option' )->alias(
 			static function ( $key, $default = false ) {
 				return 'ffc_certificate_signers' === $key ? array( array( 'id' => 4, 'user_id' => 9, 'active' => true ) ) : $default;
@@ -1564,8 +1569,9 @@ class AudienceRestControllerTest extends TestCase {
 	 */
 	private static function changed_certificate(): array {
 		return array(
-			'certificate_signers' => array( 1 => 4 ),
-			'require_evaluation'  => 1,
+			'certificate_signers'  => array( 1 => 4 ),
+			'certificate_template' => 60,
+			'require_evaluation'   => 1,
 			'evaluation_days'     => 10,
 		);
 	}
@@ -1581,6 +1587,7 @@ class AudienceRestControllerTest extends TestCase {
 
 		$this->assertSame( 201, $result->get_status() );
 		$this->assertSame( '4,0,0', $this->bookings[42]->certificate_signers );
+		$this->assertSame( 60, $this->bookings[42]->certificate_template_id );
 		$this->assertSame( 1, $this->bookings[42]->post_event_custom );
 		$this->assertSame( 0, $this->bookings[42]->post_event_auto_issue, 'an evaluation is no auto-issue' );
 		$this->assertSame( 10, $this->bookings[42]->post_event_window_days );
@@ -1600,6 +1607,7 @@ class AudienceRestControllerTest extends TestCase {
 		foreach ( array( 100, 101, 102, 103, 200, 201 ) as $id ) {
 			$this->assertSame( '4,0,0', $this->bookings[ $id ]->certificate_signers ?? null, "booking {$id}" );
 			$this->assertSame( 10, $this->bookings[ $id ]->post_event_window_days ?? null, "booking {$id}" );
+			$this->assertSame( 60, $this->bookings[ $id ]->certificate_template_id ?? null, "booking {$id}" );
 		}
 	}
 
@@ -1613,6 +1621,7 @@ class AudienceRestControllerTest extends TestCase {
 		( new AudienceRestController() )->create_booking( $this->series_request( self::changed_certificate() + array( 'repeat_until' => '' ) ) );
 
 		$this->assertObjectNotHasProperty( 'certificate_signers', $this->bookings[42] );
+		$this->assertObjectNotHasProperty( 'certificate_template_id', $this->bookings[42] );
 		$this->assertObjectNotHasProperty( 'post_event_custom', $this->bookings[42] );
 	}
 

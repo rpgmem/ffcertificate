@@ -117,8 +117,23 @@ class PdfGenerator {
 		$form_id    = (int) $sub_array['form_id'];
 		$form_title = get_the_title( $form_id );
 		// The layout of the template the form references, or its own copy (#2581).
-		$form_config  = \FreeFormCertificate\Core\CertificateTemplateLink::form_config( $form_id );
-		$bg_image_url = \FreeFormCertificate\Core\FormBackground::url( $form_id );
+		$form_template = \FreeFormCertificate\Core\CertificateTemplateLink::template_id( $form_id );
+
+		/**
+		 * Filters the certificate template a certificate prints with.
+		 *
+		 * A template that is not a usable certificate template is ignored and
+		 * the form's own layout prints. A certificate from an audience booking
+		 * prints the booking's template when it names one (#3357).
+		 *
+		 * @since 7.10.0
+		 * @param int   $template_id The template the form references, 0 for its own layout.
+		 * @param int   $form_id     Form ID.
+		 * @param array $sub_array   Raw submission database row.
+		 */
+		$template_id  = (int) apply_filters( 'ffc_certificate_template_id', $form_template, $form_id, $sub_array );
+		$form_config  = \FreeFormCertificate\Core\CertificateTemplateLink::form_config( $form_id, $template_id );
+		$bg_image_url = \FreeFormCertificate\Core\FormBackground::url( $form_id, $template_id );
 
 		// `{{schedule}}` / `{{schedule_total}}` (#366 Sprint 7). Resolve
 		// the effective wall-clock range — per-submission override wins,
@@ -244,7 +259,7 @@ class PdfGenerator {
 			'auth_code'     => $auth_code,
 			'submission_id' => $submission_id,
 			'bg_image'      => $bg_image_url,
-			'bg_color'      => \FreeFormCertificate\Core\FormBackground::color( $form_id ),
+			'bg_color'      => \FreeFormCertificate\Core\FormBackground::color( $form_id, $template_id ),
 		);
 		// A portrait page, which a visual template can declare (#2584); the
 		// capture prints landscape otherwise.

@@ -39745,3 +39745,17 @@ msgstr "Emitido com o perfil de quem esteve presente"
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "On a calendar with a post-event form, the booking dialog shows a Certificate line: who signs and how the certificate is issued. It starts from the calendar's settings, with the person booking added as a signer when they are an active one, and Change opens a screen to choose up to three signers and Require evaluation. With Require evaluation on, the participants answer the form within the days set there and are issued when they do; off, those who met the attendance rule are issued from their profile. A booking keeps only what differs from its calendar, so one left as offered follows later changes to the calendar; one that names no signer at all follows its calendar too. Editing a booking leaves these settings to its Post-event form tab."
 msgstr "Em um calendário com formulário pós-evento, o diálogo de agendamento mostra uma linha Certificado: quem assina e como o certificado é emitido. Ela parte das configurações do calendário, com quem agenda incluído como signatário quando for um signatário ativo, e Alterar abre uma tela para escolher até três signatários e Exigir avaliação. Com Exigir avaliação ligado, os participantes respondem ao formulário dentro dos dias definidos ali e recebem o certificado ao responder; desligado, quem cumpriu a regra de presença recebe o certificado com os dados do perfil. Um agendamento guarda só o que difere do calendário, então um agendamento deixado como oferecido acompanha as mudanças posteriores no calendário; um que não nomeia nenhum signatário também segue o calendário. Ao editar um agendamento, essas configurações ficam na aba Formulário pós-evento dele."
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "The calendar's template"
+msgstr "O modelo do calendário"
+
+#. translators: %s: certificate template title
+#: includes/audience/class-ffc-audience-shortcode.php
+#, php-format
+msgid "Template %s"
+msgstr "Modelo %s"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The same screen chooses the certificate template, from those Settings → Document Templates offers to forms. A booking that keeps the calendar's template stores none and follows later changes to the form; one that chooses another prints it on every certificate and reprint of that booking, with the form's values in the fields both templates declare and the template's defaults in the rest."
+msgstr "A mesma tela escolhe o modelo do certificado, entre os que Configurações → Modelos de documento oferece aos formulários. Um agendamento que mantém o modelo do calendário não guarda nenhum e acompanha as mudanças posteriores no formulário; um que escolhe outro o imprime em todo certificado e reimpressão desse agendamento, com os valores do formulário nos campos que os dois modelos declaram e os padrões do modelo nos demais."

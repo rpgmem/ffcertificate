@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '36';
+	public const SCHEMA_REVISION = '37';
 
 	/**
 	 * Option holding the revision last applied.
@@ -386,6 +386,7 @@ class AudienceActivator {
             post_event_attendees_only tinyint(1) DEFAULT NULL,
             post_event_auto_issue tinyint(1) DEFAULT NULL,
             certificate_signers varchar(32) DEFAULT NULL COMMENT 'Signer ids by position, comma-separated, NULL follows the calendar',
+            certificate_template_id bigint(20) unsigned DEFAULT NULL COMMENT 'Certificate template, NULL follows the form',
             series_id bigint(20) unsigned DEFAULT NULL COMMENT 'First booking of its weekly series',
             checkin_open tinyint(1) NOT NULL DEFAULT 0,
             checkin_qr tinyint(1) NOT NULL DEFAULT 1,
@@ -1162,6 +1163,7 @@ class AudienceActivator {
 		$healed = self::migrate_booking_attendance_scope_column() && $healed;
 		$healed = self::migrate_post_event_form_columns() && $healed;
 		$healed = self::migrate_certificate_signers_columns() && $healed;
+		$healed = self::migrate_booking_certificate_template_column() && $healed;
 		$healed = self::migrate_holiday_kind_column() && $healed;
 		$healed = self::migrate_schedule_appearance_names_column() && $healed;
 		$healed = self::migrate_schedule_booking_shape_columns() && $healed;
@@ -1821,6 +1823,23 @@ class AudienceActivator {
 		self::add_column_if_missing( $table_name, 'kind', "varchar(20) NOT NULL DEFAULT 'holiday'", 'description' );
 
 		return self::has_columns( $table_name, array( 'kind' ) );
+	}
+
+	/**
+	 * Add the certificate template a booking prints with (#3357). NULL
+	 * follows the template its certificate form references, so an existing
+	 * booking prints as before.
+	 *
+	 * @return bool Whether the table now has the column, or does not exist yet.
+	 */
+	private static function migrate_booking_certificate_template_column(): bool {
+		global $wpdb;
+		$bookings = $wpdb->prefix . 'ffc_audience_bookings';
+		if ( ! self::table_exists( $bookings ) ) {
+			return true;
+		}
+		self::add_column_if_missing( $bookings, 'certificate_template_id', "bigint(20) unsigned DEFAULT NULL COMMENT 'Certificate template, NULL follows the form'", 'certificate_signers' );
+		return self::has_columns( $bookings, array( 'certificate_template_id' ) );
 	}
 
 	/**

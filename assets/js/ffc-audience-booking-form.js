@@ -207,6 +207,9 @@
                 var id = String(parseInt((cert.signers || {})[$(this).attr('data-position')], 10) || 0);
                 $(this).val($(this).find('option[value="' + id + '"]').length ? id : '0');
             });
+            var template = String(parseInt(cert.template, 10) || 0);
+            var $template = $('#booking-certificate-template');
+            $template.val($template.find('option[value="' + template + '"]').length ? template : '0');
             $('#booking-require-evaluation').prop('checked', !!cert.requireEvaluation);
             $('#booking-evaluation-days').val(cert.windowDays);
         }
@@ -234,12 +237,17 @@
                 names.push($(this).find('option:selected').text().split(' — ')[0]);
             }
         });
-        var parts = [
+        var parts = [];
+        var $template = $('#booking-certificate-template');
+        if (parseInt($template.val(), 10) > 0) {
+            parts.push(String(S.certificateTemplate || 'Template %s').replace('%s', $template.find('option:selected').text()));
+        }
+        parts.push(
             names.length ? String(S.certificateSignedBy || 'Signed by %s').replace('%s', names.join(', ')) : (S.certificateNoSigner || 'The calendar\'s signers'),
             $('#booking-require-evaluation').is(':checked')
                 ? String(S.certificateEvaluation || 'Evaluation required, %d days to answer').replace('%d', parseInt($('#booking-evaluation-days').val(), 10) || 0)
                 : (S.certificateFromProfile || 'Issued from the profile of those who attended')
-        ];
+        );
         $('#booking-certificate-summary').text(parts.join(' · '));
     }
 
@@ -292,6 +300,7 @@
         });
         var data = {
             certificate_signers: signers,
+            certificate_template: parseInt($('#booking-certificate-template').val(), 10) || 0,
             require_evaluation: $('#booking-require-evaluation').is(':checked') ? 1 : 0
         };
         if (data.require_evaluation) {

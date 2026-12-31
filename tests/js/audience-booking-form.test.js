@@ -1114,6 +1114,7 @@ describe('ffc-audience-booking-form — the certificate line', () => {
 		window.ffcAudience.strings.certificateNoSigner = 'The calendar signers';
 		window.ffcAudience.strings.certificateEvaluation = 'Evaluation required, %d days to answer';
 		window.ffcAudience.strings.certificateFromProfile = 'Issued from the profile';
+		window.ffcAudience.strings.certificateTemplate = 'Template %s';
 		api.state.config.schedules = [
 			{ id: 1, name: 'Courses', environments: [{ id: 10, name: 'Hall' }], certificate },
 			{ id: 2, name: 'Rooms', environments: [{ id: 20, name: 'Lab' }], certificate: null },
@@ -1220,9 +1221,31 @@ describe('ffc-audience-booking-form — the certificate line', () => {
 		expect(data.certificate_signers).toEqual({ 1: 4, 2: 0, 3: 7 });
 		expect(data.require_evaluation).toBe(0);
 		expect(data).not.toHaveProperty('evaluation_days');
+		expect(data.certificate_template).toBe(0);
 
 		window.$('#booking-require-evaluation').prop('checked', true);
 		window.$('#booking-evaluation-days').val('12');
 		expect(api.certificateData()).toMatchObject({ require_evaluation: 1, evaluation_days: 12 });
+	});
+
+	it('starts from the calendar\'s template and names another one in the summary', () => {
+		api.state.config.schedules[0].certificate = Object.assign({}, certificate, { template: 12 });
+		api.openBookingModal('2099-06-10', '10');
+		expect(window.$('#booking-certificate-template').val()).toBe('12');
+		expect(window.$('#booking-certificate-summary').text()).toBe('Template Modern · Signed by Ana Souza · Issued from the profile');
+		window.$('#booking-certificate-template').val('11');
+		api.updateCertificateSummary();
+		expect(window.$('#booking-certificate-summary').text()).toBe('Template Classic · Signed by Ana Souza · Issued from the profile');
+		expect(api.certificateData().certificate_template).toBe(11);
+	});
+
+	it('falls back to the calendar\'s template when the list lacks it', () => {
+		api.state.config.schedules[0].certificate = Object.assign({}, certificate, { template: 99 });
+		api.openBookingModal('2099-06-10', '10');
+		window.$('#booking-certificate-template').val('11');
+		api.state.certificateSchedule = null;
+		api.updateCertificate();
+		expect(window.$('#booking-certificate-template').val()).toBe('0');
+		expect(window.$('#booking-certificate-summary').text()).toBe('Signed by Ana Souza · Issued from the profile');
 	});
 });

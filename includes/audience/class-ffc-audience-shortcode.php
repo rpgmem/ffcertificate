@@ -277,6 +277,15 @@ class AudienceShortcode {
 					);
 					?>
 				</div>
+				<div class="ffc-booking-field">
+					<label for="booking-certificate-template"><?php esc_html_e( 'Template', 'ffcertificate' ); ?></label>
+					<select name="<?php echo esc_attr( AudienceBookingCertificate::PARAM_TEMPLATE ); ?>" id="booking-certificate-template">
+						<option value="0"><?php esc_html_e( 'The calendar\'s template', 'ffcertificate' ); ?></option>
+						<?php foreach ( \FreeFormCertificate\Core\CertificateTemplateLink::choosable() as $template_id => $template_title ) : ?>
+							<option value="<?php echo esc_attr( (string) $template_id ); ?>"><?php echo esc_html( $template_title ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</div>
 				<fieldset class="ffc-booking-certificate-signers">
 					<legend><?php esc_html_e( 'Who signs', 'ffcertificate' ); ?></legend>
 					<?php
@@ -1328,6 +1337,8 @@ class AudienceShortcode {
 						/* translators: %d: days */
 						'certificateEvaluation'  => __( 'Evaluation required, %d days to answer', 'ffcertificate' ),
 						'certificateFromProfile' => __( 'Issued from the profile of those who attended', 'ffcertificate' ),
+						/* translators: %s: certificate template title */
+						'certificateTemplate'    => __( 'Template %s', 'ffcertificate' ),
 					)
 				),
 			)

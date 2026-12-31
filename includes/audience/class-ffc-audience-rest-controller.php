@@ -748,7 +748,7 @@ class AudienceRestController {
 	 * Read one by one with `get_param()`, so a missing one is null, as each
 	 * endpoint read it before the logic moved to the services (#3031).
 	 */
-	private const PARAMS = array( 'id', 'booking_type', 'audience_ids', 'user_ids', 'repeat_until', 'preview', 'skip_dates', 'confirm_override', 'override_reason', 'environment_id', 'environment_ids', 'attendance_scope', 'booking_date', 'end_date', 'is_all_day', 'start_time', 'end_time', 'time_mode', 'skip_blocked', 'description', 'reason', 'scope', 'spaces', AudienceBookingCertificate::PARAM_SIGNERS, AudienceBookingCertificate::PARAM_EVALUATION, AudienceBookingCertificate::PARAM_DAYS );
+	private const PARAMS = array( 'id', 'booking_type', 'audience_ids', 'user_ids', 'repeat_until', 'preview', 'skip_dates', 'confirm_override', 'override_reason', 'environment_id', 'environment_ids', 'attendance_scope', 'booking_date', 'end_date', 'is_all_day', 'start_time', 'end_time', 'time_mode', 'skip_blocked', 'description', 'reason', 'scope', 'spaces', AudienceBookingCertificate::PARAM_SIGNERS, AudienceBookingCertificate::PARAM_EVALUATION, AudienceBookingCertificate::PARAM_DAYS, AudienceBookingCertificate::PARAM_TEMPLATE );
 
 	/**
 	 * Create booking
