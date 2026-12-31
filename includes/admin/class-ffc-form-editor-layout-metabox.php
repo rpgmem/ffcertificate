@@ -426,7 +426,6 @@ class FormEditorLayoutMetabox {
 	 * @param int $form_id Form post id.
 	 */
 	private function render_signer_selects( int $form_id ): void {
-		$signers   = \FreeFormCertificate\Core\CertificateSigners::all();
 		$positions = \FreeFormCertificate\Core\CertificateSigners::positions_for_form( $form_id );
 		?>
 		<div class="ffc-signer-selects">
@@ -447,7 +446,7 @@ class FormEditorLayoutMetabox {
 						echo esc_html( sprintf( __( 'Signer %d', 'ffcertificate' ), $position ) );
 						?>
 					</label><br>
-					<?php $this->render_signer_select( $field, $signers, null !== $current ? $current['id'] : 0 ); ?>
+					<?php $this->render_signer_select( $field, null !== $current ? $current['id'] : 0 ); ?>
 				</p>
 				<?php
 			}
@@ -462,40 +461,18 @@ class FormEditorLayoutMetabox {
 	/**
 	 * One signer select.
 	 *
-	 * @param string                                                                                                                                                                             $field   Field name and id.
-	 * @param array<int, array{id: int, user_id: int, role: string, signature_id: int, active: bool, kept_name: string, kept_rf: string, kept_email_hash: string, added_at: int, added_by: int}> $signers Every signer.
-	 * @param int                                                                                                                                                                                $chosen  The position's signer id, or 0.
+	 * @param string $field  Field name and id.
+	 * @param int    $chosen The position's signer id, or 0.
 	 */
-	private function render_signer_select( string $field, array $signers, int $chosen ): void {
-		?>
-		<select name="<?php echo esc_attr( $field ); ?>" id="<?php echo esc_attr( $field ); ?>" class="ffc-signer-select" aria-describedby="ffc_signer_id_help">
-			<option value="0"><?php esc_html_e( '— No signer —', 'ffcertificate' ); ?></option>
-			<?php
-			foreach ( $signers as $signer ) {
-				if ( ! $signer['active'] && $signer['id'] !== $chosen ) {
-					continue;
-				}
-				$name  = \FreeFormCertificate\Core\CertificateSigners::name( $signer );
-				$label = '' !== $signer['role'] ? $name . ' — ' . $signer['role'] : $name;
-				$no_rf = $signer['user_id'] > 0 && '' === \FreeFormCertificate\Core\CertificateSigners::user_rf( $signer['user_id'] );
-				if ( $no_rf ) {
-					/* translators: %s: signer name and role */
-					$label = sprintf( __( '%s (no RF on the profile)', 'ffcertificate' ), $label );
-				} elseif ( ! $signer['active'] ) {
-					/* translators: %s: signer name and role */
-					$label = sprintf( __( '%s (inactive)', 'ffcertificate' ), $label );
-				}
-				printf(
-					'<option value="%1$s"%2$s%3$s>%4$s</option>',
-					esc_attr( (string) $signer['id'] ),
-					selected( $signer['id'], $chosen, false ),
-					disabled( $no_rf && $signer['id'] !== $chosen, true, false ),
-					esc_html( $label )
-				);
-			}
-			?>
-		</select>
-		<?php
+	private function render_signer_select( string $field, int $chosen ): void {
+		\FreeFormCertificate\Core\CertificateSignerSelect::render(
+			array(
+				'name'         => $field,
+				'id'           => $field,
+				'chosen'       => $chosen,
+				'described_by' => 'ffc_signer_id_help',
+			)
+		);
 	}
 
 	/**

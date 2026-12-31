@@ -1220,8 +1220,16 @@ class AudienceAdminCalendar {
 				'status'                       => RequestInput::get_post_string( 'schedule_status', 'active' ),
 			);
 
+			// The signers (#3357), position by position, merged into what the
+			// calendar holds so a deactivated signer stays where it was chosen.
+			$existing                             = $id > 0 ? AudienceScheduleRepository::get_by_id( $id ) : null;
+			$data[ AudienceEventSigners::COLUMN ] = AudienceEventSigners::merged( $existing, AudienceEventSigners::posted( 'schedule_' ) );
+			$signers_before                       = $existing->certificate_signers ?? null;
+
 			if ( $id > 0 ) {
-				AudienceScheduleRepository::update( $id, $data );
+				if ( AudienceScheduleRepository::update( $id, $data ) && $signers_before !== $data[ AudienceEventSigners::COLUMN ] ) {
+					AudienceEventSigners::log( 'schedule', $id, $data[ AudienceEventSigners::COLUMN ] );
+				}
 				add_settings_error( 'ffc_audience', 'ffc_message', __( 'Calendar updated successfully.', 'ffcertificate' ), 'success' );
 			} else {
 				$new_id = AudienceScheduleRepository::create( $data );
@@ -1327,6 +1335,15 @@ class AudienceAdminCalendar {
 				</td>
 			</tr>
 			<tr>
+				<th scope="row"><?php esc_html_e( 'Signers', 'ffcertificate' ); ?></th>
+				<td>
+					<?php self::render_signer_selects( 'schedule_', 'audience_schedule', $id, AudienceEventSigners::own( $schedule ), true ); ?>
+					<p class="description" id="schedule_signers_help">
+						<?php esc_html_e( 'Who signs the certificates of this calendar\'s events. A booking can choose its own on its Attendance screen. With no signer chosen in any position, the certificate form\'s signers apply.', 'ffcertificate' ); ?>
+					</p>
+				</td>
+			</tr>
+			<tr>
 				<th scope="row">
 					<label for="schedule_post_event_window_days"><?php esc_html_e( 'Days open', 'ffcertificate' ); ?></label>
 				</th>
@@ -1373,6 +1390,37 @@ class AudienceAdminCalendar {
 			</tr>
 		</tbody></table>
 		<?php
+	}
+
+	/**
+	 * Print the three signer selects of a calendar or a booking (#3357).
+	 *
+	 * @param string          $prefix     Field name prefix before `certificate_signer_N`.
+	 * @param string          $entity     Record autosave entity.
+	 * @param int             $id         Record id, 0 for a new calendar (no autosave).
+	 * @param array<int, int> $ids        Position → signer id the record holds.
+	 * @param bool            $can_edit   Whether the viewer may change them.
+	 * @return void
+	 */
+	public static function render_signer_selects( string $prefix, string $entity, int $id, array $ids, bool $can_edit ): void {
+		echo '<div class="ffc-signer-selects">';
+		foreach ( $ids as $position => $chosen ) {
+			$key   = AudienceEventSigners::FIELD_PREFIX . $position;
+			$field = $prefix . $key;
+			/* translators: %d: signer position, 1 to 3 */
+			echo '<p><label for="' . esc_attr( $field ) . '">' . esc_html( sprintf( __( 'Signer %d', 'ffcertificate' ), $position ) ) . '</label><br>';
+			\FreeFormCertificate\Core\CertificateSignerSelect::render(
+				array(
+					'name'     => $field,
+					'id'       => $field,
+					'chosen'   => $chosen,
+					'data'     => \FreeFormCertificate\Core\RecordAutosave::attrs( $entity, $id, $key ),
+					'disabled' => ! $can_edit,
+				)
+			);
+			echo '</p>';
+		}
+		echo '</div>';
 	}
 
 	/**

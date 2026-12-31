@@ -137,6 +137,70 @@ final class CertificateSigners {
 	}
 
 	/**
+	 * The signer id of each position of a form, 0 where it names none.
+	 *
+	 * @param int $form_id Form post id.
+	 * @return array<int, int> Position → signer id.
+	 */
+	public static function ids_for_form( int $form_id ): array {
+		$ids = array();
+		for ( $position = 1; $position <= self::MAX_PER_FORM; $position++ ) {
+			$raw              = $form_id > 0 ? get_post_meta( $form_id, self::form_meta_key( $position ), true ) : '';
+			$ids[ $position ] = is_numeric( $raw ) && (int) $raw > 0 ? (int) $raw : 0;
+		}
+		return $ids;
+	}
+
+	/**
+	 * Every position from 1 to {@see self::MAX_PER_FORM} with a signer id, 0
+	 * where the value given names none.
+	 *
+	 * @param mixed $ids Position → signer id, as a filter returned it.
+	 * @return array<int, int>
+	 */
+	public static function normalize_ids( $ids ): array {
+		$clean = array();
+		for ( $position = 1; $position <= self::MAX_PER_FORM; $position++ ) {
+			$value              = is_array( $ids ) ? ( $ids[ $position ] ?? 0 ) : 0;
+			$clean[ $position ] = is_numeric( $value ) && (int) $value > 0 ? (int) $value : 0;
+		}
+		return $clean;
+	}
+
+	/**
+	 * The signers of a set of positions named by id, with null where a
+	 * position names none or a signer that no longer exists (#3357).
+	 *
+	 * @param array<int, int> $ids Position → signer id, 0 for none.
+	 * @return array<int, Signer|null> Position → signer.
+	 */
+	public static function positions_of( array $ids ): array {
+		$positions = array();
+		for ( $position = 1; $position <= self::MAX_PER_FORM; $position++ ) {
+			$id                     = $ids[ $position ] ?? 0;
+			$positions[ $position ] = $id > 0 ? self::get( $id ) : null;
+		}
+		return $positions;
+	}
+
+	/**
+	 * The signer id a position keeps after a choice (#3357): 0 for none or an
+	 * unknown signer, the chosen one when it is active, and the position's
+	 * current one otherwise, so a deactivated signer stays where it was
+	 * chosen but cannot be chosen anew.
+	 *
+	 * @param int $requested The signer id chosen, 0 for none.
+	 * @param int $current   The signer id the position holds now, 0 for none.
+	 */
+	public static function accept( int $requested, int $current ): int {
+		$signer = self::get( $requested );
+		if ( null === $signer ) {
+			return 0;
+		}
+		return $signer['active'] ? $signer['id'] : $current;
+	}
+
+	/**
 	 * Every position of a form, with null where it names no signer.
 	 *
 	 * @param int $form_id Form post id.

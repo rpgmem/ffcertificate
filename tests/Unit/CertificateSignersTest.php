@@ -188,6 +188,35 @@ class CertificateSignersTest extends TestCase {
 		$this->assertSame( array( 1 => 2, 2 => 2 ), CertificateSigners::form_counts(), 'form 11 names signer 1 twice and counts once; form 12 counts signer 2 from position 2' );
 	}
 
+	public function test_a_form_s_signer_ids_and_the_signers_of_a_set_of_ids(): void {
+		$this->seed( array() );
+		$this->option[] = array( 'id' => 2, 'user_id' => 7, 'role' => 'Direção', 'signature_id' => 0, 'active' => true );
+		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key ) => array( '_ffc_signer_id' => '2', '_ffc_signer_id_3' => 'x' )[ $key ] ?? '' );
+
+		$this->assertSame( array( 1 => 2, 2 => 0, 3 => 0 ), CertificateSigners::ids_for_form( 40 ) );
+		$this->assertSame( array( 1 => 0, 2 => 0, 3 => 0 ), CertificateSigners::ids_for_form( 0 ), 'no form names no signer' );
+		$this->assertSame( array( 1 => 0, 2 => 5, 3 => 0 ), CertificateSigners::normalize_ids( array( 2 => '5', 3 => '-1', 4 => 9 ) ), 'three positions, positive ids only' );
+		$this->assertSame( array( 1 => 0, 2 => 0, 3 => 0 ), CertificateSigners::normalize_ids( 'nope' ) );
+
+		$positions = CertificateSigners::positions_of( array( 1 => 0, 2 => 2, 3 => 77 ) );
+		$this->assertSame( array( 1, 2, 3 ), array_keys( $positions ) );
+		$this->assertNull( $positions[1] );
+		$this->assertSame( 2, $positions[2]['id'] );
+		$this->assertNull( $positions[3], 'a signer gone prints blank' );
+	}
+
+	public function test_a_choice_keeps_an_active_signer_or_the_inactive_one_already_there(): void {
+		$this->seed( array() );
+		$this->option[] = array( 'id' => 2, 'user_id' => 7, 'active' => true );
+		$this->option[] = array( 'id' => 3, 'user_id' => 8, 'active' => false );
+
+		$this->assertSame( 2, CertificateSigners::accept( 2, 0 ) );
+		$this->assertSame( 3, CertificateSigners::accept( 3, 3 ), 'the inactive signer stays where it was' );
+		$this->assertSame( 2, CertificateSigners::accept( 3, 2 ), 'and is not taken anew' );
+		$this->assertSame( 0, CertificateSigners::accept( 0, 2 ) );
+		$this->assertSame( 0, CertificateSigners::accept( 99, 2 ), 'an unknown signer is none' );
+	}
+
 	public function test_positions_read_their_own_meta_keys(): void {
 		$this->seed( array() );
 		$this->option[] = array( 'id' => 2, 'user_id' => 7, 'role' => 'Direção', 'signature_id' => 0, 'active' => true );

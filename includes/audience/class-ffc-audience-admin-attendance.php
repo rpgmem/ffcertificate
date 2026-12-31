@@ -425,6 +425,10 @@ class AudienceAdminAttendance {
 				if ( 0 !== $form_id && ! AudiencePostEventForm::is_form( $form_id ) ) {
 					return 'failed';
 				}
+				$signers = AudienceEventSigners::posted( '' );
+				if ( array() !== $signers && ! AudienceEventSigners::set_many( 'booking', $booking_id, $signers ) ) {
+					return 'failed';
+				}
 				return AudienceBookingWriter::set_post_event_form(
 					$booking_id,
 					isset( $_POST['post_event_custom'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle_actions() verified the nonce before dispatching here.
@@ -1400,6 +1404,11 @@ class AudienceAdminAttendance {
 			)
 		);
 		echo '</p></div>';
+		// The event's signers (#3357), apart from the switch above: a booking
+		// may name its own signers while following its calendar's form.
+		echo '<h4>' . esc_html__( 'Signers', 'ffcertificate' ) . '</h4>';
+		AudienceAdminCalendar::render_signer_selects( '', 'audience_booking', $id, AudienceEventSigners::own( $booking ), $can_edit );
+		echo '<p class="description">' . esc_html__( 'Who signs this event\'s certificates. With no signer chosen in any position, the calendar\'s signers apply, and then the certificate form\'s.', 'ffcertificate' ) . '</p>';
 		if ( $can_edit ) {
 			echo '<p class="description">' . esc_html__( 'Changes save as you make them. Reload the page to see the invitations.', 'ffcertificate' ) . '</p>';
 		}

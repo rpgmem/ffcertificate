@@ -94,6 +94,7 @@ final class AudienceBookingTokensTest extends TestCase {
 			'start_time'       => '08:00:00',
 			'end_time'         => '12:00:00',
 			'environment_name' => 'Auditório',
+			'description'      => 'Reading workshop',
 			'schedule_id'      => '9',
 			'audiences'        => array(
 				(object) array( 'name' => 'Grade 5' ),
@@ -120,16 +121,18 @@ final class AudienceBookingTokensTest extends TestCase {
 		$data = AudienceBookingTokens::filter( array( 'name' => 'Ana' ), 12, array( 'audience_booking_id' => '5' ) );
 
 		$this->assertSame( 'Ana', $data['name'], 'The rest of the data is kept.' );
+		$this->assertSame( 'Reading workshop', $data['event_title'], 'The event title is the booking description (#3357).' );
 		$this->assertSame( 'Auditório', $data['event_environment'] );
 		$this->assertSame( 'Training', $data['event_calendar'] );
 		$this->assertSame( 'Grade 5, Grade 6', $data['event_audiences'] );
 	}
 
-	public function test_a_submission_with_no_booking_prints_the_three_empty(): void {
+	public function test_a_submission_with_no_booking_prints_the_event_tokens_empty(): void {
 		foreach ( array( array(), array( 'audience_booking_id' => null ), array( 'audience_booking_id' => '0' ) ) as $row ) {
 			$data = AudienceBookingTokens::filter( array(), 12, $row );
 			$this->assertSame(
 				array(
+					'event_title'       => '',
 					'event_environment' => '',
 					'event_calendar'    => '',
 					'event_audiences'   => '',
@@ -140,8 +143,9 @@ final class AudienceBookingTokensTest extends TestCase {
 		}
 	}
 
-	public function test_a_booking_gone_prints_the_three_empty(): void {
+	public function test_a_booking_gone_prints_the_event_tokens_empty(): void {
 		$data = AudienceBookingTokens::filter( array(), 12, array( 'audience_booking_id' => '7' ) );
+		$this->assertSame( '', $data['event_title'] );
 		$this->assertSame( '', $data['event_environment'] );
 		$this->assertSame( '', $data['event_calendar'] );
 		$this->assertSame( '', $data['event_audiences'] );

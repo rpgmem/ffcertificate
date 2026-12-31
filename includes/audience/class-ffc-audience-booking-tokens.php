@@ -3,11 +3,12 @@
  * AudienceBookingTokens
  *
  * The certificate tokens of the booking a submission came from (#3240):
- * `{{event_environment}}`, `{{event_calendar}}` and `{{event_audiences}}`.
+ * `{{event_title}}` (#3357), `{{event_environment}}`, `{{event_calendar}}`
+ * and `{{event_audiences}}`.
  * They are read from the stored booking each time the certificate is drawn,
  * through the `ffc_certificate_data` filter the PDF generator applies, so the
  * generator names no audience class. A submission with no booking, or whose
- * booking is gone, prints the three empty rather than as literal tags.
+ * booking is gone, prints them empty rather than as literal tags.
  *
  * The same booking also gives the certificate its time and dates (#3241):
  * `{{schedule}}` prints the booking's hours, `{{schedule_total}}` the hours
@@ -31,6 +32,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Fills the booking tokens of a certificate.
  */
 final class AudienceBookingTokens {
+
+	/**
+	 * Token of the event's title: the booking's description (#3357).
+	 */
+	public const TITLE = 'event_title';
 
 	/**
 	 * Token of the booking's environment (the room or place).
@@ -68,7 +74,7 @@ final class AudienceBookingTokens {
 	 * @param mixed $data          Template data.
 	 * @param mixed $submission_id Submission id (unused).
 	 * @param mixed $submission    Raw submission row, an array from the generator.
-	 * @return mixed The data with the three tokens, or what was given when it is not an array.
+	 * @return mixed The data with the event tokens, or what was given when it is not an array.
 	 */
 	public static function filter( $data, $submission_id = 0, $submission = array() ) {
 		unset( $submission_id );
@@ -147,7 +153,7 @@ final class AudienceBookingTokens {
 	}
 
 	/**
-	 * The three tokens from a booking row and its calendar.
+	 * The event tokens from a booking row and its calendar.
 	 *
 	 * @param object|null $booking  The booking as `AudienceBookingReader::get_by_id()` reads it, or null.
 	 * @param object|null $schedule Its calendar, or null.
@@ -155,6 +161,7 @@ final class AudienceBookingTokens {
 	 */
 	public static function values( ?object $booking, ?object $schedule ): array {
 		$values = array(
+			self::TITLE       => '',
 			self::ENVIRONMENT => '',
 			self::CALENDAR    => '',
 			self::AUDIENCES   => '',
@@ -162,6 +169,7 @@ final class AudienceBookingTokens {
 		if ( null === $booking ) {
 			return $values;
 		}
+		$values[ self::TITLE ]       = isset( $booking->description ) ? (string) $booking->description : '';
 		$values[ self::ENVIRONMENT ] = isset( $booking->environment_name ) ? (string) $booking->environment_name : '';
 		$values[ self::CALENDAR ]    = null !== $schedule && isset( $schedule->name ) ? (string) $schedule->name : '';
 

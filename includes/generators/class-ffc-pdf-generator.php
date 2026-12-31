@@ -161,7 +161,24 @@ class PdfGenerator {
 		// position 1 (#2582, #2620): the form's signers, read from their
 		// profiles now. The RF prints in full on the certificate, a
 		// documented exception (CLAUDE.md "Security & PII conventions").
-		$data = array_merge( $data, \FreeFormCertificate\Core\CertificateSigners::form_token_values( $form_id ) );
+		$form_signers = \FreeFormCertificate\Core\CertificateSigners::ids_for_form( $form_id );
+
+		/**
+		 * Filters the signers a certificate prints, by id, position by position.
+		 *
+		 * Runs after `ffc_certificate_data`, so a submitted field named like a
+		 * signer token cannot replace a signer. A certificate from an audience
+		 * booking prints the booking's signers, else its calendar's, before
+		 * the form's (#3357).
+		 *
+		 * @since 7.10.0
+		 * @param array<int, int> $ids       Position → signer id, 0 for none.
+		 * @param int             $form_id   Form ID.
+		 * @param array           $sub_array Raw submission database row.
+		 */
+		$signer_ids = apply_filters( 'ffc_certificate_signer_ids', $form_signers, $form_id, $sub_array );
+		$signers    = \FreeFormCertificate\Core\CertificateSigners::positions_of( \FreeFormCertificate\Core\CertificateSigners::normalize_ids( $signer_ids ) );
+		$data       = array_merge( $data, \FreeFormCertificate\Core\CertificateSigners::positions_token_values( $signers ) );
 
 		// `submission_date` is unix UTC int since 6.6.0 (#249 sub-escopo a).
 		$submission_ts = isset( $sub_array['submission_date'] ) ? (int) $sub_array['submission_date'] : null;

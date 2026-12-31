@@ -272,7 +272,7 @@ class RecordAutosaveEntitiesTest extends TestCase {
 		$schedule = $this->registered( 'audience_schedule' );
 		$this->assertSame( 'ffc_manage_audiences', $schedule['cap'] );
 		$this->assertSame(
-			array_merge( AudienceRecordAutosave::SCHEDULE_FLAGS, array( 'status', 'visibility' ) ),
+			array_merge( AudienceRecordAutosave::SCHEDULE_FLAGS, array( 'status', 'visibility', 'certificate_signer_1', 'certificate_signer_2', 'certificate_signer_3' ) ),
 			array_keys( $schedule['fields'] )
 		);
 		$this->assertSame( array( 1 => 'public', 0 => 'private' ), $schedule['fields']['visibility']['map'] );
@@ -326,8 +326,15 @@ class RecordAutosaveEntitiesTest extends TestCase {
 		$booking = $this->registered( 'audience_booking' );
 		$this->assertSame( 'ffc_manage_audiences', $booking['cap'] );
 		$this->assertSame(
-			array( 'attendance_mode', 'attendance_min_percent', 'post_event_custom', 'post_event_form_id', 'post_event_window_days', 'post_event_attendees_only', 'post_event_auto_issue' ),
+			array( 'attendance_mode', 'attendance_min_percent', 'post_event_custom', 'post_event_form_id', 'post_event_window_days', 'post_event_attendees_only', 'post_event_auto_issue', 'certificate_signer_1', 'certificate_signer_2', 'certificate_signer_3' ),
 			array_keys( $booking['fields'] )
+		);
+		$this->assertSame(
+			array(
+				'type' => 'int',
+				'min'  => 0,
+			),
+			$booking['fields']['certificate_signer_3']
 		);
 		$this->assertSame( 1, $booking['fields']['attendance_min_percent']['min'] );
 		$this->assertSame( 90, $booking['fields']['post_event_window_days']['max'] );
@@ -468,6 +475,28 @@ class RecordAutosaveEntitiesTest extends TestCase {
 		$this->assertCount( 1, $writes );
 		$this->assertSame( array( 'visibility' => 'public' ), $writes[0]['data'] );
 		$this->assertSame( array( 'id' => 4 ), $writes[0]['where'] );
+	}
+
+	public function test_a_signer_position_writes_the_signer_column_of_the_booking_or_the_calendar(): void {
+		Functions\when( 'get_option' )->alias(
+			static fn( $key, $default = false ) => 'ffc_certificate_signers' === $key
+				? array( array( 'id' => 4, 'user_id' => 9, 'active' => true ) )
+				: $default
+		);
+		$this->booking_world( array( 'certificate_signers' => null ), array( 'certificate_signers' => '4,0,0' ) );
+
+		$this->assertTrue( AudienceRecordAutosave::save_booking( 5, 'certificate_signer_2', 4 ) );
+		$this->assertTrue( AudienceRecordAutosave::save_schedule( 3, 'certificate_signer_1', 0 ) );
+
+		$this->assertSame( array( 'certificate_signers' => '0,4,0' ), $this->updates_of( 'wp_ffc_audience_bookings' )[0]['data'], 'never the post-event columns (#3357)' );
+		$this->assertSame( array( 'certificate_signers' => null ), $this->updates_of( 'wp_ffc_audience_schedules' )[0]['data'] );
+	}
+
+	public function test_a_signer_on_a_row_gone_is_an_error(): void {
+		$this->assertInstanceOf( \WP_Error::class, AudienceRecordAutosave::save_booking( 5, 'certificate_signer_1', 4 ) );
+		$this->assertInstanceOf( \WP_Error::class, AudienceRecordAutosave::save_schedule( 3, 'certificate_signer_1', 4 ) );
+		$this->assertSame( array(), $this->updates_of( 'wp_ffc_audience_bookings' ) );
+		$this->assertSame( array(), $this->updates_of( 'wp_ffc_audience_schedules' ) );
 	}
 
 	public function test_a_failed_calendar_write_is_an_error(): void {

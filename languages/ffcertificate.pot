@@ -39534,3 +39534,31 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "With two or more audiences, the calendar also filters by audience, beside the space filter: an audience shows its own bookings and those of every audience under it, and bookings for named people leave the view while one is chosen. audience_id chooses it when the page opens."
 msgstr ""
+
+#: includes/admin/class-ffc-admin-activity-log-page.php
+msgid "Event Signers Changed"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-record-autosave.php
+msgid "The signers could not be saved."
+msgstr ""
+
+#: includes/settings/views/documentation/reference-tokens.php
+msgid "The title of the booking the certificate came from (its description); empty on a certificate with no booking."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-calendar.php
+msgid "Who signs the certificates of this calendar's events. A booking can choose its own on its Attendance screen. With no signer chosen in any position, the certificate form's signers apply."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Who signs this event's certificates. With no signer chosen in any position, the calendar's signers apply, and then the certificate form's."
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Who signs the certificate is chosen on the same tab, up to three signers from Certificates → Signers. A booking's signers come first, then its calendar's, then the certificate form's: a booking or a calendar with no signer chosen in any position follows the next one, and the one that names any signer prints all three of its positions. Only an active signer can be chosen; one deactivated later stays where it was. Every change is written to the activity log as Event Signers Changed, naming the booking or the calendar. {{event_title}} prints the booking's description."
+msgstr ""
+
+#: includes/settings/views/documentation/developer-hooks-api.php
+msgid "The signer ids a certificate prints, position (1 to 3) to id, 0 for none; the audience module answers a booking's or its calendar's signers — args ( ids, form_id, submission ). Runs after ffc_certificate_data."
+msgstr ""

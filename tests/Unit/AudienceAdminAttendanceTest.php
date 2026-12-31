@@ -973,6 +973,30 @@ class AudienceAdminAttendanceTest extends TestCase {
 		);
 	}
 
+	public function test_the_post_event_save_also_writes_the_event_signers_posted(): void {
+		$this->caps[]      = 'ffc_manage_audiences';
+		$this->booking_row = $this->booking();
+		Functions\when( 'get_option' )->alias(
+			static fn( $key, $default = false ) => 'ffc_certificate_signers' === $key
+				? array( array( 'id' => 4, 'user_id' => 9, 'active' => true ) )
+				: $default
+		);
+		$_POST = array(
+			'post_event_form'        => '0',
+			'post_event_window_days' => '7',
+			'certificate_signer_1'   => '4',
+		);
+
+		$this->assertSame( 'post_event_saved', $this->page()->perform( 'post_event', $this->booking(), self::TODAY, self::NOW ) );
+
+		$this->assertSame(
+			array( 'update', 'wp_ffc_audience_bookings', array( 'certificate_signers' => '4,0,0' ), array( 'id' => 5 ) ),
+			$this->writes[0],
+			'the event signers are written before the post-event settings (#3357)'
+		);
+		$this->assertCount( 2, $this->writes );
+	}
+
 	public function test_turning_the_switch_off_follows_the_calendar_again(): void {
 		$this->caps[] = 'ffc_manage_audiences';
 		$_POST        = array(
@@ -1345,7 +1369,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->page()->render_page();
 		$html = (string) ob_get_clean();
 
-		foreach ( array( 'attendance_min_percent', 'post_event_form_id', 'post_event_window_days' ) as $key ) {
+		foreach ( array( 'attendance_min_percent', 'post_event_form_id', 'post_event_window_days', 'certificate_signer_1', 'certificate_signer_2', 'certificate_signer_3' ) as $key ) {
 			$this->assertStringContainsString( 'data-ffc-autosave-record-key="' . $key . '" data-ffc-autosave-record="audience_booking:5"', $html, $key );
 		}
 		foreach ( array( 'attendance_mode', 'post_event_custom', 'post_event_attendees_only' ) as $name ) {
@@ -1361,6 +1385,7 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$html = (string) ob_get_clean();
 
 		$this->assertStringNotContainsString( 'data-ffc-autosave-record', $html, 'Without the manage capability the cards are read-only.' );
+		$this->assertMatchesRegularExpression( '/<select name="certificate_signer_1"[^>]* disabled>/', $html, 'The event signers are shown, not editable (#3357).' );
 		$this->assertMatchesRegularExpression( '/<input type="radio"[^>]*name="attendance_mode"/', $html, 'The rule control is still drawn.' );
 	}
 
