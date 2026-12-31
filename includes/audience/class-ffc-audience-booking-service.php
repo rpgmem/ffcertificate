@@ -130,7 +130,7 @@ final class AudienceBookingService {
 			if ( $is_range ) {
 				return AudienceBookingOutcome::refusal( 400, __( 'A weekly series repeats one day. Choose one day, not several.', 'ffcertificate' ) );
 			}
-			$series_data = array(
+			$series_data = AudienceBookingCertificate::columns( $params, $schedule ) + array(
 				'environment_id' => $environment_id,
 				'booking_date'   => $booking_date,
 				'start_time'     => $start_time,
@@ -157,7 +157,7 @@ final class AudienceBookingService {
 		}
 		$reasons         = $checked['reasons'];
 		$override_reason = $checked['override_reason'];
-		$booking_data    = self::booking_data( $slot, $checked, (string) $booking_type, $audience_ids, $user_ids );
+		$booking_data    = self::booking_data( $slot, $checked, (string) $booking_type, $audience_ids, $user_ids, $params );
 
 		/**
 		 * Fires before an audience booking is created.
@@ -211,10 +211,11 @@ final class AudienceBookingService {
 	 * @param string               $booking_type `audience` or `individual`.
 	 * @param array<int>           $audience_ids The audiences.
 	 * @param array<int>           $user_ids     The people.
+	 * @param array<string, mixed> $params       The request parameters, for the certificate the dialog changed.
 	 * @return array<string, mixed>
 	 */
-	private static function booking_data( array $slot, array $checked, string $booking_type, array $audience_ids, array $user_ids ): array {
-		$booking_data = array(
+	private static function booking_data( array $slot, array $checked, string $booking_type, array $audience_ids, array $user_ids, array $params ): array {
+		$booking_data = AudienceBookingCertificate::columns( $params, $slot['schedule'] ) + array(
 			'environment_id' => $slot['environment_id'],
 			'booking_date'   => $slot['booking_date'],
 			'start_time'     => $slot['start_time'],
@@ -287,7 +288,7 @@ final class AudienceBookingService {
 		\FreeFormCertificate\Core\DatabaseTransaction::begin();
 		$created = array();
 		foreach ( $plans as $plan ) {
-			$booking_data = self::booking_data( $plan['slot'], $plan['checked'], $booking_type, $audience_ids, $user_ids );
+			$booking_data = self::booking_data( $plan['slot'], $plan['checked'], $booking_type, $audience_ids, $user_ids, $params );
 
 			/** This action is documented in AudienceBookingService::create(). */
 			do_action( 'ffc_before_audience_booking_create', $booking_data );

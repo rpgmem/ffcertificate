@@ -124,6 +124,8 @@
         }
         updateEnvironmentStatus();
         updateOtherSpaces();
+        state.certificateSchedule = null;
+        updateCertificate();
         applyBookingShape();
 
         // Show audience select by default
@@ -163,6 +165,139 @@
             .prop('disabled', started);
         // A booking keeps one space when edited (#3348).
         updateOtherSpaces();
+        // Editing leaves the certificate to the attendance screen (#3357).
+        updateCertificate();
+    }
+
+    /* ----- The certificate line (#3357) ----- */
+
+    /**
+     * The certificate settings of the selected space's calendar, null when
+     * it issues no certificate.
+     *
+     * @return {Object|null}
+     */
+    function certificateConfig() {
+        var env = selectedEnvironment();
+        return env && env.schedule && env.schedule.certificate ? env.schedule.certificate : null;
+    }
+
+    /**
+     * Show the certificate line for a new booking on a calendar that issues
+     * certificates, starting from the calendar's settings whenever the
+     * calendar changes.
+     */
+    function updateCertificate() {
+        var $section = $('#ffc-booking-certificate');
+        if (!$section.length) {
+            return;
+        }
+        var cert = state.editing ? null : certificateConfig();
+        closeCertificatePanel(false);
+        $section.prop('hidden', !cert);
+        if (!cert) {
+            state.certificateSchedule = null;
+            updateEvaluationDays();
+            return;
+        }
+        var scheduleId = parseInt(selectedEnvironment().schedule.id, 10);
+        if (state.certificateSchedule !== scheduleId) {
+            state.certificateSchedule = scheduleId;
+            $section.find('select[data-position]').each(function() {
+                var id = String(parseInt((cert.signers || {})[$(this).attr('data-position')], 10) || 0);
+                $(this).val($(this).find('option[value="' + id + '"]').length ? id : '0');
+            });
+            $('#booking-require-evaluation').prop('checked', !!cert.requireEvaluation);
+            $('#booking-evaluation-days').val(cert.windowDays);
+        }
+        updateEvaluationDays();
+        updateCertificateSummary();
+    }
+
+    /**
+     * The days field shows, and is required, only while an evaluation is.
+     */
+    function updateEvaluationDays() {
+        var on = !$('#ffc-booking-certificate').prop('hidden') && $('#booking-require-evaluation').is(':checked');
+        var $group = $('#booking-evaluation-days-group').prop('hidden', !on);
+        FFC.setRequiredWithin($group, on);
+    }
+
+    /**
+     * The one line that says who signs and how the certificate is issued.
+     */
+    function updateCertificateSummary() {
+        var S = ffcAudience.strings || {};
+        var names = [];
+        $('#ffc-booking-certificate select[data-position]').each(function() {
+            if (parseInt($(this).val(), 10) > 0) {
+                names.push($(this).find('option:selected').text().split(' — ')[0]);
+            }
+        });
+        var parts = [
+            names.length ? String(S.certificateSignedBy || 'Signed by %s').replace('%s', names.join(', ')) : (S.certificateNoSigner || 'The calendar\'s signers'),
+            $('#booking-require-evaluation').is(':checked')
+                ? String(S.certificateEvaluation || 'Evaluation required, %d days to answer').replace('%d', parseInt($('#booking-evaluation-days').val(), 10) || 0)
+                : (S.certificateFromProfile || 'Issued from the profile of those who attended')
+        ];
+        $('#booking-certificate-summary').text(parts.join(' · '));
+    }
+
+    /**
+     * Open the certificate screen.
+     */
+    function openCertificatePanel() {
+        $('#ffc-booking-modal .ffc-booking-dialog').addClass('is-editing-certificate');
+        $('#booking-certificate-panel').prop('hidden', false);
+        $('#booking-certificate-change').attr('aria-expanded', 'true');
+        $('#ffc-booking-certificate select[data-position]').first().trigger('focus');
+    }
+
+    /**
+     * Close the certificate screen. A required field left empty keeps it
+     * open, with the browser's message.
+     *
+     * @param {boolean} refocus Whether to return the focus to Change.
+     * @return {boolean} Whether it closed.
+     */
+    function closeCertificatePanel(refocus) {
+        var days = $('#booking-evaluation-days')[0];
+        if (refocus && days && days.required && !days.checkValidity()) {
+            days.reportValidity();
+            return false;
+        }
+        $('#ffc-booking-modal .ffc-booking-dialog').removeClass('is-editing-certificate');
+        $('#booking-certificate-panel').prop('hidden', true);
+        $('#booking-certificate-change').attr('aria-expanded', 'false');
+        updateCertificateSummary();
+        if (refocus) {
+            $('#booking-certificate-change').trigger('focus');
+        }
+        return true;
+    }
+
+    /**
+     * What a new booking sends about its certificate: nothing on a calendar
+     * that issues none, or when editing.
+     *
+     * @return {Object}
+     */
+    function certificateData() {
+        if (state.editing || !certificateConfig()) {
+            return {};
+        }
+        var signers = {};
+        $('#ffc-booking-certificate select[data-position]').each(function() {
+            signers[$(this).attr('data-position')] = parseInt($(this).val(), 10) || 0;
+        });
+        var data = {
+            certificate_signers: signers,
+            require_evaluation: $('#booking-require-evaluation').is(':checked') ? 1 : 0
+        };
+        if (data.require_evaluation) {
+            data.evaluation_days = parseInt($('#booking-evaluation-days').val(), 10) || 0;
+        }
+        return data;
     }
 
     /**
@@ -1421,6 +1556,8 @@
             data.attendance_scope = attendanceScope();
         }
 
+        $.extend(data, certificateData());
+
         if (type === 'audience') {
             data.audience_ids = selectedAudienceIds();
         } else {
@@ -1435,6 +1572,12 @@
     }
 
     api.openBookingModal   = openBookingModal;
+    api.updateCertificate  = updateCertificate;
+    api.updateEvaluationDays = updateEvaluationDays;
+    api.updateCertificateSummary = updateCertificateSummary;
+    api.openCertificatePanel = openCertificatePanel;
+    api.closeCertificatePanel = closeCertificatePanel;
+    api.certificateData    = certificateData;
     api.updateOtherSpaces  = updateOtherSpaces;
     api.updateSpacesNotice = updateSpacesNotice;
     api.attendanceScope = attendanceScope;

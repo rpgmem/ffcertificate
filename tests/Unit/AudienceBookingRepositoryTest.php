@@ -519,6 +519,58 @@ class AudienceBookingRepositoryTest extends TestCase {
 		$this->assertSame(42, $result);
 	}
 
+	public function test_create_stores_the_certificate_columns_the_dialog_changed_with_their_formats(): void {
+		// #3357: only the columns sent, each with its format, after the rest.
+		$this->wpdb->insert_id = 43;
+		$row     = array();
+		$formats = array();
+		$this->wpdb->shouldReceive('insert')->once()->andReturnUsing(
+			function ( $table, $data, $format ) use ( &$row, &$formats ) {
+				$row     = $data;
+				$formats = $format;
+				return 1;
+			}
+		);
+
+		AudienceBookingWriter::create([
+			'environment_id'        => 5,
+			'booking_date'          => '2026-03-15',
+			'start_time'            => '09:00',
+			'end_time'              => '10:00',
+			'description'           => 'Morning meeting',
+			'certificate_signers'   => '4,1,0',
+			'post_event_custom'     => 1,
+			'post_event_auto_issue' => 0,
+			'override_note'         => 'not a column',
+		]);
+
+		$this->assertSame( array( 'certificate_signers' => '4,1,0', 'post_event_custom' => 1, 'post_event_auto_issue' => 0 ), array_slice( $row, 16 ) );
+		$this->assertSame( array( '%s', '%d', '%d' ), array_slice( $formats, 16 ) );
+		$this->assertCount( count( $row ), $formats );
+	}
+
+	public function test_create_without_certificate_columns_inserts_none(): void {
+		$this->wpdb->insert_id = 44;
+		$row = array();
+		$this->wpdb->shouldReceive('insert')->once()->andReturnUsing(
+			function ( $table, $data, $format ) use ( &$row ) {
+				$row = $data;
+				return 1;
+			}
+		);
+
+		AudienceBookingWriter::create([
+			'environment_id' => 5,
+			'booking_date'   => '2026-03-15',
+			'start_time'     => '09:00',
+			'end_time'       => '10:00',
+			'description'    => 'Morning meeting',
+		]);
+
+		$this->assertCount( 16, $row );
+		$this->assertArrayNotHasKey( 'post_event_custom', $row );
+	}
+
 	public function test_create_returns_false_when_missing_required_fields(): void {
 		// Missing environment_id (defaults to 0, which is falsy)
 		$result = AudienceBookingWriter::create([

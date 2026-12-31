@@ -36,6 +36,19 @@ class AudienceBookingWriter {
 	use \FreeFormCertificate\Core\StaticRepositoryTrait;
 
 	/**
+	 * Certificate columns a new booking may carry, with their formats:
+	 * what {@see AudienceBookingCertificate::columns()} returns (#3357).
+	 */
+	private const CERTIFICATE_COLUMNS = array(
+		AudienceEventSigners::COLUMN => '%s',
+		'post_event_custom'          => '%d',
+		'post_event_form_id'         => '%d',
+		'post_event_window_days'     => '%d',
+		'post_event_attendees_only'  => '%d',
+		'post_event_auto_issue'      => '%d',
+	);
+
+	/**
 	 * Cache group for this repository.
 	 *
 	 * Must match {@see AudienceBookingReader::cache_group()} so writes invalidate
@@ -151,32 +164,38 @@ class AudienceBookingWriter {
 		}
 		$overrides = $claimed;
 
-		$result = $wpdb->insert(
-			$table,
-			array(
-				'environment_id'   => $data['environment_id'],
-				'booking_date'     => $data['booking_date'],
-				'start_time'       => $data['start_time'],
-				'end_time'         => $data['end_time'],
-				'is_all_day'       => $data['is_all_day'] ? 1 : 0,
-				'booking_type'     => $data['booking_type'],
-				'description'      => $data['description'],
-				'status'           => $data['status'],
-				'created_by'       => $data['created_by'],
-				// An instant, stored as UTC seconds (#2243).
-				'created_at'       => time(),
-				'end_date'         => $is_range ? $end_date : null,
-				'time_mode'        => $is_range ? $time_mode : null,
-				'skipped_dates'    => ! empty( $plan['skipped'] ) ? wp_json_encode( $plan['skipped'] ) : null,
-				// A span's hours are frozen per day (#2243): editing the space's
-				// working hours later must not move a booking already made.
-				'day_times'        => $is_range ? AudienceBookingRules::encode_day_times( $plan['days'], $time_mode ) : null,
-				// The check-in paths a new event starts with (#2748).
-				'checkin_qr'       => AudienceCheckinSettings::default_path_qr() ? 1 : 0,
-				'checkin_terminal' => AudienceCheckinSettings::default_path_terminal() ? 1 : 0,
-			),
-			array( '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d' )
+		$row     = array(
+			'environment_id'   => $data['environment_id'],
+			'booking_date'     => $data['booking_date'],
+			'start_time'       => $data['start_time'],
+			'end_time'         => $data['end_time'],
+			'is_all_day'       => $data['is_all_day'] ? 1 : 0,
+			'booking_type'     => $data['booking_type'],
+			'description'      => $data['description'],
+			'status'           => $data['status'],
+			'created_by'       => $data['created_by'],
+			// An instant, stored as UTC seconds (#2243).
+			'created_at'       => time(),
+			'end_date'         => $is_range ? $end_date : null,
+			'time_mode'        => $is_range ? $time_mode : null,
+			'skipped_dates'    => ! empty( $plan['skipped'] ) ? wp_json_encode( $plan['skipped'] ) : null,
+			// A span's hours are frozen per day (#2243): editing the space's
+			// working hours later must not move a booking already made.
+			'day_times'        => $is_range ? AudienceBookingRules::encode_day_times( $plan['days'], $time_mode ) : null,
+			// The check-in paths a new event starts with (#2748).
+			'checkin_qr'       => AudienceCheckinSettings::default_path_qr() ? 1 : 0,
+			'checkin_terminal' => AudienceCheckinSettings::default_path_terminal() ? 1 : 0,
 		);
+		$formats = array( '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%d', '%d' );
+		// What the booking dialog changed about the certificate (#3357).
+		foreach ( self::CERTIFICATE_COLUMNS as $column => $format ) {
+			if ( isset( $data[ $column ] ) ) {
+				$row[ $column ] = $data[ $column ];
+				$formats[]      = $format;
+			}
+		}
+
+		$result = $wpdb->insert( $table, $row, $formats );
 
 		if ( ! $result ) {
 			\FreeFormCertificate\Core\DatabaseTransaction::rollback( $wpdb );

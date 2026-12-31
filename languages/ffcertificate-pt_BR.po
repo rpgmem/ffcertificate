@@ -39705,3 +39705,43 @@ msgstr "Formulário de certificado do calendário criado"
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "A calendar can have a certificate form of its own, made from a template of Document Templates. Scheduling → Settings → Audience Calendars names the template a new calendar gets its form from, and a calendar created after that has the form at once, set as its post-event form. A calendar that already existed keeps what it had; Create certificate form on its Post-event form tab makes one from the template chosen beside the button. The form is an ordinary published form, with the fields every certificate form requires, named after the calendar; Edit certificate form opens it, and its Layout tab changes the calendar's template. Each form made is written to the activity log as Calendar Certificate Form Created."
 msgstr "Um calendário pode ter um formulário de certificado próprio, feito a partir de um modelo de Modelos de documento. Agendamento → Configurações → Calendários de Público-alvo indica o modelo do qual um calendário novo recebe o seu formulário, e um calendário criado depois disso já vem com o formulário, definido como o seu formulário pós-evento. Um calendário que já existia mantém o que tinha; Criar formulário de certificado, na sua aba Formulário pós-evento, cria um a partir do modelo escolhido ao lado do botão. O formulário é um formulário publicado comum, com os campos que todo formulário de certificado exige, com o nome do calendário; Editar formulário de certificado o abre, e a sua aba Layout troca o modelo do calendário. Cada formulário criado fica no histórico de atividades como Formulário de certificado do calendário criado."
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Who signs"
+msgstr "Quem assina"
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Require evaluation"
+msgstr "Exigir avaliação"
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "On, participants answer the event's form and are issued when they do. Off, those who attended are issued from their profile."
+msgstr "Ligado, os participantes respondem ao formulário do evento e recebem o certificado ao responder. Desligado, quem esteve presente recebe o certificado com os dados do perfil."
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Days to answer after the event"
+msgstr "Dias para responder após o evento"
+
+#. translators: %s: signer names
+#: includes/audience/class-ffc-audience-shortcode.php
+#, php-format
+msgid "Signed by %s"
+msgstr "Assinado por %s"
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "The calendar's signers"
+msgstr "Signatários do calendário"
+
+#. translators: %d: days
+#: includes/audience/class-ffc-audience-shortcode.php
+#, php-format
+msgid "Evaluation required, %d days to answer"
+msgstr "Avaliação exigida, %d dias para responder"
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Issued from the profile of those who attended"
+msgstr "Emitido com o perfil de quem esteve presente"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "On a calendar with a post-event form, the booking dialog shows a Certificate line: who signs and how the certificate is issued. It starts from the calendar's settings, with the person booking added as a signer when they are an active one, and Change opens a screen to choose up to three signers and Require evaluation. With Require evaluation on, the participants answer the form within the days set there and are issued when they do; off, those who met the attendance rule are issued from their profile. A booking keeps only what differs from its calendar, so one left as offered follows later changes to the calendar; one that names no signer at all follows its calendar too. Editing a booking leaves these settings to its Post-event form tab."
+msgstr "Em um calendário com formulário pós-evento, o diálogo de agendamento mostra uma linha Certificado: quem assina e como o certificado é emitido. Ela parte das configurações do calendário, com quem agenda incluído como signatário quando for um signatário ativo, e Alterar abre uma tela para escolher até três signatários e Exigir avaliação. Com Exigir avaliação ligado, os participantes respondem ao formulário dentro dos dias definidos ali e recebem o certificado ao responder; desligado, quem cumpriu a regra de presença recebe o certificado com os dados do perfil. Um agendamento guarda só o que difere do calendário, então um agendamento deixado como oferecido acompanha as mudanças posteriores no calendário; um que não nomeia nenhum signatário também segue o calendário. Ao editar um agendamento, essas configurações ficam na aba Formulário pós-evento dele."

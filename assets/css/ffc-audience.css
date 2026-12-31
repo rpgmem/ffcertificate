@@ -705,6 +705,57 @@
     min-width: 0;
 }
 
+/* The certificate line (#3357): one sentence and Change, which opens the
+   certificate screen over the dialog's body. */
+.ffc-shortcode .ffc-booking-certificate-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ffc-spacing-lg);
+}
+
+.ffc-shortcode .ffc-booking-certificate-summary {
+    margin: 0;
+    font-size: var(--ffc-font-size-sm);
+    color: var(--ffc-text);
+}
+
+.ffc-shortcode .is-editing-certificate {
+    position: relative;
+}
+
+.ffc-shortcode .is-editing-certificate .ffc-booking-certificate-panel {
+    position: absolute;
+    inset: 0;
+    z-index: var(--ffc-z-raised);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ffc-spacing-lg);
+    overflow-y: auto;
+    padding: var(--ffc-spacing-xl);
+    background: var(--ffc-bg-card);
+}
+
+.ffc-shortcode .ffc-booking-certificate-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ffc-spacing-lg);
+    font-size: var(--ffc-font-size-lg);
+    font-weight: 600;
+    color: var(--ffc-text);
+}
+
+.ffc-shortcode .ffc-booking-certificate-signers {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ffc-shortcode .ffc-booking-certificate-signers select {
+    width: 100%;
+}
+
 .ffc-shortcode .ffc-booking-section-title {
     margin: 0;
     font-size: var(--ffc-font-size-xs);

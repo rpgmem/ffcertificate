@@ -677,6 +677,45 @@ class AudienceShortcodeTest extends TestCase {
 		$this->assertArrayNotHasKey('cancelReason', $localized['strings']);
 	}
 
+	public function test_the_booking_dialog_offers_the_certificate_line_of_a_calendar_that_issues_one(): void {
+		$localized = array();
+		$this->stubLoggedInCalendarEnvironment($localized);
+		$this->user_can = true;
+		Functions\when('get_post')->alias(
+			static function ($id) {
+				$post              = new \WP_Post();
+				$post->ID          = (int) $id;
+				$post->post_type   = 'ffc_form';
+				$post->post_status = 'publish';
+				return $post;
+			}
+		);
+		Functions\when('get_post_meta')->justReturn('');
+		$this->schedule( 5, 'Courses', 'public', array( 'post_event_form_id' => '40', 'post_event_auto_issue' => '0', 'post_event_window_days' => '5' ) );
+		$this->schedule( 6, 'Rooms', 'public' );
+		$this->row( self::ENVIRONMENTS, array( 'id' => '11', 'schedule_id' => '5', 'name' => 'Hall', 'color' => null, 'status' => 'active' ) );
+		$this->row( self::ENVIRONMENTS, array( 'id' => '12', 'schedule_id' => '6', 'name' => 'Lab', 'color' => null, 'status' => 'active' ) );
+
+		$result = AudienceShortcode::render(array());
+
+		$config = $this->configOf($result);
+		$this->assertSame(
+			array( 'signers' => array( 1 => 0, 2 => 0, 3 => 0 ), 'requireEvaluation' => true, 'windowDays' => 5, 'maxWindowDays' => 90 ),
+			$config['schedules'][0]['certificate']
+		);
+		$this->assertNull($config['schedules'][1]['certificate'], 'a calendar without a form issues none');
+
+		$this->assertStringContainsString('<section class="ffc-booking-section ffc-booking-certificate" id="ffc-booking-certificate" aria-labelledby="ffc-booking-certificate-title" hidden>', $result);
+		$this->assertMatchesRegularExpression('/<button[^>]*id="booking-certificate-change"[^>]*aria-controls="booking-certificate-panel"[^>]*aria-expanded="false"/', $result);
+		foreach (array(1, 2, 3) as $position) {
+			$this->assertStringContainsString('<select name="certificate_signers[' . $position . ']" id="booking-certificate-signer-' . $position . '" class="ffc-signer-select" data-position="' . $position . '">', $result);
+		}
+		$this->assertStringContainsString('name="require_evaluation"', $result);
+		$this->assertMatchesRegularExpression('/<input type="number" name="evaluation_days" id="booking-evaluation-days" min="1" max="90" value="7" required>/', $result);
+		$this->assertSame('Signed by %s', $localized['strings']['certificateSignedBy']);
+		$this->assertSame('Issued from the profile of those who attended', $localized['strings']['certificateFromProfile']);
+	}
+
 	public function test_bypass_notice_follows_the_wrapper_when_the_event_list_is_beside(): void {
 		$localized = array();
 		$this->stubLoggedInCalendarEnvironment($localized);

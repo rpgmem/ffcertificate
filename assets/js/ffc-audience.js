@@ -219,6 +219,17 @@
             // ticking one shows the caution and asks for a new check (#3348).
             $('#booking-environment-id').on('change', function() {
                 api.updateOtherSpaces();
+                // The certificate line follows the space's calendar (#3357).
+                api.updateCertificate();
+            });
+            $('#booking-certificate-change').on('click', function() {
+                api.openCertificatePanel();
+            });
+            $('#booking-certificate-panel .ffc-booking-certificate-done').on('click', function() {
+                api.closeCertificatePanel(true);
+            });
+            $('#booking-require-evaluation').on('change', function() {
+                api.updateEvaluationDays();
             });
             $('#booking-other-spaces-list').on('change', 'input[type="checkbox"]', function() {
                 api.updateSpacesNotice();
@@ -274,7 +285,8 @@
 
             // A change to what is booked needs a new check (#2008).
             $('#ffc-booking-form').on('change', 'input, select', function() {
-                if (this.id !== 'ffc-conflict-acknowledge' && this.id !== 'booking-audience-search' && this.id !== 'booking-user-search') {
+                // The certificate changes nothing the check reads (#3357).
+                if (this.id !== 'ffc-conflict-acknowledge' && this.id !== 'booking-audience-search' && this.id !== 'booking-user-search' && !$(this).closest('#ffc-booking-certificate').length) {
                     api.invalidateCheck();
                 }
             });

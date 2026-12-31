@@ -39628,3 +39628,43 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "A calendar can have a certificate form of its own, made from a template of Document Templates. Scheduling → Settings → Audience Calendars names the template a new calendar gets its form from, and a calendar created after that has the form at once, set as its post-event form. A calendar that already existed keeps what it had; Create certificate form on its Post-event form tab makes one from the template chosen beside the button. The form is an ordinary published form, with the fields every certificate form requires, named after the calendar; Edit certificate form opens it, and its Layout tab changes the calendar's template. Each form made is written to the activity log as Calendar Certificate Form Created."
 msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Who signs"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Require evaluation"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "On, participants answer the event's form and are issued when they do. Off, those who attended are issued from their profile."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Days to answer after the event"
+msgstr ""
+
+#. translators: %s: signer names
+#: includes/audience/class-ffc-audience-shortcode.php
+#, php-format
+msgid "Signed by %s"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "The calendar's signers"
+msgstr ""
+
+#. translators: %d: days
+#: includes/audience/class-ffc-audience-shortcode.php
+#, php-format
+msgid "Evaluation required, %d days to answer"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Issued from the profile of those who attended"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "On a calendar with a post-event form, the booking dialog shows a Certificate line: who signs and how the certificate is issued. It starts from the calendar's settings, with the person booking added as a signer when they are an active one, and Change opens a screen to choose up to three signers and Require evaluation. With Require evaluation on, the participants answer the form within the days set there and are issued when they do; off, those who met the attendance rule are issued from their profile. A booking keeps only what differs from its calendar, so one left as offered follows later changes to the calendar; one that names no signer at all follows its calendar too. Editing a booking leaves these settings to its Post-event form tab."
+msgstr ""
