@@ -497,6 +497,40 @@
     }
 
     /**
+     * The audience filter (#3350): every audience the calendar offers the
+     * person, nested as the booking dialog nests them, drawn only when there
+     * are two or more. A preset audience the list does not hold is dropped,
+     * so the filter never names an audience the person could not pick.
+     */
+    function updateAudienceFilter() {
+        var $select = $('#ffc-audience-select');
+        $select.find('option:not(:first)').remove();
+
+        var options = [];
+        (function walk(nodes, depth) {
+            (nodes || []).forEach(function(node) {
+                options.push({ id: parseInt(node.id, 10), name: String(node.name), depth: depth });
+                walk(node.children, depth + 1);
+            });
+        })(state.config.audiences, 0);
+
+        var known = options.some(function(option) { return option.id === state.selectedAudience; });
+        if (!known) {
+            state.selectedAudience = 0;
+        }
+        if (options.length < 2) {
+            $select.prop('hidden', true);
+            return;
+        }
+
+        options.forEach(function(option) {
+            // Text, never markup: a name is data. The dashes show the nesting.
+            $select.append($('<option>').val(String(option.id)).text(new Array(option.depth + 1).join('\u2014 ') + option.name));
+        });
+        $select.val(state.selectedAudience > 0 ? String(state.selectedAudience) : '').prop('hidden', false);
+    }
+
+    /**
      * Give the month's tab stop to today, else the first day that opens, else
      * the first day of the month: one day holds it at a time (#2528).
      */
@@ -752,6 +786,10 @@
 
         if (state.selectedEnvironment > 0) {
             params.environment_id = state.selectedEnvironment;
+        }
+
+        if (state.selectedAudience > 0) {
+            params.audience_id = state.selectedAudience;
         }
 
         FFC.rest(ffcAudience.restUrl + 'bookings', { data: params, nonce: ffcAudience.nonce })
@@ -1013,6 +1051,7 @@
     api.environmentReasons      = environmentReasons;
     api.canBypass               = canBypass;
     api.populateAudienceSelect  = populateAudienceSelect;
+    api.updateAudienceFilter    = updateAudienceFilter;
     api.renderCalendar          = renderCalendar;
 
 })(jQuery);

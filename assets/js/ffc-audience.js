@@ -73,6 +73,7 @@
         currentDate: new Date(),
         selectedSchedule: 0,
         selectedEnvironment: 0,
+        selectedAudience: 0,
         config: {},
         bookings: {},
         holidays: {},
@@ -107,9 +108,11 @@
             state.config = JSON.parse($calendar.attr('data-config') || '{}');
             state.selectedSchedule = state.config.scheduleId || 0;
             state.selectedEnvironment = state.config.environmentId || 0;
+            state.selectedAudience = parseInt(state.config.audienceId, 10) || 0;
 
             // Initialize UI
             api.updateEnvironmentSelect();
+            api.updateAudienceFilter();
             api.populateAudienceSelect();
             api.renderCalendar();
             api.bindEvents();
@@ -149,6 +152,11 @@
 
             $('#ffc-environment-select').on('change', function() {
                 state.selectedEnvironment = parseInt($(this).val()) || 0;
+                api.renderCalendar();
+            });
+
+            $('#ffc-audience-select').on('change', function() {
+                state.selectedAudience = parseInt($(this).val(), 10) || 0;
                 api.renderCalendar();
             });
 

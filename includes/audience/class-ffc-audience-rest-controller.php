@@ -80,6 +80,11 @@ class AudienceRestController {
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
 					),
+					// One audience and its sub-audiences (#3350).
+					'audience_id'    => array(
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+					),
 					'start_date'     => array(
 						'type'              => 'string',
 						'required'          => true,
@@ -552,6 +557,15 @@ class AudienceRestController {
 
 		if ( $environment_id ) {
 			$args['environment_id'] = $environment_id;
+		}
+
+		// An audience keeps the bookings made for it or for any audience
+		// under it (#3350); a booking for named people is made for none. The
+		// names a booking is for are in the unfiltered read already, so the
+		// filter shows nothing the calendar would not.
+		$audience_id = (int) $request->get_param( 'audience_id' );
+		if ( $audience_id > 0 ) {
+			$args['audience_ids'] = AudienceReader::with_descendants( array( $audience_id ) );
 		}
 
 		$bookings = AudienceBookingReader::get_all( $args );

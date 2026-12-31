@@ -46,6 +46,7 @@ function calendarFixture() {
 		<span class="ffc-current-month"></span>
 		<select id="ffc-schedule-select"></select>
 		<select id="ffc-environment-select"><option value="0">placeholder</option></select>
+		<select id="ffc-audience-select" hidden><option value="">All audiences</option></select>
 		<div id="booking-audiences"></div>
 		<div id="ffc-calendar-days"></div>
 		<div id="ffc-event-list-panel">
@@ -61,6 +62,7 @@ beforeEach(() => {
 	api.state.config = {};
 	api.state.selectedSchedule = 0;
 	api.state.selectedEnvironment = 0;
+	api.state.selectedAudience = 0;
 	api.state.bookings = {};
 	api.state.holidays = {};
 	api.state.closedWeekdays = [];
@@ -299,6 +301,51 @@ describe('ffc-audience-calendar — populateAudienceSelect', () => {
 		api.state.config = { audiences: [{ id: 5, name: 'No count' }] };
 		api.populateAudienceSelect();
 		expect(window.$('#booking-audiences .ffc-audience-picker-count').length).toBe(0);
+	});
+});
+
+// The audience filter (#3350): the audiences the calendar offers, nested.
+describe('ffc-audience-calendar — updateAudienceFilter', () => {
+	const tree = [
+		{ id: '1', name: 'Teachers', children: [{ id: '2', name: 'Math <team>', children: [{ id: '5', name: 'Algebra' }] }] },
+		{ id: '3', name: 'Students' },
+	];
+	const $select = () => window.$('#ffc-audience-select');
+	const options = () => $select().find('option').map((i, o) => [[o.value, o.textContent]]).get();
+
+	it('lists every audience after "All audiences", nested by dashes, as text', () => {
+		api.state.config = { audiences: tree };
+		api.updateAudienceFilter();
+		expect(options()).toEqual([
+			['', 'All audiences'],
+			['1', 'Teachers'],
+			['2', '\u2014 Math <team>'],
+			['5', '\u2014 \u2014 Algebra'],
+			['3', 'Students'],
+		]);
+		expect($select().prop('hidden')).toBe(false);
+		expect($select().val()).toBe('');
+	});
+
+	it('is not drawn with one audience, and drops a stale list when redrawn', () => {
+		api.state.config = { audiences: tree };
+		api.updateAudienceFilter();
+		api.state.config = { audiences: [{ id: '3', name: 'Students' }] };
+		api.updateAudienceFilter();
+		expect(options()).toEqual([['', 'All audiences']]);
+		expect($select().prop('hidden')).toBe(true);
+	});
+
+	it('keeps a preset audience it lists, and drops one it does not', () => {
+		api.state.config = { audiences: tree };
+		api.state.selectedAudience = 5;
+		api.updateAudienceFilter();
+		expect($select().val()).toBe('5');
+
+		api.state.selectedAudience = 9;
+		api.updateAudienceFilter();
+		expect(api.state.selectedAudience).toBe(0);
+		expect($select().val()).toBe('');
 	});
 });
 
@@ -542,6 +589,20 @@ describe('ffc-audience-calendar — renderCalendar grid', () => {
 		const opts = window.FFC.rest.mock.calls[0][1];
 		expect(opts.data.schedule_id).toBe(7);
 		expect(opts.data.environment_id).toBe(3);
+	});
+
+	it('passes the audience chosen, and none when every audience is shown (#3350)', async () => {
+		api.state.config = { schedules: [] };
+		api.state.currentDate = new Date(2026, 5, 1);
+		api.state.selectedAudience = 4;
+		api.renderCalendar();
+		await flush();
+		expect(window.FFC.rest.mock.calls[0][1].data.audience_id).toBe(4);
+
+		api.state.selectedAudience = 0;
+		api.renderCalendar();
+		await flush();
+		expect(window.FFC.rest.mock.calls[1][1].data).not.toHaveProperty('audience_id');
 	});
 
 	it('still completes rendering when the REST fetch rejects', async () => {

@@ -39599,3 +39599,15 @@ msgstr "também em %s"
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "In the day's list and on Audience Bookings, each space's booking says \"Event in N spaces\", and the day's list names the other spaces. Cancelling one of them asks whether to cancel only this space or every space of the event, beside the series' question about the later dates; every space goes in one step, and the participants receive one cancellation e-mail naming every space. When attendance is counted for the whole event, its first space is cancelled with every space or after the others, since it keeps the list. The bookings CSV has an Event column: the same number on every space of an event, its first booking's ID."
 msgstr "Na lista do dia e em Reservas de Público-alvo, a reserva de cada espaço diz \"Evento em N espaços\", e a lista do dia nomeia os outros espaços. Ao cancelar um deles, pergunta-se se cancela só este espaço ou todos os espaços do evento, ao lado da pergunta da série sobre as datas seguintes; todos os espaços saem de uma vez, e os participantes recebem um único e-mail de cancelamento com todos os espaços. Quando a presença é contada no evento inteiro, o primeiro espaço é cancelado junto com todos ou depois dos outros, porque guarda a lista. O CSV de reservas tem a coluna Evento: o mesmo número em todos os espaços de um evento, o ID da primeira reserva."
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Filter by audience"
+msgstr "Filtrar por público-alvo"
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "All audiences"
+msgstr "Todos os públicos-alvo"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "With two or more audiences, the calendar also filters by audience, beside the space filter: an audience shows its own bookings and those of every audience under it, and bookings for named people leave the view while one is chosen. audience_id chooses it when the page opens."
+msgstr "Com dois ou mais públicos-alvo, o calendário também filtra por público-alvo, ao lado do filtro de espaços: um público-alvo mostra as próprias reservas e as de todos os públicos-alvo abaixo dele, e as reservas para pessoas nomeadas saem da visão enquanto um estiver escolhido. audience_id o escolhe quando a página abre."

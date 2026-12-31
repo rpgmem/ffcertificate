@@ -9,6 +9,7 @@
  * [ffc_audience]                          - Shows all calendars user has access to
  * [ffc_audience schedule_id="1"]          - Shows specific calendar
  * [ffc_audience environment_id="1"]       - Shows specific environment
+ * [ffc_audience audience_id="1"]          - Shows one audience and its sub-audiences
  *
  * @since 4.5.0
  * @package FreeFormCertificate\Audience
@@ -58,6 +59,7 @@ class AudienceShortcode {
 			array(
 				'schedule_id'    => 0,
 				'environment_id' => 0,
+				'audience_id'    => 0,
 				'view'           => 'month', // month, week.
 			),
 			$atts,
@@ -109,6 +111,7 @@ class AudienceShortcode {
 			$config = array(
 				'scheduleId'          => $specific_id,
 				'environmentId'       => absint( $atts['environment_id'] ),
+				'audienceId'          => absint( $atts['audience_id'] ),
 				'view'                => sanitize_text_field( $atts['view'] ),
 				'schedules'           => array_map(
 					function ( $s ) {
@@ -191,6 +194,7 @@ class AudienceShortcode {
 		$config = array(
 			'scheduleId'          => $specific_id,
 			'environmentId'       => absint( $atts['environment_id'] ),
+			'audienceId'          => absint( $atts['audience_id'] ),
 			'view'                => sanitize_text_field( $atts['view'] ),
 			'schedules'           => array_map(
 				function ( $s ) use ( $user_id ) {
@@ -317,6 +321,11 @@ class AudienceShortcode {
 							?>
 						</option>
 						<!-- Populated by JavaScript -->
+					</select>
+
+					<?php // One audience and its sub-audiences (#3350); drawn by the script when there are two or more. ?>
+					<select class="ffc-audience-select" id="ffc-audience-select" aria-label="<?php esc_attr_e( 'Filter by audience', 'ffcertificate' ); ?>" hidden>
+						<option value=""><?php esc_html_e( 'All audiences', 'ffcertificate' ); ?></option>
 					</select>
 				</div>
 			</div>
