@@ -185,6 +185,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<li><?php esc_html_e( 'Put a label on it with the terminal\'s name, the one Scheduling → Terminals shows, so a revoked or replaced tablet is easy to find.', 'ffcertificate' ); ?></li>
 	</ul>
 
+	<h4 id="scheduling-audiences-certificate-flow"><?php esc_html_e( 'From booking to certificate', 'ffcertificate' ); ?></h4>
+	<p><?php esc_html_e( 'An attendance certificate needs no step per event once the calendar is set up. The sections below describe each part; in order:', 'ffcertificate' ); ?></p>
+	<ol>
+		<li><?php esc_html_e( 'The calendar: on its Post-event form tab, the certificate form its events lead to, made from the template Scheduling → Settings → Audience Calendars names, how many days it stays open, the signers and the attendance rule; on its Check-in tab, the window its events open on their own.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'The booking: the dialog\'s Certificate line shows who signs and how the certificate is issued, and Change sets the signers, the template and whether the evaluation is required for that event. Whoever booked receives the operator access: a link, a code and, for each space, the fixed check-in code as an image.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'The event: check-in opens on its own at the window\'s time. Participants scan the projected code, which can go on a slide, or show the app\'s presence code to a terminal; a space with a location checks the phone is there. Someone not enrolled can sign up from the code when the event accepts it.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'After the last day: the attendance rule decides who attended. Without the evaluation, each of them is issued from their profile within the hour, the accepted terms of use standing for the consent; with it, or when the profile lacks a value, they are invited to answer the form while it is open. A weekly series issues one certificate, from its first date, for the days attended.', 'ffcertificate' ); ?></li>
+		<li><?php esc_html_e( 'Afterwards: whoever booked follows attendance and certificates through the operator access and downloads the CSV; a reprint reads the event again, so a corrected description or time prints on it. An event that needs a different text or layout gets a form of its own with Personalise this event\'s form.', 'ffcertificate' ); ?></li>
+	</ol>
+
 	<h4><?php esc_html_e( 'Post-event certificate form', 'ffcertificate' ); ?></h4>
 	<p><?php esc_html_e( 'The Post-event form tab of a calendar names the certificate form its bookings lead to, how many days it stays open after the event (1 to 90) and whether only people whose attendance meets the booking\'s rule are invited. The form opens when the booking\'s last day ends. The questions are ordinary fields of that certificate form.', 'ffcertificate' ); ?></p>
 	<p><?php esc_html_e( 'The Post-event form tab on a booking\'s Attendance screen says which form applies and when it is open. Its switch gives that booking settings of its own instead of its calendar\'s, including None to invite nobody; changing it needs ffc_manage_audiences. This tab and the Attendance rule tab save each change as it is made, and the sentences describing them, in the tabs and in the summary, follow; reload the page to see the invitations.', 'ffcertificate' ); ?></p>
