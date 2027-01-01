@@ -1741,4 +1741,25 @@ class AudienceAdminCalendarTest extends TestCase {
 		$this->assertSame( $can_reveal ? 1 : 0, substr_count( $output, 'ffc-reveal-pii' ) );
 		$this->assertContains( array( self::VIEWER, AudienceAccountEmail::PII_CAP ), $this->user_can_asked, 'the policy asked about the audiences PII cap' );
 	}
+
+	public function test_the_form_select_offers_an_events_copy_only_where_it_is_chosen(): void {
+		$form = static function ( int $id, string $title ): \WP_Post {
+			$post             = new \WP_Post();
+			$post->ID         = $id;
+			$post->post_title = $title;
+			return $post;
+		};
+		Functions\when( 'get_posts' )->justReturn( array( $form( 40, 'Calendar form' ), $form( 41, 'Copy for event 9' ) ) );
+		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key = '', $single = false ) => 41 === (int) $id && '_ffc_audience_booking_id' === $key ? '9' : '' );
+
+		ob_start();
+		AudienceAdminCalendar::render_form_select( 'form', 'ffc-form', 40 );
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'Calendar form', $html );
+		$this->assertStringNotContainsString( 'Copy for event 9', $html, 'another event\'s copy is not offered (#3362)' );
+
+		ob_start();
+		AudienceAdminCalendar::render_form_select( 'form', 'ffc-form', 41 );
+		$this->assertStringContainsString( 'Copy for event 9', (string) ob_get_clean(), 'the copy chosen stays in the list' );
+	}
 }

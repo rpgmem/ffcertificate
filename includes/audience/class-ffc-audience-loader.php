@@ -165,6 +165,9 @@ class AudienceLoader {
 		// needed on admin requests only.
 		add_filter( 'ffc_geofence_location_users', array( AudienceEnvironmentRepository::class, 'location_users' ), 10, 2 );
 
+		// The forms list marks and filters the copies made for an event (#3362).
+		AudienceEventForm::init();
+
 		// Load admin page handler.
 		if ( class_exists( '\FreeFormCertificate\Audience\AudienceAdminPage' ) ) {
 			$this->admin_page = new AudienceAdminPage();

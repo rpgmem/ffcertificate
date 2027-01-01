@@ -40084,3 +40084,81 @@ msgstr "Onde a localização for exigida, os participantes precisam estar com a 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "A new event projects a fixed code: Rotating code, on the Check-in tab, is off, and each space of the event keeps one code for every date of its series, which can go on a slide. It is accepted only while check-in is open on a date of that space, and the location the window asks for, the space's own when it has one, still applies; a space with no location asks for none, and the tab and the e-mail say so. Whoever booked the event receives each space's code as an image with the operator access, and sending a new operator access replaces the codes, so an image that leaked stops working. An event that already existed keeps rotating its code; switching Rotating code on brings back the rotating one. The terminal's own codes keep rotating either way."
 msgstr "Um evento novo projeta um código fixo: Código rotativo, na aba Check-in, fica desligado, e cada espaço do evento mantém um código para todas as datas da sua série, que pode ir num slide. Ele só é aceito enquanto o check-in estiver aberto numa data daquele espaço, e a localização que a janela pede, a do próprio espaço quando ele tem uma, continua valendo; um espaço sem localização não pede nenhuma, e a aba e o e-mail avisam. Quem agendou o evento recebe o código de cada espaço como imagem junto com o acesso de operador, e enviar um novo acesso de operador substitui os códigos, então uma imagem que vazou deixa de funcionar. Um evento que já existia continua com o código rotativo; ligar Código rotativo traz de volta o código rotativo. Os códigos do próprio terminal continuam rotativos em qualquer caso."
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "This event has no certificate form to personalise."
+msgstr "Este evento não tem formulário de certificado para personalizar."
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "The form could not be copied."
+msgstr "Não foi possível copiar o formulário."
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "The form was copied, but the event could not be switched to it."
+msgstr "O formulário foi copiado, mas não foi possível passar o evento a usá-lo."
+
+#. translators: booking id
+#: includes/audience/class-ffc-audience-event-form.php
+#, php-format
+msgid "Audience event #%d"
+msgstr "Evento de público-alvo nº %d"
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "Filter by origin"
+msgstr "Filtrar por origem"
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "Every form"
+msgstr "Todos os formulários"
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "Audience event copies"
+msgstr "Cópias de eventos de público-alvo"
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "No audience event copies"
+msgstr "Sem cópias de eventos de público-alvo"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This event now has a form of its own. Edit it to change its text or layout."
+msgstr "Este evento agora tem um formulário próprio. Edite-o para mudar o texto ou o layout."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The event's form could not be personalised."
+msgstr "Não foi possível personalizar o formulário do evento."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This event still rotates its check-in code, so the e-mail goes without a QR code. To send it, switch Rotating code off on the Check-in tab first."
+msgstr "Este evento ainda usa código de check-in rotativo, então o e-mail vai sem QR code. Para enviá-lo, desligue antes Código rotativo na aba Check-in."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Form of this event"
+msgstr "Formulário deste evento"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This event uses a copy of the form made for it alone; editing the copy changes no other event."
+msgstr "Este evento usa uma cópia do formulário feita só para ele; editar a cópia não altera nenhum outro evento."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Edit this event's form"
+msgstr "Editar o formulário deste evento"
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Personalising copies the form that applies, with a page that embeds it, for this event only, so its text or layout can change without touching the calendar's other events."
+msgstr "Personalizar copia o formulário em uso, com uma página que o incorpora, só para este evento, para que o texto ou o layout mudem sem afetar os outros eventos do calendário."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Ask someone who manages forms to personalise it."
+msgstr "Peça a alguém que gerencia formulários para personalizá-lo."
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Personalise this event's form"
+msgstr "Personalizar o formulário deste evento"
+
+#: includes/admin/class-ffc-submissions-list.php
+msgid "Audience event"
+msgstr "Evento de público-alvo"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Personalise this event's form, on the Post-event form tab of an event, copies the form that applies for that event alone, so its text or layout can change without touching the calendar's other events. The copy takes the form's settings, fields and layout, but not its public CSV link; a page that embeds it is published with it, for the invitations, and the event switches to it keeping its days open and its other settings. Personalising and editing the copy need the forms capability (ffc_manage_forms), so whoever cannot asks someone who can. In the list of certificate forms the copy is marked with the event, and a filter lists the copies or hides them; another event's copy is not offered in a calendar's form list. In Certificates → Submissions, the Origin filter Audience event lists the certificates issued for an event, and each carries that mark."
+msgstr "Personalizar o formulário deste evento, na aba Formulário pós-evento de um evento, copia o formulário em uso só para aquele evento, para que o texto ou o layout mudem sem afetar os outros eventos do calendário. A cópia leva as configurações, os campos e o layout do formulário, mas não o link público do CSV; uma página que a incorpora é publicada junto, para os convites, e o evento passa a usá-la mantendo os dias em aberto e as demais configurações. Personalizar e editar a cópia exigem a permissão de formulários (ffc_manage_forms), então quem não a tem pede a quem tem. Na lista de formulários de certificado a cópia aparece marcada com o evento, e um filtro lista as cópias ou as oculta; a cópia de outro evento não é oferecida na lista de formulários de um calendário. Em Certificados → Submissões, o filtro Origem Evento de público-alvo lista os certificados emitidos para um evento, e cada um traz essa marca."

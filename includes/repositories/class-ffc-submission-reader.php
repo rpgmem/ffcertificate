@@ -420,6 +420,8 @@ class SubmissionReader extends AbstractRepository {
 			// A table whose `submission_id` column lists the submissions
 			// to keep (#2968): the terminal readings, for "Origin: Terminal".
 			'issued_through' => '',
+			// Only submissions made for an audience event (#3362).
+			'audience_only'  => false,
 		);
 
 		$args = wp_parse_args( $args, $defaults );
@@ -452,6 +454,10 @@ class SubmissionReader extends AbstractRepository {
 
 		if ( is_string( $args['issued_through'] ) && '' !== $args['issued_through'] ) {
 			$where[] = $this->wpdb->prepare( 'id IN (SELECT submission_id FROM %i WHERE submission_id IS NOT NULL)', $args['issued_through'] );
+		}
+
+		if ( true === $args['audience_only'] ) {
+			$where[] = 'audience_booking_id IS NOT NULL';
 		}
 
 		if ( ! empty( $args['search'] ) ) {

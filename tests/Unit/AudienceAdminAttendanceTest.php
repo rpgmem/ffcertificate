@@ -7,6 +7,7 @@ use FreeFormCertificate\Tests\Support\FakeCredentials;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use FreeFormCertificate\Audience\AudienceAdminAttendance;
+use FreeFormCertificate\Audience\AudienceFixedCheckinQr;
 use FreeFormCertificate\Audience\AudienceAttendanceRoster;
 use FreeFormCertificate\Audience\AudienceAttendanceAjax;
 use FreeFormCertificate\Audience\AudienceAttendanceExportSource;
@@ -1608,6 +1609,59 @@ class AudienceAdminAttendanceTest extends TestCase {
 		$this->assertContains( 'Open check-in', self::button_labels( $html ) );
 		$this->assertSame( 'opened_terminal', $this->page()->perform( 'open', $this->booking_row, self::TODAY, self::utc( '2027-03-01 09:00' ) ) );
 		$this->assertCount( 1, $this->writes_to( 'wp_ffc_audience_checkin_windows' ), 'The window opens for the terminals.' );
+	}
+
+	public function test_the_post_event_tab_offers_to_personalise_the_form_to_whoever_manages_forms(): void {
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+		Functions\when( 'get_edit_post_link' )->alias( static fn( $id ) => 'https://example.org/wp-admin/post.php?post=' . $id . '&action=edit' );
+		$_GET              = array( 'booking_id' => '5' );
+		$this->booking_row = $this->booking_with_form();
+		$render            = function (): string {
+			ob_start();
+			$this->page()->render_page();
+			return (string) ob_get_clean();
+		};
+
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences', 'ffc_manage_forms' );
+		$html       = $render();
+		$this->assertContains( 'Personalise this event\'s form', self::button_labels( $html ) );
+		$this->assertStringContainsString( 'name="ffc_attendance_action" value="personalise"', $html );
+		$this->assertStringContainsString( 'This event still rotates its check-in code, so the e-mail goes without a QR code.', $html, 'the send button warns (#3372)' );
+
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		$html       = $render();
+		$this->assertNotContains( 'Personalise this event\'s form', self::button_labels( $html ) );
+		$this->assertStringContainsString( 'Ask someone who manages forms to personalise it.', $html );
+		$this->assertSame( 'denied', $this->page()->perform( 'personalise', $this->booking_row, self::TODAY, self::NOW ) );
+
+		// The event already uses a copy made for it.
+		Functions\when( 'get_post_meta' )->alias( static fn( $id, $key = '', $single = false ) => '_ffc_audience_booking_id' === $key && 40 === (int) $id ? '5' : '' );
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences', 'ffc_manage_forms' );
+		$html       = $render();
+		$this->assertContains( 'Edit this event\'s form', self::button_labels( $html ) );
+		$this->assertStringContainsString( 'href="https://example.org/wp-admin/post.php?post=40&action=edit"', $html );
+		$this->assertNotContains( 'Personalise this event\'s form', self::button_labels( $html ) );
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences' );
+		$this->assertNotContains( 'Edit this event\'s form', self::button_labels( $render() ), 'only whoever manages forms edits the copy' );
+		$this->caps = array( 'ffc_checkin_audiences', 'ffc_manage_audiences', 'ffc_manage_forms' );
+		$this->assertSame( 'personalised', $this->page()->perform( 'personalise', $this->booking_row, self::TODAY, self::NOW ), 'personalising again keeps the copy' );
+		$this->assertSame( AudienceAdminAttendance::TAB_POST_EVENT, AudienceAdminAttendance::tab_for( 'personalise' ) );
+
+		$this->booking_row->checkin_qr = '0';
+		$this->assertStringNotContainsString( 'still rotates its check-in code', $render(), 'no projected code, no image to miss' );
+		$this->booking_row->checkin_qr = '1';
+
+		// No form applies: nothing to personalise.
+		$this->booking_row->post_event_form_id = '0';
+		$this->assertStringNotContainsString( 'Form of this event', $render() );
+		$this->booking_row->post_event_form_id = '40';
+
+		$this->assertSame( array( $this->booking_row ), AudienceFixedCheckinQr::rotating( $this->booking_row ) );
+		$this->booking_row->checkin_qr_fixed = '1';
+		$this->assertSame( array(), AudienceFixedCheckinQr::rotating( $this->booking_row ), 'a fixed code has its image' );
+		$this->booking_row->checkin_qr_fixed = '0';
+		$this->booking_row->checkin_qr       = '0';
+		$this->assertSame( array(), AudienceFixedCheckinQr::rotating( $this->booking_row ), 'no projected code, no image to miss' );
 	}
 
 	public function test_sign_up_at_the_event_stays_on_with_only_the_projected_code(): void {

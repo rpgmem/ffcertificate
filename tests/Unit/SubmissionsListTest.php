@@ -399,6 +399,19 @@ class SubmissionsListTest extends TestCase {
 	// render_status_badge (via column_default 'status')
 	// ==================================================================
 
+	public function test_origin_badges_mark_terminal_and_audience_event_submissions(): void {
+		$list = $this->makeList();
+		$this->set_prop( $list, 'terminal_ids', array( 3 ) );
+
+		$this->assertSame( '', $this->call_protected( $list, 'render_origin_badge', array( array( 'id' => 1, 'audience_booking_id' => null ) ) ) );
+		$this->assertSame( ' <span class="ffc-badge ffc-badge-info">Terminal</span>', $this->call_protected( $list, 'render_origin_badge', array( array( 'id' => 3 ) ) ) );
+		$this->assertSame( ' <span class="ffc-badge ffc-badge-info">Audience event</span>', $this->call_protected( $list, 'render_origin_badge', array( array( 'id' => 1, 'audience_booking_id' => '9' ) ) ), 'made for an audience event (#3362)' );
+		$this->assertSame(
+			' <span class="ffc-badge ffc-badge-info">Terminal</span> <span class="ffc-badge ffc-badge-info">Audience event</span>',
+			$this->call_protected( $list, 'render_origin_badge', array( array( 'id' => 3, 'audience_booking_id' => '9' ) ) )
+		);
+	}
+
 	public function test_status_badge_publish(): void {
 		$this->stubStaticCollaborators();
 		$list = $this->makeList();

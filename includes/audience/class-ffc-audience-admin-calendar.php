@@ -1619,7 +1619,13 @@ class AudienceAdminCalendar {
 			?>
 		>
 			<option value="0"><?php esc_html_e( 'None', 'ffcertificate' ); ?></option>
-			<?php foreach ( $forms as $form ) : ?>
+			<?php
+			foreach ( $forms as $form ) :
+				// A copy made for one event is offered only where it is chosen (#3362).
+				if ( $selected !== $form->ID && AudienceEventForm::booking_of( $form->ID ) > 0 ) {
+					continue;
+				}
+				?>
 				<option value="<?php echo esc_attr( (string) $form->ID ); ?>" <?php selected( $selected, $form->ID ); ?>><?php echo esc_html( $form->post_title ); ?></option>
 			<?php endforeach; ?>
 		</select>

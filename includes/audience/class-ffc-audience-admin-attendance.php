@@ -464,6 +464,12 @@ class AudienceAdminAttendance {
 				AudienceFormInviteScanner::queue_invite_all( $booking_id );
 				return 'invite_queued';
 
+			case 'personalise':
+				if ( ! AudienceEventForm::can_personalise() ) {
+					return 'denied';
+				}
+				return is_wp_error( AudienceEventForm::personalise( $booking ) ) ? 'personalise_failed' : 'personalised';
+
 			case 'operator':
 			case 'operator_revoke':
 				if ( ! Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
@@ -553,6 +559,8 @@ class AudienceAdminAttendance {
 			'operator_no_email'       => array( __( 'Whoever booked the event has no valid e-mail address.', 'ffcertificate' ), 'error' ),
 			'operator_expired'        => array( __( 'The event\'s operator access has already ended.', 'ffcertificate' ), 'warning' ),
 			'operator_failed'         => array( __( 'The operator access could not be sent.', 'ffcertificate' ), 'error' ),
+			'personalised'            => array( __( 'This event now has a form of its own. Edit it to change its text or layout.', 'ffcertificate' ), 'success' ),
+			'personalise_failed'      => array( __( 'The event\'s form could not be personalised.', 'ffcertificate' ), 'error' ),
 			'ended'                   => array( __( 'Check-in can no longer be opened today: the booking has ended. Mark attendance by hand below.', 'ffcertificate' ), 'warning' ),
 			'not_today'               => array( __( 'Check-in opens only on the day itself, for an active booking.', 'ffcertificate' ), 'warning' ),
 			'not_open'                => array( __( 'Check-in was not open.', 'ffcertificate' ), 'warning' ),
@@ -723,6 +731,7 @@ class AudienceAdminAttendance {
 			'invite_all'      => self::TAB_POST_EVENT,
 			'operator'        => self::TAB_POST_EVENT,
 			'operator_revoke' => self::TAB_POST_EVENT,
+			'personalise'     => self::TAB_POST_EVENT,
 		);
 		return $map[ $action ] ?? self::TAB_PARTICIPANTS;
 	}
@@ -1514,12 +1523,61 @@ class AudienceAdminAttendance {
 			echo '<p class="description">' . esc_html__( 'Changes save as you make them. Reload the page to see the invitations.', 'ffcertificate' ) . '</p>';
 		}
 		echo '</form>';
+		$this->render_personalise( $booking, $date, $applied );
 
 		if ( AudiencePostEventForm::is_form( $applied['form_id'] ) && array() !== $roster['rows'] ) {
 			$this->render_invite_tracking( $booking, $date, $roster, $now );
 		}
 
 		$this->render_operator_access( $booking, $date, $now );
+	}
+
+	/**
+	 * The event's own form (#3362): a link to edit the copy it uses, or the
+	 * button that makes one from the form that applies.
+	 *
+	 * @param object               $booking Booking row.
+	 * @param string               $date    Day shown.
+	 * @param array<string, mixed> $applied The post-event settings in force.
+	 * @return void
+	 */
+	private function render_personalise( object $booking, string $date, array $applied ): void {
+		$own = AudienceEventForm::own_copy( $booking );
+		if ( ! AudiencePostEventForm::is_form( (int) ( $applied['form_id'] ?? 0 ) ) ) {
+			return;
+		}
+
+		echo '<h4>' . esc_html__( 'Form of this event', 'ffcertificate' ) . '</h4>';
+		if ( $own > 0 ) {
+			echo '<p class="description">' . esc_html__( 'This event uses a copy of the form made for it alone; editing the copy changes no other event.', 'ffcertificate' ) . '</p>';
+			if ( AudienceEventForm::can_personalise() ) {
+				echo '<p>';
+				AdminUI::render_button(
+					array(
+						'label' => __( 'Edit this event\'s form', 'ffcertificate' ),
+						'icon'  => 'edit',
+						'href'  => (string) get_edit_post_link( $own, 'raw' ),
+					)
+				);
+				echo '</p>';
+			}
+			return;
+		}
+
+		echo '<p class="description">' . esc_html__( 'Personalising copies the form that applies, with a page that embeds it, for this event only, so its text or layout can change without touching the calendar\'s other events.', 'ffcertificate' ) . '</p>';
+		if ( ! AudienceEventForm::can_personalise() ) {
+			echo '<p class="description">' . esc_html__( 'Ask someone who manages forms to personalise it.', 'ffcertificate' ) . '</p>';
+			return;
+		}
+		echo '<form method="post">' . $this->form_fields( (int) ( $booking->id ?? 0 ), 'personalise', $date ) . '<p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by form_fields().
+		AdminUI::render_button(
+			array(
+				'label' => __( 'Personalise this event\'s form', 'ffcertificate' ),
+				'icon'  => 'copy',
+				'type'  => 'submit',
+			)
+		);
+		echo '</p></form>';
 	}
 
 	/**
@@ -1549,6 +1607,11 @@ class AudienceAdminAttendance {
 
 		if ( ! Capabilities::current_user_can_admin_or( 'ffc_manage_audiences' ) ) {
 			return;
+		}
+
+		// A space whose projected code rotates has no image to send (#3372).
+		if ( array() !== AudienceFixedCheckinQr::rotating( $lead ) ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'This event still rotates its check-in code, so the e-mail goes without a QR code. To send it, switch Rotating code off on the Check-in tab first.', 'ffcertificate' ) . '</p></div>';
 		}
 
 		echo '<form method="post">' . $this->form_fields( (int) ( $booking->id ?? 0 ), 'operator', $date ) . '<p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts by form_fields().
