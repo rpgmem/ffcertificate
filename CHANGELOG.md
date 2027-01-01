@@ -22,6 +22,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **An audience event's owner gets an operator access to follow it** (#3361). Booking an event with a post-event form e-mails its owner a link and a code that open who attended and who has a certificate, with a CSV, until 30 days after the form closes; the Post-event form tab resends or revokes it.
 - **A new audience event projects a fixed check-in QR code, one per space** (#3372). It is accepted only while check-in is open, under the space's location when it has one, and goes to the owner as an image with the operator access, which replaces it when resent. Rotating stays a per-event switch; existing events keep it.
 - **An audience event can have a certificate form of its own** (#3362). Personalising copies the form that applies, with a page embedding it, for that event alone, and needs `ffc_manage_forms`; the forms list marks and filters the copies, and Submissions gains an Audience event origin filter and badge.
+- **The Audience Calendars documentation walks through the certificate flow** (#3356), from the calendar's settings to the booking, the check-in, the issue and the operator access, in one ordered list ahead of the sections that detail each step.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 

@@ -40162,3 +40162,31 @@ msgstr "Evento de público-alvo"
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Personalise this event's form, on the Post-event form tab of an event, copies the form that applies for that event alone, so its text or layout can change without touching the calendar's other events. The copy takes the form's settings, fields and layout, but not its public CSV link; a page that embeds it is published with it, for the invitations, and the event switches to it keeping its days open and its other settings. Personalising and editing the copy need the forms capability (ffc_manage_forms), so whoever cannot asks someone who can. In the list of certificate forms the copy is marked with the event, and a filter lists the copies or hides them; another event's copy is not offered in a calendar's form list. In Certificates → Submissions, the Origin filter Audience event lists the certificates issued for an event, and each carries that mark."
 msgstr "Personalizar o formulário deste evento, na aba Formulário pós-evento de um evento, copia o formulário em uso só para aquele evento, para que o texto ou o layout mudem sem afetar os outros eventos do calendário. A cópia leva as configurações, os campos e o layout do formulário, mas não o link público do CSV; uma página que a incorpora é publicada junto, para os convites, e o evento passa a usá-la mantendo os dias em aberto e as demais configurações. Personalizar e editar a cópia exigem a permissão de formulários (ffc_manage_forms), então quem não a tem pede a quem tem. Na lista de formulários de certificado a cópia aparece marcada com o evento, e um filtro lista as cópias ou as oculta; a cópia de outro evento não é oferecida na lista de formulários de um calendário. Em Certificados → Submissões, o filtro Origem Evento de público-alvo lista os certificados emitidos para um evento, e cada um traz essa marca."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "From booking to certificate"
+msgstr "Do agendamento ao certificado"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "An attendance certificate needs no step per event once the calendar is set up. The sections below describe each part; in order:"
+msgstr "Com o calendário configurado, o certificado de presença não exige nenhum passo por evento. As seções abaixo descrevem cada parte; em ordem:"
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The calendar: on its Post-event form tab, the certificate form its events lead to, made from the template Scheduling → Settings → Audience Calendars names, how many days it stays open, the signers and the attendance rule; on its Check-in tab, the window its events open on their own."
+msgstr "O calendário: na aba Formulário pós-evento, o formulário de certificado a que seus eventos levam, feito a partir do modelo indicado em Agendamento → Configurações → Calendários de Público-alvo, por quantos dias fica aberto, os signatários e a regra de presença; na aba Check-in, a janela em que seus eventos abrem sozinhos."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The booking: the dialog's Certificate line shows who signs and how the certificate is issued, and Change sets the signers, the template and whether the evaluation is required for that event. Whoever booked receives the operator access: a link, a code and, for each space, the fixed check-in code as an image."
+msgstr "O agendamento: a linha Certificado do diálogo mostra quem assina e como o certificado é emitido, e Alterar define os signatários, o modelo e se a avaliação é obrigatória para aquele evento. Quem agendou recebe o acesso de operador: um link, um código e, para cada espaço, o código fixo de check-in como imagem."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The event: check-in opens on its own at the window's time. Participants scan the projected code, which can go on a slide, or show the app's presence code to a terminal; a space with a location checks the phone is there. Someone not enrolled can sign up from the code when the event accepts it."
+msgstr "O evento: o check-in abre sozinho no horário da janela. Os participantes leem o código projetado, que pode ir num slide, ou mostram o código de presença do aplicativo a um terminal; um espaço com localização confere se o celular está lá. Quem não está inscrito pode se cadastrar pelo código quando o evento aceita."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "After the last day: the attendance rule decides who attended. Without the evaluation, each of them is issued from their profile within the hour, the accepted terms of use standing for the consent; with it, or when the profile lacks a value, they are invited to answer the form while it is open. A weekly series issues one certificate, from its first date, for the days attended."
+msgstr "Depois do último dia: a regra de presença decide quem participou. Sem a avaliação, o certificado de cada um é emitido a partir do perfil em até uma hora, valendo como consentimento os termos de uso aceitos; com ela, ou quando falta um dado no perfil, a pessoa é convidada a responder o formulário enquanto ele está aberto. Uma série semanal emite um só certificado, a partir da primeira data, pelos dias de presença."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Afterwards: whoever booked follows attendance and certificates through the operator access and downloads the CSV; a reprint reads the event again, so a corrected description or time prints on it. An event that needs a different text or layout gets a form of its own with Personalise this event's form."
+msgstr "Depois: quem agendou acompanha presenças e certificados pelo acesso de operador e baixa o CSV; uma reimpressão lê o evento de novo, então uma descrição ou horário corrigidos saem nela. Um evento que precise de outro texto ou layout ganha um formulário próprio com Personalizar o formulário deste evento."
