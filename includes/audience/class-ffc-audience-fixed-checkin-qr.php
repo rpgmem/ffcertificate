@@ -62,6 +62,23 @@ final class AudienceFixedCheckinQr {
 	}
 
 	/**
+	 * The spaces of an event whose projected code rotates, so no image of
+	 * it can be sent.
+	 *
+	 * @param object $lead The event's first booking.
+	 * @return list<object> Each space's first booking.
+	 */
+	public static function rotating( object $lead ): array {
+		$out = array();
+		foreach ( AudienceOperatorAccess::spaces( $lead ) as $head ) {
+			if ( AudienceCheckinPolicy::qr_allowed( $head ) && ! AudienceCheckinPolicy::qr_fixed( $head ) ) {
+				$out[] = $head;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Give every fixed space a new secret, so the codes shown before stop
 	 * working, and read the spaces back with it.
 	 *

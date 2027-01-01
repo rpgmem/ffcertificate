@@ -76,6 +76,12 @@ class SubmissionsList extends \WP_List_Table {
 	public const ORIGIN_TERMINAL = 'terminal';
 
 	/**
+	 * The "Origin" filter's value for submissions made for an audience
+	 * event (#3362).
+	 */
+	public const ORIGIN_AUDIENCE = 'audience';
+
+	/**
 	 * The ids, on this page, of the certificates a terminal issued.
 	 *
 	 * @var list<int>
@@ -399,17 +405,23 @@ class SubmissionsList extends \WP_List_Table {
 	}
 
 	/**
-	 * The "Terminal" mark of a certificate a terminal issued (#2968): read at
-	 * it, or signed up for through its code.
+	 * The origin marks of a certificate: "Terminal" when a terminal issued
+	 * it (#2968), read at it or signed up for through its code, and
+	 * "Audience event" when it was made for an audience event (#3362).
 	 *
 	 * @param array<string, mixed> $item Item.
 	 * @return string
 	 */
 	private function render_origin_badge( array $item ): string {
-		if ( ! in_array( (int) ( $item['id'] ?? 0 ), $this->terminal_ids, true ) ) {
-			return '';
+		$badges = '';
+		if ( in_array( (int) ( $item['id'] ?? 0 ), $this->terminal_ids, true ) ) {
+			$badges .= ' <span class="ffc-badge ffc-badge-info">' . esc_html__( 'Terminal', 'ffcertificate' ) . '</span>';
 		}
-		return ' <span class="ffc-badge ffc-badge-info">' . esc_html__( 'Terminal', 'ffcertificate' ) . '</span>';
+		// Made for an audience event (#3362), from the column the row carries.
+		if ( (int) ( $item['audience_booking_id'] ?? 0 ) > 0 ) {
+			$badges .= ' <span class="ffc-badge ffc-badge-info">' . esc_html__( 'Audience event', 'ffcertificate' ) . '</span>';
+		}
+		return $badges;
 	}
 
 	/**
@@ -556,6 +568,7 @@ class SubmissionsList extends \WP_List_Table {
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$terminal_only = self::ORIGIN_TERMINAL === RequestInput::get_get_key( 'filter_origin' );
+		$audience_only = self::ORIGIN_AUDIENCE === RequestInput::get_get_key( 'filter_origin' );
 
 		$this->query_state = array(
 			'status'   => $status,
@@ -573,6 +586,7 @@ class SubmissionsList extends \WP_List_Table {
 				'order'          => $order,
 				'form_ids'       => $filter_form_ids,
 				'issued_through' => $terminal_only ? \FreeFormCertificate\Frontend\CertificateTerminalActivator::table() : '',
+				'audience_only'  => $audience_only,
 			)
 		);
 
@@ -799,7 +813,7 @@ class SubmissionsList extends \WP_List_Table {
 		}
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
 		$search  = \FreeFormCertificate\Core\RequestInput::get_get_string( 's' );
-		$origin  = self::ORIGIN_TERMINAL === RequestInput::get_get_key( 'filter_origin' ) ? self::ORIGIN_TERMINAL : '';
+		$origin  = in_array( RequestInput::get_get_key( 'filter_origin' ), array( self::ORIGIN_TERMINAL, self::ORIGIN_AUDIENCE ), true ) ? RequestInput::get_get_key( 'filter_origin' ) : '';
 		$status  = \FreeFormCertificate\Core\RequestInput::get_get_key( 'status' );
 		$orderby = \FreeFormCertificate\Core\RequestInput::get_get_key( 'orderby' );
 		$order   = \FreeFormCertificate\Core\RequestInput::get_get_key( 'order' );
@@ -838,6 +852,7 @@ class SubmissionsList extends \WP_List_Table {
 				<select id="ffc-submissions-origin" name="filter_origin">
 					<option value=""><?php esc_html_e( 'Any', 'ffcertificate' ); ?></option>
 					<option value="<?php echo esc_attr( self::ORIGIN_TERMINAL ); ?>"<?php echo self::ORIGIN_TERMINAL === $origin ? ' selected' : ''; ?>><?php esc_html_e( 'Terminal', 'ffcertificate' ); ?></option>
+					<option value="<?php echo esc_attr( self::ORIGIN_AUDIENCE ); ?>"<?php echo self::ORIGIN_AUDIENCE === $origin ? ' selected' : ''; ?>><?php esc_html_e( 'Audience event', 'ffcertificate' ); ?></option>
 				</select>
 			</div>
 			<div class="ffc-list-filters__field">

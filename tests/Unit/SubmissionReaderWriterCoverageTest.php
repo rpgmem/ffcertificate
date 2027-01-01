@@ -559,6 +559,26 @@ class SubmissionReaderWriterCoverageTest extends TestCase {
 		$this->assertSame( array(), array_filter( $queries, static fn( array $q ) => false !== strpos( $q[0], 'SELECT submission_id' ) ), 'no origin, no filter' );
 	}
 
+	// "Origin: Audience event" keeps the submissions made for an event (#3362).
+	public function test_find_paginated_keeps_only_audience_event_submissions_when_asked(): void {
+		$queries = array();
+		$this->wpdb->shouldReceive( 'prepare' )->andReturnUsing(
+			function ( $sql, ...$args ) use ( &$queries ) {
+				$queries[] = (string) $sql;
+				return (string) $sql;
+			}
+		);
+		$this->wpdb->shouldReceive( 'get_results' )->twice()->andReturn( array() );
+		$this->wpdb->shouldReceive( 'get_var' )->twice()->andReturn( '0' );
+
+		$this->repo()->findPaginated( array( 'audience_only' => true ) );
+		$this->assertCount( 2, array_filter( $queries, static fn( string $q ) => false !== strpos( $q, 'audience_booking_id IS NOT NULL' ) ), 'the page and its count' );
+
+		$queries = array();
+		$this->repo()->findPaginated( array( 'audience_only' => '1' ) );
+		$this->assertSame( array(), array_filter( $queries, static fn( string $q ) => false !== strpos( $q, 'audience_booking_id' ) ), 'only a real true filters' );
+	}
+
 	public function test_find_paginated_with_long_text_search(): void {
 		// A >=4 char non-numeric term exercises the LIKE data-column branch
 		// and the magic_token prefix branch.

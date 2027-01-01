@@ -40007,3 +40007,81 @@ msgstr ""
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "A new event projects a fixed code: Rotating code, on the Check-in tab, is off, and each space of the event keeps one code for every date of its series, which can go on a slide. It is accepted only while check-in is open on a date of that space, and the location the window asks for, the space's own when it has one, still applies; a space with no location asks for none, and the tab and the e-mail say so. Whoever booked the event receives each space's code as an image with the operator access, and sending a new operator access replaces the codes, so an image that leaked stops working. An event that already existed keeps rotating its code; switching Rotating code on brings back the rotating one. The terminal's own codes keep rotating either way."
 msgstr ""
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "This event has no certificate form to personalise."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "The form could not be copied."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "The form was copied, but the event could not be switched to it."
+msgstr ""
+
+#. translators: booking id
+#: includes/audience/class-ffc-audience-event-form.php
+#, php-format
+msgid "Audience event #%d"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "Filter by origin"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "Every form"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "Audience event copies"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-event-form.php
+msgid "No audience event copies"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This event now has a form of its own. Edit it to change its text or layout."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "The event's form could not be personalised."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This event still rotates its check-in code, so the e-mail goes without a QR code. To send it, switch Rotating code off on the Check-in tab first."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Form of this event"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "This event uses a copy of the form made for it alone; editing the copy changes no other event."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Edit this event's form"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Personalising copies the form that applies, with a page that embeds it, for this event only, so its text or layout can change without touching the calendar's other events."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Ask someone who manages forms to personalise it."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-admin-attendance.php
+msgid "Personalise this event's form"
+msgstr ""
+
+#: includes/admin/class-ffc-submissions-list.php
+msgid "Audience event"
+msgstr ""
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "Personalise this event's form, on the Post-event form tab of an event, copies the form that applies for that event alone, so its text or layout can change without touching the calendar's other events. The copy takes the form's settings, fields and layout, but not its public CSV link; a page that embeds it is published with it, for the invitations, and the event switches to it keeping its days open and its other settings. Personalising and editing the copy need the forms capability (ffc_manage_forms), so whoever cannot asks someone who can. In the list of certificate forms the copy is marked with the event, and a filter lists the copies or hides them; another event's copy is not offered in a calendar's form list. In Certificates → Submissions, the Origin filter Audience event lists the certificates issued for an event, and each carries that mark."
+msgstr ""
