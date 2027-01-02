@@ -362,6 +362,13 @@ class Shortcodes {
 		$stale_invite = false;
 		$invite_code  = \FreeFormCertificate\Core\RequestInput::get_get_string( FormInvite::QUERY_VAR );
 		$invite_only  = FormInvite::requires_invite( (int) $form_id, is_array( $form_config ) ? $form_config : array() );
+		// A phone sent here by a terminal's sign-up code carries a pass for
+		// this form (#2968); a booking's projected code issues one too
+		// (#3358), with no terminal. The pass admits the visitor as an
+		// invitation does: an event's sign-up form is often its post-event
+		// form, which takes invited people only (#3382).
+		$join_pass = \FreeFormCertificate\Core\RequestInput::get_get_string( \FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR );
+		$joined    = '' !== $join_pass && null !== CertificateFormTarget::join_pass( $form_id, $join_pass, time() );
 		if ( '' !== $invite_code ) {
 			$resolved = FormInvite::resolve( $form_id, $invite_code );
 			if ( $resolved instanceof \WP_Error ) {
@@ -375,16 +382,12 @@ class Shortcodes {
 				$invite = $resolved;
 				$fields = FormInvite::fill_fields( $fields, $invite );
 			}
-		} elseif ( $invite_only ) {
+		} elseif ( $invite_only && ! $joined ) {
 			return $this->invite_refusal( $form_id, __( 'This form is open by invitation only. Use the link in the e-mail you received.', 'ffcertificate' ) );
 		}
 
-		// A phone sent here by a terminal's sign-up code carries a pass for
-		// this form (#2968); a form that opens only from the terminal shows
-		// nothing else to whoever arrives without one.
-		$join_pass = \FreeFormCertificate\Core\RequestInput::get_get_string( \FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR );
-		// A booking's projected code issues one too (#3358), with no terminal.
-		$joined = '' !== $join_pass && null !== CertificateFormTarget::join_pass( $form_id, $join_pass, time() );
+		// A form that opens only from the terminal shows nothing else to
+		// whoever arrives without a pass.
 		if ( ! $joined && null === $invite && CertificateFormTarget::opens_only_from_terminal( $form_id ) ) {
 			return '<div class="ffc-shortcode ffc-form-wrapper" id="ffc-form-' . esc_attr( (string) $form_id ) . '">'
 				. \FreeFormCertificate\Core\Notice::render( 'info', 'qr', self::terminal_only_message( '' !== $join_pass ), '', array( 'hook' => 'terminal-join' ) )

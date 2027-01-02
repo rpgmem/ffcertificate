@@ -40195,3 +40195,7 @@ msgstr "Buscar espaços"
 #: includes/audience/class-ffc-audience-shortcode.php
 msgid "Tick more than one space to book the same event in each. The first ticked is the event's first space."
 msgstr "Marque mais de um espaço para agendar o mesmo evento em cada um. O primeiro marcado é o primeiro espaço do evento."
+
+#: includes/settings/views/documentation/scheduling-audiences.php
+msgid "The event's code admits the person to that form, although a post-event form otherwise takes only the participants invited to it."
+msgstr "O código do evento dá acesso a esse formulário, embora um formulário pós-evento, fora isso, só aceite os participantes convidados para ele."
