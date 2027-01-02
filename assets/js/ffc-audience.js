@@ -122,23 +122,25 @@
          * Bind event handlers
          */
         bindEvents: function() {
-            // Navigation. We anchor to day-1 before adjusting the month so JS's
+            var $calendar = $('#ffc-audience-calendar');
+            // Navigation, on this calendar's own buttons: a personal calendar
+            // on the same page draws the same classes (#3390). We anchor to day-1 before adjusting the month so JS's
             // Date overflow (e.g. May 31 → setMonth(3) rolls forward to May 1
             // because April has only 30 days) doesn't strand the calendar on
             // the same month it started on.
-            $('.ffc-prev-month').on('click', function() {
+            $calendar.find('.ffc-prev-month').on('click', function() {
                 state.currentDate.setDate(1);
                 state.currentDate.setMonth(state.currentDate.getMonth() - 1);
                 api.renderCalendar();
             });
 
-            $('.ffc-next-month').on('click', function() {
+            $calendar.find('.ffc-next-month').on('click', function() {
                 state.currentDate.setDate(1);
                 state.currentDate.setMonth(state.currentDate.getMonth() + 1);
                 api.renderCalendar();
             });
 
-            $('.ffc-today-btn').on('click', function() {
+            $calendar.find('.ffc-today-btn').on('click', function() {
                 state.currentDate = new Date();
                 api.renderCalendar();
             });

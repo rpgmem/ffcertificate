@@ -748,7 +748,7 @@ describe('ffc-calendar-frontend.js — a closed day names itself (#2218)', () =>
 // The whole booking modal, for the delegated handlers bindEvents() wires.
 const MODAL_FIXTURE = `
 	<button id="trigger">Open</button>
-	<div class="ffc-audience-calendar"></div>
+	<div class="ffc-audience-calendar" data-calendar-id="5"></div>
 	<div class="ffc-calendar-container"></div>
 	<div id="ffc-self-scheduling-modal" style="display:none;">
 		<div class="ffc-modal-backdrop">
@@ -1596,7 +1596,7 @@ describe('ffc-calendar-frontend.js — initCalendarCore wiring', () => {
 // anyone but the visitor, and following the month navigation.
 describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 	const panelHtml =
-		'<div id="ffc-event-list-panel"><div class="ffc-event-list-header"><h3>Free Slots</h3></div>' +
+		'<div class="ffc-event-list-panel" id="ffc-event-list-panel"><div class="ffc-event-list-header"><h3>Free Slots</h3></div>' +
 		'<div class="ffc-event-list-content" id="ffc-event-list-content"></div></div>';
 	const strings = () => Object.assign({}, window.ffcCalendar.strings, {
 		panelHeading: 'Vagas — %s',
@@ -1740,6 +1740,43 @@ describe('ffc-calendar-frontend.js — the free-slots panel (#2405)', () => {
 	});
 });
 
+describe('ffc-calendar-frontend.js — beside an audience calendar (#3390)', () => {
+	beforeEach(() => {
+		reset();
+		installGlobals();
+		loadScript('assets/js/ffc-calendar-frontend.js');
+	});
+
+	it("fills its own panel, not the audience calendar's above it", async () => {
+		let options = null;
+		window.FFC.CalendarCore = function (_$container, opts) {
+			options = opts;
+			this.options = opts;
+			this.refresh = () => {};
+		};
+		window.FFC.request.mockResolvedValue({
+			counts: {},
+			holidays: {},
+			panel: { days: { '2032-03-08': { free: 2, slots: 1 } }, mine: [] },
+		});
+		const panel = (name) => '<div class="ffc-event-list-panel" id="ffc-event-list-panel"><div class="ffc-event-list-header"><h3>' + name + '</h3></div>'
+			+ '<div class="ffc-event-list-content" id="ffc-event-list-content"></div></div>';
+		document.body.innerHTML = '<div class="ffc-calendar-wrapper" id="audience">' + panel('Events') + '</div>'
+			+ '<div class="ffc-calendar-wrapper" id="personal"><div id="ffc-calendar-container-7"></div>' + panel('Free Slots') + '</div>'
+			+ '<script type="application/json" id="ffc-calendar-config-7">{"calendarId":7,"workingDays":[1],"showPanel":true}</script>';
+		window.FFC.CalendarFrontend.initCalendarCore();
+
+		options.onMonthChange(2032, 3);
+		await Promise.resolve();
+		await Promise.resolve();
+
+		expect(document.querySelector('#personal h3').textContent).toContain('March 2032');
+		expect(document.querySelectorAll('#personal .ffc-event-list-free').length).toBe(1);
+		expect(document.querySelector('#audience h3').textContent).toBe('Events');
+		expect(document.querySelector('#audience .ffc-event-list-content').children.length).toBe(0);
+	});
+});
+
 // The session step (#2405): on a calendar with sessions a day lists them
 // first; choosing one loads its times, and the booking carries it.
 describe('ffc-calendar-frontend.js — the session step (#2405)', () => {
@@ -1853,7 +1890,7 @@ describe('ffc-calendar-frontend.js — the panel with sessions (#2405)', () => {
 	beforeEach(() => {
 		reset();
 		installGlobals();
-		document.body.innerHTML = '<div id="ffc-event-list-panel"><div class="ffc-event-list-header"><h3></h3></div><div id="ffc-event-list-content"></div></div>';
+		document.body.innerHTML = '<div class="ffc-event-list-panel" id="ffc-event-list-panel"><div class="ffc-event-list-header"><h3></h3></div><div class="ffc-event-list-content" id="ffc-event-list-content"></div></div>';
 		loadScript('assets/js/ffc-calendar-frontend.js');
 	});
 

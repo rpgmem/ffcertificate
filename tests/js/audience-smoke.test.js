@@ -40,6 +40,7 @@ function loadAudience() {
 
 function fullCalendarFixture() {
 	document.body.innerHTML = `
+		<div class="ffc-calendar-wrapper">
 		<div id="ffc-audience-calendar"
 			data-config='${JSON.stringify({
 				scheduleId: 0,
@@ -51,13 +52,13 @@ function fullCalendarFixture() {
 				audiences: [
 					{ id: 1, name: 'Group A', children: [{ id: 11, name: 'Sub A' }] },
 				],
-			})}'></div>
-
-		<!-- Calendar surrounding chrome -->
+			})}'>
+		<!-- Calendar chrome, inside the calendar as the shortcode draws it -->
 		<button class="ffc-prev-month">←</button>
 		<button class="ffc-next-month">→</button>
 		<button class="ffc-today-btn">Today</button>
 		<span class="ffc-current-month"></span>
+		</div>
 		<select id="ffc-schedule-select">
 			<option value="0">Any</option>
 			<option value="1">Main</option>
@@ -65,8 +66,10 @@ function fullCalendarFixture() {
 		<select id="ffc-environment-select"></select>
 		<select id="ffc-audience-select" hidden><option value="">All audiences</option></select>
 		<div id="ffc-calendar-days"></div>
-		<div id="ffc-event-list-panel">
+		<div class="ffc-event-list-panel" id="ffc-event-list-panel">
 			<div class="ffc-event-list-header"><h3></h3></div>
+			<div class="ffc-event-list-content" id="ffc-event-list-content"></div>
+		</div>
 		</div>
 
 		<!-- Day modal -->
@@ -207,6 +210,23 @@ describe('ffc-audience — month navigation', () => {
 		loadAudience();
 		await new Promise((r) => setTimeout(r, 0));
 	}
+
+	it("ignores a personal calendar's month buttons on the same page (#3390)", async () => {
+		fullCalendarFixture();
+		document.body.insertAdjacentHTML('beforeend', '<div id="personal"><button class="ffc-prev-month">←</button><button class="ffc-next-month">→</button><button class="ffc-today-btn">Today</button></div>');
+		loadAudience();
+		await new Promise((r) => setTimeout(r, 0));
+		const before = window.$('#ffc-audience-calendar .ffc-current-month').text();
+		window.$('#personal .ffc-next-month').trigger('click');
+		window.$('#personal .ffc-prev-month').trigger('click');
+		window.$('#personal .ffc-prev-month').trigger('click');
+		expect(window.$('#ffc-audience-calendar .ffc-current-month').text()).toBe(before);
+		window.$('#ffc-audience-calendar .ffc-next-month').trigger('click');
+		const moved = window.$('#ffc-audience-calendar .ffc-current-month').text();
+		expect(moved).not.toBe(before);
+		window.$('#personal .ffc-today-btn').trigger('click');
+		expect(window.$('#ffc-audience-calendar .ffc-current-month').text(), "the other calendar's Today leaves this one where it is").toBe(moved);
+	});
 
 	it('prev-month click changes the rendered month header', async () => {
 		await mountAndLoad();

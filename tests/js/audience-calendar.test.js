@@ -43,16 +43,18 @@ beforeAll(() => {
 
 function calendarFixture() {
 	document.body.innerHTML = `
-		<span class="ffc-current-month"></span>
+		<div class="ffc-calendar-wrapper">
+		<div id="ffc-audience-calendar"><span class="ffc-current-month"></span></div>
 		<select id="ffc-schedule-select"></select>
 		<select id="ffc-environment-select"><option value="0">placeholder</option></select>
 		<select id="ffc-audience-select" hidden><option value="">All audiences</option></select>
 		<div id="booking-audiences"></div>
 		<div id="ffc-calendar-days"></div>
-		<div id="ffc-event-list-panel">
+		<div class="ffc-event-list-panel" id="ffc-event-list-panel">
 			<div class="ffc-event-list-header"><h3></h3></div>
+			<div class="ffc-event-list-content" id="ffc-event-list-content"></div>
 		</div>
-		<div id="ffc-event-list-content"></div>
+		</div>
 	`;
 }
 
@@ -577,6 +579,22 @@ describe('ffc-audience-calendar — renderCalendar grid', () => {
 		resolveFirst({ bookings: [{ booking_date: '2026-06-01', status: 'active', start_time: '09:00:00', end_time: '10:00:00', environment_id: 10, is_all_day: 0, description: '', audiences: [] }], holidays: [], closed_weekdays: [] });
 		await flush();
 		expect(() => api.state.bookings).not.toThrow();
+	});
+
+	it("leaves a personal calendar's header and panel on the same page alone (#3390)", async () => {
+		document.body.insertAdjacentHTML('afterbegin', '<div class="ffc-calendar-wrapper" id="personal">'
+			+ '<h2 class="ffc-current-month">Personal</h2>'
+			+ '<div class="ffc-event-list-panel"><div class="ffc-event-list-header"><h3>Free Slots</h3></div><div class="ffc-event-list-content"><p>slot</p></div></div></div>');
+		api.state.config = { schedules: [] };
+		api.state.currentDate = new Date(2026, 5, 1);
+		api.renderCalendar();
+		await flush();
+
+		expect(window.$('#personal .ffc-current-month').text()).toBe('Personal');
+		expect(window.$('#personal h3').text()).toBe('Free Slots');
+		expect(window.$('#personal .ffc-event-list-content').html()).toBe('<p>slot</p>');
+		expect(window.$('#ffc-audience-calendar .ffc-current-month').text()).toBe('June 2026');
+		expect(window.$('#ffc-event-list-panel h3').text()).toBe('Events - June 2026');
 	});
 
 	it('passes schedule_id and environment_id params when filters are set', async () => {
