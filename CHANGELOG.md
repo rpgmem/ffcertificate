@@ -27,6 +27,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - **An all-day audience event's check-in window follows its space's hours** (#3378). It read the day as 00:00–23:59, so it opened on its own at midnight and closed at 00:29 the next day; it now starts and ends when the space opens and closes that day, as the booking itself does.
+- **On-site sign-up works on an event whose form is its post-event form** (#3382). The form admits invited people only, and that check ran before the sign-up pass was read, so a person who read the event's code was told the form was open by invitation only; a valid pass now admits them, on the page and on submission.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 

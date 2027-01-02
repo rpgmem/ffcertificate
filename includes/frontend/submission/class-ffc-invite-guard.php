@@ -34,7 +34,7 @@ class InviteGuard {
 		$code = trim( SubmissionInput::string( $ctx, FormInvite::QUERY_VAR ) );
 
 		if ( '' === $code ) {
-			if ( FormInvite::requires_invite( $ctx->form_id, $ctx->form_config ) ) {
+			if ( FormInvite::requires_invite( $ctx->form_id, $ctx->form_config ) && ! self::joined( $ctx ) ) {
 				throw new SubmissionRejected( array( 'message' => __( 'This form is open by invitation only. Use the link in the e-mail you received.', 'ffcertificate' ) ) );
 			}
 			return;
@@ -87,5 +87,19 @@ class InviteGuard {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Whether the submission carries a valid sign-up pass for the form
+	 * (#3382). The pass admits the person as an invitation does, since an
+	 * event's sign-up form is often its post-event form; TerminalJoinGuard
+	 * then reads the pass in full.
+	 *
+	 * @param SubmissionContext $ctx Submission context.
+	 * @return bool
+	 */
+	private static function joined( SubmissionContext $ctx ): bool {
+		$pass = trim( SubmissionInput::string( $ctx, \FreeFormCertificate\Core\TerminalJoinPass::QUERY_VAR ) );
+		return '' !== $pass && null !== \FreeFormCertificate\Frontend\CertificateFormTarget::join_pass( $ctx->form_id, $pass, time() );
 	}
 }

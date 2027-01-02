@@ -799,6 +799,23 @@ class FrontendShortcodesTest extends TestCase {
 		$this->assertStringContainsString( 'name="ffc_join_password"', $html );
 	}
 
+	public function test_a_sign_up_pass_opens_a_post_event_form_that_admits_invitations_only(): void {
+		// The event's sign-up form is its post-event form, bound to invitations (#3382).
+		\Brain\Monkey\Filters\expectApplied( \FreeFormCertificate\Frontend\FormInvite::REQUIRED_FILTER )->andReturn( true );
+
+		$closed = $this->render_join_form( array() );
+		$this->assertStringContainsString( 'open by invitation only', $closed, 'without a pass it still takes invited people only' );
+
+		$_GET['ffc_join_pass'] = 'fake-expired-pass';
+		$this->assertStringContainsString( 'open by invitation only', $this->render_join_form( array() ), 'an expired pass admits no one' );
+
+		$_GET['ffc_join_pass'] = \FreeFormCertificate\Core\TerminalJoinPass::issue( 0, 'audience_booking', 30, 5, time() );
+		$html                  = $this->render_join_form( array() );
+		$this->assertStringContainsString( '<form', $html );
+		$this->assertStringNotContainsString( 'open by invitation only', $html );
+		$this->assertStringContainsString( 'name="ffc_join_password"', $html );
+	}
+
 	public function test_a_signed_in_form_starts_from_the_account(): void {
 		Functions\when( 'get_current_user_id' )->justReturn( 77 );
 		Functions\when( 'wp_salt' )->justReturn( \FreeFormCertificate\Tests\Support\FakeCredentials::WP_SALT );

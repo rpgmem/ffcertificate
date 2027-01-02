@@ -237,6 +237,22 @@ class FormInviteTest extends TestCase {
 		}
 	}
 
+	public function test_a_sign_up_pass_admits_a_person_to_a_form_that_takes_invitations_only(): void {
+		// An event's sign-up form is its post-event form (#3382).
+		Functions\when( 'wp_salt' )->justReturn( \FreeFormCertificate\Tests\Support\FakeCredentials::WP_SALT );
+		$pass = \FreeFormCertificate\Core\TerminalJoinPass::issue( 0, 'audience_booking', 30, 40, time() );
+		$ctx  = $this->context( array( 'ffc_join_pass' => $pass ), array( 'restrictions' => array( 'invite' => '1' ) ) );
+		( new InviteGuard() )->apply( $ctx );
+		$this->assertNull( $ctx->invite, 'the pass is read by the terminal guard, not as an invitation' );
+
+		try {
+			( new InviteGuard() )->apply( $this->context( array( 'ffc_join_pass' => 'fake-expired-pass' ), array( 'restrictions' => array( 'invite' => '1' ) ) ) );
+			$this->fail( 'An expired pass admits no one.' );
+		} catch ( SubmissionRejected $rejected ) {
+			$this->assertStringContainsString( 'invitation only', $rejected->get_payload()['message'] );
+		}
+	}
+
 	public function test_requires_invite_reads_the_restriction_before_asking_the_filter(): void {
 		Filters\expectApplied( FormInvite::REQUIRED_FILTER )->never();
 		$this->assertTrue( FormInvite::requires_invite( 40, array( 'restrictions' => array( 'invite' => '1' ) ) ) );
