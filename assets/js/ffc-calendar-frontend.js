@@ -309,14 +309,17 @@
          * @param {?Object} panel   `{days: {date: {free, slots}}, mine: []}`.
          * @param {Object} holidays Date => holiday name.
          * @param {Object} strings  The calendar's strings.
+         * @param {jQuery=} $panel  This calendar's panel; an audience calendar
+         *                          on the same page draws one too (#3390).
          */
-        renderPanel: function(year, month, panel, holidays, strings) {
+        renderPanel: function(year, month, panel, holidays, strings, $panel) {
             var self = this;
             var months = strings.months || [];
             var heading = (strings.panelHeading || 'Free Slots — %s').replace('%s', (months[month - 1] || month) + ' ' + year);
-            $('#ffc-event-list-panel .ffc-event-list-header h3').text(heading);
+            $panel = $panel && $panel.length ? $panel : $('.ffc-event-list-panel').first();
+            $panel.find('.ffc-event-list-header h3').text(heading);
 
-            var $content = $('#ffc-event-list-content').empty();
+            var $content = $panel.find('.ffc-event-list-content').empty();
             var days = (panel && panel.days) || {};
             var mine = (panel && panel.mine) || [];
             var prefix = year + '-' + (month < 10 ? '0' : '') + month + '-';
@@ -881,7 +884,7 @@
 
             // Scroll to calendar
             $('html, body').animate({
-                scrollTop: $('.ffc-audience-calendar').offset().top - 50
+                scrollTop: ($('.ffc-audience-calendar[data-calendar-id]').offset() || { top: 50 }).top - 50
             }, 300);
         },
 
@@ -1070,7 +1073,7 @@
                 fetchBookingCounts(year, month, function() {
                     calendar.refresh();
                     if (config.showPanel) {
-                        self.renderPanel(year, month, panelData, calendarHolidays, strings);
+                        self.renderPanel(year, month, panelData, calendarHolidays, strings, $container.closest('.ffc-calendar-wrapper').find('.ffc-event-list-panel'));
                     }
                 });
             },
