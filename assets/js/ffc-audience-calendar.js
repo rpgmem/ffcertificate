@@ -580,10 +580,10 @@
         var month = state.currentDate.getMonth();
 
         // Update header
-        $('.ffc-current-month').text(ffcAudience.strings.months[month] + ' ' + year);
+        $('#ffc-audience-calendar .ffc-current-month').text(ffcAudience.strings.months[month] + ' ' + year);
 
         // Update event list header
-        var $eventListHeader = $('#ffc-event-list-panel .ffc-event-list-header h3');
+        var $eventListHeader = eventListPanel().find('.ffc-event-list-header h3');
         if ($eventListHeader.length) {
             $eventListHeader.text(((ffcAudience.strings || {}).events || 'Events') + ' - ' + ffcAudience.strings.months[month] + ' ' + year);
         }
@@ -892,10 +892,20 @@
     }
 
     /**
+     * This calendar's event list: the panel inside its own wrapper, since a
+     * personal calendar on the same page draws one too (#3390).
+     *
+     * @return {jQuery}
+     */
+    function eventListPanel() {
+        return $('#ffc-audience-calendar').closest('.ffc-calendar-wrapper').find('.ffc-event-list-panel');
+    }
+
+    /**
      * Render the event list panel with bookings for the visible month
      */
     function renderEventList() {
-        var $panel = $('#ffc-event-list-content');
+        var $panel = eventListPanel().find('.ffc-event-list-content');
         if (!$panel.length) {
             return;
         }
