@@ -782,6 +782,9 @@
 
         if (state.selectedSchedule > 0) {
             params.schedule_id = state.selectedSchedule;
+        } else if (state.config.scheduleIds && state.config.scheduleIds.length) {
+            // A page that lists its calendars reads only those (#3388).
+            params.schedule_ids = state.config.scheduleIds.join(',');
         }
 
         if (state.selectedEnvironment > 0) {

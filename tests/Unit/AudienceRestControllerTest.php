@@ -1161,6 +1161,44 @@ class AudienceRestControllerTest extends TestCase {
 		$this->assertTrue( $data['bookings'][0]['can_cancel'], 'A bypass holder may cancel any booking.' );
 	}
 
+	public function test_get_bookings_reads_only_the_calendars_a_page_lists(): void {
+		// A page listing calendars 20 and 30 (#3388) reads only those, and
+		// still only those the caller may read.
+		Functions\when( 'is_user_logged_in' )->justReturn( false );
+		Functions\when( 'get_current_user_id' )->justReturn( 0 );
+		$this->schedules[20]->visibility = 'public';
+		foreach ( array( 30 => 'public', 40 => 'public', 99 => 'private' ) as $id => $visibility ) {
+			$this->schedules[ $id ] = (object) array(
+				'id'         => $id,
+				'name'       => 'Calendar ' . $id,
+				'status'     => 'active',
+				'visibility' => $visibility,
+			);
+		}
+		foreach ( array( 10 => 20, 11 => 30, 12 => 40, 13 => 99 ) as $environment => $schedule ) {
+			$this->environment( $environment, $schedule, null, 'Room ' . $environment );
+			$this->booking( $environment, $environment, '2026-04-01', '09:00', '10:00' );
+		}
+
+		$ctrl  = new AudienceRestController();
+		$read  = function ( $list ) use ( $ctrl ): array {
+			$request = $this->make_request( array(
+				'start_date'     => '2026-04-01',
+				'end_date'       => '2026-04-30',
+				'schedule_id'    => null,
+				'schedule_ids'   => $list,
+				'environment_id' => null,
+			));
+			$ids = array_column( $ctrl->get_bookings( $request )->get_data()['bookings'], 'id' );
+			sort( $ids );
+			return $ids;
+		};
+
+		$this->assertSame( array( 10, 11 ), $read( '20,30' ) );
+		$this->assertSame( array( 10 ), $read( '20,99' ), 'a listed calendar the caller may not read stays out' );
+		$this->assertSame( array( 10, 11, 12 ), $read( null ), 'no list reads every readable calendar' );
+	}
+
 	public function test_check_conflicts_refuses_an_environment_on_an_unreadable_schedule(): void {
 		// A caller probing an environment whose schedule (99) they may not
 		// read is refused, exactly as for an environment that does not exist

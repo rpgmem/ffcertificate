@@ -76,6 +76,11 @@ class AudienceRestController {
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
 					),
+					// The calendars a page lists (#3388), separated by commas.
+					'schedule_ids'   => array(
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
 					'environment_id' => array(
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
@@ -553,6 +558,13 @@ class AudienceRestController {
 
 		if ( $schedule_id ) {
 			$args['schedule_id'] = $schedule_id;
+		}
+
+		// A page that lists its calendars reads only those (#3388), and
+		// still only those the caller may read.
+		$listed = AudienceShortcode::schedule_ids( $request->get_param( 'schedule_ids' ) );
+		if ( array() !== $listed ) {
+			$args['schedule_ids'] = null === $args['schedule_ids'] ? $listed : array_values( array_intersect( $args['schedule_ids'], $listed ) );
 		}
 
 		if ( $environment_id ) {
