@@ -33,7 +33,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
-- **Dev toolchain: `glob` forced to 15.0.14 or later under `clean-css-cli`** (#3386). The 14.x line the earlier override chose carries three advisories; the minifier's output is unchanged and nothing that ships changes.
+- **Dev toolchain: `glob` 15.0.14 and `minimatch` 11.0.33 or later** (#3386). The 14.x line the earlier override chose carries three advisories. `minimatch`, under `glob` and `eslint`, is forced to 11.0.33 or later for the same reason: 11.0.10 carried three more (Dependabot alerts 44, 46 and 47). The minifier's output is unchanged and nothing that ships changes.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 
