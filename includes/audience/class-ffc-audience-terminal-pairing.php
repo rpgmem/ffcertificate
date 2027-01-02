@@ -611,7 +611,10 @@ final class AudienceTerminalPairing {
 	}
 
 	/**
-	 * When an active booking ends, in the site's time zone.
+	 * When an active booking ends for a terminal, in the site's time zone:
+	 * its booked end, or the automatic close of its last day's check-in when
+	 * that comes later (#3380), so a terminal holds the event while check-in
+	 * is open.
 	 *
 	 * @param int $booking_id Booking.
 	 * @return int|null Unix time, or null when there is no active booking.
@@ -624,11 +627,16 @@ final class AudienceTerminalPairing {
 		$day  = is_string( $booking->end_date ?? null ) && '' !== $booking->end_date ? $booking->end_date : (string) ( $booking->booking_date ?? '' );
 		$time = (string) ( $booking->end_time ?? '23:59:59' );
 		try {
-			return ( new \DateTimeImmutable( $day . ' ' . $time, wp_timezone() ) )->getTimestamp();
+			$end = ( new \DateTimeImmutable( $day . ' ' . $time, wp_timezone() ) )->getTimestamp();
 		} catch ( \Exception $e ) {
 			unset( $e );
 			return null;
 		}
+		$days = AudienceAttendanceRule::counted_days( $booking );
+		if ( array() === $days ) {
+			return $end;
+		}
+		return max( $end, AudienceCheckinWindowWriter::auto_close_at( $booking, $days[ count( $days ) - 1 ] ) );
 	}
 
 	/**
