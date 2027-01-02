@@ -254,6 +254,39 @@ class AudienceTerminalPairingTest extends TestCase {
 		);
 	}
 
+	public function test_a_booking_ends_for_a_terminal_when_its_check_in_closes(): void {
+		$utc = new \DateTimeZone( 'UTC' );
+		$this->booking( 41, '2027-01-15', 'active', '09:00:00', '11:00:00' );
+		$this->assertSame(
+			( new \DateTimeImmutable( '2027-01-15 11:30', $utc ) )->getTimestamp(),
+			AudienceTerminalPairing::booking_end( 41 ),
+			'check-in closes thirty minutes after the end, and the terminal holds the event until then (#3380)'
+		);
+
+		$this->bookings[41]->checkin_closes_after = '-15';
+		$this->assertSame(
+			( new \DateTimeImmutable( '2027-01-15 11:00', $utc ) )->getTimestamp(),
+			AudienceTerminalPairing::booking_end( 41 ),
+			'a check-in that closes before the end keeps the booked end'
+		);
+
+		// A range reads the check-in of its last day.
+		$this->bookings[41]->checkin_closes_after = null;
+		$this->bookings[41]->end_date             = '2027-01-17';
+		$this->bookings[41]->booking_type         = 'daily';
+		$this->assertSame(
+			( new \DateTimeImmutable( '2027-01-17 11:30', $utc ) )->getTimestamp(),
+			AudienceTerminalPairing::booking_end( 41 ),
+			'the last day\'s check-in closes after the range ends'
+		);
+		$this->bookings[41]->skipped_dates = '["2027-01-15","2027-01-16","2027-01-17"]';
+		$this->assertSame(
+			( new \DateTimeImmutable( '2027-01-17 11:00', $utc ) )->getTimestamp(),
+			AudienceTerminalPairing::booking_end( 41 ),
+			'a range with no day left keeps its booked end'
+		);
+	}
+
 	public function test_an_expired_code_does_not_pair(): void {
 		$code = AudienceTerminalPairing::create_code( self::OPERATOR, array( 11 ), '', self::NOW )['code'];
 		$late = AudienceTerminalPairing::pair( $code, self::DEVICE, self::ADDRESS, self::NOW + AudienceTerminalPairing::CODE_TTL + 1, SignedTerminalRequest::public_key() );
