@@ -901,6 +901,13 @@
     cursor: pointer;
 }
 
+/* The option's display outranks the browser's own [hidden] rule, which
+   the search uses to leave an option out. */
+.ffc-shortcode .ffc-audience-picker-option[hidden],
+.ffc-shortcode .ffc-audience-picker-search[hidden] {
+    display: none;
+}
+
 .ffc-shortcode .ffc-audience-picker-option:last-child {
     border-bottom: none;
 }
@@ -1614,29 +1621,29 @@
     border-left-color: var(--ffc-optional-holiday);
 }
 
-/* Booking form: the other spaces of the same event (#3348), one tick each,
-   in as many columns as fit. */
-.ffc-shortcode .ffc-booking-other-spaces {
+/* Booking form: the "Where" list (#3376), drawn with the audience list's
+   search, list and options, in a plain fieldset. */
+.ffc-shortcode .ffc-space-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ffc-spacing-sm);
+    min-width: 0;
     border: 0;
-    margin: var(--ffc-spacing-xs) 0 0;
+    margin: 0 0 var(--ffc-spacing-xl);
     padding: 0;
 }
 
-.ffc-shortcode .ffc-booking-other-spaces[hidden],
-.ffc-shortcode .ffc-booking-spaces-notice[hidden] {
+/* The legend reads like the label of the dialog's other fields. */
+.ffc-shortcode .ffc-space-picker > legend {
+    padding: 0;
+    margin-bottom: var(--ffc-spacing-2xs);
+    font-size: var(--ffc-font-size-base);
+    font-weight: 600;
+}
+
+.ffc-shortcode .ffc-booking-spaces-notice[hidden],
+.ffc-shortcode .ffc-booking-spaces-hint[hidden] {
     display: none;
-}
-
-.ffc-shortcode .ffc-booking-other-spaces-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ffc-spacing-2xs) var(--ffc-spacing-sm);
-}
-
-.ffc-shortcode .ffc-booking-other-space {
-    align-items: center;
-    display: inline-flex;
-    gap: var(--ffc-spacing-2xs);
 }
 
 /* Booking form: why a space cannot be booked on the chosen date (#1859).
@@ -1681,7 +1688,8 @@
     }
 }
 
-.ffc-shortcode #booking-environment-id option.ffc-env-option-restricted {
+/* A restricted space a bypass holder may still book (#1859), in the "Where" list (#3376). */
+.ffc-shortcode .ffc-audience-picker-option.ffc-env-option-restricted {
     color: var(--ffc-warning-text);
     background: var(--ffc-warning-bg);
 }

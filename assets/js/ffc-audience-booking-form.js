@@ -59,6 +59,7 @@
         state.selectedUsers = {};
         updateSelectedUsers();
         $('#booking-audience-search').val('');
+        $('#booking-space-search').val('');
         filterAudiences('');
         updateAudienceSummary();
         closeAudiencePicker(false);
@@ -114,7 +115,7 @@
             currentSchedule = schedules[0];
         }
         if (currentSchedule && currentSchedule.environmentLabel) {
-            $('label[for="booking-environment-id"]').html(escapeHtml(currentSchedule.environmentLabel) + ' <span class="ffc-required" aria-hidden="true">*</span>');
+            $('#booking-spaces-legend').html(escapeHtml(currentSchedule.environmentLabel) + ' <span class="ffc-required" aria-hidden="true">*</span>');
         }
 
         // Set selected environment, when it is listed.
@@ -310,54 +311,130 @@
     }
 
     /**
-     * List the other spaces of the selected space's calendar, to book the
-     * same event in them too (#3348). A space ticked before stays ticked
-     * while it is listed; a new booking only, never an edit.
+     * The number of spaces above which the "Where" list offers a search.
+     */
+    var SPACE_SEARCH_FROM = 6;
+
+    /**
+     * Draw the "Where" list (#3376) from the spaces the select holds, one
+     * tick each, drawn like the audience list. The select carries the
+     * event's first space for the rest of the dialog; a new booking may
+     * tick more spaces of that calendar to book the same event in each
+     * (#3348), while an edit keeps one, so its ticks are radios. Ticks made
+     * before stay while their space is listed.
      */
     function updateOtherSpaces() {
-        var $fieldset = $('#booking-other-spaces');
-        var $list = $('#booking-other-spaces-list');
-        if (!$fieldset.length) {
+        var $list = $('#booking-spaces-list');
+        if (!$list.length) {
             return;
         }
+        var $select = $('#booking-environment-id');
+        var single = !!state.editing;
         var ticked = otherSpaceIds();
         var first = selectedEnvironment();
+        var firstId = first ? parseInt(first.id, 10) : 0;
         $list.empty();
 
-        if (state.editing || !first) {
-            $fieldset.prop('hidden', true);
-            updateSpacesNotice();
-            return;
-        }
-
-        var scheduleId = parseInt(first.schedule && first.schedule.id, 10);
-        $('#booking-environment-id option').each(function() {
+        $select.find('option').each(function() {
             var id = parseInt(this.value, 10);
-            if (!id || id === parseInt(first.id, 10)) {
+            if (!id) {
                 return;
             }
-            var env = api.scopeEnvironments(0, id)[0];
-            if (!env || parseInt(env.schedule && env.schedule.id, 10) !== scheduleId) {
-                return;
+            // Only spaces of the first one's calendar are ever ticked together
+            // (pickSpace), and opening the dialog resets the form, so an edit
+            // starts from its one space.
+            var checked = id === firstId || ticked.indexOf(id) !== -1;
+            var $input = $('<input>')
+                .attr('type', single ? 'radio' : 'checkbox')
+                .val(id)
+                .prop('checked', checked)
+                .prop('disabled', $select.prop('disabled'));
+            if (single) {
+                $input.attr('name', 'booking_space');
             }
-            var $input = $('<input type="checkbox" name="environment_ids[]">').val(id).prop('checked', ticked.indexOf(id) !== -1);
-            $list.append($('<label class="ffc-booking-other-space"></label>').append($input, ' ', $('<span></span>').text(env.name)));
+            var $option = $('<label class="ffc-audience-picker-option"></label>')
+                .append($input, $('<span class="ffc-audience-picker-name"></span>').text($(this).text()));
+            if ($(this).hasClass('ffc-env-option-restricted')) {
+                $option.addClass('ffc-env-option-restricted');
+            }
+            $list.append($option);
         });
 
-        $fieldset.prop('hidden', !$list.children().length);
+        var count = $list.children().length;
+        $('#booking-space-search-group').prop('hidden', count <= SPACE_SEARCH_FROM);
+        $('#booking-spaces-hint').prop('hidden', single || count < 2);
+        filterSpaces($('#booking-space-search').val());
         updateSpacesNotice();
     }
 
     /**
-     * The other spaces ticked for this event (#3348).
+     * The calendar a space belongs to, 0 when there is none.
+     *
+     * @param {Object|undefined|null} env A scope entry.
+     * @return {number}
+     */
+    function calendarOf(env) {
+        return env && env.schedule ? parseInt(env.schedule.id, 10) || 0 : 0;
+    }
+
+    /**
+     * A space ticked or unticked in the "Where" list (#3376). The first
+     * ticked, in list order, becomes the event's first space. An edit keeps
+     * one space, a space of another calendar starts a new selection, since
+     * one event stays in one calendar, and the last space cannot be
+     * unticked, since a booking has one.
+     *
+     * @param {HTMLInputElement} input
+     */
+    function pickSpace(input) {
+        var $inputs = $('#booking-spaces-list input');
+        var env = api.scopeEnvironments(0, parseInt(input.value, 10))[0];
+        // An edit's radios keep one space on their own.
+        if (input.checked && calendarOf(env) !== calendarOf(selectedEnvironment())) {
+            $inputs.not(input).prop('checked', false);
+        }
+        var $checked = $inputs.filter(':checked');
+        if (!$checked.length) {
+            input.checked = true;
+            $checked = $(input);
+        }
+        var $select = $('#booking-environment-id');
+        var first = $checked.first().val();
+        if (String($select.val()) !== String(first)) {
+            // The select's own listeners follow the new first space, and redraw the list.
+            $select.val(first).trigger('change');
+        } else {
+            updateSpacesNotice();
+        }
+        invalidateCheck();
+    }
+
+    /**
+     * Show only the spaces whose name holds the search (#3376).
+     *
+     * @param {string} query
+     */
+    function filterSpaces(query) {
+        var needle = fold(query);
+        $('#booking-spaces-list .ffc-audience-picker-option').each(function() {
+            var name = fold($(this).find('.ffc-audience-picker-name').text());
+            $(this).prop('hidden', needle !== '' && name.indexOf(needle) === -1);
+        });
+    }
+
+    /**
+     * The spaces ticked for this event besides its first one (#3348).
      *
      * @return {number[]}
      */
     function otherSpaceIds() {
-        // Editing empties the list (updateOtherSpaces), so an edit sends none.
-        return $('#booking-other-spaces-list input:checked').map(function() {
+        // An edit's list is radios, so only its one space is ever ticked.
+        var first = parseInt($('#booking-environment-id').val(), 10);
+        return $('#booking-spaces-list input:checked').map(function() {
             return parseInt(this.value, 10);
-        }).get();
+        }).get().filter(function(id) {
+            return id !== first;
+        });
     }
 
     /**
@@ -1591,6 +1668,8 @@
     api.updateSpacesNotice = updateSpacesNotice;
     api.attendanceScope = attendanceScope;
     api.otherSpaceIds      = otherSpaceIds;
+    api.pickSpace          = pickSpace;
+    api.filterSpaces       = filterSpaces;
     api.mergeConflictChecks = mergeConflictChecks;
     api.setRangeOptions    = setRangeOptions;
     api.searchUsers        = searchUsers;

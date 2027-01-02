@@ -231,9 +231,12 @@
             $('#booking-require-evaluation').on('change', function() {
                 api.updateEvaluationDays();
             });
-            $('#booking-other-spaces-list').on('change', 'input[type="checkbox"]', function() {
-                api.updateSpacesNotice();
-                api.invalidateCheck();
+            // The "Where" list sets the event's spaces (#3376).
+            $('#booking-spaces-list').on('change', 'input', function() {
+                api.pickSpace(this);
+            });
+            $('#booking-space-search').on('input', function() {
+                api.filterSpaces($(this).val());
             });
             // The note says how the event's attendance is counted (#3348).
             $('#booking-attendance-scope-group').on('change', 'input[name="attendance_scope"]', function() {
@@ -286,7 +289,7 @@
             // A change to what is booked needs a new check (#2008).
             $('#ffc-booking-form').on('change', 'input, select', function() {
                 // The certificate changes nothing the check reads (#3357).
-                if (this.id !== 'ffc-conflict-acknowledge' && this.id !== 'booking-audience-search' && this.id !== 'booking-user-search' && !$(this).closest('#ffc-booking-certificate').length) {
+                if (this.id !== 'ffc-conflict-acknowledge' && this.id !== 'booking-audience-search' && this.id !== 'booking-space-search' && this.id !== 'booking-user-search' && !$(this).closest('#ffc-booking-certificate').length) {
                     api.invalidateCheck();
                 }
             });
