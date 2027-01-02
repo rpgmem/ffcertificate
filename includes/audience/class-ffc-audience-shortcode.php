@@ -8,6 +8,7 @@
  * Usage:
  * [ffc_audience]                          - Shows all calendars user has access to
  * [ffc_audience schedule_id="1"]          - Shows specific calendar
+ * [ffc_audience schedule_id="1,2"]        - Shows only these calendars
  * [ffc_audience environment_id="1"]       - Shows specific environment
  * [ffc_audience audience_id="1"]          - Shows one audience and its sub-audiences
  *
@@ -32,6 +33,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-import-type ScheduleRow from AudienceScheduleRepository
  */
 class AudienceShortcode {
+
+	/**
+	 * Whether the page already holds a calendar: the calendar's script
+	 * drives one instance per page (#3388).
+	 *
+	 * @var bool
+	 */
+	private static bool $rendered = false;
 
 	/**
 	 * Register shortcode
@@ -66,12 +75,22 @@ class AudienceShortcode {
 			'ffc_audience'
 		);
 
+		// A second calendar on the page would share the first one's script
+		// and show its items (#3388).
+		if ( self::$rendered ) {
+			return self::render_second_instance_notice();
+		}
+		self::$rendered = true;
+
 		// Always enqueue CSS so styles are consistent regardless of login state.
 		self::enqueue_styles();
 
 		$is_logged_in = is_user_logged_in();
 		$has_bypass   = AudienceScheduleRepository::user_has_bypass_capability();
-		$specific_id  = absint( $atts['schedule_id'] );
+		// One id shows that calendar; a list limits the page to those (#3388).
+		$listed      = self::schedule_ids( $atts['schedule_id'] );
+		$specific_id = 1 === count( $listed ) ? $listed[0] : 0;
+		$only_ids    = count( $listed ) > 1 ? $listed : array();
 
 		// Handle non-logged-in users.
 		if ( ! $is_logged_in && ! $has_bypass ) {
@@ -88,12 +107,13 @@ class AudienceShortcode {
 				$schedules = array( $schedule );
 			} else {
 				// Get only public active schedules.
-				$schedules = AudienceScheduleRepository::get_all(
+				$public    = AudienceScheduleRepository::get_all(
 					array(
 						'status'     => 'active',
 						'visibility' => 'public',
 					)
 				);
+				$schedules = self::only( $public, $only_ids );
 				if ( empty( $schedules ) ) {
 					return self::render_private_visibility_message();
 				}
@@ -110,6 +130,7 @@ class AudienceShortcode {
 
 			$config = array(
 				'scheduleId'          => $specific_id,
+				'scheduleIds'         => $only_ids,
 				'environmentId'       => absint( $atts['environment_id'] ),
 				'audienceId'          => absint( $atts['audience_id'] ),
 				'view'                => sanitize_text_field( $atts['view'] ),
@@ -155,7 +176,7 @@ class AudienceShortcode {
 		do_action( 'litespeed_control_set_nocache', 'FFC audience calendar with user-specific content' );
 
 		// Get schedules user can access.
-		$schedules = self::get_user_schedules( $user_id, $specific_id );
+		$schedules = self::only( self::get_user_schedules( $user_id, $specific_id ), $only_ids );
 
 		if ( empty( $schedules ) ) {
 			return self::render_no_access();
@@ -193,6 +214,7 @@ class AudienceShortcode {
 		// Build configuration for JavaScript.
 		$config = array(
 			'scheduleId'          => $specific_id,
+			'scheduleIds'         => $only_ids,
 			'environmentId'       => absint( $atts['environment_id'] ),
 			'audienceId'          => absint( $atts['audience_id'] ),
 			'view'                => sanitize_text_field( $atts['view'] ),
@@ -393,7 +415,7 @@ class AudienceShortcode {
 						<select class="ffc-schedule-select" id="ffc-schedule-select">
 							<option value=""><?php esc_html_e( 'All Calendars', 'ffcertificate' ); ?></option>
 							<?php foreach ( $schedules as $schedule ) : ?>
-								<option value="<?php echo esc_attr( $schedule->id ); ?>" <?php selected( absint( $atts['schedule_id'] ), $schedule->id ); ?>>
+								<option value="<?php echo esc_attr( $schedule->id ); ?>" <?php selected( (int) ( $config['scheduleId'] ?? 0 ), (int) $schedule->id ); ?>>
 									<?php echo esc_html( $schedule->name ); ?>
 								</option>
 							<?php endforeach; ?>
@@ -940,6 +962,62 @@ class AudienceShortcode {
 				'hook'    => 'audience-no-access',
 				'classes' => array( 'ffc-calendar-notice' ),
 			)
+		);
+	}
+
+	/**
+	 * The calendar ids a `schedule_id` attribute names: one, or a list
+	 * separated by commas (#3388), without zeros or repeats.
+	 *
+	 * @param mixed $value The attribute.
+	 * @return list<int>
+	 */
+	public static function schedule_ids( $value ): array {
+		$ids = array();
+		foreach ( explode( ',', is_scalar( $value ) ? (string) $value : '' ) as $part ) {
+			$id = absint( trim( $part ) );
+			if ( $id > 0 ) {
+				$ids[ $id ] = $id;
+			}
+		}
+		return array_values( $ids );
+	}
+
+	/**
+	 * The schedules among those a list names; all of them when the list is
+	 * empty.
+	 *
+	 * @param array<int, object> $schedules Schedules.
+	 * @param int[]              $ids       The listed ids, or none.
+	 * @return array<int, object>
+	 * @phpstan-param array<int, ScheduleRow> $schedules
+	 * @phpstan-return list<ScheduleRow>
+	 */
+	private static function only( array $schedules, array $ids ): array {
+		if ( array() === $ids ) {
+			return array_values( $schedules );
+		}
+		return array_values( array_filter( $schedules, static fn( $schedule ): bool => in_array( (int) $schedule->id, $ids, true ) ) );
+	}
+
+	/**
+	 * What a second `[ffc_audience]` on the same page shows (#3388): a note
+	 * to whoever can edit the page, saying how to show several calendars,
+	 * and nothing to anyone else.
+	 *
+	 * @return string
+	 */
+	private static function render_second_instance_notice(): string {
+		$post_id = (int) get_the_ID();
+		if ( $post_id <= 0 || ! current_user_can( 'edit_post', $post_id ) ) {
+			return '';
+		}
+		return \FreeFormCertificate\Core\Notice::render(
+			'warning',
+			'alert',
+			esc_html__( 'A page shows one audience calendar. To show several calendars, list them in one shortcode, for example [ffc_audience schedule_id="1,2"].', 'ffcertificate' ),
+			'',
+			array( 'hook' => 'audience-second-instance' )
 		);
 	}
 

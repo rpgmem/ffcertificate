@@ -591,6 +591,28 @@ describe('ffc-audience-calendar — renderCalendar grid', () => {
 		expect(opts.data.environment_id).toBe(3);
 	});
 
+	it('reads the calendars a page lists while all of them are shown (#3388)', async () => {
+		api.state.config = { schedules: [], scheduleIds: [3, 7] };
+		api.state.currentDate = new Date(2026, 5, 1);
+		api.state.selectedSchedule = 0;
+		api.renderCalendar();
+		await flush();
+		expect(window.FFC.rest.mock.calls[0][1].data.schedule_ids).toBe('3,7');
+		expect(window.FFC.rest.mock.calls[0][1].data).not.toHaveProperty('schedule_id');
+
+		api.state.selectedSchedule = 7;
+		api.renderCalendar();
+		await flush();
+		expect(window.FFC.rest.mock.calls[1][1].data.schedule_id).toBe(7);
+		expect(window.FFC.rest.mock.calls[1][1].data).not.toHaveProperty('schedule_ids');
+
+		api.state.selectedSchedule = 0;
+		api.state.config = { schedules: [], scheduleIds: [] };
+		api.renderCalendar();
+		await flush();
+		expect(window.FFC.rest.mock.calls[2][1].data, 'a page without a list reads every calendar').not.toHaveProperty('schedule_ids');
+	});
+
 	it('passes the audience chosen, and none when every audience is shown (#3350)', async () => {
 		api.state.config = { schedules: [] };
 		api.state.currentDate = new Date(2026, 5, 1);

@@ -97,6 +97,10 @@ class AudienceShortcodeTest extends TestCase {
 		Functions\when( 'get_users' )->alias( static fn( $args ) => array_map( 'intval', (array) $args['include'] ) );
 
 		$this->installDatabase();
+		// One calendar per page (#3388): every test starts on a page without one.
+		$rendered = new \ReflectionProperty( AudienceShortcode::class, 'rendered' );
+		$rendered->setAccessible( true );
+		$rendered->setValue( null, false );
 	}
 
 	protected function tearDown(): void {
@@ -794,6 +798,8 @@ class AudienceShortcodeTest extends TestCase {
 		$config = $this->configOf($result);
 		$this->assertCount(1, $config['schedules'], 'Only the requested schedule survives the filter.');
 		$this->assertSame(2, $config['schedules'][0]['id']);
+		$this->assertSame(2, $config['scheduleId']);
+		$this->assertSame(array(), $config['scheduleIds'], 'one id is a calendar, not a list (#3388)');
 		$this->assertTrue($config['canBook']);
 		$this->assertSame( array( array( 2, 7 ) ), array_values( array_unique( array_column( $this->readsOf( self::PERMISSIONS, 'SELECT * FROM %i' ), 2 ), SORT_REGULAR ) ), 'Only the requested schedule is asked for user 7.' );
 		$this->assertCount(1, $config['audiences'], 'The inactive parent is not offered.');
@@ -801,6 +807,48 @@ class AudienceShortcodeTest extends TestCase {
 		$this->assertSame(3, $config['audiences'][0]['members']);
 		// A member books for the audiences they are in, not the whole tree.
 		$this->assertSame(array(), $this->readsOf( self::AUDIENCES, 'SELECT * FROM %i WHERE status = %s ORDER BY' ));
+	}
+
+	public function test_schedule_ids_reads_one_id_or_a_list(): void {
+		$this->assertSame( array( 3, 7 ), AudienceShortcode::schedule_ids( ' 3, 7,3,0,x' ) );
+		$this->assertSame( array( 5 ), AudienceShortcode::schedule_ids( 5 ) );
+		$this->assertSame( array(), AudienceShortcode::schedule_ids( 0 ) );
+		$this->assertSame( array(), AudienceShortcode::schedule_ids( array( 1 ) ) );
+	}
+
+	public function test_a_list_limits_the_page_to_the_calendars_it_names(): void {
+		$localized = array();
+		$this->stubLoggedInCalendarEnvironment($localized);
+		$this->user_can = false;
+		$this->bypass   = false;
+
+		foreach ( array( 1 => 'A', 2 => 'B', 3 => 'C' ) as $id => $name ) {
+			$this->schedule( $id, $name, 'public' );
+			$this->row( self::PERMISSIONS, array( 'id' => (string) $id, 'schedule_id' => (string) $id, 'user_id' => '7', 'can_book' => '1', 'can_override_conflicts' => '0' ) );
+		}
+
+		$config = $this->configOf( AudienceShortcode::render( array( 'schedule_id' => '1,3' ) ) );
+
+		$this->assertSame( array( 1, 3 ), array_column( $config['schedules'], 'id' ) );
+		$this->assertSame( array( 1, 3 ), $config['scheduleIds'] );
+		$this->assertSame( 0, $config['scheduleId'], 'a list opens on all of its calendars' );
+	}
+
+	public function test_a_second_calendar_on_the_page_tells_the_editor_how_to_list_calendars(): void {
+		$localized = array();
+		$this->stubLoggedInCalendarEnvironment($localized);
+		$this->bypass = true;
+		$this->schedule( 1, 'A', 'public' );
+		Functions\when( 'get_the_ID' )->justReturn( 12 );
+
+		$this->assertStringContainsString( 'ffc-audience-calendar', AudienceShortcode::render( array( 'schedule_id' => 1 ) ) );
+
+		$second = AudienceShortcode::render( array( 'schedule_id' => 1 ) );
+		$this->assertStringNotContainsString( 'ffc-audience-calendar', $second );
+		$this->assertStringContainsString( 'schedule_id="1,2"', $second );
+
+		$this->bypass = false;
+		$this->assertSame( '', AudienceShortcode::render( array( 'schedule_id' => 1 ) ), 'a visitor sees nothing in its place' );
 	}
 
 	public function test_render_logged_in_manager_is_offered_every_active_audience(): void {

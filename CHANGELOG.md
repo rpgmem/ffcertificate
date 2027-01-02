@@ -30,6 +30,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **A terminal holds an audience event until its check-in closes** (#3380). It dropped the event at the booked end, while check-in stays open until its own automatic close, 30 minutes later by default; the event's list, a location's queue and the terminal's expiry now read the later of the two.
 - **On-site sign-up works on an event whose form is its post-event form** (#3382). The form admits invited people only, and that check ran before the sign-up pass was read, so a person who read the event's code was told the form was open by invitation only; a valid pass now admits them, on the page and on submission.
 - **The profile completion screen masks the CPF and the RF** (#3384). It drew the fields with their masks but never loaded the script that applies them, so both were typed with no shape and no length cap.
+- **One page, several audience calendars** (#3388). `[ffc_audience schedule_id="1,2"]` limits the page to the calendars it lists. A second shortcode on the same page, which shared the first one's script and showed its items, now renders a note for whoever can edit the page and nothing for anyone else.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 
