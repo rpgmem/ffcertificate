@@ -95,6 +95,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<strong><?php esc_html_e( 'Usage:', 'ffcertificate' ); ?></strong> <?php esc_html_e( 'Administrators can schedule activities for audiences (groups) in configured environments.', 'ffcertificate' ); ?><br>
 					<strong><?php esc_html_e( 'Optional attributes:', 'ffcertificate' ); ?></strong>
 					<code>schedule_id="789"</code> <?php esc_html_e( '(open a specific schedule directly),', 'ffcertificate' ); ?>
+					<code>schedule_id="1,2"</code> <?php esc_html_e( '(several schedules, separated by commas, limit the page to those),', 'ffcertificate' ); ?>
 					<code>environment_id="12"</code> <?php esc_html_e( '(scope to one environment),', 'ffcertificate' ); ?>
 					<code>view="month"</code> <?php esc_html_e( '(initial calendar view — "month" or "week").', 'ffcertificate' ); ?>
 				</td>
