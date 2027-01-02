@@ -27,6 +27,7 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - **An all-day audience event's check-in window follows its space's hours** (#3378). It read the day as 00:00–23:59, so it opened on its own at midnight and closed at 00:29 the next day; it now starts and ends when the space opens and closes that day, as the booking itself does.
+- **A terminal holds an audience event until its check-in closes** (#3380). It dropped the event at the booked end, while check-in stays open until its own automatic close, 30 minutes later by default; the event's list, a location's queue and the terminal's expiry now read the later of the two.
 
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 
