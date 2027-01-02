@@ -28,9 +28,9 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "minimatch": "^11.0.8",
+    "minimatch": "^11.0.33",
     "clean-css-cli": {
-      "glob": "^14.0.6"
+      "glob": "^15.0.14"
     }
   }
 }

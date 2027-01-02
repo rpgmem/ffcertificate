@@ -31,6 +31,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **On-site sign-up works on an event whose form is its post-event form** (#3382). The form admits invited people only, and that check ran before the sign-up pass was read, so a person who read the event's code was told the form was open by invitation only; a valid pass now admits them, on the page and on submission.
 - **The profile completion screen masks the CPF and the RF** (#3384). It drew the fields with their masks but never loaded the script that applies them, so both were typed with no shape and no length cap.
 
+### Security
+
+- **Dev toolchain: `glob` 15.0.14 and `minimatch` 11.0.33 or later** (#3386). The 14.x line the earlier override chose carries three advisories. `minimatch`, under `glob` and `eslint`, is forced to 11.0.33 or later for the same reason: 11.0.10 carried three more (Dependabot alerts 44, 46 and 47). The minifier's output is unchanged and nothing that ships changes.
+
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 
 ### Removed
