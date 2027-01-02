@@ -39417,12 +39417,9 @@ msgstr ""
 msgid "Use it only when the event happens at the same time in different places."
 msgstr ""
 
-#: includes/audience/class-ffc-audience-shortcode.php
-msgid "Also book in"
-msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "One event can take several spaces of the same calendar: under the space, \"Also book in\" lists the calendar's other spaces, and a note explains what ticking one means. Each space gets its own booking, with its own check-in code and terminal, and the bookings are tied together as one event. Every space passes the rules and the conflict check, and a refusal or a clash names its space; either every space is booked or none is, and someone who may override confirms the reasons of every space at once. A weekly event books each date in every space, and a date that cannot be booked in one of them is left out of all of them. The participants receive one e-mail naming every space. Editing a booking keeps its one space."
+msgid "One event can take several spaces of the same calendar: the Where list of the booking dialog has a tick for each space, with a search when there are many, and ticking more than one books the same event in each. The first space ticked, in list order, is the event's first space; a space of another calendar starts the selection again, and a booking always keeps one space. Each space gets its own booking, with its own check-in code and terminal, and the bookings are tied together as one event. Every space passes the rules and the conflict check, and a refusal or a clash names its space; either every space is booked or none is, and someone who may override confirms the reasons of every space at once. A weekly event books each date in every space, and a date that cannot be booked in one of them is left out of all of them. The participants receive one e-mail naming every space. Editing a booking keeps its one space."
 msgstr ""
 
 #: includes/audience/class-ffc-audience-booking-service.php
@@ -40112,4 +40109,12 @@ msgstr ""
 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Afterwards: whoever booked follows attendance and certificates through the operator access and downloads the CSV; a reprint reads the event again, so a corrected description or time prints on it. An event that needs a different text or layout gets a form of its own with Personalise this event's form."
+msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Search spaces"
+msgstr ""
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Tick more than one space to book the same event in each. The first ticked is the event's first space."
 msgstr ""

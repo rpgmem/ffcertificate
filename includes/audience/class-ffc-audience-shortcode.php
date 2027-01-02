@@ -608,18 +608,22 @@ class AudienceShortcode {
 
 						<section class="ffc-booking-section" aria-labelledby="ffc-booking-where-title">
 							<h4 class="ffc-booking-section-title" id="ffc-booking-where-title"><?php esc_html_e( 'Where', 'ffcertificate' ); ?></h4>
-							<div class="ffc-form-group">
-								<label for="booking-environment-id">
+							<?php // One list for the event's spaces (#3376), drawn like the audience list: the first ticked is the event's first space. ?>
+							<fieldset class="ffc-space-picker" id="booking-spaces">
+								<legend id="booking-spaces-legend">
 									<?php echo esc_html( $first_env_label_singular ); ?> <span class="ffc-required" aria-hidden="true">*</span>
-								</label>
-								<select name="environment_id" id="booking-environment-id" required>
+								</legend>
+								<div class="ffc-audience-picker-search ffc-icon-search" id="booking-space-search-group" hidden>
+									<input type="search" id="booking-space-search" placeholder="<?php esc_attr_e( 'Search spaces', 'ffcertificate' ); ?>" aria-label="<?php esc_attr_e( 'Search spaces', 'ffcertificate' ); ?>">
+								</div>
+								<div class="ffc-audience-picker-list" id="booking-spaces-list" role="group" aria-labelledby="booking-spaces-legend">
+									<!-- Populated by JavaScript -->
+								</div>
+								<p class="description ffc-booking-spaces-hint" id="booking-spaces-hint" hidden><?php esc_html_e( 'Tick more than one space to book the same event in each. The first ticked is the event\'s first space.', 'ffcertificate' ); ?></p>
+								<?php // The first space, which the rest of the dialog reads; set from the list. ?>
+								<select name="environment_id" id="booking-environment-id" hidden>
 									<!-- Populated by JavaScript -->
 								</select>
-							</div>
-							<?php // More spaces of the same calendar for the same event (#3348); filled by JavaScript, hidden while editing. ?>
-							<fieldset class="ffc-form-group ffc-booking-other-spaces" id="booking-other-spaces" hidden>
-								<legend><?php esc_html_e( 'Also book in', 'ffcertificate' ); ?></legend>
-								<div class="ffc-booking-other-spaces-list" id="booking-other-spaces-list"></div>
 							</fieldset>
 							<div class="ffc-form-group ffc-booking-attendance-scope" id="booking-attendance-scope-group" hidden>
 								<?php
