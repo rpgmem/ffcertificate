@@ -382,6 +382,34 @@ class AudienceAttendanceRepositoryTest extends TestCase {
 		$this->assertSame( $expected, AudienceCheckinWindowWriter::auto_close_at( $all_day, '2027-01-15' ) );
 	}
 
+	public function test_an_all_day_window_follows_the_spaces_hours_that_day(): void {
+		Functions\when( 'wp_timezone' )->justReturn( new \DateTimeZone( 'America/Sao_Paulo' ) );
+		$zone = new \DateTimeZone( 'America/Sao_Paulo' );
+		// 2027-01-15 is a Friday; the space opens 08:00–17:00 then and is closed on Saturday.
+		$hours = '{"fri":{"start":"08:00","end":"17:00","closed":false},"sat":{"closed":true}}';
+		Functions\when( 'wp_cache_get' )->alias(
+			static fn( $key, $group = '' ) => 'ffc_audience_environments' === $group && 'id_4' === $key
+				? (object) array( 'id' => '4', 'working_hours' => $hours )
+				: false
+		);
+
+		$all_day = (object) array(
+			'booking_date'         => '2027-01-15',
+			'environment_id'       => '4',
+			'start_time'           => '00:00:00',
+			'end_time'             => '23:59:00',
+			'is_all_day'           => '1',
+			'checkin_opens_before' => '0',
+			'checkin_closes_after' => '30',
+		);
+		$this->assertSame( ( new \DateTimeImmutable( '2027-01-15 08:00', $zone ) )->getTimestamp(), AudienceCheckinWindowWriter::planned_open_at( $all_day, '2027-01-15' ) );
+		$this->assertSame( ( new \DateTimeImmutable( '2027-01-15 17:30', $zone ) )->getTimestamp(), AudienceCheckinWindowWriter::auto_close_at( $all_day, '2027-01-15' ) );
+
+		// A day the space is closed keeps the whole day.
+		$this->assertSame( ( new \DateTimeImmutable( '2027-01-16 00:00', $zone ) )->getTimestamp(), AudienceCheckinWindowWriter::planned_open_at( $all_day, '2027-01-16' ) );
+		$this->assertSame( ( new \DateTimeImmutable( '2027-01-17 00:29', $zone ) )->getTimestamp(), AudienceCheckinWindowWriter::auto_close_at( $all_day, '2027-01-16' ) );
+	}
+
 	public function test_an_event_moves_both_ends_of_its_window_by_its_own_distances(): void {
 		Functions\when( 'wp_timezone' )->justReturn( new \DateTimeZone( 'America/Sao_Paulo' ) );
 		$zone = new \DateTimeZone( 'America/Sao_Paulo' );

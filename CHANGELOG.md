@@ -24,6 +24,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **An audience event can have a certificate form of its own** (#3362). Personalising copies the form that applies, with a page embedding it, for that event alone, and needs `ffc_manage_forms`; the forms list marks and filters the copies, and Submissions gains an Audience event origin filter and badge.
 - **The Audience Calendars documentation walks through the certificate flow** (#3356), from the calendar's settings to the booking, the check-in, the issue and the operator access, in one ordered list ahead of the sections that detail each step.
 
+### Fixed
+
+- **An all-day audience event's check-in window follows its space's hours** (#3378). It read the day as 00:00–23:59, so it opened on its own at midnight and closed at 00:29 the next day; it now starts and ends when the space opens and closes that day, as the booking itself does.
+
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 
 ### Removed
