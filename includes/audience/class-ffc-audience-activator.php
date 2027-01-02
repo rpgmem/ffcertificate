@@ -41,7 +41,7 @@ class AudienceActivator {
 	 *
 	 * @var string
 	 */
-	public const SCHEMA_REVISION = '40';
+	public const SCHEMA_REVISION = '41';
 
 	/**
 	 * Option holding the revision last applied.
@@ -1174,6 +1174,7 @@ class AudienceActivator {
 		$healed = self::migrate_certificate_signers_columns() && $healed;
 		$healed = self::migrate_booking_certificate_template_column() && $healed;
 		$healed = self::migrate_checkin_auto_columns() && $healed;
+		$healed = self::migrate_checkin_auto_default() && $healed;
 		$healed = self::migrate_holiday_kind_column() && $healed;
 		$healed = self::migrate_schedule_appearance_names_column() && $healed;
 		$healed = self::migrate_schedule_booking_shape_columns() && $healed;
@@ -1876,9 +1877,51 @@ class AudienceActivator {
 	}
 
 	/**
+	 * Option that records the one pass of {@see self::migrate_checkin_auto_default()}.
+	 *
+	 * @var string
+	 */
+	public const CHECKIN_AUTO_DEFAULT_FLAG = 'ffc_audience_checkin_auto_default_v1';
+
+	/**
+	 * Turn the automatic check-in window on, once, for every calendar that
+	 * existed before it (#3392). New calendars are created with it on, and the
+	 * column added by #3358 started the existing ones off, so a calendar made
+	 * before it needed an operator to open each window by hand.
+	 *
+	 * Once, because afterwards off is a choice: a calendar switched off after
+	 * this ran stays off. The flag is written only once the update ran, so a
+	 * failed one is tried again with the revision. A booking that follows its
+	 * calendar (NULL) now opens on its own too; one with its own value keeps it.
+	 *
+	 * @return bool Whether the pass is done, or the table does not exist yet.
+	 */
+	private static function migrate_checkin_auto_default(): bool {
+		if ( '1' === get_option( self::CHECKIN_AUTO_DEFAULT_FLAG, '' ) ) {
+			return true;
+		}
+
+		global $wpdb;
+		$schedules = $wpdb->prefix . 'ffc_audience_schedules';
+		if ( ! self::table_exists( $schedules ) || ! self::has_columns( $schedules, array( 'checkin_auto' ) ) ) {
+			return true;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-shot migration over the plugin's own table; no WordPress API covers it.
+		$updated = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET checkin_auto = 1 WHERE checkin_auto = 0', $schedules ) );
+		if ( false === $updated ) {
+			return false;
+		}
+
+		update_option( self::CHECKIN_AUTO_DEFAULT_FLAG, '1', true );
+		return true;
+	}
+
+	/**
 	 * Add the automatic check-in window (#3358): a switch and two distances
-	 * on calendars, a switch on bookings. An existing calendar keeps opening
-	 * windows by hand, and a booking with NULL follows its calendar.
+	 * on calendars, a switch on bookings. The column starts every existing
+	 * calendar off; {@see self::migrate_checkin_auto_default()} turns them on
+	 * once (#3392). A booking with NULL follows its calendar.
 	 *
 	 * @return bool Whether both tables now have the columns, or do not exist yet.
 	 */

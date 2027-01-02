@@ -23,6 +23,13 @@ class AudienceActivatorTest extends TestCase {
 	/** @var Mockery\MockInterface */
 	private $wpdb;
 
+	/**
+	 * The UPDATE statements the check-in default sent, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $checkin_updates = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
@@ -418,6 +425,96 @@ class AudienceActivatorTest extends TestCase {
 		AudienceActivator::maybe_migrate();
 
 		$this->assertSame( array(), $queries, 'a second request is a no-op' );
+	}
+
+	/**
+	 * Run the column heal with every table and column present, recording the
+	 * queries sent and answering the check-in default update with `$result`.
+	 *
+	 * @param array<string,mixed> $options The stored options, updated in place.
+	 * @param int|false           $result  What the UPDATE of the calendars returns.
+	 * @return void The UPDATE statements sent to the calendars collect in `$this->checkin_updates`.
+	 */
+	private function heal_with_checkin_default( array &$options, $result ): void {
+		Functions\when( 'get_option' )->alias(
+			static function ( string $key, $default_value = false ) use ( &$options ) {
+				return $options[ $key ] ?? $default_value;
+			}
+		);
+		Functions\when( 'update_option' )->alias(
+			static function ( string $key, $value ) use ( &$options ): bool {
+				$options[ $key ] = $value;
+				return true;
+			}
+		);
+		$this->wpdb->shouldReceive( 'get_var' )->andReturnUsing(
+			static function ( $query ) {
+				return preg_match( "/SHOW TABLES LIKE\s+'([^']+)'/", (string) $query, $m ) ? $m[1] : null;
+			}
+		);
+		$this->wpdb->shouldReceive( 'get_results' )->andReturnUsing(
+			static function ( $query ) {
+				if ( preg_match( "/SHOW COLUMNS FROM .* LIKE 'method'/", (string) $query ) ) {
+					return array( (object) array( 'Field' => 'method', 'Type' => "enum('qr','manual','terminal')" ) );
+				}
+				// Every index is there, and the two #2243 replaced are gone.
+				if ( preg_match( "/SHOW INDEX FROM .* Key_name = '([^']+)'/", (string) $query, $m ) ) {
+					return in_array( $m[1], array( 'idx_env_date_status', 'idx_environment' ), true ) ? array() : array( (object) array( 'Key_name' => $m[1] ) );
+				}
+				// Every column is there, the timestamps already instants, and
+				// no migration's staging column is left behind.
+				if ( ! preg_match( "/SHOW COLUMNS FROM .* LIKE '([^']+)'/", (string) $query, $m ) || '_ts' === substr( stripslashes( $m[1] ), -3 ) ) {
+					return array();
+				}
+				return array( (object) array( 'Field' => stripslashes( $m[1] ), 'Type' => 'bigint(20) unsigned' ) );
+			}
+		);
+		$this->checkin_updates = array();
+		$this->wpdb->shouldReceive( 'query' )->andReturnUsing(
+			function ( $query ) use ( $result ) {
+				if ( false !== strpos( (string) $query, 'SET checkin_auto = 1' ) ) {
+					$this->checkin_updates[] = (string) $query;
+					return $result;
+				}
+				return 1;
+			}
+		);
+
+		AudienceActivator::maybe_migrate();
+	}
+
+	/**
+	 * Calendars made before the automatic check-in window start with it on,
+	 * once (#3392): the flag stops a later revision from turning a calendar an
+	 * operator switched off back on.
+	 */
+	public function test_existing_calendars_open_check_in_on_their_own_once(): void {
+		$options = array( 'ffc_audience_schema_version' => FFC_VERSION );
+
+		$this->heal_with_checkin_default( $options, 3 );
+
+		$this->assertCount( 1, $this->checkin_updates );
+		$this->assertStringContainsString( "UPDATE 'wp_ffc_audience_schedules' SET checkin_auto = 1 WHERE checkin_auto = 0", $this->checkin_updates[0] );
+		$this->assertSame( '1', $options[ AudienceActivator::CHECKIN_AUTO_DEFAULT_FLAG ] );
+		$this->assertSame( AudienceActivator::SCHEMA_REVISION, $options[ AudienceActivator::SCHEMA_REVISION_OPTION ] );
+
+		unset( $options[ AudienceActivator::SCHEMA_REVISION_OPTION ] );
+		AudienceActivator::maybe_migrate();
+		$this->assertCount( 1, $this->checkin_updates, 'the next revision leaves the calendars alone' );
+	}
+
+	/**
+	 * A failed update writes neither the flag nor the revision, so the next
+	 * request tries again.
+	 */
+	public function test_a_failed_check_in_default_is_tried_again(): void {
+		$options = array( 'ffc_audience_schema_version' => FFC_VERSION );
+
+		$this->heal_with_checkin_default( $options, false );
+
+		$this->assertCount( 1, $this->checkin_updates );
+		$this->assertArrayNotHasKey( AudienceActivator::CHECKIN_AUTO_DEFAULT_FLAG, $options );
+		$this->assertArrayNotHasKey( AudienceActivator::SCHEMA_REVISION_OPTION, $options );
 	}
 
 	/**

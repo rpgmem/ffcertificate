@@ -392,6 +392,7 @@ $ffcertificate_options = array(
 	'ffc_admin_role_assigned_v2',
 	'ffc_audiences_pii_cap_v1',
 	'ffc_audience_cap_off_subscriber_v1',
+	'ffc_audience_checkin_auto_default_v1',
 	'ffc_audience_email_tokens_migrated_v1',
 	'ffc_delete_caps_granted_v1',
 	'ffc_email_templates_cap_v1',
