@@ -30,7 +30,7 @@
   "overrides": {
     "minimatch": "^11.0.8",
     "clean-css-cli": {
-      "glob": "^14.0.6"
+      "glob": "^15.0.14"
     }
   }
 }
