@@ -39494,13 +39494,10 @@ msgstr "Isso cria um agendamento em cada um dos %d espaços, ligados como um só
 msgid "Use it only when the event happens at the same time in different places."
 msgstr "Use apenas quando o evento acontece ao mesmo tempo em lugares diferentes."
 
-#: includes/audience/class-ffc-audience-shortcode.php
-msgid "Also book in"
-msgstr "Agendar também em"
 
 #: includes/settings/views/documentation/scheduling-audiences.php
-msgid "One event can take several spaces of the same calendar: under the space, \"Also book in\" lists the calendar's other spaces, and a note explains what ticking one means. Each space gets its own booking, with its own check-in code and terminal, and the bookings are tied together as one event. Every space passes the rules and the conflict check, and a refusal or a clash names its space; either every space is booked or none is, and someone who may override confirms the reasons of every space at once. A weekly event books each date in every space, and a date that cannot be booked in one of them is left out of all of them. The participants receive one e-mail naming every space. Editing a booking keeps its one space."
-msgstr "Um evento pode ocupar vários espaços do mesmo calendário: abaixo do espaço, \"Agendar também em\" lista os outros espaços do calendário, e uma nota explica o que marcar um deles significa. Cada espaço recebe seu próprio agendamento, com seu próprio código de check-in e terminal, e os agendamentos ficam ligados como um só evento. Todo espaço passa pelas regras e pela verificação de conflitos, e uma recusa ou um conflito nomeia o seu espaço; ou todos os espaços são agendados, ou nenhum é, e quem pode sobrepor confirma de uma vez os motivos de todos os espaços. Um evento semanal agenda cada data em todos os espaços, e uma data que não pode ser agendada em um deles fica de fora de todos. Os participantes recebem um único e-mail que nomeia todos os espaços. Editar um agendamento mantém o seu único espaço."
+msgid "One event can take several spaces of the same calendar: the Where list of the booking dialog has a tick for each space, with a search when there are many, and ticking more than one books the same event in each. The first space ticked, in list order, is the event's first space; a space of another calendar starts the selection again, and a booking always keeps one space. Each space gets its own booking, with its own check-in code and terminal, and the bookings are tied together as one event. Every space passes the rules and the conflict check, and a refusal or a clash names its space; either every space is booked or none is, and someone who may override confirms the reasons of every space at once. A weekly event books each date in every space, and a date that cannot be booked in one of them is left out of all of them. The participants receive one e-mail naming every space. Editing a booking keeps its one space."
+msgstr "Um evento pode ocupar vários espaços do mesmo calendário: a lista Onde do diálogo de agendamento tem uma marcação para cada espaço, com busca quando há muitos, e marcar mais de um agenda o mesmo evento em cada um. O primeiro espaço marcado, na ordem da lista, é o primeiro espaço do evento; um espaço de outro calendário recomeça a seleção, e um agendamento sempre mantém um espaço. Cada espaço recebe seu próprio agendamento, com seu próprio código de check-in e terminal, e os agendamentos ficam ligados como um só evento. Todo espaço passa pelas regras e pela verificação de conflitos, e uma recusa ou um conflito nomeia o seu espaço; ou todos os espaços são agendados, ou nenhum é, e quem pode sobrepor confirma de uma vez os motivos de todos os espaços. Um evento semanal agenda cada data em todos os espaços, e uma data que não pode ser agendada em um deles fica de fora de todos. Os participantes recebem um único e-mail que nomeia todos os espaços. Editar um agendamento mantém o seu único espaço."
 
 #: includes/audience/class-ffc-audience-booking-service.php
 msgid "Booking created in %d space."
@@ -40190,3 +40187,11 @@ msgstr "Depois do último dia: a regra de presença decide quem participou. Sem 
 #: includes/settings/views/documentation/scheduling-audiences.php
 msgid "Afterwards: whoever booked follows attendance and certificates through the operator access and downloads the CSV; a reprint reads the event again, so a corrected description or time prints on it. An event that needs a different text or layout gets a form of its own with Personalise this event's form."
 msgstr "Depois: quem agendou acompanha presenças e certificados pelo acesso de operador e baixa o CSV; uma reimpressão lê o evento de novo, então uma descrição ou horário corrigidos saem nela. Um evento que precise de outro texto ou layout ganha um formulário próprio com Personalizar o formulário deste evento."
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Search spaces"
+msgstr "Buscar espaços"
+
+#: includes/audience/class-ffc-audience-shortcode.php
+msgid "Tick more than one space to book the same event in each. The first ticked is the event's first space."
+msgstr "Marque mais de um espaço para agendar o mesmo evento em cada um. O primeiro marcado é o primeiro espaço do evento."

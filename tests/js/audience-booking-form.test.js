@@ -125,7 +125,7 @@ describe('ffc-audience-booking-form — openBookingModal', () => {
 		expect(window.$('.ffc-booking-date-display').text().length).toBeGreaterThan(0);
 		expect(window.$('#ffc-booking-modal').css('display')).not.toBe('none');
 		expect(window.$('#booking-date').val()).toBe('2099-06-10');
-		expect(window.$('label[for="booking-environment-id"]').html()).toContain('Room');
+		expect(window.$('#booking-spaces-legend').html()).toContain('Room');
 	});
 
 	it('pre-selects the passed environment id', () => {
@@ -161,7 +161,7 @@ describe('ffc-audience-booking-form — openBookingModal', () => {
 		];
 		api.state.selectedSchedule = 2;
 		api.openBookingModal('2099-06-10');
-		expect(window.$('label[for="booking-environment-id"]').html()).toContain('Sala 2');
+		expect(window.$('#booking-spaces-legend').html()).toContain('Sala 2');
 	});
 });
 
@@ -177,17 +177,29 @@ describe('ffc-audience-booking-form — an event in several spaces (#3348)', () 
 		];
 	});
 
-	function tick(id) {
-		window.$('#booking-other-spaces-list input[value="' + id + '"]').prop('checked', true).trigger('change');
-		api.updateSpacesNotice();
+	function tick(id, on = true) {
+		const input = window.$('#booking-spaces-list input[value="' + id + '"]');
+		input.prop('checked', on);
+		api.pickSpace(input[0]);
 	}
 
-	it('offers the other spaces of the first one\'s calendar, never another calendar\'s', () => {
+	function listed() {
+		return window.$('#booking-spaces-list input').map((i, el) => el.value).get();
+	}
+
+	function checked() {
+		return window.$('#booking-spaces-list input:checked').map((i, el) => el.value).get();
+	}
+
+	it('lists every space in one list, the first one ticked (#3376)', () => {
 		api.openBookingModal('2099-06-10', '10');
-		const offered = window.$('#booking-other-spaces-list input').map((i, el) => el.value).get();
-		expect(offered).toEqual(['20', '30']);
-		expect(window.$('#booking-other-spaces').prop('hidden')).toBe(false);
+		expect(listed()).toEqual(['10', '20', '30', '40']);
+		expect(checked()).toEqual(['10']);
+		expect(window.$('#booking-spaces-list input').first().attr('type')).toBe('checkbox');
+		expect(window.$('#booking-spaces-hint').prop('hidden')).toBe(false);
+		expect(window.$('#booking-space-search-group').prop('hidden')).toBe(true);
 		expect(window.$('#booking-spaces-notice').prop('hidden')).toBe(true);
+		expect(api.otherSpaceIds()).toEqual([]);
 	});
 
 	it('shows the caution with the count once a second space is ticked, and sends the spaces', () => {
@@ -196,16 +208,79 @@ describe('ffc-audience-booking-form — an event in several spaces (#3348)', () 
 		const notice = document.querySelector('#booking-spaces-notice [data-ffc-notice="spaces-notice"]');
 		expect(notice).not.toBeNull();
 		expect(window.$('#booking-spaces-notice').prop('hidden')).toBe(false);
+		expect(window.$('#booking-attendance-scope-group').prop('hidden')).toBe(false);
+		expect(window.$('#booking-environment-id').val()).toBe('10');
 		expect(api.otherSpaceIds()).toEqual([30]);
 	});
 
-	it('keeps one space while editing', () => {
+	it('makes the first ticked, in list order, the event\'s first space', () => {
+		api.openBookingModal('2099-06-10', '20');
+		tick(10);
+		expect(window.$('#booking-environment-id').val()).toBe('10');
+		expect(checked()).toEqual(['10', '20']);
+		expect(api.otherSpaceIds()).toEqual([20]);
+
+		tick(10, false);
+		expect(window.$('#booking-environment-id').val()).toBe('20');
+		expect(api.otherSpaceIds()).toEqual([]);
+	});
+
+	it('never leaves the booking without a space', () => {
+		api.openBookingModal('2099-06-10', '10');
+		tick(10, false);
+		expect(checked()).toEqual(['10']);
+		expect(window.$('#booking-environment-id').val()).toBe('10');
+	});
+
+	it('starts a new selection with a space of another calendar', () => {
+		api.openBookingModal('2099-06-10', '10');
+		tick(20);
+		tick(40);
+		expect(checked()).toEqual(['40']);
+		expect(window.$('#booking-environment-id').val()).toBe('40');
+		expect(api.otherSpaceIds()).toEqual([]);
+	});
+
+	it('keeps one space while editing, picked from the same list', () => {
 		api.openBookingModal('2099-06-10', '10');
 		tick(20);
 		api.openEditModal({ id: 5, booking_date: '2099-06-10', environment_id: 10, start_time: '09:00', end_time: '10:00', description: 'A valid description here', is_all_day: 0 });
-		expect(window.$('#booking-other-spaces').prop('hidden')).toBe(true);
+		expect(window.$('#booking-spaces-list input').first().attr('type')).toBe('radio');
+		expect(checked()).toEqual(['10']);
+		expect(window.$('#booking-spaces-hint').prop('hidden')).toBe(true);
 		expect(api.otherSpaceIds()).toEqual([]);
 		expect(window.$('#booking-spaces-notice').prop('hidden')).toBe(true);
+
+		tick(30);
+		expect(checked()).toEqual(['30']);
+		expect(window.$('#booking-environment-id').val()).toBe('30');
+		expect(api.otherSpaceIds()).toEqual([]);
+	});
+
+	it('locks the list of a booking that has started', () => {
+		api.state.config.today = '2099-06-10';
+		api.openEditModal({ id: 5, booking_date: '2099-06-10', environment_id: 10, start_time: '09:00', end_time: '10:00', description: 'A valid description here', is_all_day: 0 });
+		const inputs = window.$('#booking-spaces-list input');
+		expect(inputs.length).toBeGreaterThan(0);
+		expect(inputs.filter(':disabled').length).toBe(inputs.length);
+		delete api.state.config.today;
+	});
+
+	it('says nothing about several spaces when there is one', () => {
+		api.state.config.schedules = [{ id: 1, name: 'Sched A', environments: [{ id: 10, name: 'Env A' }] }];
+		api.openBookingModal('2099-06-10', '10');
+		expect(listed()).toEqual(['10']);
+		expect(window.$('#booking-spaces-hint').prop('hidden')).toBe(true);
+	});
+
+	it('offers a search once the list is long, and leaves out what does not match', () => {
+		api.state.config.schedules[0].environments = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Épsilon', 'Zeta', 'Eta']
+			.map((name, i) => ({ id: 10 + i, name }));
+		api.openBookingModal('2099-06-10', '10');
+		expect(window.$('#booking-space-search-group').prop('hidden')).toBe(false);
+		api.filterSpaces('eps');
+		const shown = window.$('#booking-spaces-list .ffc-audience-picker-option').filter((i, el) => !el.hidden).text();
+		expect(shown).toBe('Sched A - Épsilon');
 	});
 
 	it('checks every space and names the one that is taken', async () => {

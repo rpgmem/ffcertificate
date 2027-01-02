@@ -72,9 +72,13 @@ export function bookingModalHtml(opts = {}) {
 							</fieldset>
 							<label class="ffc-control-toggle" for="booking-skip-blocked"><input type="checkbox" id="booking-skip-blocked" name="skip_blocked" value="1"></label>
 						</div>
-						<label for="booking-environment-id">Env *</label>
-						<select name="environment_id" id="booking-environment-id" required></select>
-						<fieldset id="booking-other-spaces" hidden><div id="booking-other-spaces-list"></div></fieldset>
+						<fieldset class="ffc-space-picker" id="booking-spaces">
+							<legend id="booking-spaces-legend">Env *</legend>
+							<div id="booking-space-search-group" hidden><input type="search" id="booking-space-search"></div>
+							<div class="ffc-audience-picker-list" id="booking-spaces-list"></div>
+							<p id="booking-spaces-hint" hidden></p>
+							<select name="environment_id" id="booking-environment-id" hidden></select>
+						</fieldset>
 						<div id="booking-attendance-scope-group" hidden>
 							<input type="radio" name="attendance_scope" value="space" checked>
 							<input type="radio" name="attendance_scope" value="event">
