@@ -138,8 +138,10 @@ final class AudienceCheckinAutoWindowTest extends TestCase {
 			'checkin_closes_after' => '30',
 		) );
 		$this->cache['ffc_audience_environments']['id_3'] = (object) array(
-			'id'          => '3',
-			'location_id' => 'hall',
+			'id'            => '3',
+			'location_id'   => 'hall',
+			// No hours: an all-day event keeps the whole day (#3378).
+			'working_hours' => null,
 		);
 		return $booking;
 	}

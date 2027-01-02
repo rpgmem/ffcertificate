@@ -38,7 +38,7 @@ class AudienceCheckinWindowWriter {
 	 * When a window opened for one day of a booking closes by itself: the
 	 * event's closing distance after that day's end time (30 minutes unless
 	 * the event sets its own, #2782), read in the site's timezone. An all-day
-	 * booking ends at 23:59.
+	 * booking ends when its space closes that day (#3378).
 	 *
 	 * @param object $booking Booking row.
 	 * @param string $date    Day (Y-m-d).
@@ -51,8 +51,8 @@ class AudienceCheckinWindowWriter {
 	/**
 	 * The earliest moment check-in may open for one day of a booking: the
 	 * event's opening distance before that day's start (the start itself
-	 * unless the event sets its own, #2782). An all-day booking starts at
-	 * midnight.
+	 * unless the event sets its own, #2782). An all-day booking starts when
+	 * its space opens that day (#3378).
 	 *
 	 * @param object $booking Booking row.
 	 * @param string $date    Day (Y-m-d).
@@ -72,7 +72,13 @@ class AudienceCheckinWindowWriter {
 	 */
 	public static function day_moment( object $booking, string $date, string $which ): int {
 		$fallback = 'start_time' === $which ? '00:00' : '23:59';
-		$time     = ! empty( $booking->is_all_day ) ? $fallback : (string) ( AudienceBookingRules::stored_day_times( $booking, $date )[ $which ] ?? '' );
+		if ( ! empty( $booking->is_all_day ) ) {
+			// An all-day event takes the space's hours that day, as its booking does (#3378).
+			$environment_id = (int) ( $booking->environment_id ?? 0 );
+			$time           = $environment_id > 0 ? AudienceBookingRules::all_day_window( $environment_id, $date )[ 'start_time' === $which ? 'start' : 'end' ] : $fallback;
+		} else {
+			$time = (string) ( AudienceBookingRules::stored_day_times( $booking, $date )[ $which ] ?? '' );
+		}
 		if ( ! preg_match( '/^\d{2}:\d{2}$/', $time ) ) {
 			$time = $fallback;
 		}
