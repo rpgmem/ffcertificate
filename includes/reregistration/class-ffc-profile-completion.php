@@ -244,6 +244,10 @@ final class ProfileCompletion {
 		}
 		\FreeFormCertificate\Core\AssetHelper::enqueue_common_style();
 		\FreeFormCertificate\Core\AssetHelper::enqueue_dark_mode();
+		// The fields carry the shared masks, which need their script (#3384).
+		\FreeFormCertificate\Core\AssetRegistry::enqueue_scripts( 'ffc-field-behaviours' );
+		$s = \FreeFormCertificate\Core\AssetHelper::asset_suffix();
+		wp_enqueue_script( 'ffc-profile-completion', FFC_PLUGIN_URL . "assets/js/ffc-profile-completion{$s}.js", array( 'jquery', 'ffc-field-behaviours' ), FFC_VERSION, true );
 
 		$missing = self::required( $user ) ? self::missing( $user ) : array();
 		$fields  = self::fields( $user->ID );
