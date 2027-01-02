@@ -32,6 +32,10 @@ The format follows [Keep a Changelog] (https://keepachangelog.com/en/1.1.0/).
 - **The profile completion screen masks the CPF and the RF** (#3384). It drew the fields with their masks but never loaded the script that applies them, so both were typed with no shape and no length cap.
 - **One page, several audience calendars** (#3388). `[ffc_audience schedule_id="1,2"]` limits the page to the calendars it lists. A second shortcode on the same page, which shared the first one's script and showed its items, now renders a note for whoever can edit the page and nothing for anyone else.
 
+### Security
+
+- **Dev toolchain: `glob` 15.0.14 and `minimatch` 11.0.33 or later** (#3386). The 14.x line the earlier override chose carries three advisories. `minimatch`, under `glob` and `eslint`, is forced to 11.0.33 or later for the same reason: 11.0.10 carried three more (Dependabot alerts 44, 46 and 47). The minifier's output is unchanged and nothing that ships changes.
+
 ## [7.9.0] (2026-12-29) — `b70e47a6`
 
 ### Removed
